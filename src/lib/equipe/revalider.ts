@@ -3,11 +3,13 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { revalidateAndPurge, type ResultatInvalidation } from "@/server/cache/revalidate-and-purge";
 
+import { getRegionByDepartement } from "@/content/villes/core";
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
 import { listPublishedMembers } from "./collaborateurs";
 import { cheminsPublicsFiche } from "./chemins-publics";
 import { cheminsHubDeCategorie, cheminsHubDuMembre } from "./hubs-type-lecture";
-import { cheminsZoneCollaborateur } from "./zone";
+import { tousLesCodesDepartement } from "./departements-limitrophes";
+import { cheminDepartement, cheminsZoneCollaborateur } from "./zone";
 
 export { cheminsPublicsFiche };
 
@@ -59,6 +61,12 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
   const categories = [...new Set(membres.map((m) => m.category))];
   const hubs = (await Promise.all(categories.map((c) => cheminsHubDeCategorie(c)))).flat();
   const zones = membres.flatMap((m) => cheminsZoneCollaborateur(m));
-  const chemins = ["/fr/equipe", ...hubs, "/fr/implantations", ...zones];
+  // Un département de moins de 3 collaborateurs affiche les limitrophes puis la région : on revalide donc
+  // TOUS les départements, après les zones (priorité de purge à /fr/equipe et aux hubs).
+  const departements = tousLesCodesDepartement().flatMap((code) => {
+    const region = getRegionByDepartement(code);
+    return region ? [cheminDepartement(region.slug, code)] : [];
+  });
+  const chemins = ["/fr/equipe", ...hubs, "/fr/implantations", ...zones, ...departements];
   return revalidateAndPurge([...new Set(chemins)], revalidatePath, "equipe-mise-en-ligne");
 }

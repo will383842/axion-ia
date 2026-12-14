@@ -28,6 +28,9 @@ describe("revaliderPagesEquipeApresMiseEnLigne", () => {
     expect(chemins).toContain("/fr/equipe/conseillers");
     expect(chemins).toContain("/fr/implantations/pays-de-la-loire");
     expect(chemins).toContain("/fr/implantations/pays-de-la-loire/departement/44");
+    // Départements limitrophes d'un département à moins de 3 collaborateurs : pas laissés vides.
+    expect(chemins).toContain("/fr/implantations/pays-de-la-loire/departement/85");
+    expect(new Set(chemins).size).toBe(chemins.length);
     expect(r.cheminsRevalides).toEqual(chemins);
     expect(revalidateTagMock).toHaveBeenCalledWith("carte-collaborateurs", expect.anything());
   });

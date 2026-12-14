@@ -1519,6 +1519,16 @@ jobs:
         continue-on-error: true
         run: |
           set -uo pipefail
+          # Attend (5 min max, tours de 10 s) que la nouvelle version soit servie. Jamais bloquant.
+          servie=0
+          for _ in $(seq 1 30); do
+            sha=$(curl -fsSI --max-time 20 "${SITE}/fr" 2>/dev/null | tr -d '\r' | awk -F': ' 'tolower($1)=="x-axion-build-sha"{print $2}')
+            if [ -n "${sha}" ] && [[ "${GITHUB_SHA}" == "${sha}"* ]]; then servie=1; break; fi
+            sleep 10
+          done
+          if [ "${servie}" != "1" ]; then
+            echo "::warning::version non servie, revalidation tentée quand même"
+          fi
           if [ -z "${REVALIDATE_SECRET:-}" ]; then
             echo "::warning::REVALIDATE_SECRET absent — pages d'équipe non revalidées (l'ISR rattrape sous 1h)."
             exit 0
