@@ -57,7 +57,7 @@ export function lieuApresComplet(f: Pick<Lieu, "ville" | "departement">): string
  * H1 de la fiche : « Camille, collaboratrice Axion-IA.com à Lyon » ; ville masquée : « … dans le Rhône » ;
  * accord neutre : « Camille, de l'équipe Axion-IA.com à Lyon ».
  */
-export function titreFiche(f: Lieu): string[] {
+export function titreFiche(f: Lieu): string {
   const lieu = lieuApres(f);
   const base =
     f.accord === "f"
