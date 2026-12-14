@@ -5,6 +5,7 @@
  * jamais d'aperçu publié ; point de carte dès que le département est connu ; invalidation attendue AVANT le
  * signalement aux moteurs ; IndexNow seulement si l'interrupteur est allumé.
  */
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -360,9 +361,7 @@ describe("publierFicheEquipe", () => {
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
     // L-REG : la région et la ville de la personne sont purgées avec sa page.
     expect(m.revalider).toHaveBeenCalledWith("camille-lyon", [
-      "/fr/implantations/auvergne-rhone-alpes",
-      "/fr/implantations/auvergne-rhone-alpes/departement/69",
-      "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
     expect(m.ordre).toEqual(["revalider", "ping"]);
     expect(r).toMatchObject({ ok: true, moteursPrevenus: true });
