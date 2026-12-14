@@ -41,13 +41,11 @@ describe("rendrePagePublique", () => {
     expect(alerte.mock.calls[0]![1].error).toContain("ECONNRESET");
   });
   it("délai dépassé : null + alerte", async () => {
-    const fetcher = vi
-      .fn()
-      .mockRejectedValue(
-        Object.assign(new Error("The operation was aborted due to timeout"), {
-          name: "TimeoutError",
-        }),
-      );
+    const fetcher = vi.fn().mockRejectedValue(
+      Object.assign(new Error("The operation was aborted due to timeout"), {
+        name: "TimeoutError",
+      }),
+    );
     expect(await rendrePagePublique("m1", fetcher as never)).toBeNull();
     expect(alerte).toHaveBeenCalledTimes(1);
   });
