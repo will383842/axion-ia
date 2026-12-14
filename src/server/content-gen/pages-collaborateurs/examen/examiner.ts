@@ -98,7 +98,11 @@ export interface DepsExamen {
   lirePhoto?: (memberId: string, db: typeof prisma) => Promise<ImagePourModele | null>;
   construireDossier?: typeof construireDossierPage;
   /** Plan de l'analyste local (lot 8) ; `null` ou absent = pas de contrôle SEO local (lot 11). */
-  planLocal?: (memberId: string, db: typeof prisma) => Promise<PlanLocal | null>;
+  planLocal?: (
+    memberId: string,
+    db: typeof prisma,
+    analyseId?: string,
+  ) => Promise<PlanLocal | null>;
   /**
    * HTML RENDU de la page (aperçu signé, lisible avant la publication) et son adresse publique (lot G3). Absent ou `null` : pas de contrôle du rendu.
    * Les défauts sont des constats journalisés ; ils ne changent ni le verdict ni la publication.
@@ -114,7 +118,7 @@ export const depsExamenParDefaut = (): DepsExamen => ({
   visionActive: () => examenVisionActif(),
   relectureEcritureActive: () => relectureEcritureActive(),
   lirePhoto: (memberId, db) => lirePhotoP640(memberId, db),
-  planLocal: (memberId, db) => lirePlanLocal(memberId, db),
+  planLocal: (memberId, db, analyseId) => lirePlanLocal(memberId, db, analyseId),
   htmlRendu: (memberId) => rendrePagePublique(memberId),
 });
 
@@ -157,6 +161,11 @@ function classer(c: ConstatClasse): Constat | null {
 export async function executerExamen(
   examenId: string,
   deps: DepsExamen = depsExamenParDefaut(),
+  /**
+   * Plan du cycle courant (chef). `null` : aucun plan, même s'il en existe un d'un cycle précédent ;
+   * absent (lancement hors chef) : dernier plan terminé de la fiche.
+   */
+  plan?: { analyseId: string | null },
 ): Promise<IssueExamen> {
   const { db } = deps;
   const maintenant = deps.maintenant ?? (() => new Date());
@@ -632,7 +641,12 @@ export async function executerExamen(
       // Lot 11 : contrôles SEO locaux, seulement si l'analyse locale a rendu un plan pour cette fiche.
       let planLocal: PlanLocal | null = null;
       try {
-        planLocal = (await deps.planLocal?.(memberId, db)) ?? null;
+        planLocal =
+          plan === undefined
+            ? ((await deps.planLocal?.(memberId, db)) ?? null)
+            : plan.analyseId === null
+              ? null
+              : ((await deps.planLocal?.(memberId, db, plan.analyseId)) ?? null);
       } catch {
         planLocal = null;
       }

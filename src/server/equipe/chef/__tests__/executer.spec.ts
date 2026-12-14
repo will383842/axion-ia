@@ -430,6 +430,46 @@ describe("lot P0-1 : analyse locale (étape 4 bis)", () => {
     }
   });
 
+  it("plan du cycle : l'examen reçoit l'identifiant de l'analyse terminée de CE cycle", async () => {
+    const { deps, d } = monter({ analyse: true });
+    await executerChef("c1", deps);
+    expect(d.examiner.mock.calls[0]![1]).toEqual({ analyseId: "an1" });
+  });
+
+  it("panne, analyse non terminée ou éteinte ⇒ l'examen ne reçoit AUCUN plan (analyseId null)", async () => {
+    const panne = monter({ analyse: true });
+    panne.d.analyser.mockRejectedValue(new Error("equipe-textes : échec delai"));
+    await executerChef("c1", panne.deps);
+    expect(panne.d.examiner.mock.calls[0]![1]).toEqual({ analyseId: null });
+    const repli = monter({ analyse: true });
+    repli.d.analyser.mockResolvedValue("repli");
+    await executerChef("c1", repli.deps);
+    expect(repli.d.examiner.mock.calls[0]![1]).toEqual({ analyseId: null });
+    const eteinte = monter({ analyse: false });
+    await executerChef("c1", eteinte.deps);
+    expect(eteinte.d.examiner.mock.calls[0]![1]).toEqual({ analyseId: null });
+  });
+
+  it("expiration : la ligne d'analyse est reprise (repli) pour qu'elle n'écrive plus rien", async () => {
+    vi.useFakeTimers();
+    try {
+      const { db, deps, d } = monter({ analyse: true });
+      d.analyser.mockImplementation(() => new Promise(() => undefined));
+      const p = executerChef("c1", deps);
+      await vi.advanceTimersByTimeAsync(121_000);
+      await p;
+      expect(db.teamPageAmelioration.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: "an1", etat: { in: ["en_attente", "en_cours"] } },
+          data: expect.objectContaining({ etat: "repli", motif: "analyse_expiree" }),
+        }),
+      );
+      expect(d.examiner.mock.calls[0]![1]).toEqual({ analyseId: null });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("le plan n'est pas transmis au rédacteur : `ameliorer` ne reçoit que l'identifiant", async () => {
     const { deps, d } = monter({ analyse: true });
     d.analyser.mockResolvedValue({ motsCles: ["x"], angle: "y" });

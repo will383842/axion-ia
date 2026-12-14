@@ -323,6 +323,28 @@ describe("examen d'une page (orchestrateur)", () => {
     expect(b.examen["verdict"]).toBe("prete");
   });
 
+  it("3c bis · plan du cycle : analyseId null ⇒ aucun plan lu (même s'il en existe un ancien) ; identifiant ⇒ lecture bornée", async () => {
+    const planAncien = {
+      motsCles: ["plombier chauffagiste", "dépannage chaudière"],
+      angle: "Aider les artisans du bâtiment du Rhône à démarrer avec l'IA.",
+      villes: [],
+    };
+    const b1 = fausseBase();
+    const x1 = deps(b1, scenario(), [propre]);
+    const lire1 = vi.fn(async () => planAncien);
+    x1.d.planLocal = lire1;
+    await executerExamen(EXAMEN, x1.d, { analyseId: null });
+    expect(lire1).not.toHaveBeenCalled();
+    expect(JSON.stringify(b1.examen["raisons"] ?? [])).not.toContain("seo_motcle");
+    const b2 = fausseBase();
+    const x2 = deps(b2, scenario(), [propre]);
+    const lire2 = vi.fn(async () => planAncien);
+    x2.d.planLocal = lire2;
+    await executerExamen(EXAMEN, x2.d, { analyseId: "an1" });
+    expect(lire2.mock.calls[0]![2]).toBe("an1");
+    expect(JSON.stringify(b2.examen["raisons"])).toContain("seo_motcle_absent");
+  });
+
   it("3d · G3 : le contrôle du rendu est appelé avec la fiche examinée ; ses défauts sont journalisés, le verdict reste « prête »", async () => {
     const b = fausseBase();
     const { d } = deps(b, scenario(), [propre]);
