@@ -107,7 +107,7 @@ describe("GAB-2 : haut de page v2", () => {
   });
 
   it("page de Williams (dirigeant principal) : arche pleine largeur sur téléphone, tailles sans 240 px", () => {
-    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), { anneeArrivee: 2026 });
+    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2));
     const publique = fichePublique(fiche);
     if (!publique) throw new Error("fiche refusée");
     const { container } = render(
