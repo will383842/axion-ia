@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Plaquette identité visuelle Axion-IA.com : tout ce qui est visible</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Manrope,"Segoe UI",Arial,sans-serif;background:#f0e9da;color:#14100e;padding:24px}
+h1{font-size:26px;font-weight:800;margin-bottom:4px}p.n{margin-bottom:20px;color:#2a2520}
+.grille{display:grid;grid-template-columns:repeat(2,600px);gap:26px 24px}
+.fiche h2{font-size:15px;font-weight:800;margin-bottom:6px}
+.cadre{width:600px;height:338px;overflow:hidden;position:relative;border-radius:6px;box-shadow:0 2px 10px #0003}
+.cadre>.c{width:1200px;height:675px;position:absolute;left:0;top:0;transform:scale(.5);transform-origin:0 0;overflow:hidden}
+.mini{width:300px;height:169px;margin-top:8px;overflow:hidden;position:relative;border-radius:4px;box-shadow:0 1px 5px #0003}
+.mini>.c{width:1200px;height:675px;position:absolute;left:0;top:0;transform:scale(.25);transform-origin:0 0;overflow:hidden}
+.c{background:#faf8f3;font-family:Manrope,"Segoe UI",Arial,sans-serif}
+.logo{position:absolute;left:48px;top:40px;height:96px;background:#fff;border-radius:48px;padding:14px 30px;display:flex;align-items:center;box-shadow:0 2px 8px #0002}
+.logo img{height:68px}
+.t{position:absolute;left:48px;font-weight:800;letter-spacing:-2px;line-height:1.02}
+.t em{font-family:Georgia,serif;font-style:italic;font-weight:400}
+.pil{position:absolute;left:48px;padding:12px 26px;border-radius:40px;font-size:27px;font-weight:800;transform:rotate(-2.5deg)}
+.ph{position:absolute;left:48px;font-size:30px;font-weight:700}
+.sol{position:absolute;border-radius:50%}
+.voute{position:absolute;border-radius:200px 200px 0 0;overflow:hidden}
+.cachet{position:absolute;width:156px;height:156px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:800;line-height:1.1;padding:22px;transform:rotate(-8deg)}
+.pt{position:absolute;inset:0;background-image:radial-gradient(#ffffff22 2px,transparent 2px);background-size:26px 26px}
+.ptd{background-image:radial-gradient(#14100e33 2px,transparent 2px)}
+.sec{margin:34px 0 10px;font-size:22px;font-weight:800;border-top:3px solid #14100e;padding-top:10px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.note{font-size:14px;max-width:1260px;margin-bottom:12px}
+.goog{background:#fff;padding:14px;border-radius:10px;display:grid;grid-template-columns:repeat(4,300px);gap:10px}
+.goog .mini{margin:0}.goog .src{font-size:12px;color:#555;margin-top:3px}
+.ic{display:flex;gap:18px;align-items:center;background:#fff;padding:16px;border-radius:10px}
+.tab{background:#dee1e6;border-radius:10px 10px 0 0;padding:8px 14px;display:flex;gap:8px;align-items:center;font-size:13px;width:260px}
+</style></head><body><h1>Plaquette identité visuelle Axion-IA.com : tout ce qui est visible, ensemble</h1>
+<p class="n">Une seule charte : panneau encre + points, logo rectangle, titre blanc avec un mot de couleur souligné à la main, pastille inclinée, côté droit coloré selon le rôle. Tout ce qui apparaît dans Google Images, Bing, les aperçus de partage, les moteurs d'IA et les onglets suit cette plaquette.</p>
+<div class="sec">1 · Cartes de partage par rôle (générées automatiquement)</div><div class="grille" id="g"></div>
+<div class="sec">2 · L'équipe : fondateur et collaborateurs (même cadre, couleur de la famille)</div>
+<p class="note">Fondateur : orange et safran. Collaboratrice : prune et orange. Collaborateur : vert et anis. Accord non précisé : brique et safran. Aucune photo de collaborateur sur l'image du fondateur ; les silhouettes remplacent les photos dans cette maquette.</p><div class="grille" id="g2"></div>
+<div class="sec">3 · Comme dans Google Images (vignettes de 300 px, côte à côte)</div><div class="goog" id="g3"></div>
+<div class="sec">4 · Onglet du navigateur, favori et icône d'appli</div>
+<div class="ic"><div><div class="tab"><img src="icon.png" width="18" height="18"> Axion-IA.com</div><p class="note" style="margin-top:6px">Favicon actuel : un « A » blanc sur carré brique.</p></div><img src="apple.png" width="90" height="90" style="border-radius:20px"><p class="note" style="max-width:420px">Proposition : dériver toutes les icônes (16, 32, 48, 180, 192, 512) du fichier officiel d'icône d'appli de la charte, pas d'un « A » redessiné. Décision à valider.</p></div>
+<div class="sec">5 · Réseaux sociaux et autres formats</div><p class="note">Même cadre en 1080×1080, 1080×1350, 1080×1920, 1000×1500 et 1280×720, produits par le même module (lot 8). Leur maquette sera ajoutée après validation de cette plaquette.</p>
+<script>
+
+const L='<div class="logo"><img src="logo.svg" alt="Axion-IA.com"></div>';
+const arch=(a,b,c,x,y)=>`<div class="sol" style="left:${x}px;top:${y}px;width:110px;height:110px;background:${a};border-radius:110px 110px 0 0"></div><div class="sol" style="left:${x+120}px;top:${y+30}px;width:90px;height:80px;background:${b};border-radius:90px 90px 0 0"></div><div class="sol" style="left:${x+220}px;top:${y+10}px;width:100px;height:100px;background:${c};border-radius:100px 100px 0 0"></div>`;
+// carte: titre (html), accent (couleur du mot+souligné), pastille, fond droit, visuel droit
+const carte=(titre,acc,pil,pilbg,pilc,fond,visu,phrase)=>`<div class="c" style="background:#14100e">
+<div style="position:absolute;left:690px;top:0;width:510px;height:675px;background:${fond}"></div>
+<div class="pt" style="width:700px;right:auto"></div>
+<div class="sol" style="left:-200px;top:330px;width:760px;height:760px;background:radial-gradient(${acc}99,transparent 68%)"></div>
+<div class="sol" style="left:330px;top:-260px;width:700px;height:700px;background:radial-gradient(${(fond.match(/#[0-9a-fA-F]{6}/g)||[acc]).slice(-1)[0]}aa,transparent 66%)"></div>
+<svg style="position:absolute;left:560px;top:50px" width="64" height="64" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="${acc}"/></svg>
+<svg style="position:absolute;left:640px;top:600px" width="34" height="38" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#faf8f3" opacity=".85"/></svg>
+
+${L}
+<div class="t" style="top:176px;font-size:112px;color:#faf8f3;width:640px;letter-spacing:-3px">${titre}</div>
+<div style="position:absolute;left:48px;top:${phrase?'0':'0'}px"></div>
+<div class="pil" style="top:520px;background:${pilbg};color:${pilc}">${pil}</div>
+<div class="ph" style="top:596px;color:#faf8f3;font-size:28px">${phrase||"Votre contact IA pour les entreprises"}</div>
+${visu}</div>`;
+const sou=c=>`<span style="border-bottom:8px solid ${c};color:${c};display:inline-block;line-height:1.05">`;
+const R=[
+["Accueil / marque",carte(`L'IA qui fait grandir votre ${sou('#ff8f6b')}entreprise</span>,`,'#ff5a1f','Une équipe partout en France','#ffb000','#14100e','linear-gradient(135deg,#b23f16,#ff5a1f 70%,#ffb000)',
+ `<div class="sol" style="left:732px;top:50px;width:380px;height:380px;background:radial-gradient(#ffd27a,#ffb000 75%)"></div>${arch('#ffcfb0','#d4efb4','#faf8f3',760,440)}<div class="cachet" style="left:1010px;top:36px;background:#14100e;color:#ffb000">Une équipe partout en France</div>`).replace('font-size:112px','font-size:92px')],
+["Service (audit, interventions, un-à-un, sites…)",carte(`L'audit IA, ${sou('#ffb000')}sur place</span>`,'#ffb000','Pour les dirigeants de TPE et PME','#ffb000','#14100e','linear-gradient(135deg,#ff5a1f,#ff8a1f 60%,#ffb000)',
+ `<div class="sol" style="left:740px;top:130px;width:380px;height:380px;background:#fff2c8"></div><div style="position:absolute;left:830px;top:200px;font-size:210px">🔍</div>${arch('#14100e','#b0174a','#d4efb4',770,545)}`)],
+["Article (blog, actualités, guides)",carte(`Comment l'IA fait gagner du temps en ${sou('#d4efb4')}comptabilité</span>`,'#6fbf8c','Rubrique : Gestion','#ffb000','#14100e','linear-gradient(135deg,#1c5b38,#256e46)',
+ `<div class="voute" style="left:752px;top:80px;width:340px;height:540px;background:linear-gradient(160deg,#d4efb4,#6fbf8c);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;text-align:center;padding:30px;border:8px solid #14100e">Photo de la banque d'images</div>${arch('#ffcfb0','#ffd27a','#b0174a',1100,560).replace(/left:11[0-9]{2}px/,'left:1090px')}`.replace(/<div class="sol" style="left:12[0-9]{2}px[^>]*><\/div>/g,''))],
+["Ville (~2 000 pages)",carte(`L'IA pour les entreprises de ${sou('#ffb000')}Lyon</span>`,'#ffb000','Rendez-vous près de chez vous','#ffb000','#14100e','linear-gradient(135deg,#b23f16,#c24a1b)',
+ `<div style="position:absolute;left:740px;top:80px;width:400px;height:500px;background:#faf8f3;clip-path:polygon(38% 0,62% 6%,78% 4%,90% 22%,100% 36%,88% 52%,92% 70%,78% 82%,56% 100%,34% 90%,14% 94%,4% 74%,0 52%,12% 34%,8% 14%,24% 8%)"></div><div style="position:absolute;left:740px;top:80px;width:400px;height:500px;background-image:radial-gradient(#14100e33 3px,transparent 3px);background-size:24px 24px;clip-path:polygon(38% 0,62% 6%,78% 4%,90% 22%,100% 36%,88% 52%,92% 70%,78% 82%,56% 100%,34% 90%,14% 94%,4% 74%,0 52%,12% 34%,8% 14%,24% 8%)"></div><div class="sol" style="left:960px;top:360px;width:44px;height:44px;background:#b23f16;box-shadow:0 0 0 14px #b23f1644"></div><div class="cachet" style="left:990px;top:170px;background:#ffb000;color:#14100e;font-size:30px;width:180px;height:180px">Lyon</div>`)],
+["Citation",carte(`« L'IA doit servir ${sou('#eb8560')}l'activité réelle</span> »`,'#eb8560','Williams Jullin, fondateur','#ffb000','#14100e','linear-gradient(135deg,#ff5a1f,#ff8a1f 60%,#ffb000)',
+ `<div class="voute" style="left:752px;top:90px;width:340px;height:540px;background:url(fondateur.webp) center 12%/cover;box-shadow:0 0 0 10px #fff2c8,0 26px 40px #0004"></div>`).replace('font-size:112px','font-size:84px'),"Axion-IA.com"],
+["Événement (Journée IA, Tour de France IA)",carte(`La journée ${sou('#ffb000')}IA</span> de votre ville`,'#ffb000','Atelier en présentiel','#ffb000','#14100e','linear-gradient(135deg,#ffb000,#ffd27a)',
+ `<div class="sol" style="left:780px;top:130px;width:300px;height:300px;background:#14100e;color:#ffb000;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800"><span style="font-size:130px;line-height:1">12</span><span style="font-size:38px">MARS</span></div><div class="cachet" style="left:1000px;top:400px;background:#b23f16;color:#faf8f3;font-size:26px">Lyon</div>`)],
+["Offre (guide, appel de 45 min, livre) : refaite",carte(`Le guide de l'${sou('#ffb000')}IA</span> pour dirigeants`,'#ffb000','À télécharger','#ffb000','#14100e','linear-gradient(135deg,#ffcfb0,#ff8f6b)',
+ `<div class="sol" style="left:740px;top:60px;width:400px;height:400px;background:#fff2c8"></div><div style="position:absolute;left:800px;top:120px;width:290px;height:420px;background:#14100e;border-radius:14px;transform:rotate(-5deg);box-shadow:0 24px 40px #0005;padding:30px;color:#faf8f3"><div style="font-size:18px;font-weight:800;color:#ffb000">GUIDE 2026</div><div style="font-size:42px;font-weight:800;line-height:1.05;margin-top:14px">L'IA pour les <span style="color:#ffb000">dirigeants</span></div><div style="position:absolute;left:30px;bottom:30px;width:100px;height:100px;background:#ff5a1f;border-radius:100px 100px 0 0"></div></div><div class="cachet" style="left:1010px;top:40px;background:#b23f16;color:#faf8f3;font-size:22px">Guide PDF</div>`)],
+["Hub équipe / Rejoindre (sans portrait du fondateur)",carte(`Rejoignez l'${sou('#ffb000')}équipe</span>`,'#ffb000','Partout en France','#ffb000','#14100e','linear-gradient(135deg,#8c1d5e,#a3306f)',
+ `<div class="sol" style="left:740px;top:80px;width:400px;height:500px;background:#faf8f3;border-radius:50% 50% 45% 55%"></div><div class="sol" style="left:830px;top:240px;width:28px;height:28px;background:#ff5a1f"></div><div class="sol" style="left:980px;top:190px;width:28px;height:28px;background:#ffb000"></div><div class="sol" style="left:920px;top:400px;width:28px;height:28px;background:#1c5b38"></div><div class="sol" style="left:800px;top:380px;width:28px;height:28px;background:#8c1d5e"></div><div class="cachet" style="left:1010px;top:36px;background:#ffb000;color:#14100e">Une équipe partout en France</div>`)]
+];
+
+const sil=(c)=>`<div style="position:absolute;left:820px;top:180px;width:220px;height:220px;border-radius:50%;background:${c}"></div><div style="position:absolute;left:760px;top:410px;width:340px;height:240px;border-radius:170px 170px 0 0;background:${c}"></div>`;
+const E=[
+["Fondateur (version encre, validée sur proposition)",carte(`Williams Jullin,`.replace('Williams Jullin,',sou0('#ff8f6b')),'#ff5a1f',"Fondateur d'Axion-IA.com",'#b23f16','#faf8f3','linear-gradient(135deg,#ff5a1f,#ff8a1f 60%,#ffb000)',`<div class="sol" style="left:732px;top:40px;width:380px;height:380px;background:radial-gradient(#fff2c8,#ffd27a 72%)"></div><div class="voute" style="left:752px;top:90px;width:340px;height:540px;background:url(fondateur.webp) 50% 12%/cover;box-shadow:0 0 0 10px #fff2c8,0 26px 40px #0004"></div>${arch('#14100e','#b0174a','#d4efb4',1060,560).replace(/left:11[0-9]{2}px[^>]*><\/div>/g,'')}<div class="cachet" style="left:1010px;top:36px;background:#14100e;color:#ffb000">Une équipe partout en France</div>`,"Transformer profondément votre entreprise par l'IA")],
+["Collaboratrice (famille « elle »)",carte(sou0('#ff8f6b','Gaëlle,'),'#ff5a1f',"Collaboratrice IA à Nantes",'#e5a419','#14100e','linear-gradient(135deg,#2a0d22,#8c1d5e 62%,#a3306f)',`<div class="sol" style="left:732px;top:40px;width:380px;height:380px;background:radial-gradient(#f2c867,#e5a419 72%)"></div><div class="voute" style="left:752px;top:90px;width:340px;height:540px;background:#8c1d5e"></div><div class="cachet" style="left:1010px;top:36px;background:#e5a419;color:#14100e">Une équipe partout en France</div>`)],
+["Collaborateur (famille « lui »)",carte(sou0('#d6df7a','Thomas,'),'#bcc93c',"Collaborateur IA à Lyon",'#bcc93c','#14100e','linear-gradient(135deg,#0e2217,#1c5b38 62%,#256e46)',`<div class="sol" style="left:732px;top:40px;width:380px;height:380px;background:radial-gradient(#d6df7a,#bcc93c)"></div>${sil('#0e2217')}<div class="cachet" style="left:1010px;top:36px;background:#bcc93c;color:#14100e">Une équipe partout en France</div>`)],
+["Collaborateur·rice (accord non précisé)",carte(sou0('#ff5a1f','Camille,'),'#ffb000',"Collaborateur·rice IA à Lille",'#ffb000','#14100e','linear-gradient(135deg,#8c3010,#b23f16 60%,#c24a1b)',`<div class="sol" style="left:732px;top:40px;width:380px;height:380px;background:radial-gradient(#ffd27a,#ffb000)"></div>${sil('#8c3010')}<div class="cachet" style="left:1010px;top:36px;background:#ffb000;color:#14100e">Une équipe partout en France</div>`)]
+];
+function sou0(c,t){return `<span style="border-bottom:8px solid ${c};color:#faf8f3;display:inline-block;line-height:1.05">${t||'Williams<br>Jullin,'}</span>`}
+const tailles=[92,112,66,80,70,88,84,104];
+R.forEach((r,i)=>{r[1]=r[1].replace(/font-size:(112|92|84)px;color:#faf8f3/,'font-size:'+tailles[i]+'px;color:#faf8f3')});
+const put=(id,l)=>{const g=document.getElementById(id);l.forEach(([t,h])=>g.insertAdjacentHTML('beforeend',`<div class="fiche"><h2>${t}</h2><div class="cadre">${h}</div></div>`))};
+put('g',R);const T=[["",""],["Nantes · 44","16 ans de métier","#e5a419"],["Lyon · 69","9 ans de métier","#bcc93c"],["Lille · 59","12 ans de métier","#ffb000"]];
+const tile=(a,b,c)=>`<div style="position:absolute;left:48px;top:545px;width:210px;height:100px;border-radius:22px;background:#faf8f3;color:#14100e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:26px;text-align:center">${a}</div><div style="position:absolute;left:274px;top:545px;width:270px;height:100px;border-radius:22px;background:${c};color:#14100e;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;text-align:center;line-height:1.1;padding:0 14px">${b}</div>`;
+put('g2',E.map(([t,h],i)=>{
+ if(i===0){h=h.replace(/top:176px;font-size:112px/,'top:150px;font-size:132px').replace('top:520px;background:#b23f16','top:460px;background:#b23f16').replace('top:596px;color:#faf8f3;font-size:28px','top:570px;color:#faf8f3;font-size:25px')}
+ else{h=h.replace(/top:176px;font-size:112px/,'top:200px;font-size:'+(i===1?176:146)+'px').replace(/top:520px;background/,'top:410px;background').replace('top:596px;color:#faf8f3;font-size:28px','top:486px;color:#faf8f3;font-size:30px');h=h.replace(/<\/div>$/,tile(...T[i])+'</div>')}
+ return [t,h]}));
+const g3=document.getElementById('g3');[...R,...E].forEach(([t,h])=>g3.insertAdjacentHTML('beforeend',`<div><div class="mini">${h}</div><div class="src">axion-ia.com › ${t.split(' (')[0]}</div></div>`));
+</script></body></html>
