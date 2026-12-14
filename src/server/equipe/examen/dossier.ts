@@ -310,6 +310,8 @@ export async function construireDossierPage(
       dossier.reponseCourte,
       // Textes publics de vocabulaire (sous-titre, mention « depuis », JSON-LD) : contrôlés comme le reste.
       contenu.sousTitre,
+      // FAQ « client » (besoin + ville) : questions et réponses visibles, reprises telles quelles par le FAQPage.
+      ...contenu.faq.filter((q) => q.origine === "client").flatMap((q) => [q.question, q.answer]),
       ...(contenu.v2?.arrivee ? [mentionDepuis(publique.accord, contenu.v2.arrivee) ?? ""] : []),
       ...graphe
         .flatMap((n) => [n["jobTitle"], n["name"]])

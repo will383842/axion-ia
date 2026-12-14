@@ -67,8 +67,8 @@ describe("fiche d'un apporteur : le jobTitle n'est jamais public", () => {
   const graphe = buildGrapheCollaborateur(publique, contenu);
   const jsonld = JSON.stringify(graphe);
 
-  it("titre : « Camille, collaboratrice Axion-IA.com à <ville> », sans intitulé", () => {
-    expect(contenu.titreSeo).toMatch(/^Camille, collaboratrice Axion-IA\.com à /);
+  it("titre : « Camille, votre contact IA à <ville> », sans intitulé", () => {
+    expect(contenu.titreSeo).toMatch(/^Camille, votre contact IA .*à .* · Axion-IA\.com$/);
     expect(contenu.titreSeo).not.toContain("Apporteuse");
     expect(contenu.titreSeo.length).toBeLessThanOrEqual(60);
   });
