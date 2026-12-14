@@ -119,7 +119,7 @@ function rendreFiche() {
     terrain_phrase: "L'IA, c'est pour les grandes entreprises, pas pour nous.",
   });
   const m = membre(f);
-  const { fiche, contenu } = ficheDepuisMembre(m, { anneeArrivee: 2026 });
+  const { fiche, contenu } = ficheDepuisMembre(m, { arriveeLe: new Date("2026-03-01T10:00:00Z") });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
   const brut = renderToStaticMarkup(
