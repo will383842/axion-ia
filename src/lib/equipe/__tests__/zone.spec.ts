@@ -128,23 +128,27 @@ describe("cheminsZoneCollaborateur (purge)", () => {
   it("région seule quand la ville n'est pas choisie ou pas indexée", () => {
     expect(
       cheminsZoneCollaborateur({ departmentCode: "35", citySlug: "rennes", afficherVille: false }),
-    ).toEqual(["/fr/implantations/bretagne"]);
+    ).toEqual(["/fr/implantations/bretagne", "/fr/implantations/bretagne/departement/35"]);
     expect(
       cheminsZoneCollaborateur({ departmentCode: "35", citySlug: null, afficherVille: true }),
-    ).toEqual(["/fr/implantations/bretagne"]);
+    ).toEqual(["/fr/implantations/bretagne", "/fr/implantations/bretagne/departement/35"]);
     expect(
       cheminsZoneCollaborateur({
         departmentCode: "35",
         citySlug: "ville-inconnue",
         afficherVille: true,
       }),
-    ).toEqual(["/fr/implantations/bretagne"]);
+    ).toEqual(["/fr/implantations/bretagne", "/fr/implantations/bretagne/departement/35"]);
   });
 
   it("région puis ville quand la ville est choisie et indexée", () => {
     expect(
       cheminsZoneCollaborateur({ departmentCode: "35", citySlug: "rennes", afficherVille: true }),
-    ).toEqual(["/fr/implantations/bretagne", "/fr/implantations/bretagne/rennes"]);
+    ).toEqual([
+      "/fr/implantations/bretagne",
+      "/fr/implantations/bretagne/departement/35",
+      "/fr/implantations/bretagne/rennes",
+    ]);
   });
 
   it("rien si le département est inconnu ou absent", () => {
@@ -163,10 +167,11 @@ describe("cheminsZoneCollaborateur (purge)", () => {
       afficherVille: true,
     });
     const tous = cheminsPublicsFiche("alice", zone);
-    expect(tous.slice(0, 4)).toEqual([
+    expect(tous.slice(0, 5)).toEqual([
       "/fr/equipe/alice",
       "/fr/equipe",
       "/fr/implantations/bretagne",
+      "/fr/implantations/bretagne/departement/35",
       "/fr/implantations/bretagne/rennes",
     ]);
     expect(tous.length).toBeLessThanOrEqual(30);

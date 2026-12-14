@@ -95,6 +95,10 @@ describe("GAB-5 : où la personne intervient", () => {
     expect(r.liens).toEqual([
       { texte: "Axion-IA.com à Lyon", href: "/implantations/auvergne-rhone-alpes/lyon" },
       {
+        texte: "Axion-IA.com dans le Rhône",
+        href: "/implantations/auvergne-rhone-alpes/departement/69",
+      },
+      {
         texte: "Axion-IA.com en Auvergne-Rhône-Alpes",
         href: "/implantations/auvergne-rhone-alpes",
       },
@@ -103,18 +107,23 @@ describe("GAB-5 : où la personne intervient", () => {
     expect(r.texte).toContain("Camille intervient à Lyon et partout en France avec Axion-IA.com.");
   });
 
-  it("ville non indexée : deux liens, aucun lien de ville", () => {
+  it("ville non indexée : département et région, aucun lien de ville", () => {
     const r = rendre(
       membre({ citySlug: "nanterre", locationLabel: "Nanterre", departmentCode: "92" }),
     );
-    expect(r.liens).toHaveLength(2);
+    expect(r.liens).toHaveLength(3);
     expect(r.liens.some((l) => l.href?.split("/").length === 4)).toBe(false);
     expect(r.liens[0]?.texte).toMatch(/^Axion-IA.com (en|dans)/);
   });
 
   it("ville masquée : aucun lien de ville, aucun nom de ville dans le HTML, repli département", () => {
     const r = rendre(membre({ afficherVille: false }));
-    expect(r.liens).toHaveLength(2);
+    expect(r.liens).toHaveLength(3);
+    // Le département seul : lien vers sa page, jamais la ville.
+    expect(r.liens[0]).toEqual({
+      texte: "Axion-IA.com dans le Rhône",
+      href: "/implantations/auvergne-rhone-alpes/departement/69",
+    });
     expect(r.c.innerHTML).not.toContain("Lyon");
     expect(r.texte).toContain("Camille intervient dans le Rhône et partout en France");
   });

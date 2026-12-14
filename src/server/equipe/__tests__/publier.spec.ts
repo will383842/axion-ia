@@ -319,6 +319,7 @@ describe("publierFicheEquipe", () => {
     // L-REG : la région et la ville de la personne sont purgées avec sa page.
     expect(m.revalider).toHaveBeenCalledWith("camille-lyon", [
       "/fr/implantations/auvergne-rhone-alpes",
+      "/fr/implantations/auvergne-rhone-alpes/departement/69",
       "/fr/implantations/auvergne-rhone-alpes/lyon",
     ]);
     expect(m.ordre).toEqual(["revalider", "ping"]);

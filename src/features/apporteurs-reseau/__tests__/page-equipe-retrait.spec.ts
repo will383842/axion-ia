@@ -293,6 +293,7 @@ describe("retirerPageEquipeDeLApporteur", () => {
     expect(JSON.stringify(db.evenements)).not.toMatch(/camille/i);
     expect(revalider).toHaveBeenCalledWith("camille", [
       "/fr/implantations/bretagne",
+      "/fr/implantations/bretagne/departement/35",
       "/fr/implantations/bretagne/rennes",
     ]);
     // les chemins posés par ce module incluent le plan des fiches

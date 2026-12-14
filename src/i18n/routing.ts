@@ -469,6 +469,10 @@ export const routing = defineRouting({
     // pSEO Implantations (régions + villes >5000 hab + 5 DROM, ADR 0006)
     "/implantations": { fr: "/implantations", en: "/locations" },
     "/implantations/[region]": { fr: "/implantations/[region]", en: "/locations/[region]" },
+    "/implantations/[region]/departement/[code]": {
+      fr: "/implantations/[region]/departement/[code]",
+      en: "/locations/[region]/department/[code]",
+    },
     "/implantations/[region]/[ville]": {
       fr: "/implantations/[region]/[ville]",
       en: "/locations/[region]/[ville]",
