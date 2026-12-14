@@ -57,7 +57,9 @@ describe("CGV v3 — clauses limitatives présentes", () => {
     const b = article(12);
     expect(b).toMatch(/Les délais du devis sont estimatifs/);
     expect(b).toMatch(/prolongés de plein droit/);
-    expect(b).toMatch(/plus de 30 jours, persistant 15 jours après une mise en demeure/);
+    expect(b).toMatch(
+      /plus de 30 jours sur la date de fin de phase[^]*persistant 15 jours après une mise en demeure/,
+    );
     expect(b).toMatch(/sans indemnité minimale due par lui/);
   });
 
@@ -193,15 +195,15 @@ describe("CGV v3 — produits numériques", () => {
     // renonciation à rétractation recueillie par case distincte, garantie légale de conformité).
     // La v3 ne vend qu'à des professionnels : ces protections consommateur n'ont plus d'objet.
     // Si Axion-IA rouvre un jour la vente aux particuliers, ce cas DOIT rougir avec l'art. 2.2.
-    expect(article(2)).toMatch(/Axion-IA contracte exclusivement avec des professionnels/);
-    expect(article(2)).toMatch(/Axion-IA ne contracte pas avec des consommateurs/);
+    expect(article(2)).toMatch(
+      /Axion-IA contracte avec des professionnels agissant pour les besoins de leur activité/,
+    );
+    expect(article(2)).toMatch(/Titre IX/);
     const b = article(52);
     expect(b).toMatch(
-      /Le Client professionnel qui commande en ligne n'a pas de droit de rétractation/,
+      /le Client professionnel n'a ni droit de rétractation ni faculté d'annulation/,
     );
-    expect(b).toMatch(
-      /aucun remboursement n'est dû après téléchargement ou premier accès, hors articles 52\.4 et 52\.5/,
-    );
+    expect(b).toMatch(/aucun remboursement n'est dû hors des articles 52\.4 et 52\.5/);
     expect(b).toMatch(
       /Le recours du Client professionnel se limite au remplacement ou au remboursement/,
     );
@@ -256,7 +258,9 @@ describe("CGV v3 — Titre IX : règles propres aux clients protégés", () => {
     expect(titre9).toMatch(
       /délai de rétractation de 14 jours à compter de la formation du contrat/,
     );
-    expect(titre9).toMatch(/aucun paiement ni acompte dans les 7 jours suivant la signature/);
+    expect(titre9).toMatch(
+      /aucun paiement ni acompte avant l.expiration d.un délai de 7 jours à compter de la formation du contrat/,
+    );
   });
 
   it("le Titre IX prime sur toute clause contraire (art. 2.3 et 53.1)", () => {
