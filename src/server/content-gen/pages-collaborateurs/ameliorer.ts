@@ -18,6 +18,7 @@ import {
   MODELE_REDACTION,
   VERSION_CONSIGNE,
   VERSION_CONSIGNE_V2,
+  VERSION_CONSIGNE_V3,
   VERSION_CONTROLE_V2,
   construireConsigneControle,
   construireConsigneRedaction,
@@ -208,8 +209,16 @@ export async function executerAmelioration(
     } catch {
       v2 = false;
     }
+    // Lot D : consigne v3 (Journée IA d'abord) sous `equipe.redaction_v3` ; elle inclut tout ce que fait la v2.
+    let v3 = false;
+    try {
+      v3 = await interrupteurEquipeActif("equipe.redaction_v3");
+    } catch {
+      v3 = false;
+    }
+    if (v3) v2 = true;
     const choix = v2 ? choixEnvoyesAuModele(brutes) : [];
-    const versionConsigne = v2 ? VERSION_CONSIGNE_V2 : VERSION_CONSIGNE;
+    const versionConsigne = v3 ? VERSION_CONSIGNE_V3 : v2 ? VERSION_CONSIGNE_V2 : VERSION_CONSIGNE;
     const totalCaracteres = sections.reduce((n, s) => n + s.texte.length, 0);
 
     // 5. plafonds, puis 6. rédaction
@@ -247,6 +256,7 @@ export async function executerAmelioration(
     const { retenues, constats } = retenirSections(origine, amelioree, {
       villePropre: ville,
       ...(v2 ? { developpement: true } : {}),
+      ...(v3 ? { v3: true } : {}),
     });
     const aControler = Object.keys(retenues).filter((id) => retenues[id] !== origine[id]);
 

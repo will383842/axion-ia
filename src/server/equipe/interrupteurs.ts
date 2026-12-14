@@ -51,6 +51,8 @@ export const CLES_EQUIPE = {
   accordV3: "equipe.accord_v3",
   /** Choix à cliquer dans les questions de rédaction. Éteint par défaut. */
   redactionChoix: "equipe.redaction_choix",
+  /** Consigne du rédacteur v3 (`pc-redaction-v3`, Journée IA d'abord) et contrôles de formation. Éteint par défaut. */
+  redactionV3: "equipe.redaction_v3",
   /** « Demander une modification » d'une page en ligne. Éteint par défaut. */
   modificationPage: "equipe.modification_page",
   /**
