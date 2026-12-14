@@ -7,7 +7,6 @@
 import { z } from "zod";
 
 import { estSlugReserve } from "../donnees";
-import { normaliserMarque } from "../normaliser-marque";
 
 /**
  * F2 : catégorie OUVERTE (types créés en console). Ici la FORME seulement ; l'appartenance (liste figée ∪
@@ -94,8 +93,7 @@ const ficheBaseSchema = z
       .trim()
       .min(1)
       .max(120)
-      .refine(sansHtml, "Pas de HTML")
-      .transform(normaliserMarque),
+      .refine(sansHtml, "Pas de HTML"),
     headline: optionnel(200),
     bioMd: optionnel(2000),
     skills: liste(20, 60),

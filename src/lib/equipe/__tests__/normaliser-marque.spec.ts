@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { champsFicheSchema } from "../console/schemas";
 import { champsTypeSchema } from "../console/types-schemas";
 import { normaliserMarque } from "../normaliser-marque";
 import { motsInterdits } from "../garde-independance";
@@ -56,9 +57,22 @@ describe("plus de blocage pour « Axion-IA » sans « .com »", () => {
   });
   it("jamais de refus causé par la correction : texte à la limite", () => {
     const base = "Les collaborateurs d’Axion-IA";
-    const titreHub = base + "x".repeat(120 - base.length);
+    const titreHub = base + "x".repeat(160 - base.length);
     const r = champsTypeSchema.safeParse({ ...BASE, titreHub });
     expect(r.success).toBe(true);
+  });
+  it("un jobTitle de 120 caractères finissant par Axion-IA reste accepté, sans rallonge", () => {
+    const fin = " Axion-IA";
+    const jobTitle = "x".repeat(120 - fin.length) + fin;
+    expect(jobTitle).toHaveLength(120);
+    const r = champsFicheSchema.safeParse({
+      category: "conseiller",
+      firstName: "Marie",
+      jobTitle,
+    });
+    const echecJobTitle = !r.success && r.error.issues.some((i) => i.path[0] === "jobTitle");
+    expect(echecJobTitle).toBe(false);
+    if (r.success) expect(r.data.jobTitle.length).toBeLessThanOrEqual(120);
   });
   it("le contrôle ne bloque plus", () => {
     expect(motsInterdits("Avec Axion-IA, je travaille.", "public")).toEqual([]);
