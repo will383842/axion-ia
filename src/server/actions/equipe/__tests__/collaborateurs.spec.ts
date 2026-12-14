@@ -34,6 +34,7 @@ vi.mock("@/lib/equipe/hubs-type-lecture", () => ({
         ? ["/fr/equipe/developpeurs"]
         : [],
   cheminsHubDuMembre: async () => ["/fr/equipe/developpeurs"],
+  cheminsFichesDuMemeType: async () => [],
 }));
 vi.mock("@/server/equipe/publier", async (orig) => ({
   ...(await orig<typeof import("@/server/equipe/publier")>()),
