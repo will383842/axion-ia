@@ -14,6 +14,12 @@ const ENCRE = "#14100e"; // hex-ok: OG image
 const BRAISE = "#ff5a1f"; // hex-ok: OG image
 const BRIQUE = "#b23f16"; // hex-ok: OG image
 const SAFRAN = "#ffb000"; // hex-ok: OG image
+const PECHE = "#ffcfb0"; // hex-ok: OG image
+const AMBRE = "#ff8a1f"; // hex-ok: OG image
+const CREME = "#fff2c8"; // hex-ok: OG image
+const MIEL = "#ffd27a"; // hex-ok: OG image
+const FRAMBOISE = "#b0174a"; // hex-ok: OG image
+const LIME = "#d4efb4"; // hex-ok: OG image
 
 export type Ressources = { portraitSrc: string; logoSrc: string };
 
@@ -41,7 +47,7 @@ export function imageFondateur({ portraitSrc, logoSrc }: Ressources) {
       <div
         style={{
           ...abs(0, 0, 700, 630),
-          background: "radial-gradient(circle at 0% 100%, #ffcfb0 0%, rgba(255,207,176,0) 45%)",
+          background: `radial-gradient(circle at 0% 100%, ${PECHE} 0%, rgba(255,207,176,0) 45%)`,
         }}
       />
       <div
@@ -128,24 +134,24 @@ export function imageFondateur({ portraitSrc, logoSrc }: Ressources) {
       <div
         style={{
           ...abs(690, 0, 510, 630),
-          background: `linear-gradient(135deg, ${BRAISE} 0%, #ff8a1f 55%, ${SAFRAN} 100%)`,
+          background: `linear-gradient(135deg, ${BRAISE} 0%, ${AMBRE} 55%, ${SAFRAN} 100%)`,
         }}
       />
       <div
         style={{
           ...abs(732, 40, 380, 380),
           borderRadius: 190,
-          background: "radial-gradient(circle, #fff2c8 0%, #ffd27a 72%)",
+          background: `radial-gradient(circle, ${CREME} 0%, ${MIEL} 72%)`,
         }}
       />
       <div
         style={{ ...abs(1100, 330, 100, 300), background: ENCRE, borderRadius: "50px 50px 0 0" }}
       />
       <div
-        style={{ ...abs(712, 470, 90, 160), background: "#b0174a", borderRadius: "45px 45px 0 0" }}
+        style={{ ...abs(712, 470, 90, 160), background: FRAMBOISE, borderRadius: "45px 45px 0 0" }}
       />
       <div
-        style={{ ...abs(1010, 500, 80, 130), background: "#d4efb4", borderRadius: "40px 40px 0 0" }}
+        style={{ ...abs(1010, 500, 80, 130), background: LIME, borderRadius: "40px 40px 0 0" }}
       />
       <div
         style={{
