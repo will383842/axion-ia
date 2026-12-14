@@ -338,7 +338,7 @@ describe("examen d'une page (orchestrateur)", () => {
     expect(JSON.stringify(b1.examen["raisons"] ?? [])).not.toContain("seo_motcle");
     const b2 = fausseBase();
     const x2 = deps(b2, scenario(), [propre]);
-    const lire2 = vi.fn(async () => planAncien);
+    const lire2 = vi.fn(async (_m: string, _db: unknown, _analyseId?: string) => planAncien);
     x2.d.planLocal = lire2;
     await executerExamen(EXAMEN, x2.d, { analyseId: "an1" });
     expect(lire2.mock.calls[0]![2]).toBe("an1");
