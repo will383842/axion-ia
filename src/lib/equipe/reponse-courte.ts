@@ -4,6 +4,7 @@
  * lien de `llms.txt` et `ogImageAlt`.
  */
 import type { ContenuV2 } from "./contenu";
+import { listeExemples } from "./exemples-concrets";
 import {
   duDepartement,
   libelleLieuComplet,
@@ -12,9 +13,10 @@ import {
 } from "./departements";
 import type { FichePublique } from "./types";
 
-type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement">;
+type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement"> & { slug?: string };
 
-const MOTS_MAX = 60;
+/** `reponseQui` doit tenir en 280 à 450 caractères (regles.ts) : marge de sécurité. */
+const CARACTERES_MAX = 440;
 const PLAFOND_DEPUIS = 60;
 
 /** « à Lyon », « dans le Rhône », ou `null` si ni ville ni département connus. */
@@ -100,41 +102,47 @@ function liste(noms: ReadonlyArray<string>): string {
   return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
 }
 
-function nombreDeMots(t: string): number {
-  return t.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function assembler(f: Lieu, secteurs: ReadonlyArray<string>): string {
+function assembler(f: Lieu, secteurs: ReadonlyArray<string>, nbExemples = 3): string {
   const lieu = lieuApres(f);
   const dep = duDepartement(f.departement);
   const pronom = f.accord === "f" ? "Elle" : f.accord === "m" ? "Il" : f.nom;
-  const premiere =
-    f.accord === "n"
-      ? `${f.nom}, de l'équipe Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
-      : `${f.nom} est ${f.accord === "f" ? "une collaboratrice" : "un collaborateur"} d'Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
+  const collab = f.accord === "f" ? "une collaboratrice" : "un collaborateur";
   const zones: string[] = [];
   if (f.ville) zones.push(deVille(f.ville));
   if (dep && dep !== (f.ville ? deVille(f.ville) : "")) zones.push(dep);
   const zone = zones.length > 0 ? ` ${zones.join(" et ")}` : "";
-  const deuxieme = `${pronom} fait connaître Axion-IA.com aux dirigeants de TPE et de PME${zone}. Axion-IA.com est une start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils.`;
+  const exemples = listeExemples(f.slug ?? f.nom, nbExemples);
+  const premiere = `${f.nom} met à la disposition des dirigeants de TPE et de PME${zone} des solutions concrètes : ${exemples}.`;
+  const identite =
+    f.accord === "n"
+      ? `${f.nom} fait partie de l'équipe Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
+      : `${pronom} est ${collab} d'Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
+  const deuxieme = `${identite} Tout commence par la Journée IA : analyse le matin, formation l'après-midi, remboursement intégral si les gains identifiés restent sous le seuil annoncé.`;
   const troisieme = secteurs.length > 0 ? `${pronom} connaît bien ${liste(secteurs)}.` : "";
-  const derniere = "Pour en parler, écrivez à Axion-IA.com depuis cette page.";
+  const derniere = "Écrivez à Axion-IA.com depuis cette page.";
   return [premiere, deuxieme, troisieme, derniere].filter((p) => p !== "").join(" ");
 }
 
-/** Secteurs cités, dans l'ordre : 3 au plus, réduits un par un (jamais un nom coupé) au-delà de 60 mots. */
-function secteursCites(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string[] {
+/** Secteurs cités (3 au plus), puis exemples : réduits un par un jusqu'à tenir dans la limite. */
+function composer(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
   const noms = contenu.secteurs.slice(0, 3).map((s) => formeSecteur(s.nom));
-  while (noms.length > 1 && nombreDeMots(assembler(f, noms)) > MOTS_MAX) noms.pop();
-  return noms;
+  let nb = 3;
+  while (assembler(f, noms, nb).length > CARACTERES_MAX) {
+    if (nb > 2) nb--;
+    else if (noms.length > 1) noms.pop();
+    else if (nb > 1) nb--;
+    else if (noms.length > 0) noms.pop();
+    else break;
+  }
+  return assembler(f, noms, nb);
 }
 
 /**
- * Réponse courte (40 à 60 mots) de la page : une phrase qui dit qui, où, ce qu'Axion-IA.com fait,
+ * Réponse courte (280 à 450 caractères) de la page : une phrase qui dit qui, où, ce qu'Axion-IA.com fait,
  * et comment en parler. Fonction pure, appelée une fois par `ficheDepuisMembre`.
  */
 export function reponseCourte(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
-  return assembler(f, secteursCites(f, contenu));
+  return composer(f, contenu);
 }
 
 /**
