@@ -145,7 +145,7 @@ function composer(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
     else if (nb > 1) nb--;
     else if (!serre) serre = true;
     else if (fiche.ville)
-      fiche = { ...fiche, ville: undefined }; // nom de ville démesuré : le département reste
+      fiche = { ...fiche, ville: "" }; // nom de ville démesuré : le département reste
     else if (noms.length > 0) noms.pop();
     else break;
   }
