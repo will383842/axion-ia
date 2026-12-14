@@ -147,6 +147,9 @@ export interface Lieu {
   departementAPreciser?: boolean;
 }
 
+const TAILLE_PAGE = 200;
+const PAGES_LARGE_MAX = 10;
+
 const sansAccent = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 /** Clé de comparaison d'un nom de commune : sans accent, sans casse, sans tiret ni apostrophe, « St » → « saint ». */
@@ -197,11 +200,7 @@ function prefiltreNom(commune: string): Array<{ equals: string } | { contains: s
  * département rend le choix ambigu. Homonymes : texte libre et `departementAPreciser`, jamais un
  * département choisi au hasard. Accents, casse, tirets et arrondissements (« Lyon 3e ») sont tolérés.
  */
-export async function resoudreLieu(
-  tx: Tx,
-  saisie: string,
-  masquerVille = false,
-): Promise<Lieu> {
+export async function resoudreLieu(tx: Tx, saisie: string, masquerVille = false): Promise<Lieu> {
   const libre: Lieu = {
     citySlug: null,
     departmentCode: null,
@@ -229,29 +228,41 @@ export async function resoudreLieu(
   // centaines de noms voisins sans tri) ne sert que si l'égalité ne trouve rien, pour les variantes
   // d'accents ou de tirets que `equals` ne voit pas.
   const chercher = async <R extends { name?: string; nom?: string }>(
-    lire: (where: object) => Promise<R[] | undefined>,
+    lire: (where: object, page: { skip: number; take: number }) => Promise<R[] | undefined>,
     champ: "name" | "nom",
   ): Promise<R[]> => {
-    const exactes = memeNom(await lire(filtreNom(champ, true)));
+    const exactes = memeNom(await lire(filtreNom(champ, true), { skip: 0, take: 60 }));
     if (exactes.length > 0) return exactes;
-    return memeNom(await lire(filtreNom(champ, false)));
+    // Requête large : triée (ordre stable) et PARCOURUE page par page, jamais bornée à un échantillon
+    // arbitraire : « Saint-Etienne » (sans accent) doit trouver « Saint-Étienne » même derrière
+    // des centaines de noms voisins. Plafond de sécurité : 10 pages.
+    const trouvees: R[] = [];
+    for (let i = 0; i < PAGES_LARGE_MAX; i++) {
+      const page =
+        (await lire(filtreNom(champ, false), { skip: i * TAILLE_PAGE, take: TAILLE_PAGE })) ?? [];
+      trouvees.push(...memeNom(page));
+      if (page.length < TAILLE_PAGE) break;
+    }
+    return trouvees;
   };
 
   const villes = await chercher(
-    (where) =>
+    (where, page) =>
       tx.city.findMany({
         where,
         select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
-        take: 60,
+        orderBy: [{ name: "asc" }, { slug: "asc" }],
+        ...page,
       }),
     "name",
   );
   const communes = await chercher(
-    (where) =>
+    (where, page) =>
       tx.communeGeo.findMany({
         where,
         select: { nom: true, departement: true, latitude: true, longitude: true },
-        take: 60,
+        orderBy: [{ nom: "asc" }, { codeInsee: "asc" }],
+        ...page,
       }),
     "nom",
   );

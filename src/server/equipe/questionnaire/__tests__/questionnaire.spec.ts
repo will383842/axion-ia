@@ -268,8 +268,9 @@ describe("soumettreQuestionnaire", () => {
     m.city.findMany.mockResolvedValueOnce([
       { slug: "annecy", name: "Annecy", departmentCode: "74", latitude: 45.9, longitude: 6.12 },
     ]);
+    // G7 : la ville d'un apporteur reste masquée, donc prénom-département (jamais prénom-ville).
     await soumettreQuestionnaire(entree());
-    expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-annecy");
+    expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-haute-savoie");
     m.tm.create.mockClear();
     m.city.findMany
       .mockResolvedValueOnce([]) // ville : égalité
@@ -338,6 +339,50 @@ describe("soumettreQuestionnaire", () => {
     expect(r).toMatchObject({ citySlug: null, departmentCode: null, departementAPreciser: true });
     expect(m.geo.findMany).toHaveBeenCalledTimes(1);
     expect(exacte(m.geo.findMany.mock.calls[0]![0].where)).toBe(true);
+  });
+  it("« Saint-Etienne » sans accent : retrouve « Saint-Étienne » même derrière plus de 200 noms voisins", async () => {
+    const bruit = Array.from({ length: 450 }, (_, i) => ({
+      nom: `Saint-Etienne-de-Lieu-${String(i).padStart(3, "0")}`,
+      departement: "01",
+      latitude: 1,
+      longitude: 1,
+    }));
+    // « Saint-Étienne » trié APRÈS le bruit : seule la lecture page par page le voit.
+    const toutes = [
+      ...bruit,
+      { nom: "Saint-Étienne", departement: "42", latitude: 45.43, longitude: 4.39 },
+    ];
+    const exacte = (where: unknown) =>
+      ((where as { OR: Array<Record<string, { equals?: string }>> }).OR ?? []).every(
+        (c) => Object.values(c)[0]?.equals !== undefined,
+      );
+    m.geo.findMany.mockImplementation(
+      async ({ where, skip = 0, take }: { where: unknown; skip?: number; take: number }) =>
+        exacte(where) ? [] : toutes.slice(skip, skip + take),
+    );
+    for (const saisie of ["Saint-Etienne", "saint etienne", "St Etienne"]) {
+      const r = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, saisie);
+      expect(r).toMatchObject({ departmentCode: "42", locationLabel: "Saint-Étienne (42)" });
+      expect(r.departementAPreciser).toBeUndefined();
+    }
+  });
+  it("accents : « Sainte-Helene » → « Sainte-Hélène », « Saint-Medard » → « Saint-Médard » (pas d'homonyme)", async () => {
+    const lignes = [
+      { nom: "Sainte-Hélène", departement: "33", latitude: 1, longitude: 1 },
+      { nom: "Saint-Médard-en-Jalles", departement: "33", latitude: 1, longitude: 1 },
+      { nom: "Saint-Médard", departement: "32", latitude: 2, longitude: 2 },
+    ];
+    m.geo.findMany.mockImplementation(async ({ where }: { where: unknown }) =>
+      ((where as { OR: Array<Record<string, { equals?: string }>> }).OR ?? []).every(
+        (c) => Object.values(c)[0]?.equals !== undefined,
+      )
+        ? []
+        : lignes,
+    );
+    const h = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Sainte-Helene");
+    expect(h).toMatchObject({ departmentCode: "33", locationLabel: "Sainte-Hélène (33)" });
+    const md = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Saint-Medard");
+    expect(md).toMatchObject({ departmentCode: "32", locationLabel: "Saint-Médard (32)" });
   });
   it("City ne suffit pas : une autre commune du même nom ailleurs → département à préciser", async () => {
     m.city.findMany.mockResolvedValueOnce([
@@ -664,7 +709,7 @@ describe("G7 : ville masquée = centre du département", () => {
 
   it("resoudreLieu(…, true) : coordonnées du centre du département, jamais celles de la ville", async () => {
     m.city.findMany.mockResolvedValueOnce([annecy]).mockResolvedValueOnce(villesDuDepartement);
-    const lieu = await resoudreLieu(m as never, "Annecy", true);
+    const lieu = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Annecy", true);
     expect(lieu).toMatchObject({
       citySlug: "annecy",
       departmentCode: "74",
@@ -676,7 +721,7 @@ describe("G7 : ville masquée = centre du département", () => {
 
   it("resoudreLieu(…, false) : la position de la ville est gardée", async () => {
     m.city.findMany.mockResolvedValueOnce([annecy]);
-    const lieu = await resoudreLieu(m as never, "Annecy", false);
+    const lieu = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Annecy", false);
     expect(lieu).toMatchObject({ latitude: 45.9, longitude: 6.13 });
   });
 
