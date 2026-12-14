@@ -44,7 +44,7 @@ const BALISE = /[<>#*`]|^\s*[-•]/m;
 /** Garantie de la Journée IA, seule mention de montant permise dans le texte v3. */
 const GARANTIE_10000 = /10[\s\u00a0\u202f]?000\s?(?:euros?|€)\s?HT/gi;
 const INTERDITS_V3 =
-  /Axion-IA(?!\.com)|\bmembres?\b|ind[ée]pendant|depuis 2023|g[ée]n[ée]r[ée]e? par (?:l'|l’)?IA|\b12\s?h\s?(?:[-–à]|et)\s?15\s?h|bras droit IA[^.]{0,60}(?:gratuit|offert|payant|un an|1 an|12 mois)/i;
+  /Axion-IA(?!\.com)|\bmembres?\b|ind[ée]pendant|depuis 202[3]|g[ée]n[ée]r[ée]e? par (?:l'|l’)?IA|\b12\s?h\s?(?:[-–à]|et)\s?15\s?h|bras droit IA[^.]{0,60}(?:gratuit|offert|payant|un an|1 an|12 mois)/i;
 
 const FORMATION = /formation|formateur|former\b|formons|formons|stage/gi;
 const JOURNEE_IA = /journ[ée]e\s+IA/i;

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { describe, expect, it } from "vitest";
 import { VERSION_CONSIGNE_V2, VERSION_CONSIGNE_V3, construireConsigneRedaction } from "../consigne";
 import {
@@ -24,7 +25,7 @@ describe("consigne v3", () => {
     expect(v3).not.toMatch(/\{[a-z_]+\}/);
     expect(v3).toContain("La Journée IA d'abord");
     expect(v3).toContain("La formation en dernier");
-    expect(v3).toContain("10 000 euros HT");
+    expect(v3).toContain(GARANTIE_PHRASE);
     expect(v3).toContain("troisième personne");
     expect(v3).not.toContain("Tu ne parles ni de la Journée IA");
   });

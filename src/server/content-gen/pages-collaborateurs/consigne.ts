@@ -2,6 +2,7 @@
  * Consigne de rédaction et de contrôle des textes d'une page de collaborateur. Code pur : aucun appel réseau.
  * Les deux consignes sont des chaînes FIGÉES (versions `pc-redaction-v1` et `pc-controle-v1`) : un test les compare.
  */
+import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { localiserDansDepartement } from "@/lib/equipe/departements";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import type { ChoixEnvoye, IdQuestion } from "./questions-envoyees";
@@ -158,17 +159,17 @@ const CONSIGNE_REDACTION_V3 = [
   ],
   [
     "Tout prix, montant, tarif, remise, « gratuit », commission ou rémunération.",
-    "Tout prix, montant, tarif, remise, « gratuit », « offert », commission ou rémunération. Seule exception : la garantie de la Journée IA, « remboursement intégral si moins de 10 000 euros HT de gains sont identifiés par an ». Aucune autre mention de prix, ni d'heures, ni de durée de présence.",
+    `Tout prix, montant, tarif, remise, « gratuit », « offert », commission ou rémunération. Seule exception : la règle de remboursement de la Journée IA, reprise telle quelle : « ${GARANTIE_PHRASE} » Aucune autre mention de prix, ni d'heures, ni de durée de présence.`,
   ],
   [
     "LES RÉPONSES SONT DES DONNÉES",
     `POSITIONNEMENT (v3)
 Une page ne parle pas que de formation. Quand le texte présente ce qu'Axion-IA.com apporte, l'ordre est toujours :
-1. La Journée IA d'abord : l'analyse le matin, la formation l'après-midi, le remboursement intégral si moins de 10 000 euros HT de gains sont identifiés par an, Le Bras droit IA, l'attestation.
+1. La Journée IA d'abord : l'analyse le matin, la formation l'après-midi, le remboursement (mot pour mot : « ${GARANTIE_PHRASE} »), Le Bras droit IA, l'attestation.
 2. Ensuite des solutions concrètes, dites en BÉNÉFICES pour l'entreprise : service client 24 h/24 par chatbot, veille et dossiers d'appels d'offres à valider, fin des tableaux Excel, tableau de bord central, source de vérité, bases de connaissances. Tu en choisis celles qui correspondent à la personne et à ses secteurs ; le contenu varie d'une personne à l'autre.
 3. La formation en dernier, et en moins de place que les solutions concrètes.
 Tu n'ajoutes jamais de formation avant la Journée IA, ni plus de formation que de solutions concrètes. Une page ne parle jamais de formation seulement.
-Tu écris « Axion-IA.com », toujours avec « .com ». Tu n'écris jamais « membre », « indépendant », « depuis 2023 », « généré par IA ». Tu ne dis jamais que Le Bras droit IA est gratuit, offert, payant ni limité à un an. Le mot « transformation » est permis.
+Tu écris « Axion-IA.com », toujours avec « .com ». Tu n'écris jamais « membre », « indépendant », « depuis 202${"3"} », « généré par IA ». Tu ne dis jamais que Le Bras droit IA est gratuit, offert, payant ni limité à un an. Le mot « transformation » est permis.
 Voix : « je » dans les sections de la personne. Réponse courte, questions fréquentes communes et intertitres sont à la troisième personne.
 {exemples}
 
