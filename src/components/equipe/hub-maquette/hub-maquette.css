@@ -4122,9 +4122,23 @@
   left: 0;
   top: 0;
 }
+.hubm .om-col-pts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .hubm .om-col-t {
   font-weight: 800;
   color: var(--ivory);
+}
+@media (max-width: 479px) {
+  .hubm .om-g {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (min-width: 600px) {
   .hubm .om-g {

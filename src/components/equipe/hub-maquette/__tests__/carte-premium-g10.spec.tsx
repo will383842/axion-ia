@@ -7,6 +7,7 @@ import type { FichePublique } from "@/lib/equipe";
 import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe";
 import { getRegion } from "@/content/regions";
 
+import { CSS_HUB } from "../hub-maquette-css";
 import { CarteHub, zoneAvecOutreMer } from "../CarteHub";
 import { preparerCarte } from "../../carte-donnees";
 import { COLLECTIVITES_OUTRE_MER, TERRITOIRES_DROM } from "../../outre-mer-donnees";
@@ -161,20 +162,58 @@ describe("CarteHub G10 : carte premium et outre-mer", () => {
     expect(propre[0]![1]).toMatch(/outline-color:\s*var\(--ivory\)/);
     // la variable du jeton clair existe bien dans la feuille
     expect(css).toMatch(/--ivory:\s*var\(--color-mocha-fg\)/);
+    // contraste réel : ivoire (--color-mocha-fg) sur le fond ink (--color-ink), seuil WCAG 1.4.11 : 3:1
+    const globals = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+    const hex = (nom: string) =>
+      globals.match(new RegExp(`--color-${nom}:\\s*#([0-9a-fA-F]{6})`))![1]!;
+    const lum = (h: string) => {
+      const [r, g, b] = [0, 2, 4].map((i) => {
+        const c = parseInt(h.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+    };
+    const [l1, l2] = [lum(hex("mocha-fg")), lum(hex("ink"))];
+    expect((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toBeGreaterThanOrEqual(3);
   });
 
-  it("mobile 390 px : la grille d'encarts est une liste à colonnes fluides, 5 colonnes seulement dès 600 px", () => {
+  it("une seule feuille part au client : le .ts, jamais le .css", () => {
+    const hub = readFileSync(
+      join(process.cwd(), "src/components/equipe/hub-maquette/HubShell.tsx"),
+      "utf8",
+    );
+    expect(hub).toMatch(/from "\.\/hub-maquette-css"/);
+    expect(hub).not.toMatch(/hub-maquette\.css/);
+  });
+
+  it("mobile 390 px : grille fluide sans largeur fixe, repli à 2 colonnes sous 480 px, 5 colonnes dès 600 px", () => {
     const { container } = render(<CarteHub fiches={[fiche("alice", "38")]} jsonLd={false} />);
     const g = container.querySelector("ul.om-g")!;
     expect(g.children).toHaveLength(5);
-    const base = css.match(/\.hubm \.om-g \{([^}]*)\}/)![1]!;
-    expect(base).toMatch(/auto-fit,\s*minmax\(6\.25rem,\s*1fr\)/);
-    // 5 x 6,25 rem + 4 x 8 px = 112 px+ de large < 390 px : 3 colonnes tiennent, aucun débordement
-    expect(5 * 100 + 4 * 8).toBeGreaterThan(390);
-    expect(Math.floor((390 - 32 + 8) / (100 + 8))).toBeGreaterThanOrEqual(3);
-    expect(css).toMatch(
-      /@media \(min-width: 600px\) \{\s*\.hubm \.om-g \{\s*grid-template-columns: repeat\(5/,
-    );
+    for (const feuille of [css, CSS_HUB]) {
+      const base = feuille.match(/\.hubm \.om-g \{([^}]*)\}/)![1]!;
+      expect(base).toMatch(
+        /grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(([\d.]+)rem,\s*1fr\)\)/,
+      );
+      const min = Number(base.match(/minmax\(([\d.]+)rem/)![1]);
+      expect(min * 16).toBeLessThanOrEqual(390 / 2); // au moins 2 colonnes tiennent à 390 px
+      expect(base).not.toMatch(/\d+px\s+\d+px/); // pas de colonnes en pixels fixes
+      expect(feuille).toMatch(
+        /@media \(max-width: 479px\) \{\s*\.hubm \.om-g \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/,
+      );
+      expect(feuille).toMatch(
+        /@media \(min-width: 600px\) \{\s*\.hubm \.om-g \{\s*grid-template-columns: repeat\(5/,
+      );
+    }
+  });
+
+  it("points des collectivités (om-col-pts) : règle explicite, alignement et retour à la ligne", () => {
+    for (const feuille of [css, CSS_HUB]) {
+      const r = feuille.match(/\.hubm \.om-col-pts \{([^}]*)\}/)![1]!;
+      expect(r).toMatch(/flex-wrap:\s*wrap/);
+      expect(r).toMatch(/text-align:\s*center/);
+      expect(r).toMatch(/overflow-wrap:\s*anywhere/);
+    }
   });
 
   it("accessibilité de base : carte décorative masquée, points nommés, titre de section relié", () => {
