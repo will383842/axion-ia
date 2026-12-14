@@ -36,6 +36,8 @@ export const MES_SUPPORTS = {
   quand: "Quand :",
   pourQui: "Pour qui :",
   telecharger: "Télécharger le PDF",
+  /** Le second bouton d'une fiche à remettre : le fichier prévu pour un imprimeur en ligne (fond perdu 3 mm). */
+  telechargerImprimeur: "PDF pour l'imprimeur",
   ouvrir: "Ouvrir",
   /**
    * « Mes outils en ligne » : gardé. Signature d'e-mail, visuels de publication, textes à publier et logo n'existent
@@ -53,7 +55,17 @@ export const MES_SUPPORTS = {
   conseilsTitre: "Conseils",
   imprimerChezMoiTitre: "Imprimer chez moi",
   imprimerChezMoi:
-    "Papier A4 blanc de 90 g ou plus, impression couleur, « taille réelle » (pas « ajuster à la page »).",
+    "Papier blanc de 90 g ou plus au format de la fiche (A4 pour une fiche A4, A5 pour une fiche A5), impression couleur, « taille réelle » (pas « ajuster à la page »). Prenez « Télécharger le PDF ».",
+  /** Le guide « Commander mes fiches » : une fiche = un fichier = un flyer. Aucun prix, aucune promesse de couleur. */
+  commanderFichesTitre: "Commander mes fiches",
+  commanderFichesIntro: "Cinq étapes, avec n'importe quel imprimeur en ligne.",
+  commanderFichesEtapes: [
+    "Une fiche, un fichier, un flyer : commandez un flyer par fiche, au format de la fiche (A4, 210 × 297 mm, ou A5, 148 × 210 mm). Le format est écrit sous son titre.",
+    "Importez le « PDF pour l'imprimeur » tel quel, sans le redimensionner ni le recadrer : il porte déjà 3 mm de fond perdu de chaque côté, et aucun trait de coupe.",
+    "Une seule fiche par fichier : ne réunissez pas plusieurs fiches sur une même feuille. Commandez chaque fiche séparément.",
+    "Regardez bien l'aperçu avant de payer : nom, téléphone, QR code, rien ne doit être coupé.",
+    "Scannez le QR code d'une épreuve avant de commander en nombre.",
+  ],
   vide: (q: string) =>
     `Aucune fiche ne correspond à « ${q} ». Essayez « journée », « formation » ou « audit ».`,
   voirToutes: "Voir toutes les fiches",

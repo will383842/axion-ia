@@ -329,7 +329,7 @@ function Combine({ taille, fond, trait }: { taille: number; fond: string; trait:
 function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string }) {
   const W = mm(L + 2 * fp);
   const c = m.couleurs;
-  const hauteur = 41 + fp;
+  const hauteur = 44 + fp;
   const nomLong = m.nomComplet.length > 24;
   return (
     <View style={{ width: W, height: mm(hauteur), flexShrink: 0 }}>
@@ -339,7 +339,7 @@ function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string })
           flexDirection: "row",
           paddingHorizontal: mm(MARGE + fp),
           paddingTop: mm(2.6),
-          paddingBottom: mm(2.6 + fp),
+          paddingBottom: mm(5 + fp),
           alignItems: "center",
           justifyContent: "space-between",
           height: mm(hauteur),
@@ -438,8 +438,8 @@ function BandeauJour({ c, fp }: { c: CouleursAffiche; fp: number }) {
       style={{
         backgroundColor: c.clair,
         flexDirection: "row",
-        paddingTop: mm(1.4 + fp),
-        paddingBottom: mm(1.4),
+        paddingTop: mm(5 + fp),
+        paddingBottom: mm(1),
         paddingHorizontal: mm(MARGE + fp),
         flexShrink: 0,
       }}
@@ -580,7 +580,7 @@ function Legende({
 function Recto({ m, fp }: { m: ModeleAffiche; fp: number }) {
   const W = mm(L + 2 * fp);
   const c = m.couleurs;
-  const hauteurHero = 109;
+  const hauteurHero = 101.5;
   const largeurVedette = LARGEUR;
   const hauteurVedette = 31.5;
   const bd = BRAS_DROIT;
@@ -589,7 +589,7 @@ function Recto({ m, fp }: { m: ModeleAffiche; fp: number }) {
       <BandeauJour c={c} fp={fp} />
       <View style={{ width: W, height: mm(hauteurHero), flexShrink: 0 }}>
         <FondSombre w={W} h={mm(hauteurHero)} c={c} id="hr" liseré />
-        <View style={{ paddingTop: mm(3), paddingHorizontal: mm(MARGE + fp) }}>
+        <View style={{ paddingTop: mm(1.5), paddingHorizontal: mm(MARGE + fp) }}>
           <View
             style={{
               flexDirection: "row",
@@ -990,7 +990,7 @@ function TuileGain({ g }: { g: (typeof GAINS_RECTO)[number] }) {
       >
         {g.val.haut ? (
           <Texte
-            style={ts(7.5, K.texteDoux, { fontWeight: 500, lineHeight: 1.15, textAlign: "right" })}
+            style={ts(8, K.texteDoux, { fontWeight: 500, lineHeight: 1.15, textAlign: "right" })}
           >
             {t(g.val.haut)}
           </Texte>
@@ -1007,7 +1007,7 @@ function TuileGain({ g }: { g: (typeof GAINS_RECTO)[number] }) {
         </Texte>
         {g.val.bas ? (
           <Texte
-            style={ts(7.5, K.texteDoux, { fontWeight: 500, lineHeight: 1.15, textAlign: "right" })}
+            style={ts(8, K.texteDoux, { fontWeight: 500, lineHeight: 1.15, textAlign: "right" })}
           >
             {t(g.val.bas)}
           </Texte>
