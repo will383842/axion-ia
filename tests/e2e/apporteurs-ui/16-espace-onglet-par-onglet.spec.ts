@@ -226,7 +226,7 @@ test.describe("@apporteur parcours 16 — « Ma page web » (390 px)", () => {
           ? "Camille"
           : nom === "lieu"
             ? "Lyon"
-            : "Je présente Axion IA aux dirigeants de PME que je rencontre dans mon réseau depuis plusieurs années, avec simplicité, et je garde le contact avec eux après chaque rendez-vous. ".repeat(
+            : "Je présente Axion IA aux dirigeants de PME que je rencontre dans mon entourage depuis plusieurs années, avec simplicité, et je garde le contact avec eux après chaque rendez-vous. ".repeat(
                 3,
               );
       await champ.fill(valeur.slice(0, 700));
