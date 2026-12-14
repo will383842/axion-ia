@@ -288,9 +288,9 @@ export function CartePersonne({
         ) : null}
       </div>
       {phrase ? <p className="phr">{phrase}</p> : null}
-      <Link href={href as never} className="voir">
+      <a href={href} className="voir">
         Voir la page de {fiche.nom} <Fleche />
-      </Link>
+      </a>
     </article>
   );
 }

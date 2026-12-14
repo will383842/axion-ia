@@ -570,6 +570,13 @@ export default async function About({ params }: Props) {
               : {}),
           }))}
         />
+        {isFr ? (
+          <p className="mt-8 text-center">
+            <Link href="/equipe" className="text-terracotta underline">
+              Toute l'équipe d'Axion-IA.com, fondée par {FOUNDER.fullName}
+            </Link>
+          </p>
+        ) : null}
       </Section>
 
       {/* Infographies reçues pour cette page — après la carte de Williams (section « Équipe »). */}
