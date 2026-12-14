@@ -3,9 +3,13 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { revalidateAndPurge, type ResultatInvalidation } from "@/server/cache/revalidate-and-purge";
 
+import { getRegionByDepartement } from "@/content/villes/core";
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
+import { listPublishedMembers } from "./collaborateurs";
 import { cheminsPublicsFiche } from "./chemins-publics";
-import { cheminsHubDuMembre } from "./hubs-type-lecture";
+import { cheminsHubDeCategorie, cheminsHubDuMembre } from "./hubs-type-lecture";
+import { tousLesCodesDepartement } from "./departements-limitrophes";
+import { cheminDepartement, cheminsZoneCollaborateur } from "./zone";
 
 export { cheminsPublicsFiche };
 
@@ -42,4 +46,27 @@ export function expirerCarteCollaborateurs(): void {
   } catch {
     // Hors contexte Next (worker, script) : rien à expirer ici.
   }
+}
+
+/**
+ * Après une mise en ligne : revalide TOUT ce qui liste des collaborateurs (liste `/fr/equipe`, hubs par type,
+ * pages région, département et ville des implantations, carte). Le build tourne sur la base factice
+ * (`stub.invalid`) : ces pages sortent pré-rendues VIDES et restaient ainsi jusqu'à `revalidate` (1 h).
+ * Les chemins sont calculés ici, depuis la base réelle, pour ne jamais dériver d'une liste recopiée.
+ * Les fiches individuelles ne sont pas listées (elles ne dépendent pas d'une liste vide).
+ */
+export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatInvalidation> {
+  expirerCarteCollaborateurs();
+  const membres = await listPublishedMembers();
+  const categories = [...new Set(membres.map((m) => m.category))];
+  const hubs = (await Promise.all(categories.map((c) => cheminsHubDeCategorie(c)))).flat();
+  const zones = membres.flatMap((m) => cheminsZoneCollaborateur(m));
+  // Un département de moins de 3 collaborateurs affiche les limitrophes puis la région : on revalide donc
+  // TOUS les départements, après les zones (priorité de purge à /fr/equipe et aux hubs).
+  const departements = tousLesCodesDepartement().flatMap((code) => {
+    const region = getRegionByDepartement(code);
+    return region ? [cheminDepartement(region.slug, code)] : [];
+  });
+  const chemins = ["/fr/equipe", ...hubs, "/fr/implantations", ...zones, ...departements];
+  return revalidateAndPurge([...new Set(chemins)], revalidatePath, "equipe-mise-en-ligne");
 }
