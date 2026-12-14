@@ -1214,6 +1214,7 @@ function describeRegistrationNumber(value: string): string {
  * - F6S et Crunchbase : fiches corrigées et relues à la main (arbitrage A4, 2026-08-16) ;
  *   leur vérification automatique est impossible (mur anti-robot).
  * - YouTube : chaîne officielle.
+ * - Instagram et TikTok : comptes personnels du fondateur, exclus (ils restent sur la Person).
  */
 export const ORGANIZATION_SAME_AS: readonly string[] = [
   CONTACT_PUBLIC.linkedinEntreprise,
@@ -1224,9 +1225,7 @@ export const ORGANIZATION_SAME_AS: readonly string[] = [
   "https://www.f6s.com/axion-ia1",
   "https://www.crunchbase.com/organization/axion-ia",
   "https://www.youtube.com/@Axion-IA-com",
-  // G10 : Instagram et TikTok du fondateur (mêmes URL que `FOUNDER.profilsSociaux`).
-  FOUNDER.instagram,
-  FOUNDER.tiktok,
+  // Instagram et TikTok sont des comptes de Williams Jullin : ils vont sur la Person (FOUNDER.profilsSociaux), jamais ici, sinon l'entreprise et la personne deviennent une seule entité.
   // Profil pro Pinterest, créé le 26/11/2026.
   "https://www.pinterest.com/axion_ia/",
 ];
