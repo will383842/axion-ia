@@ -16,6 +16,7 @@ vi.mock("../hubs-type-lecture", () => ({
   cheminsHubDuMembre: vi.fn(async () => []),
 }));
 
+import { MAX_URLS_PAR_PURGE } from "@/server/cache/revalidate-and-purge";
 import { revaliderPagesEquipeApresMiseEnLigne } from "../revalider";
 
 describe("revaliderPagesEquipeApresMiseEnLigne", () => {
@@ -35,13 +36,18 @@ describe("revaliderPagesEquipeApresMiseEnLigne", () => {
     expect(revalidateTagMock).toHaveBeenCalledWith("carte-collaborateurs", expect.anything());
   });
 
-  it("revalide les plans du site, EN DERNIER (le plafond de purge coupe la fin)", async () => {
+  it("les plans du site sont dans les 30 PREMIERS chemins (le plafond de purge coupe la fin)", async () => {
     await revaliderPagesEquipeApresMiseEnLigne();
     const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);
-    expect(chemins.slice(-3)).toEqual([
+    // Garde : la liste complète dépasse bien le plafond, sinon le test ne prouverait rien.
+    expect(chemins.length).toBeGreaterThan(MAX_URLS_PAR_PURGE);
+    const premiers = chemins.slice(0, MAX_URLS_PAR_PURGE);
+    for (const plan of [
       "/sitemap/pages.xml",
       "/sitemaps/images-equipe.xml",
       "/sitemap-index.xml",
-    ]);
+    ]) {
+      expect(premiers).toContain(plan);
+    }
   });
 });
