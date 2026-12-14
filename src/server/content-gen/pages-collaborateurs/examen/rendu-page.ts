@@ -1,15 +1,16 @@
 /**
- * Rendu HTML de la page publique d'une fiche, côté serveur (lot G3) : lit la page telle que le site la sert
- * (`/fr/equipe/<slug>`, origine `SITE_URL`) pour que `controlerRendu` examine le vrai HTML.
+ * Rendu HTML de la page d'une fiche, côté serveur (lot G3) : lit `/fr/equipe/<slug>?apercu=<jeton>` (origine
+ * `SITE_URL`) pour que `controlerRendu` examine le vrai HTML, y compris AVANT la première publication.
  *
- * L'examen a lieu AVANT la mise en ligne : l'adresse publique d'une fiche non publiée répond 404 par construction
- * (`resoudreFicheEquipe` ne lit que les fiches publiées). Une fiche non publiée rend donc `null` SANS alerte (une
- * ligne de journal le dit), sans quoi chaque première publication enverrait une fausse alerte. L'aperçu de la
- * console est derrière une session d'administration : le serveur ne peut pas le lire.
+ * L'examen a lieu avant la mise en ligne : l'adresse publique d'une fiche non publiée répond 404. On lit donc
+ * l'aperçu signé (HMAC de l'id de la fiche, valable 10 min, `noindex`, `no-store`) que le site sert même non
+ * publiée, et seulement avec un jeton valide. Le jeton ne sort jamais de cette fonction : l'adresse rendue est
+ * l'adresse publique, sans jeton.
  *
- * Repli propre pour une fiche publiée : si la page ne se rend pas (404, erreur réseau, délai), on renvoie `null` ET
- * on alerte (journal + incident) : ce n'est jamais un blocage silencieux, et jamais un blocage de l'examen.
+ * Repli propre : sans secret exploitable, ou si la page ne se rend pas (404, erreur réseau, délai), on renvoie
+ * `null` ET on alerte (journal + incident) : jamais un blocage silencieux, jamais un blocage de l'examen.
  */
+import { creerJetonApercu } from "@/lib/equipe/apercu-signe";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -34,20 +35,19 @@ export async function rendrePagePublique(
   try {
     const m = await prisma.teamMember.findUnique({
       where: { id: memberId },
-      select: { slug: true, status: true },
+      select: { slug: true },
     });
     if (!m?.slug) {
       await alerterRenduImpossible(memberId, "fiche ou adresse introuvable");
       return null;
     }
-    if (m.status !== "publie") {
-      console.info(
-        `[pages-collaborateurs] rendu de la page non lu (${memberId}) : fiche non publiée, sa page publique n'existe pas encore`,
-      );
+    const jeton = creerJetonApercu(memberId);
+    if (!jeton) {
+      await alerterRenduImpossible(memberId, "aucun secret exploitable pour signer l'aperçu");
       return null;
     }
     const url = `${SITE_URL.replace(/\/+$/, "")}/fr/equipe/${m.slug}`;
-    const r = await fetcher(url, {
+    const r = await fetcher(`${url}?apercu=${encodeURIComponent(jeton)}`, {
       headers: { accept: "text/html" },
       signal: AbortSignal.timeout(DELAI_MS),
     });

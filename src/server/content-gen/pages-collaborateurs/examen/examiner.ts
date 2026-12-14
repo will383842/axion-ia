@@ -100,7 +100,7 @@ export interface DepsExamen {
   /** Plan de l'analyste local (lot 8) ; `null` ou absent = pas de contrôle SEO local (lot 11). */
   planLocal?: (memberId: string, db: typeof prisma) => Promise<PlanLocal | null>;
   /**
-   * HTML RENDU de l'aperçu de la page et son adresse (lot G3). Absent ou `null` : pas de contrôle du rendu.
+   * HTML RENDU de la page (aperçu signé, lisible avant la publication) et son adresse publique (lot G3). Absent ou `null` : pas de contrôle du rendu.
    * Les défauts sont des constats journalisés ; ils ne changent ni le verdict ni la publication.
    */
   htmlRendu?: (memberId: string) => Promise<{ html: string; url: string } | null>;

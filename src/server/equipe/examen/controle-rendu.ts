@@ -1,5 +1,5 @@
 /**
- * Contrôle du HTML RENDU d'un aperçu de page d'apporteur (lot G3, 13/12/2026) : code pur, aucun accès base ni
+ * Contrôle du HTML RENDU de la page d'un apporteur (aperçu signé) (lot G3, 13/12/2026) : code pur, aucun accès base ni
  * réseau. Il renvoie une liste de défauts (code + message français). Ce sont des CONSTATS : ils ne bloquent jamais
  * la publication (seule la photo bloque, cf. `publier.ts`). L'examen (`examiner.ts`) les JOURNALISE
  * seulement, à partir du HTML lu par `rendu-page.ts` ; rien ne les affiche encore dans la console.
