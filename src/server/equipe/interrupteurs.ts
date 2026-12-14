@@ -370,6 +370,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume: "les questions de rédaction proposent des choix à cliquer",
     eteint: "questions de rédaction actuelles, texte libre",
   },
+  [CLES_EQUIPE.redactionV3]: {
+    nom: "Consigne du rédacteur v3",
+    allume:
+      "la rédaction met la Journée IA d'abord, puis les solutions concrètes, la formation en dernier",
+    eteint: "consigne de rédaction précédente",
+  },
   [CLES_EQUIPE.afficheJourneeIaApporteur]: {
     nom: "Affiche Journée IA des apporteurs",
     allume: "l'affiche A4 (PDF à son nom) apparaît dans « Mes supports » et se télécharge",
