@@ -3985,16 +3985,12 @@ export const CSS_HUB = `.hubm {
 }
 .hubm .fr-p {
   stroke-width: 1.6;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42));
 }
-.hubm .fr-reflet {
-  fill: none;
-  stroke: var(--color-paper);
-  stroke-opacity: 0.55;
-  stroke-width: 0.6;
-  stroke-linejoin: round;
-  transform: translate(-1.5px, -1.5px);
-  pointer-events: none;
+@media (max-width: 640px) {
+  .hubm .fr-p {
+    filter: none;
+  }
 }
 .hubm .om {
   margin-top: 1rem;
@@ -4105,6 +4101,28 @@ export const CSS_HUB = `.hubm {
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--color-hm-ivoire-doux);
+}
+.hubm .om-col a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.hubm .om-col a:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 2px;
+}
+.hubm .om-c .pt.omr {
+  position: relative;
+  left: auto;
+  top: auto;
+  display: inline-block;
+  vertical-align: middle;
+  width: 44px;
+  height: 44px;
+  margin: 0 0.25rem;
+}
+.hubm .om-c .pt.omr .dot {
+  left: 0;
+  top: 0;
 }
 .hubm .om-col-t {
   font-weight: 800;

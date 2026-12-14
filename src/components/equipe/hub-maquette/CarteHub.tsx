@@ -11,7 +11,12 @@ import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
 import { FOND_FRANCE_PATH } from "../fond-france";
 import { RAYON_COURONNE, preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
-import { COLLECTIVITES_OUTRE_MER, TERRITOIRES_DROM, cheminRegionDrom } from "../outre-mer-donnees";
+import {
+  COLLECTIVITES_OUTRE_MER,
+  TERRITOIRES_DROM,
+  cheminCollectivite,
+  cheminRegionDrom,
+} from "../outre-mer-donnees";
 import { libelleRole } from "../libelle-role";
 import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./roles";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
@@ -307,7 +312,6 @@ function CarteTracee({
                   </linearGradient>
                 </defs>
                 <path className="fr-p" d={FOND_FRANCE_PATH} />
-                <path className="fr-reflet" d={FOND_FRANCE_PATH} />
               </svg>
               {metropole.map((a) => {
                 const multi = a.personnes.length > 1;
@@ -501,12 +505,32 @@ function EncartsOutreMer({
       {avecCollectivites ? (
         <p className="om-col">
           <span className="om-col-t">Autres territoires&nbsp;:</span>{" "}
-          {COLLECTIVITES_OUTRE_MER.map((c, i) => (
-            <span key={c.code}>
-              {i > 0 ? ", " : ""}
-              {c.nom}
-            </span>
-          ))}
+          {COLLECTIVITES_OUTRE_MER.map((c, i) => {
+            const amas = outreMer.find((a) => a.outreMer === c.code);
+            return (
+              <span key={c.code} className="om-c" data-code={c.code}>
+                {i > 0 ? ", " : ""}
+                <a href={cheminCollectivite()}>{c.nom}</a>
+                {amas
+                  ? amas.personnes.map((f) => (
+                      <Point
+                        key={f.slug}
+                        f={f}
+                        amas={amas}
+                        x={0}
+                        y={0}
+                        rang={rangDe.get(f.slug) ?? 0}
+                        multi={false}
+                        href={hrefFiche}
+                        miniFiches={miniFiches}
+                        dansEncart
+                        coteEncart="d"
+                      />
+                    ))
+                  : null}
+              </span>
+            );
+          })}
         </p>
       ) : null}
     </section>

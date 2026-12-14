@@ -51,15 +51,20 @@ export const TERRITOIRES_DROM: ReadonlyArray<TerritoireDrom> = [
   },
 ];
 
-/** Collectivités d'outre-mer sans contour ni page propre : une liste, jamais un point. */
-export const COLLECTIVITES_OUTRE_MER: ReadonlyArray<{ code: string; nom: string }> = [
+/** Collectivités d'outre-mer sans contour ni page propre : un lien vers l'index des implantations, et un point listé si quelqu'un y travaille. */
+export const COLLECTIVITES_OUTRE_MER = [
   { code: "975", nom: "Saint-Pierre-et-Miquelon" },
   { code: "977", nom: "Saint-Barthélemy" },
   { code: "978", nom: "Saint-Martin" },
+  { code: "986", nom: "Wallis-et-Futuna" },
   { code: "987", nom: "Polynésie française" },
   { code: "988", nom: "Nouvelle-Calédonie" },
-  { code: "986", nom: "Wallis-et-Futuna" },
-];
+] as const;
+
+export type CodeCollectivite = (typeof COLLECTIVITES_OUTRE_MER)[number]["code"];
+
+/** Lien d'une collectivité : l'index des implantations (aucune page régionale n'existe pour elles). */
+export const cheminCollectivite = (): string => "/fr/implantations";
 
 /** Page de la région d'un territoire (existe pour les cinq DROM), page du département en second lien. */
 export const cheminRegionDrom = (t: TerritoireDrom): string => `/fr/implantations/${t.region}`;

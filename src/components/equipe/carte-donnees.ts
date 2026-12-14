@@ -1,4 +1,5 @@
 import { REGIONS } from "@/content/regions";
+import { COLLECTIVITES_OUTRE_MER, type CodeCollectivite } from "./outre-mer-donnees";
 import {
   HAUTEUR_CARTE,
   SLUGS_RESERVES,
@@ -21,7 +22,10 @@ export const DISTANCE_FUSION = 2 * RAYON_COURONNE_ENCART;
 
 /** Les cinq départements d'outre-mer présentables dans l'encart. */
 export const CODES_OUTRE_MER = ["971", "972", "973", "974", "976"] as const;
-export type CodeOutreMer = (typeof CODES_OUTRE_MER)[number];
+export type CodeDrom = (typeof CODES_OUTRE_MER)[number];
+/** Collectivités d'outre-mer : listées avec un lien, et un point si quelqu'un y travaille (pas de silhouette). */
+const CODES_COLLECTIVITES: readonly string[] = COLLECTIVITES_OUTRE_MER.map((c) => c.code);
+export type CodeOutreMer = CodeDrom | CodeCollectivite;
 
 export const ENCART = { x: 12, largeurFente: 76, hauteur: 104, marge: 12 } as const;
 /** Haut de l'encart d'outre-mer (bas-gauche, hors du tracé de la métropole). */
@@ -83,8 +87,8 @@ function depDeLaVille(ville: string | undefined, villes: ReadonlyArray<VilleConn
   return deps.size === 1 ? ([...deps][0] ?? "") : "";
 }
 
-const estOutreMer = (c: string): c is CodeOutreMer =>
-  (CODES_OUTRE_MER as readonly string[]).includes(c);
+const estDrom = (c: string): c is CodeDrom => (CODES_OUTRE_MER as readonly string[]).includes(c);
+const estOutreMer = (c: string): c is CodeOutreMer => estDrom(c) || CODES_COLLECTIVITES.includes(c);
 
 /** Ordre de lecture : les régions métropolitaines par nom, puis l'outre-mer dans l'ordre des codes. */
 function rangRegion(cle: string): number {
@@ -117,9 +121,10 @@ export function preparerCarte(
   for (const f of fiches.filter((f) => estPlacable(f, avecDirigeant))) {
     const lieu = { ville: f.ville ?? null, departement: normalise(f.departement) || null };
     const dep = normalise(f.departement) || depDeLaVille(f.ville, villes);
-    const coord = coordonneesDe(lieu, villes);
-    if (!coord) continue;
     const outreMer = estOutreMer(dep) ? dep : null;
+    // Une collectivité n'a pas de coordonnées : elle est comptée et listée sans être projetée.
+    if (!outreMer && !coordonneesDe(lieu, villes)) continue;
+    if (outreMer && estDrom(outreMer) && !coordonneesDe(lieu, villes)) continue;
     const pos = outreMer ? null : positionSurCarte(lieu, villes);
     if (!outreMer && !pos) continue; // hors métropole sans département d'outre-mer connu : pas de point
     places.push({ f, dep, ville: (f.ville ?? "").trim(), outreMer, pos });
@@ -180,12 +185,14 @@ export function preparerCarte(
     const premier = g.ps[0];
     if (!premier) return [];
     const centre =
-      g.outreMer !== null
-        ? {
-            x: ENCART.x + ENCART.largeurFente * (presentsOM.indexOf(g.outreMer) + 0.5),
-            y: ENCART_HAUT + 44,
-          }
-        : (g.centre as PointCarte);
+      g.outreMer !== null && !estDrom(g.outreMer)
+        ? { x: ENCART.x, y: ENCART_HAUT }
+        : g.outreMer !== null
+          ? {
+              x: ENCART.x + ENCART.largeurFente * (presentsOM.indexOf(g.outreMer) + 0.5),
+              y: ENCART_HAUT + 44,
+            }
+          : (g.centre as PointCarte);
     const villesDuGroupe = new Set(g.ps.map(cleVilleDe));
     const regionsDuGroupe = new Set(g.ps.map(regionCleDe));
     const ancre =
@@ -222,6 +229,6 @@ export function preparerCarte(
     regions,
     total: places.length,
     parCategorie: [...compte.entries()].map(([categorie, nombre]) => ({ categorie, nombre })),
-    outreMerPresent: presentsOM.length > 0,
+    outreMerPresent: groupes.some((g) => g.outreMer !== null),
   };
 }

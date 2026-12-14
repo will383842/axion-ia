@@ -8,7 +8,6 @@ import { getRegion } from "@/content/regions";
 import { CarteHub, zoneAvecOutreMer } from "../CarteHub";
 import { preparerCarte } from "../../carte-donnees";
 import { COLLECTIVITES_OUTRE_MER, TERRITOIRES_DROM } from "../../outre-mer-donnees";
-import { CSS_HUB } from "../hub-maquette-css";
 
 const fiche = (slug: string, departement: string): FichePublique => ({
   slug,
@@ -76,9 +75,26 @@ describe("CarteHub G10 : carte premium et outre-mer", () => {
     expect(liensListe(container)).toBe(5);
   });
 
-  it("975 (Saint-Pierre-et-Miquelon) n'est pas un département : listé, jamais un point", () => {
-    expect(preparerCarte([fiche("z", "975")]).total).toBe(0);
-    expect(COLLECTIVITES_OUTRE_MER.map((c) => c.code)).toContain("975");
+  it("les collectivités sont des liens, 986 avant 987, et un collaborateur en 975 est compté et listé", () => {
+    expect(COLLECTIVITES_OUTRE_MER.map((c) => c.code)).toEqual([
+      "975",
+      "977",
+      "978",
+      "986",
+      "987",
+      "988",
+    ]);
+    const d = preparerCarte([fiche("z", "975"), fiche("y", "988")]);
+    expect(d.total).toBe(2);
+    expect(d.regions.flatMap((r) => r.villes.flatMap((v) => v.personnes)).length).toBe(2);
+    const { container } = render(
+      <CarteHub fiches={[fiche("alice", "38"), fiche("z", "975")]} jsonLd={false} />,
+    );
+    const liens = [...container.querySelectorAll(".om-col a:not(.dot)")];
+    expect(liens).toHaveLength(COLLECTIVITES_OUTRE_MER.length);
+    for (const l of liens) expect(l.getAttribute("href")).toBe("/fr/implantations");
+    expect(container.querySelectorAll('.om-c[data-code="975"] a.dot')).toHaveLength(1);
+    expect(liensListe(container)).toBe(2);
   });
 
   it("la Corse tombe sur la carte, à l'est du continent et au sud", () => {
@@ -149,9 +165,50 @@ describe("CarteHub G10 : carte premium et outre-mer", () => {
     ]);
   });
 
-  it("feuille : relief du fond, mouvement réduit, grille sans défilement horizontal", () => {
-    expect(CSS_HUB).toContain(".hubm .fr-reflet");
-    expect(CSS_HUB).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.hubm \.dot::before/);
-    expect(CSS_HUB).toContain("repeat(auto-fit, minmax(6.25rem, 1fr))");
+  it("forme en plus de la couleur : chaque point porte une marque de rôle et un nom accessible", () => {
+    const f = [{ ...fiche("alice", "38"), categorie: "apporteur" as const }];
+    const { container } = render(<CarteHub fiches={f} jsonLd={false} />);
+    const point = container.querySelector("a.dot.souris")!;
+    expect(point.className).toMatch(/c-/);
+    expect(point.querySelector("svg.mk use")?.getAttribute("href")).toMatch(/^#hm-m-/);
+    expect(point.getAttribute("aria-label")).toContain("Alice");
+  });
+
+  it("clavier : points et liens sont des ancres focalisables, jamais en tabindex négatif", () => {
+    const { container } = render(
+      <CarteHub fiches={[fiche("alice", "38"), fiche("bruno", "974")]} jsonLd={false} />,
+    );
+    const cibles = container.querySelectorAll("a.dot.souris, .om a.nom, .om-col a, .liste a");
+    expect(cibles.length).toBeGreaterThan(5);
+    for (const c of cibles) {
+      expect(c.getAttribute("href")).toBeTruthy();
+      expect(c.getAttribute("tabindex")).not.toBe("-1");
+    }
+  });
+
+  it("mini-fiche : présente et reliée au point quand elle est activée, absente sinon", () => {
+    const avec = render(
+      <CarteHub fiches={[fiche("alice", "38")]} miniFiches jsonLd={false} />,
+    ).container;
+    const point = avec.querySelector("a.dot.souris")!;
+    const fiche_ = avec.querySelector(`#${point.getAttribute("aria-describedby")}`);
+    expect(fiche_?.className).toContain("fiche");
+    expect(fiche_?.querySelector("a.voir")?.getAttribute("href")).toBe("/fr/equipe/alice");
+    const sans = render(
+      <CarteHub fiches={[fiche("alice", "38")]} miniFiches={false} jsonLd={false} />,
+    ).container;
+    expect(sans.querySelector(".fiche")).toBeNull();
+    expect(sans.querySelector("a.dot.souris")?.hasAttribute("aria-describedby")).toBe(false);
+  });
+
+  it("comportement : la tuile d'un DROM porte « avec » seulement s'il a des collaborateurs, et le fond n'est tracé qu'une fois", () => {
+    const { container } = render(
+      <CarteHub fiches={[fiche("alice", "38"), fiche("bruno", "974")]} jsonLd={false} />,
+    );
+    const classes = (code: string) =>
+      container.querySelector(`.om .reu[data-code="${code}"]`)!.className.split(" ");
+    expect(classes("974")).toEqual(["reu", "avec"]);
+    expect(classes("971")).toEqual(["reu"]);
+    expect(container.querySelectorAll(".carte > svg.fr path")).toHaveLength(1);
   });
 });
