@@ -1,0 +1,34 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const revalidatePathMock = vi.fn();
+const revalidateTagMock = vi.fn();
+vi.mock("next/cache", () => ({
+  revalidatePath: (...a: unknown[]) => revalidatePathMock(...a),
+  revalidateTag: (...a: unknown[]) => revalidateTagMock(...a),
+}));
+vi.mock("../collaborateurs", () => ({
+  listPublishedMembers: vi.fn(async () => [
+    { category: "conseiller", departmentCode: "44", citySlug: "nantes", afficherVille: true },
+  ]),
+}));
+vi.mock("../hubs-type-lecture", () => ({
+  cheminsHubDeCategorie: vi.fn(async () => ["/fr/equipe/conseillers"]),
+  cheminsHubDuMembre: vi.fn(async () => []),
+}));
+
+import { revaliderPagesEquipeApresMiseEnLigne } from "../revalider";
+
+describe("revaliderPagesEquipeApresMiseEnLigne", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("revalide la liste, les hubs de type, les zones et expire la carte", async () => {
+    const r = await revaliderPagesEquipeApresMiseEnLigne();
+    const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);
+    expect(chemins).toContain("/fr/equipe");
+    expect(chemins).toContain("/fr/equipe/conseillers");
+    expect(chemins).toContain("/fr/implantations/pays-de-la-loire");
+    expect(chemins).toContain("/fr/implantations/pays-de-la-loire/departement/44");
+    expect(r.cheminsRevalides).toEqual(chemins);
+    expect(revalidateTagMock).toHaveBeenCalledWith("carte-collaborateurs", expect.anything());
+  });
+});
