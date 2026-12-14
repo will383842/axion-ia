@@ -25,7 +25,7 @@ export async function portraitEnVoute(
   const h = VOUTE.h * k;
   const r = l / 2;
   const masque = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="${h}"><path fill="#fff" d="M0 ${h}V${r}A${r} ${r} 0 0 1 ${l} ${r}V${h}Z"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="${h}"><path fill="#fff" d="M0 ${h}V${r}A${r} ${r} 0 0 1 ${l} ${r}V${h}Z"/></svg>`, // hex-ok: image rendue hors Tailwind (OG)
   );
   let fond: Buffer;
   if (webp) {

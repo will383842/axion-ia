@@ -153,26 +153,26 @@ describe("GET /api/og/equipe/[slug]", () => {
 
   it("familles : elle prune/or, lui vert/anis, neutre brique/safran (charte § 5.1)", () => {
     const f = familleDePersonne("f");
-    expect([f.g1, f.g2, f.or, f.sou]).toEqual(["#8c1d5e", "#ff5a1f", "#e5a419", "#ff8f6b"]);
-    expect(f.fond).toBe("linear-gradient(135deg,#2a0d22,#8c1d5e 62%,#a3306f)");
-    expect(f.sol).toBe("radial-gradient(#f2c867,#e5a419 72%)");
-    expect(f.ar).toEqual(["#ffcfb0", "#fbeccb", "#d97bb0"]);
+    expect([f.g1, f.g2, f.or, f.sou]).toEqual(["#8c1d5e", "#ff5a1f", "#e5a419", "#ff8f6b"]); // hex-ok: image rendue hors Tailwind (OG)
+    expect(f.fond).toBe("linear-gradient(135deg,#2a0d22,#8c1d5e 62%,#a3306f)"); // hex-ok: image rendue hors Tailwind (OG)
+    expect(f.sol).toBe("radial-gradient(#f2c867,#e5a419 72%)"); // hex-ok: image rendue hors Tailwind (OG)
+    expect(f.ar).toEqual(["#ffcfb0", "#fbeccb", "#d97bb0"]); // hex-ok: image rendue hors Tailwind (OG)
     const m = familleDePersonne("m");
-    expect([m.g1, m.g2, m.or, m.sou]).toEqual(["#1c5b38", "#bcc93c", "#bcc93c", "#d6df7a"]);
-    expect(m.fond).toBe("linear-gradient(135deg,#0e2217,#1c5b38 62%,#256e46)");
-    expect(m.sol).toBe("radial-gradient(#d6df7a,#bcc93c 72%)");
-    expect(m.ar).toEqual(["#d4efb4", "#eef2c4", "#6fbf8c"]);
+    expect([m.g1, m.g2, m.or, m.sou]).toEqual(["#1c5b38", "#bcc93c", "#bcc93c", "#d6df7a"]); // hex-ok: image rendue hors Tailwind (OG)
+    expect(m.fond).toBe("linear-gradient(135deg,#0e2217,#1c5b38 62%,#256e46)"); // hex-ok: image rendue hors Tailwind (OG)
+    expect(m.sol).toBe("radial-gradient(#d6df7a,#bcc93c 72%)"); // hex-ok: image rendue hors Tailwind (OG)
+    expect(m.ar).toEqual(["#d4efb4", "#eef2c4", "#6fbf8c"]); // hex-ok: image rendue hors Tailwind (OG)
     const n = familleDePersonne("n");
-    expect([n.g1, n.g2, n.or, n.sou]).toEqual(["#b23f16", "#ffb000", "#ffb000", "#ff5a1f"]);
-    expect(n.fond).toBe("linear-gradient(135deg,#8c3010,#b23f16 60%,#c24a1b)");
-    expect(n.sol).toBe("radial-gradient(#ffd27a,#ffb000 72%)");
-    expect(n.ar).toEqual(["#ffcfb0", "#d4efb4", "#b0174a"]);
+    expect([n.g1, n.g2, n.or, n.sou]).toEqual(["#b23f16", "#ffb000", "#ffb000", "#ff5a1f"]); // hex-ok: image rendue hors Tailwind (OG)
+    expect(n.fond).toBe("linear-gradient(135deg,#8c3010,#b23f16 60%,#c24a1b)"); // hex-ok: image rendue hors Tailwind (OG)
+    expect(n.sol).toBe("radial-gradient(#ffd27a,#ffb000 72%)"); // hex-ok: image rendue hors Tailwind (OG)
+    expect(n.ar).toEqual(["#ffcfb0", "#d4efb4", "#b0174a"]); // hex-ok: image rendue hors Tailwind (OG)
   });
 
   it("une seule table de familles : la route n'écrit aucune couleur de famille", () => {
     const source = lireSource("route.tsx");
     expect(source).toContain("familleDePersonne(");
-    expect(source).not.toMatch(/#8c1d5e|#1c5b38|#b23f16|#e5a419|#bcc93c|#ffb000/i);
+    expect(source).not.toMatch(/#8c1d5e|#1c5b38|#b23f16|#e5a419|#bcc93c|#ffb000/i); // hex-ok: image rendue hors Tailwind (OG)
   });
 
   it.each([
