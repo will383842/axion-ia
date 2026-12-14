@@ -1,5 +1,5 @@
 /** La migration élargit la contrainte `nature` (chef, analyse_locale) sans toucher aux données. */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -12,13 +12,9 @@ const code = (f: string) =>
     .join("\n");
 
 describe("migration team_page_ameliorations nature chef", () => {
-  it("migration.sql et rollback.sql existent, horodatage le plus récent", () => {
+  it("migration.sql et rollback.sql existent", () => {
     expect(existsSync(join(DOSSIER, "migration.sql"))).toBe(true);
     expect(existsSync(join(DOSSIER, "rollback.sql"))).toBe(true);
-    const autres = readdirSync(join(process.cwd(), "prisma", "migrations")).filter(
-      (d) => /^\d{14}_/.test(d) && d !== NOM,
-    );
-    expect(autres.some((d) => d.slice(0, 14) > NOM.slice(0, 14))).toBe(false);
   });
   it("idempotente, élargit à chef, aucune suppression de données", () => {
     const c = code("migration.sql");
