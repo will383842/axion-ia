@@ -2,6 +2,7 @@
  * Contrôles déterministes d'une section améliorée : sans réseau. Une section qui a un constat garde le texte d'origine.
  */
 import { faitsAbsentsDesReponses } from "@/lib/equipe/fidelite-faits";
+import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { motsInterdits } from "@/lib/equipe/garde-independance";
 import { detecterTutoiement } from "../quality/vouvoiement";
 import {
@@ -40,7 +41,7 @@ const BALISE = /[<>#*`]|^\s*[-•]/m;
 export function controlerSection(
   id: IdQuestion,
   origine: string,
-  amelioree: string,
+  ameliorePropre: string,
   opts: {
     max: number;
     villePropre: string | null;
@@ -50,6 +51,7 @@ export function controlerSection(
 ): CodeConstat[] {
   if (estJamaisAuModele(id)) return ["question_interdite"];
   if (!questionsEnvoyeesAuModele().some((q) => q.id === id)) return ["section_inconnue"];
+  const amelioree = corrigerMarque(ameliorePropre);
   const c: CodeConstat[] = [];
   if (amelioree.trim() === "") return ["vide"];
   // Lot 2b (consigne v2) : une réponse courte (< 200 caractères) peut être développée jusqu'à 3 fois sa longueur.
@@ -78,7 +80,10 @@ export function controlerSection(
   ) {
     c.push("coordonnee");
   }
-  if (motsInterdits(amelioree, "public", { villePropre: opts.villePropre }).length > 0) {
+  if (
+    motsInterdits(amelioree, "public", { villePropre: opts.villePropre, marqueCorrigee: true })
+      .length > 0
+  ) {
     c.push("mot_interdit");
   }
   if (/grenoble/i.test(amelioree) && !/grenoble/i.test(opts.villePropre ?? "")) c.push("grenoble");
@@ -119,9 +124,9 @@ export function retenirSections(
         : ["vide" as const];
     if (c.length > 0) {
       constats[id] = c;
-      retenues[id] = o;
+      retenues[id] = corrigerMarque(o);
     } else {
-      retenues[id] = a as string;
+      retenues[id] = corrigerMarque(a as string);
     }
   }
   return { retenues, constats };

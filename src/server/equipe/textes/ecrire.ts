@@ -3,6 +3,7 @@
  * Aucune mise à jour de `texte`, aucune suppression (l'effacement passe par la cascade de la clé étrangère).
  * Ce module n'importe rien du code d'amélioration des textes ; seul celui-ci importe ce module, jamais l'inverse.
  */
+import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { SECTIONS_PAGE } from "@/lib/equipe/sections-page";
@@ -54,6 +55,8 @@ export async function ecrireTexte(
   if (e.changeLeFond === true && e.version !== "will") {
     throw new Error("changeLeFond n'existe que pour la version will");
   }
+  // Un texte publié ne contient jamais « Axion-IA » nu : correction à l'écriture (13/12/2026).
+  const texte = corrigerMarque(e.texte);
   const statut: StatutTexte = e.statut ?? "en_vigueur";
   const ligne = await tx.teamMemberTexte.create({
     data: {
@@ -61,10 +64,10 @@ export async function ecrireTexte(
       section: e.section,
       version: e.version,
       statut,
-      texte: e.texte,
+      texte,
       auteur: e.auteur,
       ameliorationId: e.ameliorationId ?? null,
-      empreinte: createHash("sha256").update(e.texte).digest("hex"),
+      empreinte: createHash("sha256").update(texte).digest("hex"),
       changeLeFond: e.changeLeFond === true,
     },
     select: { id: true },

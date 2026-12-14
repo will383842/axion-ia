@@ -27,15 +27,31 @@ describe("garde-independance", () => {
 
 describe("garde-independance : interdits du lot 10", () => {
   it.each([
+    ["Je suis chez axion-ia depuis peu.", "« Axion-IA » sans « .com »"],
     ["Je travaille ici depuis 2023.", "« depuis 2023 »"],
     ["Aucun gain garanti.", "« Aucun gain garanti »"],
     ["aucun gain garanti pour vous", "« Aucun gain garanti »"],
     ["Ce texte est généré par une IA.", "« généré / rédigé par une IA »"],
     ["Page rédigée par IA.", "« généré / rédigé par une IA »"],
     ["Texte généré par l'IA.", "« généré / rédigé par une IA »"],
-    ["Je suis chez axion-ia depuis peu.", "« Axion-IA » sans « .com »"],
   ])("trouve : %s", (texte, libelle) => {
     expect(motsInterdits(texte, "public")).toContain(libelle);
+  });
+  it("ne bloque pas « Axion-IA » seul dans un texte de personne (corrigé automatiquement)", () => {
+    expect(
+      motsInterdits("Avec Axion-IA, j'accompagne.", "public", { marqueCorrigee: true }),
+    ).toEqual([]);
+    expect(motsInterdits("Avec Axion-IA, j'accompagne.", "public")).not.toEqual([]);
+  });
+  it("rougit pour « axion-ia » en minuscules (texte statique)", () => {
+    expect(motsInterdits("Chez axion-ia à Lyon.", "public")).toContain(
+      "« Axion-IA » sans « .com »",
+    );
+  });
+  it("texte de personne : « axion-ia » / « AXION-IA » ne bloque pas, un fichier non réparable bloque", () => {
+    const o = { marqueCorrigee: true };
+    expect(motsInterdits("Chez axion-ia et AXION-IA-xxx.", "public", o)).toEqual([]);
+    expect(motsInterdits("Voir axion-ia.png", "public", o)).toContain("« Axion-IA » sans « .com »");
   });
   it("laisse passer « Axion-IA.com » et un texte propre", () => {
     expect(motsInterdits("Je présente Axion-IA.com à Lyon.", "public")).toEqual([]);

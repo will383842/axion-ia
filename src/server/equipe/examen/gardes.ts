@@ -75,7 +75,11 @@ export function codesDeTextes(
     codes.add("coordonnee");
   }
   if (
-    tous.some((t) => motsInterdits(t, "public", { villePropre }).length > 0 || INDEPENDANCE.test(t))
+    tous.some(
+      (t) =>
+        motsInterdits(t, "public", { villePropre, marqueCorrigee: true }).length > 0 ||
+        INDEPENDANCE.test(t),
+    )
   ) {
     codes.add("mot_interdit");
   }
