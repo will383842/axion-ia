@@ -145,8 +145,8 @@ describe("fil d'Ariane de la fiche et hub du type", () => {
       [3, "Mise en relation"],
       [4, "Camille"],
     ]);
-    expect(noms[2]?.item).toMatch(/\/fr\/equipe\/mise-en-relation$/);
-    expect(noms[3]?.item).toMatch(/\/fr\/equipe\/camille$/);
+    expect(new URL(noms[2]!.item).pathname).toBe("/fr/equipe/mise-en-relation");
+    expect(new URL(noms[3]!.item).pathname).toBe("/fr/equipe/camille");
   });
 
   it("hub indexable : 4 niveaux à l'affichage et lien vers le hub", () => {

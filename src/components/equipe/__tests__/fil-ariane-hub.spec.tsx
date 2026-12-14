@@ -29,12 +29,15 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
-function rendre(hub?: { href: string; libelle: string }) {
+function rendre(hub?: { href: string; libelle: string }, dirigeant = false) {
   const { fiche, contenu } = ficheDepuisMembre(indexable({ slug: "camille-lyon" }), {
-    anneeArrivee: 2026,
+    arriveeLe: new Date("2026-12-01"),
   });
-  const publique = fichePublique(fiche);
-  if (!publique) throw new Error("fiche refusée");
+  const fichePubliee = fichePublique(fiche);
+  if (!fichePubliee) throw new Error("fiche refusée");
+  const publique = dirigeant
+    ? { ...fichePubliee, estDirigeantPrincipal: true as const }
+    : fichePubliee;
   const racine = document.createElement("div");
   racine.innerHTML = renderToStaticMarkup(
     <FicheAvecPalette palette={paletteDe(null)}>
@@ -66,5 +69,11 @@ describe("fil d'Ariane de la fiche", () => {
     expect(items[2]?.textContent).toBe("Mise en relation");
     const lien = r.querySelector('[data-lien="hub-type"]');
     expect(lien?.className).toBe("lienhub");
+  });
+
+  it("dirigeant principal : jamais de 4e niveau ni de lien vers un hub, même si un hub est transmis", () => {
+    const r = rendre({ href: "/equipe/mise-en-relation", libelle: "Mise en relation" }, true);
+    expect(r.querySelector('[data-lien="hub-type"]')).toBeNull();
+    expect(r.innerHTML).not.toContain("Mise en relation");
   });
 });

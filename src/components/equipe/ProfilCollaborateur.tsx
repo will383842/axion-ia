@@ -251,7 +251,7 @@ export function ProfilCollaborateur({
         fiche={fiche}
         contenu={contenu}
         filAriane={filAriane}
-        {...(hub ? { hub } : {})}
+        {...(hub && !fiche.estDirigeantPrincipal ? { hub } : {})}
         {...contactPerso}
       />
       <RubanFiche secteurs={v2?.secteurs.map((x) => x.nom) ?? []} lieux={lieux} />

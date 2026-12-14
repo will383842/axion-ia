@@ -10,8 +10,6 @@
 // Jamais importée par l'app ni par le worker.
 
 import { prisma } from "@/lib/prisma";
-import { cheminsToutesLesFichesPubliees } from "@/lib/equipe/hubs-type-lecture";
-import { revaliderFichesEquipe } from "@/lib/equipe/revalider";
 import {
   ALLUMAGE_PAGES_COLLABORATEURS,
   autoriserForcage,
@@ -31,19 +29,12 @@ const CLES_PAGES_PUBLIQUES: readonly CleEquipe[] = [
 ];
 
 /**
- * Basculer `equipe.hubs_par_type` change le niveau 3 du fil de toutes les fiches (ISR 24 h) : purge de
- * l'edge par lots ; hors contexte Next l'origine n'est pas invalidée (le fil se met à jour sous 24 h).
- * Jamais bloquant.
+ * Basculer `equipe.hubs_par_type` change le niveau 3 du fil de toutes les fiches (ISR 24 h). Cette commande
+ * tourne hors de Next : `revalidatePath` y échoue et la purge de l'edge seule n'invaliderait pas l'origine.
+ * Elle n'affirme donc rien qu'elle n'ait fait : les fiches se mettent à jour d'elles-mêmes sous 24 h.
  */
-async function revaliderFichesApresBascule(sortie: (l: string) => void): Promise<void> {
-  try {
-    const chemins = await cheminsToutesLesFichesPubliees();
-    await revaliderFichesEquipe(chemins, "equipe-bascule-hubs");
-    sortie(`Fiches publiées purgées de l'edge : ${chemins.length}`);
-  } catch {
-    sortie("Purge des fiches non faite : elles se mettent à jour sous 24 h.");
-  }
-}
+const MESSAGE_BASCULE_HUBS =
+  "Fils d'Ariane des fiches : mise à jour sous 24 h (aucune purge faite ici).";
 
 function formaterDate(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -149,7 +140,7 @@ export async function lancer(
       ? `${cle} : allumé depuis le ${formaterDate(apres.depuis)}`
       : `${cle} : éteint`,
   );
-  if (cleEquipe === CLES_EQUIPE.hubsParType) await revaliderFichesApresBascule(sortie);
+  if (cleEquipe === CLES_EQUIPE.hubsParType) sortie(MESSAGE_BASCULE_HUBS);
   if ((CLES_PAGES_PUBLIQUES as readonly string[]).includes(cleEquipe)) {
     sortie("Pages à revalider : /fr/equipe et les fiches publiées");
   }

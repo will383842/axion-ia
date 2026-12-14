@@ -141,6 +141,13 @@ export async function creerTypeAction(fd: FormData): Promise<void> {
   viderCacheTypesCollaborateur();
   await journal(adminId, "equipe.type.cree", { type: v.slug, hub: v.hubSlug });
   await purgerHubs([v.hubSlug]);
+  // Un type créé peut recevoir des fiches existantes : leur niveau 3 du fil change (ISR 24 h sinon).
+  // Appel SÉPARÉ de la purge des hubs, par lots, jamais bloquant.
+  try {
+    await revaliderFichesEquipe(await cheminsFichesDeCategorie(v.slug), "equipe-fiches-du-type");
+  } catch {
+    // L'ISR (24 h au plus) reprend la main.
+  }
   redirect(retour(fd, `?ok=${encodeURIComponent(v.slug)}`));
 }
 

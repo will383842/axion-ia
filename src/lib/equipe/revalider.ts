@@ -46,7 +46,7 @@ export async function revaliderFicheEquipe(
   // Le fil d'Ariane des autres fiches du type passe de 3 à 4 niveaux (ou l'inverse) quand le hub franchit
   // le seuil : second appel, seulement à ce moment-là.
   const memeType = await cheminsFichesDuMemeType(slug);
-  if (memeType.length > 0) await revalidateAndPurge(memeType, revalidatePath, "equipe-meme-type");
+  if (memeType.length > 0) await revaliderFichesEquipe(memeType, "equipe-meme-type");
   return resultat;
 }
 

@@ -70,10 +70,12 @@ describe("revaliderFicheEquipe", () => {
     const premier = m.revalidateAndPurge.mock.calls[0]![0] as string[];
     expect(premier).toEqual(expect.arrayContaining([...photos, "/sitemaps/images-equipe.xml"]));
     expect(premier.some((c) => c.startsWith("/fr/equipe/p"))).toBe(false);
-    // Second appel, après le premier : les fiches du même type.
-    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(2);
-    expect(m.revalidateAndPurge.mock.calls[1]![0]).toEqual(quarante);
+    // Ensuite les fiches du même type, par lots de 25 (purgerEdge coupe à 30) : 25 puis 15.
+    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(3);
+    expect(m.revalidateAndPurge.mock.calls[1]![0]).toEqual(quarante.slice(0, 25));
+    expect(m.revalidateAndPurge.mock.calls[2]![0]).toEqual(quarante.slice(25));
     expect(m.revalidateAndPurge.mock.calls[1]![2]).toBe("equipe-meme-type");
+    expect(m.revalidateAndPurge.mock.calls[2]![2]).toBe("equipe-meme-type");
   });
 
   it("sans fiche du même type à revalider : un seul appel", async () => {

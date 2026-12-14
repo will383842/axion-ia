@@ -417,9 +417,11 @@ export default async function PublicAuthorPage({ params }: Props) {
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
     // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
     const hubType = await hubDuMembre(resolu.membre.category);
-    const hub = hubType
-      ? { href: `/equipe/${hubType.hubSlug}`, libelle: hubType.type.libellePublic }
-      : undefined;
+    // Le dirigeant principal n'est dans aucun hub par type : ni fil à 4 niveaux, ni lien, ni JSON-LD de hub.
+    const hub =
+      hubType && !publique.estDirigeantPrincipal
+        ? { href: `/equipe/${hubType.hubSlug}`, libelle: hubType.type.libellePublic }
+        : undefined;
     return (
       <>
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { hub: hub ?? null })} />

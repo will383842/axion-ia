@@ -67,7 +67,7 @@ describe("fil d'Ariane géographique de la fiche", () => {
 describe("graphe de la fiche", () => {
   it("un seul BreadcrumbList (le fil Équipe visible), pas de fil géographique", () => {
     const { fiche, contenu } = ficheDepuisMembre(indexable({ slug: "camille-lyon" }), {
-      anneeArrivee: 2026,
+      arriveeLe: new Date("2026-12-01"),
     });
     const publique = fichePublique(fiche)!;
     const graphe = buildGrapheCollaborateur(publique, contenu) as unknown as Array<
