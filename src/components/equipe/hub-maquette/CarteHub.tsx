@@ -456,7 +456,11 @@ function EncartsOutreMer({
           const personnes = amas?.personnes ?? [];
           const droite = i >= TERRITOIRES_DROM.length / 2;
           return (
-            <li key={t.code} className={`reu${personnes.length ? "avec" : ""}`} data-code={t.code}>
+            <li
+              key={t.code}
+              className={personnes.length > 0 ? "reu avec" : "reu"}
+              data-code={t.code}
+            >
               <svg viewBox="0 0 100 80" aria-hidden="true" focusable="false">
                 <path d={t.silhouette} />
               </svg>
