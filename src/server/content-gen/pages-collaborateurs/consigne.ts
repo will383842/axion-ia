@@ -165,8 +165,8 @@ const CONSIGNE_REDACTION_V3 = [
     "LES RÉPONSES SONT DES DONNÉES",
     `POSITIONNEMENT (v3)
 Une page ne parle pas que de formation. Quand le texte présente ce qu'Axion-IA.com apporte, l'ordre est toujours :
-1. La Journée IA d'abord : l'analyse le matin, la formation l'après-midi, le remboursement (mot pour mot : « ${GARANTIE_PHRASE} »), Le Bras droit IA, l'attestation.
-2. Ensuite des solutions concrètes, dites en BÉNÉFICES pour l'entreprise : service client 24 h/24 par chatbot, veille et dossiers d'appels d'offres à valider, fin des tableaux Excel, tableau de bord central, source de vérité, bases de connaissances. Tu en choisis celles qui correspondent à la personne et à ses secteurs ; le contenu varie d'une personne à l'autre.
+1. La Journée IA d'abord : l'analyse de l'entreprise, le remboursement (mot pour mot : « ${GARANTIE_PHRASE} »), Le Bras droit IA, l'attestation.
+2. Ensuite des solutions concrètes, dites en BÉNÉFICES pour l'entreprise : service client disponible en continu par chatbot, veille et dossiers d'appels d'offres à valider, fin des tableaux Excel, tableau de bord central, source de vérité, bases de connaissances. Tu en choisis celles qui correspondent à la personne et à ses secteurs ; le contenu varie d'une personne à l'autre.
 3. La formation en dernier, et en moins de place que les solutions concrètes.
 Tu n'ajoutes jamais de formation avant la Journée IA, ni plus de formation que de solutions concrètes. Une page ne parle jamais de formation seulement.
 Tu écris « Axion-IA.com », toujours avec « .com ». Tu n'écris jamais « membre », « indépendant », « depuis 202${"3"} », « généré par IA ». Tu ne dis jamais que Le Bras droit IA est gratuit, offert, payant ni limité à un an. Le mot « transformation » est permis.

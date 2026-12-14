@@ -4,6 +4,7 @@
 import { faitsAbsentsDesReponses } from "@/lib/equipe/fidelite-faits";
 import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { motsInterdits } from "@/lib/equipe/garde-independance";
+import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { detecterTutoiement } from "../quality/vouvoiement";
 import {
   estJamaisAuModele,
@@ -41,18 +42,29 @@ const MENTION_IA =
   /(?:g[ée]n[ée]r[ée]|r[ée]dig[ée]|[ée]crit|cr[ée][ée]|produit)e?s? par (?:l'|l’|une? |des )?(?:ia|intelligence artificielle)|texte g[ée]n[ée]r[ée]/i;
 const BALISE = /[<>#*`]|^\s*[-•]/m;
 
-/** Garantie de la Journée IA, seule mention de montant permise dans le texte v3. */
-const GARANTIE_10000 = /10[\s\u00a0\u202f]?000\s?(?:euros?|€)\s?HT/gi;
+/**
+ * La règle de remboursement de la Journée IA (source unique `journee-ia-commun`), seule mention de montant permise dans le
+ * texte v3 : on ne retire QUE la phrase entière (espaces et apostrophes tolérés), jamais un « 10 000 euros HT » isolé.
+ */
+const GARANTIE_EXACTE = new RegExp(
+  GARANTIE_PHRASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/[’']/g, "['’]")
+    .replace(/[\s\u00a0\u202f]+/g, "[\\s\\u00a0\\u202f]+"),
+  "giu",
+);
 const INTERDITS_V3 =
-  /Axion-IA(?!\.com)|\bmembres?\b|ind[ée]pendant|depuis 202[3]|g[ée]n[ée]r[ée]e? par (?:l'|l’)?IA|\b12\s?h\s?(?:[-–à]|et)\s?15\s?h|bras droit IA[^.]{0,60}(?:gratuit|offert|payant|un an|1 an|12 mois)/i;
+  /Axion-IA(?!\.com)|\bmembres?\b|ind[ée]pendant|depuis 202[3]|g[ée]n[ée]r[ée]e? par (?:l'|l’)?IA|chiffres?\s+d['’]affaires|\b12\s?h\s?(?:[-–à]|et)\s?15\s?h|bras droit IA[^.]{0,60}(?:gratuit|offert|payant|un an|1 an|12 mois)/i;
 
-const FORMATION = /formation|formateur|former\b|formons|formons|stage/gi;
+/** Mots entiers : « transformation » et « informations » ne sont PAS de la formation (\b ne sait pas lire les lettres accentuées). */
+const FORMATION =
+  /(?<![\p{L}\p{N}])(?:formations?|format(?:eur|rice)s?|former|formons|stages?)(?![\p{L}\p{N}])/giu;
 const JOURNEE_IA = /journ[ée]e\s+IA/i;
 const SOLUTIONS =
   /chatbot|service client|veille|appels? d['’]offres?|tableaux? (?:Excel|de bord)|\bExcel\b|source de v[ée]rit[ée]|bases? de connaissances?|automatis/gi;
 
 const compter = (t: string, re: RegExp): number => (t.match(re) ?? []).length;
-const premier = (t: string, re: RegExp): number => t.search(new RegExp(re.source, "i"));
+const premier = (t: string, re: RegExp): number =>
+  t.search(new RegExp(re.source, re.flags.replace("g", "")));
 
 /**
  * Contrôles de positionnement v3 sur le texte d'une page entière (code pur) :
@@ -107,7 +119,7 @@ export function controlerSection(
     max: number;
     villePropre: string | null;
     developpement?: boolean;
-    /** Consigne v3 : la garantie « 10 000 euros HT » de la Journée IA n'est ni un prix ni un chiffre nouveau. */
+    /** Consigne v3 : la phrase exacte de remboursement de la Journée IA n'est ni un prix ni un chiffre nouveau. */
     v3?: boolean;
     reponses?: ReadonlyArray<string>;
   },
@@ -117,7 +129,7 @@ export function controlerSection(
   const amelioree = corrigerMarque(ameliorePropre);
   const c: CodeConstat[] = [];
   // v3 : la garantie est retirée avant les contrôles de prix et de chiffres, le reste est contrôlé comme avant.
-  const sansGarantie = opts.v3 ? amelioree.replace(GARANTIE_10000, "") : amelioree;
+  const sansGarantie = opts.v3 ? amelioree.replace(GARANTIE_EXACTE, "") : amelioree;
   if (amelioree.trim() === "") return ["vide"];
   // Lot 2b (consigne v2) : une réponse courte (< 200 caractères) peut être développée jusqu'à 3 fois sa longueur.
   const facteur = opts.developpement && origine.length < 200 ? 3 : 1.3;
@@ -203,12 +215,24 @@ export function retenirSections(
       Object.values(retenues).join("\n"),
     );
     if (page.length > 0) {
+      let rattache = false;
       for (const [id, o] of Object.entries(origine)) {
         const r = retenues[id];
         if (typeof r !== "string" || r === corrigerMarque(o)) continue;
         if (compter(r, FORMATION) > compter(o, FORMATION)) {
           constats[id] = [...(constats[id] ?? []), ...page];
           retenues[id] = corrigerMarque(o);
+          rattache = true;
+        }
+      }
+      // Aucune section n'a augmenté son décompte (formation seulement déplacée) : le constat va à la première section
+      // où la formation apparaît, et cette section revient à l'origine.
+      if (!rattache) {
+        for (const id of Object.keys(retenues)) {
+          if (compter(retenues[id]!, FORMATION) === 0) continue;
+          constats[id] = [...(constats[id] ?? []), ...page];
+          if (typeof origine[id] === "string") retenues[id] = corrigerMarque(origine[id]);
+          break;
         }
       }
     }

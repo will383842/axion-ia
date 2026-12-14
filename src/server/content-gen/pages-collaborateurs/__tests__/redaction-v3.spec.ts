@@ -40,9 +40,16 @@ describe("consigne v3", () => {
     expect(avec).not.toContain("exemple 6");
     expect(avec).not.toContain("<b>");
   });
+  it("formation en dernier : ni point 1, ni heures, ni 24 h/24", () => {
+    const point1 = /1\. La Journée IA d'abord[^\n]*/.exec(v3)![0];
+    expect(point1).not.toMatch(/formation|après-midi|matin/i);
+    expect(v3).not.toMatch(/24\s?h\s?\/\s?24/);
+  });
+  it("la règle de remboursement est la source unique, à l'identique aux deux endroits", () => {
+    expect(v3.split(GARANTIE_PHRASE).length - 1).toBe(2);
+  });
   it("empreinte figée", () => {
-    expect(sha(v3)).toBe(sha(construireConsigneRedaction(fiche, VERSION_CONSIGNE_V3)));
-    expect(sha(v3)).toMatch(/^[0-9a-f]{64}$/);
+    expect(sha(v3)).toBe("014ff0773ddfdee153796bc8dae2ad4caabb2637e506a62dd82822ae68d32ec3");
   });
 });
 
@@ -78,12 +85,46 @@ describe("contrôles de formation (bloquants)", () => {
     expect(r.retenues["presentation"]).toBe(origine.presentation);
     expect(r.constats["presentation"]).toContain("formation_seule");
   });
-  it("garantie 10 000 euros HT permise en v3, interdite hors v3", () => {
-    const o = "Je présente la Journée IA aux dirigeants de ma région.";
-    const a = `${o} Remboursement intégral si moins de 10 000 euros HT de gains.`;
+  it("transformation / informations : aucun constat de formation", () => {
+    const O = "Je présente la Journée IA aux dirigeants. Un chatbot et la veille.";
+    const a = `${O} La transformation de votre entreprise et les informations utiles.`;
+    expect(controlerPositionnement(O, a)).toEqual([]);
+    expect(controlerPositionnement("Je suis consultante.", "La transformation numérique.")).toEqual(
+      [],
+    );
+    expect(controlerPositionnement("Je suis consultante.", "Des informations utiles.")).toEqual([]);
+    expect(controlerPositionnement("Je suis consultante.", "Une formation utile.")).toContain(
+      "formation_seule",
+    );
+  });
+  it("page signalée sans hausse de décompte : constat rattaché à la 1re section avec formation", () => {
+    const origine = { presentation: "Je donne une formation.", zone: "J'interviens à Lyon." };
+    const amelioree = { presentation: "Je donne une formation.", zone: "J'interviens à Lyon." };
+    const r = retenirSections(origine, amelioree, { villePropre: "Lyon", v3: true });
+    expect(r.constats["presentation"]).toContain("formation_seule");
+    expect(r.constats["zone"]).toBeUndefined();
+    expect(r.retenues["presentation"]).toBe(origine.presentation);
+  });
+  it("la phrase exacte de remboursement est permise en v3, interdite hors v3", () => {
+    const o =
+      "Je présente la Journée IA aux dirigeants de ma région, avec sérieux et sans détour, depuis mon bureau lyonnais et chez eux, dans leurs locaux.";
+    const a = `${o} ${GARANTIE_PHRASE}`;
     const opts = { max: 800, villePropre: "Lyon", developpement: true };
     expect(controlerSection("presentation", o, a, { ...opts, v3: true })).toEqual([]);
     expect(controlerSection("presentation", o, a, opts)).toContain("prix");
+  });
+  it("10 000 euros HT hors de la formule exacte : bloqué", () => {
+    const o = "Je présente la Journée IA aux dirigeants de ma région.";
+    const opts = { max: 800, villePropre: "Lyon", developpement: true, v3: true };
+    const c = controlerSection(
+      "presentation",
+      o,
+      `${o} Vous gagnerez 10 000 euros HT de chiffre d'affaires.`,
+      opts,
+    );
+    expect(c).toContain("prix");
+    expect(c).toContain("chiffre_nouveau");
+    expect(c).toContain("positionnement_interdit");
   });
   it("interdits v3", () => {
     const o = "Je présente la Journée IA aux dirigeants de ma région.";
