@@ -106,7 +106,7 @@ describe("sectionCollaborateursLlms", () => {
     expect(lignes[0]).toBe("## Collaborateurs du réseau");
     expect(lignes[1]).toBe("");
     expect(lignes[2]).toBe(
-      "- [Les collaborateurs d’Axion-IA.com](https://axion-ia.com/fr/equipe): le réseau de collaborateurs d’Axion-IA.com, partout en France, avec la carte.",
+      "- [L’équipe Axion-IA.com](https://axion-ia.com/fr/equipe): voici l’équipe Axion-IA.com, ses collaborateurs partout en France, avec la carte ; chaque personne fait partie de l’équipe, même si elle exerce sous son propre statut professionnel.",
     );
     const personnes = lignes.slice(3);
     expect(personnes).toHaveLength(3);

@@ -63,6 +63,7 @@ function noeuds(m: MembrePublic) {
 const INTERDITES = [
   "sameAs",
   "worksFor",
+  "employee",
   "disambiguatingDescription",
   "PostalAddress",
   "email",
@@ -79,6 +80,9 @@ describe("Person v2", () => {
     expect(person.jobTitle).toBe("Collaboratrice d'Axion-IA.com");
     expect(person.description).toBe(noeuds(membre()).publique.reponseQui);
     expect(person.affiliation).toEqual({ "@id": `${BRAND.url}/#organization` });
+    // L'indépendant fait partie de l'équipe sans être employé : memberOf oui, worksFor/employee jamais (ADR A11).
+    expect(person.memberOf).toEqual({ "@id": `${BRAND.url}/#organization` });
+    expect(JSON.stringify(person)).not.toMatch(/worksFor|"employee"/);
     expect(person.workLocation).toEqual({
       "@type": "City",
       name: "Lyon",
@@ -99,7 +103,7 @@ describe("Person v2", () => {
     });
     expect(noeuds(hom).person.jobTitle).toBe("Collaborateur d'Axion-IA.com");
     const n = membre({ categoryAnswers: { commun: {}, categorie: {} } });
-    expect(noeuds(n).person.jobTitle).toBe("Membre de l'équipe d'Axion-IA.com");
+    expect(noeuds(n).person.jobTitle).toBe("Collaboratrice ou collaborateur d'Axion-IA.com");
   });
 
   it("knowsLanguage égal aux langues affichées", () => {

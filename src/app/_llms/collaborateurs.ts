@@ -107,7 +107,7 @@ export function sectionCollaborateursLlms(
   return [
     "## Collaborateurs du réseau",
     "",
-    `- [Les collaborateurs d’Axion-IA.com](${siteUrl}/fr/equipe): le réseau de collaborateurs d’Axion-IA.com, partout en France, avec la carte.`,
+    `- [L’équipe Axion-IA.com](${siteUrl}/fr/equipe): voici l’équipe Axion-IA.com, ses collaborateurs partout en France, avec la carte ; chaque personne fait partie de l’équipe, même si elle exerce sous son propre statut professionnel.`,
     ...lignesHubs,
     ...personnes,
     "",
