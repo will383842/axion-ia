@@ -115,7 +115,8 @@ describe("amélioration v3 (lot D)", () => {
     ]);
     expect(await executerAmelioration("a1", deps)).toBe("terminee");
     expect(db.teamMember.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: {
+      expect.objectContaining({
+        where: {
           departmentCode: "44",
           id: { not: "m1" },
           erasureRequestedAt: null,

@@ -101,7 +101,9 @@ describe("contrôles de formation (bloquants)", () => {
     for (const t of ["Vous formez vos équipes.", "Des équipes formés.", "Des équipes formées."]) {
       expect(controlerPositionnement("Je suis consultante.", t)).toContain("formation_seule");
     }
-    expect(controlerPositionnement("Je suis consultante.", "Une transformation réussie.")).toEqual([]);
+    expect(controlerPositionnement("Je suis consultante.", "Une transformation réussie.")).toEqual(
+      [],
+    );
   });
   it("page signalée sans hausse de décompte : constat rattaché à la 1re section avec formation", () => {
     const origine = { presentation: "Je donne une formation.", zone: "J'interviens à Lyon." };
