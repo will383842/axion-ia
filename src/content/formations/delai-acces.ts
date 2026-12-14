@@ -17,7 +17,8 @@
  *
  * ⚠️ Particulier qui finance lui-même sa formation : le contrat de formation lui
  * ouvre un délai de rétractation de 10 jours (art. L.6353-5 du Code du travail),
- * détaillé dans les CGV. La phrase ci-dessous ne vise que l'entreprise et l'OPCO,
+ * qui n'est plus détaillé dans les CGV (version du 15 décembre 2026 : elles ne
+ * contractent plus avec le particulier). La phrase ci-dessous ne vise que l'entreprise et l'OPCO,
  * seuls publics que le site propose aujourd'hui (formations intra-entreprise) ;
  * si une offre aux particuliers ouvre, ce délai devra figurer ici.
  */
