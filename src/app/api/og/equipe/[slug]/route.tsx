@@ -55,7 +55,7 @@ export async function GET(
         ? "Collaboratrice Axion-IA.com"
         : publique.accord === "m"
           ? "Collaborateur Axion-IA.com"
-          : "Du réseau Axion-IA.com";
+          : "De l'équipe Axion-IA.com";
     const lieu = publique.ville ?? departementNu(publique.departement);
     const ligne = lieu ? `${mot} · ${lieu}` : mot;
 

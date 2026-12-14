@@ -58,7 +58,7 @@ export function composerHubType(
     const { fiche, contenu } = ficheDepuisMembre(m);
     const base = fichePublique(fiche);
     if (!base || base.slug !== m.slug) continue;
-    const ligne = contenu.v2?.intitule?.trim();
+    const ligne = base.categorie === "apporteur" ? undefined : contenu.v2?.intitule?.trim();
     fiches.push(ligne ? { ...base, ligneCarte: ligne } : base);
     for (const d of [m.publishedAt, m.updatedAt]) {
       if (d && (!derniereMaj || d > derniereMaj)) derniereMaj = d;

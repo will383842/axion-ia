@@ -156,9 +156,11 @@ describe("CarteFrance (rendu HTML)", () => {
     const liens = c.querySelectorAll("svg a");
     expect(liens).toHaveLength(4);
     const paul = c.querySelector("svg a[href='/fr/equipe/paul']")!;
-    expect(paul.getAttribute("aria-label")).toBe("Paul, Collaborateur Axion-IA.com à Nice");
+    expect(paul.getAttribute("aria-label")).toBe(
+      "Paul, Collaboratrice ou collaborateur d'Axion-IA.com à Nice",
+    );
     expect(paul.querySelector("title")?.textContent).toBe(
-      "Paul, Collaborateur Axion-IA.com à Nice",
+      "Paul, Collaboratrice ou collaborateur d'Axion-IA.com à Nice",
     );
   });
   it("cibles de 12 de rayon, couleurs par jetons, pas de bleu", () => {

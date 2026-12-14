@@ -1,6 +1,7 @@
 import { CATEGORIES } from "./categories";
 import type { FichePublique } from "./types";
 import { localiserDansDepartement } from "./departements";
+import { roleCollaborateur } from "./depuis-arrivee";
 
 /**
  * Libellé de rôle d'une personne, partagé par la carte, le hub, la carte de France, les zones, le sous-titre
@@ -12,7 +13,10 @@ export function libelleRole(
   f: Pick<FichePublique, "categorie" | "accord" | "ville" | "departement">,
 ): string {
   if (f.categorie !== "apporteur") return CATEGORIES[f.categorie].libelleSingulier;
-  const base = `${f.accord === "f" ? "Collaboratrice" : "Collaborateur"} Axion-IA.com`;
+  const base =
+    f.accord === "n"
+      ? roleCollaborateur("n")
+      : `${f.accord === "f" ? "Collaboratrice" : "Collaborateur"} Axion-IA.com`;
   // Ville masquée (choix de la personne) : le département seul, jamais la ville.
   const lieu = f.ville ? `à ${f.ville}` : localiserDansDepartement(f.departement);
   return lieu ? `${base} ${lieu}` : base;

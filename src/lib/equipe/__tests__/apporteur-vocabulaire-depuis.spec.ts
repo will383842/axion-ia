@@ -77,13 +77,27 @@ describe("fiche d'un apporteur : le jobTitle n'est jamais public", () => {
     expect(contenu.metaDescription.length).toBeGreaterThanOrEqual(META_V3_MIN);
     expect(contenu.metaDescription.length).toBeLessThanOrEqual(META_V3_MAX);
     expect(contenu.metaDescription).toContain("depuis décembre 2026");
+    // La marque garde sa casse dans la méta indexée (sensible à la casse).
+    expect(contenu.metaDescription).toContain("collaboratrice d'Axion-IA.com depuis décembre 2026");
+    expect(contenu.metaDescription).not.toMatch(/axion-ia\.com/);
     expect(contenu.titreSeo).not.toMatch(/depuis/);
   });
 
   it("sous-titre : la mention « depuis », accordée", () => {
     expect(contenu.sousTitre).toBe("Collaboratrice d'Axion-IA.com depuis décembre 2026");
-    const h = ficheDepuisMembre(membre({ category: "apporteur" }), { arriveeLe: CONTRESIGNE });
-    expect(h.contenu.sousTitre).toContain("Collaboratrice");
+    // Accord neutre : les deux formes, jamais « du réseau ».
+    const neutre = ficheDepuisMembre(
+      membre({
+        categoryAnswers: {
+          ...CAMILLE_V2.categoryAnswers,
+          commun: { ...CAMILLE_V2.categoryAnswers.commun, presenteeComme: "neutre" },
+        } as MembrePublic["categoryAnswers"],
+      }),
+      { arriveeLe: CONTRESIGNE },
+    );
+    expect(neutre.contenu.sousTitre).toBe(
+      "Collaboratrice ou collaborateur d'Axion-IA.com depuis décembre 2026",
+    );
   });
 
   it("aucun mot interdit dans le titre, la méta, le sous-titre, l'identité ni le JSON-LD", () => {

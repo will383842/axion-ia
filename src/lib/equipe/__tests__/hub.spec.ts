@@ -7,6 +7,7 @@ import {
 } from "../hub";
 import type { MembrePublic } from "../depuis-membre";
 import type { PointCarteMembre } from "../collaborateurs";
+import { CAMILLE_V2 } from "../__fixtures__/camille-v2";
 
 const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
   category: "developpeur",
@@ -169,5 +170,37 @@ describe("[DUP-1b] plan du site et similarité", () => {
     // Plan du site, plan des images (images-equipe) et llms.txt (_llms/collaborateurs) lisent TOUS ce filtre unique.
     expect(membresIndexablesEquipe([pauvreEtSemblable]).map((x) => x.slug)).toEqual(["semblable"]);
     expect(fichesSitemapEquipe([pauvreEtSemblable]).map((x) => x.slug)).toEqual(["semblable"]);
+  });
+});
+
+describe("collaborateur : l'intitulé libre ne sort jamais sur le hub ni sur la carte", () => {
+  const apporteuse = membre({
+    slug: "camille",
+    category: "apporteur",
+    jobTitle: "Apporteuse d'affaires IA",
+    questionnaireVersion: "v2",
+    citySlug: "lyon",
+    locationLabel: "Lyon",
+    departmentCode: "69",
+    showOnMap: true,
+    categoryAnswers: {
+      ...CAMILLE_V2.categoryAnswers,
+      categorie: { ...CAMILLE_V2.categoryAnswers.categorie, intitule: "Apporteuse d'affaires IA" },
+    } as unknown as MembrePublic["categoryAnswers"],
+  });
+
+  it("hub et carte de France : libelleRole, jamais « apporteuse »", () => {
+    const h = construireHubEquipe(
+      [apporteuse],
+      [point({ slug: "camille", category: "apporteur" })],
+    );
+    const fiches = [...h.sections.flatMap((x) => x.fiches), ...h.fichesCarte];
+    expect(fiches.some((f) => f.slug === "camille")).toBe(true);
+    expect(fiches.map((f) => f.ligneCarte ?? "").join("|")).not.toMatch(/apporteu/i);
+    const carte = fichesCarteDepuisPoints(
+      [point({ slug: "camille", category: "apporteur" })],
+      [apporteuse],
+    );
+    expect(carte.map((f) => f.ligneCarte ?? "").join("|")).not.toMatch(/apporteu/i);
   });
 });

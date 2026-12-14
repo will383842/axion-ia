@@ -582,7 +582,8 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
                   fonction: "",
                   ...(arrivee
                     ? {
-                        depuis: `${roleCollaborateur(pub.accord).toLowerCase()} depuis ${arrivee.moisAnnee}`,
+                        // Minuscule sur la seule initiale : « Axion-IA.com » garde sa casse.
+                        depuis: `${roleCollaborateur(pub.accord).charAt(0).toLowerCase()}${roleCollaborateur(pub.accord).slice(1)} depuis ${arrivee.moisAnnee}`,
                       }
                     : {}),
                 }
