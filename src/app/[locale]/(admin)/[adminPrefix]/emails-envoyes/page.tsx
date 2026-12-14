@@ -64,6 +64,8 @@ export default async function EmailsEnvoyesPage({
     // Filtre par fiche client (lien « [filtrer] » d'une ligne rattachée, lot 1 fiche client). Même garde que
     // la session : un identifiant erroné rend zéro ligne, jamais le journal entier.
     clientId: sp.client?.slice(0, 40) ?? null,
+    // Filtre par dossier apporteur (lien « Voir tout » de sa fiche). Même garde que le client.
+    apporteurId: sp.apporteur?.slice(0, 40) ?? null,
     page: lirePage(sp.page),
   };
 

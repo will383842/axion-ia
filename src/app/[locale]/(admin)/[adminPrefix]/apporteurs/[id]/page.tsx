@@ -20,6 +20,8 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerRegimeTva";
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
+import { EmailsEnvoyesApporteur } from "@/components/admin/apporteurs/fiche/EmailsEnvoyesApporteur";
+import { lireEmailsEnvoyesDeLApporteur } from "@/features/admin-emails/emails-de-l-apporteur";
 import { BlocPageEquipe } from "@/components/admin/apporteurs/fiche/BlocPageEquipe";
 import { PhotoApporteur } from "@/components/admin/apporteurs/fiche/PhotoApporteur";
 import {
@@ -917,6 +919,8 @@ async function OngletActivite({
     voitEmails && pageEquipe?.etat === "aucune"
       ? await lireFichesEquipeALier().catch(() => [])
       : [];
+  // Section « E-mails envoyés » : administrateurs seulement ; une panne se dit, elle ne casse pas la fiche.
+  const emailsEnvoyes = voitEmails ? await lireEmailsEnvoyesDeLApporteur(d.id) : null;
   const totalVerse = fiche.commissions
     .filter((c) => c.statut === "versee")
     .reduce((s, c) => s + (c.montantCents ?? 0), 0);
@@ -1069,6 +1073,15 @@ async function OngletActivite({
           peutPhoto={peutVoirPhotoApporteur(role)}
           apporteurId={d.id}
           candidats={candidats}
+        />
+      ) : null}
+      {emailsEnvoyes ? (
+        <EmailsEnvoyesApporteur
+          emails={emailsEnvoyes.emails}
+          tronque={emailsEnvoyes.tronque}
+          panne={emailsEnvoyes.panne}
+          apporteurId={d.id}
+          base={`/fr/${adminPrefix}`}
         />
       ) : null}
     </div>
