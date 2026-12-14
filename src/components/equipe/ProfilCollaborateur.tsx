@@ -123,6 +123,7 @@ export function ProfilCollaborateur({
   carteFrance,
   filAriane = false,
   contactPage = false,
+  hub,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -134,6 +135,8 @@ export function ProfilCollaborateur({
   filAriane?: boolean;
   /** Page de contact de la personne allumée (`equipe.contact_page`) : « Écrire à Prénom » mène à `/equipe/<slug>/contact`. */
   contactPage?: boolean;
+  /** Hub du type de la personne, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane et lien discret. */
+  hub?: { href: string; libelle: string };
 }) {
   // Page de Williams : mêmes briques, ordre de la maquette v10b (voir `FicheWilliams`).
   if (fiche.estDirigeantPrincipal && contenu.v2)
@@ -244,7 +247,13 @@ export function ProfilCollaborateur({
         focusable="false"
         dangerouslySetInnerHTML={{ __html: `<defs>${SPRITE_FICHE_SVG}</defs>` }}
       />
-      <HeroCollaborateur fiche={fiche} contenu={contenu} filAriane={filAriane} {...contactPerso} />
+      <HeroCollaborateur
+        fiche={fiche}
+        contenu={contenu}
+        filAriane={filAriane}
+        {...(hub ? { hub } : {})}
+        {...contactPerso}
+      />
       <RubanFiche secteurs={v2?.secteurs.map((x) => x.nom) ?? []} lieux={lieux} />
       <PreuvesFiche fiche={fiche} contenu={contenu} preuves={preuves} chiffres={chiffres} />
 

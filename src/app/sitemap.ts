@@ -1020,6 +1020,13 @@ function buildPagesSitemap(
       });
     }
   }
+  // Une URL ne sort qu'UNE fois au plan (`/fr/equipe/williams` sortait deux fois) : la première entrée, la plus riche, est gardée.
+  const vues = new Set<string>();
+  for (let i = 0; i < entries.length; i++) {
+    const u = entries[i]!.url;
+    if (vues.has(u)) entries.splice(i--, 1);
+    else vues.add(u);
+  }
   return entries;
 }
 

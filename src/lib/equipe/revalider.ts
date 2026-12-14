@@ -7,7 +7,11 @@ import { getRegionByDepartement } from "@/content/villes/core";
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
 import { listPublishedMembers } from "./collaborateurs";
 import { cheminsPublicsFiche } from "./chemins-publics";
-import { cheminsHubDeCategorie, cheminsHubDuMembre } from "./hubs-type-lecture";
+import {
+  cheminsFichesDuMemeType,
+  cheminsHubDeCategorie,
+  cheminsHubDuMembre,
+} from "./hubs-type-lecture";
 import { tousLesCodesDepartement } from "./departements-limitrophes";
 import { cheminDepartement, cheminsZoneCollaborateur } from "./zone";
 
@@ -32,8 +36,10 @@ export async function revaliderFicheEquipe(
 ): Promise<ResultatInvalidation> {
   expirerCarteCollaborateurs();
   const hubs = await cheminsHubDuMembre(slug);
+  // Le fil d'Ariane des fiches du même type passe de 3 à 4 niveaux (ou l'inverse) quand le hub franchit le seuil.
+  const memeType = await cheminsFichesDuMemeType(slug);
   return revalidateAndPurge(
-    cheminsPublicsFiche(slug, [...hubs, ...extras]),
+    cheminsPublicsFiche(slug, [...hubs, ...memeType, ...extras]),
     revalidatePath,
     "equipe",
   );

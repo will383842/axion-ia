@@ -13,7 +13,10 @@ const m = vi.hoisted(() => ({
 
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath, revalidateTag: m.revalidateTag }));
 vi.mock("@/server/cache/revalidate-and-purge", () => ({ revalidateAndPurge: m.purge }));
-vi.mock("../hubs-type-lecture", () => ({ cheminsHubDuMembre: async () => ["/fr/equipe/hub-x"] }));
+vi.mock("../hubs-type-lecture", () => ({
+  cheminsHubDuMembre: async () => ["/fr/equipe/hub-x"],
+  cheminsFichesDuMemeType: async () => [],
+}));
 
 import { revaliderFicheEquipe } from "../revalider";
 

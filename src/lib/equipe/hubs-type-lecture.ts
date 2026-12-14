@@ -96,6 +96,46 @@ export async function lireHubsIndexables(): Promise<HubType[]> {
 }
 
 /**
+ * Hub du type d'une personne, SEULEMENT s'il est indexable (N ≥ 2) : la fiche en tire un niveau de fil
+ * d'Ariane et un lien. Interrupteur `equipe.hubs_par_type` éteint, hub `noindex` (N = 1), `absent`, build
+ * stub ou erreur : `null` (comportement à 3 niveaux, inchangé).
+ */
+export async function hubDuMembre(category: string): Promise<HubType | null> {
+  try {
+    if (!(await hubsParTypeAllume())) return null;
+    const types = await lireTypesCollaborateur();
+    const type = types.find((t) => t.slug === category);
+    if (!type?.hubSlug) return null;
+    const hub = composerHubType(type, await listPublishedMembers());
+    return hub.etat === "indexable" ? hub : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Chemins des AUTRES fiches publiées du même type que `slug` : leur fil d'Ariane dépend de l'état du hub
+ * (seuil de 2), donc une publication ou un retrait les invalide (la fiche est en cache 24 h). Lu quel que
+ * soit l'interrupteur. Stub, fiche inconnue ou erreur : `[]`.
+ */
+export async function cheminsFichesDuMemeType(slug: string): Promise<string[]> {
+  if (estStub()) return [];
+  try {
+    const m = await prisma.teamMember.findFirst({
+      where: { OR: [{ slug }, { previousSlugs: { has: slug } }] },
+      select: { category: true },
+    });
+    if (!m) return [];
+    const membres = await listPublishedMembers();
+    return membres
+      .filter((x) => x.category === m.category && x.slug !== slug)
+      .map((x) => `/fr/equipe/${x.slug}`);
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Chemins publics du hub d'une catégorie (pour la purge à la publication ou au retrait d'une fiche) :
  * adresse actuelle + anciennes adresses du type. Lu quel que soit l'interrupteur (purger une 404 est sans
  * effet). Erreur : `[]`.

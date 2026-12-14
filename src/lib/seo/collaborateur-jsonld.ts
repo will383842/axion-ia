@@ -24,6 +24,8 @@ import {
 import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe";
 import { LIBELLE_PLUME_IA, idNoeudPlumeIa } from "@/lib/seo/plume-ia";
 import { nomDepartementSansArticle, nomRegionDuDepartement } from "@/lib/equipe/departements";
+import { getRegionByDepartement } from "@/content/villes/core";
+import { codeDepartementNormal } from "@/lib/equipe/departements-limitrophes";
 import { zoneIntervention } from "@/lib/equipe/zone-intervention";
 import { codeDepartementConnu, regionsFrance, villeAffichable } from "@/lib/equipe/presence";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
@@ -352,16 +354,66 @@ export function buildProfilePageAuteurJsonLd(profil: {
   };
 }
 
-/** Fil d'ariane : Accueil > Équipe > {nom}. */
-export function buildBreadcrumbCollaborateurJsonLd(fiche: Pick<FichePublique, "slug" | "nom">) {
+/** Hub du type de la personne, quand il est INDEXABLE (N ≥ 2) : un niveau de plus au fil d'Ariane. */
+export interface HubParentFiche {
+  /** Adresse du hub, sans la locale : `/equipe/<hubSlug>`. */
+  readonly href: string;
+  /** Libellé public du type (affiché tel quel). */
+  readonly libelle: string;
+}
+
+/** Fil d'ariane : Accueil > Équipe > {nom}, ou Accueil > Équipe > {hub} > {nom} si le hub du type est indexable. */
+export function buildBreadcrumbCollaborateurJsonLd(
+  fiche: Pick<FichePublique, "slug" | "nom">,
+  hub?: HubParentFiche | null,
+) {
   return buildBreadcrumbJsonLd({
     locale: "fr",
     items: [
       { name: "Accueil", href: "/" },
       { name: "Équipe", href: "/equipe" },
+      ...(hub ? [{ name: hub.libelle, href: hub.href }] : []),
       { name: fiche.nom, href: `/equipe/${fiche.slug}` },
     ],
   }) as unknown as Noeud;
+}
+
+/**
+ * Second fil d'Ariane, GÉOGRAPHIQUE (G4) : Accueil > Implantations > Région > Département > Ville > Prénom.
+ * Seules les pages qui existent sont citées : la région et le département (`/fr/implantations/<région>` et
+ * `/fr/implantations/<région>/departement/<code>`), la ville seulement si sa page est indexée
+ * (`contenu.v2.villeIndexee`, ville non masquée). Sans lieu connu : `null` (aucun nœud).
+ */
+export function buildBreadcrumbGeographiqueJsonLd(
+  fiche: Pick<FichePublique, "slug" | "nom" | "departement" | "ville">,
+  contenu: Pick<ContenuFiche, "v2">,
+): Noeud | null {
+  const code = codeDepartementNormal(fiche.departement);
+  const region = code ? getRegionByDepartement(code) : undefined;
+  if (!code || !region) return null;
+  const nomDep = nomDepartementSansArticle(code);
+  const ville = contenu.v2?.villeIndexee;
+  const items = [
+    { name: "Accueil", href: "/" },
+    { name: "Implantations", href: "/implantations" },
+    { name: region.nameFr, href: `/implantations/${region.slug}` },
+    ...(nomDep
+      ? [
+          {
+            name: nomDep,
+            href: `/implantations/${region.slug}/departement/${code.toLowerCase()}`,
+          },
+        ]
+      : []),
+    ...(nomDep && ville && ville.regionSlug === region.slug && fiche.ville
+      ? [{ name: fiche.ville, href: `/implantations/${region.slug}/${ville.slug}` }]
+      : []),
+    { name: fiche.nom, href: `/equipe/${fiche.slug}` },
+  ];
+  return {
+    ...(buildBreadcrumbJsonLd({ locale: "fr", items }) as unknown as Noeud),
+    "@id": `${urlFiche(fiche.slug)}#breadcrumb-geographique`,
+  };
 }
 
 /**
@@ -371,8 +423,12 @@ export function buildBreadcrumbCollaborateurJsonLd(fiche: Pick<FichePublique, "s
 export function buildGrapheCollaborateur(
   fiche: FichePublique,
   contenu: ContenuFiche,
-  /** @deprecated Ignoré depuis le 13/12/2026 : la FAQ ne dépend plus de l'ancienne indexabilité. */
-  _ancienneOption?: { readonly indexable?: boolean },
+  options?: {
+    /** @deprecated Ignoré depuis le 13/12/2026 : la FAQ ne dépend plus de l'ancienne indexabilité. */
+    readonly indexable?: boolean;
+    /** Hub indexable du type de la personne : le fil d'Ariane passe à 4 niveaux. */
+    readonly hub?: HubParentFiche | null;
+  },
 ): ReadonlyArray<Noeud> {
   // Fiche v2 : seules les réponses de la personne sont balisées, et seulement s'il y en a au moins 3.
   // Les questions d'intention localisée (origine « locale ») sont balisées aussi : leur texte est visible tel quel.
@@ -389,10 +445,12 @@ export function buildGrapheCollaborateur(
     return true;
   });
   const seuilFaq = contenu.v2 ? 3 : 1;
+  const geo = buildBreadcrumbGeographiqueJsonLd(fiche, contenu);
   return [
     buildPersonCollaborateurJsonLd(fiche, contenu),
     buildProfilePageCollaborateurJsonLd(fiche, contenu),
-    buildBreadcrumbCollaborateurJsonLd(fiche),
+    buildBreadcrumbCollaborateurJsonLd(fiche, options?.hub),
+    ...(geo ? [geo] : []),
     ...(personnes.length >= seuilFaq
       ? [
           {

@@ -15,8 +15,12 @@ vi.mock("@/server/cache/revalidate-and-purge", () => ({
 }));
 const hubs = vi.hoisted(() => ({
   cheminsHubDuMembre: vi.fn(async (_s: string) => [] as string[]),
+  cheminsFichesDuMemeType: vi.fn(async (_s: string) => [] as string[]),
 }));
-vi.mock("../hubs-type-lecture", () => ({ cheminsHubDuMembre: hubs.cheminsHubDuMembre }));
+vi.mock("../hubs-type-lecture", () => ({
+  cheminsHubDuMembre: hubs.cheminsHubDuMembre,
+  cheminsFichesDuMemeType: hubs.cheminsFichesDuMemeType,
+}));
 
 import { cheminsPublicsFiche } from "../chemins-publics";
 import { revaliderFicheEquipe } from "../revalider";
@@ -55,6 +59,15 @@ describe("revaliderFicheEquipe", () => {
       "/fr/equipe/mise-en-relation",
       "/fr/implantations/auvergne-rhone-alpes",
     ]);
+  });
+
+  it("lot 2 : les autres fiches du même type sont revalidées (seuil du hub franchi)", async () => {
+    hubs.cheminsHubDuMembre.mockResolvedValueOnce(["/fr/equipe/mise-en-relation"]);
+    hubs.cheminsFichesDuMemeType.mockResolvedValueOnce(["/fr/equipe/jean", "/fr/equipe/lea"]);
+    await revaliderFicheEquipe("camille");
+    const chemins = m.revalidateAndPurge.mock.calls[0]![0] as string[];
+    expect(chemins).toEqual(expect.arrayContaining(["/fr/equipe/jean", "/fr/equipe/lea"]));
+    expect(chemins.indexOf("/fr/equipe/jean")).toBeLessThan(chemins.indexOf("/sitemap/pages.xml"));
   });
 
   it("rend une promesse", () => {
