@@ -128,6 +128,8 @@ export interface ContenuV2 {
   etapes: Array<{ periode: string; texte: string; annee?: number }>;
   /** 1 à 3 secteurs, gardés seulement si nom ET phrase. */
   secteurs: Array<{ nom: string; phrase: string }>;
+  /** Secteurs au-delà des 5 premiers (`secteurs_choix`), listés sans phrase. Absent s'il n'y en a pas. */
+  autresSecteurs?: string[];
   cheminIa?: string;
   pourquoiAxion?: string;
   zone?: string;

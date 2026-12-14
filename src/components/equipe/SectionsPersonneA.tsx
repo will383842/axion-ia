@@ -1,9 +1,13 @@
+import { Link } from "@/i18n/navigation";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
+import { lienDuSecteur } from "@/lib/equipe/secteurs-liens";
 import { nomDepartement } from "@/lib/equipe/departements";
 import { SECTIONS_PAGE, titreDeSection, type SectionPageDef } from "@/lib/equipe/sections-page";
 import type { Accord } from "@/lib/equipe/types";
+export { illDeSecteur } from "./ill-de-secteur";
+import { illDeSecteur } from "./ill-de-secteur";
 import { Ill, ParagraphesPersonne, SectionPersonne } from "./SectionPersonne";
 
 /**
@@ -33,15 +37,6 @@ function lieuDe(p: PersonneA): string | null {
  * Composant serveur. Chaque section est absente si sa réponse l'est ; l'ordre est celui de
  * `SECTIONS_PAGE`, les titres en viennent (aucun titre en dur).
  */
-/** Pictogramme d'un secteur d'après son nom (BTP, artisanat, commerce) ; repli : la mesure. */
-export function illDeSecteur(nom: string, rang: number): string {
-  const n = nom.toLowerCase();
-  if (/b[aâ]timent|btp|chantier|plaqui|électric|menuis|second/.test(n)) return "ill-btp";
-  if (/artisan|atelier|fabric|industri/.test(n)) return "ill-rabot";
-  if (/commerce|négoce|boutique|vente|magasin/.test(n)) return "ill-store";
-  return ["ill-mesure", "ill-integrer", "ill-coach"][rang % 3] ?? "ill-mesure";
-}
-
 const FICHES_K = ["k1", "k2", "k3", "k4", "k5"] as const;
 
 export function SectionsPersonneA({
@@ -84,7 +79,10 @@ export function SectionsPersonneA({
       ];
       if (lieu) lignes.push(["Lieu", lieu]);
       if (v2.secteurs.length > 0) {
-        lignes.push(["Secteurs connus", v2.secteurs.map((s) => s.nom).join(", ")]);
+        lignes.push([
+          "Secteurs connus",
+          [...v2.secteurs.map((s) => s.nom), ...(v2.autresSecteurs ?? [])].join(", "),
+        ]);
       }
       if (v2.langues.length > 0) lignes.push(["Langues", v2.langues.join(", ")]);
       if (v2.reseaux) lignes.push(["Club", v2.reseaux]);
@@ -179,6 +177,30 @@ export function SectionsPersonneA({
               </li>
             ))}
           </ul>
+          {v2.autresSecteurs && v2.autresSecteurs.length > 0 ? (
+            <div className="mt-6" data-origine="personne">
+              <h3 className="text-base font-semibold">Et aussi</h3>
+              <ul className="mt-3 flex list-none flex-wrap gap-2 p-0">
+                {v2.autresSecteurs.map((nom) => {
+                  const lien = lienDuSecteur(nom);
+                  return (
+                    <li
+                      key={nom}
+                      className="max-w-full rounded-full border px-3 py-1 text-sm [overflow-wrap:anywhere]"
+                    >
+                      {lien ? (
+                        <Link href={lien as never} className="underline">
+                          {nom}
+                        </Link>
+                      ) : (
+                        nom
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
         </SectionPersonne>
       ),
   };

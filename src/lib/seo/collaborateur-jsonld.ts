@@ -188,7 +188,7 @@ function imagePortraitV2(
 function buildPersonV2(fiche: FichePublique, contenu: ContenuFiche, v2: ContenuV2): Noeud {
   const url = urlFiche(fiche.slug);
   const lieu = workLocationV2(fiche);
-  const secteurs = v2.secteurs.map((s) => s.nom).filter(nonVide);
+  const secteurs = [...v2.secteurs.map((s) => s.nom), ...(v2.autresSecteurs ?? [])].filter(nonVide);
   const langues = v2.langues.filter(nonVide);
   return {
     "@context": "https://schema.org",
