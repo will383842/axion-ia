@@ -132,6 +132,7 @@ export function ServicesEtDirection({
           </div>
           <h3>La Journée IA</h3>
           <p>{PHRASE_JOURNEE}</p>
+          <BasculeMobile libelle="Voir le déroulé et le remboursement" />
           <ol className="pj sup" aria-label="Le déroulé de la Journée IA">
             {PASTILLES_JOURNEE.map((x) => (
               <li key={x.moment}>
@@ -148,7 +149,6 @@ export function ServicesEtDirection({
             </Link>
             {lienLocal}
           </div>
-          <BasculeMobile libelle="Voir le déroulé et le remboursement" />
           <div className="gar sup">
             <p className="gt">Le remboursement de la Journée IA</p>
             <blockquote>{GARANTIE_PHRASE}</blockquote>

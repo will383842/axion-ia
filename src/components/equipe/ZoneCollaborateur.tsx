@@ -100,10 +100,7 @@ export function ZoneCollaborateur({
           </ul>
         ) : null}
         {zoneRegion && zoneRegion.villes.length > 0 ? (
-          <ul
-            className={villes.length > 0 ? "zp dbl" : "zp"}
-            aria-label={`Grandes villes de la région ${zoneRegion.regionNom}`}
-          >
+          <ul className="zp" aria-label={`Grandes villes de la région ${zoneRegion.regionNom}`}>
             {zoneRegion.villes.map((v, i) => (
               <li key={v.nom} className={i >= MAX_VILLES_MOBILE ? "dbl" : undefined}>
                 {v.page && v.slug ? (

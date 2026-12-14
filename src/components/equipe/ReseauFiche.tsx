@@ -145,10 +145,7 @@ export function ReseauFiche({
           ) : null}
         </div>
         <div className="rt">
-          <dl
-            className={avecMembres ? "rn rn3 dbl" : "rn dbl"}
-            aria-label="Axion-IA.com en chiffres"
-          >
+          <dl className={avecMembres ? "rn rn3" : "rn"} aria-label="Axion-IA.com en chiffres">
             {avecMembres && carte ? (
               <>
                 <div>
@@ -178,7 +175,7 @@ export function ReseauFiche({
             )}
           </dl>
           {avecMembres ? (
-            <ul className="leg dbl" aria-label="Légende de la carte">
+            <ul className="leg" aria-label="Légende de la carte">
               {categories.map(({ categorie }) => (
                 <li key={categorie}>
                   <FormeCategorie

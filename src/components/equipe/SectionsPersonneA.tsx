@@ -102,10 +102,13 @@ export function SectionsPersonneA({
           <div>
             <h2 id="presentation-titre">{titre("presentation")}</h2>
             <div className="hist rv">
-              <ParagraphesPersonne texte={texte} ouverture surligner replierApres={1} />
-              {texte.split(/\n\s*\n/).filter((p) => p.trim() !== "").length > 1 ? (
-                <BasculeMobile libelle="Lire la suite" />
-              ) : null}
+              <ParagraphesPersonne
+                texte={texte}
+                ouverture
+                surligner
+                replierApres={1}
+                libelleBascule="Lire la suite"
+              />
             </div>
           </div>
           <aside className="fk" aria-label={`${prenom} en bref`}>

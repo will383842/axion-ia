@@ -139,14 +139,12 @@ const { brut, racine, contenu } = rendreFiche();
 const norm = (t: string | null) => (t ?? "").replace(/\s+/g, " ").trim();
 
 describe("PC-MOBILE-2 · fiche allégée sur téléphone", () => {
-  it("FAQ : aucune question ouverte dans le HTML, la première ne s'ouvre que sur ordinateur (CSS)", () => {
+  it("FAQ : seule la première question est ouverte (comme sur main)", () => {
     expect(racine.querySelectorAll("#faq details").length).toBeGreaterThan(1);
-    expect(racine.querySelectorAll("details[open]").length).toBe(0);
-    expect(racine.querySelectorAll("#faq li.q1").length).toBe(1);
-    expect(racine.querySelector("#faq li:first-child")?.classList.contains("q1")).toBe(true);
-    const ordi = CSS_FICHE_V4_MOBILE.split("@supports")[0] ?? "";
-    expect(ordi).toContain("@media(min-width:600px)");
-    expect(ordi).toContain("li.q1 details::details-content{content-visibility:visible}");
+    const ouverts = racine.querySelectorAll("details[open]");
+    expect(ouverts.length).toBe(1);
+    expect(ouverts[0]?.closest("#faq")).not.toBeNull();
+    expect(racine.querySelector("#faq li:first-child details")?.hasAttribute("open")).toBe(true);
   });
 
   it("des boutons de repli `details` natifs, sans contenu, dans chaque section repliée", () => {
@@ -191,10 +189,10 @@ describe("PC-MOBILE-2 · fiche allégée sur téléphone", () => {
     expect(cartes[3]?.classList.contains("sup")).toBe(true);
   });
 
-  it("zone : une seule liste de pastilles visible, six villes au plus", () => {
+  it("zone : aucune liste masquée en entier, six villes visibles au plus par liste", () => {
     const listes = Array.from(racine.querySelectorAll("#zone ul.zp"));
     const visibles = listes.filter((u) => !u.classList.contains("dbl"));
-    expect(visibles.length).toBeLessThanOrEqual(1);
+    expect(visibles.length).toBe(listes.length);
     for (const u of visibles)
       expect(
         Array.from(u.querySelectorAll(":scope > li")).filter((l) => !l.classList.contains("dbl"))
@@ -209,8 +207,10 @@ describe("PC-MOBILE-2 · fiche allégée sur téléphone", () => {
     for (const b of q.slice(1)) expect(b.classList.contains("sup")).toBe(true);
   });
 
-  it("carte de France : chiffres et légende masqués sur téléphone, étiquette gardée à 8 px des bords", () => {
-    expect(racine.querySelector("#partout-en-france .rn")?.classList.contains("dbl")).toBe(true);
+  it("carte de France : chiffres et légende restent visibles sur téléphone, étiquette gardée à 8 px des bords", () => {
+    expect(racine.querySelector("#partout-en-france .rn")?.classList.contains("dbl")).toBe(false);
+    for (const l of racine.querySelectorAll("#partout-en-france ul.leg"))
+      expect(l.classList.contains("dbl")).toBe(false);
     const css = CSS_FICHE_V4_MOBILE;
     expect(css).toContain("--xn");
     expect(css).toContain("max-width:599px");

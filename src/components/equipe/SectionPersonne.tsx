@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { avecMarque, avecSoulignement } from "./marque";
 
 /** Fonds de section de la fiche (gabarit v4) : une classe de `fiche-v4-css.ts` par fond. */
@@ -87,12 +87,15 @@ export function ParagraphesPersonne({
   ouverture = false,
   surligner = false,
   replierApres,
+  libelleBascule,
 }: {
   texte: string;
   ouverture?: boolean;
   surligner?: boolean;
   /** Mobile seulement : les paragraphes à partir de ce rang sont repliés (classe `sup`) ; tout reste dans le HTML. */
   replierApres?: number;
+  /** Avec `replierApres` : bouton de repli placé AVANT le premier paragraphe replié (ordre de lecture et de tabulation). */
+  libelleBascule?: string;
 }) {
   const ps = texte
     .split(/\n\s*\n/)
@@ -105,28 +108,32 @@ export function ParagraphesPersonne({
           surligner && (i === 0 || i === ps.length - 1) && ps.length >= 2
             ? separerDernierePhrase(p)
             : null;
+        const bascule =
+          libelleBascule !== undefined && replierApres !== undefined && i === replierApres;
         return (
-          <p
-            key={i}
-            data-origine="personne"
-            className={
-              [
-                ouverture && i === 0 ? "ouv" : "",
-                replierApres !== undefined && i >= replierApres ? "sup" : "",
-              ]
-                .filter(Boolean)
-                .join(" ") || undefined
-            }
-          >
-            {coupe ? (
-              <>
-                {coupe.debut}
-                <mark>{coupe.fin}</mark>
-              </>
-            ) : (
-              p
-            )}
-          </p>
+          <Fragment key={i}>
+            {bascule ? <BasculeMobile libelle={libelleBascule} /> : null}
+            <p
+              data-origine="personne"
+              className={
+                [
+                  ouverture && i === 0 ? "ouv" : "",
+                  replierApres !== undefined && i >= replierApres ? "sup" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
+            >
+              {coupe ? (
+                <>
+                  {coupe.debut}
+                  <mark>{coupe.fin}</mark>
+                </>
+              ) : (
+                p
+              )}
+            </p>
+          </Fragment>
         );
       })}
     </>
