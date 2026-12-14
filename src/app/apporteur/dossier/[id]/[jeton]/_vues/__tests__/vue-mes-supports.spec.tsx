@@ -52,6 +52,33 @@ describe("Mes supports : familles visibles", () => {
     const guide = texte(/data-guide-fiches[\s\S]*?<\/ol>/.exec(html)?.[0] ?? "");
     expect(guide).not.toMatch(/€|CMJN|prix|tarif/i);
     expect(t).not.toMatch(/Vistaprint/i);
+    expect(t).toContain(
+      "Le format est écrit sous son titre. La fiche La Journée IA a deux pages : commandez-la en recto-verso.",
+    );
+    // Affiche éteinte : le guide ne la mentionne pas.
+    const eteinte = texte(
+      renderToStaticMarkup(<VueMesSupports ctx={apporteur} q="" carte={null} />),
+    );
+    expect(eteinte).not.toContain("recto-verso");
+  });
+
+  it("sous chaque « PDF pour l'imprimeur » : un lien « Comment commander ? » vers #imprimer, et le guide est ouvert", () => {
+    const html = renderToStaticMarkup(
+      <VueMesSupports ctx={apporteur} q="" carte={null} afficheJourneeIa />,
+    );
+    for (const f of CATALOGUE_FICHES.filter((x) => x.valideeParWill)) {
+      const carte =
+        new RegExp(`<li[^>]*data-fiche="${f.cle}"[\\s\\S]*?</li>`).exec(html)?.[0] ?? "";
+      if (f.audience === "client") {
+        expect(carte, f.cle).toMatch(
+          /data-telecharger-fiche-imprimeur[\s\S]*<a href="#imprimer"[^>]*>Comment commander \?<\/a>/,
+        );
+      } else {
+        expect(carte, f.cle).not.toContain("#imprimer");
+      }
+    }
+    // L'ancre vise un <details> : il est ouvert, sinon le guide resterait caché derrière le lien.
+    expect(html).toMatch(/<details[^>]*id="imprimer"[^>]*\sopen=""/);
   });
 
   it("la recherche garde le choix « accord » de la carte dans un champ caché", () => {

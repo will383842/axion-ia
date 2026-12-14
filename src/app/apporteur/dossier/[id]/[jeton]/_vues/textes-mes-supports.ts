@@ -56,6 +56,8 @@ export const MES_SUPPORTS = {
   imprimerChezMoiTitre: "Imprimer chez moi",
   imprimerChezMoi:
     "Papier blanc de 90 g ou plus au format de la fiche (A4 pour une fiche A4, A5 pour une fiche A5), impression couleur, « taille réelle » (pas « ajuster à la page »). Prenez « Télécharger le PDF ».",
+  /** Lien d'ancre sous chaque « PDF pour l'imprimeur » : mène au guide ci-dessous (bloc « Conseils », ouvert). */
+  commentCommander: "Comment commander ?",
   /** Le guide « Commander mes fiches » : une fiche = un fichier = un flyer. Aucun prix, aucune promesse de couleur. */
   commanderFichesTitre: "Commander mes fiches",
   commanderFichesIntro: "Cinq étapes, avec n'importe quel imprimeur en ligne.",
@@ -66,6 +68,8 @@ export const MES_SUPPORTS = {
     "Regardez bien l'aperçu avant de payer : nom, téléphone, QR code, rien ne doit être coupé.",
     "Scannez le QR code d'une épreuve avant de commander en nombre.",
   ],
+  /** Ajouté à l'étape 1 seulement quand l'affiche Journée IA est allumée : éteinte, elle ne se mentionne nulle part. */
+  commanderFichesJourneeIa: "La fiche La Journée IA a deux pages : commandez-la en recto-verso.",
   vide: (q: string) =>
     `Aucune fiche ne correspond à « ${q} ». Essayez « journée », « formation » ou « audit ».`,
   voirToutes: "Voir toutes les fiches",

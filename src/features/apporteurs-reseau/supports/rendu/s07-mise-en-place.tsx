@@ -21,6 +21,7 @@ import {
   Svg,
   Text,
   View,
+  type Style,
 } from "@react-pdf/renderer";
 
 import { txt } from "@/features/conformite-rgpd/registre-pdf";
@@ -120,7 +121,21 @@ export const COUPES_S07: Readonly<Record<string, readonly string[]>> = {
     "maintenance.",
   ],
 };
-const lignes = (texte: string): string => (COUPES_S07[texte] ?? [texte]).map(txt).join("\n");
+/**
+ * Un texte coupé à la main : une ligne = un `Text`, empilés dans une boîte. Un « \n » dans un seul `Text` faisait
+ * tomber le saut de ligne sur Helvetica, police NON incorporée au PDF (refusée par certains imprimeurs).
+ */
+function Lignes({ texte, style, boite }: { texte: string; style: Style; boite?: Style }) {
+  return (
+    <View style={boite}>
+      {(COUPES_S07[texte] ?? [texte]).map((l, i) => (
+        <Text key={i} style={style}>
+          {txt(l)}
+        </Text>
+      ))}
+    </View>
+  );
+}
 
 const X = 12; // marge latérale de la maquette (mm)
 const LARGEUR = L - 2 * X; // 186
@@ -592,17 +607,11 @@ function Tuiles({ m, fp }: { m: ModeleFiche; fp: number }) {
                   >
                     {txt(c.titre)}
                   </Text>
-                  <Text
-                    style={{
-                      fontFamily: F.sans,
-                      fontSize: 10.5,
-                      lineHeight: 1.4,
-                      color: t.texte,
-                      width: mm(COL - 4.2),
-                    }}
-                  >
-                    {lignes(c.texte)}
-                  </Text>
+                  <Lignes
+                    texte={c.texte}
+                    boite={{ width: mm(COL - 4.2) }}
+                    style={{ fontFamily: F.sans, fontSize: 10.5, lineHeight: 1.4, color: t.texte }}
+                  />
                 </View>
               </>
             }
@@ -696,20 +705,21 @@ function Formats({ m, fp }: { m: ModeleFiche; fp: number }) {
             >
               {FORMATS_S07.map((f) => (
                 <View key={f.format} style={{ width: mm(col), alignItems: "center" }}>
-                  <Text
+                  <Lignes
+                    texte={f.format}
+                    boite={{ width: mm(col + 8) }}
                     style={{
                       ...XB(),
                       fontSize: 16,
                       lineHeight: 0.95,
                       letterSpacing: -0.8,
-                      width: mm(col + 8),
                       color: C.miel,
                       textAlign: "center",
                     }}
-                  >
-                    {lignes(f.format)}
-                  </Text>
-                  <Text
+                  />
+                  <Lignes
+                    texte={f.texte}
+                    boite={{ width: mm(col + 8), marginTop: mm(1.3) }}
                     style={{
                       fontFamily: F.sans,
                       fontWeight: GRAS,
@@ -718,12 +728,8 @@ function Formats({ m, fp }: { m: ModeleFiche; fp: number }) {
                       lineHeight: 1.4,
                       color: C.papier,
                       textAlign: "center",
-                      width: mm(col + 8),
-                      marginTop: mm(1.3),
                     }}
-                  >
-                    {lignes(f.texte)}
-                  </Text>
+                  />
                 </View>
               ))}
             </View>
@@ -816,17 +822,11 @@ function Etapes({ m, fp }: { m: ModeleFiche; fp: number }) {
                   >
                     <Text style={{ ...XB(), fontSize: 11, color: C.miel }}>{String(i + 1)}</Text>
                   </View>
-                  <Text
-                    style={{
-                      fontFamily: F.sans,
-                      fontSize: 10.5,
-                      lineHeight: 1.4,
-                      color: C.texte,
-                      flex: 1,
-                    }}
-                  >
-                    {lignes(t)}
-                  </Text>
+                  <Lignes
+                    texte={t}
+                    boite={{ flex: 1 }}
+                    style={{ fontFamily: F.sans, fontSize: 10.5, lineHeight: 1.4, color: C.texte }}
+                  />
                 </View>
               </View>
             ))}

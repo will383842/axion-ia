@@ -339,7 +339,7 @@ function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string })
           flexDirection: "row",
           paddingHorizontal: mm(MARGE + fp),
           paddingTop: mm(2.6),
-          paddingBottom: mm(5 + fp),
+          paddingBottom: mm(6.5 + fp),
           alignItems: "center",
           justifyContent: "space-between",
           height: mm(hauteur),
@@ -1066,12 +1066,12 @@ function Verso({ m, fp }: { m: ModeleAffiche; fp: number }) {
               {t(ENTETE_VERSO.titre1)}
               <Italique>{ENTETE_VERSO.titre2}</Italique>
               {t(ENTETE_VERSO.titre3)}
-              <Texte style={{ color: K.brique }}>{t("*")}</Texte>
-              {"\n"}
-              <Texte style={{ color: K.brique }}>
-                {t(ENTETE_VERSO.titre4)}
-                {t("*")}
-              </Texte>
+              <Texte style={{ fontFamily: SANS, color: K.brique }}>{t("*")}</Texte>
+            </Texte>
+            {/* Deux paragraphes, pas un « \n » : le saut de ligne d'un Text mixte sortait en Helvetica non incorporée. */}
+            <Texte style={ts(17, K.brique, { fontWeight: GRAS, lineHeight: 1.14 })}>
+              {t(ENTETE_VERSO.titre4)}
+              {t("*")}
             </Texte>
           </View>
         </View>
