@@ -1,8 +1,14 @@
 /**
  * Rendu HTML de la page publique d'une fiche, côté serveur (lot G3) : lit la page telle que le site la sert
- * (`/fr/equipe/<slug>`, origine `SITE_URL`) pour que `controlerRendu` examine le vrai HTML. Repli propre : si la
- * page ne se rend pas (fiche non servie, erreur réseau, délai), on renvoie `null` ET on alerte (journal +
- * incident) : ce n'est jamais un blocage silencieux, et jamais un blocage de l'examen.
+ * (`/fr/equipe/<slug>`, origine `SITE_URL`) pour que `controlerRendu` examine le vrai HTML.
+ *
+ * L'examen a lieu AVANT la mise en ligne : l'adresse publique d'une fiche non publiée répond 404 par construction
+ * (`resoudreFicheEquipe` ne lit que les fiches publiées). Une fiche non publiée rend donc `null` SANS alerte (une
+ * ligne de journal le dit), sans quoi chaque première publication enverrait une fausse alerte. L'aperçu de la
+ * console est derrière une session d'administration : le serveur ne peut pas le lire.
+ *
+ * Repli propre pour une fiche publiée : si la page ne se rend pas (404, erreur réseau, délai), on renvoie `null` ET
+ * on alerte (journal + incident) : ce n'est jamais un blocage silencieux, et jamais un blocage de l'examen.
  */
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
@@ -28,10 +34,16 @@ export async function rendrePagePublique(
   try {
     const m = await prisma.teamMember.findUnique({
       where: { id: memberId },
-      select: { slug: true },
+      select: { slug: true, status: true },
     });
     if (!m?.slug) {
       await alerterRenduImpossible(memberId, "fiche ou adresse introuvable");
+      return null;
+    }
+    if (m.status !== "publie") {
+      console.info(
+        `[pages-collaborateurs] rendu de la page non lu (${memberId}) : fiche non publiée, sa page publique n'existe pas encore`,
+      );
       return null;
     }
     const url = `${SITE_URL.replace(/\/+$/, "")}/fr/equipe/${m.slug}`;

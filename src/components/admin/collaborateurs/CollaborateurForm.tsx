@@ -30,7 +30,7 @@ import {
 } from "@/server/actions/equipe/a-valider";
 
 export interface FicheInitiale {
-  /** [DUP-1b] Plus forte ressemblance relevée (0 à 1) : au-dessus du seuil, la fiche reste en noindex. */
+  /** [DUP-1b] Plus forte ressemblance relevée (0 à 1) : au-dessus du seuil, la fiche est signalée à la relecture. */
   similariteMax?: number | null;
   id?: string;
   /** `updatedAt` de la fiche chargée (ISO) : refus serveur si elle a changé entre-temps. */
@@ -863,7 +863,8 @@ export function CollaborateurForm({
           ) : null}
           {!f.photoConsent || !aPhoto ? (
             <p className="mt-2 text-sm">
-              Sans photo réelle avec l&apos;accord de la personne, la fiche reste en noindex.
+              Sans photo réelle avec l&apos;accord de la personne, la fiche ne peut pas être
+              publiée.
             </p>
           ) : null}
         </section>
