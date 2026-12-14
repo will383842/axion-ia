@@ -78,7 +78,8 @@ export const CONTENU = {
       },
       {
         valeur: `Moins de ${formatAmount(seuilGarantieEur(), "fr", { compact: true })} HT`,
-        legende: "de gains identifiés par an dans le rapport : remboursé sur demande écrite →",
+        legende:
+          "de gains identifiés par an dans le rapport\u202f? Journée remboursée sur demande écrite →",
         ancre: "#garantie",
       },
     ],
@@ -279,7 +280,7 @@ export const CONTENU = {
     titre: "Qui est derrière la Journée IA\u202f?",
     phrase:
       "Les intervenants d’Axion-IA qui viennent chez vous sont nommés dans votre devis, avec leurs qualités.",
-    citation: `«\u202fDans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons, nous les chiffrons dans le rapport et nous les rendons à votre productivité, à votre rentabilité et à votre chiffre d’affaires. Nous trouvons ces heures perdues et nous les chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. Si le total chiffré n’atteint pas ${SEUIL} HT par an, la journée vous est remboursée sur demande écrite, selon nos CGV.\u202f»`,
+    citation: `«\u202fDans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons et nous les chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. Si le total chiffré n’atteint pas ${SEUIL} HT par an, la journée vous est remboursée sur demande écrite, selon nos CGV.\u202f»`,
     auteur: "Williams Jullin, fondateur d’Axion-IA",
     lien: "Le parcours de Williams Jullin",
     lienHref: "/equipe/williams",
@@ -305,7 +306,7 @@ export const CONTENU = {
     {
       id: "faq-garantie-calcul",
       question: "Comment calculez-vous les gains identifiés\u202f?",
-      reponse: `Dans votre rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, nous chiffrons ce que votre entreprise peut gagner sur une année pleine, une fois le plan appliqué, tel que chiffré dans le rapport\u202f: pour chaque tâche retenue, les heures gagnées par semaine × 45 semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n'est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT}\u00a0%. Nous retirons seulement le coût des abonnements et licences des outils nécessaires. Si le total n'atteint pas ${SEUIL} par an, vous nous demandez le remboursement par écrit dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport\u202f; nous vérifions et vous répondons par écrit sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours\u202f; si la demande est acceptée, le remboursement est fait par virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours. Le remboursement n'a lieu qu'une seule fois par entreprise ou par groupe et ne se cumule pas avec la déduction du prix de la journée sur un devis de mise en place.`,
+      reponse: `Dans votre rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, nous estimons ce que votre entreprise pourrait gagner sur une année pleine en appliquant le plan (une estimation, pas un engagement de résultat)\u202f: pour chaque tâche retenue, les heures gagnées par semaine × 45 semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n'est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT}\u00a0%. Nous retirons seulement le coût des abonnements et licences des outils nécessaires. Si le total n'atteint pas ${SEUIL} HT par an, vous nous demandez le remboursement par écrit dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport\u202f; nous vérifions et vous répondons par écrit sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours\u202f; si la demande est acceptée, le remboursement est fait par virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours. Le remboursement n'a lieu qu'une seule fois par entreprise ou par groupe et ne se cumule pas avec la déduction du prix de la journée sur un devis de mise en place.`,
     },
     {
       id: "faq-preparer",
