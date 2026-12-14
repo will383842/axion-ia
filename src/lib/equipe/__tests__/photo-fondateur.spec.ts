@@ -57,3 +57,32 @@ describe("photoFondateurPour", () => {
     }
   });
 });
+
+describe("photoFondateurPour : valeurs figées", () => {
+  // Ne change JAMAIS ces valeurs : elles garantissent que la photo attribuée à un collaborateur reste la
+  // même après chaque déploiement. Si ce test rougit, tu as modifié le hachage ou les id : annule.
+  const VALEURS_FIGEES: Record<string, string> = {
+    "gaelle-nantes": "portrait-13",
+    williams: "portrait-10",
+    "jean-dupont": "portrait-11",
+    "marie-lyon": "portrait-14",
+    "paul-paris": "portrait-14",
+    "lea-marseille": "portrait-15",
+    "sophie-bordeaux": "portrait-14",
+    "karim-lille": "portrait-15",
+    "anais-toulouse": "portrait-12",
+    "thomas-nice": "portrait-11",
+    "camille-rennes": "portrait-15",
+    "hugo-strasbourg": "portrait-12",
+    "ines-montpellier": "portrait-10",
+    "louis-grenoble": "portrait-15",
+    "emma-dijon": "portrait-11",
+  };
+
+  it("15 slugs fixes donnent toujours le même id de photo", () => {
+    expect(Object.keys(VALEURS_FIGEES)).toHaveLength(15);
+    for (const [slug, id] of Object.entries(VALEURS_FIGEES)) {
+      expect(photoFondateurPour(slug).id, slug).toBe(id);
+    }
+  });
+});
