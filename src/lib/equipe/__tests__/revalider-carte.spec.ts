@@ -37,7 +37,7 @@ describe("revaliderFicheEquipe : étiquette de la carte (G7)", () => {
       throw new Error("hors contexte Next");
     });
     await revaliderFicheEquipe("alice");
-    expect(m.purge).toHaveBeenCalledTimes(1);
+    expect(m.purge).toHaveBeenCalledTimes(2); // la fiche, puis la page de Williams
   });
 });
 

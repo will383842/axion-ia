@@ -28,6 +28,10 @@ import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
+import {
+  SectionEquipeWilliams,
+  chargerSectionEquipe,
+} from "@/components/equipe/SectionEquipeWilliams";
 import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
@@ -335,6 +339,7 @@ export default async function PublicAuthorPage({ params }: Props) {
 
     // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
     const v2 = await chargerPageFondateurV2();
+    const equipe = await chargerSectionEquipe();
     if (v2) {
       return (
         <>
@@ -351,6 +356,7 @@ export default async function PublicAuthorPage({ params }: Props) {
             />
           </Container>
           <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
+          <SectionEquipeWilliams elements={equipe} />
           <TransparenceIaAuteur />
           {infographies}
         </>
@@ -380,6 +386,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           />
         </Container>
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
+        <SectionEquipeWilliams elements={equipe} />
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
