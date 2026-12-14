@@ -14,6 +14,10 @@ export const LIGNE_STATUT =
 /** Rattachement à l'équipe (décision de Will, 13/12/2026) : dans le HTML initial de chaque fiche. */
 export const LIGNE_EQUIPE = "Fait partie de l'équipe Axion-IA.com.";
 
+/** Présentation de la page (jamais « Axion-IA » seul) et lien de retrait : formulaire de contact du site. */
+export const LIGNE_PRESENTEE = "Page présentée par Axion-IA.com.";
+export const LIBELLE_RETRAIT = "Demander la modification ou le retrait de cette page";
+
 /** Liens du pied de fiche quand la fiche n'en déclare pas (chaque href existe dans le routage). */
 export const LIENS_PIED_PAR_DEFAUT: ReadonlyArray<LienFiche> = [
   { href: "/equipe", libelle: "Toute l'équipe" },
@@ -41,6 +45,8 @@ export function PiedFiche({
         sansRecrutement?: boolean | undefined;
         /** Date de mise à jour de la page (ISO) : une ligne discrète dans le bandeau de fin (maquettes : rien dans le héros). */
         miseAJour?: string | undefined;
+        /** Formulaire de contact du site (jamais une adresse personnelle) : demande de modification ou de retrait. */
+        hrefRetrait?: string | undefined;
       }
     | undefined;
 }) {
@@ -56,8 +62,10 @@ export function PiedFiche({
           </span>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/politique-confidentialite">Confidentialité</Link>
+          <span className="ps-statut">{LIGNE_PRESENTEE}</span>
           <span className="ps-statut">{LIGNE_EQUIPE}</span>
           <span className="ps-statut">{LIGNE_STATUT}</span>
+          {v2.hrefRetrait ? <Link href={v2.hrefRetrait as never}>{LIBELLE_RETRAIT}</Link> : null}
           {v2.miseAJour ? (
             <span className="ps-statut">
               Page mise à jour le <time dateTime={v2.miseAJour}>{dateLisible(v2.miseAJour)}</time>.
