@@ -22,6 +22,7 @@ import type {
 import { MODELE_NEUTRE, remplirPrenom, type ModeleCategorie } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
+import { metaSeoV3, titreSeoV3 } from "./titre-meta-v3";
 import { nomDepartementSansArticle } from "./departements";
 import {
   altPortrait,
@@ -601,12 +602,13 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const contenu: ContenuFiche & ExtensionContenuR2c2 = {
     ...extension,
     ...(v2Contenu ? { v2: v2Contenu } : {}),
-    titreSeo:
-      v2Contenu && pub
-        ? titreFicheV2(pub)
-        : titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
+    // P0-2 (G2) : titre et méta d'une fiche publique viennent de `titre-meta-v3` (une seule source, lue
+    // aussi par le contrôle seo-local via le dossier d'examen).
+    titreSeo: pub
+      ? titreSeoV3(pub)
+      : titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
     metaDescription:
-      (v2Contenu && pub ? metaFicheV2(pub) : "") ||
+      (pub ? metaSeoV3(pub) : "") ||
       reponsePropre ||
       (fonctionPropre
         ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.com.`
