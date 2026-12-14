@@ -62,7 +62,8 @@ describe("ReseauFiche : légende de la carte (vraies données)", () => {
   });
   it("aucune personne fictive : seuls les points de la carte transmise sont tracés", () => {
     const { container } = render(<ReseauFiche carte={carte} />);
-    expect(container.querySelectorAll(".cm-svg g")).toHaveLength(2);
+    expect(container.querySelectorAll(".cf .pt-m")).toHaveLength(2);
+    expect(container.querySelector(".cm-svg .pt-m, .cm-svg svg")).toBeNull();
   });
 });
 
@@ -71,12 +72,34 @@ describe("ReseauFiche : le point de la fiche", () => {
     const { container } = render(
       <ReseauFiche prenom="Camille" carte={carte} ici={{ x: 321, y: 123 }} />,
     );
-    // L'épingle des maquettes (`#m-pin`), posée sur le point : sa pointe est au point de la carte.
-    const pt = container.querySelector("svg.cm-svg use.pin-ici-u[href='#m-pin']");
-    expect(pt).not.toBeNull();
-    expect(Number(pt?.getAttribute("x")) + Number(pt?.getAttribute("width")) / 2).toBe(321);
-    expect(Number(pt?.getAttribute("y")) + Number(pt?.getAttribute("height"))).toBe(123);
+    // L'épingle est un élément HTML hors du SVG de la carte (taille fixe 38 px, comme la maquette).
+    expect(container.querySelector("svg.cm-svg use")).toBeNull();
+    const pin = container.querySelector<HTMLElement>(".cf > .pin-ici-h");
+    expect(pin).not.toBeNull();
+    const svg = pin?.querySelector("svg");
+    expect(svg?.getAttribute("width")).toBe("38");
+    expect(svg?.getAttribute("height")).toBe("38");
+    expect(svg?.getAttribute("viewBox")).toBe("0 0 36 36");
+    expect(svg?.querySelector("use")?.getAttribute("href")).toBe("#m-pin");
+    // L'étiquette et l'épingle partagent la même position (--x/--y) : l'étiquette est calée sur l'épingle.
+    const lab = container.querySelector<HTMLElement>(".ici-l");
+    expect(lab?.style.getPropertyValue("--x")).toBe(pin?.style.getPropertyValue("--x"));
+    expect(lab?.style.getPropertyValue("--y")).toBe(pin?.style.getPropertyValue("--y"));
+    expect(pin?.style.getPropertyValue("--x")).toBe("32.1%");
     expect(container.querySelector(".ici-l")?.textContent).toBe("Camille · vous êtes ici");
     expect(container.querySelector(".leg")?.textContent).toContain("Vous êtes ici");
+  });
+});
+
+describe("ReseauFiche : CSS du curseur", () => {
+  it("épingle 38 px, points 26 px, étiquette à 44 px au-dessus du point et bornée à la carte", async () => {
+    const { CSS_FICHE_V4_AJOUTS } = await import("../fiche-v4-ajouts-css");
+    expect(CSS_FICHE_V4_AJOUTS).toContain(
+      ".fv4 .pin-ici-h{z-index:3;width:38px;height:38px;translate:-50% -100%",
+    );
+    expect(CSS_FICHE_V4_AJOUTS).toContain(".fv4 .pt-m{z-index:2;width:26px;height:26px");
+    expect(CSS_FICHE_V4_AJOUTS).toContain(
+      "top:calc(var(--y) - 44px);translate:calc(-1 * var(--x)) -100%;max-width:100%",
+    );
   });
 });
