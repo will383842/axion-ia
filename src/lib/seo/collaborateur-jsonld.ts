@@ -13,6 +13,7 @@
  * Aucun prix, aucune rue, aucun code postal.
  */
 
+import { roleApporteur } from "@/lib/equipe/depuis-mois";
 import { BRAND } from "@/lib/brand";
 import { urlLicenceDesImages } from "@/lib/licence-images";
 import { SITE_URL, buildBreadcrumbJsonLd, buildFaqJsonLd } from "@/lib/seo";
@@ -212,7 +213,15 @@ function buildPersonV2(fiche: FichePublique, contenu: ContenuFiche, v2: ContenuV
     affiliation: ORGANISATION,
     // Propriété technique schema.org, invisible : la personne fait partie de l'équipe sans être employée
     // (jamais `worksFor` ni `employee`, ADR A11).
-    memberOf: ORGANISATION,
+    // Avec contresignature : le rôle d'apporteur d'affaires et son mois de départ (AAAA-MM, jamais le jour).
+    memberOf: v2.arriveeMois
+      ? {
+          "@type": "OrganizationRole",
+          roleName: roleApporteur(fiche.accord),
+          startDate: v2.arriveeMois.iso,
+          memberOf: ORGANISATION,
+        }
+      : ORGANISATION,
     ...(lieu ? { workLocation: lieu } : {}),
     areaServed: areaServedV2(fiche),
   };

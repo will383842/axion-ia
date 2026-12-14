@@ -12,6 +12,7 @@ import type { MembrePublic } from "./depuis-membre";
 import { photoEnAttenteDeValidation } from "./photo-publique";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { estSlugRedirige } from "./redirections";
+import { moisArrivee, type MoisArrivee } from "./depuis-mois";
 
 export type { MembrePublic } from "./depuis-membre";
 
@@ -114,23 +115,60 @@ export function getPublishedMember(slug: string): Promise<MembrePublic | null> {
 
 /**
  * Repères de la fiche publique hors colonnes de `TeamMember` : identifiant (pour lire les textes en vigueur)
- * et année d'arrivée (contresignature du contrat). Tolérant au stub et à la table absente.
+ * et année et mois d'arrivée (contresignature du contrat par Axion-IA.com). Tolérant au stub et à la table absente.
  */
-export function lireReperesFiche(
-  slug: string,
-): Promise<{ memberId: string; anneeArrivee: number | null } | null> {
-  return ouVide<{ memberId: string; anneeArrivee: number | null } | null>(null, async () => {
+export function lireReperesFiche(slug: string): Promise<{
+  memberId: string;
+  anneeArrivee: number | null;
+  arriveeMois: MoisArrivee | null;
+} | null> {
+  return ouVide<{
+    memberId: string;
+    anneeArrivee: number | null;
+    arriveeMois: MoisArrivee | null;
+  } | null>(null, async () => {
     const m = await prisma.teamMember.findFirst({
       where: { slug, ...PUBLIE },
       select: { id: true, apporteurReseauId: true },
     });
     if (!m) return null;
-    if (!m.apporteurReseauId) return { memberId: m.id, anneeArrivee: null };
+    if (!m.apporteurReseauId) return { memberId: m.id, anneeArrivee: null, arriveeMois: null };
     const a = await prisma.apporteurReseau.findUnique({
       where: { id: m.apporteurReseauId },
       select: { signeParSocieteAt: true },
     });
-    return { memberId: m.id, anneeArrivee: a?.signeParSocieteAt?.getFullYear() ?? null };
+    const arriveeMois = moisArrivee(a?.signeParSocieteAt);
+    return { memberId: m.id, anneeArrivee: arriveeMois?.annee ?? null, arriveeMois };
+  });
+}
+
+/**
+ * Mois d'arrivée (contresignature du contrat par Axion-IA.com) de plusieurs fiches publiées, par adresse.
+ * Deux requêtes pour toute la liste. Fiche sans apporteur ou sans contresignature : absente du résultat.
+ * Tolérant au stub et à la table absente (résultat vide).
+ */
+export function lireMoisArriveeParSlug(
+  slugs: readonly string[],
+): Promise<Map<string, MoisArrivee>> {
+  return ouVide<Map<string, MoisArrivee>>(new Map(), async () => {
+    const out = new Map<string, MoisArrivee>();
+    if (slugs.length === 0) return out;
+    const membres = await prisma.teamMember.findMany({
+      where: { slug: { in: [...slugs] }, ...PUBLIE, apporteurReseauId: { not: null } },
+      select: { slug: true, apporteurReseauId: true },
+    });
+    const ids = membres.flatMap((m) => (m.apporteurReseauId ? [m.apporteurReseauId] : []));
+    if (ids.length === 0) return out;
+    const apporteurs = await prisma.apporteurReseau.findMany({
+      where: { id: { in: ids }, signeParSocieteAt: { not: null } },
+      select: { id: true, signeParSocieteAt: true },
+    });
+    const parId = new Map(apporteurs.map((a) => [a.id, a.signeParSocieteAt]));
+    for (const m of membres) {
+      const mois = moisArrivee(m.apporteurReseauId ? parId.get(m.apporteurReseauId) : null);
+      if (mois) out.set(m.slug, mois);
+    }
+    return out;
   });
 }
 

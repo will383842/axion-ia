@@ -6,7 +6,7 @@
  * Éteint par défaut : `equipe.llms_collaborateurs`. Tolérant aux stubs de build (liste vide).
  */
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
-import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { listPublishedMembers, lireMoisArriveeParSlug } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { precisionLieu } from "@/lib/equipe/departements";
 import { zoneIntervention } from "@/lib/equipe/zone-intervention";
@@ -43,6 +43,8 @@ export interface CollaborateurLlms {
   readonly slug: string;
   /** `titreFiche` : « Camille, collaboratrice Axion-IA.com à Lyon » (ville ou département selon son choix). */
   readonly titre: string;
+  /** « décembre 2026 » : mois de la contresignature du contrat d'apporteur ; absent sans contresignature. */
+  readonly depuis?: string;
   readonly genre: "collaboratrice" | "collaborateur" | "collaboratrice ou collaborateur";
 }
 
@@ -67,6 +69,7 @@ export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
     if (!(await interrupteurEquipeActif("equipe.llms_collaborateurs"))) return [];
     const membres = await listPublishedMembers();
     const retenus = new Set(fichesSitemapEquipe(membres).map((f) => f.slug));
+    const mois = await lireMoisArriveeParSlug([...retenus]);
     const lignes: Array<CollaborateurLlms & { prenom: string }> = [];
     for (const m of membres) {
       if (!retenus.has(m.slug)) continue;
@@ -76,6 +79,7 @@ export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
         slug: m.slug,
         prenom: publique.nom,
         titre: titreLlms(publique),
+        ...(mois.get(m.slug) ? { depuis: mois.get(m.slug)!.libelle } : {}),
         genre:
           publique.accord === "f"
             ? "collaboratrice"
@@ -109,7 +113,7 @@ export function sectionCollaborateursLlms(
     .slice(0, max)
     .map(
       (c) =>
-        `- [${c.titre}](${siteUrl}/fr/equipe/${c.slug}): ${c.genre} du réseau Axion-IA.com ; fait connaître Axion-IA.com aux dirigeants de TPE et de PME.`,
+        `- [${c.titre}](${siteUrl}/fr/equipe/${c.slug}): ${c.genre} du réseau Axion-IA.com${c.depuis ? `, apporteur d’affaires Axion-IA.com depuis ${c.depuis}` : ""} ; fait connaître Axion-IA.com aux dirigeants de TPE et de PME.`,
     );
   return [
     "## Collaborateurs du réseau",

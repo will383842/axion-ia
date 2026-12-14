@@ -98,6 +98,7 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     return ficheDepuisMembre(membre, {
       textes,
       ...(reperes?.anneeArrivee != null ? { anneeArrivee: reperes.anneeArrivee } : {}),
+      ...(reperes?.arriveeMois ? { arriveeMois: reperes.arriveeMois } : {}),
     });
   } catch {
     return ficheDepuisMembre(membre);

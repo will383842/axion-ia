@@ -305,6 +305,8 @@ export interface OptionsFiche {
   /** Textes en vigueur par identifiant de QUESTION (`lireTextesEnVigueur`, TXT-1). */
   textes?: Readonly<Record<string, string>>;
   anneeArrivee?: number;
+  /** Mois de la contresignature (`moisArrivee`) : « AAAA-MM » et « décembre 2026 ». */
+  arriveeMois?: { iso: string; libelle: string };
 }
 
 /** Les réponses v2 : texte en vigueur, sinon réponse brute ; chaque texte passe la règle de la fiche publique. */
@@ -381,6 +383,7 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
     ...(autresSecteurs.length > 0 ? { autresSecteurs } : {}),
     citations,
     ...(options.anneeArrivee !== undefined ? { anneeArrivee: options.anneeArrivee } : {}),
+    ...(options.arriveeMois ? { arriveeMois: options.arriveeMois } : {}),
     ...(region ? { regionNom: region.nameFr, regionSlug: region.slug } : {}),
     villeIndexee,
   };

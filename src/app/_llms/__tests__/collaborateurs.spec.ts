@@ -4,12 +4,20 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ actif: true, membres: [] as unknown[], hubs: [] as unknown[] }));
+const h = vi.hoisted(() => ({
+  actif: true,
+  membres: [] as unknown[],
+  hubs: [] as unknown[],
+  mois: new Map<string, { iso: string; libelle: string; annee: number }>(),
+}));
 vi.mock("@/lib/equipe/hubs-type-lecture", () => ({ lireHubsIndexables: async () => h.hubs }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   interrupteurEquipeActif: async (cle: string) => cle === "equipe.llms_collaborateurs" && h.actif,
 }));
-vi.mock("@/lib/equipe/collaborateurs", () => ({ listPublishedMembers: async () => h.membres }));
+vi.mock("@/lib/equipe/collaborateurs", () => ({
+  listPublishedMembers: async () => h.membres,
+  lireMoisArriveeParSlug: async () => h.mois,
+}));
 
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
 import {
@@ -59,6 +67,7 @@ beforeEach(() => {
   h.actif = true;
   h.membres = [];
   h.hubs = [];
+  h.mois = new Map();
 });
 
 describe("collaborateursPourLlms", () => {
@@ -164,5 +173,25 @@ describe("F2 : hubs par type dans llms.txt", () => {
     );
     expect(lignes[3]).toMatch(LIEN_NORME);
     expect(lignes[3]).not.toMatch(/réseau|apporteur/i);
+  });
+});
+
+describe("mois d'arrivée (contresignature)", () => {
+  it("la ligne porte « apporteur d'affaires Axion-IA.com depuis décembre 2026 », jamais le jour", () => {
+    const l = sectionCollaborateursLlms(
+      [{ slug: "camille", titre: "Camille", genre: "collaboratrice", depuis: "décembre 2026" }],
+      SITE,
+      30,
+    );
+    expect(l).toContain("apporteur d’affaires Axion-IA.com depuis décembre 2026");
+    expect(l).not.toMatch(/\b\d{1,2} décembre/);
+  });
+  it("sans contresignature : aucune mention", () => {
+    const l = sectionCollaborateursLlms(
+      [{ slug: "camille", titre: "Camille", genre: "collaboratrice" }],
+      SITE,
+      30,
+    );
+    expect(l).not.toContain("depuis");
   });
 });

@@ -137,6 +137,8 @@ export interface ContenuV2 {
   /** Les `terrain_*` non vides, dans l'ordre, toujours en réponse brute. */
   citations: string[];
   anneeArrivee?: number;
+  /** Mois et année de la contresignature du contrat d'apporteur par Axion-IA.com (jamais le jour). */
+  arriveeMois?: { iso: string; libelle: string };
   regionNom?: string;
   regionSlug?: string;
   villeIndexee?: { slug: string; regionSlug: string } | null;

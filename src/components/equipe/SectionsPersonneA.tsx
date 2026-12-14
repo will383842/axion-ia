@@ -1,3 +1,4 @@
+import { roleApporteur } from "@/lib/equipe/depuis-mois";
 import { Link } from "@/i18n/navigation";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
@@ -158,7 +159,21 @@ export function SectionsPersonneA({
                 >
                   <use href="#i-q" />
                 </svg>
-                <h3>Avec Axion-IA.com depuis {v2.anneeArrivee}</h3>
+                {v2.arriveeMois ? (
+                  <>
+                    <h3>
+                      {roleApporteur(accord)} Axion-IA.com depuis{" "}
+                      <time dateTime={v2.arriveeMois.iso}>{v2.arriveeMois.libelle}</time>
+                    </h3>
+                    <p>
+                      {prenom} est {accord === "f" ? "apporteuse" : "apporteur"} d&apos;affaires
+                      indépendant{accord === "f" ? "e" : ""} du réseau Axion-IA.com depuis{" "}
+                      {v2.arriveeMois.libelle}.
+                    </p>
+                  </>
+                ) : (
+                  <h3>Avec Axion-IA.com depuis {v2.anneeArrivee}</h3>
+                )}
               </div>
             ) : null}
           </div>

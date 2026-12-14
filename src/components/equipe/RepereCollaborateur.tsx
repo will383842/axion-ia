@@ -51,7 +51,14 @@ export function RepereCollaborateur({
       illustrations: v2.secteurs.slice(0, 3).map((x, i) => illDeSecteur(x.nom, i)),
     });
   }
-  if (v2.anneeArrivee !== undefined) {
+  if (v2.arriveeMois) {
+    // Pastille « Avec Axion-IA.com depuis décembre 2026 » : mois et année de la contresignature, jamais le jour.
+    reperes.push({
+      valeur: v2.arriveeMois.libelle,
+      libelle: "Avec Axion-IA.com depuis",
+      fusee: true,
+    });
+  } else if (v2.anneeArrivee !== undefined) {
     reperes.push({
       valeur: String(v2.anneeArrivee),
       libelle: "Arrivée chez Axion-IA.com",

@@ -32,12 +32,20 @@ describe("lireReperesFiche", () => {
   it("dossier sans contresignature : anneeArrivee null", async () => {
     teamMember.findFirst.mockResolvedValue({ id: "m1", apporteurReseauId: "a1" });
     apporteurReseau.findUnique.mockResolvedValue({ signeParSocieteAt: null });
-    expect(await lireReperesFiche("camille")).toEqual({ memberId: "m1", anneeArrivee: null });
+    expect(await lireReperesFiche("camille")).toEqual({
+      memberId: "m1",
+      anneeArrivee: null,
+      arriveeMois: null,
+    });
   });
 
   it("fiche sans dossier : aucune lecture du dossier", async () => {
     teamMember.findFirst.mockResolvedValue({ id: "m1", apporteurReseauId: null });
-    expect(await lireReperesFiche("camille")).toEqual({ memberId: "m1", anneeArrivee: null });
+    expect(await lireReperesFiche("camille")).toEqual({
+      memberId: "m1",
+      anneeArrivee: null,
+      arriveeMois: null,
+    });
     expect(apporteurReseau.findUnique).not.toHaveBeenCalled();
   });
 
@@ -46,7 +54,11 @@ describe("lireReperesFiche", () => {
     apporteurReseau.findUnique.mockResolvedValue({
       signeParSocieteAt: new Date("2026-03-10T12:00:00Z"),
     });
-    expect(await lireReperesFiche("camille")).toEqual({ memberId: "m1", anneeArrivee: 2026 });
+    expect(await lireReperesFiche("camille")).toEqual({
+      memberId: "m1",
+      anneeArrivee: 2026,
+      arriveeMois: { iso: "2026-03", libelle: "mars 2026", annee: 2026 },
+    });
     expect(apporteurReseau.findUnique).toHaveBeenCalledWith({
       where: { id: "a1" },
       select: { signeParSocieteAt: true },
