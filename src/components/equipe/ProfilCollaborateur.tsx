@@ -28,6 +28,7 @@ import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { Link } from "@/i18n/navigation";
 import { nomDepartement } from "@/lib/equipe/departements";
 import { enRegion } from "@/content/villes/journee-ia-locale";
+import { phraseMessageArrive } from "@/lib/equipe/phrase-message-arrive";
 import { depuisEquipe, lieuApres } from "@/lib/equipe/reponse-courte";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 import { PreuvesFiche, RubanFiche } from "./PreuvesFiche";
@@ -268,7 +269,9 @@ export function ProfilCollaborateur({
       )}
 
       {v2 ? (
-        <MiseEnRelation {...(fiche.estDirigeantPrincipal ? {} : { prenom: fiche.nom })} />
+        <MiseEnRelation
+          {...(fiche.estDirigeantPrincipal ? {} : { prenom: fiche.nom, accord: fiche.accord })}
+        />
       ) : null}
 
       {afficherVousEtes ? (
@@ -408,7 +411,7 @@ export function ProfilCollaborateur({
           {...(fiche.estDirigeantPrincipal
             ? {}
             : {
-                note: `Votre message arrive à ${fiche.nom} et à Axion-IA.com. Vous recevez aussitôt un e-mail d'Axion-IA.com pour réserver une visio si vous le souhaitez.`,
+                note: `${phraseMessageArrive(fiche.nom, fiche.accord)} Vous recevez aussitôt un e-mail d'Axion-IA.com pour réserver une visio si vous le souhaitez.`,
               })}
           {...(citation
             ? {

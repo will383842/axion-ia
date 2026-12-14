@@ -184,7 +184,9 @@ describe("GAB-4b : sections de la personne (2)", () => {
   it("mise en relation : trois étapes fixes, aucun délai, aucun mot interdit", () => {
     const r = rendre(membre(THOMAS_V2));
     const t = r.c.textContent ?? "";
-    expect(t).toContain("Votre message arrive à Thomas et à Axion-IA.com.");
+    expect(t).toContain(
+      "Votre message arrive chez Axion-IA.com, qui vous répond et vous rappelle. Thomas peut en être informé",
+    );
     expect(t).toContain("Ou réservez-la directement, si vous préférez.");
     expect(t).toContain("Thomas reste un visage connu, près de chez vous.");
     expect(t).toContain(
@@ -193,8 +195,12 @@ describe("GAB-4b : sections de la personne (2)", () => {
     // La section vient juste après les chiffres, avant « Qui est Thomas ? ».
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);
     expect(ordre.indexOf("mise-en-relation")).toBeLessThan(ordre.indexOf("presentation"));
+    const sansPhrase = t.replace(
+      /Votre message arrive chez Axion-IA\.com, qui vous répond et vous rappelle\. \S+ peut en être informé(e|\(e\))?\./g,
+      "",
+    );
     for (const mot of ["recommande", "informé", "transmis", "sous 24"]) {
-      expect(t).not.toContain(mot);
+      expect(sansPhrase).not.toContain(mot);
     }
   });
 });

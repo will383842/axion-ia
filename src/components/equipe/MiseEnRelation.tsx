@@ -1,5 +1,6 @@
 import { SectionPersonne, Ill } from "./SectionPersonne";
 import { avecMarque } from "./marque";
+import { phraseMessageArrive, type AccordPersonne } from "@/lib/equipe/phrase-message-arrive";
 
 /**
  * Les trois étapes de la mise en relation (texte commun FIXE). Aucun délai, aucune méthode
@@ -37,12 +38,12 @@ const ETAPES_V1A: ReadonlyArray<Etape> = [
 ];
 
 /** Étapes de la maquette v4, avec le prénom de la personne (texte commun FIXE, aucun délai promis). */
-function etapesPour(prenom: string): ReadonlyArray<Etape> {
+function etapesPour(prenom: string, accord: AccordPersonne): ReadonlyArray<Etape> {
   return [
     {
       numero: "1",
       titre: `Vous écrivez à ${prenom} depuis cette page`,
-      texte: `Votre message arrive à ${prenom} et à Axion-IA.com.`,
+      texte: phraseMessageArrive(prenom, accord),
       qui: "Avec vous",
       ill: "ill-env",
     },
@@ -66,10 +67,12 @@ function etapesPour(prenom: string): ReadonlyArray<Etape> {
 export function MiseEnRelation({
   variante = "v1a",
   prenom,
+  accord = "n",
 }: {
   variante?: VarianteMiseEnRelation;
   /** Prénom de la personne : les étapes de la maquette le nomment. Absent (fondateur) : étapes génériques. */
   prenom?: string;
+  accord?: AccordPersonne;
 }) {
   // `contact-page` : texte fourni par E1a, pas encore écrit ici.
   if (variante !== "v1a") return null;
@@ -123,7 +126,7 @@ export function MiseEnRelation({
           <path vectorEffect="non-scaling-stroke" d="M30 0C0 60 60 120 30 180S0 300 30 400" />
         </svg>
         <ol className="etapes">
-          {(prenom ? etapesPour(prenom) : ETAPES_V1A).map((e) => (
+          {(prenom ? etapesPour(prenom, accord) : ETAPES_V1A).map((e) => (
             <li key={e.titre} className={`et e${e.numero} rv`}>
               <span className="gnum" aria-hidden="true">
                 0{e.numero}
