@@ -115,7 +115,7 @@ function phrases(
   nbExemples = 3,
   serre = false,
   avecRegion = false,
-): string {
+): string[] {
   const lieu = lieuApres(f);
   const dep = duDepartement(f.departement);
   const pronom = f.accord === "f" ? "Elle" : f.accord === "m" ? "Il" : f.nom;
