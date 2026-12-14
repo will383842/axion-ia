@@ -130,8 +130,10 @@ describe("CGV : remboursement de la Journée IA (art. 47.10)", () => {
       it("l'alinéa 47.10 est bien présent", () => {
         expect(corps(47).indexOf("47.10 Remboursement")).toBeGreaterThan(-1);
       });
-      it("ne mentionne aucun questionnaire", () => {
-        expect(a4710()).not.toMatch(/questionnaire/i);
+      it("le questionnaire n'est qu'une source du chiffrage, jamais une condition (14/12)", () => {
+        expect(a4710()).toMatch(/questionnaire/i);
+        expect(a4710()).toContain("Ces sources ne sont pas toutes obligatoires");
+        expect(a4710()).toContain("Ils ne sont pas un gain promis");
       });
       for (const phrase of [
         "Si le Client n'indique pas de coût horaire",
