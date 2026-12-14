@@ -6,11 +6,12 @@
  * Éteint par défaut : `equipe.llms_collaborateurs`. Tolérant aux stubs de build (liste vide).
  */
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
-import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { lireArriveesParSlug, listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { precisionLieu } from "@/lib/equipe/departements";
 import { zoneIntervention } from "@/lib/equipe/zone-intervention";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
+import { arriveeDepuis } from "@/lib/equipe/depuis-arrivee";
 import { fichePublique } from "@/lib/equipe";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
@@ -44,6 +45,8 @@ export interface CollaborateurLlms {
   /** `titreFiche` : « Camille, collaboratrice Axion-IA.com à Lyon » (ville ou département selon son choix). */
   readonly titre: string;
   readonly genre: "collaboratrice" | "collaborateur" | "collaboratrice ou collaborateur";
+  /** « décembre 2026 » : mois de la contresignature du contrat ; absent sans contresignature. */
+  readonly depuis?: string;
 }
 
 /** Nombre de personnes listées dans `llms.txt` (`llms-full.txt` les liste toutes). */
@@ -68,12 +71,16 @@ export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
     const membres = await listPublishedMembers();
     const retenus = new Set(fichesSitemapEquipe(membres).map((f) => f.slug));
     const lignes: Array<CollaborateurLlms & { prenom: string }> = [];
+    // Les dates de contresignature, lues une fois pour toutes les fiches retenues ; base muette : aucune mention.
+    const arrivees = await lireArriveesParSlug([...retenus]).catch(() => new Map<string, Date>());
     for (const m of membres) {
       if (!retenus.has(m.slug)) continue;
       const publique = fichePublique(ficheDepuisMembre(m).fiche);
       if (!publique || publique.slug !== m.slug) continue;
+      const depuis = arriveeDepuis(arrivees.get(m.slug))?.moisAnnee;
       lignes.push({
         slug: m.slug,
+        ...(depuis ? { depuis } : {}),
         prenom: publique.nom,
         titre: titreLlms(publique),
         genre:
@@ -93,7 +100,7 @@ export async function collaborateursPourLlms(): Promise<CollaborateurLlms[]> {
   }
 }
 
-/** La section « Collaborateurs du réseau », terminée par une ligne vide ; vide si personne. */
+/** La section « Collaboratrices et collaborateurs d'Axion-IA.com », terminée par une ligne vide ; vide si personne. */
 export function sectionCollaborateursLlms(
   liste: readonly CollaborateurLlms[],
   siteUrl: string,
@@ -109,10 +116,10 @@ export function sectionCollaborateursLlms(
     .slice(0, max)
     .map(
       (c) =>
-        `- [${c.titre}](${siteUrl}/fr/equipe/${c.slug}): ${c.genre} du réseau Axion-IA.com ; fait connaître Axion-IA.com aux dirigeants de TPE et de PME.`,
+        `- [${c.titre}](${siteUrl}/fr/equipe/${c.slug}): ${c.genre} d'Axion-IA.com${c.depuis ? ` depuis ${c.depuis}` : ""} ; fait connaître Axion-IA.com aux dirigeants de TPE et de PME.`,
     );
   return [
-    "## Collaborateurs du réseau",
+    "## Collaboratrices et collaborateurs d'Axion-IA.com",
     "",
     `- [L’équipe Axion-IA.com](${siteUrl}/fr/equipe): voici l’équipe Axion-IA.com, ses collaborateurs partout en France, avec la carte ; chaque personne fait partie de l’équipe, même si elle exerce sous son propre statut professionnel.`,
     ...lignesHubs,

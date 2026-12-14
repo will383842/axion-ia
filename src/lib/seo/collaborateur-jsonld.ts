@@ -210,9 +210,15 @@ function buildPersonV2(fiche: FichePublique, contenu: ContenuFiche, v2: ContenuV
     ...(secteurs.length > 0 ? { knowsAbout: secteurs } : {}),
     ...(langues.length > 0 ? { knowsLanguage: langues } : {}),
     affiliation: ORGANISATION,
-    // Propriété technique schema.org, invisible : la personne fait partie de l'équipe sans être employée
-    // (jamais `worksFor` ni `employee`, ADR A11).
-    memberOf: ORGANISATION,
+    // Rôle daté, invisible : la personne fait partie de l'équipe sans être employée (jamais `worksFor`,
+    // `employee` ni `alumniOf`, ADR A11). `startDate` : le MOIS de la contresignature (AAAA-MM), jamais
+    // le jour, et seulement si le contrat est contresigné.
+    memberOf: {
+      "@type": "OrganizationRole",
+      memberOf: ORGANISATION,
+      roleName: jobTitleV2(fiche.accord),
+      ...(v2.arrivee ? { startDate: v2.arrivee.aaaaMm } : {}),
+    },
     ...(lieu ? { workLocation: lieu } : {}),
     areaServed: areaServedV2(fiche),
   };
@@ -240,7 +246,11 @@ export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: Co
     name: fiche.nom,
     // Prénom seul (jamais `familyName`).
     givenName: fiche.nom,
-    ...(nonVide(fiche.fonction) ? { jobTitle: fiche.fonction } : {}),
+    ...(fiche.categorie === "apporteur"
+      ? { jobTitle: jobTitleV2(fiche.accord) }
+      : nonVide(fiche.fonction)
+        ? { jobTitle: fiche.fonction }
+        : {}),
     ...(nonVide(fiche.reponseQui) ? { description: fiche.reponseQui } : {}),
     url,
     mainEntityOfPage: { "@id": `${url}#profilepage` },
@@ -298,7 +308,11 @@ export function buildProfilePageCollaborateurJsonLd(
     "@id": `${url}#profilepage`,
     url,
     inLanguage: "fr",
-    name: `${fiche.nom}${fiche.fonction ? ` — ${fiche.fonction}` : ""}`,
+    // Un collaborateur : jamais son intitulé libre, le titre de la fiche (« Gaëlle, collaboratrice Axion-IA.com à Nantes »).
+    name:
+      fiche.categorie === "apporteur"
+        ? titreFiche(fiche)
+        : `${fiche.nom}${fiche.fonction ? ` — ${fiche.fonction}` : ""}`,
     ...(nonVide(fiche.reponseQui) ? { description: fiche.reponseQui } : {}),
     ...(contenu.publishedAt ? { dateCreated: contenu.publishedAt } : {}),
     dateModified: contenu.dateMiseAJour,

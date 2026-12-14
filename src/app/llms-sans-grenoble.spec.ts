@@ -4,7 +4,7 @@
  * Décision de Will (2026-10-18) : Axion-IA.com se présente comme une entreprise qui intervient partout
  * en France ; « Grenoble » / « Grenoblois » ne figurent pas dans les textes communs. La ville propre d'un
  * collaborateur peut être Grenoble : elle n'apparaît alors QUE sur sa ligne, dans la section
- * « Collaborateurs du réseau ». Les pages légales (siège) ne sont pas lues ici.
+ * « Collaboratrices et collaborateurs d'Axion-IA.com ». Les pages légales (siège) ne sont pas lues ici.
  */
 
 import { describe, it, expect, vi } from "vitest";
@@ -27,9 +27,9 @@ const SORTIES = [
   ["llms-full.txt", await (await getLlmsFull()).text()],
 ] as const;
 
-/** Le texte SANS la section « Collaborateurs du réseau ». */
+/** Le texte SANS la section « Collaboratrices et collaborateurs d'Axion-IA.com ». */
 const sansSectionCollaborateurs = (t: string) =>
-  t.replace(/\n## Collaborateurs du réseau\n[\s\S]*?(?=\n## |$)/, "");
+  t.replace(/\n## Collaboratrices et collaborateurs d'Axion-IA.com\n[\s\S]*?(?=\n## |$)/, "");
 
 describe.each(SORTIES)("%s — sans ville, partout en France", (_nom, corps) => {
   it("ne contient ni « Grenoble » ni « Grenoblois » (insensible à la casse)", () => {

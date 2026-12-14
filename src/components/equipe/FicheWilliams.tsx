@@ -73,7 +73,7 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
   const prenom = "Williams";
   const hrefContact = `/contact?depuis=${depuisEquipe(fiche.slug)}`;
   const etapes = [...v2.etapes.map((e) => ({ periode: e.periode, titre: e.texte, texte: "" }))];
-  const { cheminIa: _c, anneeArrivee: _a, ...reste } = v2;
+  const { cheminIa: _c, arrivee: _a, ...reste } = v2;
   const quiEst = { ...reste, etapes: [], secteurs: [] };
   const citation = v2.citations[0];
   // Parcours : section masquée tant que Williams n'a fourni ni étape ni citation (jamais une case vide).

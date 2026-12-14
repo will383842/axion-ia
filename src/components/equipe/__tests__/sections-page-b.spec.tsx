@@ -66,11 +66,8 @@ function membre(
   } as MembrePublic;
 }
 
-function rendre(m: MembrePublic, anneeArrivee?: number) {
-  const { fiche, contenu } = ficheDepuisMembre(
-    m,
-    anneeArrivee !== undefined ? { anneeArrivee } : {},
-  );
+function rendre(m: MembrePublic, arriveeLe?: Date) {
+  const { fiche, contenu } = ficheDepuisMembre(m, arriveeLe !== undefined ? { arriveeLe } : {});
   const vue = render(<ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />);
   const c = vue.container;
   const titres = (n: string) =>

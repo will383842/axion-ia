@@ -2,6 +2,7 @@
  * Collaborateurs d'une région ou d'une ville (L-REG). Module PUR : aucun accès base, aucun React,
  * aucun `next/*` (utilisable depuis le worker pour les chemins à purger).
  */
+import { libelleRole } from "./libelle-role";
 import { getRegionByDepartement, getVilleCore, isVilleIndexable } from "@/content/villes/core";
 import { getRegion } from "@/content/regions";
 
@@ -48,7 +49,7 @@ export function versCollaborateurZone(m: MembrePublic, zoneVoisine?: string): Co
     slug: m.slug,
     fiche: publique,
     accord: publique.accord,
-    intitule: publique.fonction.trim(),
+    intitule: publique.categorie === "apporteur" ? libelleRole(publique) : publique.fonction.trim(),
     lieu: villePublique(m) ?? nomDepartement(m.departmentCode) ?? "",
     ...(zoneVoisine ? { zoneVoisine } : {}),
   };

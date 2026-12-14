@@ -19,7 +19,12 @@ const camille: ContenuV2 = {
     { nom: "Artisans du bâtiment", phrase: "x" },
     { nom: "Négoce de matériaux", phrase: "y" },
   ],
-  anneeArrivee: 2026,
+  arrivee: {
+    moisAnnee: "décembre 2026",
+    moisAnneeCourt: "déc. 2026",
+    aaaaMm: "2026-12",
+    annee: 2026,
+  },
 };
 
 const REF = 2026;
@@ -33,7 +38,7 @@ const lignes = (v2: ContenuV2, accord: "f" | "m" | "n" = "f") =>
 
 describe("RepereCollaborateur", () => {
   it("un seul repère : rien", () => {
-    expect(rendu({ ...base, anneeArrivee: 2026 }).container.innerHTML).toBe("");
+    expect(rendu({ ...base, arrivee: camille.arrivee! }).container.innerHTML).toBe("");
   });
   it("aucun repère : rien", () => {
     expect(rendu(base).container.innerHTML).toBe("");
@@ -42,7 +47,7 @@ describe("RepereCollaborateur", () => {
     expect(lignes(camille)).toEqual([
       "22 ans de métier",
       "2 secteurs qu'elle connaît",
-      "2026 Arrivée chez Axion-IA.com",
+      "déc. 2026 Collaboratrice d'Axion-IA.com depuis",
     ]);
   });
   it("accord masculin, neutre et singulier", () => {
@@ -62,13 +67,16 @@ describe("RepereCollaborateur", () => {
     };
     expect(lignes(sans)).toEqual([
       "2 secteurs qu'elle connaît",
-      "2026 Arrivée chez Axion-IA.com",
+      "déc. 2026 Collaboratrice d'Axion-IA.com depuis",
       "2 langues parlées",
     ]);
   });
   it("deux repères seulement : classe nums2 (deux colonnes)", () => {
     const sans = { ...camille, etapes: [{ periode: "récemment", texte: "a" }] };
-    expect(lignes(sans)).toEqual(["2 secteurs qu'elle connaît", "2026 Arrivée chez Axion-IA.com"]);
+    expect(lignes(sans)).toEqual([
+      "2 secteurs qu'elle connaît",
+      "déc. 2026 Collaboratrice d'Axion-IA.com depuis",
+    ]);
     expect(rendu(sans).container.querySelector("dl")?.className).toContain("nums2");
   });
   it("aria-label « Repères », aucun titre, valeurs en origine « personne », mots fixes en commun", () => {
@@ -78,7 +86,7 @@ describe("RepereCollaborateur", () => {
     const valeurs = Array.from(container.querySelectorAll('[data-origine="personne"]')).map(
       (e) => e.textContent,
     );
-    expect(valeurs).toEqual(["22 ans", "2", "2026"]);
+    expect(valeurs).toEqual(["22 ans", "2", "déc. 2026"]);
     expect(container.querySelector("dl > div")?.getAttribute("data-origine")).toBe("commun");
   });
   it("le mot « réseau » n'apparaît pas", () => {

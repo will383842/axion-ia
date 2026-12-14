@@ -181,15 +181,19 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(titres).toEqual([...SECTIONS_LLMS.slice(0, -1), "Vidéos", "Optional"]);
   }, 30_000);
 
-  it("llms.txt : avec un collaborateur, « Collaborateurs du réseau » se glisse juste après « Qui sommes-nous, contact »", async () => {
+  it("llms.txt : avec un collaborateur, « Collaboratrices et collaborateurs d'Axion-IA.com » se glisse juste après « Qui sommes-nous, contact »", async () => {
     h.collab = [
       { slug: "camille", titre: "Camille, collaboratrice Axion-IA.com", genre: "collaboratrice" },
     ];
     const titres = titresH2(await lireLlms());
     const sans = [...SECTIONS_LLMS];
     const i = sans.indexOf("Qui sommes-nous, contact") + 1;
-    expect(titres).toEqual([...sans.slice(0, i), "Collaborateurs du réseau", ...sans.slice(i)]);
-    const lignes = section(await lireLlms(), "Collaborateurs du réseau")
+    expect(titres).toEqual([
+      ...sans.slice(0, i),
+      "Collaboratrices et collaborateurs d'Axion-IA.com",
+      ...sans.slice(i),
+    ]);
+    const lignes = section(await lireLlms(), "Collaboratrices et collaborateurs d'Axion-IA.com")
       .split("\n")
       .filter((l) => l.startsWith("- ["));
     for (const l of lignes) expect(l).toMatch(LIEN_NORME);
@@ -201,7 +205,7 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
       { slug: "camille", titre: "Camille, collaboratrice Axion-IA.com", genre: "collaboratrice" },
     ];
     const titres = titresH2(await lireFull());
-    const i = titres.indexOf("Collaborateurs du réseau");
+    const i = titres.indexOf("Collaboratrices et collaborateurs d'Axion-IA.com");
     expect(i).toBeGreaterThan(-1);
     expect(titres[i - 1]).toBe("Qui sommes-nous, contact");
     expect(titres[i + 1]).toBe("Actualités IA");

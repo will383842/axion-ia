@@ -115,7 +115,12 @@ export function HeroCollaborateur({
                 </span>
               )}
             </h1>
-            <p className="acc" {...(v2 ? { "data-origine": "personne" } : {})}>
+            <p
+              className="acc"
+              {...(v2
+                ? { "data-origine": fiche.categorie === "apporteur" ? "commun" : "personne" }
+                : {})}
+            >
               {avecMarque(contenu.sousTitre)}
             </p>
             {/* Réponse auto-portante : les trois accroches déclarées au JSON-LD (`speakable`). */}
