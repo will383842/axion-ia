@@ -79,6 +79,9 @@ vi.mock("@/lib/equipe/depuis-membre", () => ({
 vi.mock("@/lib/equipe/regles", () => ({ fichePublique: h.fichePublique }));
 
 vi.mock("@/server/equipe/demandes/enregistrer", () => ({ enregistrerDemandePage: h.enregistrer }));
+vi.mock("@/server/equipe/demandes/copie-interne", () => ({
+  envoyerCopieInterne: async () => ({ mis: true, nom: "" }),
+}));
 
 import { submitContactEquipeAction } from "../actions-equipe";
 

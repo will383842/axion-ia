@@ -34,6 +34,11 @@ import {
 import { unifiedContactSchemaHerite } from "./schema-herite";
 import { siretNet, siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { enregistrerDemandePage } from "@/server/equipe/demandes/enregistrer";
+import {
+  envoyerCopieInterne,
+  resoudreMembreDepuisSource,
+} from "@/server/equipe/demandes/copie-interne";
+import { alerterDemandeARattraper } from "@/features/apporteurs-reseau/alerte-telegram";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { encryptPii } from "@/lib/pii-crypto";
@@ -365,6 +370,29 @@ export async function traiterContactUnifie(
     // Jamais bloquant : la demande est déjà en base.
     let issueEquipe: IssueEquipe | null = null;
     let rappelLe: string | undefined;
+    let nomCollaborateur = "";
+    let copieInterneMise = false;
+    // Repli `/contact?depuis=equipe-<slug>` : pas de rattachement serveur, mais la source
+    // `equipe-page:<slug>` retrouve le membre ; même copie interne (fail-soft).
+    let pageRepli: { slug: string; apporteurId: string } | null = null;
+    if (!equipe && data.source?.startsWith("equipe-page:")) {
+      pageRepli = await resoudreMembreDepuisSource(data.source);
+      if (pageRepli) {
+        const copie = await envoyerCopieInterne({
+          submissionId: submission.id,
+          slug: pageRepli.slug,
+          apporteurId: pageRepli.apporteurId,
+          message: data.message ?? "",
+          visiteur: nomComplet,
+          entreprise: data.companyName ?? null,
+          ville: data.ville ?? null,
+          email: data.email,
+          telephone,
+        });
+        nomCollaborateur = copie.nom;
+        copieInterneMise = copie.mis;
+      }
+    }
     if (equipe) {
       let informe = false;
       // [DEM-1h] La fenêtre de 4 h de la personne s'ouvre pour une demande AVEC coordonnées (#7) ;
@@ -391,7 +419,28 @@ export async function traiterContactUnifie(
         Sentry.captureException(err, {
           tags: { action: "traiterContactUnifie", step: "demande-page", type: data.type },
         });
+        // La ligne n'est pas écrite : la demande est à rattraper à la main. Alerte courte,
+        // sans donnée personnelle (l'identifiant de la Submission seulement). Jamais bloquant.
+        try {
+          await alerterDemandeARattraper(submission.id);
+        } catch {
+          // Telegram muet : Sentry a déjà la trace.
+        }
       }
+      // Copie interne à Axion-IA.com : TOUJOURS, quel que soit le motif « informé ».
+      const copie = await envoyerCopieInterne({
+        submissionId: submission.id,
+        slug: equipe.slug,
+        apporteurId: equipe.apporteurId,
+        message: data.message ?? "",
+        visiteur: nomComplet,
+        entreprise: data.companyName ?? null,
+        ville: data.ville ?? null,
+        email: data.email,
+        telephone,
+      });
+      nomCollaborateur = copie.nom;
+      copieInterneMise = copie.mis;
       issueEquipe = { prenom: equipe.prenom, informe, avecCoordonnees: false, rappelSouhaite };
       // [DEM-1h] Interrupteur éteint (ou illisible) : textes actuels, aucun jour promis.
       if (rappelSouhaite && (await fenetreRappelAllumee())) {
@@ -429,7 +478,7 @@ export async function traiterContactUnifie(
         ...(data.subType ? { subType: data.subType } : {}),
         // Demande venue d'une page de collaborateur : une origine lisible, jamais `source`
         // (`equipe:<slug>` contient le prénom) ni aucune autre donnée du collaborateur.
-        ...(equipe
+        ...(equipe || data.source?.startsWith("equipe-page:")
           ? { origine: "page-collaborateur" }
           : data.source
             ? { source: data.source }
@@ -493,7 +542,14 @@ export async function traiterContactUnifie(
       ...(data.subType ? { subType: data.subType } : {}),
       ...(data.source ? { source: data.source } : {}),
       // Demande venue d'une page de collaborateur : la ligne « Page de » du salon « Clients ».
-      ...(equipe ? { pageDe: `Page de ${equipe.prenom}` } : {}),
+      // Prénom seul (le libellé « Page de » est ajouté par le format) + nom complet et identifiant réseau.
+      ...(equipe
+        ? { pageDe: `${nomCollaborateur || equipe.prenom} · apporteur ${equipe.apporteurId}` }
+        : pageRepli
+          ? { pageDe: `${nomCollaborateur || pageRepli.slug} · apporteur ${pageRepli.apporteurId}` }
+          : {}),
+      // Copie interne réellement mise en file : seul cas où le doublon générique se tait.
+      ...(copieInterneMise ? { copieInterneMise: true } : {}),
       // Le type de demande en clair, pour toutes les catégories (« Formation
       // IA » et « Coaching 1 to 1 » partagent INTERVENTION_REQUEST_SUBMITTED).
       formType: data.type,

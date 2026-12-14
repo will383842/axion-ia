@@ -14,6 +14,7 @@ import { Link } from "@/i18n/navigation";
 import { avecMarque } from "./marque";
 import { anneesDeMetier } from "./RepereCollaborateur";
 import { nomDepartement } from "@/lib/equipe/departements";
+import { phraseMessageArrive } from "@/lib/equipe/phrase-message-arrive";
 
 /** « 27 novembre 2026 » : jour civil à Paris (une mise à jour à 00 h 30 heure de Paris est du jour même). */
 export function dateLisible(iso: string): string {
@@ -160,8 +161,8 @@ export function HeroCollaborateur({
                 </svg>
                 <span>
                   <span>
-                    Votre message arrive à {fiche.nom} et à <span className="nw">Axion-IA.com</span>
-                    . Vous recevez aussitôt un e-mail d&apos;
+                    {phraseMessageArrive(fiche.nom, fiche.accord)} Vous recevez aussitôt un e-mail
+                    d&apos;
                     <span className="nw">Axion-IA.com</span> pour réserver une visio si vous le
                     souhaitez.
                   </span>

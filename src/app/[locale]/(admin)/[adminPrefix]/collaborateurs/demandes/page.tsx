@@ -272,7 +272,16 @@ export default async function DemandesDesPagesPage({
                       {l.origine}
                       {peutAffecter && l.affectation ? formulaireVisio(l.affectation) : null}
                     </td>
-                    <td className="p-2">{l.pageDe}</td>
+                    <td className="p-2">
+                      {l.pageDe}
+                      {l.apporteurId ? (
+                        <div>
+                          <Link className="underline" href={`${base}/apporteurs/${l.apporteurId}`}>
+                            Dossier apporteur
+                          </Link>
+                        </div>
+                      ) : null}
+                    </td>
                     <td className="p-2">{l.entreprise}</td>
                     <td className="p-2">
                       {l.rappelSouhaite === null ? "—" : l.rappelSouhaite ? "oui" : "—"}

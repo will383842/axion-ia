@@ -9,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
+import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildFaqJsonLd, buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
@@ -273,7 +273,7 @@ export default async function Contact({ params }: Props) {
               <span className="bg-plum flex-1" />
             </div>
             <div className="pt-2">
-              <UnifiedContactForm source="/contact" />
+              <ContactFormDepuis />
             </div>
           </div>
 
