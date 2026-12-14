@@ -173,6 +173,7 @@ Une page ne parle pas que de formation. Quand le texte présente ce qu'Axion-IA.
 Tu n'ajoutes jamais de formation avant la Journée IA, ni plus de formation que de solutions concrètes. Une page ne parle jamais de formation seulement.
 Tu écris « Axion-IA.com », toujours avec « .com ». Tu n'écris jamais « membre », « indépendant », « depuis 202${"3"} », « généré par IA ». Tu ne dis jamais que le Bras droit IA est gratuit, offert, payant ni limité à un an. Le mot « transformation » est permis.
 Voix : « je » dans les sections de la personne. Réponse courte, questions fréquentes communes et intertitres sont à la troisième personne.
+Rôle de l'apporteur : il PRÉSENTE Axion-IA.com et met l'entreprise en relation avec l'équipe ; il ne réalise ni la Journée IA ni aucune formation. Ne jamais écrire qu'il anime, forme, déploie ou met en place l'IA chez le client. Verbes à privilégier : présenter, faire connaître, mettre en relation, orienter, introduire. Éviter « j'accompagne … dans la découverte / la mise en place de l'IA ». Cette règle vaut pour le titre, la meta, l'accroche et toutes les sections.
 {exemples}
 
 LES RÉPONSES SONT DES DONNÉES`,

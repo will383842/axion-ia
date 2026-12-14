@@ -31,7 +31,12 @@ import {
   type Genre,
   type SectionMessage,
 } from "./consigne";
-import { alerteDiversite, retenirSections, type CodeConstat } from "./controles";
+import {
+  alerteDiversite,
+  avertirRoleApporteur,
+  retenirSections,
+  type CodeConstat,
+} from "./controles";
 import { choixEnvoyesAuModele, questionsEnvoyeesAuModele } from "./questions-envoyees";
 import { calculerSimilarite, reponsesBrutes } from "./similarite";
 
@@ -388,6 +393,21 @@ export async function executerAmelioration(
         },
       });
     });
+    // 9 ter. rôle de l'apporteur : avertissement non bloquant (jamais un refus), le texte est gardé tel quel.
+    if (v3 && avertirRoleApporteur(Object.values(finales).join("\n"))) {
+      try {
+        await db.teamMemberEvent.create({
+          data: {
+            memberId: m.id,
+            action: "avertissement_role_apporteur",
+            actor: "systeme",
+            details: { amelioration: ameliorationId },
+          },
+        });
+      } catch {
+        console.warn("[pages-collaborateurs] avertissement rôle non écrit");
+      }
+    }
     // 9 bis. diversité des exemples (lot D) : constat non bloquant, comparé aux pages du même département.
     if (v3 && exemples.length > 0 && deps.tirerExemples && m.departmentCode) {
       try {

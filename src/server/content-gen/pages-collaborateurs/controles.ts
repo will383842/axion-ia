@@ -87,6 +87,14 @@ export function controlerPositionnement(origine: string, amelioree: string): Cod
   return c;
 }
 
+const VERBES_REALISATION =
+  /j['’]accompagne\b[^.!?\n]{0,80}\bd[ée]couverte\s+de\s+l['’]\s*(?:intelligence artificielle|IA)\b|(?<![\p{L}\p{N}])je\s+forme(?![\p{L}\p{N}])/iu;
+
+/** AVERTISSEMENT non bloquant (ordre de Will) : le texte laisse croire que l'apporteur réalise l'accompagnement ou la formation. */
+export function avertirRoleApporteur(texte: string): boolean {
+  return VERBES_REALISATION.test(texte);
+}
+
 /** ALERTE non bloquante : deux pages d'un même département reprennent les mêmes exemples (Jaccard sur mots). */
 export const SEUIL_DIVERSITE = 0.5;
 export function alerteDiversite(

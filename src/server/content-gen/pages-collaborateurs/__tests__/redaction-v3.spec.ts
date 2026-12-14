@@ -49,7 +49,7 @@ describe("consigne v3", () => {
     expect(v3.split(GARANTIE_PHRASE).length - 1).toBe(2);
   });
   it("empreinte figée", () => {
-    expect(sha(v3)).toBe("a89cc85d5285227c532f6e9dd55fd82788e3ca7681d0003d8e642c720fe521ac");
+    expect(sha(v3)).toBe("bc8af09e4c9d861541bf08ceaa83d6e2fe85e9bfb50e12218a602a2cf9fde563");
   });
 });
 
