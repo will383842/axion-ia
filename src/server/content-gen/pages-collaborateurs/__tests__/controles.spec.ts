@@ -26,6 +26,10 @@ describe("controlerSection : un cas par constat", () => {
     it(`${code}`, () => expect(f()).toContain(code));
   }
 
+  it("« réseau » dans le texte de la personne conservé : pas de constat mot_interdit", () => {
+    const o = O.replace("ma région", "mon réseau");
+    expect(controlerSection("presentation", o, o, opts)).not.toContain("mot_interdit");
+  });
   it("« 490 € » ⇒ prix", () => expect(c("presentation", O + " 490 €")).toContain("prix"));
   it("« générée par IA » ⇒ mention_ia", () =>
     expect(c("presentation", O + " Page générée par IA")).toContain("mention_ia"));

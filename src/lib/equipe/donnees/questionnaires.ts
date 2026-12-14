@@ -8,7 +8,11 @@
  */
 import { z } from "zod";
 import type { TeamCategory } from "./categories";
-import { MESSAGE_INTITULE_INTERDIT, intituleAdmis } from "../garde-independance";
+import {
+  MESSAGE_INTITULE_INTERDIT,
+  intituleAdmis,
+  intituleApporteurAdmis,
+} from "../garde-independance";
 import { IDS_CHOIX_REDACTION, choixValides } from "./choix-redaction";
 
 export const QUESTIONNAIRE_VERSION_COURANTE = "v1";
@@ -823,7 +827,7 @@ export const schemaCommunApporteurV2 = z
     prenom: texte(1, 80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
     presenteeComme: z.enum(["collaboratrice", "collaborateur"]),
     lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
-    intitule: texte(1, 120).refine(intituleAdmis, MESSAGE_INTITULE_INTERDIT),
+    intitule: texte(1, 120).refine(intituleApporteurAdmis, MESSAGE_INTITULE_INTERDIT),
     presentation: texte(300, 800),
     langues: z.array(texte(1, 40)).max(8).default([]),
   })

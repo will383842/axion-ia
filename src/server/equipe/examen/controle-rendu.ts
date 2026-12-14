@@ -46,11 +46,11 @@ const MOTS_INTERDITS: ReadonlyArray<{ motif: RegExp; libelle: string }> = [
   { motif: /depuis\s+20\u0032\u0033/i, libelle: "« depuis 20" + "23 »" },
   { motif: /\bind[ée]pendant(?:e|s|es)?\b/i, libelle: "« indépendant »" },
   { motif: /\bapporteu(?:r|se)s?\b/i, libelle: "« apporteur »" },
-  { motif: /\br[ée]seaux?\b/i, libelle: "« réseau »" },
+  { motif: /\br[ée]seaux?\b(?!\s+sociaux)/i, libelle: "« réseau »" },
   { motif: /\bcommerciale?s?\b|\bcommerciaux\b/i, libelle: "« commercial »" },
   { motif: /\bfree-?lances?\b/i, libelle: "« freelance »" },
-  { motif: /\bsalari[ée]e?s?\b/i, libelle: "« salarié »" },
-  { motif: /\bemploy[ée]e?s?\b/i, libelle: "« employé »" },
+  { motif: /\bsalari[ée]e?s?(?![\p{L}])/iu, libelle: "« salarié »" },
+  { motif: /\bemploy[ée]e?s?(?![\p{L}])/iu, libelle: "« employé »" },
 ];
 
 function attribut(balise: string, nom: string): string | null {
@@ -98,9 +98,15 @@ function corps(html: string): string {
   return m?.[1] ?? html;
 }
 
+/** Le contenu de `<main>` : le pied de page et l'en-tête globaux du site ne sont pas la page de la personne. */
+function principal(html: string): string {
+  const m = /<main\b[^>]*>([\s\S]*)<\/main>/i.exec(html);
+  return m?.[1] ?? corps(html);
+}
+
 function texteVisible(html: string): string {
   return decoderEntitesHtml(
-    corps(html)
+    principal(html)
       .replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, " ")
       .replace(/<!--[\s\S]*?-->/g, " ")
       .replace(/<[^>]+>/g, " "),

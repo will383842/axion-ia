@@ -7,7 +7,11 @@
 import { z } from "zod";
 
 import { estSlugReserve } from "../donnees";
-import { MESSAGE_INTITULE_INTERDIT, motsInterdits } from "../garde-independance";
+import {
+  MESSAGE_INTITULE_INTERDIT,
+  intituleAdmis,
+  intituleApporteurAdmis,
+} from "../garde-independance";
 
 /**
  * F2 : catégorie OUVERTE (types créés en console). Ici la FORME seulement ; l'appartenance (liste figée ∪
@@ -89,13 +93,7 @@ const ficheBaseSchema = z
     category: z.string().trim().regex(SLUG_CATEGORIE, "Catégorie invalide"),
     firstName: z.string().trim().min(1).max(80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
     organizationName: optionnel(160),
-    jobTitle: z
-      .string()
-      .trim()
-      .min(1)
-      .max(120)
-      .refine(sansHtml, "Pas de HTML")
-      .refine((t) => motsInterdits(t, "public").length === 0, MESSAGE_INTITULE_INTERDIT),
+    jobTitle: z.string().trim().min(1).max(120).refine(sansHtml, "Pas de HTML"),
     headline: optionnel(200),
     bioMd: optionnel(2000),
     skills: liste(20, 60),
@@ -121,6 +119,10 @@ export const champsFicheSchema = ficheBaseSchema.superRefine((v, ctx) => {
     if (val !== null && !sansHtml(val)) {
       ctx.addIssue({ code: "custom", path: [cle], message: "Pas de HTML" });
     }
+  }
+  const admis = v.category === "apporteur" ? intituleApporteurAdmis : intituleAdmis;
+  if (!admis(v.jobTitle)) {
+    ctx.addIssue({ code: "custom", path: ["jobTitle"], message: MESSAGE_INTITULE_INTERDIT });
   }
   if (v.citySlug !== null && v.departmentCode !== null) {
     ctx.addIssue({ code: "custom", path: ["citySlug"], message: "Une ville OU un département" });

@@ -137,6 +137,33 @@ describe("controlerRendu", () => {
     expect(d?.message).toContain("« indépendant »");
   });
 
+  it.each([
+    ["apporteur", "« apporteur »"],
+    ["réseau", "« réseau »"],
+    ["commerciale", "« commercial »"],
+    ["freelance", "« freelance »"],
+    ["salariée", "« salarié »"],
+    ["employé", "« employé »"],
+  ])("mot interdit visible : %s", (mot, libelle) => {
+    const d = controlerRendu(
+      page({ body: `<main><h1>Camille</h1><p>Elle est ${mot} ici.</p></main>` }),
+      { url: URL_PAGE },
+    ).find((x) => x.code === "mot_interdit_visible");
+    expect(d?.message).toContain(libelle);
+  });
+
+  it("« réseaux sociaux » ne bloque pas", () => {
+    expect(
+      codes(page({ body: "<main><h1>Camille</h1><p>Active sur les réseaux sociaux.</p></main>" })),
+    ).toEqual([]);
+  });
+
+  it("le pied de page global, hors <main>, n'est pas contrôlé", () => {
+    const body =
+      "<header>Réseau</header><main><h1>Camille</h1><p>Texte.</p></main><footer>Vous êtes apporteur d'affaires ?</footer>";
+    expect(codes(page({ body }))).toEqual([]);
+  });
+
   it("« Axion-IA.com » et le JSON-LD ne déclenchent pas le contrôle des mots interdits", () => {
     expect(codes(page({ body: "<h1>Camille</h1><p>Chez Axion-IA.com.</p>" }))).toEqual([]);
   });

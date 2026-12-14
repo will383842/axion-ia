@@ -96,11 +96,14 @@ describe("garde-independance : féminin, réseau, freelance (audit du 14/12/2026
     expect(motsInterdits("Consultant freelance", "public")).not.toEqual([]);
     expect(motsInterdits("Consultante free-lance", "public")).not.toEqual([]);
   });
-  it("« réseaux sociaux » est accepté dans un texte de personne, refusé sinon", () => {
-    expect(
-      motsInterdits("Je suis active sur les réseaux sociaux.", "public", { texteDePersonne: true }),
-    ).toEqual([]);
-    expect(motsInterdits("Les réseaux sociaux", "public")).not.toEqual([]);
+  it("« réseaux sociaux » n'est pas « réseau » : accepté partout, « réseau » seul refusé", () => {
+    expect(motsInterdits("Je suis active sur les réseaux sociaux.", "public")).toEqual([]);
+    expect(motsInterdits("Un réseau de partenaires", "public")).not.toEqual([]);
+  });
+  it("« réseau » : toléré dans un texte de personne, refusé dans un texte d'Axion-IA.com", () => {
+    const t = "Je développe mon réseau local.";
+    expect(motsInterdits(t, "public", { texteDePersonne: true })).toEqual([]);
+    expect(motsInterdits(t, "public")).toContain("« réseau »");
   });
 });
 
@@ -122,5 +125,28 @@ describe("intitulé du rôle", () => {
     expect(
       schemaCommunApporteurV2.safeParse({ ...base, intitule: "Collaboratrice IA" }).success,
     ).toBe(true);
+    // Phrase libre de la personne : « commercial », « couvre », « responsable de » ne sont pas refusés.
+    expect(
+      schemaCommunApporteurV2.safeParse({
+        ...base,
+        intitule: "Ancienne commerciale, je fais connaître Axion-IA.com",
+      }).success,
+    ).toBe(true);
+    expect(
+      schemaCommunApporteurV2.safeParse({ ...base, intitule: "Développeur freelance" }).success,
+    ).toBe(false);
+  });
+  it("schemaCommunV1 (autre catégorie) : un intitulé légitime passe, « poste » reste refusé", async () => {
+    const { schemaCommunV1 } = await import("../donnees/questionnaires");
+    const base = {
+      prenom: "Lea",
+      lieu: "Lyon",
+      presentation: "x".repeat(400),
+      apport: "Un apport.",
+    };
+    const ok = (intitule: string) => schemaCommunV1.safeParse({ ...base, intitule }).success;
+    expect(ok("Développeur full-stack")).toBe(true);
+    expect(ok("Ancienne commerciale, je couvre le bâtiment")).toBe(true);
+    expect(ok("Un poste de manager")).toBe(false);
   });
 });

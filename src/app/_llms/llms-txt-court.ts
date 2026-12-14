@@ -131,7 +131,7 @@ ${sectionCollaborateurs}${sectionBlog}${sectionVideos}
 - [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie.
 - [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA.com face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
-- [Recrutement : devenir apporteur d'affaires d'Axion-IA.com](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
+- [Rejoindre l'équipe Axion-IA.com](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
 - [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos et images à droits réservés. Attribution : « Axion IA SAS, CC BY 4.0 ». Logo Axion-IA et images à droits réservés : tous droits réservés.
 - [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.
