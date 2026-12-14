@@ -1,6 +1,6 @@
 /**
  * UNE SEULE règle de remboursement (décision du dirigeant, 11/12/2026) : celle de l'affiche Journée IA du 10/12/2026.
- * « Moins de 10 000 € HT de gains identifiés par an : journée remboursée intégralement, TVA comprise, sur demande
+ * « Moins de 10 000 € HT de gains identifiés par an : journée remboursée intégralement (hors dépassements et part payée par un financeur), sur demande
  * écrite sous 30 jours, décideur et équipe prévue présents à l'audit ; un remboursement par SIREN ou groupe. »
  *
  * La source est `REGLE_REMBOURSEMENT` (`src/content/journee-ia-commun.ts`). Ce test échoue si :
@@ -135,10 +135,14 @@ describe("une seule règle de remboursement : l'affiche, les CGV et les fiches d
     ].join(" "),
   );
 
-  it("l'affiche porte le seuil, la TVA comprise et le délai de la demande de la constante", () => {
+  it("l'affiche porte le seuil, pas de « TVA comprise » et le délai de la demande de la constante", () => {
     expect(texteAffiche).toContain(`${seuil} HT par an`);
     expect(texteAffiche).toContain("remboursée intégralement");
-    expect(texteAffiche).toContain("TVA comprise");
+    expect(texteAffiche).not.toContain("TVA comprise");
+    expect(texteAffiche).toContain("hors heures de dépassement");
+    expect(texteAffiche).toContain("part payée par un financeur");
+    expect(REGLE_REMBOURSEMENT.phrase).not.toContain("TVA comprise");
+    expect(REGLE_REMBOURSEMENT.montant).not.toContain("TVA comprise");
     expect(texteAffiche).toContain(`sous ${REGLE_REMBOURSEMENT.delaiDemandeJours} jours`);
   });
 
