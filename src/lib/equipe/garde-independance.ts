@@ -44,6 +44,21 @@ export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle
 /** Décision de Will (14/12/2026) : permis dans les textes de la personne, jamais dans ceux d'Axion-IA.com. */
 const LIBELLES_TOLERES_PERSONNE: ReadonlySet<string> = new Set(["« commercial »", "« couvre »"]);
 
+/**
+ * Décision de Will (14/12/2026) : le vocabulaire d'organisation ne BLOQUE plus la mise en ligne d'une page
+ * collaborateur à l'examen. Restent bloquants : les formules interdites (Grenoble…), « générée par IA »,
+ * « depuis 2023 » et « Aucun gain garanti ». La liste complète reste utilisée ailleurs.
+ */
+const LIBELLES_DURS_EXAMEN: ReadonlySet<string> = new Set([
+  "« générée par IA »",
+  "« généré / rédigé par une IA »",
+  "« depuis 2023 »",
+  "« Aucun gain garanti »",
+]);
+export const LIBELLES_NON_BLOQUANTS_EXAMEN: ReadonlySet<string> = new Set(
+  VOCABULAIRE_PUBLIC_INTERDIT.map((v) => v.libelle).filter((l) => !LIBELLES_DURS_EXAMEN.has(l)),
+);
+
 const GRENOBLE = "« Grenoble »";
 
 function normaliser(brut: string): string {
@@ -58,13 +73,22 @@ export function motsInterdits(
     villePropre?: string | null;
     /** Texte écrit par la personne : « commercial » et « couvre » (son passé) ne bloquent pas. */
     texteDePersonne?: boolean;
+    /** « dur » : que les interdits durs ; « avertissements » : que le vocabulaire non bloquant à l'examen. */
+    portee?: "tout" | "dur" | "avertissements";
   },
 ): string[] {
   const villePropreGrenoble = /grenoble/i.test(options?.villePropre ?? "");
-  const trouves = formulesInterdites(texte).filter((f) => !(villePropreGrenoble && f === GRENOBLE));
+  const portee = options?.portee ?? "tout";
+  const trouves =
+    portee === "avertissements"
+      ? []
+      : formulesInterdites(texte).filter((f) => !(villePropreGrenoble && f === GRENOBLE));
   if (profil === "public") {
     const propre = normaliser(texte);
     for (const v of VOCABULAIRE_PUBLIC_INTERDIT) {
+      const nonBloquant = LIBELLES_NON_BLOQUANTS_EXAMEN.has(v.libelle);
+      if (portee === "dur" && nonBloquant) continue;
+      if (portee === "avertissements" && !nonBloquant) continue;
       if (options?.texteDePersonne && LIBELLES_TOLERES_PERSONNE.has(v.libelle)) continue;
       if (v.motif.test(propre)) trouves.push(v.libelle);
     }
