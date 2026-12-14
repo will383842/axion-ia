@@ -1,7 +1,17 @@
-/** Lot 3 (G4) : second BreadcrumbList, géographique, sur les seules pages qui existent. */
+/**
+ * Lot 3 (G4) : fil géographique sur les seules pages qui existent. En attente de décision G4 : la fonction
+ * reste, mais le graphe de la fiche ne l'émet PAS (le JSON-LD décrit ce qui est visible).
+ */
 import { describe, expect, it } from "vitest";
 
-import { buildBreadcrumbGeographiqueJsonLd } from "../collaborateur-jsonld";
+import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
+import { indexable } from "@/lib/equipe/__fixtures__/hub-type";
+import { fichePublique } from "@/lib/equipe";
+
+import {
+  buildBreadcrumbGeographiqueJsonLd,
+  buildGrapheCollaborateur,
+} from "../collaborateur-jsonld";
 
 const base = { slug: "camille", nom: "Camille" };
 const noms = (n: Record<string, unknown> | null) =>
@@ -51,5 +61,19 @@ describe("fil d'Ariane géographique de la fiche", () => {
     expect(
       buildBreadcrumbGeographiqueJsonLd({ ...base, departement: "ZZ" }, {} as never),
     ).toBeNull();
+  });
+});
+
+describe("graphe de la fiche", () => {
+  it("un seul BreadcrumbList (le fil Équipe visible), pas de fil géographique", () => {
+    const { fiche, contenu } = ficheDepuisMembre(indexable({ slug: "camille-lyon" }), {
+      anneeArrivee: 2026,
+    });
+    const publique = fichePublique(fiche)!;
+    const graphe = buildGrapheCollaborateur(publique, contenu) as unknown as Array<
+      Record<string, unknown>
+    >;
+    expect(graphe.filter((n) => n["@type"] === "BreadcrumbList")).toHaveLength(1);
+    expect(JSON.stringify(graphe)).not.toContain("breadcrumb-geographique");
   });
 });

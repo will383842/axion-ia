@@ -85,7 +85,7 @@ export function HeroCollaborateur({
           </nav>
         ) : null}
         {filAriane && hub ? (
-          <p className="ar" data-lien="hub-type">
+          <p className="lienhub" data-lien="hub-type">
             <Link href={hub.href as never}>Voir les autres collaborateurs de l&apos;équipe</Link>
           </p>
         ) : null}

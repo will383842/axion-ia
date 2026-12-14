@@ -13,6 +13,7 @@ export const CSS_FICHE_V4_AJOUTS =
   '.fv4 .ar li+li::before{content:"/";margin-right:8px}' +
   ".fv4 .ar a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}" +
   ".fv4 .ar [aria-current]{display:inline-flex;align-items:center;min-height:44px}" +
+  ".fv4 .lienhub{position:relative;font-size:.9375rem;font-weight:600}.fv4 .lienhub a{display:inline-flex;align-items:center;min-height:44px}" +
   ".fv4 .ras{display:flex;gap:10px;margin-top:20px;font-size:.9375rem}" +
   ".fv4 .ras svg{width:22px;height:22px;flex:none;margin-top:2px;color:var(--s)}" +
   ".fv4 .mini{display:block;flex:none;width:28px;height:28px;border-radius:50%;overflow:clip;background:var(--s)}" +

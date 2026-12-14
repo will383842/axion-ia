@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { listPublishedMembers } from "./collaborateurs";
+import { membresIndexablesEquipe } from "./hub";
 import { composerHubType, hubsIndexables, type HubType } from "./hub-type";
 import { lireTypesCollaborateur, type TypeCollaborateur } from "./types-collaborateur";
 
@@ -114,22 +115,56 @@ export async function hubDuMembre(category: string): Promise<HubType | null> {
 }
 
 /**
- * Chemins des AUTRES fiches publiées du même type que `slug` : leur fil d'Ariane dépend de l'état du hub
- * (seuil de 2), donc une publication ou un retrait les invalide (la fiche est en cache 24 h). Lu quel que
- * soit l'interrupteur. Stub, fiche inconnue ou erreur : `[]`.
+ * Chemins des fiches publiées d'une catégorie (hors `sauf`). Leur fil d'Ariane (niveau 3 vers le hub)
+ * dépend de l'état du type : activation, adresse, libellé, interrupteur. Lu quel que soit l'interrupteur.
+ * Stub ou erreur : `[]`.
+ */
+export async function cheminsFichesDeCategorie(
+  categorie: string,
+  sauf?: string,
+): Promise<string[]> {
+  if (estStub()) return [];
+  try {
+    const membres = await listPublishedMembers();
+    return membres
+      .filter((x) => x.category === categorie && x.slug !== sauf)
+      .map((x) => `/fr/equipe/${x.slug}`);
+  } catch {
+    return [];
+  }
+}
+
+/** Chemins de toutes les fiches publiées (basculement de l'interrupteur des hubs). Stub ou erreur : `[]`. */
+export async function cheminsToutesLesFichesPubliees(): Promise<string[]> {
+  if (estStub()) return [];
+  try {
+    return (await listPublishedMembers()).map((x) => `/fr/equipe/${x.slug}`);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Chemins des AUTRES fiches publiées du même type que `slug`, SEULEMENT si le hub vient de franchir le
+ * seuil : interrupteur `equipe.hubs_par_type` allumé ET nombre de fiches indexables du type, après le
+ * changement, de 1 ou 2 (0 ↔ 1 ou 1 ↔ 2). Sinon `[]` : une modification de texte ne consomme pas le quota
+ * de purge. Ces chemins partent dans un appel SÉPARÉ, après celui de la fiche (les photos d'un retrait
+ * ne doivent jamais être écartées par le plafond de purge). Stub, fiche inconnue ou erreur : `[]`.
  */
 export async function cheminsFichesDuMemeType(slug: string): Promise<string[]> {
   if (estStub()) return [];
   try {
+    if (!(await hubsParTypeAllume())) return [];
     const m = await prisma.teamMember.findFirst({
       where: { OR: [{ slug }, { previousSlugs: { has: slug } }] },
       select: { category: true },
     });
     if (!m) return [];
     const membres = await listPublishedMembers();
-    return membres
-      .filter((x) => x.category === m.category && x.slug !== slug)
-      .map((x) => `/fr/equipe/${x.slug}`);
+    const duType = membres.filter((x) => x.category === m.category);
+    const n = membresIndexablesEquipe(duType).length;
+    if (n !== 1 && n !== 2) return [];
+    return duType.filter((x) => x.slug !== slug).map((x) => `/fr/equipe/${x.slug}`);
   } catch {
     return [];
   }

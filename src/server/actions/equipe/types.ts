@@ -31,6 +31,8 @@ import {
   CLE_ANCIENNES_ADRESSES_HUB,
   anciennesAdressesDepuisValeur,
 } from "@/lib/equipe/hubs-type-lecture";
+import { cheminsFichesDeCategorie } from "@/lib/equipe/hubs-type-lecture";
+import { revaliderFichesEquipe } from "@/lib/equipe/revalider";
 import { motifAdresseHubPrise } from "@/server/equipe/types/slugs-hubs";
 
 /** Chemin de la console des types (le préfixe d'administration vient du formulaire, vérifié). */
@@ -226,5 +228,17 @@ export async function modifierTypeAction(fd: FormData): Promise<void> {
     ...(actuel.actif !== v.actif ? { actif: v.actif } : {}),
   });
   await purgerHubs(changeAdresse ? [v.hubSlug, actuel.hubSlug] : [v.hubSlug]);
+  // Les fiches du type (ISR 24 h) gardent sinon un niveau 3 vers un hub 404, 301 ou à l'ancien libellé.
+  // Appel SÉPARÉ de la purge des hubs, par lots, jamais bloquant.
+  if (changeAdresse || actuel.actif !== v.actif || actuel.libellePublic !== v.libellePublic) {
+    try {
+      await revaliderFichesEquipe(
+        await cheminsFichesDeCategorie(typeSlug),
+        "equipe-fiches-du-type",
+      );
+    } catch {
+      // L'ISR (24 h au plus) reprend la main.
+    }
+  }
   redirect(retour(fd, `?ok=${encodeURIComponent(typeSlug)}`));
 }

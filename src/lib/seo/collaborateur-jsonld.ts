@@ -383,6 +383,9 @@ export function buildBreadcrumbCollaborateurJsonLd(
  * Seules les pages qui existent sont citées : la région et le département (`/fr/implantations/<région>` et
  * `/fr/implantations/<région>/departement/<code>`), la ville seulement si sa page est indexée
  * (`contenu.v2.villeIndexee`, ville non masquée). Sans lieu connu : `null` (aucun nœud).
+ *
+ * En attente de décision G4 : NON ajouté au graphe de la fiche (le JSON-LD décrit ce qui est visible, et aucun
+ * fil géographique n'est affiché ; un second `BreadcrumbList` pouvait remplacer le fil Équipe dans Google).
  */
 export function buildBreadcrumbGeographiqueJsonLd(
   fiche: Pick<FichePublique, "slug" | "nom" | "departement" | "ville">,
@@ -445,12 +448,10 @@ export function buildGrapheCollaborateur(
     return true;
   });
   const seuilFaq = contenu.v2 ? 3 : 1;
-  const geo = buildBreadcrumbGeographiqueJsonLd(fiche, contenu);
   return [
     buildPersonCollaborateurJsonLd(fiche, contenu),
     buildProfilePageCollaborateurJsonLd(fiche, contenu),
     buildBreadcrumbCollaborateurJsonLd(fiche, options?.hub),
-    ...(geo ? [geo] : []),
     ...(personnes.length >= seuilFaq
       ? [
           {

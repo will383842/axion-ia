@@ -10,7 +10,7 @@
  *  - tout ce qui change ce que voit le public appelle `revalidatePath` (fiche et hub).
  */
 import { redirect } from "next/navigation";
-import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
+import { revaliderFicheEquipe, revaliderFichesEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 
 import { prisma } from "@/lib/prisma";
@@ -27,7 +27,7 @@ import {
   idSchema,
   slugSchema,
 } from "@/lib/equipe/console/schemas";
-import { cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
+import { cheminsFichesDeCategorie, cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
 import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
@@ -469,6 +469,8 @@ export async function modifierCollaborateur(
   let extras: string[] = [];
   let slugFinal: string | null = null;
   let ancienneAdresse: string | null = null;
+  // Ancienne catégorie (lue AVANT la mise à jour) si elle change : ses fiches restantes sont revalidées.
+  let ancienTypeAQuitter: string | null = null;
   try {
     const res = await prisma.$transaction(async (tx) => {
       const actuel = await tx.teamMember.findUnique({ where: { id: idOk.data } });
@@ -648,6 +650,7 @@ export async function modifierCollaborateur(
         // F2 : changement de catégorie → le hub de l'ANCIEN type est purgé aussi (le nouveau l'est par la fiche).
         const hubAncienType =
           actuel.category !== v.category ? await cheminsHubDeCategorie(actuel.category) : [];
+        if (actuel.category !== v.category) ancienTypeAQuitter = actuel.category;
         extras = [
           ...new Set([
             ...hubAncienType,
@@ -664,6 +667,17 @@ export async function modifierCollaborateur(
         ? [ancienneAdresse, ...aRevalider.filter((s) => s !== ancienneAdresse)]
         : aRevalider;
       for (const s of ordre) await revalider(s, extras);
+      // Fiches restantes de l'ANCIEN type (leur fil dépend du nombre de fiches du type) : appel séparé.
+      if (ancienTypeAQuitter) {
+        try {
+          await revaliderFichesEquipe(
+            await cheminsFichesDeCategorie(ancienTypeAQuitter),
+            "equipe-ancien-type",
+          );
+        } catch {
+          // Jamais bloquant : l'ISR reprend la main.
+        }
+      }
       if (slugFinal && ancienneAdresse) {
         await signalerFicheAuxMoteurs(slugFinal, [
           `/fr/equipe/${ancienneAdresse}`,

@@ -61,13 +61,24 @@ describe("revaliderFicheEquipe", () => {
     ]);
   });
 
-  it("lot 2 : les autres fiches du même type sont revalidées (seuil du hub franchi)", async () => {
+  it("les fiches du même type ne sont JAMAIS dans le premier appel : photos et plan d'un retrait gardés", async () => {
     hubs.cheminsHubDuMembre.mockResolvedValueOnce(["/fr/equipe/mise-en-relation"]);
-    hubs.cheminsFichesDuMemeType.mockResolvedValueOnce(["/fr/equipe/jean", "/fr/equipe/lea"]);
+    const quarante = Array.from({ length: 40 }, (_, i) => `/fr/equipe/p${i}`);
+    hubs.cheminsFichesDuMemeType.mockResolvedValueOnce(quarante);
+    const photos = ["/api/og/equipe/camille", "/equipe/photo/camille-1024.avif"];
+    await revaliderFicheEquipe("camille", photos);
+    const premier = m.revalidateAndPurge.mock.calls[0]![0] as string[];
+    expect(premier).toEqual(expect.arrayContaining([...photos, "/sitemaps/images-equipe.xml"]));
+    expect(premier.some((c) => c.startsWith("/fr/equipe/p"))).toBe(false);
+    // Second appel, après le premier : les fiches du même type.
+    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(2);
+    expect(m.revalidateAndPurge.mock.calls[1]![0]).toEqual(quarante);
+    expect(m.revalidateAndPurge.mock.calls[1]![2]).toBe("equipe-meme-type");
+  });
+
+  it("sans fiche du même type à revalider : un seul appel", async () => {
     await revaliderFicheEquipe("camille");
-    const chemins = m.revalidateAndPurge.mock.calls[0]![0] as string[];
-    expect(chemins).toEqual(expect.arrayContaining(["/fr/equipe/jean", "/fr/equipe/lea"]));
-    expect(chemins.indexOf("/fr/equipe/jean")).toBeLessThan(chemins.indexOf("/sitemap/pages.xml"));
+    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(1);
   });
 
   it("rend une promesse", () => {
