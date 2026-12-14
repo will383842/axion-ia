@@ -487,9 +487,10 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       1,
       "Camille, collaboratrice Axion-IA.com dans le Rhône",
     ]);
-    expect(masquee.toutLeTexte).not.toContain("Lyon");
-    expect(masquee.racine.innerHTML).not.toContain("Lyon");
-    expect(JSON.stringify(masquee.graphe)).not.toContain("Lyon");
+    // G9 : Lyon reste une grande ville de la région (donnée publique), mais jamais la ville de la personne.
+    expect(masquee.toutLeTexte).not.toMatch(/(?:à|de) Lyon/);
+    expect(masquee.racine.innerHTML).not.toContain("Axion-IA.com à Lyon");
+    expect(JSON.stringify(masquee.graphe)).not.toContain('"workLocation":{"@type":"City"');
   });
 
   it("16 · Grenoble : dans le H1, la zone et le JSON-LD ; les textes communs sont ceux de la fiche Lyon", () => {

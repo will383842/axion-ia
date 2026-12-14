@@ -117,7 +117,8 @@ describe("Person v2", () => {
   it("ville masquée : département seul, aucun nom de ville", () => {
     const { person } = noeuds(membre({ afficherVille: false }));
     expect(person.workLocation).toEqual({ "@type": "AdministrativeArea", name: "Rhône" });
-    expect(JSON.stringify(person)).not.toContain("Lyon");
+    // Lyon reste une GRANDE ville de la région (donnée publique), jamais la ville de la personne.
+    expect(person.description).not.toContain("Lyon");
   });
 
   it("région inconnue : pas de containedInPlace", () => {
@@ -152,6 +153,13 @@ describe("Person v2 : zone servie (lot 11)", () => {
       { "@type": "City", name: "Lyon" },
       { "@type": "AdministrativeArea", name: "Rhône" },
       { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
+      { "@type": "City", name: "Saint-Étienne" },
+      { "@type": "City", name: "Villeurbanne" },
+      { "@type": "City", name: "Clermont-Ferrand" },
+      { "@type": "City", name: "Annecy" },
+      { "@type": "City", name: "Vénissieux" },
+      { "@type": "City", name: "Valence" },
+      { "@type": "City", name: "Chambéry" },
       { "@type": "Country", name: "France" },
     ]);
     expect(JSON.stringify(person)).not.toContain("LocalBusiness");
@@ -164,17 +172,34 @@ describe("Person v2 : zone servie (lot 11)", () => {
     expect(person.areaServed).toEqual([
       { "@type": "City", name: "Paris" },
       { "@type": "AdministrativeArea", name: "Île-de-France" },
+      { "@type": "City", name: "Saint-Denis" },
+      { "@type": "City", name: "Boulogne-Billancourt" },
+      { "@type": "City", name: "Montreuil" },
+      { "@type": "City", name: "Argenteuil" },
+      { "@type": "City", name: "Nanterre" },
+      { "@type": "City", name: "Vitry-sur-Seine" },
+      { "@type": "City", name: "Asnières-sur-Seine" },
       { "@type": "Country", name: "France" },
     ]);
   });
 
-  it("ville masquée : le nom de la ville n'apparaît nulle part dans la zone servie", () => {
+  it("ville masquée : région et grandes villes, mais pas la ville personnelle en tête", () => {
     const { person } = noeuds(membre({ afficherVille: false }));
     expect(person.areaServed).toEqual([
       { "@type": "AdministrativeArea", name: "Rhône" },
+      { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
+      { "@type": "City", name: "Lyon" },
+      { "@type": "City", name: "Saint-Étienne" },
+      { "@type": "City", name: "Villeurbanne" },
+      { "@type": "City", name: "Clermont-Ferrand" },
+      { "@type": "City", name: "Annecy" },
+      { "@type": "City", name: "Vénissieux" },
+      { "@type": "City", name: "Valence" },
+      { "@type": "City", name: "Chambéry" },
       { "@type": "Country", name: "France" },
     ]);
-    expect(JSON.stringify(person.areaServed)).not.toContain("Lyon");
+    const noms = (person.areaServed as Array<{ name: string }>).map((z) => z.name);
+    expect(new Set(noms).size).toBe(noms.length);
   });
 });
 

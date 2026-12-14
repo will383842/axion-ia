@@ -78,7 +78,11 @@ export async function CollaborateursProches({
               </p>
               <p className="text-fg-soft text-[15px]">{titreCarte(c)}</p>
               {c.intitule ? <p className="text-fg-soft text-[15px]">{c.intitule}</p> : null}
-              {c.lieu ? <p className="text-fg-soft text-[15px]">{c.lieu}</p> : null}
+              {c.zoneVoisine ? (
+                <p className="text-fg-soft text-[15px]">{c.zoneVoisine}</p>
+              ) : c.lieu ? (
+                <p className="text-fg-soft text-[15px]">{c.lieu}</p>
+              ) : null}
             </div>
           </li>
         ))}
