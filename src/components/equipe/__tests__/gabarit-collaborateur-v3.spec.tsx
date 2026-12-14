@@ -199,8 +199,15 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [2, "Devenir collaborateur d'Axion-IA.com"],
     ];
     // La place de « Questions fréquentes sur Camille » est vérifiée à part (ligne 1 bis).
+    // Les questions de la FAQ sont des H3 sous le H2 de la FAQ (P1-1) : comptées à part.
+    const questionsFaq = [...camille.racine.querySelectorAll("#faq h3")].map((h) =>
+      (h.textContent ?? "").replace(/\s+/g, " ").trim(),
+    );
+    expect(questionsFaq.length).toBeGreaterThanOrEqual(6);
+    expect(camille.racine.querySelectorAll("#faq h2")).toHaveLength(1);
     const reels = titres(camille.racine).filter(
-      ([, t]) => !TITRES_HORS_TABLEAU.has(t) && t !== FAQ,
+      ([n, t]) =>
+        !TITRES_HORS_TABLEAU.has(t) && t !== FAQ && !(n === 3 && questionsFaq.includes(t)),
     );
     expect(reels).toEqual(attendu);
     expect(titres(camille.racine).some(([, t]) => t === FAQ)).toBe(true);
@@ -393,7 +400,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("10 · JSON-LD : Person avec affiliation ; knowsAbout et knowsLanguage = affichage ; FAQPage = 3 entrées « personne »", () => {
+  it("10 · JSON-LD : Person avec affiliation ; knowsAbout et knowsLanguage = affichage ; FAQPage = 3 « personne » + 2 questions localisées", () => {
     for (const c of [camille, thomas]) {
       const personne = c.graphe.find(
         (n) => n["@type"] === "Person" && String(n["@id"]).includes(c.publique.slug),
@@ -408,7 +415,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       else expect(personne).not.toHaveProperty("knowsLanguage");
       const faq = c.graphe.find((n) => n["@type"] === "FAQPage");
       const entrees = (faq?.["mainEntity"] as unknown[] | undefined) ?? [];
-      expect(entrees).toHaveLength(3);
+      expect(entrees).toHaveLength(5);
     }
     // La FAQ ne dépend plus de l'ancienne indexabilité (13/12/2026) : l'option est ignorée.
     const ancienneOption = rendre(membre(fixtureAvec(CAMILLE_V2)), { indexable: false });
@@ -514,6 +521,8 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     const sansDepartement = (r: ReturnType<typeof rendre>) => {
       const clone = r.racine.cloneNode(true) as HTMLElement;
       clone.querySelectorAll(".zp, .tl, .mp2, .stamp, .stk, .zn, .cap").forEach((e) => e.remove());
+      // Questions localisées de la FAQ : « Grenoble » n'y figure jamais, elles diffèrent donc légitimement.
+      clone.querySelectorAll("[id^='faq-local-']").forEach((e) => e.closest("li")?.remove());
       return (clone.textContent ?? "").replace(/\s+/g, " ").trim();
     };
     const commeLyon = sansDepartement(g)
