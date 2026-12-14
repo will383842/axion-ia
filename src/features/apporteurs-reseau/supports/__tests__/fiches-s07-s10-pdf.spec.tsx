@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import { exigerPagesMm, exigerPolicesIncorporees } from "./pdf-imprimeur-controles";
 import { ficheMiseEnPlace } from "../fiches/mise-en-place";
 import { ficheProchaineEtape } from "../fiches/prochaine-etape";
 import { PHRASE_MISSION, PHRASE_STATUT } from "../mention";
@@ -114,7 +115,8 @@ describe.each(FICHES)("%s : le PDF", (cle, f, dims) => {
       expect(tailles.length).toBeGreaterThan(10);
       expect(Math.min(...tailles)).toBeGreaterThanOrEqual(8);
       expect(tout).not.toMatch(/\/Subtype\s*\/Image|\/DCTDecode|\/JPXDecode/);
-      expect(tout).toMatch(/\/FontFile[23]?\s/);
+      exigerPolicesIncorporees(await rendreFichePdf(modele(f), sortie));
+      exigerPagesMm(await rendreFichePdf(modele(f), sortie), [...dims[sortie]], 1);
     }
   });
   it.skipIf(!poppler)(

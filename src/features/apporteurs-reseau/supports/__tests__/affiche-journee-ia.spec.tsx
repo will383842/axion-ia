@@ -27,6 +27,7 @@ import * as AFFICHE from "../affiche-journee-ia";
 import { CLE_AFFICHE_JOURNEE_IA, couleursAffiche, modeleAffiche } from "../affiche-journee-ia";
 import { afficheJourneeIaActive } from "../affiche-journee-ia-donnees";
 import { rendreAfficheJourneeIaPdf } from "../affiche-journee-ia-pdf";
+import { exigerPagesMm, exigerPolicesIncorporees } from "./pdf-imprimeur-controles";
 import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
 
 const DONNEES = {
@@ -257,10 +258,22 @@ describe("rendu PDF", () => {
       modeleAffiche({ ...DONNEES, palette: null }),
       "imprimeur",
     );
-    const m = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(octets.toString("latin1"));
-    expect(Number(m?.[1])).toBeCloseTo((216 * 72) / 25.4, 1);
-    expect(Number(m?.[2])).toBeCloseTo((303 * 72) / 25.4, 1);
+    exigerPagesMm(octets, [216, 303], 2);
   }, 60_000);
+
+  it.each(["bureau", "imprimeur"] as const)(
+    "sortie %s : polices incorporées, aucune police standard (Helvetica, Times, Courier)",
+    async (sortie) => {
+      for (const palette of [null, "collaboratrice", "collaborateur"] as const) {
+        const octets = await rendreAfficheJourneeIaPdf(
+          modeleAffiche({ ...DONNEES, palette }),
+          sortie,
+        );
+        exigerPolicesIncorporees(octets);
+      }
+    },
+    120_000,
+  );
 
   it("données manquantes (ni photo ni téléphone, nom vide) : aucun plantage, un PDF valide", async () => {
     for (const d of [
