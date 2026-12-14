@@ -85,6 +85,7 @@ const VOISINS_DECLARES: Readonly<Record<string, ReadonlyArray<string>>> = {
   "81": ["82"],
   "83": ["84"],
   "86": ["87"],
+  "88": ["90"],
   "89": ["10"],
   "91": ["92", "94"],
   "92": ["93", "94", "95"],

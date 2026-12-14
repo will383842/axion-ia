@@ -82,6 +82,11 @@ describe("départements limitrophes", () => {
     expect(departementsLimitrophes("2B")).toEqual(["2A"]);
   });
 
+  it("Vosges ↔ Territoire de Belfort (Ballon d'Alsace)", () => {
+    expect(departementsLimitrophes("88")).toContain("90");
+    expect(departementsLimitrophes("90")).toContain("88");
+  });
+
   it("normalise les codes", () => {
     expect(codeDepartementNormal("2a")).toBe("2A");
     expect(codeDepartementNormal("5")).toBe("05");

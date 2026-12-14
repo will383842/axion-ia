@@ -3,10 +3,11 @@ import { render } from "@testing-library/react";
 
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
 
-const lecture = vi.hoisted(() => ({ membres: [] as unknown[] }));
+const lecture = vi.hoisted(() => ({ membres: [] as unknown[], erreur: null as Error | null }));
 
 vi.mock("@/lib/equipe/collaborateurs", () => ({
-  listPublishedMembers: () => Promise.resolve(lecture.membres),
+  listPublishedMembers: () =>
+    lecture.erreur ? Promise.reject(lecture.erreur) : Promise.resolve(lecture.membres),
 }));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("next/navigation", () => ({
@@ -48,6 +49,7 @@ vi.mock("@/i18n/navigation", () => ({
     );
   },
 }));
+import { titreDepartement } from "@/lib/equipe/zone-departement";
 import DepartementPage, {
   generateMetadata,
   generateStaticParams,
@@ -97,6 +99,7 @@ async function rendre(region: string, code: string) {
 
 afterEach(() => {
   lecture.membres = [];
+  lecture.erreur = null;
 });
 
 describe("page département", () => {
@@ -180,7 +183,21 @@ describe("page département", () => {
       /\/fr\/implantations\/bretagne\/departement\/35$/,
     );
     expect(m.openGraph?.title).toBeTruthy();
-    expect(String(m.title).length).toBeLessThanOrEqual(60);
+    // Le titre contient la marque : buildProductMetadata rend { absolute } (porteLaMarque).
+    const titre = (m.title as { absolute: string }).absolute;
+    expect(typeof titre).toBe("string");
+    expect(titre).toBe(titreDepartement("35"));
+    expect(titre.length).toBeLessThanOrEqual(60);
+  });
+
+  it("erreur de lecture : la page rejette, jamais une page « aucun collaborateur »", async () => {
+    const bruit = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    lecture.erreur = new Error("base indisponible");
+    try {
+      await expect(rendre("bretagne", "35")).rejects.toThrow("base indisponible");
+    } finally {
+      bruit.mockRestore();
+    }
   });
 
   it("generateStaticParams : 101 départements, tous dans leur région", () => {

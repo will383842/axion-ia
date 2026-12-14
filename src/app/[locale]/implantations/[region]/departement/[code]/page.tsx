@@ -102,7 +102,9 @@ export default async function DepartementPage({ params }: Props) {
 
   const { code, region } = r;
   const zone = collaborateursDuDepartement(await lireMembres(), code);
-  if (!zone) notFound();
+  // `resoudre` a déjà validé le code : `zone` ne peut pas être nul ici. Une rupture de cet
+  // invariant est une erreur de programme (500), jamais un 404 qui masquerait la cause.
+  if (!zone) throw new Error(`[departement] zone introuvable pour le code validé ${code}`);
   const nom = nomDepartementAffiche(code);
   const path = `/implantations/${region.slug}/departement/${code.toLowerCase()}`;
   const url = `${SITE_URL}/fr${path}`;
