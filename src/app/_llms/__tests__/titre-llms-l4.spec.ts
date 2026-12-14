@@ -18,9 +18,7 @@ describe("llms.txt : lieu des collaborateurs", () => {
   it("Paris (75) : jamais « Paris (Paris, Île-de-France) »", () => {
     const paris = { nom: "Camille", accord: "f" as const, ville: "Paris", departement: "75" };
     expect(titreLlms(paris)).toMatch(/à Paris \(Île-de-France\) — intervient/);
-    expect(titreLlms(nantes)).toMatch(
-      /toute la région Pays de la Loire : Nantes, Angers, Le Mans, Saint-Nazaire, La Roche-sur-Yon\.$/,
-    );
+    expect(titreLlms(nantes)).toMatch(/ — intervient dans toute la région Pays de la Loire$/);
     expect(titreLlms(paris)).not.toContain("Paris, Île-de-France");
     expect(precisionLieu("75", "Paris")).toBe("(Île-de-France)");
     expect(precisionLieu("44", "Nantes")).toBe("(Loire-Atlantique, Pays de la Loire)");

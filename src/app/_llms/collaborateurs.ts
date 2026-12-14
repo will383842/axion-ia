@@ -9,7 +9,7 @@ import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { precisionLieu } from "@/lib/equipe/departements";
-import { phraseZone, zoneIntervention } from "@/lib/equipe/zone-intervention";
+import { zoneIntervention } from "@/lib/equipe/zone-intervention";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { fichePublique } from "@/lib/equipe";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -58,9 +58,7 @@ export function titreLlms(f: Parameters<typeof titreFiche>[0]): string {
     ville: f.ville,
     afficherVille: true,
   });
-  const region = zone
-    ? ` ${phraseZone(zone, { max: 5 }).replace(/^Intervient/, "— intervient")}`
-    : "";
+  const region = zone ? ` — intervient dans toute la région ${zone.regionNom}` : "";
   return `${precision ? `${base} ${precision}` : base}${region}`;
 }
 

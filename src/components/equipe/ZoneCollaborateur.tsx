@@ -44,7 +44,7 @@ export function ZoneCollaborateur({
     afficherVille: villeChoisie !== null,
   });
   const phrase = zoneRegion
-    ? `${prenom} intervient dans toute la région ${zoneRegion.regionNom}${villeChoisie && endroit ? `, dont ${endroit}` : ""}, et partout en France avec Axion-IA.com.`
+    ? `${prenom} intervient dans toute la région ${zoneRegion.regionNom}${villeChoisie ? `, dont ${villeChoisie}` : ""}, et partout en France avec Axion-IA.com.`
     : endroit
       ? `${prenom} intervient ${endroit} et partout en France avec Axion-IA.com.`
       : `${prenom} intervient partout en France avec Axion-IA.com.`;

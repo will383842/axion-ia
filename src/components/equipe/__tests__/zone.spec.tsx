@@ -112,7 +112,7 @@ describe("GAB-5 : où la personne intervient", () => {
       { texte: "Les collaborateurs d'Axion-IA.com", href: "/equipe" },
     ]);
     expect(r.texte).toContain(
-      "Camille intervient dans toute la région Auvergne-Rhône-Alpes, dont à Lyon, et partout en France avec Axion-IA.com.",
+      "Camille intervient dans toute la région Auvergne-Rhône-Alpes, dont Lyon, et partout en France avec Axion-IA.com.",
     );
     // G9 : pastilles des grandes villes de la région, Lyon (ville de la personne) en tête, liens vers les
     // pages qui existent, jamais « Grenoble » hors ville propre.
@@ -150,7 +150,7 @@ describe("GAB-5 : où la personne intervient", () => {
     // Lyon reste une grande ville de la région (donnée publique) : ni en tête, ni en lien « Axion-IA.com à Lyon ».
     expect(r.pastilles.map((p) => p.textContent)).toContain("Lyon");
     expect(r.liens.map((l) => l.texte).join(" ")).not.toContain("à Lyon");
-    expect(r.texte).not.toContain("dont à Lyon");
+    expect(r.texte).not.toContain("dont Lyon");
     expect(r.texte).toContain(
       "Camille intervient dans toute la région Auvergne-Rhône-Alpes, et partout en France",
     );
@@ -167,7 +167,7 @@ describe("GAB-5 : où la personne intervient", () => {
     const r = rendre(
       membre({ citySlug: "grenoble", locationLabel: "Grenoble", departmentCode: "38" }),
     );
-    expect(r.texte).toContain("dont à Grenoble, et partout en France");
+    expect(r.texte).toContain("dont Grenoble, et partout en France");
     expect(r.pastilles[0]?.textContent).toBe("Grenoble");
     expect(r.liens[0]?.href).toBe("/implantations/auvergne-rhone-alpes/grenoble");
   });

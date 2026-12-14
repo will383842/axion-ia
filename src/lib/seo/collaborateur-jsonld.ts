@@ -118,7 +118,7 @@ function workLocationV2(fiche: FichePublique): Noeud | null {
 /**
  * Zone servie (fiche v2) : la ville si elle est affichée (`fiche.ville` est vide sinon : règle RGPD B1), le
  * département, la région, puis « France » (la personne intervient partout en France). Ville masquée :
- * département puis France, sans région. Jamais de `LocalBusiness` ni d'adresse.
+ * département, région et ses grandes villes (G9), puis France. Jamais de `LocalBusiness` ni d'adresse.
  */
 export function areaServedV2(fiche: FichePublique): Noeud[] {
   const zones: Noeud[] = [];
