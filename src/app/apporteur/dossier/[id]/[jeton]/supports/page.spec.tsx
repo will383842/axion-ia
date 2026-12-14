@@ -166,7 +166,10 @@ describe("l'aperçu", () => {
       html.indexOf("data-conseils-carte"),
     );
     expect(t).not.toMatch(/Vistaprint|Moo\b|Printoclock|Exaprint/i);
-    expect(t).toContain("CMJN");
+    expect(t).not.toMatch(/CMJN|€|prix/i);
+    expect(t).toContain("85 × 55 mm");
+    expect(t).toContain("petite quantité");
+    expect(t).toContain("tel quel");
   });
   it("aperçu : recto et verso côte à côte", async () => {
     const html = await rendre();
