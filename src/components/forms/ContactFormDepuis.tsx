@@ -1,4 +1,4 @@
-"use client";
+"use client"; // use-client: lit ?depuis= dans l'adresse du navigateur (useSyncExternalStore) pour garder /contact statique
 
 import { useSyncExternalStore } from "react";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
