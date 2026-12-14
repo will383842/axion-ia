@@ -52,6 +52,10 @@ export function HeroCollaborateur({
   // Dirigeant principal : le nom de famille en terracotta italique (deux mots exactement).
   const mots = fiche.nom.split(" ");
   const nomEnDeuxTemps = fiche.estDirigeantPrincipal && mots.length >= 2;
+  // Page de Williams : pas de CSS_FICHE_V4_AJOUTS, l'arche reste pleine largeur (~358 px) sur téléphone.
+  const sizesHero = fiche.estDirigeantPrincipal
+    ? "(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px"
+    : "(min-width: 1180px) 360px, (min-width: 900px) 440px, (min-width: 600px) 360px, 240px";
   const premiers = mots.slice(0, -1).join(" ");
   const dernier = mots[mots.length - 1];
   const reste = v2 ? titre.slice(fiche.nom.length).replace(/^,?\s*/, "") : "";
@@ -188,7 +192,7 @@ export function HeroCollaborateur({
                 fiche={fiche}
                 priority
                 arche
-                sizes="(min-width: 1180px) 360px, (min-width: 900px) 440px, (min-width: 600px) 360px, 240px"
+                sizes={sizesHero}
                 className="portrait-photo"
               />
             </div>

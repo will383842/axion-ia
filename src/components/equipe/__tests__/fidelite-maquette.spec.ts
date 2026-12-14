@@ -89,7 +89,13 @@ describe("feuille de la fiche : valeurs des maquettes", () => {
 
   it("fiche mobile : arche 4:5, un seul bouton dans la barre, espace réservé", () => {
     const A = CSS_FICHE_V4_AJOUTS;
-    expect(A).not.toContain(".fv4 .arche{height:146px}");
+    expect(A).not.toMatch(/\.arche(\.plein)?\{[^}]*height:146px/);
+    expect(A).toMatch(
+      /@media\(max-width:599px\)\{\.fv4 \.nav a,[^@]*\.fv4 \.pos footer\{font-size:1rem\}\}/,
+    );
+    expect(A).toContain(
+      "@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:9/10}.fv4 .arche.plein img{object-position:50% 0}}",
+    );
     expect(A).toContain("@media(max-width:599px){.fv4 .arche.plein{height:auto;aspect-ratio:4/5;");
     expect(A).toContain("grid-template-columns:minmax(0,1fr);gap:8px;");
     expect(A).toContain(".fv4 .hero .b2{display:none}");

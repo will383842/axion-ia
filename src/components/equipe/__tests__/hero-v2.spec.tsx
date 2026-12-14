@@ -106,6 +106,18 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector(".arche.plein > .h-full.w-full")).not.toBeNull();
   });
 
+  it("page de Williams (dirigeant principal) : arche pleine largeur sur téléphone, tailles sans 240 px", () => {
+    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), { anneeArrivee: 2026 });
+    const publique = fichePublique(fiche);
+    if (!publique) throw new Error("fiche refusée");
+    const { container } = render(
+      <HeroCollaborateur fiche={{ ...publique, estDirigeantPrincipal: true }} contenu={contenu} />,
+    );
+    expect(container.querySelector("source")?.getAttribute("sizes")).toBe(
+      "(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px",
+    );
+  });
+
   it("réponse courte : 280 à 450 caractères, origines, précède la photo dans le HTML", () => {
     const { container, publique } = rendre(membre(CAMILLE_V2));
     const p = container.querySelector("[data-answer]") as HTMLElement;
