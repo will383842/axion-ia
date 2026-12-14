@@ -469,6 +469,7 @@ export function ProfilCollaborateur({
                   : undefined,
               sansRecrutement: true,
               miseAJour: contenu.dateMiseAJour,
+              hrefRetrait: hrefContact,
               ...(fiche.estDirigeantPrincipal ? { fondateur: true } : {}),
             }}
           />
