@@ -218,7 +218,7 @@ describe("CGV v3 — produits numériques", () => {
     );
     expect(b).toMatch(/Axion-IA ne conclut pas de contrat de formation avec une personne physique/);
     expect(b).toContain(
-      "49.2 Personne physique qui paie elle-même. Axion-IA ne conclut pas de contrat de formation avec une personne physique qui suit la formation pour elle-même et la paie sur ses propres fonds : la formation est commandée et payée par une entreprise, une association ou une organisation",
+      "49.2 Personne physique qui paie elle-même. Axion-IA ne conclut pas de contrat de formation avec une personne physique qui suit la formation pour elle-même et la paie sur ses propres fonds : la formation est commandée et payée par une entreprise, une association, une organisation ou une collectivité.",
     );
     expect(b).not.toMatch(/aucune somme n'est exigible pendant ce délai/);
     expect(b).not.toMatch(/se rétracter par lettre recommandée/);

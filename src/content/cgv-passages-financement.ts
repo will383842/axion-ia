@@ -30,9 +30,9 @@ const PASSAGES: Readonly<Record<IdentifiantPassageCgv, { normale: string; certif
   },
   "49.2": {
     normale:
-      "la formation est commandée et payée par une entreprise, une association ou une organisation.",
+      "la formation est commandée et payée par une entreprise, une association, une organisation ou une collectivité.",
     certifiee:
-      "la formation est commandée et payée par une entreprise, une association ou une organisation, ou financée par un tiers.",
+      "la formation est commandée et payée par une entreprise, une association, une organisation ou une collectivité, ou financée par un tiers.",
   },
   "49.5": {
     normale: "",
