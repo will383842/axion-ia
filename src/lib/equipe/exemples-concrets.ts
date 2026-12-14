@@ -457,5 +457,5 @@ export function reponseFaqExemples(slug: string): string {
   const lignes = ex.map(
     (x) => `${x.libelle.charAt(0).toLocaleUpperCase("fr")}${x.libelle.slice(1)} : ${x.benefice}`,
   );
-  return `Le travail commence par une Journée IA : l'analyse de votre entreprise le matin, puis la formation de votre équipe l'après-midi, avec un remboursement intégral si les gains identifiés n'atteignent pas le seuil annoncé. Voici des solutions concrètes qui en ressortent souvent. ${lignes.join(" ")}`;
+  return `Le travail commence par une Journée IA : l'analyse de votre entreprise, d'où ressortent des solutions concrètes. Voici celles qui reviennent souvent. ${lignes.join(" ")} La Journée IA se prolonge par la formation de votre équipe.`;
 }

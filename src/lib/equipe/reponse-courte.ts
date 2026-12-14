@@ -102,39 +102,54 @@ function liste(noms: ReadonlyArray<string>): string {
   return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
 }
 
-function assembler(f: Lieu, secteurs: ReadonlyArray<string>, nbExemples = 3): string {
+function assembler(
+  f: Lieu,
+  secteurs: ReadonlyArray<string>,
+  nbExemples = 3,
+  serre = false,
+): string {
   const lieu = lieuApres(f);
   const dep = duDepartement(f.departement);
   const pronom = f.accord === "f" ? "Elle" : f.accord === "m" ? "Il" : f.nom;
   const collab = f.accord === "f" ? "une collaboratrice" : "un collaborateur";
   const zones: string[] = [];
   if (f.ville) zones.push(deVille(f.ville));
-  if (dep && dep !== (f.ville ? deVille(f.ville) : "")) zones.push(dep);
+  if (dep && dep !== (f.ville ? deVille(f.ville) : "") && !serre) zones.push(dep);
   const zone = zones.length > 0 ? ` ${zones.join(" et ")}` : "";
   const exemples = listeExemples(f.slug ?? f.nom, nbExemples);
-  const premiere = `${f.nom} met à la disposition des dirigeants de TPE et de PME${zone} des solutions concrètes : ${exemples}.`;
+  // Ordre du discours : la Journée IA d'abord, les solutions concrètes ensuite, la formation en dernier.
+  const premiere = `${f.nom} accompagne les dirigeants de TPE et de PME${zone} : tout commence par la Journée IA, qui analyse l'entreprise et en tire des solutions concrètes : ${exemples}.`;
   const identite =
     f.accord === "n"
       ? `${f.nom} fait partie de l'équipe Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
       : `${pronom} est ${collab} d'Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
-  const deuxieme = `${identite} Tout commence par la Journée IA : analyse le matin, formation l'après-midi, remboursement intégral si les gains identifiés restent sous le seuil annoncé.`;
   const troisieme = secteurs.length > 0 ? `${pronom} connaît bien ${liste(secteurs)}.` : "";
+  const formation = "La Journée IA se prolonge par la formation de l'équipe.";
   const derniere = "Écrivez à Axion-IA.com depuis cette page.";
-  return [premiere, deuxieme, troisieme, derniere].filter((p) => p !== "").join(" ");
+  return [premiere, identite, troisieme, formation, derniere].filter((p) => p !== "").join(" ");
 }
 
-/** Secteurs cités (3 au plus), puis exemples : réduits un par un jusqu'à tenir dans la limite. */
+/**
+ * Secteurs cités (3 au plus), puis exemples : réduits un par un jusqu'à tenir dans la limite. Au moins un
+ * secteur de la personne est gardé (la personnalisation tombe en dernier, après les exemples génériques) ;
+ * en dernier recours, le département sort de la phrase d'ouverture (formule serrée).
+ */
 function composer(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
   const noms = contenu.secteurs.slice(0, 3).map((s) => formeSecteur(s.nom));
+  let fiche = f;
   let nb = 3;
-  while (assembler(f, noms, nb).length > CARACTERES_MAX) {
+  let serre = false;
+  while (assembler(fiche, noms, nb, serre).length > CARACTERES_MAX) {
     if (nb > 2) nb--;
     else if (noms.length > 1) noms.pop();
     else if (nb > 1) nb--;
+    else if (!serre) serre = true;
+    else if (fiche.ville)
+      fiche = { ...fiche, ville: null }; // nom de ville démesuré : le département reste
     else if (noms.length > 0) noms.pop();
     else break;
   }
-  return assembler(f, noms, nb);
+  return assembler(fiche, noms, nb, serre);
 }
 
 /**

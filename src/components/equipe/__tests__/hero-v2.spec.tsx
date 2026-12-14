@@ -117,6 +117,7 @@ describe("GAB-2 : haut de page v2", () => {
     const secteurs = Array.from(p.querySelectorAll('[data-origine="personne"]')).map(
       (e) => e.textContent,
     );
+    expect(secteurs.length).toBeGreaterThanOrEqual(1);
     expect(["artisans du bâtiment", "négoce de matériaux"]).toEqual(
       expect.arrayContaining(secteurs),
     );

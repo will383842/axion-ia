@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { EXEMPLES_CONCRETS, reponseFaqExemples, tirerExemples } from "../exemples-concrets";
+import {
+  EXEMPLES_CONCRETS,
+  listeExemples,
+  reponseFaqExemples,
+  tirerExemples,
+} from "../exemples-concrets";
 import { FORMULATIONS_INTERDITES } from "../regles";
 import { reponseCourte } from "../reponse-courte";
 
@@ -82,18 +87,55 @@ describe("réponse courte", () => {
     departement: "69",
     slug: "camille-lyon",
   };
-  it("commence par les bénéfices, jamais par la formation", () => {
+  it("ordre du discours : Journée IA, puis solutions concrètes, formation en dernier ; aucun remboursement", () => {
     const t = reponseCourte(f, { secteurs: [] });
-    const premiere = t.split(". ")[0]!;
-    expect(premiere).toMatch(
-      /^Camille met à la disposition des dirigeants de TPE et de PME de Lyon et du Rhône/,
+    expect(t).toMatch(
+      /^Camille accompagne les dirigeants de TPE et de PME de Lyon et du Rhône : tout commence par la Journée IA/,
     );
-    expect(premiere.toLowerCase()).not.toContain("formation");
+    const dernierExemple = Math.max(
+      ...listeExemples(f.slug, 3)
+        .split(/, | et /)
+        .map((e) => t.lastIndexOf(e)),
+    );
+    expect(t.indexOf("Journée IA")).toBeLessThan(
+      t.indexOf(listeExemples(f.slug, 3).split(/, | et /)[0]!),
+    );
+    expect(t.indexOf("formation")).toBeGreaterThan(dernierExemple);
     expect(t.length).toBeGreaterThanOrEqual(280);
     expect(t.length).toBeLessThanOrEqual(450);
-    expect(t).toContain("Journée IA");
+    expect(t).not.toMatch(/rembours|seuil/i);
     expect(t).not.toMatch(/\bje forme\b/i);
     for (const re of MOTS_INTERDITS_EXEMPLES) expect(t).not.toMatch(re);
+  });
+  it("FAQ : Journée IA avant les exemples, formation après le dernier, aucun remboursement", () => {
+    const t = reponseFaqExemples(f.slug);
+    const exemples = tirerExemples(f.slug);
+    const dernier = t.lastIndexOf(exemples[exemples.length - 1]!.libelle.slice(1));
+    expect(t.indexOf("Journée IA")).toBeLessThan(t.indexOf(exemples[0]!.libelle.slice(1)));
+    expect(t.indexOf("formation")).toBeGreaterThan(dernier);
+    expect(t).not.toMatch(/rembours|seuil/i);
+  });
+  it("garde au moins un secteur de la personne et reste sous 450 caractères, même au pire cas", () => {
+    const villeLongue = "Saint-Rémy-lès-Chevreuse-en-Haute-Provence-sur-Mer";
+    for (const slug of slugs) {
+      const t = reponseCourte(
+        { ...f, ville: villeLongue, departement: "78", slug },
+        {
+          secteurs: [
+            { nom: "Artisans du bâtiment" },
+            { nom: "Négoce de matériaux" },
+            { nom: "Transport routier" },
+          ] as never,
+        },
+      );
+      expect(t.length).toBeLessThanOrEqual(450);
+      expect(t).toMatch(/artisans du bâtiment/);
+      const sans = reponseCourte(
+        { ...f, ville: villeLongue, departement: "78", slug },
+        { secteurs: [] },
+      );
+      expect(sans.length).toBeLessThanOrEqual(450);
+    }
   });
   it("varie d'un slug à l'autre", () => {
     const textes = new Set(slugs.map((slug) => reponseCourte({ ...f, slug }, { secteurs: [] })));

@@ -29,7 +29,7 @@ describe("reponseCourte", () => {
     const t = reponseCourte(f("f", "Lyon", "69"), sect("Artisans du bâtiment", "Négoce"));
     expect(
       t.startsWith(
-        "Camille met à la disposition des dirigeants de TPE et de PME de Lyon et du Rhône des solutions concrètes : ",
+        "Camille accompagne les dirigeants de TPE et de PME de Lyon et du Rhône : tout commence par la Journée IA, qui analyse l'entreprise et en tire des solutions concrètes : ",
       ),
     ).toBe(true);
     expect(t).toContain("Elle est une collaboratrice d'Axion-IA.com à Lyon.");
@@ -40,7 +40,7 @@ describe("reponseCourte", () => {
   it("accord m, ville masquée : département", () => {
     const t = reponseCourte(f("m", undefined, "69"), sect("Santé"));
     expect(t).toContain("Il est un collaborateur d'Axion-IA.com dans le Rhône.");
-    expect(t).toContain("de TPE et de PME du Rhône des solutions");
+    expect(t).toContain("de TPE et de PME du Rhône : tout commence");
     expect(t).toContain("Il connaît bien santé.");
   });
   it("accord n : prénom à la place du pronom", () => {
@@ -71,12 +71,16 @@ describe("reponseCourte", () => {
   it("département inconnu et ville masquée : le groupe de lieu est omis", () => {
     const t = reponseCourte(f("f"), sect());
     expect(
-      t.startsWith("Camille met à la disposition des dirigeants de TPE et de PME des solutions"),
+      t.startsWith(
+        "Camille accompagne les dirigeants de TPE et de PME : tout commence par la Journée IA",
+      ),
     ).toBe(true);
     expect(t).toContain("Elle est une collaboratrice d'Axion-IA.com.");
   });
   it("Paris : pas de « de Paris et de Paris » ; départements spéciaux sans erreur", () => {
-    expect(reponseCourte(f("f", "Paris", "75"), sect())).toContain("de PME de Paris des solutions");
+    expect(reponseCourte(f("f", "Paris", "75"), sect())).toContain(
+      "de PME de Paris : tout commence",
+    );
     for (const d of ["69", "38", "73", "06", "75", "974", "973"]) {
       expect(long(reponseCourte(f("f", undefined, d), sect()))).toBe(true);
     }
