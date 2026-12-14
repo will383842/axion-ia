@@ -321,11 +321,30 @@ describe("B1 : l'adresse d'un apporteur suit la vraie case « Afficher ma ville 
     latitude: 45.89923,
     longitude: 6.12944,
   };
+  const villesDuDepartement = [
+    { departmentName: "Haute-Savoie", latitude: 46.0, longitude: 6.0 },
+    { departmentName: "Haute-Savoie", latitude: 46.2, longitude: 6.4 },
+  ];
   it("création console d'un apporteur (case jamais cochée) : prénom-département, jamais la ville", async () => {
     m.city.findUnique.mockResolvedValue(annecy);
+    m.city.findMany.mockResolvedValue(villesDuDepartement);
     const r = await creerCollaborateur(fiche({ category: "apporteur", citySlug: "annecy" }));
     expect(r).toMatchObject({ ok: true, slug: "julie-haute-savoie" });
     expect(m.tm.create.mock.calls[0]![0].data.slug).not.toContain("annecy");
+  });
+  it("G7 : ville masquée (apporteur, case décochée) : position enregistrée = centre du DÉPARTEMENT", async () => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    m.city.findMany.mockResolvedValue(villesDuDepartement);
+    await creerCollaborateur(fiche({ category: "apporteur", citySlug: "annecy" }));
+    const data = m.tm.create.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(46.1);
+    expect(data.longitude).toBe(6.2);
+    expect(data.latitude).not.toBe(45.9); // jamais la ville (Annecy : 45.89923)
+  });
+  it("G7 : une catégorie qui affiche sa ville garde la position de la ville", async () => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    await creerCollaborateur(fiche({ category: "developpeur", citySlug: "annecy" }));
+    expect(m.tm.create.mock.calls[0]![0].data.latitude).toBe(45.9);
   });
   it("proposition d'adresse pour un apporteur sans fiche : sans ville", async () => {
     m.city.findUnique.mockResolvedValue(annecy);
@@ -1160,5 +1179,70 @@ describe("F2 : double contrôle des adresses de hub et purge du hub de l'ancien 
     expect(r.ok).toBe(true);
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/mise-en-relation");
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/developpeurs");
+  });
+});
+
+describe("G7 : modifierCollaborateur suit la case « Afficher ma ville »", () => {
+  const annecy = {
+    slug: "annecy",
+    name: "Annecy",
+    departmentCode: "74",
+    departmentName: "Haute-Savoie",
+    latitude: 45.89923,
+    longitude: 6.12944,
+  };
+  const apporteur = (afficherVille: boolean) =>
+    existant({
+      category: "apporteur",
+      afficherVille,
+      firstName: "Julie",
+      slug: "julie-haute-savoie",
+      citySlug: "annecy",
+      departmentCode: "74",
+      locationLabel: "Annecy (74)",
+      publicationConsentAt: new Date(),
+    });
+  beforeEach(() => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    m.city.findMany.mockResolvedValue([
+      { departmentName: "Haute-Savoie", latitude: 46.0, longitude: 6.0 },
+      { departmentName: "Haute-Savoie", latitude: 46.2, longitude: 6.4 },
+    ]);
+  });
+
+  it("apporteur sans la case : position enregistrée = centre du département, jamais la ville", async () => {
+    m.tm.findUnique.mockResolvedValue(apporteur(false));
+    const r = await modifierCollaborateur(
+      ID,
+      fiche({
+        category: "apporteur",
+        firstName: "Julie",
+        citySlug: "annecy",
+        consentPublication: true,
+      }),
+      VERSION,
+    );
+    expect(r.ok).toBe(true);
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(46.1);
+    expect(data.longitude).toBe(6.2);
+  });
+
+  it("apporteur qui a coché la case : la position réelle de la ville est rétablie", async () => {
+    m.tm.findUnique.mockResolvedValue(apporteur(true));
+    const r = await modifierCollaborateur(
+      ID,
+      fiche({
+        category: "apporteur",
+        firstName: "Julie",
+        citySlug: "annecy",
+        consentPublication: true,
+      }),
+      VERSION,
+    );
+    expect(r.ok).toBe(true);
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(45.9);
+    expect(data.longitude).toBe(6.13);
   });
 });

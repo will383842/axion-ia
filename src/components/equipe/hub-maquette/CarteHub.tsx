@@ -10,9 +10,12 @@
 import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
 import type { FichePublique, VilleConnue } from "@/lib/equipe";
 import { FOND_FRANCE_PATH } from "../fond-france";
-import { RAYON_COURONNE, preparerCarte, type Amas } from "../carte-donnees";
+import { RAYON_COURONNE, preparerCarte, type Amas, type DonneesCarte } from "../carte-donnees";
 import { libelleRole } from "../libelle-role";
 import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./roles";
+import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
+import { filtrerFichesCarte, type FiltreCarte } from "@/lib/equipe/carte-filtre";
+import { buildCarteItemListJsonLd } from "@/lib/seo/equipe-hub-jsonld";
 import { HUB_TYPE_APPEL_BOUTON, HUB_TYPE_PERSONNE_PRES } from "@/content/equipe/hub-type";
 
 const LIBELLE_ROLE_PLURIEL: Readonly<Record<RoleCle, string>> = {
@@ -131,13 +134,35 @@ function Point({
   );
 }
 
+export type TailleCarte = "grande" | "moyenne" | "vignette";
+
+const LARGEUR_MAX: Readonly<Record<TailleCarte, string | undefined>> = {
+  grande: undefined,
+  moyenne: "34rem",
+  vignette: "20rem",
+};
+
+/**
+ * LA carte de France paramétrable (G7). Les fiches viennent de `lireCarteCollaborateurs` (source unique).
+ * - `filtre` : une région ou un département (les fiches hors zone ne sont ni tracées ni listées) ;
+ * - `taille` : `grande` (filtres de rôle + légende), `moyenne` (carte + légende), `vignette` (carte seule) ;
+ * - `miniFiches` : petite fiche au survol (interrupteur `equipe.mini_fiche_carte`) ;
+ * - `avecListe` : liste par région visible ; à `false` la liste texte reste rendue, masquée à l'œil
+ *   (`sr-only`) : la carte a TOUJOURS son équivalent en vrais liens ;
+ * - un `ItemList` JSON-LD est émis sur les MÊMES fiches que la carte, son `@id` pointant vers `urlPage` (la page
+ *   courante). Une page qui porte déjà son propre `ItemList` (hub, hub par type) passe `jsonLd={false}` : jamais
+ *   deux `ItemList` sur une même page ;
+ * - `idListe` préfixe les identifiants et le nom des boutons radio : deux cartes sur une page ne se mélangent pas.
+ */
 export function CarteHub({
-  fiches,
-  villes = [],
-  hrefFiche = (slug) => `/fr/equipe/${slug}`,
-  miniFiches = false,
-  filtreInitial = "tous",
-  appelHref = "/fr/appel",
+  fiches: toutes,
+  filtre,
+  taille = "grande",
+  avecListe = true,
+  jsonLd = true,
+  idListe = "carte",
+  urlPage,
+  ...reste
 }: {
   fiches: ReadonlyArray<FichePublique>;
   villes?: ReadonlyArray<VilleConnue>;
@@ -147,9 +172,63 @@ export function CarteHub({
   /** Filtre coché au chargement (hub par type : le rôle du type). */
   filtreInitial?: RoleCle | "tous";
   appelHref?: string;
+  filtre?: FiltreCarte;
+  taille?: TailleCarte;
+  avecListe?: boolean;
+  jsonLd?: boolean;
+  idListe?: string;
+  /** URL absolue de la page courante : `@id` de l'`ItemList`. Défaut : le hub (`/fr/equipe`). */
+  urlPage?: string;
 }) {
+  const fiches = filtre ? filtrerFichesCarte(toutes, filtre) : toutes;
+  const hrefFiche = reste.hrefFiche ?? ((slug: string) => `/fr/equipe/${slug}`);
+  const villes = reste.villes ?? [];
+  // Calculée UNE fois par rendu, puis passée à la carte et à la liste.
   const d = preparerCarte(fiches, villes, { avecDirigeant: false });
   if (d.total === 0) return null;
+  const placees = d.amas.flatMap((a) => a.personnes);
+  return (
+    <div style={LARGEUR_MAX[taille] ? { maxWidth: LARGEUR_MAX[taille] } : undefined}>
+      {jsonLd ? (
+        <JsonLdGraph
+          schemas={[
+            buildCarteItemListJsonLd(placees, { idListe, ...(urlPage ? { url: urlPage } : {}) }),
+          ]}
+        />
+      ) : null}
+      <CarteTracee
+        donnees={d}
+        idListe={idListe}
+        hrefFiche={hrefFiche}
+        miniFiches={reste.miniFiches ?? false}
+        filtreInitial={reste.filtreInitial ?? "tous"}
+        appelHref={reste.appelHref ?? "/fr/appel"}
+        taille={taille}
+      />
+      <ListeParRegion fiches={fiches} donnees={d} hrefFiche={hrefFiche} visible={avecListe} />
+    </div>
+  );
+}
+
+function CarteTracee({
+  donnees: d,
+  idListe,
+  hrefFiche,
+  miniFiches,
+  filtreInitial,
+  appelHref,
+  taille,
+}: {
+  donnees: DonneesCarte;
+  idListe: string;
+  hrefFiche: (slug: string) => string;
+  miniFiches: boolean;
+  filtreInitial: RoleCle | "tous";
+  appelHref: string;
+  taille: TailleCarte;
+}) {
+  const nomRadio = `${idListe}-role`;
+  const idLegende = `${idListe}-leg`;
   const rolesPresents = ROLES_ORDRE.filter((r) =>
     d.parCategorie.some((c) => ROLE_DE[c.categorie] === r),
   );
@@ -163,22 +242,36 @@ export function CarteHub({
 
   return (
     <>
-      <fieldset className="flt">
-        <legend>Filtrer la carte par rôle</legend>
-        <div className="flt-in">
-          <input type="radio" name="role" id="f-tous" defaultChecked={initial === "tous"} />
-          <label htmlFor="f-tous">Tous</label>
-          {rolesPresents.map((r) => (
-            <span key={r} style={{ display: "contents" }}>
-              <input type="radio" name="role" id={`f-${r}`} defaultChecked={initial === r} />
-              <label className={`r-${r}`} htmlFor={`f-${r}`}>
-                <Marque role={r} />
-                {LIBELLE_ROLE_PLURIEL[r]}
-              </label>
-            </span>
-          ))}
-        </div>
-      </fieldset>
+      {taille === "grande" ? (
+        <fieldset className="flt">
+          <legend>Filtrer la carte par rôle</legend>
+          <div className="flt-in">
+            <input
+              type="radio"
+              name={nomRadio}
+              id={`${idListe}-f-tous`}
+              data-f="tous"
+              defaultChecked={initial === "tous"}
+            />
+            <label htmlFor={`${idListe}-f-tous`}>Tous</label>
+            {rolesPresents.map((r) => (
+              <span key={r} style={{ display: "contents" }}>
+                <input
+                  type="radio"
+                  name={nomRadio}
+                  id={`${idListe}-f-${r}`}
+                  data-f={r}
+                  defaultChecked={initial === r}
+                />
+                <label className={`r-${r}`} htmlFor={`${idListe}-f-${r}`}>
+                  <Marque role={r} />
+                  {LIBELLE_ROLE_PLURIEL[r]}
+                </label>
+              </span>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       <div className="cg">
         <div className="cw">
@@ -304,28 +397,30 @@ export function CarteHub({
           </div>
         </div>
 
-        <aside className="leg" aria-labelledby="t-leg">
-          <h3 id="t-leg">Lire la carte</h3>
-          <ul aria-label="Légende de la carte">
-            {rolesPresents.map((r) => (
-              <li key={r} className={`r-${r}`}>
-                <Marque role={r} />
-                <span className="lb">{LIBELLE_ROLE_PLURIEL[r]}</span>
-                <span className="nb2">{compteRole(r)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="regle">
-            Sur une carte de personne, le fond dit collaboratrice ou collaborateur&nbsp;; la forme
-            et sa couleur disent le rôle.
-          </p>
-          <div className="pas">
-            <p>{HUB_TYPE_PERSONNE_PRES}</p>
-            <a className="btn" href={appelHref}>
-              {HUB_TYPE_APPEL_BOUTON} <Fleche />
-            </a>
-          </div>
-        </aside>
+        {taille === "vignette" ? null : (
+          <aside className="leg" aria-labelledby={idLegende}>
+            <h3 id={idLegende}>Lire la carte</h3>
+            <ul aria-label="Légende de la carte">
+              {rolesPresents.map((r) => (
+                <li key={r} className={`r-${r}`}>
+                  <Marque role={r} />
+                  <span className="lb">{LIBELLE_ROLE_PLURIEL[r]}</span>
+                  <span className="nb2">{compteRole(r)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="regle">
+              Sur une carte de personne, le fond dit collaboratrice ou collaborateur&nbsp;; la forme
+              et sa couleur disent le rôle.
+            </p>
+            <div className="pas">
+              <p>{HUB_TYPE_PERSONNE_PRES}</p>
+              <a className="btn" href={appelHref}>
+                {HUB_TYPE_APPEL_BOUTON} <Fleche />
+              </a>
+            </div>
+          </aside>
+        )}
       </div>
     </>
   );
@@ -336,15 +431,22 @@ export function ListeParRegion({
   fiches,
   villes = [],
   hrefFiche = (slug) => `/fr/equipe/${slug}`,
+  visible = true,
+  donnees,
 }: {
   fiches: ReadonlyArray<FichePublique>;
   villes?: ReadonlyArray<VilleConnue>;
+  /** Résultat de `preparerCarte` déjà calculé par l'appelant (évite de refaire le calcul). */
+  donnees?: DonneesCarte;
   hrefFiche?: (slug: string) => string;
+  /** `false` : la liste reste dans le HTML (vrais liens) mais n'est pas montrée à l'œil. */
+  visible?: boolean;
 }) {
-  const d = preparerCarte(fiches, villes, { avecDirigeant: false });
+  const d = donnees ?? preparerCarte(fiches, villes, { avecDirigeant: false });
   if (d.total === 0) return null;
   return (
-    <div className="liste">
+    // Masquée à l'œil, la liste réapparaît dès qu'un de ses liens prend le focus clavier (WCAG 2.4.7).
+    <div className={visible ? "liste" : "liste sr-only focus-within:not-sr-only"}>
       <div className="w">
         <h3>La même carte, en liste par région</h3>
         <p>Chaque nom mène à la page de la personne.</p>

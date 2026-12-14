@@ -143,7 +143,7 @@ export interface Lieu {
 }
 
 /** Ville ou département reconnus par leur nom ; sinon libellé seul, sans coordonnées (jamais d'adresse). */
-export async function resoudreLieu(tx: Tx, saisie: string): Promise<Lieu> {
+export async function resoudreLieu(tx: Tx, saisie: string, masquerVille = false): Promise<Lieu> {
   const libre: Lieu = {
     citySlug: null,
     departmentCode: null,
@@ -158,6 +158,23 @@ export async function resoudreLieu(tx: Tx, saisie: string): Promise<Lieu> {
   });
   if (villes.length === 1) {
     const v = villes[0]!;
+    if (masquerVille) {
+      // G7 : ville non affichée (apporteur sans « Afficher ma ville ») : centre du DÉPARTEMENT, jamais la ville.
+      const dep = await tx.city.findMany({
+        where: { departmentCode: v.departmentCode },
+        select: { latitude: true, longitude: true },
+        take: 500,
+      });
+      const moyD = (cle: "latitude" | "longitude") =>
+        dep.length === 0 ? null : arrondi2(dep.reduce((s, x) => s + x[cle], 0) / dep.length);
+      return {
+        citySlug: v.slug,
+        departmentCode: v.departmentCode,
+        locationLabel: `${v.name} (${v.departmentCode})`,
+        latitude: moyD("latitude"),
+        longitude: moyD("longitude"),
+      };
+    }
     return {
       citySlug: v.slug,
       departmentCode: v.departmentCode,
@@ -284,6 +301,7 @@ export async function soumettreQuestionnaire(
               slug: true,
               status: true,
               category: true,
+              afficherVille: true,
               erasureRequestedAt: true,
               photoConsentAt: true,
               linkedinConsentAt: true,
@@ -309,7 +327,12 @@ export async function soumettreQuestionnaire(
       let memberId = existant?.id ?? "";
       let slug = existant?.slug ?? "";
       if (!existant || !publiee) {
-        const lieu = await resoudreLieu(tx, v.commun.lieu);
+        // G7 : une fiche d'apporteur dont la ville n'est pas affichée n'enregistre que le centre du département.
+        const lieu = await resoudreLieu(
+          tx,
+          v.commun.lieu,
+          (existant?.category ?? invite.category) === "apporteur" && !existant?.afficherVille,
+        );
         const donnees = {
           status: "a_valider",
           firstName: v.commun.prenom,

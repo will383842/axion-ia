@@ -9,7 +9,7 @@
 import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
-import { listMapPoints, listPublishedMembers } from "./collaborateurs";
+import { listPublishedMembers } from "./collaborateurs";
 import { composerHubType, hubsIndexables, type HubType } from "./hub-type";
 import { lireTypesCollaborateur, type TypeCollaborateur } from "./types-collaborateur";
 
@@ -65,8 +65,10 @@ export async function resoudreHubType(slug: string): Promise<HubResolu> {
     const types = await lireTypesCollaborateur();
     const type = types.find((t) => t.hubSlug !== null && t.hubSlug === slug);
     if (type) {
-      const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
-      const hub = composerHubType(type, membres, points);
+      // G7 : pas de points ici (ce fichier reste lisible par le worker, sans `next/*`) : la carte du hub
+      // vient de la source unique `lireCarteCollaborateurs`, branchée par la route (`avecCarteDuHub`).
+      const membres = await listPublishedMembers();
+      const hub = composerHubType(type, membres);
       return hub.etat === "absent" ? null : { type: "hub", hub };
     }
     const anciennes = await lireAnciennesAdressesHub();

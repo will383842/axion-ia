@@ -45,8 +45,7 @@ import {
 } from "@/lib/seo/collaborateur-jsonld";
 import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
-import { construireHubEquipe } from "@/lib/equipe/hub";
-import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { avecCarteDuHub, lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
@@ -109,9 +108,9 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
 /** Points réels de la carte de France d'une fiche (même lecture que le hub) ; base stub ou erreur : `undefined`. */
 const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
   try {
-    const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
-    const { fichesCarte } = construireHubEquipe(membres, points);
-    const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
+    // G7 : source unique, expirée à chaque publication (étiquette `carte-collaborateurs`).
+    const { fiches } = await lireCarteCollaborateurs();
+    const carte = preparerCarte(fiches, [], { avecDirigeant: false });
     return carte.total > 0 ? carte : undefined;
   } catch {
     return undefined;
@@ -388,10 +387,12 @@ export default async function PublicAuthorPage({ params }: Props) {
   if (hubResolu?.type === "ancien") permanentRedirect(`/fr/equipe/${hubResolu.vers}`);
   if (hubResolu?.type === "hub") {
     const miniFiches = await interrupteurEquipeActif(CLES_EQUIPE.miniFicheCarte);
+    // G7 : la carte du hub vient de la source unique (étiquette `carte-collaborateurs`).
+    const hubAvecCarte = await avecCarteDuHub(hubResolu.hub);
     return (
       <>
-        <JsonLdGraph schemas={buildHubTypeJsonLd(hubResolu.hub)} />
-        <PageHubType hub={hubResolu.hub} miniFiches={miniFiches} />
+        <JsonLdGraph schemas={buildHubTypeJsonLd(hubAvecCarte)} />
+        <PageHubType hub={hubAvecCarte} miniFiches={miniFiches} />
       </>
     );
   }
