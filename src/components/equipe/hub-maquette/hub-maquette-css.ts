@@ -3975,4 +3975,155 @@ export const CSS_HUB = `.hubm {
     font-size: 1.25rem;
   }
 }
+
+/* G10 · carte premium : relief doux du fond, encarts d'outre-mer alignés sous la carte (les cinq DROM toujours visibles) */
+.hubm .carte {
+  box-shadow:
+    0 34px 64px -34px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(247, 243, 234, 0.14),
+    inset 0 -40px 80px -40px rgba(0, 0, 0, 0.45);
+}
+.hubm .fr-p {
+  stroke-width: 1.6;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.42)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+.hubm .fr-reflet {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-opacity: 0.55;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  transform: translate(-1.5px, -1.5px);
+  pointer-events: none;
+}
+.hubm .om {
+  margin-top: 1rem;
+}
+.hubm .om-t {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-hm-ivoire-doux);
+  margin-bottom: 0.6rem;
+}
+.hubm .om-g {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+}
+.hubm .om .reu {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  width: auto;
+  min-width: 0;
+  aspect-ratio: auto;
+  height: auto;
+  min-height: 9.5rem;
+  margin: 0;
+  padding: 0.7rem 0.5rem 0.6rem;
+  display: grid;
+  grid-template-rows: 3.6rem auto auto 1fr;
+  justify-items: center;
+  align-items: start;
+  gap: 0.15rem;
+  border: 1px solid rgba(247, 243, 234, 0.2);
+  border-radius: 22px;
+  background:
+    radial-gradient(rgba(247, 243, 234, 0.14) 1.2px, transparent 1.4px) 0 0/16px 16px,
+    radial-gradient(90% 80% at 50% 30%, var(--color-hm-carte-haut), var(--color-hm-carte-bas));
+  box-shadow: 0 18px 30px -22px rgba(0, 0, 0, 0.8);
+}
+.hubm .om .reu svg {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: 3.6rem;
+  flex: none;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.4));
+}
+.hubm .om .reu svg path {
+  stroke-width: 1.4;
+}
+.hubm .om .reu .nom {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--ivory);
+  text-decoration: underline;
+  text-decoration-color: rgba(247, 243, 234, 0.4);
+  text-underline-offset: 3px;
+}
+.hubm .om .reu .nom:hover,
+.hubm .om .reu .nom:focus-visible {
+  text-decoration-color: var(--safran);
+}
+.hubm .om .reu .nom:focus-visible {
+  outline: 3px solid var(--safran);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.hubm .om-n {
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--safran);
+}
+.hubm .om-pts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+}
+.hubm .om .reu .pt.omr {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  flex: none;
+}
+.hubm .om .reu .pt.omr .dot {
+  left: 0;
+  top: 0;
+}
+.hubm .om-col {
+  margin-top: 0.7rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-hm-ivoire-doux);
+}
+.hubm .om-col-t {
+  font-weight: 800;
+  color: var(--ivory);
+}
+@media (min-width: 600px) {
+  .hubm .om-g {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hubm .dot::before,
+  .hubm .dot::after {
+    animation: none;
+  }
+  .hubm .dot .mk,
+  .hubm .pt,
+  .hubm .fiche {
+    transition: none;
+  }
+}
 `;

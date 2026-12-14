@@ -1,0 +1,157 @@
+import { describe, expect, it } from "vitest";
+import { render } from "@testing-library/react";
+
+import type { FichePublique } from "@/lib/equipe";
+import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe";
+import { getRegion } from "@/content/regions";
+
+import { CarteHub, zoneAvecOutreMer } from "../CarteHub";
+import { preparerCarte } from "../../carte-donnees";
+import { COLLECTIVITES_OUTRE_MER, TERRITOIRES_DROM } from "../../outre-mer-donnees";
+import { CSS_HUB } from "../hub-maquette-css";
+
+const fiche = (slug: string, departement: string): FichePublique => ({
+  slug,
+  categorie: "apporteur",
+  estDirigeantPrincipal: false,
+  accord: "n",
+  fonction: "",
+  reponseQui: "",
+  afficherSurCarte: true,
+  nom: slug.charAt(0).toUpperCase() + slug.slice(1),
+  initiales: "X",
+  departement,
+});
+
+const liensListe = (c: HTMLElement) => c.querySelectorAll(".liste a").length;
+
+describe("CarteHub G10 : carte premium et outre-mer", () => {
+  it("0 point : rien n'est rendu", () => {
+    const { container } = render(<CarteHub fiches={[]} jsonLd={false} />);
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("1 point : carte, un point, une liste d'un lien", () => {
+    const { container } = render(<CarteHub fiches={[fiche("alice", "38")]} jsonLd={false} />);
+    expect(container.querySelectorAll(".carte .pt a.dot")).toHaveLength(1);
+    expect(liensListe(container)).toBe(1);
+  });
+
+  it("plusieurs points : la liste texte compte autant de liens que de points", () => {
+    const fiches = [fiche("alice", "38"), fiche("bruno", "69"), fiche("chloe", "974")];
+    const { container } = render(<CarteHub fiches={fiches} jsonLd={false} />);
+    expect(liensListe(container)).toBe(fiches.length);
+    expect(container.querySelectorAll("a.dot.souris")).toHaveLength(fiches.length);
+  });
+
+  it("les cinq DROM sont toujours visibles, avec un lien vers la page de leur région", () => {
+    const { container } = render(<CarteHub fiches={[fiche("alice", "38")]} jsonLd={false} />);
+    const tuiles = [...container.querySelectorAll(".om .reu")];
+    expect(tuiles.map((t) => t.getAttribute("data-code"))).toEqual([
+      "971",
+      "972",
+      "973",
+      "974",
+      "976",
+    ]);
+    for (const t of tuiles) {
+      expect(t.querySelector("svg path")?.getAttribute("d")).toMatch(/^M/);
+      expect(t.querySelector("a.nom")?.getAttribute("href")).toMatch(
+        /^\/fr\/implantations\/[a-z-]+$/,
+      );
+    }
+    expect(container.querySelector(".om-col")?.textContent).toContain("Polynésie française");
+  });
+
+  it("chaque DROM pointe une vraie région, et les points d'outre-mer 971 à 976 sortent de la source", () => {
+    for (const t of TERRITOIRES_DROM) expect(getRegion(t.region)?.departements).toContain(t.code);
+    const fiches = ["971", "972", "973", "974", "976"].map((d) => fiche(`p${d}`, d));
+    const d = preparerCarte(fiches);
+    expect(d.total).toBe(5);
+    expect(d.amas.map((a) => a.outreMer).sort()).toEqual(["971", "972", "973", "974", "976"]);
+    const { container } = render(<CarteHub fiches={fiches} jsonLd={false} />);
+    for (const code of ["971", "972", "973", "974", "976"]) {
+      expect(container.querySelectorAll(`.om .reu[data-code="${code}"] a.dot`)).toHaveLength(1);
+    }
+    expect(liensListe(container)).toBe(5);
+  });
+
+  it("975 (Saint-Pierre-et-Miquelon) n'est pas un département : listé, jamais un point", () => {
+    expect(preparerCarte([fiche("z", "975")]).total).toBe(0);
+    expect(COLLECTIVITES_OUTRE_MER.map((c) => c.code)).toContain("975");
+  });
+
+  it("la Corse tombe sur la carte, à l'est du continent et au sud", () => {
+    const aj = projeter(41.9228, 8.7058);
+    const ba = projeter(42.6861, 9.424);
+    expect(aj && ba).toBeTruthy();
+    for (const p of [aj, ba]) {
+      expect(p!.x).toBeGreaterThan(LARGEUR_CARTE * 0.85);
+      expect(p!.y).toBeGreaterThan(HAUTEUR_CARTE * 0.7);
+      expect(p!.y).toBeLessThan(HAUTEUR_CARTE);
+    }
+    expect(aj!.y).toBeGreaterThan(ba!.y);
+    const d = preparerCarte([fiche("a", "2A"), fiche("b", "2B")]);
+    expect(d.amas.every((a) => a.outreMer === null)).toBe(true);
+  });
+
+  it("zone : encarts sur la France entière et l'outre-mer, pas sur une zone métropolitaine", () => {
+    expect(zoneAvecOutreMer()).toBe(true);
+    expect(zoneAvecOutreMer({ region: "corse" })).toBe(false);
+    expect(zoneAvecOutreMer({ departement: "38" })).toBe(false);
+    expect(zoneAvecOutreMer({ region: "la-reunion" })).toBe(true);
+    expect(zoneAvecOutreMer({ departement: "976" })).toBe(true);
+    const { container } = render(
+      <CarteHub fiches={[fiche("alice", "38")]} filtre={{ departement: "38" }} jsonLd={false} />,
+    );
+    expect(container.querySelector(".om")).toBeNull();
+  });
+
+  it("vignette : encarts présents, sans liste de collectivités ni légende", () => {
+    const { container } = render(
+      <CarteHub fiches={[fiche("alice", "38")]} taille="vignette" jsonLd={false} />,
+    );
+    expect(container.querySelectorAll(".om .reu")).toHaveLength(5);
+    expect(container.querySelector(".om-col")).toBeNull();
+    expect(container.querySelector(".leg")).toBeNull();
+  });
+
+  it("accessibilité de base : carte décorative masquée, points nommés, titre de section relié", () => {
+    const { container } = render(
+      <CarteHub fiches={[fiche("alice", "38"), fiche("bruno", "974")]} jsonLd={false} />,
+    );
+    expect(container.querySelector(".carte > svg.fr")?.getAttribute("aria-hidden")).toBe("true");
+    for (const a of container.querySelectorAll("a.dot.souris")) {
+      expect(a.getAttribute("aria-label") ?? "").not.toBe("");
+    }
+    const om = container.querySelector(".om")!;
+    const titre = container.querySelector(`#${om.getAttribute("aria-labelledby")}`);
+    expect(titre?.textContent).toBe("Outre-mer");
+    for (const s of container.querySelectorAll(".om svg")) {
+      expect(s.getAttribute("aria-hidden")).toBe("true");
+    }
+  });
+
+  it("structure : le bloc outre-mer est une liste de cinq éléments alignés", () => {
+    const { container } = render(<CarteHub fiches={[fiche("alice", "38")]} jsonLd={false} />);
+    const squelette = [...container.querySelectorAll(".om > *, .om-g > li")].map(
+      (n) => `${n.tagName.toLowerCase()}.${n.className}`,
+    );
+    expect(squelette).toEqual([
+      "h3.om-t",
+      "ul.om-g",
+      "li.reu",
+      "li.reu",
+      "li.reu",
+      "li.reu",
+      "li.reu",
+      "p.om-col",
+    ]);
+  });
+
+  it("feuille : relief du fond, mouvement réduit, grille sans défilement horizontal", () => {
+    expect(CSS_HUB).toContain(".hubm .fr-reflet");
+    expect(CSS_HUB).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.hubm \.dot::before/);
+    expect(CSS_HUB).toContain("repeat(auto-fit, minmax(6.25rem, 1fr))");
+  });
+});
