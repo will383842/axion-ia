@@ -42,7 +42,7 @@ export function collaborateursDuDepartement(
   if (!code) return null;
   const indexables = membresIndexablesEquipe(membres);
   const ici = indexables.filter((m) => codeDuMembre(m) === code).sort(parPrenom);
-  const liste = ici.map(versCollaborateurZone);
+  const liste = ici.map((m) => versCollaborateurZone(m));
   if (liste.length >= SEUIL_PROCHES) return { code, liste, proches: [] };
 
   const limitrophes = new Set(departementsLimitrophes(code));
