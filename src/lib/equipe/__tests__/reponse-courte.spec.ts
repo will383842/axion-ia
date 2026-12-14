@@ -43,6 +43,29 @@ describe("reponseCourte", () => {
     expect(t).toContain("de TPE et de PME du Rhône : tout commence");
     expect(t).toContain("Il connaît bien santé.");
   });
+  it("G9 : la région saute avant un secteur au-delà de 60 mots, sans casser l'ordre du lot C", () => {
+    const mots = (t: string) => t.split(/\s+/).filter(Boolean).length;
+    const slugs = Array.from({ length: 40 }, (_, i) => `s${i}`);
+    const textes = slugs.map((slug) => reponseCourte({ ...f("n", undefined, "69"), slug }, sect()));
+    const avec = textes.filter((x) => x.includes("dans toute la région Auvergne-Rhône-Alpes"));
+    expect(avec.length).toBeGreaterThan(0);
+    for (const x of avec) {
+      expect(x).toContain("du Rhône, dans toute la région Auvergne-Rhône-Alpes : tout commence");
+      expect(long(x)).toBe(true);
+      expect(mots(x.split(" : tout commence")[0] ?? "")).toBeLessThanOrEqual(60);
+    }
+    const secteurs = sect("Artisans du bâtiment", "Négoce de matériaux", "Transport routier");
+    const t = reponseCourte({ ...f("f", "Lyon", "69"), slug: "camille-lyon" }, secteurs);
+    expect(t).toContain("artisans du bâtiment");
+    expect(long(t)).toBe(true);
+    expect(t.indexOf("tout commence par la Journée IA")).toBeLessThan(t.indexOf("Elle est une"));
+    expect(t.indexOf("Elle est une")).toBeLessThan(
+      t.indexOf("La Journée IA se prolonge par la formation"),
+    );
+    // la région n'est jamais gardée au prix d'un secteur : sortie de phrase d'ouverture au-delà de 60 mots
+    if (t.includes("toute la région"))
+      expect(mots(t.split(" : tout commence")[0] ?? "")).toBeLessThan(60);
+  });
   it("accord n : prénom à la place du pronom", () => {
     const t = reponseCourte(f("n", "Lyon", "69"), sect("Santé"));
     expect(t).toContain("Camille fait partie de l'équipe Axion-IA.com à Lyon.");

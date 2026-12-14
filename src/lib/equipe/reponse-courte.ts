@@ -10,6 +10,7 @@ import {
   libelleLieuComplet,
   localiserDansDepartement,
   nomDepartementSansArticle,
+  nomRegionDuDepartement,
 } from "./departements";
 import type { FichePublique } from "./types";
 
@@ -18,6 +19,12 @@ type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement"> & { 
 /** `reponseQui` doit tenir en 280 à 450 caractères (regles.ts) : marge de sécurité. */
 const CARACTERES_MAX = 440;
 const PLAFOND_DEPUIS = 60;
+/** G9 : la région n'entre dans la réponse courte que si la phrase d'ouverture reste à 60 mots ou moins. */
+const MOTS_MAX_AVEC_REGION = 60;
+
+function nbMots(t: string): number {
+  return t.split(/\s+/).filter((m) => m !== "").length;
+}
 
 /** « à Lyon », « dans le Rhône », ou `null` si ni ville ni département connus. */
 export function lieuApres(f: Pick<Lieu, "ville" | "departement">): string | null {
@@ -50,7 +57,7 @@ export function lieuApresComplet(f: Pick<Lieu, "ville" | "departement">): string
  * H1 de la fiche : « Camille, collaboratrice Axion-IA.com à Lyon » ; ville masquée : « … dans le Rhône » ;
  * accord neutre : « Camille, de l'équipe Axion-IA.com à Lyon ».
  */
-export function titreFiche(f: Lieu): string {
+export function titreFiche(f: Lieu): string[] {
   const lieu = lieuApres(f);
   const base =
     f.accord === "f"
@@ -102,11 +109,12 @@ function liste(noms: ReadonlyArray<string>): string {
   return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
 }
 
-function assembler(
+function phrases(
   f: Lieu,
   secteurs: ReadonlyArray<string>,
   nbExemples = 3,
   serre = false,
+  avecRegion = false,
 ): string {
   const lieu = lieuApres(f);
   const dep = duDepartement(f.departement);
@@ -115,7 +123,11 @@ function assembler(
   const zones: string[] = [];
   if (f.ville) zones.push(deVille(f.ville));
   if (dep && dep !== (f.ville ? deVille(f.ville) : "") && !serre) zones.push(dep);
-  const zone = zones.length > 0 ? ` ${zones.join(" et ")}` : "";
+  const nomRegion = avecRegion ? nomRegionDuDepartement(f.departement) : null;
+  const zone =
+    zones.length > 0
+      ? ` ${zones.join(" et ")}${nomRegion ? `, dans toute la région ${nomRegion}` : ""}`
+      : "";
   const exemples = listeExemples(f.slug ?? f.nom, nbExemples);
   // Ordre du discours : la Journée IA d'abord, les solutions concrètes ensuite, la formation en dernier.
   const premiere = `${f.nom} accompagne les dirigeants de TPE et de PME${zone} : tout commence par la Journée IA, qui analyse l'entreprise et en tire des solutions concrètes : ${exemples}.`;
@@ -126,7 +138,17 @@ function assembler(
   const troisieme = secteurs.length > 0 ? `${pronom} connaît bien ${liste(secteurs)}.` : "";
   const formation = "La Journée IA se prolonge par la formation de l'équipe.";
   const derniere = "Écrivez à Axion-IA.com depuis cette page.";
-  return [premiere, identite, troisieme, formation, derniere].filter((p) => p !== "").join(" ");
+  return [premiere, identite, troisieme, formation, derniere].filter((p) => p !== "");
+}
+
+function assembler(
+  f: Lieu,
+  secteurs: ReadonlyArray<string>,
+  nbExemples = 3,
+  serre = false,
+  avecRegion = false,
+): string {
+  return phrases(f, secteurs, nbExemples, serre, avecRegion).join(" ");
 }
 
 /**
@@ -139,8 +161,19 @@ function composer(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
   let fiche = f;
   let nb = 3;
   let serre = false;
-  while (assembler(fiche, noms, nb, serre).length > CARACTERES_MAX) {
+  let avecRegion = true;
+  const trop = (): boolean => {
+    const p = phrases(fiche, noms, nb, serre, avecRegion);
+    // la région vit dans la phrase d'ouverture : c'est elle qui est plafonnée à 60 mots
+    return (
+      p.join(" ").length > CARACTERES_MAX ||
+      (avecRegion && nbMots(p[0] ?? "") > MOTS_MAX_AVEC_REGION)
+    );
+  };
+  while (trop()) {
     if (nb > 2) nb--;
+    else if (avecRegion)
+      avecRegion = false; // la région saute avant tout secteur
     else if (noms.length > 1) noms.pop();
     else if (nb > 1) nb--;
     else if (!serre) serre = true;
@@ -151,7 +184,7 @@ function composer(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
     } else if (noms.length > 0) noms.pop();
     else break;
   }
-  return assembler(fiche, noms, nb, serre);
+  return assembler(fiche, noms, nb, serre, avecRegion);
 }
 
 /**
