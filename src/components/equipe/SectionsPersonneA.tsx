@@ -9,7 +9,7 @@ import { SECTIONS_PAGE, titreDeSection, type SectionPageDef } from "@/lib/equipe
 import type { Accord } from "@/lib/equipe/types";
 export { illDeSecteur } from "./ill-de-secteur";
 import { illDeSecteur } from "./ill-de-secteur";
-import { Ill, ParagraphesPersonne, SectionPersonne } from "./SectionPersonne";
+import { BasculeMobile, Ill, ParagraphesPersonne, SectionPersonne } from "./SectionPersonne";
 
 /**
  * Sections rendues par cette brique : « Qui est X » (qui porte aussi le texte « venue à l'IA » et « sa région »,
@@ -92,11 +92,20 @@ export function SectionsPersonneA({
         for (const t of tuiles.slice(0, 5)) lignes.push([t.terme, t.valeur]);
       }
       return (
-        <SectionPersonne id="presentation" titre={titre("presentation")} fond="fond" grille="qg">
+        <SectionPersonne
+          id="presentation"
+          titre={titre("presentation")}
+          fond="fond"
+          grille="qg"
+          classe="rpl"
+        >
           <div>
             <h2 id="presentation-titre">{titre("presentation")}</h2>
             <div className="hist rv">
-              <ParagraphesPersonne texte={texte} ouverture surligner />
+              <ParagraphesPersonne texte={texte} ouverture surligner replierApres={1} />
+              {texte.split(/\n\s*\n/).filter((p) => p.trim() !== "").length > 1 ? (
+                <BasculeMobile libelle="Lire la suite" />
+              ) : null}
             </div>
           </div>
           <aside className="fk" aria-label={`${prenom} en bref`}>
@@ -108,7 +117,10 @@ export function SectionsPersonneA({
             <h3 className="sr">En bref</h3>
             <dl>
               {lignes.map(([terme, valeur], i) => (
-                <div key={terme} className={`k pose ${FICHES_K[i] ?? "k5"}`}>
+                <div
+                  key={terme}
+                  className={`k pose ${FICHES_K[i] ?? "k5"}${terme === "Secteurs connus" ? "\x20dbl" : ""}`}
+                >
                   <dt>{terme}</dt>
                   <dd
                     data-origine={
@@ -131,12 +143,13 @@ export function SectionsPersonneA({
       if (v2.etapes.length === 0 && v2.arrivee === undefined) return null;
       const aEtapes = v2.etapes.length > 0;
       return (
-        <SectionPersonne id="parcours" titre={titre("parcours")} fond="tendre">
+        <SectionPersonne id="parcours" titre={titre("parcours")} fond="tendre" classe="rpl">
           <div className={aEtapes && v2.arrivee !== undefined ? "pg" : "pg pg1"}>
             {aEtapes ? (
               <div className="rv">
                 <h3>Avant Axion-IA.com</h3>
-                <ol className="frise">
+                <BasculeMobile libelle="Voir le parcours" />
+                <ol className="frise sup">
                   {v2.etapes.map((e, i) => (
                     <li key={i}>
                       <span data-origine="personne" className="dt">
@@ -168,18 +181,23 @@ export function SectionsPersonneA({
     },
     secteurs: () =>
       v2.secteurs.length === 0 ? null : (
-        <SectionPersonne id="secteurs" titre={titre("secteurs")} fond="sol">
+        <SectionPersonne id="secteurs" titre={titre("secteurs")} fond="sol" classe="rpl">
           <ul className="sg">
             {v2.secteurs.map((s, i) => (
-              <li key={i} className={`sc c${(i % 3) + 1} hv rv`}>
+              <li key={i} className={`sc c${(i % 3) + 1} hv rv${i >= 3 ? "\x20sup" : ""}`}>
                 <Ill id={illDeSecteur(s.nom, i)} />
                 <h3 data-origine="personne">{s.nom}</h3>
                 {s.phrase ? <p data-origine="personne">{s.phrase}</p> : null}
               </li>
             ))}
           </ul>
+          {v2.secteurs.length > 3 || (v2.autresSecteurs && v2.autresSecteurs.length > 0) ? (
+            <BasculeMobile
+              libelle={`Voir les ${v2.secteurs.length + (v2.autresSecteurs?.length ?? 0)} secteurs`}
+            />
+          ) : null}
           {v2.autresSecteurs && v2.autresSecteurs.length > 0 ? (
-            <div className="mt-6" data-origine="personne">
+            <div className="sup mt-6" data-origine="personne">
               <h3 className="text-base font-semibold">Et aussi</h3>
               <ul className="mt-3 flex list-none flex-wrap gap-2 p-0">
                 {v2.autresSecteurs.map((nom) => {

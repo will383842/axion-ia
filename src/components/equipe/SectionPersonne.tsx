@@ -86,10 +86,13 @@ export function ParagraphesPersonne({
   texte,
   ouverture = false,
   surligner = false,
+  replierApres,
 }: {
   texte: string;
   ouverture?: boolean;
   surligner?: boolean;
+  /** Mobile seulement : les paragraphes à partir de ce rang sont repliés (classe `sup`) ; tout reste dans le HTML. */
+  replierApres?: number;
 }) {
   const ps = texte
     .split(/\n\s*\n/)
@@ -103,7 +106,18 @@ export function ParagraphesPersonne({
             ? separerDernierePhrase(p)
             : null;
         return (
-          <p key={i} data-origine="personne" className={ouverture && i === 0 ? "ouv" : undefined}>
+          <p
+            key={i}
+            data-origine="personne"
+            className={
+              [
+                ouverture && i === 0 ? "ouv" : "",
+                replierApres !== undefined && i >= replierApres ? "sup" : "",
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
+          >
             {coupe ? (
               <>
                 {coupe.debut}
@@ -140,6 +154,28 @@ export function Ill({
     >
       <use href={`#${id}`} />
     </svg>
+  );
+}
+
+/**
+ * Bouton de repli de la version téléphone (< 600 px) : un `details` natif sans contenu, donc sans JavaScript.
+ * Sur ordinateur il est masqué (CSS) et tout le contenu reste affiché. Sur téléphone, les éléments `sup` de la
+ * section (classe `rpl`) sont masqués jusqu'à son ouverture (`:has`). Le texte replié reste dans le HTML.
+ */
+export function BasculeMobile({
+  libelle,
+  libelleOuvert = "Réduire",
+}: {
+  libelle: string;
+  libelleOuvert?: string;
+}) {
+  return (
+    <details className="bsc">
+      <summary>
+        <span className="bo">{libelle}</span>
+        <span className="bf">{libelleOuvert}</span>
+      </summary>
+    </details>
   );
 }
 

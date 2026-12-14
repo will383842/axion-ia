@@ -13,6 +13,9 @@ import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
 import { avecMarque } from "./marque";
 import { Fleche, SectionPersonne } from "./SectionPersonne";
 
+/** Téléphone : une seule liste de pastilles, six villes au plus (les autres restent dans le HTML). */
+const MAX_VILLES_MOBILE = 6;
+
 /**
  * « Où {Prénom} intervient habituellement » : ancrage local et maillage interne.
  * Composant serveur. Toujours rendu (les liens servent même sans réponse). Un lien de ville
@@ -89,17 +92,20 @@ export function ZoneCollaborateur({
         )}
         {villes.length > 0 ? (
           <ul className="zp" aria-label="Communes autour de chez vous">
-            {villes.map((v) => (
-              <li key={v.nom}>
+            {villes.map((v, i) => (
+              <li key={v.nom} className={i >= MAX_VILLES_MOBILE ? "dbl" : undefined}>
                 <span className="pil">{v.nom}</span>
               </li>
             ))}
           </ul>
         ) : null}
         {zoneRegion && zoneRegion.villes.length > 0 ? (
-          <ul className="zp" aria-label={`Grandes villes de la région ${zoneRegion.regionNom}`}>
-            {zoneRegion.villes.map((v) => (
-              <li key={v.nom}>
+          <ul
+            className={villes.length > 0 ? "zp dbl" : "zp"}
+            aria-label={`Grandes villes de la région ${zoneRegion.regionNom}`}
+          >
+            {zoneRegion.villes.map((v, i) => (
+              <li key={v.nom} className={i >= MAX_VILLES_MOBILE ? "dbl" : undefined}>
                 {v.page && v.slug ? (
                   <Link
                     className="pil"
@@ -200,6 +206,18 @@ function CarteZone({
   });
   const cotes = ["a-r", "a-br", "a-r", "a-b"] as const;
   let rang = 0;
+  // Téléphone : une étiquette trop proche d'une étiquette déjà gardée (la ville de la personne d'abord) est
+  // masquée (classe `dbl`) ; son point reste. Les noms restent dans le HTML.
+  const etiquettes = villes.filter((v) => v.etiquette);
+  const gardees: Array<{ x: number; y: number }> = [];
+  const masquees = new Set<string>();
+  for (const v of [...etiquettes].sort((a, b) => Number(b.ici ?? false) - Number(a.ici ?? false))) {
+    const px = ((v.x + marge) / w) * 100;
+    const py = ((v.y + marge) / h) * 100;
+    if (!v.ici && gardees.some((g) => Math.abs(g.x - px) < 34 && Math.abs(g.y - py) < 12))
+      masquees.add(v.nom);
+    else gardees.push({ x: px, y: py });
+  }
   return (
     <div className="mp2">
       <svg viewBox={`${-marge} ${-marge} ${w} ${h}`} aria-hidden="true" focusable="false">
@@ -219,7 +237,7 @@ function CarteZone({
           .map((v) => (
             <li
               key={v.nom}
-              className={v.ici ? "a-l ici" : (cotes[rang++ % cotes.length] ?? "a-r")}
+              className={`${v.ici ? "a-l ici" : (cotes[rang++ % cotes.length] ?? "a-r")}${masquees.has(v.nom) ? "\x20dbl" : ""}`}
               style={pct(v.x, v.y) as React.CSSProperties}
             >
               {v.nom}
