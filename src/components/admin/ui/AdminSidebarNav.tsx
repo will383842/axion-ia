@@ -62,6 +62,7 @@ import {
   Printer,
   ListOrdered,
   Wrench,
+  WandSparkles,
 } from "lucide-react";
 import { navIcon } from "@/lib/admin-nav-icons";
 import type { AdminNavItem, AdminNavGroup } from "@/lib/admin-nav";
@@ -96,6 +97,7 @@ const GROUP_ICON_MAP: Record<AdminNavGroup, LucideIcon> = {
   visibilite: Radar,
   // Créé le 2026-10-25 : fiches clients en tête du menu.
   clients: Building2,
+  commandes: WandSparkles,
   // « Planification » (ex-« Activité quotidienne ») depuis le 2026-09-28.
   main: Activity,
   // Groupe `rendez-vous` supprimé le 2026-07-29 : les appels réservés sont un

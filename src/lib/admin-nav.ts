@@ -45,6 +45,7 @@ export const ID_TRAME_ECHANGE_APPORTEUR = "trame-echange-apporteur";
 export type AdminNavGroup =
   | "visibilite"
   | "clients"
+  | "commandes"
   | "main"
   | "contacts"
   | "apporteurs"
@@ -210,6 +211,8 @@ export const ADMIN_NAV_GROUP_LABELS: Record<AdminNavGroup, string> = {
   // pour la formation. Seul le rangement dans le menu change : l'adresse
   // `/qualiopi/clients` reste la même (58 fichiers, liens Telegram et e-mails).
   clients: "Clients",
+  // Les commandes tapées dans Claude Code (page lue dans src/content/commandes-console.ts).
+  commandes: "Commandes",
   // Ex-« Activité quotidienne » : ses sept écrans (pilotage, planning,
   // occupation, charge, affaires, prévisionnel) servent à planifier, pas au
   // quotidien. Le groupe descend sous le contenu.
@@ -399,6 +402,7 @@ export const GROUP_POLE_LABELS: Partial<Record<AdminNavGroup, Readonly<Record<st
 export const ADMIN_NAV_GROUP_ORDER: ReadonlyArray<AdminNavGroup> = [
   "visibilite",
   "clients",
+  "commandes",
   "contacts",
   "apporteurs",
   "recrutement",
@@ -552,6 +556,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       label: "Visibilité",
       icon: "Radar",
       group: "visibilite",
+    },
+    // ── Commandes — la liste des commandes de Claude Code, en haut de barre près de la boîte de réception.
+    {
+      href: `${base}/commandes`,
+      label: "Commandes",
+      icon: "WandSparkles",
+      group: "commandes",
     },
     // ── main (« Activité quotidienne ») — 3 pôles (refonte UX 2026-07-08) ───
     // ▸ VUE D'ENSEMBLE (ex-« Agenda & réservations »)
