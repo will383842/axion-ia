@@ -52,23 +52,26 @@ export interface DepsChef {
 }
 
 /**
- * Lot 6 : le contrôle de coût RÉEL (exporté pour être testé). Additionne, depuis le début du cycle, la rédaction/reprises
- * (`teamPageAmelioration`) ET les examens (`teamPageExamen`), plus ce que les passages précédents ont déjà dépensé.
- * Bornes : `COUT_PAGE_MAX_USD` (anti-boucle, décision de Will : aucun autre plafond par page) et le plafond GLOBAL du
- * mois. Le plafond par page et par mois de la rédaction automatique ne s'applique pas ici.
+ * Lot 6 : le contrôle de coût RÉEL (exporté pour être testé). Additionne, depuis le début du cycle, les lignes
+ * `teamPageAmelioration` (rédaction, reprises ET examens : chaque appel du modèle y est inscrit par `enregistrerCout`),
+ * plus ce que les passages précédents ont déjà dépensé. `teamPageExamen.coutUsd` n'est PAS ajouté : c'est le même
+ * argent, ce serait un double comptage.
+ * Bornes de CE contrôle : `COUT_PAGE_MAX_USD` (anti-boucle) et le plafond GLOBAL du mois. Mais les étapes que le chef
+ * lance passent aussi par `verifierPlafonds`, donc par le plafond par page et par mois (`pageMoisUsd`) : deux niveaux,
+ * le plus bas arrête la page.
  */
 export async function garderCoutReel(
   e: { memberId: string; depuis: Date; dejaUsd: number },
-  deps: { db: Pick<typeof prisma, "teamPageAmelioration" | "teamPageExamen"> } & {
+  deps: { db: Pick<typeof prisma, "teamPageAmelioration"> } & {
     plafondMois?: (coutMaxUsd: number) => Promise<boolean>;
   },
 ): Promise<"cout" | null> {
   const where = { memberId: e.memberId, creeLe: { gte: e.depuis } };
-  const [redaction, examens] = await Promise.all([
-    deps.db.teamPageAmelioration.aggregate({ where, _sum: { coutUsd: true } }),
-    deps.db.teamPageExamen.aggregate({ where, _sum: { coutUsd: true } }),
-  ]);
-  const cout = e.dejaUsd + Number(redaction._sum.coutUsd ?? 0) + Number(examens._sum.coutUsd ?? 0);
+  const redaction = await deps.db.teamPageAmelioration.aggregate({
+    where,
+    _sum: { coutUsd: true },
+  });
+  const cout = e.dejaUsd + Number(redaction._sum.coutUsd ?? 0);
   if (!coutPageAcceptable(cout, COUT_ETAPE_ESTIME_USD, COUT_PAGE_MAX_USD)) return "cout";
   const mois = deps.plafondMois ?? (async (c: number) => (await verifierPlafondMois(c)).ok);
   return (await mois(COUT_ETAPE_ESTIME_USD)) ? null : "cout";

@@ -319,6 +319,7 @@ export function ProfilCollaborateur({
           }}
           v2={v2}
           portrait={<PortraitCollaborateur fiche={fiche} carre decoratif sizes="200px" />}
+          apresPresentation={services}
         />
       ) : null}
       {v2 ? (
@@ -379,7 +380,6 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <>
-          {services}
           {avis}
           <ReseauFiche
             ville={fiche.ville}

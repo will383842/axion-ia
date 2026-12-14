@@ -374,37 +374,51 @@ describe("executerChef (lot 5)", () => {
 
 describe("garderCoutReel (fonction réelle)", () => {
   const depuis = new Date(0);
-  const montrer = (redaction: number, examens: number) => ({
+  const montrer = (redaction: number) => ({
     teamPageAmelioration: {
       aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: redaction } }),
     },
-    teamPageExamen: { aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: examens } }) },
+    teamPageExamen: { aggregate: vi.fn() },
   });
   const moisOk = async () => true;
 
-  it("le coût des examens compte : 1,4 $ d'examens + 0,25 $ d'étape dépasse 1,5 $", async () => {
-    const db = montrer(0, 1.4);
+  it("4,5 $ déjà dépensés + 1 $ d'étape estimée dépasse 5 $", async () => {
+    const db = montrer(4.5);
     expect(
       await garderCoutReel(
         { memberId: "m1", depuis, dejaUsd: 0 },
         { db: db as never, plafondMois: moisOk },
       ),
     ).toBe("cout");
-    expect(db.teamPageExamen.aggregate).toHaveBeenCalled();
   });
 
-  it("rédaction + examens + coût déjà dépensé s'additionnent", async () => {
-    const db = montrer(0.5, 0.5);
+  it("le coût d'un examen n'est compté qu'une fois (lignes teamPageAmelioration seulement)", async () => {
+    // 2 $ d'examens inscrits dans teamPageAmelioration ET recopiés dans teamPageExamen : 2 $ au total, pas 4.
+    const db = {
+      ...montrer(2),
+      teamPageExamen: { aggregate: vi.fn().mockResolvedValue({ _sum: { coutUsd: 2 } }) },
+    };
     expect(
       await garderCoutReel(
-        { memberId: "m1", depuis, dejaUsd: 0.4 },
+        { memberId: "m1", depuis, dejaUsd: 0.5 },
+        { db: db as never, plafondMois: moisOk },
+      ),
+    ).toBeNull();
+    expect(db.teamPageExamen.aggregate).not.toHaveBeenCalled();
+  });
+
+  it("rédaction + coût déjà dépensé s'additionnent", async () => {
+    const db = montrer(3.5);
+    expect(
+      await garderCoutReel(
+        { memberId: "m1", depuis, dejaUsd: 0.6 },
         { db: db as never, plafondMois: moisOk },
       ),
     ).toBe("cout");
   });
 
-  it("une page à 1,2 $ n'est PAS arrêtée (aucun petit plafond par page de 1 $)", async () => {
-    const db = montrer(0.7, 0.5);
+  it("une page à 1,2 $ n'est PAS arrêtée", async () => {
+    const db = montrer(1.2);
     expect(
       await garderCoutReel(
         { memberId: "m1", depuis, dejaUsd: 0 },
@@ -414,7 +428,7 @@ describe("garderCoutReel (fonction réelle)", () => {
   });
 
   it("le plafond global du mois arrête, lui", async () => {
-    const db = montrer(0.1, 0.1);
+    const db = montrer(0.1);
     expect(
       await garderCoutReel(
         { memberId: "m1", depuis, dejaUsd: 0 },
