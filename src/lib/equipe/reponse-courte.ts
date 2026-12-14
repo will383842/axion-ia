@@ -144,9 +144,11 @@ function composer(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
     else if (noms.length > 1) noms.pop();
     else if (nb > 1) nb--;
     else if (!serre) serre = true;
-    else if (fiche.ville)
-      fiche = { ...fiche, ville: "" }; // nom de ville démesuré : le département reste
-    else if (noms.length > 0) noms.pop();
+    else if (fiche.ville) {
+      // nom de ville démesuré : la clé sort de la fiche (exactOptionalPropertyTypes), le département reste
+      const { ville: _ville, ...sansVille } = fiche;
+      fiche = sansVille;
+    } else if (noms.length > 0) noms.pop();
     else break;
   }
   return assembler(fiche, noms, nb, serre);

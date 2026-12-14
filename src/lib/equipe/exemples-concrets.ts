@@ -32,10 +32,10 @@ export const EXEMPLES_CONCRETS: ReadonlyArray<ExempleConcret> = [
   e(
     "chatbot-24h",
     "relation-client",
-    "un service client 24h/24 par chatbot",
-    "Vos clients obtiennent une réponse à toute heure, et votre équipe garde les cas qui demandent un humain.",
+    "un service client disponible en continu par chatbot",
+    "Vos clients obtiennent une réponse, avec un service disponible en continu, et votre équipe garde les cas qui demandent un humain.",
     "chatbot",
-    "service client 24h/24",
+    "service client disponible en continu",
   ),
   e(
     "tri-emails",

@@ -34,7 +34,7 @@ describe("catalogue d'exemples concrets", () => {
   it("couvre les exemples imposés", () => {
     const texte = JSON.stringify(EXEMPLES_CONCRETS).toLowerCase();
     for (const m of [
-      "24h/24",
+      "disponible en continu",
       "appels d'offres",
       "tableaux excel",
       "source de vérité unique",
