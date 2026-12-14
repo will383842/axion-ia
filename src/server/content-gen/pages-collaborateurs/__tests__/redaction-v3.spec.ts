@@ -49,7 +49,7 @@ describe("consigne v3", () => {
     expect(v3.split(GARANTIE_PHRASE).length - 1).toBe(2);
   });
   it("empreinte figée", () => {
-    expect(sha(v3)).toBe("dd53f5f2171b91d7cd3aa411feda26b05c2b07686f1c9e3c366c89f7dc3262b9");
+    expect(sha(v3)).toBe("a89cc85d5285227c532f6e9dd55fd82788e3ca7681d0003d8e642c720fe521ac");
   });
 });
 
@@ -104,6 +104,12 @@ describe("contrôles de formation (bloquants)", () => {
     expect(controlerPositionnement("Je suis consultante.", "Une transformation réussie.")).toEqual(
       [],
     );
+  });
+  it("le nom « forme » ne compte pas comme formation", () => {
+    for (const t of ["Sous forme de tableau.", "Les formes juridiques.", "En pleine forme."]) {
+      expect(controlerPositionnement("Je suis consultante.", t)).toEqual([]);
+    }
+    expect(controlerPositionnement("Je suis consultante.", "Une information utile.")).toEqual([]);
   });
   it("page signalée sans hausse de décompte : constat rattaché à la 1re section avec formation", () => {
     const origine = { presentation: "Je donne une formation.", zone: "J'interviens à Lyon." };

@@ -57,7 +57,7 @@ const INTERDITS_V3 =
 
 /** Mots entiers : « transformation » et « informations » ne sont PAS de la formation (\b ne sait pas lire les lettres accentuées). */
 const FORMATION =
-  /(?<![\p{L}\p{N}])(?:formations?|format(?:eur|rice)s?|former|formons|formez|form[ée]e?s?|stages?)(?![\p{L}\p{N}])/giu;
+  /(?<![\p{L}\p{N}])(?:formations?|format(?:eur|rice)s?|former|formez|formons|formions|formera|form[é]e?s?|stages?)(?![\p{L}\p{N}])/giu;
 const JOURNEE_IA = /journ[ée]e\s+IA/i;
 const SOLUTIONS =
   /chatbot|service client|veille|appels? d['’]offres?|tableaux? (?:Excel|de bord)|\bExcel\b|source de v[ée]rit[ée]|bases? de connaissances?|automatis/gi;
