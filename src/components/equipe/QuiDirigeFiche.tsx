@@ -31,7 +31,7 @@ export function QuiDirigeFiche({ surPageFondateur = false }: { surPageFondateur?
         <p>
           <span>
             {avecMarque(
-              `Axion-IA.com est dirigée par ${FOUNDER.fullName}. Start-up française, elle forme les équipes à l'IA et l'intègre dans leurs outils.`,
+              `Axion-IA.com est dirigée par ${FOUNDER.fullName}. Start-up française, elle aide les entreprises à gagner en rentabilité avec l'IA : la Journée IA, puis l'intégration de l'IA dans leurs outils.`,
             )}
           </span>
         </p>

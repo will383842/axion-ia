@@ -176,6 +176,12 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [3, "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio"],
       [3, "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail"],
       [2, "Qui est Camille ?"],
+      [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
+      [3, "La Journée IA"],
+      [3, "Intégrer l'IA dans vos outils"],
+      [3, "Transformer l'entreprise"],
+      [3, "Coaching du dirigeant"],
+      [3, "Former vos équipes"],
       [2, "Le parcours de Camille"],
       [3, "Avant Axion-IA.com"],
       [4, "Cheffe d'agence dans le négoce de matériaux, à Vénissieux"],
@@ -187,11 +193,6 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [2, "Où Camille intervient habituellement"],
       [2, "Ce que Camille entend sur le terrain"],
       [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
-      [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
-      [3, "La Journée IA"],
-      [3, "Former vos équipes"],
-      [3, "Intégrer l'IA dans vos outils"],
-      [3, "Coaching du dirigeant"],
       [2, "Axion-IA.com partout en France"],
       [2, "Écrire à Camille ou réserver une visio"],
       [2, "Qui dirige Axion-IA.com"],
@@ -250,9 +251,10 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
 
   it("3 · mots absents ; un seul lien « Rejoindre le réseau Axion-IA.com » ; accord masculin de Thomas", () => {
     for (const c of [camille, thomas]) {
-      for (const interdit of ["transformation", "recommande", "promesse", "apporteur"]) {
+      for (const interdit of ["recommande", "promesse", "apporteur"]) {
         expect(c.toutLeTexte.toLowerCase(), interdit).not.toContain(interdit.toLowerCase());
       }
+      // « transformation » n'est plus interdit : décision de Will du 13/12/2026 (Journée IA, intégration, transformation, formation).
       // « apport » au début d'un mot (apport, apporte…) ; « rapport » (garantie de la Journée IA) reste permis.
       expect(c.toutLeTexte, "apport").not.toMatch(/\bapport/i);
       // Le bandeau « Devenir collaborateur d'Axion-IA.com » est voulu par la maquette v4 (décision de Will du
