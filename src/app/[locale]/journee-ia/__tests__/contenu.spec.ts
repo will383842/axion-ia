@@ -47,7 +47,7 @@ const toutLeTexte = [...textes(CONTENU), ...textes(TEXTES_ANNEXES), TITRE, DESCR
 const tout = toutLeTexte.join("\n");
 
 /** Mots visibles de CONTENU hors FAQ, re-mesurés le 09/11/2026 après la nouvelle carte des gains (était 872). */
-const MOTS_MESURES = 1067; // +9 dus à l'accroche V1, le reste est un recalage sur la valeur mesurée
+const MOTS_MESURES = 1079; // +12 dus à la citation du fondateur et à la tuile des gains (correction du 14/12 : « gains identifiés », jamais promis)
 /** Mots du premier écran (l'accroche, sans le titre mis en couleur), mesurés de même. */
 const MOTS_PREMIER_ECRAN = 233; // +9 dus à l'accroche V1, le reste est un recalage sur la valeur mesurée
 
