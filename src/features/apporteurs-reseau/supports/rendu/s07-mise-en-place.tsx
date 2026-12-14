@@ -22,7 +22,7 @@ import {
   Text,
   View,
 } from "@react-pdf/renderer";
-import type { ComponentProps } from "react";
+import type { TextProps, ViewProps } from "@react-pdf/renderer";
 
 import { txt } from "@/features/conformite-rgpd/registre-pdf";
 
@@ -125,11 +125,11 @@ export const COUPES_S07: Readonly<Record<string, readonly string[]>> = {
  * Un texte coupé à la main : une ligne = un `Text`, empilés dans une boîte. Un « \n » dans un seul `Text` faisait
  * tomber le saut de ligne sur Helvetica, police NON incorporée au PDF (refusée par certains imprimeurs).
  */
-type StyleTexte = NonNullable<ComponentProps<typeof Text>["style"]>;
-type StyleBoite = NonNullable<ComponentProps<typeof View>["style"]>;
+type StyleTexte = NonNullable<TextProps["style"]>;
+type StyleBoite = NonNullable<ViewProps["style"]>;
 function Lignes({ texte, style, boite }: { texte: string; style: StyleTexte; boite?: StyleBoite }) {
   return (
-    <View style={boite}>
+    <View {...(boite ? { style: boite } : {})}>
       {(COUPES_S07[texte] ?? [texte]).map((l, i) => (
         <Text key={i} style={style}>
           {txt(l)}
