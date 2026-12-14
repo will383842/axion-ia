@@ -23,12 +23,12 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .cap small{white-space:nowrap}" +
   "@media(max-width:599px){.fv4 .hero .actions{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--color-paper);box-shadow:0 -10px 28px -12px color-mix(in srgb,var(--p-nuit) 55%,transparent)}" +
   ".fv4 .hero .btn{min-height:48px;padding:6px 14px;font-size:1rem;line-height:1.15;gap:8px;justify-content:center}.fv4 .hero .b2{display:none}.fv4 .hero .b1{white-space:nowrap}" +
-  ".fv4 .portrait{padding-top:20px}.fv4 .acc{margin-top:10px}.fv4 .rep{margin-top:6px;font-size:1rem;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}" +
+  ".fv4 .portrait{padding-top:20px}.fv4 .acc{margin-top:10px}.fv4 .rep{margin-top:6px;font-size:1rem;line-height:1.45}" +
   ".fv4 .ras{display:none}.fv4 .s1{top:46px}.fv4 .stamp{top:70px;width:72px}" +
   ".fv4 .hero .b2{white-space:normal;text-align:left;background:var(--color-paper);border:2px solid var(--n);box-shadow:none}" +
   ".fv4 .hero .b1 .ar-i,.fv4 .hero .b1 .mini{display:none}.fv4 .hero .b2 svg{display:none}}" +
   "@media(max-width:599px){.fv4{padding-bottom:calc(88px + env(safe-area-inset-bottom))}.fv4 .hero h1{font-size:clamp(2.5rem,1.75rem + 3.5vw,3.25rem)}.fv4 .hero .sous{font-size:1.0625rem;padding:.25em .6em .3em}.fv4 .portrait .cap{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}" +
-  "@media(max-width:599px) and (max-height:500px){.fv4 .hero .actions{position:static;margin-top:20px}}" +
+  "@media(max-width:599px) and (max-height:500px){.fv4 .hero .actions{position:static;margin-top:20px}.fv4{padding-bottom:0}}" +
   "@media(prefers-reduced-motion:no-preference){.fv4 .stamp{animation:tourne 20s linear infinite}}" +
   "@media(min-width:600px){.fv4 .stamp{width:104px;right:-3%;top:150px;bottom:auto}}" +
   "@media(min-width:900px){.fv4 .stamp{width:116px}}" +

@@ -90,9 +90,44 @@ describe("feuille de la fiche : valeurs des maquettes", () => {
   it("fiche mobile : arche 4:5, un seul bouton dans la barre, espace réservé", () => {
     const A = CSS_FICHE_V4_AJOUTS;
     expect(A).not.toMatch(/\.arche(\.plein)?\{[^}]*height:146px/);
-    expect(A).toMatch(/\}\.fv4 \.nav a,[^@{]*\.fv4 \.pos footer\{font-size:\.9375rem\}/);
-    expect(A).toMatch(
-      /@media\(max-width:599px\)\{\.fv4 \.nav a,[^@]*\.fv4 \.pos footer\{font-size:1rem\}\}/,
+    // Découpe par blocs @media : la taille 15 px est hors du bloc < 600 px, la surcharge 1 rem est dedans.
+    const blocs: { cond: string; corps: string }[] = [];
+    let hors = "";
+    for (let i = 0; i < A.length;) {
+      if (A.startsWith("@media", i)) {
+        const ouv = A.indexOf("{", i);
+        let prof = 1;
+        let j = ouv + 1;
+        while (prof > 0 && j < A.length) {
+          if (A[j] === "{") prof++;
+          else if (A[j] === "}") prof--;
+          j++;
+        }
+        blocs.push({ cond: A.slice(i + 6, ouv).trim(), corps: A.slice(ouv + 1, j - 1) });
+        i = j;
+      } else {
+        hors += A[i++];
+      }
+    }
+    const tel = blocs.filter((b) => b.cond === "(max-width:599px)");
+    expect(hors).toMatch(/\.fv4 \.nav a,[^{]*\.fv4 \.pos footer\{font-size:\.9375rem\}/);
+    expect(
+      blocs.some(
+        (b) =>
+          b.corps.includes(".fv4 .pos footer{font-size:.9375rem}") &&
+          b.cond === "(max-width:599px)",
+      ),
+    ).toBe(false);
+    expect(
+      tel.some((b) => /\.fv4 \.nav a,[^{]*\.fv4 \.pos footer\{font-size:1rem\}/.test(b.corps)),
+    ).toBe(true);
+    // Réponse du héros : texte entier sur téléphone (pas de coupe à 4 lignes).
+    expect(A).not.toContain("-webkit-line-clamp");
+    expect(A).not.toContain("-webkit-box");
+    expect(A).toContain(".fv4 .rep{margin-top:6px;font-size:1rem;line-height:1.45}");
+    // Téléphone couché : la barre est statique, plus de réserve en bas.
+    expect(A).toContain(
+      "@media(max-width:599px) and (max-height:500px){.fv4 .hero .actions{position:static;margin-top:20px}.fv4{padding-bottom:0}}",
     );
     expect(A).toContain(
       "@media(min-width:600px){.fv4 .arche.plein{height:auto;aspect-ratio:9/10}.fv4 .arche.plein img{object-position:50% 0}}",
@@ -101,7 +136,8 @@ describe("feuille de la fiche : valeurs des maquettes", () => {
     expect(A).toContain("grid-template-columns:minmax(0,1fr);gap:8px;");
     expect(A).toContain(".fv4 .hero .b2{display:none}");
     expect(A).toContain("padding-bottom:calc(88px + env(safe-area-inset-bottom))");
-    expect(CSS_FICHE_V4).toContain("object-position:50% var(--py,25%)");
+    expect(CSS_FICHE_V4).toContain(".fv4 .arche.plein img{object-position:50% 12%}");
+    expect(CSS_FICHE_V4).not.toContain("--py");
   });
 
   it("repères à deux cartes : la règle vise la carte (dl > div), plus aucun li", () => {
