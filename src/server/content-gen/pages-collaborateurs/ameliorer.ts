@@ -12,6 +12,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { enregistrerCout, verifierPlafonds } from "@/server/equipe/textes/plafonds";
 import { ecrireTexte } from "@/server/equipe/textes/ecrire";
 import { lireTextesEnVigueur, texteAffiche } from "@/server/equipe/textes/lecture";
+import { tirerExemples } from "@/lib/equipe/exemples-concrets";
 import { parseLlmJsonSafe } from "../shared/parse-llm-json";
 import { appelerModele, ErreurModele, type AppelModele, type ReponseModele } from "./appel-modele";
 import {
@@ -47,9 +48,8 @@ export interface DepsAmelioration {
   /** Calcul de similarité ; absent = `calculerSimilarite`. */
   calculerSimilarite?: typeof calculerSimilarite;
   /**
-   * Exemples concrets du lot C (`tirerExemples` de `src/lib/equipe/exemples-concrets.ts`, PR #3682) : un tirage par slug,
-   * rendu en libellés. TODO(#3682) : une fois ce fichier dans `main`, brancher `tirerExemples` ici par défaut
-   * (`(slug) => tirerExemples(slug).map((x) => x.libelle)`). Absent = aucun exemple, la consigne v3 reste valable.
+   * Exemples concrets du lot C (`tirerExemples` de `src/lib/equipe/exemples-concrets.ts`) : un tirage par slug,
+   * rendu en libellés. Branché par défaut dans `defaut()` ; absent (tests) = aucun exemple, la consigne v3 reste valable.
    */
   tirerExemples?: (slug: string) => ReadonlyArray<string>;
 }
@@ -58,6 +58,7 @@ const defaut = (): DepsAmelioration => ({
   db: prisma,
   appelerModele,
   interrupteurActif: () => interrupteurEquipeActif("equipe.redaction_auto"),
+  tirerExemples: (slug) => tirerExemples(slug).map((x) => x.libelle),
 });
 
 const MAX_TOKENS_REDACTION = 4000;
