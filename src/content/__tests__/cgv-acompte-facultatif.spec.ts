@@ -54,12 +54,12 @@ describe("CGV : acompte facultatif", () => {
     expect(t).not.toContain("Ils courent quand le premier versement est reçu");
   });
 
-  it("« premier versement » n'apparaît plus qu'une fois, à l'article 49", async () => {
+  it("« premier versement » n'apparaît plus nulle part (article 49.2 simplifié)", async () => {
     const fr = await chargerFr();
     const t = texteComplet(fr);
-    expect(t.split("premier versement")).toHaveLength(2);
+    expect(t.split("premier versement")).toHaveLength(1);
     const art49 = fr.sections.find((s) => /Article 49\. /.test(s.title))!;
-    expect(art49.body).toContain("premier versement");
+    expect(art49.body).not.toContain("premier versement");
   });
 
   it("les articles 6 et 12 n'introduisent aucun mot interdit", async () => {

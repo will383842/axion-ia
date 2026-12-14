@@ -88,7 +88,9 @@ describe("CGV v3 publiées : variante certifiée", () => {
     expect(corps(48)).toContain(
       "à ses conseils, à son expert-comptable, à ses financeurs ou à un acquéreur",
     );
-    expect(corps(49)).toContain("commandée et payée par une entreprise, ou financée par un tiers");
+    expect(corps(49)).toContain(
+      "commandée et payée par une entreprise, une association, une organisation ou une collectivité, ou financée par un tiers",
+    );
     expect(corps(49)).toContain(
       "elle ne vaut ni certification ni attestation de conformité à une réglementation",
     );

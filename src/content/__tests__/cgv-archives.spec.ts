@@ -65,6 +65,12 @@ describe("cgv-archives", () => {
     expect(sha).toBe("2e123ccb67ee27c33a425d1c6404be944e6863bc6d4651fd3852e144b9f13ca7");
     expect(texteArchiveCgv("2026-12-13")?.libelle).toBe("13 décembre 2026");
   });
+  it("la version 2026-12-14 est archivée à l'identique (texte avant la suppression de la personne physique et la formation de 4 heures)", () => {
+    const fr = CGV_ARCHIVES["2026-12-14"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("deebc5ca63b6161b089902ffa527f134d5162b4a0e0237ae2f9540e23f696679");
+    expect(texteArchiveCgv("2026-12-14")?.libelle).toBe("14 décembre 2026");
+  });
   it("texteArchiveCgv rend le libellé de la version 2026-11-19", () => {
     expect(texteArchiveCgv("2026-11-19")?.libelle).toBe("19 novembre 2026");
   });
