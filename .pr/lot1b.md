@@ -15,4 +15,4 @@
 
 Aucun changement `.github`, `legal.ts`, lockfile.
 
-- `pnpm typecheck` : abandon par manque de mémoire (Aborted, code 134) ; non joué. Vitest ciblé vert, Prettier et ESLint propres.
+- `pnpm typecheck` : OK avec `--max-old-space-size=10000` (le tas par défaut de 4 Go ne suffit pas). Vitest ciblé vert, Prettier et ESLint propres.
