@@ -36,6 +36,9 @@ vi.mock("@/lib/prisma", () => {
     consentEvent: m.ce,
     city: m.city,
     communeGeo: m.geo,
+    // resoudreLieu : requête SQL brute (cities / communes_geo) ; ici rendue par les mêmes maquettes de liste.
+    $queryRaw: async (sql: TemplateStringsArray) =>
+      sql.join("?").includes("FROM cities") ? m.city.findMany() : m.geo.findMany(),
     authorProfile: m.ap,
     apporteurReseau: m.app,
     apporteurAvenant: m.avenant,

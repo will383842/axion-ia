@@ -129,6 +129,7 @@ export type Tx = Pick<
   | "city"
   | "communeGeo"
   | "authorProfile"
+  | "$queryRaw"
 >;
 
 export class Abandon extends Error {}
@@ -147,16 +148,25 @@ export interface Lieu {
   departementAPreciser?: boolean;
 }
 
-const TAILLE_PAGE = 200;
-const PAGES_LARGE_MAX = 10;
+const LIMITE_LIEUX = 50;
 
-const sansAccent = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/** Pliage des accents (deux chaînes de même longueur, pour `translate` de Postgres) : majuscules et minuscules. */
+const ACCENTS = "àâäáãåçéèêëíìîïñóòôöõúùûüýÿœæÀÂÄÁÃÅÇÉÈÊËÍÌÎÏÑÓÒÔÖÕÚÙÛÜÝŸŒÆ";
+const SANS_ACCENTS = "aaaaaaceeeeiiiinooooouuuuyyoeaaaaaaceeeeiiiinooooouuuuyyoe";
+/** Tirets et apostrophes (droite et courbe) comptent comme des espaces, des deux côtés. */
+const SEPARATEURS = "-’'";
+const DE_PLIAGE = ACCENTS + SEPARATEURS;
+const VERS_PLIAGE = SANS_ACCENTS + " ".repeat(SEPARATEURS.length);
 
-/** Clé de comparaison d'un nom de commune : sans accent, sans casse, sans tiret ni apostrophe, « St » → « saint ». */
+/** Clé de comparaison d'un nom de commune : mêmes règles que le pliage SQL (casse, accents, séparateurs), « St » → « saint ». */
 function cleCommune(t: string): string {
-  return sansAccent(t)
+  let plie = "";
+  for (const c of t) {
+    const i = DE_PLIAGE.indexOf(c);
+    plie += i >= 0 ? VERS_PLIAGE[i] : c;
+  }
+  return plie
     .toLowerCase()
-    .replace(/[’'-]/g, " ")
     .replace(/\bst\b/g, "saint")
     .replace(/\bste\b/g, "sainte")
     .replace(/\s+/g, " ")
@@ -169,27 +179,6 @@ function communeDeLaSaisie(saisie: string): string {
     .trim()
     .replace(/\s+\d{1,2}\s*(?:er|e|ème|eme|è)?(?:\s+arr(?:ondissement|\.)?)?$/i, "")
     .trim();
-}
-
-/**
- * Préfiltre SQL large (la comparaison `insensitive` de Postgres ne gomme pas les accents, et `unaccent`
- * n'est pas posée sur ces tables) : les groupes de consonnes (2 lettres et plus, à défaut isolées) de la saisie, sans accent.
- * Les voyelles et le « c » (ç) sont exclus des fragments, donc quelle que soit la place des accents
- * (« Saint-Remy-les-Chevreuse » → « Saint-Rémy-lès-Chevreuse », « Evian » → « Évian », « Ile-de… » → « Île-de… »,
- * apostrophes et tirets inclus), la ligne est retenue. La décision se prend ensuite en JS sur `cleCommune`
- * des deux côtés. Saisie sans fragment (« Eu », « Aÿ ») : égalité sur la saisie et sa forme sans accent.
- */
-function prefiltreNom(commune: string): Array<{ equals: string } | { contains: string }[]> {
-  const tous = new Set<string>();
-  for (const mot of cleCommune(commune).split(" ")) {
-    for (const f of mot.split(/[aeiouyc]+/)) if (f) tous.add(f);
-  }
-  // Groupes de 2 lettres et plus ; à défaut (« L'Haÿ-les-Roses »), les consonnes isolées.
-  const longs = [...tous].filter((f) => f.length >= 2);
-  const fragments = new Set(longs.length > 0 ? longs : tous);
-  const egalites = [...new Set([commune, sansAccent(commune)])].map((n) => ({ equals: n }));
-  const retenus = [...fragments].sort((x, y) => y.length - x.length).slice(0, 4);
-  return retenus.length > 0 ? [...egalites, retenus.map((contains) => ({ contains }))] : egalites;
 }
 
 /**
@@ -210,62 +199,32 @@ export async function resoudreLieu(tx: Tx, saisie: string, masquerVille = false)
   };
   const commune = communeDeLaSaisie(saisie);
   const cle = cleCommune(commune);
-  const prefiltre = prefiltreNom(commune);
-  // OU : égalité (insensible à la casse) ou ET de tous les fragments ; le tri final se fait sur `cleCommune`.
-  // `exact` ne garde que les égalités : requête étroite, jamais noyée par des « Saint-Pierre-de-… ».
-  const filtreNom = <C extends string>(champ: C, exact: boolean) => ({
-    OR: prefiltre
-      .filter((c) => !exact || !Array.isArray(c))
-      .map((c) =>
-        Array.isArray(c)
-          ? { AND: c.map((f) => ({ [champ]: { ...f, mode: "insensitive" as const } })) }
-          : { [champ]: { ...c, mode: "insensitive" as const } },
-      ),
-  });
-  const memeNom = <T extends { name?: string; nom?: string }>(rows: T[] | undefined): T[] =>
-    (rows ?? []).filter((r) => cleCommune(r.name ?? r.nom ?? "") === cle);
-  // D'abord l'égalité (take 60) ; la requête large (préfiltre à fragments, qui peut ramener des
-  // centaines de noms voisins sans tri) ne sert que si l'égalité ne trouve rien, pour les variantes
-  // d'accents ou de tirets que `equals` ne voit pas.
-  const chercher = async <R extends { name?: string; nom?: string }>(
-    lire: (where: object, page: { skip: number; take: number }) => Promise<R[] | undefined>,
-    champ: "name" | "nom",
-  ): Promise<R[]> => {
-    const exactes = memeNom(await lire(filtreNom(champ, true), { skip: 0, take: 60 }));
-    if (exactes.length > 0) return exactes;
-    // Requête large : triée (ordre stable) et PARCOURUE page par page, jamais bornée à un échantillon
-    // arbitraire : « Saint-Etienne » (sans accent) doit trouver « Saint-Étienne » même derrière
-    // des centaines de noms voisins. Plafond de sécurité : 10 pages.
-    const trouvees: R[] = [];
-    for (let i = 0; i < PAGES_LARGE_MAX; i++) {
-      const page =
-        (await lire(filtreNom(champ, false), { skip: i * TAILLE_PAGE, take: TAILLE_PAGE })) ?? [];
-      trouvees.push(...memeNom(page));
-      if (page.length < TAILLE_PAGE) break;
-    }
-    return trouvees;
-  };
-
-  const villes = await chercher(
-    (where, page) =>
-      tx.city.findMany({
-        where,
-        select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
-        orderBy: [{ name: "asc" }, { slug: "asc" }],
-        ...page,
-      }),
-    "name",
-  );
-  const communes = await chercher(
-    (where, page) =>
-      tx.communeGeo.findMany({
-        where,
-        select: { nom: true, departement: true, latitude: true, longitude: true },
-        orderBy: [{ nom: "asc" }, { codeInsee: "asc" }],
-        ...page,
-      }),
-    "nom",
-  );
+  // UNE requête SQL paramétrée par table : casse, accents et séparateurs pliés côté Postgres (sans extension),
+  // clé pliée côté JS. Tous les homonymes (départements différents) remontent : LIMIT 50, jamais de pages.
+  const villes = cle
+    ? await tx.$queryRaw<
+        Array<{
+          slug: string;
+          name: string;
+          departmentCode: string;
+          latitude: number;
+          longitude: number;
+        }>
+      >`SELECT slug, name, department_code AS "departmentCode", latitude, longitude
+        FROM cities
+        WHERE lower(translate(name, ${DE_PLIAGE}, ${VERS_PLIAGE})) = ${cle}
+        ORDER BY name, slug
+        LIMIT ${LIMITE_LIEUX}`
+    : [];
+  const communes = cle
+    ? await tx.$queryRaw<
+        Array<{ nom: string; departement: string; latitude: number; longitude: number }>
+      >`SELECT nom, departement, latitude, longitude
+        FROM communes_geo
+        WHERE lower(translate(nom, ${DE_PLIAGE}, ${VERS_PLIAGE})) = ${cle}
+        ORDER BY nom, code_insee
+        LIMIT ${LIMITE_LIEUX}`
+    : [];
   if (villes.length > 1) return { ...libre, departementAPreciser: true };
   if (villes.length === 1) {
     const v = villes[0]!;
