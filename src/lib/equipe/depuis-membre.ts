@@ -24,6 +24,7 @@ import type {
 import { MODELE_NEUTRE, remplirPrenom, type ModeleCategorie } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
+import { normaliserMarque } from "./normaliser-marque";
 import { metaSeoV3, titreSeoV3 } from "./titre-meta-v3";
 import { nomDepartementSansArticle } from "./departements";
 import {
@@ -478,7 +479,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     prenom: m.firstName,
     estDirigeantPrincipal: false,
     accord: v2 ? accordDe(m) : "n",
-    fonction: m.jobTitle,
+    fonction: m.jobTitle ? normaliserMarque(m.jobTitle) : m.jobTitle,
     reponseQui: reponse,
     afficherSurCarte: m.showOnMap,
     ...(ville ? { ville } : {}),
@@ -510,7 +511,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     if (fiche.photo) fiche.photo = { ...fiche.photo, alt: altPortrait(pubBase) };
     pub = fichePublique(fiche);
   }
-  const fonctionPropre = pub?.fonction ?? "";
+  const fonctionPropre = normaliserMarque(pub?.fonction ?? "");
   const reponsePropre = pub?.reponseQui ?? "";
   const propre = (t: string): boolean => estTextePropre(t);
 
@@ -620,13 +621,16 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     ...(v2Contenu ? { v2: v2Contenu } : {}),
     // P0-2 (G2) : titre et méta d'une fiche publique viennent de `titre-meta-v3` (une seule source, lue
     // aussi par le contrôle seo-local via le dossier d'examen).
-    titreSeo: pub ? titreSeoV3(pub) : titreCollaborateur(m.firstName.trim(), fonctionPropre),
-    metaDescription:
+    titreSeo: normaliserMarque(
+      pub ? titreSeoV3(pub) : titreCollaborateur(m.firstName.trim(), fonctionPropre),
+    ),
+    metaDescription: normaliserMarque(
       (pub ? metaSeoV3(pub) : "") ||
-      reponsePropre ||
-      (fonctionPropre
-        ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.com.`
-        : `${m.firstName}, de l'équipe Axion-IA.com.`),
+        reponsePropre ||
+        (fonctionPropre
+          ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.com.`
+          : `${m.firstName}, de l'équipe Axion-IA.com.`),
+    ),
     sousTitre: fonctionPropre,
     dateMiseAJour: m.updatedAt.toISOString(),
     publishedAt: m.publishedAt ? m.publishedAt.toISOString() : null,

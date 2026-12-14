@@ -148,7 +148,6 @@ export async function enregistrerTexteDeWill(
       : null;
   const interdits = motsInterdits(propre, "public", {
     villePropre,
-    marqueCorrigee: true,
     texteDePersonne: true,
   });
   if (interdits.length > 0) {

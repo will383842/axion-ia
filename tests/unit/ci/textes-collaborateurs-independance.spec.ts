@@ -78,8 +78,8 @@ describe("textes des collaborateurs : indépendance", () => {
 });
 
 describe("vocabulaire public : « Axion-IA.com » et « indépendant »", () => {
-  it("la garde refuse « Axion-IA » seul et « indépendant » hors page de recrutement", () => {
-    expect(motsInterdits("Contacter Axion-IA", "public")).not.toEqual([]);
+  it("la garde ne bloque plus « Axion-IA » seul (corrigé), mais refuse « indépendant » hors page de recrutement", () => {
+    expect(motsInterdits("Contacter Axion-IA", "public")).toEqual([]);
     expect(motsInterdits("Contacter Axion-IA.com", "public")).toEqual([]);
     expect(motsInterdits("Une conseillère indépendante", "public")).not.toEqual([]);
   });

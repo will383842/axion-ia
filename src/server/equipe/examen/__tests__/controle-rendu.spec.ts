@@ -126,13 +126,13 @@ describe("controlerRendu", () => {
     expect(codes(page({ sansHead: ["viewport"] }))).toContain("viewport_absent");
   });
 
-  it("mots interdits visibles : membre, Axion-IA sans .com, depuis 2023, indépendant", () => {
+  it("mots interdits visibles : membre, depuis 2023, indépendant (Axion-IA sans .com ne bloque plus)", () => {
     const d = controlerRendu(
       page({ body: "<h1>Camille</h1><p>Membre d'Axion-IA, depuis 2023, indépendante.</p>" }),
       { url: URL_PAGE },
     ).find((x) => x.code === "mot_interdit_visible");
     expect(d?.message).toContain("« membre »");
-    expect(d?.message).toContain("« Axion-IA » sans « .com »");
+    expect(d?.message).not.toContain("sans « .com »");
     expect(d?.message).toContain("« depuis 2023 »");
     expect(d?.message).toContain("« indépendant »");
   });

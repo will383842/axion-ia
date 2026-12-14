@@ -1,4 +1,3 @@
-import { corrigerMarque } from "@/lib/equipe/corriger-marque";
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 
 /**
@@ -7,15 +6,10 @@ import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-texte
  */
 export type ProfilTexte = "public" | "prive";
 
-const MARQUE_SEULE = /\bAxion-IA(?!\.com)/i;
-const MARQUE_LIBELLE = "« Axion-IA » sans « .com »";
-
 export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle: string }> = [
   // Décision n° 63 : « indépendant » n'est permis que sur la page de recrutement (jamais sous cette garde).
   { motif: /\bind[ée]pendante?s?\b/i, libelle: "« indépendant »" },
-  // Décision n° 57 : la marque s'écrit « Axion-IA.com », jamais « Axion-IA » seul (textes statiques).
-  // Les textes de personnes passent `marqueCorrigee: true` : corrigerMarque les répare (13/12/2026).
-  { motif: MARQUE_SEULE, libelle: MARQUE_LIBELLE },
+  // « Axion-IA » sans « .com » ne bloque plus (décision du 14/12/2026) : `normaliserMarque` le corrige.
   { motif: /\bapporteurs?\s+d'affaires\b/i, libelle: "« apporteur d'affaires »" },
   { motif: /\bcommerciale?s?\b|\bcommerciaux\b/i, libelle: "« commercial »" },
   { motif: /\bsalari[ée](?:e)?s?\b/i, libelle: "« salarié »" },
@@ -62,7 +56,6 @@ export function motsInterdits(
   profil: ProfilTexte,
   options?: {
     villePropre?: string | null;
-    marqueCorrigee?: boolean;
     /** Texte écrit par la personne : « commercial » et « couvre » (son passé) ne bloquent pas. */
     texteDePersonne?: boolean;
   },
@@ -73,13 +66,7 @@ export function motsInterdits(
     const propre = normaliser(texte);
     for (const v of VOCABULAIRE_PUBLIC_INTERDIT) {
       if (options?.texteDePersonne && LIBELLES_TOLERES_PERSONNE.has(v.libelle)) continue;
-      // Texte de personne : seules les occurrences que corrigerMarque répare sont neutralisées ;
-      // ce qu'elle laisse en place (et que la règle reconnaît encore) reste bloquant.
-      const cible =
-        options?.marqueCorrigee && v.libelle === MARQUE_LIBELLE
-          ? normaliser(corrigerMarque(texte))
-          : propre;
-      if (v.motif.test(cible)) trouves.push(v.libelle);
+      if (v.motif.test(propre)) trouves.push(v.libelle);
     }
   }
   return trouves;

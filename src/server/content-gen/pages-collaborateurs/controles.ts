@@ -53,7 +53,7 @@ const GARANTIE_EXACTE = new RegExp(
   "giu",
 );
 const INTERDITS_V3 =
-  /Axion-IA(?!\.com)|\bmembres?\b|ind[ée]pendant|depuis 202[3]|g[ée]n[ée]r[ée]e? par (?:l'|l’)?IA|chiffres?\s+d['’]affaires|\b12\s?h\s?(?:[-–à]|et)\s?15\s?h|bras droit IA[^.]{0,60}(?:gratuit|offert|payant|un an|1 an|12 mois)/i;
+  /\bmembres?\b|ind[ée]pendant|depuis 202[3]|g[ée]n[ée]r[ée]e? par (?:l'|l’)?IA|chiffres?\s+d['’]affaires|\b12\s?h\s?(?:[-–à]|et)\s?15\s?h|bras droit IA[^.]{0,60}(?:gratuit|offert|payant|un an|1 an|12 mois)/i;
 
 /** Mots entiers : « transformation » et « informations » ne sont PAS de la formation (\b ne sait pas lire les lettres accentuées). */
 const FORMATION =
@@ -161,12 +161,9 @@ export function controlerSection(
   }
   // « commercial » / « couvre » ne bloquent que s'ils ne figurent pas déjà dans le texte de la personne
   // (reprise fidèle de son passé) ; un agent ne peut pas les introduire.
-  const dansOrigine = new Set(
-    motsInterdits(origine, "public", { villePropre: opts.villePropre, marqueCorrigee: true }),
-  );
+  const dansOrigine = new Set(motsInterdits(origine, "public", { villePropre: opts.villePropre }));
   const interditsAmeliore = motsInterdits(amelioree, "public", {
     villePropre: opts.villePropre,
-    marqueCorrigee: true,
   }).filter((m) => !(LIBELLES_PERSONNE.has(m) && dansOrigine.has(m)));
   if (interditsAmeliore.length > 0) {
     c.push("mot_interdit");

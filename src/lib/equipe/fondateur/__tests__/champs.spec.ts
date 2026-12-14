@@ -81,9 +81,14 @@ describe("schéma strict", () => {
     "C'est gratuit",
     "À partir de 500 €",
     "Basé à Grenoble",
-    "Chez Axion-IA depuis longtemps",
   ])("garde lexicale : refuse « %s »", (texte) => {
     expect(SchemaContenuFondateur.safeParse({ declic: texte }).success).toBe(false);
+  });
+
+  it("« Axion-IA » sans « .com » est corrigé à l'enregistrement, jamais refusé", () => {
+    const r = SchemaContenuFondateur.safeParse({ declic: "Chez Axion-IA depuis longtemps" });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.declic).toBe("Chez Axion-IA.com depuis longtemps");
   });
 
   it("accepte « Axion-IA.com »", () => {

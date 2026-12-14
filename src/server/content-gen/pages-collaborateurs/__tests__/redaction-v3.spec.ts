@@ -143,7 +143,7 @@ describe("contrôles de formation (bloquants)", () => {
   it("interdits v3", () => {
     const o = "Je présente la Journée IA aux dirigeants de ma région.";
     const opts = { max: 800, villePropre: "Lyon", developpement: true, v3: true };
-    for (const x of ["Axion-IA seul", "membre du réseau", "depuis 2023", "indépendante"])
+    for (const x of ["membre du réseau", "depuis 2023", "indépendante"])
       expect(controlerSection("presentation", o, `${o} ${x}`, opts)).toContain(
         "positionnement_interdit",
       );

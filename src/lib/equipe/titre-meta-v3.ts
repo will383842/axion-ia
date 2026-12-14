@@ -9,6 +9,7 @@
  * contacter. Ville masquée : la région seule. Aucune formule interdite (prix, durée, « gratuit », etc.).
  */
 import { nomRegionDuDepartement } from "./departements";
+import { normaliserMarque } from "./normaliser-marque";
 
 export const TITRE_V3_MAX = 60;
 export const META_V3_MIN = 140;
@@ -27,7 +28,6 @@ export const INTERDITS_TITRE_META_V3: ReadonlyArray<RegExp> = [
   /genere par (l )?ia/,
   /grenobl/,
   /chiffre d affaires/,
-  /axion ia(?! com)/,
 ];
 
 /** Texte sans accent, minuscule, ponctuation → espaces (pour tester les interdits). */
@@ -41,9 +41,8 @@ export function normaliserV3(s: string): string {
     .trim();
 }
 
-/** Vrai si le texte contient une formule interdite, ou « Axion-IA » sans « .com ». */
+/** Vrai si le texte contient une formule interdite (« Axion-IA » sans « .com » est corrigé, pas bloqué). */
 export function contientInterditV3(texte: string): boolean {
-  if (/Axion-IA(?!\.com)/i.test(texte)) return true;
   const n = normaliserV3(texte).replace(/axion ia com/g, "axion ia com");
   return INTERDITS_TITRE_META_V3.some((re) => re.test(n));
 }
@@ -135,7 +134,7 @@ function lieuDe(e: EntreeTitreMetaV3): { ville: string; region: string } {
 
 /** Métier utilisable : non vide et sans formule interdite. */
 function metierDe(e: EntreeTitreMetaV3): string {
-  const m = (e.fonction ?? "").trim().replace(/\s+/g, " ");
+  const m = normaliserMarque((e.fonction ?? "").trim().replace(/\s+/g, " "));
   return m !== "" && !contientInterditV3(m) ? m : "";
 }
 
