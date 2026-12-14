@@ -1,7 +1,7 @@
 // @vitest-environment node
 // L'AFFICHE A4 de la Journée IA, version apporteur : rendu PDF « elle » et « lui », mots interdits, données
 // manquantes (ni photo ni téléphone), interrupteur éteint par défaut.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -276,6 +276,81 @@ describe("rendu PDF", () => {
     expect(sans.telephone).toBeNull();
     expect(sans.photo).toBeNull();
   }, 120_000);
+});
+
+/** « pdftotext » (poppler) est là ? Absent en CI : le test de zone de sécurité ÉCHOUE au lieu de passer en silence. */
+const POPPLER = spawnSync("pdftotext", ["-v"]).error === undefined;
+
+/** Les boîtes de chaque mot de chaque page (`pdftotext -bbox`), en mm depuis les bords : [gauche, haut, droite, bas]. */
+function distancesAuxBords(octets: Buffer): { page: number; mot: string; mm: number }[] {
+  const dossier = mkdtempSync(join(tmpdir(), "affiche-bbox-"));
+  try {
+    const f = join(dossier, "a.pdf");
+    writeFileSync(f, octets);
+    const xml = execFileSync("pdftotext", ["-bbox", f, "-"], { encoding: "utf8" });
+    const PT_EN_MM = 25.4 / 72;
+    const sortie: { page: number; mot: string; mm: number }[] = [];
+    let n = 0;
+    for (const p of xml.matchAll(/<page width="([\d.]+)" height="([\d.]+)">([\s\S]*?)<\/page>/g)) {
+      n += 1;
+      const L = Number(p[1]);
+      const H = Number(p[2]);
+      for (const w of (p[3] ?? "").matchAll(
+        /<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">(.*?)<\/word>/g,
+      )) {
+        const [x0, y0, x1, y1] = [w[1], w[2], w[3], w[4]].map(Number) as [
+          number,
+          number,
+          number,
+          number,
+        ];
+        sortie.push({
+          page: n,
+          mot: w[5] ?? "",
+          mm: Math.min(x0, y0, L - x1, H - y1) * PT_EN_MM,
+        });
+      }
+    }
+    return sortie;
+  } finally {
+    rmSync(dossier, { recursive: true, force: true });
+  }
+}
+
+describe("zone de sécurité de la page imprimeur : aucun texte à moins de 8 mm d'un bord", () => {
+  // Fond perdu 3 mm + zone de sécurité 5 mm (gabarit d'imprimeur). Mesuré sur le VRAI PDF, pas sur des constantes :
+  // les anciennes valeurs (bandeau du recto à 4,4 mm du haut, bande d'appel à 4,6 mm du bas) font rougir ce test.
+  it.each([
+    ["elle", "collaboratrice"],
+    ["lui", "collaborateur"],
+    ["sans palette", null],
+  ] as const)(
+    "%s : 8 mm au moins entre le moindre mot et le bord (recto et verso)",
+    async (_n, palette) => {
+      if (!POPPLER) {
+        if (process.env.CI) {
+          throw new Error(
+            "pdftotext (poppler-utils) absent : la zone de sécurité n'est pas vérifiée.",
+          );
+        }
+        return; // poste local sans poppler : rien à mesurer
+      }
+      const octets = await rendreAfficheJourneeIaPdf(
+        modeleAffiche({ ...DONNEES, palette }),
+        "imprimeur",
+      );
+      const mots = distancesAuxBords(octets);
+      expect(mots.length).toBeGreaterThan(100);
+      expect([...new Set(mots.map((m) => m.page))]).toEqual([1, 2]);
+      const pire = [...mots].sort((a, b) => a.mm - b.mm)[0]!;
+      // 0,01 mm de tolérance : arrondi des boîtes de pdftotext.
+      expect(
+        pire.mm,
+        `« ${pire.mot} » (page ${pire.page}) à ${pire.mm.toFixed(2)} mm`,
+      ).toBeGreaterThanOrEqual(7.99);
+    },
+    60_000,
+  );
 });
 
 describe("l'interrupteur de l'affiche : éteint par défaut", () => {

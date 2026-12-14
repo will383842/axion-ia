@@ -4235,7 +4235,7 @@ Base : la signature e-mail actuelle, mise à la charte :
 
 ### 13.10 Imprimés
 
-- **Cartes de visite** : plus tard, sur demande. Règles le moment venu : 85 × 55 mm, fond perdu 3 mm, socle et logo de la charte, « Axion-IA.com » en brique.
+- **Cartes de visite** : plus tard, sur demande. Règles le moment venu : 85 × 55 mm, fond perdu 1,5 mm (PDF 88 × 58 mm, gabarit Vistaprint), socle et logo de la charte, « Axion-IA.com » en brique.
 - **Kakémonos** : pas prévus pour l'instant.
 - **Flyers** (existants, `src/content/imprimes.ts`) : A5, 148 × 210 mm, 3 mm de fond perdu ; fichier à convertir en CMJN Fogra39 avant impression.
 - **Mini-grille** : épreuve imprimée vérifiée ; aucun bleu ; aucune revendication de certification non délivrée.
