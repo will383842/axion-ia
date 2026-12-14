@@ -27,7 +27,6 @@ describe("garde-independance", () => {
 
 describe("garde-independance : interdits du lot 10", () => {
   it.each([
-    ["Je suis chez axion-ia depuis peu.", "« Axion-IA » sans « .com »"],
     ["Je travaille ici depuis 2023.", "« depuis 2023 »"],
     ["Aucun gain garanti.", "« Aucun gain garanti »"],
     ["aucun gain garanti pour vous", "« Aucun gain garanti »"],
@@ -37,21 +36,10 @@ describe("garde-independance : interdits du lot 10", () => {
   ])("trouve : %s", (texte, libelle) => {
     expect(motsInterdits(texte, "public")).toContain(libelle);
   });
-  it("ne bloque pas « Axion-IA » seul dans un texte de personne (corrigé automatiquement)", () => {
-    expect(
-      motsInterdits("Avec Axion-IA, j'accompagne.", "public", { marqueCorrigee: true }),
-    ).toEqual([]);
-    expect(motsInterdits("Avec Axion-IA, j'accompagne.", "public")).not.toEqual([]);
-  });
-  it("rougit pour « axion-ia » en minuscules (texte statique)", () => {
-    expect(motsInterdits("Chez axion-ia à Lyon.", "public")).toContain(
-      "« Axion-IA » sans « .com »",
-    );
-  });
-  it("texte de personne : « axion-ia » / « AXION-IA » ne bloque pas, un fichier non réparable bloque", () => {
-    const o = { marqueCorrigee: true };
-    expect(motsInterdits("Chez axion-ia et AXION-IA-xxx.", "public", o)).toEqual([]);
-    expect(motsInterdits("Voir axion-ia.png", "public", o)).toContain("« Axion-IA » sans « .com »");
+  it("« Axion-IA » sans « .com » ne bloque plus, quel que soit le texte (décision du 14/12/2026)", () => {
+    expect(motsInterdits("Avec Axion-IA, j'accompagne.", "public")).toEqual([]);
+    expect(motsInterdits("Chez axion-ia à Lyon.", "public")).toEqual([]);
+    expect(motsInterdits("Voir axion-ia.png", "public")).toEqual([]);
   });
   it("laisse passer « Axion-IA.com » et un texte propre", () => {
     expect(motsInterdits("Je présente Axion-IA.com à Lyon.", "public")).toEqual([]);

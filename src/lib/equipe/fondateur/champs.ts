@@ -8,6 +8,8 @@
 // contenu vide, jamais d'exception).
 import { z } from "zod";
 
+import { normaliserMarque } from "../normaliser-marque";
+
 export const CLE_CONTENU_FONDATEUR = "equipe.fondateur.contenu";
 export const NB_REFUS_MAX = 3;
 
@@ -18,7 +20,6 @@ const INTERDITS: ReadonlyArray<[RegExp, string]> = [
   [/gratuit/i, "le mot « gratuit »"],
   [/\d\s?(€|euros?)/i, "un prix chiffré"],
   [/grenoble/i, "« Grenoble » (réservé aux mentions de siège)"],
-  [/axion-ia(?!\.com)/i, "« Axion-IA » sans « .com »"],
   [/[<>]/, "du HTML brut (« < » ou « > »)"],
 ];
 
@@ -26,13 +27,18 @@ const texte = (max: number) =>
   z
     .string()
     .trim()
-    .min(1)
-    .max(max)
-    .superRefine((s, ctx) => {
-      for (const [re, nom] of INTERDITS) {
-        if (re.test(s)) ctx.addIssue({ code: "custom", message: `Texte refusé : ${nom}.` });
-      }
-    });
+    .transform(normaliserMarque)
+    .pipe(
+      z
+        .string()
+        .min(1)
+        .max(max)
+        .superRefine((s, ctx) => {
+          for (const [re, nom] of INTERDITS) {
+            if (re.test(s)) ctx.addIssue({ code: "custom", message: `Texte refusé : ${nom}.` });
+          }
+        }),
+    );
 
 const jour = z
   .string()

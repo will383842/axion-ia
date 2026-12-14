@@ -27,7 +27,6 @@ export const INTERDITS_TITRE_META_V3: ReadonlyArray<RegExp> = [
   /genere par (l )?ia/,
   /grenobl/,
   /chiffre d affaires/,
-  /axion ia(?! com)/,
 ];
 
 /** Texte sans accent, minuscule, ponctuation → espaces (pour tester les interdits). */
@@ -41,9 +40,8 @@ export function normaliserV3(s: string): string {
     .trim();
 }
 
-/** Vrai si le texte contient une formule interdite, ou « Axion-IA » sans « .com ». */
+/** Vrai si le texte contient une formule interdite (« Axion-IA » sans « .com » est corrigé, pas bloqué). */
 export function contientInterditV3(texte: string): boolean {
-  if (/Axion-IA(?!\.com)/i.test(texte)) return true;
   const n = normaliserV3(texte).replace(/axion ia com/g, "axion ia com");
   return INTERDITS_TITRE_META_V3.some((re) => re.test(n));
 }

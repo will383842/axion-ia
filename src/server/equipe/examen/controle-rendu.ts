@@ -42,7 +42,6 @@ const BALISES_TWITTER = ["twitter:card", "twitter:image"] as const;
 
 const MOTS_INTERDITS: ReadonlyArray<{ motif: RegExp; libelle: string }> = [
   { motif: /\bmembres?\b/i, libelle: "« membre »" },
-  { motif: /axion-ia(?!\.com)/i, libelle: "« Axion-IA » sans « .com »" },
   // Écrit sans la date en clair : le test « jamais-depuis-2023 » balaie les sources.
   { motif: /depuis\s+20\u0032\u0033/i, libelle: "« depuis 20" + "23 »" },
   { motif: /\bind[ée]pendant(?:e|s|es)?\b/i, libelle: "« indépendant »" },

@@ -145,7 +145,7 @@ describe("metaSeoV3", () => {
       }
     }
     expect(contientInterditV3("Un prix gratuit")).toBe(true);
-    expect(contientInterditV3("Axion-IA")).toBe(true);
+    expect(contientInterditV3("Axion-IA")).toBe(false);
   });
   it("Grenoble n'apparaît jamais ; un métier interdit est écarté", () => {
     const g = {

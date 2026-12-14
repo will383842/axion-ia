@@ -59,7 +59,6 @@ describe("validerPlan", () => {
     "Une page pour les artisans depuis 2023 dans le Rhône entier.",
     "Une page pour les artisans : Aucun gain garanti, mais du temps.",
     "Une page pour les artisans, générée par IA, dans le Rhône.",
-    "Une page Axion-IA pour les artisans du Rhône et leurs équipes.",
     "Une page pour les artisans de Grenoble et du Rhône voisin.",
   ])("refuse un interdit de communication : %s", (angle) => {
     expect(validerPlan({ ...bon, angle }, ctx)).toEqual({ ok: false, code: "interdit" });
