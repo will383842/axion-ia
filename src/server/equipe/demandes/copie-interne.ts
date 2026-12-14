@@ -2,18 +2,23 @@
  * Copie interne d'un message écrit depuis la page d'un collaborateur.
  *
  * Le collaborateur ne reçoit le message que sous conditions (SIRET, entreprise libre, interrupteur) ;
- * Axion-IA.com, lui, doit TOUJOURS en avoir une copie complète, avec l'apporteur identifié. Le gabarit
- * d'alerte interne existant (`qualiopi-alerte-interne`) est réutilisé : aucun nouveau gabarit.
+ * Axion-IA.com, lui, doit TOUJOURS en avoir une copie complète, avec le collaborateur identifié.
  *
- * Jamais bloquant : cette fonction ne lève pas. Une erreur est journalisée (nom seul, jamais de
- * donnée personnelle) et envoyée à Sentry.
+ * RGPD : la copie part par le gabarit `alerte-demande-client` (boîte des alertes de clients), dont le
+ * payload est masqué en bloc avant Sentry (`sanitizeJobData`). Elle remplace, pour cette catégorie,
+ * le doublon générique (`doublerAlerteClient` ne double pas un message qui porte `pageDe`) : un seul
+ * e-mail interne par message. Idempotence : `equipe-copie-interne-<submissionId>`.
+ *
+ * Jamais bloquant : cette fonction ne lève pas. Un échec est journalisé avec son MOTIF SEUL (jamais
+ * de donnée personnelle) et envoyé à Sentry de même.
  */
 import * as Sentry from "@sentry/nextjs";
-import { adminPath } from "@/lib/admin-path";
-import { destinataireAlertesInternes } from "@/lib/destinataires-internes";
+import { destinataireAlertesClients } from "@/lib/destinataires-internes";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
-import { SITE_URL } from "@/lib/site-url";
+import { formatParisDateTime } from "@/server/notifications/format";
+import { lienConsole } from "@/server/notifications/personne";
+import { resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
 import { enqueueEmail } from "@/server/queue/queues";
 
 export interface ArgsCopieInterne {
@@ -25,6 +30,35 @@ export interface ArgsCopieInterne {
   visiteur: string;
   entreprise?: string | null;
   ville?: string | null;
+  email?: string | null;
+  telephone?: string | null;
+}
+
+/** Caractères de contrôle, retours à la ligne et séparateurs Unicode : jamais dans un objet d'e-mail. */
+const CONTROLE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g;
+export const nettoyerNom = (v: string): string =>
+  v.replace(CONTROLE, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * Repli `/contact?depuis=equipe-<slug>` : la source `equipe-page:<slug>` retrouve le membre publié
+ * et son apporteur. Introuvable ou en erreur : `null` (jamais d'exception).
+ */
+export async function resoudreMembreDepuisSource(
+  source: string | undefined | null,
+): Promise<{ slug: string; apporteurId: string } | null> {
+  const m = /^equipe-page:([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(source ?? "");
+  if (!m) return null;
+  try {
+    const r = await resoudreFicheEquipe(m[1]!);
+    if (!r || r.type !== "membre") return null;
+    const ligne = await prisma.teamMember.findFirst({
+      where: { slug: m[1]!, apporteurReseauId: { not: null } },
+      select: { apporteurReseauId: true },
+    });
+    return ligne?.apporteurReseauId ? { slug: m[1]!, apporteurId: ligne.apporteurReseauId } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Identifiant déterministe : un seul e-mail interne par demande, même en cas de double appel. */
@@ -50,36 +84,56 @@ export async function envoyerCopieInterne(
 ): Promise<{ mis: boolean; nom: string }> {
   let nom = "";
   try {
-    nom = await nomApporteur(args.apporteurId);
-    const lienDemandes = `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", "collaborateurs/demandes")}`;
+    nom = nettoyerNom(await nomApporteur(args.apporteurId));
+    const champ = (libelle: string, v: string | null | undefined): string | null =>
+      v && v.trim() ? `${libelle} : ${v.trim()}` : null;
     const lignes = [
-      `Page de : ${nom || "collaborateur non lisible"} (slug ${args.slug}, apporteurId ${args.apporteurId}).`,
-      `Écrit par : ${args.visiteur}${args.entreprise ? ` · ${args.entreprise}` : ""}${args.ville ? ` · ${args.ville}` : ""}.`,
-      `Message : « ${args.message} »`,
-      `Demandes reçues : ${lienDemandes}`,
-    ];
+      champ("Nom", args.visiteur),
+      champ("E-mail", args.email),
+      champ("Téléphone", args.telephone),
+      champ("Ville du client", args.ville),
+      champ("Entreprise", args.entreprise),
+      `Collaborateur : ${nom || "non lisible"} (${args.slug})`,
+      `apporteurId : ${args.apporteurId}`,
+      `Message :\n${args.message}`,
+    ].filter((l): l is string => l !== null);
     const r = await enqueueEmail(
-      "qualiopi-alerte-interne",
-      destinataireAlertesInternes(),
+      "alerte-demande-client",
+      destinataireAlertesClients(),
       "fr",
       {
-        niveau: "important",
-        code: "equipe_message_page",
-        titre: `Message depuis la page de ${nom || args.slug}`,
-        message: lignes.join(" "),
-        cibleType: "ApporteurReseau",
-        cibleId: args.apporteurId,
-        createdAt: new Date().toLocaleDateString("fr-FR"),
-        rubrique: "apporteurs",
-        chemin: `apporteurs/${args.apporteurId}`,
+        canal: "message",
+        typeDemande: "Message depuis la page d'un collaborateur",
+        nom: args.visiteur,
+        collaborateur: nom || args.slug,
+        recuLe: formatParisDateTime(new Date()),
+        lignes,
+        consoleUrl: lienConsole(`apporteurs/${args.apporteurId}`),
       },
       {
         jobId: jobIdCopieInterne(args.submissionId),
         entityType: "Submission",
         entityId: args.submissionId,
+        clientId: null,
       },
     );
-    return { mis: r.enqueued === true || r.garePourValidation === true, nom };
+    if (!r.enqueued) {
+      const motif = r.retenu
+        ? "retenu"
+        : r.corbeilleIndisponible
+          ? "corbeille indisponible"
+          : r.essaiBloque
+            ? "essai bloqué"
+            : r.garePourValidation
+              ? "garé au lieu de partir"
+              : "non enfilé";
+      console.warn("[equipe-copie-interne] non partie :", motif);
+      Sentry.captureMessage(`equipe-copie-interne non partie : ${motif}`, {
+        level: "warning",
+        tags: { action: "traiterContactUnifie", step: "copie-interne" },
+      });
+    }
+    return { mis: r.enqueued === true, nom };
   } catch (err) {
     console.error(
       "[equipe-copie-interne] non mise en file :",

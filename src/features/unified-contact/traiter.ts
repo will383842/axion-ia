@@ -34,7 +34,10 @@ import {
 import { unifiedContactSchemaHerite } from "./schema-herite";
 import { siretNet, siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { enregistrerDemandePage } from "@/server/equipe/demandes/enregistrer";
-import { envoyerCopieInterne } from "@/server/equipe/demandes/copie-interne";
+import {
+  envoyerCopieInterne,
+  resoudreMembreDepuisSource,
+} from "@/server/equipe/demandes/copie-interne";
 import { alerterDemandeARattraper } from "@/features/apporteurs-reseau/alerte-telegram";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -368,6 +371,26 @@ export async function traiterContactUnifie(
     let issueEquipe: IssueEquipe | null = null;
     let rappelLe: string | undefined;
     let nomCollaborateur = "";
+    // Repli `/contact?depuis=equipe-<slug>` : pas de rattachement serveur, mais la source
+    // `equipe-page:<slug>` retrouve le membre ; même copie interne (fail-soft).
+    let pageRepli: { slug: string; apporteurId: string } | null = null;
+    if (!equipe && data.source?.startsWith("equipe-page:")) {
+      pageRepli = await resoudreMembreDepuisSource(data.source);
+      if (pageRepli) {
+        const copie = await envoyerCopieInterne({
+          submissionId: submission.id,
+          slug: pageRepli.slug,
+          apporteurId: pageRepli.apporteurId,
+          message: data.message ?? "",
+          visiteur: nomComplet,
+          entreprise: data.companyName ?? null,
+          ville: data.ville ?? null,
+          email: data.email,
+          telephone,
+        });
+        nomCollaborateur = copie.nom;
+      }
+    }
     if (equipe) {
       let informe = false;
       // [DEM-1h] La fenêtre de 4 h de la personne s'ouvre pour une demande AVEC coordonnées (#7) ;
@@ -411,6 +434,8 @@ export async function traiterContactUnifie(
         visiteur: nomComplet,
         entreprise: data.companyName ?? null,
         ville: data.ville ?? null,
+        email: data.email,
+        telephone,
       });
       nomCollaborateur = copie.nom;
       issueEquipe = { prenom: equipe.prenom, informe, avecCoordonnees: false, rappelSouhaite };
@@ -450,7 +475,7 @@ export async function traiterContactUnifie(
         ...(data.subType ? { subType: data.subType } : {}),
         // Demande venue d'une page de collaborateur : une origine lisible, jamais `source`
         // (`equipe:<slug>` contient le prénom) ni aucune autre donnée du collaborateur.
-        ...(equipe
+        ...(equipe || data.source?.startsWith("equipe-page:")
           ? { origine: "page-collaborateur" }
           : data.source
             ? { source: data.source }
@@ -517,7 +542,9 @@ export async function traiterContactUnifie(
       // Prénom seul (le libellé « Page de » est ajouté par le format) + nom complet et identifiant réseau.
       ...(equipe
         ? { pageDe: `${nomCollaborateur || equipe.prenom} · apporteur ${equipe.apporteurId}` }
-        : {}),
+        : pageRepli
+          ? { pageDe: `${nomCollaborateur || pageRepli.slug} · apporteur ${pageRepli.apporteurId}` }
+          : {}),
       // Le type de demande en clair, pour toutes les catégories (« Formation
       // IA » et « Coaching 1 to 1 » partagent INTERVENTION_REQUEST_SUBMITTED).
       formType: data.type,
