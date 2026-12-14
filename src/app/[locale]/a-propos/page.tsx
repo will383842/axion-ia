@@ -573,7 +573,7 @@ export default async function About({ params }: Props) {
         {isFr ? (
           <p className="mt-8 text-center">
             <Link href="/equipe" className="text-terracotta underline">
-              Toute l'équipe d'Axion-IA.com, fondée par {FOUNDER.fullName}
+              Toute l’équipe d’Axion-IA.com, fondée par {FOUNDER.fullName}
             </Link>
           </p>
         ) : null}
