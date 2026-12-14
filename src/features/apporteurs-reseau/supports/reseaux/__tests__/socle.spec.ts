@@ -91,8 +91,8 @@ describe("zones", () => {
   });
 
   it("nom de fichier sans accent", () => {
-    expect(specVisuel("facebook", "banniere-telephone")!.nomFichier("Éloïse Çà")).toBe(
-      "axion-ia-com-facebook-banniere-telephone-eloise-ca.png",
+    expect(specVisuel("facebook", "couverture")!.nomFichier("Éloïse Çà")).toBe(
+      "axion-ia-com-facebook-couverture-eloise-ca.png",
     );
   });
 
@@ -258,7 +258,7 @@ describe("rendu", () => {
 
   it("inconnu, gabarit non écrit ou photo absente : null", async () => {
     expect(await rendreVisuel(CAMILLE, "facebook", "inconnu")).toBeNull();
-    expect(await rendreVisuel(CAMILLE, "facebook", "banniere-telephone")).not.toBeNull(); // gabarit écrit
+    expect(await rendreVisuel(CAMILLE, "facebook", "couverture")).not.toBeNull(); // gabarit écrit
     // Sans photo : le monogramme de l'initiale, pas de 404 (la photo réelle n'est exigée que par Google).
     expect(
       await rendreVisuel({ ...CAMILLE, jetonPhoto: null }, "facebook", "photo-profil"),

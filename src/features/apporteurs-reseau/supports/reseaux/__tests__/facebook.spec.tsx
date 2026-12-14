@@ -18,21 +18,23 @@ delaiRendu();
 
 describe("Facebook : fiche", () => {
   it("une seule couverture 1640 × 924 pour les deux appareils, zone sûre commune", () => {
-    for (const id of ["banniere-ordinateur", "banniere-telephone"]) {
-      const s = specVisuel("facebook", id)!;
-      expect([s.largeur, s.hauteur]).toEqual([1640, 924]);
-      expect(s.zoneUtile).toEqual({ x: 640, y: 170, l: 750, h: 580 });
-      expect(s.gabarit).toBe("facebook-couverture");
-      expect(s.repere).toBe("logo");
-    }
+    const s = specVisuel("facebook", "couverture")!;
+    expect([s.largeur, s.hauteur]).toEqual([1640, 924]);
+    expect(s.libelle).toBe("Couverture (ordinateur et téléphone)");
+    expect(s.zoneUtile).toEqual({ x: 640, y: 170, l: 750, h: 580 });
+    expect(s.gabarit).toBe("facebook-couverture");
+    expect(s.repere).toBe("logo");
+    // Un seul fichier : les deux recadrages (ordinateur ET téléphone) sont portés par la même spec.
+    expect(s.recadrages.map((r) => r.appareil).sort()).toEqual(["ordinateur", "telephone"]);
+    expect(specVisuel("facebook", "banniere-ordinateur")).toBeNull();
+    expect(specVisuel("facebook", "banniere-telephone")).toBeNull();
   });
 
-  it("visuels : photo de profil (logo, logo + cachet) puis les deux ids de couverture", () => {
+  it("visuels : photo de profil (logo, logo + cachet) puis la couverture unique", () => {
     expect(FACEBOOK.visuels.map((v) => v.id)).toEqual([
       "photo-profil",
       "photo-profil-cachet",
-      "banniere-ordinateur",
-      "banniere-telephone",
+      "couverture",
     ]);
     expect(FACEBOOK.champs[0]).toMatchObject({ longueur: "court", max: 101, lienPermis: false });
     expect(FACEBOOK.champLien).toBe("Liens");
@@ -62,5 +64,5 @@ describe("Facebook : fiche", () => {
 });
 
 describe("Facebook : rendu", () => {
-  testsVisuelsV41("facebook", ["photo-profil", "photo-profil-cachet", "banniere-ordinateur"]);
+  testsVisuelsV41("facebook", ["photo-profil", "photo-profil-cachet", "couverture"]);
 });

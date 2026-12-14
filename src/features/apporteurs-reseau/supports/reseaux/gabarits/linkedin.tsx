@@ -13,7 +13,7 @@ import { ZONE_LINKEDIN_BAS as B, ZONE_LINKEDIN_HAUT as H } from "../zones";
 
 /**
  * Bannière LinkedIn 1584 × 396 : UNE composition pour ordinateur et téléphone, ÉPURÉE. Rien dans les 28 % de gauche
- * (photo de profil sur ordinateur), marge de 8 % en haut et en bas, tout dans `ZONE_LINKEDIN` (x 460–1356 : la
+ * (photo de profil sur ordinateur), marge de 8 % en haut et en bas, tout dans `ZONE_LINKEDIN` (x 460–1316 : la
  * partie que le téléphone conserve aussi). Ni bandeau, ni carte, ni cachet.
  */
 async function banniere(ctx: ContexteGabarit) {

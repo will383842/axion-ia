@@ -45,7 +45,7 @@ export type NatureVisuel =
   | "photo-activite"; // Google Business
 
 export interface SpecVisuel {
-  /** Identifiant stable, utilisé dans l'URL de 59 : `<réseau>/<id>`. Ex. « banniere-telephone ». */
+  /** Identifiant stable, utilisé dans l'URL de 59 : `<réseau>/<id>`. Ex. « couverture ». */
   id: string;
   nature: NatureVisuel;
   appareil: Appareil;
@@ -70,7 +70,7 @@ export interface SpecVisuel {
   format: "png";
   /** Plafond d'octets du réseau (le plus strict des réseaux qui reçoivent ce fichier). */
   octetsMax: number;
-  /** Nom de fichier proposé au téléchargement, sans accent : « axion-ia-com-facebook-banniere-telephone-camille.png ». */
+  /** Nom de fichier proposé au téléchargement, sans accent : « axion-ia-com-facebook-couverture-camille.png ». */
   nomFichier: (prenom: string) => string;
   /** Clé du gabarit qui le dessine (registre de `rendu.ts`). */
   gabarit: CleGabarit;

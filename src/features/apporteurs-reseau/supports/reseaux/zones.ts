@@ -89,96 +89,87 @@ export const PHOTOS_PROFIL: readonly SpecVisuel[] = [PHOTO_PROFIL, PHOTO_PROFIL_
 export const ZONE_FACEBOOK_TEXTE = rect(640, 170, 750, 580);
 export const ZONE_FACEBOOK_PHOTO = rect(280, 170, 300, 380);
 const FB_ZONE = ZONE_FACEBOOK_TEXTE;
-function facebook(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel {
-  const ordi = id === "banniere-ordinateur";
-  return {
-    id,
-    nature: "banniere",
-    appareil: ordi ? "ordinateur" : "telephone",
-    libelle: ordi ? "Couverture pour ordinateur" : "Couverture pour téléphone",
-    usage: ordi
-      ? "Votre photo de couverture Facebook : la même image sert sur ordinateur et sur téléphone."
-      : "Votre photo de couverture Facebook : la même image sert sur téléphone et sur ordinateur.",
-    largeur: 1640,
-    hauteur: 924,
-    zoneUtile: FB_ZONE,
-    zonesSures: [ZONE_FACEBOOK_TEXTE, ZONE_FACEBOOK_PHOTO],
-    recadrages: [
-      {
-        appareil: "ordinateur",
-        visible: rect(0, 150, 1640, 624),
-        // Photo de profil ≈ Ø 336, centre (232, 744).
-        masquees: [rect(64, 576, 336, 198)],
-        largeurAffichee: 820,
-        forme: "rectangle",
-      },
-      {
-        appareil: "telephone",
-        visible: tout(1640, 924),
-        // Photo de profil ≈ Ø 546, centre (340, 827).
-        masquees: [rect(162, 554, 338, 86), rect(67, 640, 546, 284)],
-        largeurAffichee: 390,
-        forme: "rectangle",
-      },
-    ],
-    repere: "logo",
-    texteSurImage: true,
-    format: "png",
-    octetsMax: 8 * Mo,
-    nomFichier: nom(`facebook-${id}`),
-    gabarit: "facebook-couverture",
-  };
-}
+const FACEBOOK: SpecVisuel = {
+  id: "couverture",
+  nature: "banniere",
+  appareil: "les-deux",
+  libelle: "Couverture (ordinateur et téléphone)",
+  usage:
+    "Votre photo de couverture Facebook : un seul fichier, correct sur ordinateur et sur téléphone.",
+  largeur: 1640,
+  hauteur: 924,
+  zoneUtile: FB_ZONE,
+  zonesSures: [ZONE_FACEBOOK_TEXTE, ZONE_FACEBOOK_PHOTO],
+  recadrages: [
+    {
+      appareil: "ordinateur",
+      visible: rect(0, 150, 1640, 624),
+      // Photo de profil ≈ Ø 336, centre (232, 744).
+      masquees: [rect(64, 576, 336, 198)],
+      largeurAffichee: 820,
+      forme: "rectangle",
+    },
+    {
+      appareil: "telephone",
+      visible: tout(1640, 924),
+      // Photo de profil ≈ Ø 546, centre (340, 827).
+      masquees: [rect(162, 554, 338, 86), rect(67, 640, 546, 284)],
+      largeurAffichee: 390,
+      forme: "rectangle",
+    },
+  ],
+  repere: "logo",
+  texteSurImage: true,
+  format: "png",
+  octetsMax: 8 * Mo,
+  nomFichier: nom("facebook-couverture"),
+  gabarit: "facebook-couverture",
+};
 
-// ── LinkedIn : UNE composition 1584 × 396 pour les deux appareils (SPEC § 4.2) ────────────────
+// ── LinkedIn : UN SEUL fichier 1584 × 396 pour les deux appareils (SPEC § 4.2) ────────────────
 /**
  * Rien dans les 28 % de gauche (x < 444, photo de profil sur ordinateur), marge de 8 % en haut et en bas (y 32–364).
  * Sur téléphone la photo de profil monte jusqu'à x 574 dès y 197 : la rangée du haut (photo du visuel, prénom, logo)
- * s'étend dès x 460 jusqu'à y 186 ; l'étiquette, dessous, commence à x 580.
+ * s'étend de x 460 à 1316 (le téléphone garde jusqu'à 1356, 40 px de marge) jusqu'à y 186 ; l'étiquette, dessous, commence à x 580.
  */
-export const ZONE_LINKEDIN_HAUT = rect(460, 36, 896, 150);
+export const ZONE_LINKEDIN_HAUT = rect(460, 36, 856, 150);
 export const ZONE_LINKEDIN_BAS = rect(580, 188, 700, 176);
 const LI_ZONE_HAUTE = ZONE_LINKEDIN_HAUT;
-function linkedin(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel {
-  const ordi = id === "banniere-ordinateur";
-  return {
-    id,
-    nature: "banniere",
-    appareil: ordi ? "ordinateur" : "telephone",
-    libelle: ordi ? "Bannière pour ordinateur" : "Bannière pour téléphone",
-    usage: ordi
-      ? "Votre image de fond LinkedIn : la même image sert sur ordinateur et sur téléphone."
-      : "Votre image de fond LinkedIn : la même image sert sur téléphone et sur ordinateur.",
-    largeur: 1584,
-    hauteur: 396,
-    zoneUtile: LI_ZONE_HAUTE,
-    zonesSures: [ZONE_LINKEDIN_HAUT, ZONE_LINKEDIN_BAS],
-    recadrages: [
-      {
-        appareil: "ordinateur",
-        visible: tout(1584, 396),
-        // Photo de profil ≈ Ø 300, centre (197, 350).
-        masquees: [rect(47, 200, 300, 196)],
-        largeurAffichee: 804,
-        forme: "rectangle",
-      },
-      {
-        appareil: "telephone",
-        visible: rect(228, 0, 1128, 396),
-        // Photo de profil ≈ Ø 300, centre (424, 347).
-        masquees: [rect(274, 197, 300, 199)],
-        largeurAffichee: 390,
-        forme: "rectangle",
-      },
-    ],
-    repere: "logo",
-    texteSurImage: true,
-    format: "png",
-    octetsMax: 8 * Mo,
-    nomFichier: nom(`linkedin-${id}`),
-    gabarit: "linkedin-banniere",
-  };
-}
+const LINKEDIN: SpecVisuel = {
+  id: "banniere",
+  nature: "banniere",
+  appareil: "les-deux",
+  libelle: "Couverture (ordinateur et téléphone)",
+  usage: "Votre image de fond LinkedIn : un seul fichier, correct sur ordinateur et sur téléphone.",
+  largeur: 1584,
+  hauteur: 396,
+  zoneUtile: LI_ZONE_HAUTE,
+  zonesSures: [ZONE_LINKEDIN_HAUT, ZONE_LINKEDIN_BAS],
+  recadrages: [
+    {
+      appareil: "ordinateur",
+      visible: tout(1584, 396),
+      // Photo de profil ≈ Ø 300, centre (197, 350).
+      masquees: [rect(47, 200, 300, 196)],
+      largeurAffichee: 804,
+      forme: "rectangle",
+    },
+    {
+      appareil: "telephone",
+      visible: rect(228, 0, 1128, 396),
+      // Photo de profil ≈ Ø 300, centre (424, 347).
+      masquees: [rect(274, 197, 300, 199)],
+      largeurAffichee: 390,
+      forme: "rectangle",
+    },
+  ],
+  repere: "logo",
+  texteSurImage: true,
+  format: "png",
+  octetsMax: 8 * Mo,
+  nomFichier: nom("linkedin-banniere"),
+  gabarit: "linkedin-banniere",
+};
 
 // ── Instagram (pas de bannière : publication épinglée, plan E2) ───────────────────────────────
 /** Cadre 4:5 central (1080 × 1350 : y 45–1395) moins 80 px de marge. */
@@ -420,9 +411,9 @@ const GBP_PHOTO = gbp(
 
 /** Visuels PROPRES à chaque réseau (hors photo de profil, commune). */
 export const VISUELS_PAR_RESEAU: Readonly<Record<CleReseau, readonly SpecVisuel[]>> = {
-  facebook: [facebook("banniere-ordinateur"), facebook("banniere-telephone")],
+  facebook: [FACEBOOK],
   instagram: [IG_PUBLICATION, ...IG_A_LA_UNE],
-  linkedin: [linkedin("banniere-ordinateur"), linkedin("banniere-telephone")],
+  linkedin: [LINKEDIN],
   tiktok: [TT_PUBLICATION],
   "google-business": [GBP_LOGO, GBP_COUVERTURE, GBP_PHOTO],
 };

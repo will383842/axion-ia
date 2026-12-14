@@ -14,7 +14,7 @@ async function couverture(ctx: ContexteGabarit) {
     Arche(ctx, P.x, P.y, P.l, P.h, 1),
     Logo(ctx, T.x, T.y + 20, 220),
     Prenom(ctx, T.x, T.y + 140, 150, T.l),
-    Etiquette(ctx, T.x, T.y + 370, 60, T.l, { deuxLignes: true }),
+    Etiquette(ctx, T.x, T.y + 350, 56, T.l, { deuxLignes: true, lignesMax: 3 }),
   ]);
 }
 

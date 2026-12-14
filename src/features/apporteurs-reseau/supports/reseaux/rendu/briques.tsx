@@ -10,6 +10,7 @@ import type { CSSProperties, ReactElement, ReactNode } from "react";
 import satori from "satori";
 import { CONTOURS_DEPARTEMENTS } from "@/components/equipe/contours-departements";
 import { OFFRE_MARQUE, SOCLE_MARQUE, accrocheDe } from "../textes/accroche";
+import { couleursAffiche } from "../../affiche-journee-ia";
 import type { PersonneKit } from "../types";
 import type { ContexteGabarit } from "./contexte";
 import type { Mesureur } from "./mesure";
@@ -44,39 +45,46 @@ export interface FamilleKit {
   hA2: RVBA;
 }
 
-/** ELLE : prune + or. LUI : vert profond + anis. Clé = `PersonneKit.palette`. */
+const hexVersRvba = (hex: string, alpha: number): RVBA => [
+  parseInt(hex.slice(1, 3), 16),
+  parseInt(hex.slice(3, 5), 16),
+  parseInt(hex.slice(5, 7), 16),
+  alpha,
+];
+
+/**
+ * Les couleurs des bannières SONT celles de la famille de la personne (charte § 5.1) : on les LIT dans
+ * `couleursAffiche` (la même fonction que l'image de partage et l'affiche), on n'en tient pas une 2e table.
+ * ELLE : prune #8c1d5e + or #e5a419. LUI : vert profond #1c5b38 + anis #bcc93c. Accord non précisé : brique
+ * #b23f16 + safran #ffb000. Clé = `PersonneKit.palette`.
+ */
+function famille(
+  palette: PersonneKit["palette"],
+  accord: FamilleKit["accord"],
+  tendre: string,
+): FamilleKit {
+  const c = couleursAffiche(palette === "defaut" ? null : palette);
+  const h = c.halos;
+  const hA = hexVersRvba(h?.a ?? c.perso, palette === "collaborateur" ? 0.88 : 0.82);
+  return {
+    accord,
+    vif: c.perso,
+    solaire: c.clair,
+    tendre,
+    hA,
+    hB: hexVersRvba(h?.b ?? c.clair, palette === "collaborateur" ? 0.3 : 0.34),
+    hC: h
+      ? hexVersRvba(h.c, palette === "collaborateur" ? 0.66 : 0.78)
+      : hexVersRvba(SOCLE.mocha, 0.7),
+    hA2: [hA[0], hA[1], hA[2], +(hA[3] * 0.55).toFixed(3)],
+  };
+}
+
 export const FAMILLES_KIT: Readonly<Record<PersonneKit["palette"], FamilleKit>> = {
-  /** Couleurs par défaut du site (charte) : brique + or sur mocha. Kit sans page. */
-  defaut: {
-    accord: "",
-    vif: "#b23f16",
-    solaire: "#e5a419",
-    tendre: "#ffcfb0",
-    hA: [178, 63, 22, 0.82],
-    hB: [229, 164, 25, 0.34],
-    hC: [42, 37, 32, 0.7],
-    hA2: [178, 63, 22, 0.451],
-  },
-  collaboratrice: {
-    accord: "collaboratrice",
-    vif: "#8c1d5e",
-    solaire: "#e5a419",
-    tendre: "#ffcfb0",
-    hA: [140, 29, 94, 0.82],
-    hB: [229, 164, 25, 0.34],
-    hC: [178, 63, 22, 0.78],
-    hA2: [140, 29, 94, 0.451],
-  },
-  collaborateur: {
-    accord: "collaborateur",
-    vif: "#1c5b38",
-    solaire: "#bcc93c",
-    tendre: "#d4efb4",
-    hA: [28, 110, 66, 0.88],
-    hB: [188, 201, 60, 0.3],
-    hC: [178, 63, 22, 0.66],
-    hA2: [28, 110, 66, 0.484],
-  },
+  /** Kit sans page : brique + safran sur mocha (aucun accord connu). */
+  defaut: famille("defaut", "", "#ffcfb0"),
+  collaboratrice: famille("collaboratrice", "collaboratrice", "#ffcfb0"),
+  collaborateur: famille("collaborateur", "collaborateur", "#d4efb4"),
 };
 
 export const familleDe = (ctx: ContexteGabarit): FamilleKit => FAMILLES_KIT[ctx.p.palette];
@@ -303,12 +311,23 @@ export function Etiquette(
   y: number,
   taille: number,
   largeurMax = Number.POSITIVE_INFINITY,
-  { deuxLignes = false }: { deuxLignes?: boolean } = {},
+  { deuxLignes = false, lignesMax = 2 }: { deuxLignes?: boolean; lignesMax?: 2 | 3 } = {},
 ): ReactElement {
   const F = familleDe(ctx);
   const fin = `Axion-IA.com${ctx.p.lieu ? ` ${ctx.p.lieu}` : ""}`;
-  const lignes = deuxLignes && F.accord ? [F.accord, fin] : [`${F.accord} ${fin}`.trim()];
   const mesure = ctx.mesurer(700);
+  const uneLigne = [`${F.accord} ${fin}`.trim()];
+  const lieu = ctx.p.lieu ? ` ${ctx.p.lieu}` : "";
+  // Candidats, du plus court au plus haut : une ligne, deux lignes (accord / « Axion-IA.com à Lyon »), trois lignes
+  // (accord / « Axion-IA.com » / lieu : le lieu long d'un département, « dans le Rhône »). On prend le premier qui
+  // tient à la taille voulue : le texte garde sa taille plutôt que de rétrécir ; `deuxLignes` saute la première.
+  const candidats: string[][] = [];
+  if (!deuxLignes || !F.accord) candidats.push(uneLigne);
+  if (F.accord) candidats.push([F.accord, fin]);
+  if (F.accord && lieu && lignesMax >= 3) candidats.push([F.accord, "Axion-IA.com", lieu.trim()]);
+  const tient = (l: string[]) =>
+    Math.max(...l.map((x) => mesure(x, taille, -0.02))) + 1.4 * taille <= largeurMax;
+  const lignes = candidats.find(tient) ?? candidats.filter((c) => c.length <= lignesMax).at(-1)!;
   const plusLarge = (s: number) => Math.max(...lignes.map((l) => mesure(l, s, -0.02)));
   const t = ajuster(taille, largeurMax, (s) => plusLarge(s) + 1.4 * s);
   const w = plusLarge(t) + 1.4 * t;

@@ -31,7 +31,7 @@ vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => ({
   lirePersonneKit: vi.fn(async () => h.etat),
   kitDe: () => ({
     reseaux: [
-      { cle: "facebook", visuels: [{ id: "banniere-telephone" }, { id: "photo-profil" }] },
+      { cle: "facebook", visuels: [{ id: "couverture" }, { id: "photo-profil" }] },
       ...(h.google ? [{ cle: "google-business", visuels: [{ id: "photo-activite" }] }] : []),
     ],
   }),
@@ -50,8 +50,8 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { GET } from "./route";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
-const NOM = "axion-ia-com-facebook-banniere-telephone-lea.png";
-const appel = (reseau = "facebook", visuel = "banniere-telephone", q = "", id = ID) =>
+const NOM = "axion-ia-com-facebook-couverture-lea.png";
+const appel = (reseau = "facebook", visuel = "couverture", q = "", id = ID) =>
   GET(new Request(`https://axion-ia.com/x?${q}`), {
     params: Promise.resolve({ id, jeton: "jeton-valide", reseau, visuel }),
   });
@@ -76,14 +76,14 @@ beforeEach(() => {
 
 describe("les images du kit réseaux", () => {
   it("?apercu=1 : le WebP réduit du rendu d'aperçu, jamais le PNG ; le téléchargement n'est pas touché", async () => {
-    const rep = await appel("facebook", "banniere-telephone", "apercu=1");
+    const rep = await appel("facebook", "couverture", "apercu=1");
     expect(rep.status).toBe(200);
     expect(rep.headers.get("Content-Type")).toBe("image/webp");
     expect(h.appelsApercu).toHaveLength(1);
     expect(h.appels).toHaveLength(0);
-    const dl = await appel("facebook", "banniere-telephone", "apercu=1&dl=1");
+    const dl = await appel("facebook", "couverture", "apercu=1&dl=1");
     expect(dl.headers.get("Content-Type")).toBe("image/png");
-    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone"]);
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "couverture"]);
   });
 
   it("apporteur signé : PNG de rendreVisuelKit, privé, non indexé, nom fourni par l'API", async () => {
@@ -95,7 +95,7 @@ describe("les images du kit réseaux", () => {
     expect(r.headers.get("Content-Disposition")).toBe(`inline; filename="${NOM}"`);
     expect(r.headers.get("Content-Disposition")).not.toMatch(/Marchand/);
     // Un téléchargement ne passe jamais par la file des aperçus.
-    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "banniere-telephone"]);
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "couverture"]);
   });
 
   it("sans page : servi aussi, avec le prénom du dossier ; dossier retiré : 404", async () => {

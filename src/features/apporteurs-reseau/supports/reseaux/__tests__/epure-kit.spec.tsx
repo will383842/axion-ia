@@ -8,6 +8,7 @@ vi.mock("../rendu/photo", () => ({
     j ? (await import("./__fixtures__/controles-v41")).photoFictive() : null,
 }));
 
+import { couleursAffiche } from "../../affiche-journee-ia";
 import { SOCLE, FAMILLES_KIT } from "../rendu/briques";
 import { construireArbre, rendreVisuel } from "../rendu/rendu";
 import { MENTION_SANS_PAGE } from "../textes/descriptif";
@@ -33,10 +34,8 @@ const PERSONNES = [GAELLE, JULIEN, SANS_PAGE] as PersonneKit[];
 
 /** Tous les visuels image du kit (hors Google, qui n'a pas de texte de marque personnel). */
 const VISUELS: readonly (readonly [CleReseau, string, number, number])[] = [
-  ["facebook", "banniere-ordinateur", 1640, 924],
-  ["facebook", "banniere-telephone", 1640, 924],
-  ["linkedin", "banniere-ordinateur", 1584, 396],
-  ["linkedin", "banniere-telephone", 1584, 396],
+  ["facebook", "couverture", 1640, 924],
+  ["linkedin", "banniere", 1584, 396],
   ["instagram", "publication-epinglee", 1080, 1440],
   ["tiktok", "publication-epinglee", 1080, 1920],
   ["facebook", "photo-profil", 1080, 1080],
@@ -121,8 +120,8 @@ describe.each(PERSONNES.map((p) => [p.palette + "/" + p.nom, p] as const))(
   "kit épuré · zones sûres · %s",
   (_n, p) => {
     it.each([
-      ["facebook", "banniere-ordinateur"],
-      ["linkedin", "banniere-ordinateur"],
+      ["facebook", "couverture"],
+      ["linkedin", "banniere"],
       ["instagram", "publication-epinglee"],
       ["tiktok", "publication-epinglee"],
     ] as const)("%s : prénom, étiquette, logo, photo dans la zone sûre", async (reseau, id) => {
@@ -135,7 +134,7 @@ describe.each(PERSONNES.map((p) => [p.palette + "/" + p.nom, p] as const))(
     });
 
     it("Facebook : rien ne touche la photo de profil (ordinateur ET téléphone)", async () => {
-      const spec = specVisuel("facebook", "banniere-ordinateur") as SpecVisuel;
+      const spec = specVisuel("facebook", "couverture") as SpecVisuel;
       const b = await boitesDe((await construireArbre(p, spec))!);
       for (const r of spec.recadrages)
         for (const m of r.masquees)
@@ -144,16 +143,16 @@ describe.each(PERSONNES.map((p) => [p.palette + "/" + p.nom, p] as const))(
     });
 
     it("LinkedIn : rien dans la photo de profil du téléphone ni de l'ordinateur", async () => {
-      const spec = specVisuel("linkedin", "banniere-ordinateur") as SpecVisuel;
+      const spec = specVisuel("linkedin", "banniere") as SpecVisuel;
       const b = await boitesDe((await construireArbre(p, spec))!);
       for (const r of spec.recadrages)
         for (const m of r.masquees)
           for (const [k, boite] of contenu(b))
             expect(touche(boite!, m), `${k} / ${r.appareil}`).toBe(false);
-      // Le téléphone ne garde que x 228–1356.
+      // Le téléphone ne garde que x 228–1356 ; on garde 40 px de marge (1316).
       for (const [k, boite] of contenu(b)) {
         expect(boite!.x, k).toBeGreaterThanOrEqual(228);
-        expect(boite!.x + boite!.l, k).toBeLessThanOrEqual(1356);
+        expect(boite!.x + boite!.l, k).toBeLessThanOrEqual(1316);
       }
     });
 
@@ -164,14 +163,13 @@ describe.each(PERSONNES.map((p) => [p.palette + "/" + p.nom, p] as const))(
         for (const [k, boite] of contenu(b)) expect(touche(boite!, m), k).toBe(false);
     });
 
-    // Le lieu d'une personne sans ville est son département (« dans le Rhône ») : plus long, l'étiquette y rétrécit
-    // (jamais sous 60 % de sa taille). Le plancher de 56 px est tenu pour une ville ou une personne sans lieu.
-    (p.lieu?.startsWith("dans") ? it.skip : it)(
-      "texte principal ≥ 56 px à pleine échelle (prénom et étiquette)",
-      async () => {
+    // Le lieu d'une personne sans ville est son département (« dans le Rhône ») : l'étiquette passe sur deux lignes
+    // et garde le plancher de 56 px, comme pour une ville ou une personne sans lieu.
+    it("texte principal ≥ 56 px à pleine échelle (prénom et étiquette), lieu = ville ou département", async () => {
+      {
         for (const [reseau, id] of [
-          ["facebook", "banniere-ordinateur"],
-          ["linkedin", "banniere-ordinateur"],
+          ["facebook", "couverture"],
+          ["linkedin", "banniere"],
           ["instagram", "publication-epinglee"],
           ["tiktok", "publication-epinglee"],
         ] as const) {
@@ -179,10 +177,13 @@ describe.each(PERSONNES.map((p) => [p.palette + "/" + p.nom, p] as const))(
             (await construireArbre(p, specVisuel(reseau, id) as SpecVisuel))!,
           );
           expect(b.prenom!.taille!, `${reseau} prénom`).toBeGreaterThanOrEqual(56);
-          expect(b.etiquette!.taille!, `${reseau} étiquette`).toBeGreaterThanOrEqual(56);
+          // LinkedIn n'a pas la hauteur de trois lignes (zone basse y 188–364) : avec un département, l'étiquette y garde
+          // deux lignes et descend à 48 px au plus bas ; partout ailleurs le plancher est 56 px.
+          const plancher = reseau === "linkedin" && p.lieu?.startsWith("dans") ? 48 : 56;
+          expect(b.etiquette!.taille!, `${reseau} étiquette`).toBeGreaterThanOrEqual(plancher);
         }
-      },
-    );
+      }
+    });
 
     it("photo de profil : le logo ne recouvre pas le visage (tiers bas) et reste dans le carré", async () => {
       for (const id of ["photo-profil", "photo-profil-cachet"]) {
@@ -209,6 +210,25 @@ const contraste = (a: string, b: string): number => {
   const [x, y] = [lum(a), lum(b)].sort((u, v) => v - u);
   return (x! + 0.05) / (y! + 0.05);
 };
+
+describe("kit épuré · couleurs = famille de la personne (charte § 5.1)", () => {
+  const ATTENDU = [
+    ["f", "collaboratrice", "#8c1d5e", "#e5a419"],
+    ["m", "collaborateur", "#1c5b38", "#bcc93c"],
+    ["neutre", "defaut", "#b23f16", "#ffb000"],
+  ] as const;
+  it.each(ATTENDU)("profil %s : %s = %s + %s", (_n, palette, vif, solaire) => {
+    expect(FAMILLES_KIT[palette].vif).toBe(vif);
+    expect(FAMILLES_KIT[palette].solaire).toBe(solaire);
+  });
+  it("les bannières lisent la même fonction que l'image de partage et l'affiche", () => {
+    for (const [, palette] of ATTENDU) {
+      const c = couleursAffiche(palette === "defaut" ? null : palette);
+      expect(FAMILLES_KIT[palette].vif).toBe(c.perso);
+      expect(FAMILLES_KIT[palette].solaire).toBe(c.clair);
+    }
+  });
+});
 
 describe("kit épuré · contraste", () => {
   it("étiquette : texte sombre sur or / anis ≥ 4,5:1", () => {

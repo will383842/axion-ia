@@ -76,7 +76,9 @@ vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => {
         long: "Long démo",
       },
       reseaux: [
-        reseau("facebook", "Facebook", [spec("banniere-telephone", "Bannière pour téléphone")]),
+        reseau("facebook", "Facebook", [
+          spec("couverture", "Couverture (ordinateur et téléphone)"),
+        ]),
         reseau("instagram", "Instagram", []),
         reseau("linkedin", "LinkedIn", []),
         reseau("tiktok", "TikTok", []),
@@ -128,13 +130,13 @@ describe("la page « Mon kit réseaux »", () => {
       expect(x).toContain(`data-detail-reseau="${c}"`);
     expect(x).toContain('data-reseau="facebook"');
     expect(t).toContain("Ouvrez Facebook");
-    expect(x).toContain("/supports/kit-reseaux/facebook/banniere-telephone/png");
+    expect(x).toContain("/supports/kit-reseaux/facebook/couverture/png");
     expect(x).toContain("dl=1");
     // Aperçu image réduit (WebP), paresseux, au-dessus du bouton de téléchargement (qui reste).
     expect(x).toMatch(
-      /<img[^>]*src="[^"]*\/supports\/kit-reseaux\/facebook\/banniere-telephone\/png\?apercu=1"[^>]*loading="lazy"/,
+      /<img[^>]*src="[^"]*\/supports\/kit-reseaux\/facebook\/couverture\/png\?apercu=1"[^>]*loading="lazy"/,
     );
-    expect(x).toContain('data-apercu-visuel="banniere-telephone"');
+    expect(x).toContain('data-apercu-visuel="couverture"');
     expect(x.indexOf("data-apercu-visuel")).toBeLessThan(x.indexOf("dl=1"));
     // Les images avant le premier repli.
     expect(x.indexOf("data-apercu-visuel")).toBeLessThan(x.indexOf("<details"));
@@ -154,7 +156,7 @@ describe("la page « Mon kit réseaux »", () => {
     expect(x).toContain(`href="/apporteur/dossier/${ID}/jeton-valide/ma-page"`);
     expect(t).toContain("Créer ma page");
     expect(x).toContain('data-kit-sans-page="invitation"');
-    expect(x).toContain("/supports/kit-reseaux/facebook/banniere-telephone/png");
+    expect(x).toContain("/supports/kit-reseaux/facebook/couverture/png");
     expect(x).not.toContain("data-sans-photo");
     expect(x).toMatch(/value="https:\/\/axion-ia\.com"/);
     expect(x).not.toContain("/fr/equipe/");
