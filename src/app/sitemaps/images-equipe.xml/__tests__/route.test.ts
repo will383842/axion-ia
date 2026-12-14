@@ -89,11 +89,11 @@ describe("GET /sitemaps/images-equipe.xml", () => {
     expect(xml).not.toMatch(/membre/i);
   });
 
-  it("une fiche non indexable est absente", async () => {
+  it("une fiche pauvre (aucun élément propre) reste dans le plan, jamais cachée", async () => {
     base.findMany.mockResolvedValue([indexable, nonIndexable]);
     const xml = await (await GET()).text();
     expect(xml).toContain("camille-lyon");
-    expect(xml).not.toContain("paul-nantes");
+    expect(xml).toContain("paul-nantes");
   });
 
   it("une fiche indexable sans photo validée n'a pas d'entrée", async () => {

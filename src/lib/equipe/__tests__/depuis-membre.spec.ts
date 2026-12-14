@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
-import { evaluerIndexabilite } from "../donnees/indexabilite";
+import { evaluerCompletude } from "../donnees/indexabilite";
 import { fichePublique } from "../regles";
 import {
   ficheDepuisMembre,
@@ -51,7 +51,7 @@ function graphe(m: MembrePublic) {
   const { fiche, contenu } = ficheDepuisMembre(m);
   const publique = fichePublique(fiche)!;
   const g = buildGrapheCollaborateur(publique, contenu, {
-    indexable: evaluerIndexabilite(m).indexable,
+    indexable: evaluerCompletude(m).complete,
   });
   return { fiche, contenu, publique, g, person: g[0] as Record<string, unknown> };
 }

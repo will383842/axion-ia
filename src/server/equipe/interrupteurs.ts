@@ -356,7 +356,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.antiDoublonActif]: {
     nom: "Anti-doublon actif",
     allume: "une page trop ressemblante est réécrite de façon ciblée, puis bloquée si besoin",
-    eteint: "comportement actuel : mesure et `noindex` seulement, jamais bloquant",
+    eteint: "comportement actuel : mesure seulement, jamais bloquant",
   },
   [CLES_EQUIPE.accordV3]: {
     nom: "Accord v3 de publication",
@@ -452,7 +452,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   },
   [CLES_EQUIPE.antiDoublon]: {
     nom: "Contrôle anti-doublon",
-    allume: "ressemblance mesurée ; ≥ 30 % ⇒ `noindex` + avertissement",
+    allume: "ressemblance mesurée ; ≥ 30 % ⇒ simple constat (avertissement), jamais bloquant",
     eteint: "aucun calcul, aucun effet",
   },
   [CLES_EQUIPE.miniFicheCarte]: {

@@ -22,6 +22,7 @@ import {
   type ResultatDossier,
 } from "@/server/equipe/examen/dossier";
 import { gardesLegales } from "@/server/equipe/examen/gardes";
+import { controlerRendu } from "@/server/equipe/examen/controle-rendu";
 import { constatsDeMesures } from "@/server/equipe/examen/mesures";
 import { constatsMaillageZone, constatsSeoLocal } from "@/server/equipe/examen/seo-local";
 import { lirePlanLocal } from "../analyse-locale/analyser";
@@ -80,6 +81,7 @@ import {
   schemaEcriture,
   type VerdictEcriture,
 } from "./relecture-ecriture";
+import { rendrePagePublique } from "./rendu-page";
 import { lirePhotoP640, type ImagePourModele } from "./photo-vision";
 import { MAX_TOKENS_FIDELITE, MAX_TOKENS_REPRISE, reprendreSections } from "./reprendre";
 
@@ -97,10 +99,15 @@ export interface DepsExamen {
   construireDossier?: typeof construireDossierPage;
   /** Plan de l'analyste local (lot 8) ; `null` ou absent = pas de contrôle SEO local (lot 11). */
   planLocal?: (memberId: string, db: typeof prisma) => Promise<PlanLocal | null>;
+  /**
+   * HTML RENDU de la page (aperçu signé, lisible avant la publication) et son adresse publique (lot G3). Absent ou `null` : pas de contrôle du rendu.
+   * Les défauts sont des constats journalisés ; ils ne changent ni le verdict ni la publication.
+   */
+  htmlRendu?: (memberId: string) => Promise<{ html: string; url: string } | null>;
   maintenant?: () => Date;
 }
 
-const defaut = (): DepsExamen => ({
+export const depsExamenParDefaut = (): DepsExamen => ({
   db: prisma,
   appelerModele,
   interrupteurActif: () => interrupteurEquipeActif(CLES_EQUIPE.examenPages),
@@ -108,6 +115,7 @@ const defaut = (): DepsExamen => ({
   relectureEcritureActive: () => relectureEcritureActive(),
   lirePhoto: (memberId, db) => lirePhotoP640(memberId, db),
   planLocal: (memberId, db) => lirePlanLocal(memberId, db),
+  htmlRendu: (memberId) => rendrePagePublique(memberId),
 });
 
 const MAX_TOKENS_SPECIALISTE = 3000;
@@ -148,7 +156,7 @@ function classer(c: ConstatClasse): Constat | null {
 
 export async function executerExamen(
   examenId: string,
-  deps: DepsExamen = defaut(),
+  deps: DepsExamen = depsExamenParDefaut(),
 ): Promise<IssueExamen> {
   const { db } = deps;
   const maintenant = deps.maintenant ?? (() => new Date());
@@ -640,6 +648,23 @@ export async function executerExamen(
           ajouter(c);
         }
         for (const c of constatsMaillageZone({ departmentCode: m.departmentCode })) ajouter(c);
+      }
+      // Lot G3 : contrôle du HTML rendu. Constats informatifs : journalisés, jamais bloquants.
+      try {
+        const rendu = (await deps.htmlRendu?.(memberId)) ?? null;
+        if (rendu) {
+          const defauts = controlerRendu(rendu.html, { url: rendu.url });
+          if (defauts.length > 0) {
+            console.warn(
+              `[pages-collaborateurs] examen : ${defauts.length} défaut(s) du rendu (${defauts
+                .map((x) => x.code)
+                .join(", ")})`,
+            );
+          }
+        }
+      } catch (e) {
+        // Le contrôle du rendu n'a jamais le pouvoir de faire échouer l'examen, mais il ne se tait pas.
+        console.error("[pages-collaborateurs] examen : contrôle du rendu en erreur", e);
       }
       if (!dossier.indexation.visible) ajouter({ code: "seo_non_indexable", section: null });
       if (!dossier.photo.presente) ajouter({ code: "img_absente", section: null });

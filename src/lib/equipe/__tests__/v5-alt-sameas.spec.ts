@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
-import { evaluerIndexabilite } from "../donnees/indexabilite";
 import { fichePublique } from "../regles";
 import { ficheDepuisMembre, type MembrePublic } from "../depuis-membre";
 import { CAMILLE_V2 } from "../__fixtures__/camille-v2";
@@ -46,9 +45,7 @@ const m = (sur: Partial<MembrePublic> = {}): MembrePublic =>
 function tout(mem: MembrePublic) {
   const { fiche, contenu } = ficheDepuisMembre(mem);
   const publique = fichePublique(fiche)!;
-  const g = buildGrapheCollaborateur(publique, contenu, {
-    indexable: evaluerIndexabilite(mem).indexable,
-  });
+  const g = buildGrapheCollaborateur(publique, contenu);
   return { publique, person: g[0] as Record<string, unknown> };
 }
 

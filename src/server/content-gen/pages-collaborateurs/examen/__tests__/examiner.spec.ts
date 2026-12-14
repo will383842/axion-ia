@@ -323,6 +323,34 @@ describe("examen d'une page (orchestrateur)", () => {
     expect(b.examen["verdict"]).toBe("prete");
   });
 
+  it("3d · G3 : le contrôle du rendu est appelé avec la fiche examinée ; ses défauts sont journalisés, le verdict reste « prête »", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    const htmlRendu = vi.fn(async (_id: string) => ({
+      html: "<html><head><title>x</title></head><body><p>vide</p></body></html>",
+      url: "https://axion-ia.com/fr/equipe/camille-lyon",
+    }));
+    d.htmlRendu = htmlRendu;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await executerExamen(EXAMEN, d);
+    expect(htmlRendu).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls.flat().join(" ")).toContain("défaut(s) du rendu");
+    expect(b.examen["verdict"]).toBe("prete");
+    warn.mockRestore();
+  });
+
+  it("3e · G3 : un rendu qui plante est signalé (journal d'erreur), sans faire échouer l'examen", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    d.htmlRendu = async () => {
+      throw new Error("réseau");
+    };
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(await executerExamen(EXAMEN, d)).toBe("terminee");
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
+  });
+
   it("3 · tous propres ⇒ un tour, arbitre confirme ⇒ prête", async () => {
     const b = fausseBase();
     const { d, am } = deps(b, scenario(), [propre]);

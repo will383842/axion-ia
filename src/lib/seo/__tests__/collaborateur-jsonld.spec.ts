@@ -243,8 +243,8 @@ describe("builders génériques — autre collaborateur", () => {
     expect(avec.knowsAbout).toEqual(["Rédaction", "Devis"]);
   });
 
-  it("le FAQPage n'est émis que si la fiche est indexable", () => {
-    const sans = buildGrapheCollaborateur(publique!, contenu, { indexable: false });
+  it("le FAQPage dépend des réponses réelles, plus de l'ancienne indexabilité", () => {
+    const sans = buildGrapheCollaborateur(publique!, { ...contenu, faq: [] });
     expect(sans.map((n) => n["@type"])).not.toContain("FAQPage");
     expect(buildProfilePageCollaborateurJsonLd(publique!, contenu)["@id"]).toBe(
       `${SITE}/fr/equipe/camille#profilepage`,

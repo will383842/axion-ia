@@ -1043,6 +1043,21 @@ const nextConfig: NextConfig = {
       },
     );
   },
+  // Aperçu signé : la page publique reste en ISR ; seule l'adresse portant `?apercu=` est servie par la route
+  // dynamique `[slug]/apercu` (le jeton est vérifié là, jamais ici).
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/fr/equipe/:slug",
+          has: [{ type: "query", key: "apercu" }],
+          destination: "/fr/equipe/:slug/apercu",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       { source: "/:path*", headers: [...securityHeaders, ...cdnHeaders] },
@@ -1095,6 +1110,16 @@ const nextConfig: NextConfig = {
               "frame-ancestors 'none'",
             ].join("; "),
           },
+        ],
+      },
+      // Aperçu signé d'une fiche collaborateur (`?apercu=<jeton>`, contrôle du rendu avant publication) : jamais
+      // mis en cache, jamais indexé, quoi que dise la page. Placée APRÈS `/:path*` : la dernière règle gagne.
+      {
+        source: "/fr/equipe/:slug",
+        has: [{ type: "query", key: "apercu" }],
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
       // Logos et images des e-mails (`public/email/`) : publics, non sensibles. L'aperçu d'e-mail

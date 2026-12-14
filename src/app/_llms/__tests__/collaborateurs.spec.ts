@@ -68,7 +68,7 @@ describe("collaborateursPourLlms", () => {
     expect(await collaborateursPourLlms()).toEqual([]);
   });
 
-  it("fiche non indexable absente ; fiche indexable présente, ordre alphabétique des prénoms", async () => {
+  it("fiche pauvre présente aussi (jamais cachée) ; ordre alphabétique des prénoms", async () => {
     h.membres = [
       membre({ slug: "zoe" }),
       membre({
@@ -84,7 +84,7 @@ describe("collaborateursPourLlms", () => {
       membre({ slug: "camille" }),
     ];
     const l = await collaborateursPourLlms();
-    expect(l.map((x) => x.slug)).toEqual(["camille", "zoe"]);
+    expect(l.map((x) => x.slug)).toEqual(["camille", "pauvre", "zoe"]);
   });
 });
 

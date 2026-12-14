@@ -976,8 +976,7 @@ function buildPagesSitemap(
   });
   // L'auteur des articles est Williams Jullin : la cible du `@id` d'auteur est sa fiche, déjà
   // déclarée plus haut (`/fr/equipe/williams`).
-  // Fiches des collaborateurs publiés : SEULES les indexables (`evaluerIndexabilite`).
-  // Une fiche `noindex` reste visible sur le hub mais n'entre jamais ici. Base stub : liste vide.
+  // Fiches des collaborateurs publiés : toutes (jamais cachées des moteurs). Base stub : liste vide.
   for (const f of fichesEquipe) {
     entries.push({
       url: `${SITE_URL}/fr/equipe/${f.slug}`,

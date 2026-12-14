@@ -79,10 +79,22 @@ describe("generateMetadata /equipe/[slug]", () => {
     expect(m.alternates?.canonical).toBe("https://axion-ia.com/fr/equipe/camille");
   });
 
-  it("fiche sans consentement photo : noindex, follow", async () => {
-    resoudre.mockResolvedValue({ type: "membre", membre: membre({ photoConsentAt: null }) });
+  it("fiche pauvre, sans consentement photo ni éléments propres : index, follow quand même", async () => {
+    resoudre.mockResolvedValue({
+      type: "membre",
+      membre: membre({ photoConsentAt: null, photoKind: "avatar", bioMd: null, skills: [] }),
+    });
     const m = await generateMetadata({ params: params("camille") });
-    expect(m.robots).toEqual({ index: false, follow: true });
+    expect(JSON.stringify(m.robots)).not.toMatch(/noindex|"index":false/);
+  });
+
+  it("1 seul élément propre et 60 % de ressemblance : robots index, follow", async () => {
+    resoudre.mockResolvedValue({
+      type: "membre",
+      membre: membre({ bioMd: null, skills: ["a", "b", "c"], similariteMax: 0.6 }),
+    });
+    const m = await generateMetadata({ params: params("camille") });
+    expect(JSON.stringify(m.robots ?? "")).not.toMatch(/noindex|"index":false/);
   });
 
   it("introuvable : noindex, nofollow", async () => {

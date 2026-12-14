@@ -466,7 +466,7 @@ function secteurV2(n: 1 | 2 | 3): Question[] {
   ];
 }
 
-/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon la page resterait `noindex`). */
+/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon l'étape serait jugée incomplète). */
 const PARCOURS_MIN_V2 = 20;
 
 /** Titres et aides des groupes d'écran de « Ma page » (lus par B2b). */
