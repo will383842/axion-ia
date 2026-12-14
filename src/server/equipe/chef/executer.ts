@@ -38,7 +38,15 @@ export interface DepsChef {
   antiDoublonActif: () => Promise<boolean>;
   ameliorer: (ameliorationId: string) => Promise<unknown>;
   similarite: (ameliorationId: string) => Promise<unknown>;
-  examiner: (examenId: string) => Promise<unknown>;
+  examiner: (examenId: string, plan?: { analyseId: string | null }) => Promise<unknown>;
+  /**
+   * Étape 4 bis : interrupteur `equipe.analyse_locale`. Absent (anciens appelants) = éteint : aucune analyse.
+   */
+  analyseActive?: () => Promise<boolean>;
+  /** Pose la demande d'analyse locale (ligne `en_attente`) et rend son identifiant. */
+  demanderAnalyse?: (memberId: string) => Promise<string>;
+  /** Exécute l'analyse locale. Le plan est rangé en base et lu par l'examen (contrôles seo-local) ; jamais passé au rédacteur. */
+  analyser?: (ameliorationId: string) => Promise<unknown>;
   alerterPrete: (memberId: string) => Promise<unknown>;
   alerterBloquee: (memberId: string, motif: string) => Promise<unknown>;
   /** Lot 6 : coût vérifié AVANT chaque appel. `"cout"` : on s'arrête ; `null` : on peut y aller. */
@@ -77,6 +85,12 @@ export async function garderCoutReel(
   return (await mois(COUT_ETAPE_ESTIME_USD)) ? null : "cout";
 }
 
+/** Au-delà, l'analyse est abandonnée et la page continue sans plan. */
+const DELAI_ANALYSE_MS = 120_000;
+
+const moduleAnalyse = () =>
+  import("@/server/content-gen/pages-collaborateurs/analyse-locale/analyser");
+
 const defaut = (): DepsChef => ({
   db: prisma,
   interrupteurActif: () => interrupteurEquipeActif(CLES_EQUIPE.preparationAuto),
@@ -86,8 +100,15 @@ const defaut = (): DepsChef => ({
     (await import("@/server/content-gen/pages-collaborateurs/ameliorer")).executerAmelioration(id),
   similarite: async (id) =>
     (await import("@/server/content-gen/pages-collaborateurs/similarite")).executerSimilarite(id),
-  examiner: async (id) =>
-    (await import("@/server/content-gen/pages-collaborateurs/examen/examiner")).executerExamen(id),
+  examiner: async (id, plan) =>
+    (await import("@/server/content-gen/pages-collaborateurs/examen/examiner")).executerExamen(
+      id,
+      undefined,
+      plan,
+    ),
+  analyseActive: () => interrupteurEquipeActif(CLES_EQUIPE.analyseLocale),
+  demanderAnalyse: async (id) => (await moduleAnalyse()).demanderAnalyseLocale(id, "systeme"),
+  analyser: async (id) => (await moduleAnalyse()).executerAnalyseLocale(id),
   alerterPrete: async (id) =>
     (await import("@/server/equipe/chef/alertes")).alerterPageWebPrete(id),
   alerterBloquee: async (id, motif) => {
@@ -318,6 +339,68 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
       return await terminer("non_rendu", "examen_eteint", "repli");
     }
 
+    // 4 bis. analyse locale (lot P0-1) : un plan pour les contrôles seo-local de l'examen et le titre/méta. Il n'est PAS
+    // transmis au rédacteur (évite les textes copiés-collés). Éteint, en panne ou expiré : on continue SANS plan, jamais
+    // de blocage. Son coût est compté : l'analyste l'inscrit en `teamPageAmelioration` (lu par `garderCout`), et le
+    // contrôle de coût (plafond page, plafond du mois) passe AVANT l'appel comme pour toute étape.
+    // Seul le plan de CE cycle est lu par l'examen : `null` = aucun plan (panne, expiration, interrupteur éteint, reprise).
+    let planAnalyseId: string | null = null;
+    if (!repris.repris) {
+      let analyseOn = false;
+      try {
+        analyseOn = (await deps.analyseActive?.()) === true;
+      } catch {
+        analyseOn = false;
+      }
+      if (analyseOn && deps.demanderAnalyse && deps.analyser) {
+        const arret = await avantEtape();
+        if (arret) return arret;
+        let code = "ok";
+        let idAnalyse: string | null = null;
+        try {
+          const id = await deps.demanderAnalyse(memberId);
+          idAnalyse = id;
+          let minuteur: ReturnType<typeof setTimeout> | undefined;
+          const delai = new Promise<never>((_, rejeter) => {
+            minuteur = setTimeout(() => rejeter(new Error("expire")), DELAI_ANALYSE_MS);
+          });
+          try {
+            const issue = await Promise.race([deps.analyser(id), delai]);
+            if (issue === "terminee") planAnalyseId = id;
+            else code = "analyse_non_terminee";
+          } finally {
+            clearTimeout(minuteur);
+          }
+        } catch (e) {
+          code =
+            e instanceof Error && e.message === "expire" ? "analyse_expiree" : "analyse_erreur";
+        }
+        if (code !== "ok") {
+          planAnalyseId = null;
+          // Une analyse encore en cours est reprise : elle ne fera plus d'appel ni n'écrira de plan.
+          if (idAnalyse !== null) {
+            await db.teamPageAmelioration
+              .updateMany({
+                where: { id: idAnalyse, etat: { in: ["en_attente", "en_cours"] } },
+                data: { etat: "repli", motif: code.slice(0, 40), termineLe: new Date() },
+              })
+              .catch(() => undefined);
+          }
+          // Constat non bloquant : code seulement, aucun texte.
+          await db.teamMemberEvent
+            .create({
+              data: {
+                memberId,
+                action: "analyse_locale_ignoree",
+                actor: "systeme",
+                details: { chef: chefId, motif: code },
+              },
+            })
+            .catch(() => undefined);
+        }
+      }
+    }
+
     // 5. rédaction (`equipe.redaction_auto` est relu par `executerAmelioration` : éteint, les textes restent).
     // Au premier passage seulement : une reprise d'une tâche perdue repart de ce qui est déjà écrit.
     if (!repris.repris) {
@@ -378,7 +461,7 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
           select: { id: true },
         });
         examenId = x.id;
-        await deps.examiner(examenId);
+        await deps.examiner(examenId, { analyseId: planAnalyseId });
       } catch {
         await versLaConsole().catch(() => undefined);
         return await terminer("non_rendu", "examen_erreur", "repli");
