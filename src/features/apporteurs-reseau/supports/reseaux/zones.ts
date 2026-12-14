@@ -71,7 +71,7 @@ export const PHOTO_PROFIL_CACHET: SpecVisuel = {
   ...PHOTO_PROFIL,
   id: "photo-profil-cachet",
   libelle: "Photo de profil avec le logo et le cachet",
-  usage: "Votre photo de profil, avec le logo et le cachet « Réseau Axion-IA.com » de votre ville.",
+  usage: "Votre photo de profil, avec le logo et le cachet « Axion-IA.com » de votre ville.",
   repere: "logo+cachet",
   nomFichier: nom("photo-profil-cachet"),
   gabarit: "photo-profil-cachet",
@@ -81,7 +81,14 @@ export const PHOTO_PROFIL_CACHET: SpecVisuel = {
 export const PHOTOS_PROFIL: readonly SpecVisuel[] = [PHOTO_PROFIL, PHOTO_PROFIL_CACHET];
 
 // ── Facebook : UN fichier 1640 × 924 pour les deux appareils (SPEC § 4.3) ─────────────────────
-const FB_ZONE = rect(500, 170, 1120, 450);
+/**
+ * Bande centrale y 16–84 % (148–776) ET 70 % centraux en largeur (x 246–1394). La photo de profil recouvre le bas
+ * gauche : sur ordinateur x 64–400 dès y 576, sur téléphone x 67–613 dès y 554. Donc la photo du visuel reste AU-DESSUS
+ * de y 554 (colonne gauche), et le texte vit dans la colonne de droite, qui n'est jamais recouverte.
+ */
+export const ZONE_FACEBOOK_TEXTE = rect(640, 170, 750, 580);
+export const ZONE_FACEBOOK_PHOTO = rect(280, 170, 300, 380);
+const FB_ZONE = ZONE_FACEBOOK_TEXTE;
 function facebook(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel {
   const ordi = id === "banniere-ordinateur";
   return {
@@ -95,7 +102,7 @@ function facebook(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel 
     largeur: 1640,
     hauteur: 924,
     zoneUtile: FB_ZONE,
-    zonesSures: [FB_ZONE],
+    zonesSures: [ZONE_FACEBOOK_TEXTE, ZONE_FACEBOOK_PHOTO],
     recadrages: [
       {
         appareil: "ordinateur",
@@ -114,7 +121,7 @@ function facebook(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel 
         forme: "rectangle",
       },
     ],
-    repere: "logo+cachet",
+    repere: "logo",
     texteSurImage: true,
     format: "png",
     octetsMax: 8 * Mo,
@@ -124,8 +131,14 @@ function facebook(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel 
 }
 
 // ── LinkedIn : UNE composition 1584 × 396 pour les deux appareils (SPEC § 4.2) ────────────────
-const LI_ZONE_HAUTE = rect(244, 14, 1096, 166);
-const LI_ZONE_BASSE = rect(560, 180, 780, 120);
+/**
+ * Rien dans les 28 % de gauche (x < 444, photo de profil sur ordinateur), marge de 8 % en haut et en bas (y 32–364).
+ * Sur téléphone la photo de profil monte jusqu'à x 574 dès y 197 : la rangée du haut (photo du visuel, prénom, logo)
+ * s'étend dès x 460 jusqu'à y 186 ; l'étiquette, dessous, commence à x 580.
+ */
+export const ZONE_LINKEDIN_HAUT = rect(460, 36, 896, 150);
+export const ZONE_LINKEDIN_BAS = rect(580, 188, 700, 176);
+const LI_ZONE_HAUTE = ZONE_LINKEDIN_HAUT;
 function linkedin(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel {
   const ordi = id === "banniere-ordinateur";
   return {
@@ -139,7 +152,7 @@ function linkedin(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel 
     largeur: 1584,
     hauteur: 396,
     zoneUtile: LI_ZONE_HAUTE,
-    zonesSures: [LI_ZONE_HAUTE, LI_ZONE_BASSE],
+    zonesSures: [ZONE_LINKEDIN_HAUT, ZONE_LINKEDIN_BAS],
     recadrages: [
       {
         appareil: "ordinateur",
@@ -158,7 +171,7 @@ function linkedin(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel 
         forme: "rectangle",
       },
     ],
-    repere: "logo+cachet",
+    repere: "logo",
     texteSurImage: true,
     format: "png",
     octetsMax: 8 * Mo,
@@ -168,6 +181,8 @@ function linkedin(id: "banniere-ordinateur" | "banniere-telephone"): SpecVisuel 
 }
 
 // ── Instagram (pas de bannière : publication épinglée, plan E2) ───────────────────────────────
+/** Cadre 4:5 central (1080 × 1350 : y 45–1395) moins 80 px de marge. */
+export const ZONE_INSTAGRAM = rect(80, 125, 920, 1190);
 const IG_PUBLICATION: SpecVisuel = {
   id: "publication-epinglee",
   nature: "publication-epinglee",
@@ -176,7 +191,8 @@ const IG_PUBLICATION: SpecVisuel = {
   usage: "Une publication à épingler en haut de votre profil : elle joue le rôle de bannière.",
   largeur: 1080,
   hauteur: 1440,
-  zoneUtile: rect(80, 96, 920, 1248),
+  zoneUtile: ZONE_INSTAGRAM,
+  zonesSures: [ZONE_INSTAGRAM],
   recadrages: [
     {
       appareil: "telephone",
@@ -193,7 +209,7 @@ const IG_PUBLICATION: SpecVisuel = {
       forme: "rectangle",
     },
   ],
-  repere: "logo+cachet",
+  repere: "logo",
   texteSurImage: true,
   format: "png",
   octetsMax: 8 * Mo,
@@ -247,6 +263,8 @@ const IG_A_LA_UNE: readonly SpecVisuel[] = COUVERTURES_A_LA_UNE.map(([cle, mot])
 
 // ── TikTok (pas de bannière : publication épinglée, plan E2) ──────────────────────────────────
 const TT_GRILLE = rect(0, 240, 1080, 1440);
+/** Hauteur 13–78 % (250–1497), 12 % de marge de chaque côté (x 130–950) : rien dessous ni à droite. */
+export const ZONE_TIKTOK = rect(130, 250, 820, 1247);
 const TT_PUBLICATION: SpecVisuel = {
   id: "publication-epinglee",
   nature: "publication-epinglee",
@@ -256,13 +274,14 @@ const TT_PUBLICATION: SpecVisuel = {
     "Une publication en mode photo à épingler sur votre profil : elle joue le rôle de bannière.",
   largeur: 1080,
   hauteur: 1920,
-  zoneUtile: rect(60, 250, 870, 1270),
+  zoneUtile: ZONE_TIKTOK,
+  zonesSures: [ZONE_TIKTOK],
   recadrages: [
     {
       appareil: "telephone",
       visible: TT_GRILLE,
-      // Interface : haut 150, bas 400, droite 150.
-      masquees: [rect(0, 0, 1080, 150), rect(0, 1520, 1080, 400), rect(930, 0, 150, 1920)],
+      // Interface : haut ≈ 13 % (250), bas ≈ 22 % (1498–1920), droite ≈ 12 % (950–1080).
+      masquees: [rect(0, 0, 1080, 250), rect(0, 1498, 1080, 422), rect(950, 0, 130, 1920)],
       largeurAffichee: 390,
       forme: "rectangle",
     },
@@ -274,7 +293,7 @@ const TT_PUBLICATION: SpecVisuel = {
       forme: "rectangle",
     },
   ],
-  repere: "logo+cachet",
+  repere: "logo",
   texteSurImage: true,
   format: "png",
   octetsMax: 8 * Mo,

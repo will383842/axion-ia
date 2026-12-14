@@ -33,8 +33,8 @@ export const SOCLE = {
 
 type RVBA = readonly [number, number, number, number];
 export interface FamilleKit {
-  /** Mot devant « Axion-IA.com » dans l'étiquette ; « Réseau » pour le kit sans page (aucun accord connu). */
-  accord: "collaboratrice" | "collaborateur" | "Réseau";
+  /** Mot devant « Axion-IA.com » dans l'étiquette ; vide pour le kit sans page (aucun accord connu : « Axion-IA.com à Lyon »). */
+  accord: "collaboratrice" | "collaborateur" | "";
   vif: string;
   solaire: string;
   tendre: string;
@@ -48,7 +48,7 @@ export interface FamilleKit {
 export const FAMILLES_KIT: Readonly<Record<PersonneKit["palette"], FamilleKit>> = {
   /** Couleurs par défaut du site (charte) : brique + or sur mocha. Kit sans page. */
   defaut: {
-    accord: "Réseau",
+    accord: "",
     vif: "#b23f16",
     solaire: "#e5a419",
     tendre: "#ffcfb0",
@@ -292,41 +292,57 @@ export function Prenom(
 }
 
 // ── 3.3 étiquette ─────────────────────────────────────────────────────────────────────────────
-/** « collaboratrice Axion-IA.com à Lyon » : pilule −2° (`.sous`), fond or / anis, texte `#1a1815`. */
+/**
+ * « collaboratrice Axion-IA.com à Lyon » : pilule −2° (`.sous`), fond or / anis, texte `#1a1815`.
+ * `deuxLignes` : « collaboratrice » / « Axion-IA.com à Lyon » (formats étroits : le texte garde sa taille).
+ * La largeur ET la hauteur de la pilule sont écrites dans le style : les tests lisent les boîtes dans l'arbre.
+ */
 export function Etiquette(
   ctx: ContexteGabarit,
   x: number,
   y: number,
   taille: number,
   largeurMax = Number.POSITIVE_INFINITY,
+  { deuxLignes = false }: { deuxLignes?: boolean } = {},
 ): ReactElement {
-  const texte = `${familleDe(ctx).accord} Axion-IA.com${ctx.p.lieu ? ` ${ctx.p.lieu}` : ""}`;
+  const F = familleDe(ctx);
+  const fin = `Axion-IA.com${ctx.p.lieu ? ` ${ctx.p.lieu}` : ""}`;
+  const lignes = deuxLignes && F.accord ? [F.accord, fin] : [`${F.accord} ${fin}`.trim()];
   const mesure = ctx.mesurer(700);
-  const t = ajuster(taille, largeurMax, (s) => mesure(texte, s, -0.02) + 1.4 * s);
+  const plusLarge = (s: number) => Math.max(...lignes.map((l) => mesure(l, s, -0.02)));
+  const t = ajuster(taille, largeurMax, (s) => plusLarge(s) + 1.4 * s);
+  const w = plusLarge(t) + 1.4 * t;
+  const h = t * 1.12 * lignes.length + t * 0.6;
   return D(
     {
       position: "absolute",
       left: x,
       top: y,
+      flexDirection: "column",
       padding: `${t * 0.28}px ${t * 0.7}px ${t * 0.32}px`,
-      width: mesure(texte, t, -0.02) + 1.4 * t,
-      borderRadius: 999,
-      background: familleDe(ctx).solaire,
+      width: w,
+      height: h,
+      borderRadius: lignes.length > 1 ? t * 0.9 : 999,
+      background: F.solaire,
       color: SOCLE.texte,
       fontFamily: "Manrope",
       fontWeight: 700,
       fontSize: t,
       lineHeight: 1.12,
-      letterSpacing: `${(-0.02 + mesure.crenage(texte) / [...texte].length) * t}px`,
       whiteSpace: "nowrap",
-      transform: rotationExacte(
-        -2,
-        x + (mesure(texte, t, -0.02) + 1.4 * t) / 2,
-        y + (t * 1.12 + t * 0.6) / 2,
-      ),
+      transform: rotationExacte(-2, x + w / 2, y + h / 2),
       boxShadow: OMBRE(),
     },
-    texte,
+    lignes.map((l, i) =>
+      D(
+        {
+          letterSpacing: `${(-0.02 + mesure.crenage(l) / [...l].length) * t}px`,
+          whiteSpace: "nowrap",
+        },
+        l,
+        `e${i}`,
+      ),
+    ),
   );
 }
 
@@ -419,7 +435,7 @@ const larg = (c: string): number =>
 const cachets = new Map<string, Promise<ReactElement>>();
 
 /**
- * Cachet rond brique « Réseau Axion-IA.com · Lyon · » avec le A. Commun aux deux familles.
+ * Cachet rond brique « Axion-IA.com · Lyon · » avec le A. Commun aux deux familles.
  *
  * Le texte circulaire est posé lettre par lettre (satori ne sait pas `textPath`), puis les lettres sont dessinées
  * dans leur PROPRE image, à l'origine, et collées sur le disque : mesuré, satori fait pivoter un texte autour d'un
@@ -434,9 +450,7 @@ export function Cachet(
   rot = -12,
   { texte = true }: { texte?: boolean } = {},
 ): Promise<ReactElement> {
-  const lettres = texte
-    ? `Réseau Axion-IA.com · ${ctx.p.lieuCourt ? `${ctx.p.lieuCourt} · ` : ""}`
-    : "";
+  const lettres = texte ? `Axion-IA.com · ${ctx.p.lieuCourt ? `${ctx.p.lieuCourt} · ` : ""}` : "";
   const cle = `${lettres}|${d}|${rot}|${texte}`;
   let anneau = cachets.get(cle);
   if (!anneau) {
@@ -801,7 +815,7 @@ export function AnneauxLogo(ctx: ContexteGabarit, cx: number, cy: number, R: num
       {Anneaux(ctx, cx, cy, R)}
     </div>,
     <div key="l" style={{ display: "flex" }}>
-      {LogoCentre(ctx, cx, cy + (350 * R) / 540, (660 * R) / 540)}
+      {LogoCentre(ctx, cx, cy + (392 * R) / 540, (560 * R) / 540)}
     </div>,
   ]);
 }

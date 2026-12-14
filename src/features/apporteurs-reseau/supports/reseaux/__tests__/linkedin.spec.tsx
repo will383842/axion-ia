@@ -23,8 +23,8 @@ describe("LinkedIn · fiche", () => {
       expect([s.largeur, s.hauteur]).toEqual([1584, 396]);
       expect(s.gabarit).toBe("linkedin-banniere");
       expect(s.zonesSures).toEqual([
-        { x: 244, y: 14, l: 1096, h: 166 },
-        { x: 560, y: 180, l: 780, h: 120 },
+        { x: 460, y: 36, l: 896, h: 150 },
+        { x: 580, y: 188, l: 700, h: 176 },
       ]);
     }
     expect(LINKEDIN.visuels.map((v) => v.id)).toEqual(

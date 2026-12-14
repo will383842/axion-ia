@@ -21,9 +21,9 @@ describe("Facebook : fiche", () => {
     for (const id of ["banniere-ordinateur", "banniere-telephone"]) {
       const s = specVisuel("facebook", id)!;
       expect([s.largeur, s.hauteur]).toEqual([1640, 924]);
-      expect(s.zoneUtile).toEqual({ x: 500, y: 170, l: 1120, h: 450 });
+      expect(s.zoneUtile).toEqual({ x: 640, y: 170, l: 750, h: 580 });
       expect(s.gabarit).toBe("facebook-couverture");
-      expect(s.repere).toBe("logo+cachet");
+      expect(s.repere).toBe("logo");
     }
   });
 

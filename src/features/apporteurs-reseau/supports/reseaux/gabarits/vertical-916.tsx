@@ -3,9 +3,6 @@ import {
   Anneaux,
   Boite,
   Arche,
-  CarteDep,
-  CarteMetier,
-  Cachet,
   Etiquette,
   FondHeros,
   Logo,
@@ -14,8 +11,6 @@ import {
   Picto,
   Prenom,
   Racine,
-  RubanOffre,
-  RubanSocle,
   SOCLE,
   Texte,
   familleDe,
@@ -26,23 +21,20 @@ import {
   type Lueur,
 } from "../rendu/briques";
 import type { ContexteGabarit, RegistreGabarits } from "../rendu/contexte";
-import { COUVERTURES_A_LA_UNE, type CleALaUne } from "../zones";
+import { COUVERTURES_A_LA_UNE, ZONE_TIKTOK, type CleALaUne } from "../zones";
 
-/** TikTok : publication à épingler 1080 × 1920 (SPEC § 4.6). Tout dans `x 60–930, y 250–1520`. */
+/**
+ * TikTok : publication à épingler 1080 × 1920, ÉPURÉE : logo, photo, prénom, étiquette. Tout dans `ZONE_TIKTOK`
+ * (y 13–78 % de la hauteur, 12 % de marge de chaque côté) : l'interface couvre le haut, le bas et la droite.
+ */
 async function tiktok(ctx: ContexteGabarit) {
-  const F = familleDe(ctx);
-  const avecMetier = Boolean(ctx.p.metier);
+  const z = ZONE_TIKTOK;
   return Racine(ctx, [
-    FondHeros(1080, 1920, F, { pas: 12 }),
-    RubanSocle(ctx, -80, 1556, 1240, 72, 2.4, 32, 90),
-    Arche(ctx, 176, 330, 560, 740, 1.5),
-    CarteDep(ctx, 62, 820, 240, 272, 1.3, -5),
-    avecMetier ? CarteMetier(ctx, 668, 880, 236, 206, 1.3, 4) : null,
-    avecMetier ? await Cachet(ctx, 700, 380, 196, -12) : await Cachet(ctx, 790, 1000, 230, -12),
-    Logo(ctx, 62, 252, 220),
-    Prenom(ctx, 64, 1122, 186, 860),
-    Etiquette(ctx, 60, 1346, 46, 860),
-    RubanOffre(ctx, -80, 1470, 1240, 74, -2.8, 32, 40),
+    FondHeros(1080, 1920, familleDe(ctx), { pas: 12 }),
+    Logo(ctx, z.x, z.y + 10, 260),
+    Arche(ctx, z.x + (z.l - 420) / 2, z.y + 160, 420, 560, 1.2),
+    Prenom(ctx, z.x, z.y + 760, 180, z.l),
+    Etiquette(ctx, z.x, z.y + 1000, 56, z.l, { deuxLignes: true }),
   ]);
 }
 
