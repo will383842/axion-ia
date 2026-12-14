@@ -6,6 +6,7 @@ import { getRegionByDepartement } from "@/content/villes/core";
 import { localiserDansDepartement, nomDepartement } from "@/lib/equipe/departements";
 import { codeDepartementNormal } from "@/lib/equipe/departements-limitrophes";
 import { titreDeSection } from "@/lib/equipe/sections-page";
+import { zoneIntervention } from "@/lib/equipe/zone-intervention";
 import type { Accord } from "@/lib/equipe/types";
 import { aUnContour, villesDuDepartement, type VilleDeCarte } from "./CarteDepartement";
 import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
@@ -37,9 +38,16 @@ export function ZoneCollaborateur({
   const endroit = villeChoisie
     ? aVille(villeChoisie)
     : (localiserDansDepartement(departement) ?? null);
-  const phrase = endroit
-    ? `${prenom} intervient ${endroit} et partout en France avec Axion-IA.com.`
-    : `${prenom} intervient partout en France avec Axion-IA.com.`;
+  const zoneRegion = zoneIntervention({
+    departement,
+    ville: villeChoisie,
+    afficherVille: villeChoisie !== null,
+  });
+  const phrase = zoneRegion
+    ? `${prenom} intervient dans toute la région ${zoneRegion.regionNom}${villeChoisie && endroit ? `, dont ${endroit}` : ""}, et partout en France avec Axion-IA.com.`
+    : endroit
+      ? `${prenom} intervient ${endroit} et partout en France avec Axion-IA.com.`
+      : `${prenom} intervient partout en France avec Axion-IA.com.`;
   const lienVille = villeChoisie && v2.villeIndexee ? v2.villeIndexee : null;
   const lienRegion =
     v2.regionSlug && v2.regionNom ? { slug: v2.regionSlug, nom: v2.regionNom } : null;
@@ -84,6 +92,27 @@ export function ZoneCollaborateur({
             {villes.map((v) => (
               <li key={v.nom}>
                 <span className="pil">{v.nom}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {zoneRegion && zoneRegion.villes.length > 0 ? (
+          <ul className="zp" aria-label={`Grandes villes de la région ${zoneRegion.regionNom}`}>
+            {zoneRegion.villes.map((v) => (
+              <li key={v.nom}>
+                {v.page && v.slug ? (
+                  <Link
+                    className="pil"
+                    href={{
+                      pathname: "/implantations/[region]/[ville]",
+                      params: { region: zoneRegion.regionSlug, ville: v.slug },
+                    }}
+                  >
+                    {v.nom}
+                  </Link>
+                ) : (
+                  <span className="pil">{v.nom}</span>
+                )}
               </li>
             ))}
           </ul>

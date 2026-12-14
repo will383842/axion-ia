@@ -24,6 +24,7 @@ import {
 import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe";
 import { LIBELLE_PLUME_IA, idNoeudPlumeIa } from "@/lib/seo/plume-ia";
 import { nomDepartementSansArticle, nomRegionDuDepartement } from "@/lib/equipe/departements";
+import { zoneIntervention } from "@/lib/equipe/zone-intervention";
 import { codeDepartementConnu, regionsFrance, villeAffichable } from "@/lib/equipe/presence";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
@@ -119,7 +120,7 @@ function workLocationV2(fiche: FichePublique): Noeud | null {
  * département, la région, puis « France » (la personne intervient partout en France). Ville masquée :
  * département puis France, sans région. Jamais de `LocalBusiness` ni d'adresse.
  */
-function areaServedV2(fiche: FichePublique): Noeud[] {
+export function areaServedV2(fiche: FichePublique): Noeud[] {
   const zones: Noeud[] = [];
   const dep = departementSansArticle(fiche.departement);
   if (fiche.ville) zones.push({ "@type": "City", name: fiche.ville });
@@ -127,10 +128,25 @@ function areaServedV2(fiche: FichePublique): Noeud[] {
   if (dep && dep.trim().toLowerCase() !== (fiche.ville ?? "").trim().toLowerCase()) {
     zones.push({ "@type": "AdministrativeArea", name: dep });
   }
-  const region = fiche.ville ? nomRegionDuDepartement(fiche.departement) : null;
-  if (region) zones.push({ "@type": "AdministrativeArea", name: region });
+  // G9 : toute la région, puis ses grandes villes (la ville masquée n'y figure jamais : `fiche.ville` est
+  // vide, et les grandes villes sont des données publiques de la région).
+  const zone = zoneIntervention({
+    departement: fiche.departement,
+    ville: fiche.ville,
+    afficherVille: true,
+  });
+  if (zone) {
+    zones.push({ "@type": "AdministrativeArea", name: zone.regionNom });
+    for (const v of zone.villes) zones.push({ "@type": "City", name: v.nom });
+  }
   zones.push({ "@type": "Country", name: "France" });
-  return zones;
+  const vus = new Set<string>();
+  return zones.filter((n) => {
+    const cle = `${String(n["@type"])}|${String(n["name"]).toLowerCase()}`;
+    if (vus.has(cle)) return false;
+    vus.add(cle);
+    return true;
+  });
 }
 
 /**

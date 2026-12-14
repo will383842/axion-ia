@@ -75,12 +75,19 @@ describe("L4 : lieu complet (ville, département, région)", () => {
       "Nantes",
       "Loire-Atlantique",
       "Pays de la Loire",
+      "Angers",
+      "Le Mans",
+      "Saint-Nazaire",
+      "La Roche-sur-Yon",
+      "Cholet",
+      "Saint-Herblain",
+      "Les Sables-d'Olonne",
       "France",
     ]);
     expect(JSON.stringify(noeud)).not.toContain("PostalAddress");
   });
 
-  it("JSON-LD ville masquée : pas de City, pas de région fuyante dans areaServed, département seul", () => {
+  it("JSON-LD ville masquée : workLocation = département ; areaServed = région et grandes villes (G9)", () => {
     const fiche = {
       ...masquee,
       slug: "camille-loire-atlantique",
@@ -94,12 +101,12 @@ describe("L4 : lieu complet (ville, département, région)", () => {
       liens: {},
     } as never) as Record<string, unknown>;
     const texte = JSON.stringify(noeud);
-    expect(texte).not.toContain('"City"');
-    expect(texte).not.toContain("Nantes");
-    expect(texte).not.toContain("Pays de la Loire");
+    expect((noeud.workLocation as Record<string, unknown>)["@type"]).toBe("AdministrativeArea");
+    expect(texte).not.toContain("PostalAddress");
     const zones = (noeud.areaServed as Array<{ name: string }>).map((z) => z.name);
     expect(zones).toContain("Loire-Atlantique");
-    expect(zones).not.toContain("Pays de la Loire");
+    expect(zones).toContain("Pays de la Loire");
+    expect(zones).toContain("Angers");
   });
   it("Corse : Ajaccio → 2A Corse-du-Sud, région Corse", () => {
     expect(libelleLieuComplet("Ajaccio", "2A")).toBe("Ajaccio, Corse-du-Sud (2A), Corse");
