@@ -15,6 +15,7 @@ export { lirePersonneKit } from "./personne";
 export type * from "./types";
 export type { ApercuKit };
 export { CLES_RESEAUX } from "./types";
+export { idVisuelActuel } from "./zones";
 
 /**
  * Rendu d'un visuel. `null` = visuel inconnu ou pas encore disponible : la route répond 404.

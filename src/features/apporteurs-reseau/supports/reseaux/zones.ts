@@ -426,10 +426,15 @@ const ANCIENS_IDENTIFIANTS: Readonly<Record<string, string>> = {
   "linkedin/banniere-telephone": "banniere",
 };
 
+/** Identifiant d'aujourd'hui pour un identifiant demandé : l'ancien est traduit, tout autre passe tel quel. */
+export function idVisuelActuel(reseau: CleReseau, idDemande: string): string {
+  return ANCIENS_IDENTIFIANTS[`${reseau}/${idDemande}`] ?? idDemande;
+}
+
 /** Cherche un visuel d'un réseau (photo de profil comprise) ; `null` si inconnu. */
 export function specVisuel(reseau: CleReseau, idDemande: string): SpecVisuel | null {
   // Anciens identifiants (un fichier par appareil) : ils mènent au fichier unique d'aujourd'hui, sans 404.
-  const id = ANCIENS_IDENTIFIANTS[`${reseau}/${idDemande}`] ?? idDemande;
+  const id = idVisuelActuel(reseau, idDemande);
   // Google Business n'a pas de photo de profil : ses trois images sont ses seuls visuels.
   const communs = reseau === "google-business" ? [] : PHOTOS_PROFIL;
   return [...communs, ...VISUELS_PAR_RESEAU[reseau]].find((s) => s.id === id) ?? null;

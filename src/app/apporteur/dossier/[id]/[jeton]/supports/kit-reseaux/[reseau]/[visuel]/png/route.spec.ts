@@ -26,7 +26,13 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 vi.mock("@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux", () => ({
   kitReseauxActif: () => h.actif,
 }));
-vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => ({
+vi.mock("@/features/apporteurs-reseau/supports/reseaux", async () => ({
+  // La vraie table d'alias : le test garde ainsi le lien avec `zones.ts`.
+  idVisuelActuel: (
+    await vi.importActual<typeof import("@/features/apporteurs-reseau/supports/reseaux/zones")>(
+      "@/features/apporteurs-reseau/supports/reseaux/zones",
+    )
+  ).idVisuelActuel,
   CLES_RESEAUX: ["facebook", "instagram", "linkedin", "tiktok", "google-business"],
   lirePersonneKit: vi.fn(async () => h.etat),
   kitDe: () => ({
@@ -96,6 +102,13 @@ describe("les images du kit réseaux", () => {
     expect(r.headers.get("Content-Disposition")).not.toMatch(/Marchand/);
     // Un téléchargement ne passe jamais par la file des aperçus.
     expect(h.appels[0]?.slice(1)).toEqual(["facebook", "couverture"]);
+  });
+
+  it("ancien identifiant (banniere-telephone) : 200, rendu demandé sous l'identifiant d'aujourd'hui ; inconnu : 404", async () => {
+    const r = await appel("facebook", "banniere-telephone", "dl=1");
+    expect(r.status).toBe(200);
+    expect(h.appels[0]?.slice(1)).toEqual(["facebook", "couverture"]);
+    expect((await appel("facebook", "banniere-inconnue")).status).toBe(404);
   });
 
   it("sans page : servi aussi, avec le prénom du dossier ; dossier retiré : 404", async () => {
