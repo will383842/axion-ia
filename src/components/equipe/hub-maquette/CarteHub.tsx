@@ -515,7 +515,13 @@ function EncartsOutreMer({
                 {avecCollectivites ? (
                   <>
                     {i > 0 ? ", " : ""}
-                    <a href={cheminCollectivite()}>{c.nom}</a>
+                    <a
+                      href={cheminCollectivite()}
+                      aria-label={`${c.nom} : voir les implantations`}
+                      title={`${c.nom} : voir les implantations`}
+                    >
+                      {c.nom}
+                    </a>
                   </>
                 ) : null}
                 {amas
