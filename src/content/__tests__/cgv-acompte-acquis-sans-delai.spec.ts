@@ -55,13 +55,13 @@ describe("CGV : l'acompte versé reste acquis, sans condition de délai", () => 
       const { art } = await charger(certifiee);
       expect(art(46)).toContain("entre 8 et 15 jours, 50 % du prix HT reste dû");
       expect(art(46)).toContain("moins de 8 jours, 100 % du prix HT reste dû");
-      expect(art(46)).toContain("reportée une fois sans frais");
+      expect(art(46)).toContain("un report unique sans frais");
     });
 
     it(`${variante} : rétractation légale réservée, TVA non exonérée, dédit formation facturé à part`, async () => {
       const { art } = await charger(certifiee);
       expect(art(6)).toContain("l'acompte n'est acquis qu'à l'expiration du délai de rétractation");
-      expect(art(6)).toContain("sans exonération");
+      expect(art(6)).toContain("ne les en exonère pas");
       expect(art(6)).toContain("article 1231-5 du Code civil");
       expect(art(49)).toContain("l'acompte acquis de l'article 6.5 ne s'applique pas");
       expect(art(53)).toContain(
@@ -88,7 +88,7 @@ describe("CGV : l'acompte versé reste acquis, sans condition de délai", () => 
       expect(art(6)).not.toContain("sous réserve de la part réalisée");
       expect(art(53)).toContain("s'applique à elle comme au Client professionnel");
       expect(art(53)).toContain(
-        "Si aucune date n'a pu être convenue dans les 6 mois et que la personne morale non professionnelle n'a pas choisi le bon d'achat de l'article 46.4, ou si Axion-IA ne propose pas de dates dans le délai de l'article 46.4, elle lui rembourse les sommes versées et, hors cas de force majeure (article 39) et hors faute du Client, lui verse en outre une indemnité d'un montant égal à l'acompte",
+        "Si aucune date n'a pu être convenue dans les 6 mois et que la personne morale non professionnelle n'a pas choisi le bon d'achat de l'article 46.4, ou si Axion-IA ne propose pas de dates dans le délai de l'article 46.4, elle lui rembourse les sommes versées et, hors cas de force majeure (article 39) et hors faute du Client, lui verse en outre une indemnité",
       );
       expect(art(53)).not.toContain("lui est restitué en totalité");
       expect(art(46)).toContain("Pour la seule personne morale non professionnelle (article 53.3)");
