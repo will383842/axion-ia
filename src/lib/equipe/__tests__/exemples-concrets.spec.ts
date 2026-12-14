@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXEMPLES_CONCRETS, reponseFaqExemples, tirerExemples } from "../exemples-concrets";
+import { FORMULATIONS_INTERDITES } from "../regles";
 import { reponseCourte } from "../reponse-courte";
 
 /** Mots et formes que le catalogue n'a jamais le droit de porter (contrôlés par les tests). */
@@ -97,5 +98,16 @@ describe("réponse courte", () => {
   it("varie d'un slug à l'autre", () => {
     const textes = new Set(slugs.map((slug) => reponseCourte({ ...f, slug }, { secteurs: [] })));
     expect(textes.size).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe("règles de fiche", () => {
+  it("catalogue et FAQ passent les formulations interdites des fiches", () => {
+    const t =
+      EXEMPLES_CONCRETS.map((x) => `${x.libelle} ${x.benefice}`).join(" ") +
+      reponseFaqExemples("camille-lyon");
+    expect(t).not.toMatch(/€|\d\s*%|%|\$/);
+    expect(t).not.toMatch(/commission|prime|challenge|palier|taux|tarif|freelance|vérifi/i);
+    for (const re of FORMULATIONS_INTERDITES) expect(t).not.toMatch(re);
   });
 });

@@ -149,7 +149,7 @@ export const EXEMPLES_CONCRETS: ReadonlyArray<ExempleConcret> = [
     "base-connaissances",
     "donnees",
     "des bases de connaissances interrogeables en langage courant",
-    "Une procédure, un tarif ou un historique se retrouve en une question, même quand la personne qui savait est absente.",
+    "Une procédure, une condition ou un historique se retrouve en une question, même quand la personne qui savait est absente.",
     "base de connaissances",
   ),
   e(
@@ -173,7 +173,7 @@ export const EXEMPLES_CONCRETS: ReadonlyArray<ExempleConcret> = [
     "devis",
     "administratif",
     "des devis préparés en quelques minutes",
-    "Le devis part le jour de la demande, avec vos tarifs et vos conditions.",
+    "Le devis part le jour de la demande, avec vos conditions habituelles.",
     "devis",
   ),
   e(

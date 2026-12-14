@@ -519,14 +519,18 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const sectionsCategorie = sectionsDeCategorie(prenomPublic, competences, modele);
   // Réponses propres à la personne d'abord (aucune à ce jour), puis les réponses modèles.
   const faqPersonne: ContenuFiche["faq"] = [];
-  const faqModele: ContenuFiche["faq"] = [
-    {
-      id: "modele-exemples",
-      question: `Que peut changer concrètement Axion-IA.com dans mon entreprise avec ${prenomPublic} ?`,
-      answer: reponseFaqExemples(m.slug),
-    },
-    ...modele.faq,
-  ].map((q) => ({
+  // La direction n'a pas de FAQ modèle : la question d'exemples n'y est pas ajoutée.
+  const faqExemples =
+    m.category === "direction"
+      ? []
+      : [
+          {
+            id: "exemples",
+            question: `Que peut changer concrètement Axion-IA.com dans mon entreprise avec ${prenomPublic} ?`,
+            answer: reponseFaqExemples(m.slug),
+          },
+        ];
+  const faqModele: ContenuFiche["faq"] = [...faqExemples, ...modele.faq].map((q) => ({
     id: `modele-${q.id}`,
     question: remplirPrenom(q.question, prenomPublic),
     answer: remplirPrenom(q.answer, prenomPublic),
