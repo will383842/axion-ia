@@ -39,10 +39,13 @@ const VALEURS: ReadonlyArray<[string, string]> = [
   [".fv4 .t1 svg{flex:1 1 0;min-height:0;width:100%;height:0}", "carte du département"],
   [".fv4 .ras{display:flex;gap:10px;margin-top:20px;font-size:.9375rem}", "note sous les boutons"],
   [
-    "@media(max-width:599px){.fv4 .hero .actions{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;",
+    "@media(max-width:599px){.fv4 .hero .actions{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;",
     "barre fixe du téléphone",
   ],
-  [".fv4 .arche{height:146px}", "arche du téléphone"],
+  [
+    ".fv4 .arche.plein{height:auto;aspect-ratio:4/5;width:min(100%,240px)",
+    "arche du téléphone (4:5)",
+  ],
   // Boutons, pilules, cartes.
   ["min-height:56px;padding:10px 22px;", "boutons"],
   [".fv4 .nums dt,.fv4 .nums .nl", "repères : libellés (15 px au moins)"],
@@ -82,6 +85,16 @@ describe("feuille de la fiche : valeurs des maquettes", () => {
   it("feuille partagée avec la page de Williams : identique à main (photo du héros en 4/5)", () => {
     expect(CSS_FICHE_V4).toContain(".fv4 .arche.plein{aspect-ratio:4/5;height:auto}");
     expect(CSS_FICHE_V4).not.toContain(".fv4{font-size:1.0625rem");
+  });
+
+  it("fiche mobile : arche 4:5, un seul bouton dans la barre, espace réservé", () => {
+    const A = CSS_FICHE_V4_AJOUTS;
+    expect(A).not.toContain(".fv4 .arche{height:146px}");
+    expect(A).toContain("@media(max-width:599px){.fv4 .arche.plein{height:auto;aspect-ratio:4/5;");
+    expect(A).toContain("grid-template-columns:minmax(0,1fr);gap:8px;");
+    expect(A).toContain(".fv4 .hero .b2{display:none}");
+    expect(A).toContain("padding-bottom:calc(88px + env(safe-area-inset-bottom))");
+    expect(CSS_FICHE_V4).toContain("object-position:50% var(--py,25%)");
   });
 
   it("repères à deux cartes : la règle vise la carte (dl > div), plus aucun li", () => {

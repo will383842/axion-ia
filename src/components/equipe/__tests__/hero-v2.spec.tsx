@@ -101,9 +101,9 @@ describe("GAB-2 : haut de page v2", () => {
     expect(img?.getAttribute("fetchpriority")).toBe("high");
     expect(img?.getAttribute("alt")).not.toBe("");
     expect(container.querySelector("source")?.getAttribute("sizes")).toBe(
-      "(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px",
+      "(min-width: 1180px) 360px, (min-width: 900px) 440px, (min-width: 600px) 360px, 240px",
     );
-    expect(container.querySelector(".aspect-\\[4\\/5\\]")).not.toBeNull();
+    expect(container.querySelector(".arche.plein > .h-full.w-full")).not.toBeNull();
   });
 
   it("réponse courte : 280 à 450 caractères, origines, précède la photo dans le HTML", () => {
