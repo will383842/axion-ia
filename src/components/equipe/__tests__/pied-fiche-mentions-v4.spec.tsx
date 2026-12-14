@@ -27,7 +27,7 @@ describe("pied de fiche collaborateur : mentions et droits (V4)", () => {
     );
   });
   it("statut affiché : Collaborateur/Collaboratrice Axion-IA.com selon l'accord", () => {
-    const r = lire("src/components/equipe/libelle-role.ts");
+    const r = lire("src/lib/equipe/libelle-role.ts");
     expect(r).toContain('"Collaboratrice" : "Collaborateur"');
     expect(r).toContain("Axion-IA.com");
   });

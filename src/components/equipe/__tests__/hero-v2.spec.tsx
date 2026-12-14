@@ -64,7 +64,7 @@ function membre(f: FicheV2Fixture, sur: Partial<MembrePublic> = {}): MembrePubli
 }
 
 function rendre(m: MembrePublic) {
-  const { fiche, contenu } = ficheDepuisMembre(m, { anneeArrivee: 2026 });
+  const { fiche, contenu } = ficheDepuisMembre(m, { arriveeLe: new Date("2026-12-14T10:00:00Z") });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
   const r = render(<HeroCollaborateur fiche={publique} contenu={contenu} />);
@@ -163,7 +163,9 @@ describe("GAB-2 : haut de page v2", () => {
   it("fil d'Ariane dans le héros (maquettes) seulement quand la route le demande", () => {
     const sans = rendre(membre(CAMILLE_V2));
     expect(sans.container.querySelector("nav.ar")).toBeNull();
-    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), { anneeArrivee: 2026 });
+    const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), {
+      arriveeLe: new Date("2026-12-14T10:00:00Z"),
+    });
     const avec = render(
       <HeroCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} filAriane />,
     );

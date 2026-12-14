@@ -1,4 +1,5 @@
 import { Link } from "@/i18n/navigation";
+import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
@@ -127,11 +128,11 @@ export function SectionsPersonneA({
       );
     },
     parcours: () => {
-      if (v2.etapes.length === 0 && v2.anneeArrivee === undefined) return null;
+      if (v2.etapes.length === 0 && v2.arrivee === undefined) return null;
       const aEtapes = v2.etapes.length > 0;
       return (
         <SectionPersonne id="parcours" titre={titre("parcours")} fond="tendre">
-          <div className={aEtapes && v2.anneeArrivee !== undefined ? "pg" : "pg pg1"}>
+          <div className={aEtapes && v2.arrivee !== undefined ? "pg" : "pg pg1"}>
             {aEtapes ? (
               <div className="rv">
                 <h3>Avant Axion-IA.com</h3>
@@ -147,7 +148,7 @@ export function SectionsPersonneA({
                 </ol>
               </div>
             ) : null}
-            {v2.anneeArrivee !== undefined ? (
+            {v2.arrivee !== undefined ? (
               <div className="ap inc rv">
                 <svg
                   viewBox="0 0 48 48"
@@ -158,7 +159,7 @@ export function SectionsPersonneA({
                 >
                   <use href="#i-q" />
                 </svg>
-                <h3>Avec Axion-IA.com depuis {v2.anneeArrivee}</h3>
+                <h3>{`${roleCollaborateur(accord)} depuis ${v2.arrivee.moisAnnee}`}</h3>
               </div>
             ) : null}
           </div>

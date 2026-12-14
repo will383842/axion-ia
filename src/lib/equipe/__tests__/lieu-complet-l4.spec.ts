@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildPersonCollaborateurJsonLd } from "@/lib/seo/collaborateur-jsonld";
 import { libelleLieuComplet, nomRegionDuDepartement } from "../departements";
-import { metaFicheV2, titreFicheV2 } from "../depuis-membre";
+import { titreFicheV2 } from "../depuis-membre";
 import { phraseLieu } from "../presence";
 
 const nantes = { nom: "Camille", accord: "f" as const, ville: "Nantes", departement: "44" };
@@ -24,30 +24,13 @@ describe("L4 : lieu complet (ville, département, région)", () => {
     expect(seul).toContain("Loire-Atlantique");
     expect(seul).not.toContain("Pays de la Loire");
   });
-  it("titre ≤ 60 avec le département ; méta ≤ 155 avec département et appel à l'action, sans mot coupé", () => {
+  it("titre ≤ 60 avec le département", () => {
     const t = titreFicheV2(nantes);
     expect(t.length).toBeLessThanOrEqual(60);
     expect(t).toContain("Loire-Atlantique");
-    const m = metaFicheV2(nantes);
-    expect(m.length).toBeLessThanOrEqual(155);
-    // Trop long avec la région : on retire la région et le « (44) », jamais l'appel à l'action.
-    expect(m).toContain("Loire-Atlantique");
-    expect(m).toContain("et comment joindre Axion-IA.com");
-    expect(m.endsWith(".")).toBe(true);
-    const longue = metaFicheV2({
-      ...nantes,
-      nom: "Marie-Charlotte",
-      ville: "Saint-Rémy-lès-Chevreuse",
-      departement: "78",
-    });
-    expect(longue.length).toBeLessThanOrEqual(155);
-    expect(longue.endsWith(".")).toBe(true);
   });
-  it("ville masquée : département seul dans titre et méta", () => {
+  it("ville masquée : département seul dans le titre", () => {
     expect(titreFicheV2(masquee)).toContain("Loire-Atlantique");
-    const m = metaFicheV2(masquee);
-    expect(m).toContain("Loire-Atlantique");
-    expect(m).not.toContain("Pays de la Loire");
   });
   it("JSON-LD : City → département → région ; areaServed ville, département, région, France ; pas d'adresse", () => {
     const fiche = {
@@ -133,33 +116,5 @@ describe("L4 : lieu complet (ville, département, région)", () => {
     expect(phraseLieu("Camille", { ville: "Nantes", departement: "99" })).toContain(
       "Nantes et intervient",
     );
-  });
-  it("méta : le dernier repli est borné à 155 signes, sans mot coupé", () => {
-    const m = metaFicheV2({
-      nom: "Marie-Charlotte-Anne-Sophie",
-      accord: "f",
-      ville: "Saint-Germain-en-Laye-sur-Seine-et-Marne-la-Vallée-des-Hauts",
-      departement: "78",
-    });
-    expect(m.length).toBeLessThanOrEqual(155);
-    expect(m.endsWith(".")).toBe(true);
-    expect(m).toContain("Saint-Germain-en-Laye-sur-Seine-et-Marne-la-Vallée-des-Hauts");
-    expect(m.endsWith(" : son parcours.")).toBe(true);
-  });
-  it("méta : Lyon garde l'appel à l'action, sans la région", () => {
-    const m = metaFicheV2({ nom: "Camille", accord: "f", ville: "Lyon", departement: "69" });
-    expect(m).toContain("et comment joindre Axion-IA.com");
-    expect(m.length).toBeLessThanOrEqual(155);
-  });
-  it("méta longue : jamais coupée au milieu d'un mot", () => {
-    const m = metaFicheV2({
-      nom: "Marie-Charlotte",
-      accord: "m",
-      ville: "Saint-Germain-en-Laye-sur-Seine",
-      departement: "78",
-    });
-    expect(m.length).toBeLessThanOrEqual(155);
-    expect(m.endsWith(".")).toBe(true);
-    expect(m).toMatch(/connaît\.$/);
   });
 });

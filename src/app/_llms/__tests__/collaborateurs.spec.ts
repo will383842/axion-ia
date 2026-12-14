@@ -4,12 +4,20 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ actif: true, membres: [] as unknown[], hubs: [] as unknown[] }));
+const h = vi.hoisted(() => ({
+  actif: true,
+  membres: [] as unknown[],
+  hubs: [] as unknown[],
+  arrivees: new Map<string, Date>(),
+}));
 vi.mock("@/lib/equipe/hubs-type-lecture", () => ({ lireHubsIndexables: async () => h.hubs }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   interrupteurEquipeActif: async (cle: string) => cle === "equipe.llms_collaborateurs" && h.actif,
 }));
-vi.mock("@/lib/equipe/collaborateurs", () => ({ listPublishedMembers: async () => h.membres }));
+vi.mock("@/lib/equipe/collaborateurs", () => ({
+  listPublishedMembers: async () => h.membres,
+  lireArriveesParSlug: async () => h.arrivees,
+}));
 
 import type { MembrePublic } from "@/lib/equipe/depuis-membre";
 import {
@@ -88,11 +96,28 @@ describe("collaborateursPourLlms", () => {
   });
 });
 
+describe("mention « depuis » dans llms", () => {
+  it("seulement pour une personne contresignée, mois et année", async () => {
+    h.membres = [
+      membre({ slug: "camille", category: "apporteur" }),
+      membre({ slug: "zoe", category: "apporteur" }),
+    ];
+    h.arrivees = new Map([["camille", new Date("2026-12-14T10:00:00Z")]]);
+    const l = await collaborateursPourLlms();
+    expect(l.find((x) => x.slug === "camille")?.depuis).toBe("décembre 2026");
+    expect(l.find((x) => x.slug === "zoe")?.depuis).toBeUndefined();
+    const t = sectionCollaborateursLlms(l, SITE, 30);
+    expect(t).toContain("d'Axion-IA.com depuis décembre 2026 ; fait connaître");
+    expect(t).not.toMatch(/réseau/i);
+    h.arrivees = new Map();
+  });
+});
+
 describe("sectionCollaborateursLlms", () => {
   const trois = () =>
     Array.from({ length: 3 }, (_, i) => ({
       slug: nom(i),
-      titre: `${nom(i)}, du réseau Axion-IA.com`,
+      titre: `${nom(i)}, Axion-IA.com`,
       genre: "collaboratrice" as const,
     }));
 
@@ -103,7 +128,7 @@ describe("sectionCollaborateursLlms", () => {
   it("format de la norme, titre de section et ligne de la liste, mot pour mot", () => {
     const t = sectionCollaborateursLlms(trois(), SITE, 30);
     const lignes = t.trim().split("\n");
-    expect(lignes[0]).toBe("## Collaborateurs du réseau");
+    expect(lignes[0]).toBe("## Collaboratrices et collaborateurs d'Axion-IA.com");
     expect(lignes[1]).toBe("");
     expect(lignes[2]).toBe(
       "- [L’équipe Axion-IA.com](https://axion-ia.com/fr/equipe): voici l’équipe Axion-IA.com, ses collaborateurs partout en France, avec la carte ; chaque personne fait partie de l’équipe, même si elle exerce sous son propre statut professionnel.",
@@ -112,14 +137,14 @@ describe("sectionCollaborateursLlms", () => {
     expect(personnes).toHaveLength(3);
     for (const l of [...lignes.slice(2)]) expect(l).toMatch(LIEN_NORME);
     expect(personnes[0]).toBe(
-      "- [aane, du réseau Axion-IA.com](https://axion-ia.com/fr/equipe/aane): collaboratrice du réseau Axion-IA.com ; fait connaître Axion-IA.com aux dirigeants de TPE et de PME.",
+      "- [aane, Axion-IA.com](https://axion-ia.com/fr/equipe/aane): collaboratrice d'Axion-IA.com ; fait connaître Axion-IA.com aux dirigeants de TPE et de PME.",
     );
   });
 
   it("31 fiches : 30 lignes de personnes dans llms.txt, 31 dans llms-full.txt", () => {
     const liste = Array.from({ length: 31 }, (_, i) => ({
       slug: nom(i),
-      titre: `${nom(i)}, du réseau Axion-IA.com`,
+      titre: `${nom(i)}, Axion-IA.com`,
       genre: "collaborateur" as const,
     }));
     const court = sectionCollaborateursLlms(liste, SITE, 30).trim().split("\n");

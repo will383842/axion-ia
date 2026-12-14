@@ -27,7 +27,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { contientInterditV3, metaSeoV3, titreSeoV3 } from "@/lib/equipe/titre-meta-v3";
+import { contientInterditV3, metaSeoV3 } from "@/lib/equipe/titre-meta-v3";
 import { CAMILLE_V2 } from "@/lib/equipe/__fixtures__/camille-v2";
 import { generateMetadata } from "../page";
 
@@ -76,21 +76,12 @@ async function meta(m = membre()) {
 }
 
 describe("generateMetadata fiche v2", () => {
-  it("titre absolu V3 : « Prénom, métier à Ville · Axion-IA.com », ≤ 60, sans département", async () => {
+  it("titre absolu d'un collaborateur : « Prénom, collaboratrice Axion-IA.com à Ville », sans intitulé, ≤ 60", async () => {
     const m = await meta();
     const t = (m.title as { absolute: string }).absolute;
-    expect(t).toBe(
-      titreSeoV3({
-        slug: "camille",
-        nom: "Camille",
-        fonction: CAMILLE_V2.jobTitle,
-        ville: "Lyon",
-        departement: "69",
-      }),
-    );
-    expect(t).toMatch(/^Camille, .+ à Lyon · Axion-IA\.com$/);
+    expect(t).toMatch(/^Camille, collaboratrice Axion-IA\.com à Lyon/);
+    expect(t).not.toContain(CAMILLE_V2.jobTitle);
     expect(t.length).toBeLessThanOrEqual(60);
-    expect(t).not.toContain("Rhône");
   });
 
   it("méta V3 : 140 à 155, ville et région, sans interdit", async () => {
@@ -100,11 +91,12 @@ describe("generateMetadata fiche v2", () => {
       metaSeoV3({
         slug: "camille",
         nom: "Camille",
-        fonction: CAMILLE_V2.jobTitle,
+        fonction: "",
         ville: "Lyon",
         departement: "69",
       }),
     );
+    expect(d).not.toContain(CAMILLE_V2.jobTitle);
     expect(d.length).toBeGreaterThanOrEqual(140);
     expect(d.length).toBeLessThanOrEqual(155);
     expect(d).toContain("Lyon");
@@ -115,7 +107,7 @@ describe("generateMetadata fiche v2", () => {
   it("ville masquée : région seulement, jamais la ville ni « (69) »", async () => {
     const m = await meta(membre({ afficherVille: false }));
     const t = (m.title as { absolute: string }).absolute;
-    expect(t).toMatch(/^Camille, .+ · Axion-IA\.com$/);
+    expect(t).toMatch(/^Camille, collaboratrice Axion-IA\.com dans le Rhône/);
     expect(t).not.toContain("Lyon");
     expect(m.description).toContain("Auvergne-Rhône-Alpes");
     expect(m.description).not.toContain("Lyon");

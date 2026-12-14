@@ -65,7 +65,12 @@ describe("gabarit « Journée IA d'abord » (lot B)", () => {
       secteurs: [{ nom: "BTP", slug: "btp" }],
       langues: [],
       etapes: [{ titre: "A", texte: "B" }],
-      anneeArrivee: 2024,
+      arrivee: {
+        moisAnnee: "mars 2024",
+        moisAnneeCourt: "mars 2024",
+        aaaaMm: "2024-03",
+        annee: 2024,
+      },
     } as unknown as ContenuV2;
     const { container } = render(
       <SectionsPersonneA

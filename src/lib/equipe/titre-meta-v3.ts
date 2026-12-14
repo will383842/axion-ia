@@ -24,6 +24,12 @@ export const INTERDITS_TITRE_META_V3: ReadonlyArray<RegExp> = [
   /\bgratuit/,
   /\bmembres?\b/,
   /\bindependant/,
+  /apporteu/,
+  /\bcommercia/,
+  /\breseau/,
+  /freelance/,
+  /\bsalarie/,
+  /\bemploye/,
   /\bdepuis 20\d\d\b/,
   /genere par (l )?ia/,
   /grenobl/,
@@ -57,6 +63,11 @@ export interface EntreeTitreMetaV3 {
   ville?: string | null | undefined;
   /** Code de département (donne la région). */
   departement?: string | null | undefined;
+  /**
+   * Mention d'arrivée toute faite (« collaboratrice d'Axion-IA.com depuis décembre 2026 »), posée à la
+   * place du métier dans la méta seulement (jamais dans le titre). Toujours le MOIS : « depuis 2026 » seul est interdit.
+   */
+  depuis?: string | undefined;
 }
 
 /** Empreinte stable du slug (FNV-1a 32 bits) : même fiche, même texte, à chaque rendu. */
@@ -193,7 +204,8 @@ export function metaSeoV3(e: EntreeTitreMetaV3): string {
   const { ville, region } = lieuDe(e);
   const prenom = e.nom.trim();
   const h = indiceSlugV3(e.slug);
-  const metierComplet = metierDe(e);
+  const depuis = (e.depuis ?? "").trim();
+  const metierComplet = depuis || metierDe(e);
 
   const lieux: string[] = [];
   if (ville && region) lieux.push(`à ${ville}, en région ${region}`);
@@ -203,7 +215,10 @@ export function metaSeoV3(e: EntreeTitreMetaV3): string {
   lieux.push("");
 
   const metiers = metierComplet
-    ? [metierComplet, tronquerMetier(metierComplet, 28), ""].filter((m, i, t) => t.indexOf(m) === i)
+    ? (depuis
+        ? [metierComplet, ""]
+        : [metierComplet, tronquerMetier(metierComplet, 28), ""]
+      ).filter((m, i, t) => t.indexOf(m) === i)
     : [""];
 
   const benefice = h % BENEFICES.length;
@@ -221,7 +236,8 @@ export function metaSeoV3(e: EntreeTitreMetaV3): string {
             if (texte.length < META_V3_MIN || texte.length > META_V3_MAX) continue;
             if (contientInterditV3(texte)) continue;
             // Rang : on perd d'abord le lieu complet, puis le métier ; le bénéfice du slug passe en premier.
-            choix.push({ rang: li * 10 + mi, texte, ordre: bi });
+            // Avec la mention d'arrivée, on la garde de préférence au lieu le plus complet.
+            choix.push({ rang: depuis ? mi * 10 + li : li * 10 + mi, texte, ordre: bi });
           }
         }
       }

@@ -120,7 +120,7 @@ function membre(f: FicheV2Fixture, sur: Partial<MembrePublic> = {}): MembrePubli
 }
 
 function rendre(m: MembrePublic, { indexable = true } = {}) {
-  const { fiche, contenu } = ficheDepuisMembre(m, { anneeArrivee: 2026 });
+  const { fiche, contenu } = ficheDepuisMembre(m, { arriveeLe: new Date("2026-12-14T10:00:00Z") });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
   // Rendu serveur : le HTML est posé dans un conteneur détaché (aucun nettoyage entre les tests).
@@ -186,7 +186,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [3, "Avant Axion-IA.com"],
       [4, "Cheffe d'agence dans le négoce de matériaux, à Vénissieux"],
       [4, "Conseillère de vente au comptoir, à Lyon"],
-      [3, "Avec Axion-IA.com depuis 2026"],
+      [3, "Collaboratrice d'Axion-IA.com depuis décembre 2026"],
       [2, "Les secteurs que Camille connaît"],
       [3, "Artisans du bâtiment"],
       [3, "Négoce de matériaux"],

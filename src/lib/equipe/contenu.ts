@@ -6,6 +6,8 @@
  * rendue : jamais de titre de niveau 2 sans contenu.
  */
 
+import type { ArriveeCollaborateur } from "./depuis-arrivee";
+
 export interface LigneAvantApres {
   avant: string;
   apres: string;
@@ -136,7 +138,8 @@ export interface ContenuV2 {
   regionAime?: string;
   /** Les `terrain_*` non vides, dans l'ordre, toujours en réponse brute. */
   citations: string[];
-  anneeArrivee?: number;
+  /** Mois et année de la contresignature du contrat par Axion-IA.com ; absent = aucune mention « depuis ». */
+  arrivee?: ArriveeCollaborateur;
   regionNom?: string;
   regionSlug?: string;
   villeIndexee?: { slug: string; regionSlug: string } | null;

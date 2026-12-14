@@ -82,7 +82,11 @@ describe("Person v2", () => {
     expect(person.description).toBe(noeuds(membre()).publique.reponseQui);
     expect(person.affiliation).toEqual({ "@id": `${BRAND.url}/#organization` });
     // L'indépendant fait partie de l'équipe sans être employé : memberOf oui, worksFor/employee jamais (ADR A11).
-    expect(person.memberOf).toEqual({ "@id": `${BRAND.url}/#organization` });
+    expect(person.memberOf).toMatchObject({
+      "@type": "OrganizationRole",
+      memberOf: { "@id": `${BRAND.url}/#organization` },
+      roleName: "Collaboratrice d'Axion-IA.com",
+    });
     expect(JSON.stringify(person)).not.toMatch(/worksFor|"employee"/);
     expect(person.workLocation).toEqual({
       "@type": "City",

@@ -33,8 +33,10 @@ function Anneau() {
 }
 
 function intitule(f: FichePublique, amas: Amas): string {
+  // Un collaborateur : « Paul, Collaborateur Axion-IA.com à Nice » (le lieu est déjà dans le libellé).
+  if (f.categorie === "apporteur") return `${f.nom}, ${libelleRole(f)}`;
   const lieu = amas.lieux[f.slug] ?? amas.libelle;
-  return `${f.nom}, ${CATEGORIES[f.categorie].libelleSingulier}, ${lieu}`;
+  return `${f.nom}, ${libelleRole(f)}, ${lieu}`;
 }
 
 function PointsDeAmas({

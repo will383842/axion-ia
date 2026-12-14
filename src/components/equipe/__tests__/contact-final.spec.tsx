@@ -62,7 +62,9 @@ function membre(f: FicheV2Fixture): MembrePublic {
 }
 
 function rendre() {
-  const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), { anneeArrivee: 2026 });
+  const { fiche, contenu } = ficheDepuisMembre(membre(CAMILLE_V2), {
+    arriveeLe: new Date("2026-12-14T10:00:00Z"),
+  });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
   return render(<ProfilCollaborateur fiche={publique} contenu={contenu} />);

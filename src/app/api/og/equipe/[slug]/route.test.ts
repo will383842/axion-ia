@@ -81,6 +81,21 @@ describe("GET /api/og/equipe/[slug]", () => {
     expect(meta.height).toBe(630);
   });
 
+  it("accord neutre : « De l'équipe Axion-IA.com », jamais « réseau »", async () => {
+    const source = (await import("node:fs")).readFileSync(
+      join(process.cwd(), "src/app/api/og/equipe/[slug]/route.tsx"),
+      "utf8",
+    );
+    expect(source).toContain("De l'équipe Axion-IA.com");
+    expect(source).not.toContain("Du réseau");
+    m.findFirst.mockResolvedValue({
+      ...ok,
+      categoryAnswers: { commun: { presenteeComme: "neutre" } },
+    });
+    const r = await appel("camille-lyon");
+    expect(r.status).toBe(200);
+  });
+
   it("la base est relue à chaque appel (pas de force-static)", async () => {
     m.findFirst.mockResolvedValue(ok);
     await appel("camille-lyon");

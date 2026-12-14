@@ -59,7 +59,8 @@ export function fichesCarteDepuisPoints(
       const { fiche, contenu } = ficheDepuisMembre(membre);
       const complete = fichePublique({ ...fiche, afficherSurCarte: true });
       if (complete && complete.slug === p.slug) {
-        const ligne = contenu.v2?.intitule?.trim();
+        // Un collaborateur : jamais l'intitulé libre (libelleRole le remplace).
+        const ligne = complete.categorie === "apporteur" ? undefined : contenu.v2?.intitule?.trim();
         out.push(ligne ? { ...complete, ligneCarte: ligne } : complete);
         continue;
       }
@@ -95,7 +96,7 @@ export function construireHubEquipe(
     if (!base || base.slug !== m.slug || vus.has(base.slug)) continue;
     vus.add(base.slug);
     // Phrase de la carte de personne (hub) : l'intitulé de la fiche, quand elle en a un.
-    const ligne = contenu.v2?.intitule?.trim();
+    const ligne = base.categorie === "apporteur" ? undefined : contenu.v2?.intitule?.trim();
     const publique = ligne ? { ...base, ligneCarte: ligne } : base;
     deLaBase.push({ fiche: publique, indexable: true });
   }

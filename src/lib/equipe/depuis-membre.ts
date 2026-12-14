@@ -26,12 +26,13 @@ import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
 import { normaliserMarque } from "./normaliser-marque";
 import { metaSeoV3, titreSeoV3 } from "./titre-meta-v3";
+import { arriveeDepuis, mentionDepuis, roleCollaborateur } from "./depuis-arrivee";
+import { libelleRole } from "./libelle-role";
 import { nomDepartementSansArticle } from "./departements";
 import {
   altPortrait,
   lieuApres,
   lieuApresAvecDepartement,
-  lieuApresComplet,
   reponseCourte,
   titreFiche,
 } from "./reponse-courte";
@@ -67,7 +68,6 @@ export function titreCollaborateur(prenom: string, fonction: string): string {
   return `${entete}${f}${suffixe}`;
 }
 
-const META_MAX = 155;
 const MARQUE = "Axion-IA.com";
 
 /**
@@ -86,67 +86,6 @@ export function titreFicheV2(f: Parameters<typeof titreFiche>[0]): string {
   for (const t of [enrichi, sansMarque(enrichi)]) if (t.length <= TITRE_MAX) return t;
   if (simple.length <= TITRE_MAX) return simple;
   return sansMarque(simple);
-}
-
-/**
- * Méta description d'une fiche v2 (155 caractères au plus, jamais coupée au milieu d'un mot) : le lieu
- * y est complet (« à Nantes, Loire-Atlantique (44), Pays de la Loire »). Trop long, on retire d'abord
- * la région, puis le département, en gardant l'appel à l'action « et comment joindre Axion-IA.com » :
- * il ne tombe qu'en dernier, avant un repli borné à 155 signes sans couper un mot. Accord neutre :
- * « du réseau des collaborateurs d'Axion-IA.com ».
- */
-export function metaFicheV2(f: Parameters<typeof titreFiche>[0]): string {
-  const secteurs =
-    f.accord === "f"
-      ? "les secteurs qu'elle connaît"
-      : f.accord === "m"
-        ? "les secteurs qu'il connaît"
-        : "ses secteurs";
-  const construire = (lieu: string | null) => {
-    const pos = lieu ? ` ${lieu}` : "";
-    const tete =
-      f.accord === "f"
-        ? `${f.nom}, collaboratrice du réseau ${MARQUE}${pos}`
-        : f.accord === "m"
-          ? `${f.nom}, collaborateur du réseau ${MARQUE}${pos}`
-          : `${f.nom}, du réseau des collaborateurs d'${MARQUE}${pos}`;
-    return [
-      `${tete} : son parcours, ${secteurs} et comment joindre ${MARQUE}.`,
-      `${tete} : son parcours, ${secteurs}.`,
-    ];
-  };
-  const niveaux = [lieuApresComplet(f), lieuApresAvecDepartement(f), lieuApres(f)].filter(
-    (l, i, tous) => tous.indexOf(l) === i,
-  );
-  // 1. Avec l'appel à l'action, du lieu le plus complet au plus court.
-  for (const lieu of niveaux) {
-    const ok = construire(lieu)[0]!;
-    if (ok.length <= META_MAX) return ok;
-  }
-  // 2. Sans l'appel à l'action, même ordre.
-  for (const lieu of niveaux) {
-    const ok = construire(lieu)[1]!;
-    if (ok.length <= META_MAX) return ok;
-  }
-  // 3. Dernier repli : la phrase courte, bornée à 155 signes, jamais coupée au milieu d'un mot.
-  const tete = construire(lieuApres(f))[1]!.split(" : ")[0]!;
-  const court = `${tete} : son parcours.`;
-  return borneSansCouperUnMot(court, META_REPLI_MAX);
-}
-
-const META_REPLI_MAX = META_MAX;
-
-/** Coupe au dernier espace avant `max` (jamais au milieu d'un mot) et termine par un point. */
-function borneSansCouperUnMot(texte: string, max: number): string {
-  if (texte.length <= max) return texte;
-  // Une place est gardée pour le point final.
-  const coupe = texte.slice(0, max);
-  const espace = coupe.lastIndexOf(" ");
-  const tronque = (espace > 0 ? coupe.slice(0, espace) : texte.slice(0, max - 1)).replace(
-    /[\s,;:.\-–]+$/,
-    "",
-  );
-  return `${tronque}.`;
 }
 
 function nombreDeMots(t: string): number {
@@ -304,11 +243,13 @@ export function accordDe(m: Pick<MembrePublic, "categoryAnswers">): Accord {
 export interface OptionsFiche {
   /** Textes en vigueur par identifiant de QUESTION (`lireTextesEnVigueur`, TXT-1). */
   textes?: Readonly<Record<string, string>>;
-  anneeArrivee?: number;
+  /** Contresignature du contrat par Axion-IA.com (`ApporteurReseau.signeParSocieteAt`) ; absente = aucune mention. */
+  arriveeLe?: Date;
 }
 
 /** Les réponses v2 : texte en vigueur, sinon réponse brute ; chaque texte passe la règle de la fiche publique. */
 function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): ContenuV2 {
+  const arrivee = arriveeDepuis(options.arriveeLe);
   const brutes = objet(objet(m.categoryAnswers)["categorie"]);
   const textes = options.textes ?? {};
   const ficheDeGrenoble = /grenobl/i.test(ville) && estLieuPropre(ville);
@@ -380,7 +321,7 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
     secteurs,
     ...(autresSecteurs.length > 0 ? { autresSecteurs } : {}),
     citations,
-    ...(options.anneeArrivee !== undefined ? { anneeArrivee: options.anneeArrivee } : {}),
+    ...(arrivee ? { arrivee } : {}),
     ...(region ? { regionNom: region.nameFr, regionSlug: region.slug } : {}),
     villeIndexee,
   };
@@ -471,6 +412,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const linkedinOk =
     m.category !== "apporteur" && m.linkedinConsentAt !== null && estHttps(m.linkedinUrl);
   const ville = villePublique(m) ?? "";
+  const arrivee = arriveeDepuis(options.arriveeLe);
   const reponse = (m.headline ?? "").trim() || premierParagraphe(m.bioMd);
 
   const fiche: FicheCollaborateur = {
@@ -479,7 +421,10 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     prenom: m.firstName,
     estDirigeantPrincipal: false,
     accord: v2 ? accordDe(m) : "n",
-    fonction: m.jobTitle ? normaliserMarque(m.jobTitle) : m.jobTitle,
+    // Un collaborateur (« apporteur ») n'a JAMAIS d'intitulé libre en public : on dit « collaboratrice /
+    // collaborateur d'Axion-IA.com » (`libelleRole`, `jobTitleV2`), jamais ce que la personne a saisi.
+    fonction:
+      m.category === "apporteur" ? "" : m.jobTitle ? normaliserMarque(m.jobTitle) : m.jobTitle,
     reponseQui: reponse,
     afficherSurCarte: m.showOnMap,
     ...(ville ? { ville } : {}),
@@ -622,16 +567,38 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     // P0-2 (G2) : titre et méta d'une fiche publique viennent de `titre-meta-v3` (une seule source, lue
     // aussi par le contrôle seo-local via le dossier d'examen).
     titreSeo: normaliserMarque(
-      pub ? titreSeoV3(pub) : titreCollaborateur(m.firstName.trim(), fonctionPropre),
+      pub
+        ? m.category === "apporteur"
+          ? titreFicheV2(pub)
+          : titreSeoV3(pub)
+        : titreCollaborateur(m.firstName.trim(), fonctionPropre),
     ),
     metaDescription: normaliserMarque(
-      (pub ? metaSeoV3(pub) : "") ||
+      (pub
+        ? metaSeoV3(
+            m.category === "apporteur"
+              ? {
+                  ...pub,
+                  fonction: "",
+                  ...(arrivee
+                    ? {
+                        // Minuscule sur la seule initiale : « Axion-IA.com » garde sa casse.
+                        depuis: `${roleCollaborateur(pub.accord).charAt(0).toLowerCase()}${roleCollaborateur(pub.accord).slice(1)} depuis ${arrivee.moisAnnee}`,
+                      }
+                    : {}),
+                }
+              : pub,
+          )
+        : "") ||
         reponsePropre ||
         (fonctionPropre
           ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.com.`
           : `${m.firstName}, de l'équipe Axion-IA.com.`),
     ),
-    sousTitre: fonctionPropre,
+    sousTitre:
+      m.category === "apporteur" && pub
+        ? (mentionDepuis(pub.accord, arrivee) ?? libelleRole(pub))
+        : fonctionPropre,
     dateMiseAJour: m.updatedAt.toISOString(),
     publishedAt: m.publishedAt ? m.publishedAt.toISOString() : null,
     pastilles: competences.slice(0, 4),
