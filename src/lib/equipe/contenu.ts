@@ -109,10 +109,10 @@ export interface QuestionFiche {
   question: string;
   answer: string;
   /**
-   * Fiche v2 : « personne » = réponse de la personne (balisable `FAQPage`), « commun » = texte
+   * Fiche v2 : « personne » = réponse de la personne (balisable `FAQPage`), « locale » = question d'intention localisée (balisée aussi), « commun » = texte
    * commun d'Axion-IA.com (jamais balisé). Absent : fiche v1 ou dirigeant (comportement inchangé).
    */
-  origine?: "personne" | "commun";
+  origine?: "personne" | "commun" | "locale";
 }
 
 /**

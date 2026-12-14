@@ -361,13 +361,25 @@ export function buildGrapheCollaborateur(
   _ancienneOption?: { readonly indexable?: boolean },
 ): ReadonlyArray<Noeud> {
   // Fiche v2 : seules les réponses de la personne sont balisées, et seulement s'il y en a au moins 3.
-  const faq = contenu.v2 ? contenu.faq.filter((q) => q.origine === "personne") : contenu.faq;
+  // Les questions d'intention localisée (origine « locale ») sont balisées aussi : leur texte est visible tel quel.
+  const personnes = contenu.v2 ? contenu.faq.filter((q) => q.origine === "personne") : contenu.faq;
+  const vues = new Set<string>();
+  const faq = (
+    contenu.v2
+      ? contenu.faq.filter((q) => q.origine === "personne" || q.origine === "locale")
+      : contenu.faq
+  ).filter((q) => {
+    const cle = q.question.trim().toLowerCase();
+    if (vues.has(cle)) return false;
+    vues.add(cle);
+    return true;
+  });
   const seuilFaq = contenu.v2 ? 3 : 1;
   return [
     buildPersonCollaborateurJsonLd(fiche, contenu),
     buildProfilePageCollaborateurJsonLd(fiche, contenu),
     buildBreadcrumbCollaborateurJsonLd(fiche),
-    ...(faq.length >= seuilFaq
+    ...(personnes.length >= seuilFaq
       ? [
           {
             ...(buildFaqJsonLd({

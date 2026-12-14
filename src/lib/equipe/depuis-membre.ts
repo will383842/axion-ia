@@ -10,6 +10,7 @@
  */
 import { getRegionByDepartement, getVilleCore, isVilleIndexable } from "@/content/villes/core";
 import { reponseFaqExemples } from "./exemples-concrets";
+import { faqLocalisee, type LieuFaq } from "./faq-locale";
 import { CATEGORIES } from "./categories";
 import type {
   CleIcone,
@@ -392,6 +393,7 @@ export function faqV2(
   accord: Accord,
   v2: ContenuV2,
   slug?: string,
+  lieu?: LieuFaq,
 ): QuestionFiche[] {
   const pronom = accord === "f" ? "elle" : accord === "m" ? "il" : null;
   const venu = accord === "f" ? "venue" : "venu";
@@ -433,6 +435,7 @@ export function faqV2(
       answer: reponseFaqExemples(slug),
       origine: "commun",
     });
+    if (lieu) faq.push(...faqLocalisee(prenom, slug, lieu));
   }
   faq.push({
     id: "faq-joindre",
@@ -531,6 +534,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
             answer: reponseFaqExemples(m.slug),
           },
         ];
+  const regionFaq = m.departmentCode ? getRegionByDepartement(m.departmentCode) : undefined;
   const faqModele: ContenuFiche["faq"] = [...faqExemples, ...modele.faq].map((q) => ({
     id: `modele-${q.id}`,
     question: remplirPrenom(q.question, prenomPublic),
@@ -619,7 +623,10 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     ...(competences.length > 0 ? { competences } : {}),
     ...(sectionsCategorie.length > 0 ? { sectionsCategorie } : {}),
     faq: v2Contenu
-      ? faqV2(prenomPublic, fiche.accord, v2Contenu, m.slug)
+      ? faqV2(prenomPublic, fiche.accord, v2Contenu, m.slug, {
+          ...(villePropre ? { ville: villePropre } : {}),
+          ...(regionFaq ? { region: regionFaq } : {}),
+        })
       : [...faqPersonne, ...faqModele],
     appelFinal: {
       titre: "Parlons de votre projet",

@@ -206,7 +206,6 @@ export function ProfilCollaborateur({
       <SectionFiche id="faq" ton="ivoire" entete={faqEntete}>
         <FaqFiche
           items={contenu.faq}
-          questionsEnTitre={!contenu.v2}
           ouvrirPremiere={Boolean(contenu.v2)}
           {...(contenu.v2
             ? {
