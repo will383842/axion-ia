@@ -78,7 +78,7 @@ function jobTitleV2(accord: FichePublique["accord"]): string {
     ? "Collaboratrice d'Axion-IA.com"
     : accord === "m"
       ? "Collaborateur d'Axion-IA.com"
-      : "Membre de l'équipe d'Axion-IA.com";
+      : "Collaboratrice ou collaborateur d'Axion-IA.com";
 }
 
 function departementSansArticle(code: string | undefined): string | null {
@@ -194,6 +194,9 @@ function buildPersonV2(fiche: FichePublique, contenu: ContenuFiche, v2: ContenuV
     ...(secteurs.length > 0 ? { knowsAbout: secteurs } : {}),
     ...(langues.length > 0 ? { knowsLanguage: langues } : {}),
     affiliation: ORGANISATION,
+    // Propriété technique schema.org, invisible : la personne fait partie de l'équipe sans être employée
+    // (jamais `worksFor` ni `employee`, ADR A11).
+    memberOf: ORGANISATION,
     ...(lieu ? { workLocation: lieu } : {}),
     areaServed: areaServedV2(fiche),
   };
@@ -246,6 +249,7 @@ export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: Co
     ...(competences.length > 0 ? { knowsAbout: competences } : {}),
     // Un collaborateur indépendant est affilié au réseau ; il ne « travaille pas pour » Axion-IA (contrat art. 1 et 2, ADR A11). Seul Williams porte worksFor.
     affiliation: ORGANISATION,
+    memberOf: ORGANISATION,
     ...(lieu
       ? {
           workLocation: {

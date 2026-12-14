@@ -176,7 +176,9 @@ describe("builders génériques — autre collaborateur", () => {
     expect(p.givenName).toBe("Camille");
     expect(p["@id"]).toBe(`${SITE}/fr/equipe/camille#person`);
     expect(p.affiliation).toEqual({ "@id": `${SITE}/#organization` });
+    expect(p.memberOf).toEqual({ "@id": `${SITE}/#organization` });
     expect(p.worksFor).toBeUndefined();
+    expect(p.employee).toBeUndefined();
   });
 
   it("une personne sans photo n'émet aucune image ; un partenaire est affilié, il ne « travaille pas pour »", () => {

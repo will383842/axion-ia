@@ -11,6 +11,9 @@ const LIEN_PIED =
 export const LIGNE_STATUT =
   "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.";
 
+/** Rattachement à l'équipe (décision de Will, 13/12/2026) : dans le HTML initial de chaque fiche. */
+export const LIGNE_EQUIPE = "Fait partie de l'équipe Axion-IA.com.";
+
 /** Liens du pied de fiche quand la fiche n'en déclare pas (chaque href existe dans le routage). */
 export const LIENS_PIED_PAR_DEFAUT: ReadonlyArray<LienFiche> = [
   { href: "/equipe", libelle: "Toute l'équipe" },
@@ -53,6 +56,7 @@ export function PiedFiche({
           </span>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/politique-confidentialite">Confidentialité</Link>
+          <span className="ps-statut">{LIGNE_EQUIPE}</span>
           <span className="ps-statut">{LIGNE_STATUT}</span>
           {v2.miseAJour ? (
             <span className="ps-statut">
@@ -101,6 +105,7 @@ export function PiedFiche({
               </Link>
             </p>
           )}
+          {v2.fondateur ? null : <p className="legal">{LIGNE_EQUIPE}</p>}
           <p className="legal">{LIGNE_STATUT}</p>
         </div>
       </nav>

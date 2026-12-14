@@ -121,7 +121,7 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
       '#devenir-collaborateur nav[aria-label="Pour aller plus loin"]',
     ) as HTMLElement;
     const liens = Array.from(nav.querySelectorAll("a")).map((a) => a.textContent);
-    expect(liens[0]).toBe("Tous les collaborateurs");
+    expect(liens[0]).toBe("Toute l'équipe");
     expect(liens.at(-1)).toBe("La Journée IA");
     expect(liens).toHaveLength(3);
     expect(nav.querySelector('a[href="/devenir-commercial-ia"]')).toBeNull();

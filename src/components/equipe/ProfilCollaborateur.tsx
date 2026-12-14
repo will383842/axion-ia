@@ -450,7 +450,7 @@ export function ProfilCollaborateur({
           <BandeauDevenirCollaborateur
             fondateur={fiche.estDirigeantPrincipal}
             liens={[
-              { href: "/equipe", libelle: "Tous les collaborateurs" },
+              { href: "/equipe", libelle: "Toute l'équipe" },
               ...(v2.regionSlug && v2.regionNom
                 ? [
                     {
