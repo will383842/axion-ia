@@ -226,7 +226,7 @@ Axion-IA.com publie une veille sur l’IA pour les dirigeants : chaque article e
 - [Flux RSS des actualités](${SITE_URL}/fr/actualites/feed.xml): les derniers articles.
 - Version texte des articles indexables seulement : ${SITE_URL}/api/markdown/actualites/{slug} (404 pour une page non indexée)
 
-${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}## Réseau de collaborateurs Axion-IA.com
+${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}## Recrutement : devenir apporteur d'affaires d'Axion-IA.com
 
 ${EN_BREF_APPORTEURS}
 

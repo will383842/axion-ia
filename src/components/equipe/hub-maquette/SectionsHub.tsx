@@ -311,7 +311,7 @@ export function SectionPersonnes({
   motAccent = "collaborateurs",
   appelHref,
   avecAppelsAuBout = true,
-  lienJoindre = { href: "/devenir-commercial-ia", libelle: "Rejoindre le réseau" },
+  lienJoindre = { href: "/devenir-commercial-ia", libelle: "Rejoindre l'équipe Axion-IA.com" },
 }: {
   groupes: ReadonlyArray<GroupePersonnes>;
   locale?: string;

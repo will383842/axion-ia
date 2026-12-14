@@ -4,14 +4,13 @@ import { avecMarque } from "./marque";
 
 /**
  * « Devenir collaborateur d'Axion-IA.com » (maquette v4, avant le pied) : fond mocha, une phrase, un lien,
- * puis, si la route les donne, les liens « pour aller plus loin » sous un trait pointillé. Le mot « réseau »
- * n'apparaît que dans ce lien (« Rejoindre le réseau Axion-IA.com »), seul endroit autorisé côté clients.
- * Page du fondateur : le lien invite à rejoindre « l'équipe ».
+ * puis, si la route les donne, les liens « pour aller plus loin » sous un trait pointillé. Le lien dit
+ * « Rejoindre l'équipe Axion-IA.com » pour tous (le mot « réseau » ne paraît plus côté clients).
  */
 export function BandeauDevenirCollaborateur({
-  fondateur = false,
   liens,
 }: {
+  /** Conservé pour les appelants ; le lien est le même pour tous. */
   fondateur?: boolean;
   /** Liens vers les pages voisines (adresses du routage) ; absents : aucun trait ni liste. */
   liens?: ReadonlyArray<{ href: string; libelle: string }>;
@@ -32,7 +31,7 @@ export function BandeauDevenirCollaborateur({
         </p>
         <Link href={"/devenir-commercial-ia" as never} className="lt">
           <span>
-            {fondateur ? "Rejoindre l'équipe " : "Rejoindre le réseau "}
+            {"Rejoindre l'équipe "}
             <span className="nw">Axion-IA.com</span>
           </span>
           <Fleche />

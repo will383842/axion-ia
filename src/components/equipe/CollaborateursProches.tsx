@@ -12,7 +12,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 
 const TEXTE_ENTETE =
-  "Des collaborateurs du réseau Axion-IA.com présentent Axion-IA.com aux dirigeants près de chez eux. Le travail est réalisé par Axion-IA.com.";
+  "Des collaboratrices et collaborateurs d'Axion-IA.com présentent Axion-IA.com aux dirigeants près de chez eux. Le travail est réalisé par Axion-IA.com.";
 
 function titreCarte(c: CollaborateurZone): string {
   return c.accord === "f" ? "Collaboratrice" : "Collaborateur";

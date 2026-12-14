@@ -82,3 +82,45 @@ describe("garde-independance : texte de la personne (14/12/2026)", () => {
     expect(r).toEqual(expect.arrayContaining(["« salarié »", "« territoire »"]));
   });
 });
+
+describe("garde-independance : féminin, réseau, freelance (audit du 14/12/2026)", () => {
+  it("« Apporteuse d'affaires IA » est refusée en public", () => {
+    expect(motsInterdits("Apporteuse d'affaires IA", "public")).not.toEqual([]);
+    expect(motsInterdits("Apporteurs", "public")).not.toEqual([]);
+  });
+  it("« Collaboratrice IA » est acceptée", () => {
+    expect(motsInterdits("Collaboratrice IA", "public")).toEqual([]);
+  });
+  it("« réseau » et « freelance » sont refusés en public", () => {
+    expect(motsInterdits("Du réseau Axion-IA.com", "public")).not.toEqual([]);
+    expect(motsInterdits("Consultant freelance", "public")).not.toEqual([]);
+    expect(motsInterdits("Consultante free-lance", "public")).not.toEqual([]);
+  });
+  it("« réseaux sociaux » est accepté dans un texte de personne, refusé sinon", () => {
+    expect(
+      motsInterdits("Je suis active sur les réseaux sociaux.", "public", { texteDePersonne: true }),
+    ).toEqual([]);
+    expect(motsInterdits("Les réseaux sociaux", "public")).not.toEqual([]);
+  });
+});
+
+describe("intitulé du rôle", () => {
+  it("refuse « Apporteuse d'affaires IA », accepte « Collaboratrice IA »", async () => {
+    const { intituleAdmis } = await import("../garde-independance");
+    const { schemaCommunApporteurV2 } = await import("../donnees/questionnaires");
+    expect(intituleAdmis("Apporteuse d'affaires IA")).toBe(false);
+    expect(intituleAdmis("Collaboratrice IA")).toBe(true);
+    const base = {
+      prenom: "Lea",
+      presenteeComme: "collaboratrice",
+      lieu: "Lyon",
+      presentation: "x".repeat(300),
+    };
+    expect(
+      schemaCommunApporteurV2.safeParse({ ...base, intitule: "Apporteuse d'affaires IA" }).success,
+    ).toBe(false);
+    expect(
+      schemaCommunApporteurV2.safeParse({ ...base, intitule: "Collaboratrice IA" }).success,
+    ).toBe(true);
+  });
+});

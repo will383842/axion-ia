@@ -13,8 +13,8 @@ describe("accord de « Ma page » : vocabulaire visible", () => {
     expect(ACCORD_PAGE_V2_TEXTE).not.toMatch(/ind[ée]pendan/i);
     expect(ACCORD_PAGE_V2_TEXTE).not.toMatch(/apporteurs?\s+d['’]affaires/i);
   });
-  it("passe la garde du vocabulaire public", () => {
-    expect(motsInterdits(ACCORD_PAGE_V2_TEXTE, "public")).toEqual([]);
+  it("passe la garde du vocabulaire public (« réseaux sociaux » : texte de la personne, permis)", () => {
+    expect(motsInterdits(ACCORD_PAGE_V2_TEXTE, "public", { texteDePersonne: true })).toEqual([]);
   });
   it("parle de collaboratrice ou de collaborateur, sans « ! »", () => {
     expect(ACCORD_PAGE_V2_TEXTE).toMatch(/collaboratrice ou de collaborateur/);

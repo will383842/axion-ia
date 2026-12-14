@@ -45,6 +45,12 @@ const MOTS_INTERDITS: ReadonlyArray<{ motif: RegExp; libelle: string }> = [
   // Écrit sans la date en clair : le test « jamais-depuis-2023 » balaie les sources.
   { motif: /depuis\s+20\u0032\u0033/i, libelle: "« depuis 20" + "23 »" },
   { motif: /\bind[ée]pendant(?:e|s|es)?\b/i, libelle: "« indépendant »" },
+  { motif: /\bapporteu(?:r|se)s?\b/i, libelle: "« apporteur »" },
+  { motif: /\br[ée]seaux?\b/i, libelle: "« réseau »" },
+  { motif: /\bcommerciale?s?\b|\bcommerciaux\b/i, libelle: "« commercial »" },
+  { motif: /\bfree-?lances?\b/i, libelle: "« freelance »" },
+  { motif: /\bsalari[ée]e?s?\b/i, libelle: "« salarié »" },
+  { motif: /\bemploy[ée]e?s?\b/i, libelle: "« employé »" },
 ];
 
 function attribut(balise: string, nom: string): string | null {

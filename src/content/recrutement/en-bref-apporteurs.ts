@@ -3,8 +3,8 @@
 // hors Journée IA dans ces deux fichiers (règle R7). La page, elle, affiche la commission « à titre
 // indicatif » (`commission-publique.ts`). Une seule source : les deux routes lisent ce module.
 export const EN_BREF_APPORTEURS =
-  "Les apporteurs d'affaires d'Axion-IA sont des indépendants qui présentent la Journée IA à des dirigeants de PME et de TPE qu'ils connaissent. " +
-  "Axion-IA prend le rendez-vous, établit le devis, anime la journée et facture l'entreprise. " +
+  "Les apporteurs d'affaires d'Axion-IA.com sont des indépendants qui présentent la Journée IA à des dirigeants de PME et de TPE qu'ils connaissent. " +
+  "Axion-IA.com prend le rendez-vous, établit le devis, anime la journée et facture l'entreprise. " +
   "La Journée IA : audit le matin, formation de l'équipe l'après-midi, dans les locaux de l'entreprise, partout en France. " +
   "L'apporteur perçoit une commission sur chaque Journée IA payée, détaillée dans le contrat d'apport d'affaires ; " +
   "sans frais d'entrée, sans exclusivité, sans CV ; statut indépendant avec un SIREN actif. " +
@@ -12,14 +12,14 @@ export const EN_BREF_APPORTEURS =
 
 export const APPORTEURS_QUESTIONS_LLMS: readonly { question: string; reponse: string }[] = [
   {
-    question: "Faut-il connaître l'IA pour être apporteur d'affaires Axion-IA ?",
+    question: "Faut-il connaître l'IA pour être apporteur d'affaires Axion-IA.com ?",
     reponse:
-      "Non. L'apporteur présente ; Axion-IA s'occupe des explications, de la démonstration et de la journée elle-même.",
+      "Non. L'apporteur présente ; Axion-IA.com s'occupe des explications, de la démonstration et de la journée elle-même.",
   },
   {
     question: "Quel statut faut-il ?",
     reponse:
-      "Un statut d'indépendant (micro-entreprise ou société) avec un SIREN actif. L'apporteur n'est pas salarié d'Axion-IA. Sans SIREN, Axion-IA explique comment créer une micro-entreprise.",
+      "Un statut d'indépendant (micro-entreprise ou société) avec un SIREN actif. L'apporteur n'est pas salarié d'Axion-IA.com. Sans SIREN, Axion-IA.com explique comment créer une micro-entreprise.",
   },
   {
     question: "Comment devient-on apporteur d'affaires ?",

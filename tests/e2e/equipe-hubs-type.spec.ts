@@ -264,9 +264,9 @@ test.describe("hubs par type automatiques", () => {
     // Page réelle : H1, aucun « réseau » hors du lien de recrutement, carte → la personne, 1280 puis 360 px sans débordement.
     await page.goto(`/fr/equipe/${HUB}`, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITRE);
-    // Décision n° 43 : « réseau » seulement dans le lien « Rejoindre le réseau ».
+    // Décision n° 43 : « réseau » seulement dans le lien « Rejoindre l'équipe Axion-IA.com ».
     expect(
-      (await page.locator("main").innerText()).replaceAll("Rejoindre le réseau", ""),
+      (await page.locator("main").innerText()).replaceAll("Rejoindre l'équipe Axion-IA.com", ""),
     ).not.toMatch(/r[ée]seau|apporteu/i);
     const debordement = () =>
       page.evaluate(

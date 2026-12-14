@@ -1,4 +1,4 @@
-// Image de partage (1200 × 630) de la page d'un collaborateur du réseau : sa photo, son prénom, la
+// Image de partage (1200 × 630) de la page d'un collaborateur de l'équipe : sa photo, son prénom, la
 // ligne « Collaboratrice Axion-IA.com · Lyon » et « Axion-IA.com ». Servie à /api/og/equipe/<slug>.
 // Volontairement PAS un fichier `opengraph-image` du segment [slug] (il s'appliquerait à tous) et PAS
 // `force-static` : la fiche est relue à chaque appel, une photo retirée ne doit pas rester figée.

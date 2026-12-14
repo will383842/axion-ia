@@ -139,7 +139,7 @@ describe("sections propres — collaborateur", () => {
       expect.arrayContaining([
         "Quel est le rôle de Camille auprès des entreprises ?",
         "Que faire après un message de Camille ?",
-        "Comment devenir collaborateur du réseau Axion-IA.com ?",
+        "Comment rejoindre l'équipe d'Axion-IA.com ?",
       ]),
     );
     expect(r.boutons.map((b) => b.texte)).toEqual(
@@ -175,7 +175,7 @@ describe("sections propres — collaborateur", () => {
   it("FAQ modèle : visible en HTML ET dans le JSON-LD", () => {
     const r = rendre(membre("apporteur"));
     expect(r.container.textContent).toContain("Quel est le lien entre Camille et Axion-IA.com ?");
-    expect(jsonFaq(r.graphe)).toContain("de collaborateurs d'Axion-IA.com");
+    expect(jsonFaq(r.graphe)).toContain("de l'équipe d'Axion-IA.com");
   });
 });
 

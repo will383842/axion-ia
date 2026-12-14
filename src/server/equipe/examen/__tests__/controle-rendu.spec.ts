@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { controlerRendu } from "../controle-rendu";
 
 const URL_PAGE = "https://axion-ia.com/fr/equipe/camille";
-const TITRE = "Camille, apporteuse d'affaires · Axion-IA.com"; // 45
+const TITRE = "Camille, collaboratrice · Axion-IA.com"; // 38 → ajusté ci-dessous
 const META =
   "Camille met en relation des dirigeants et Axion-IA.com pour des projets d'IA concrets, avec un suivi simple et humain."; // ~125 → ajusté ci-dessous
 const META_OK = `${META} Découvrez son parcours et prenez contact.`.slice(0, 150);
@@ -50,7 +50,7 @@ describe("controlerRendu", () => {
     expect(
       codes(page({ sansHead: ["title"], head: `<title>${"a".repeat(61)}</title>` })),
     ).toContain("titre_longueur");
-    const t = "Camille, apporteuse d'affaires et partenaire d…";
+    const t = "Camille, collaboratrice d'Axion-IA.com et partenaire d…";
     expect(codes(page({ sansHead: ["title"], head: `<title>${t}</title>` }))).toContain(
       "titre_ellipse",
     );

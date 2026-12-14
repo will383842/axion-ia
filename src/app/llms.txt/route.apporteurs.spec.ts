@@ -1,5 +1,5 @@
 /**
- * llms.txt — section « Réseau de collaborateurs Axion-IA.com » (SEO/GEO, lot 1 visibilité).
+ * llms.txt — section « Recrutement : devenir apporteur d'affaires d'Axion-IA.com » (SEO/GEO, lot 1 visibilité).
  * Le canal d'ingestion des IA parle des apporteurs SANS aucun montant de commission (R7), avec
  * le même bloc « En bref » que llms-full.txt, en une ligne de la section « Optional ».
  */
@@ -24,7 +24,7 @@ describe("llms.txt — apporteurs d'affaires", () => {
 
   it("est rangée sous « Optional », pas avant (le recrutement ne parle pas aux décideurs)", () => {
     expect(CORPS.split("\n## Optional")[0]).not.toContain("devenir-commercial-ia");
-    expect(CORPS).not.toContain("## Réseau de collaborateurs Axion-IA.com");
+    expect(CORPS).not.toContain("## Recrutement : devenir apporteur d'affaires d'Axion-IA.com");
   });
 
   it("n'affiche aucun montant dans la section (règle R7)", () => {
@@ -32,7 +32,10 @@ describe("llms.txt — apporteurs d'affaires", () => {
   });
 
   it("n'emploie pas le vocabulaire interdit", () => {
-    const texte = SECTION.replace(/https?:\/\/\S+/g, "");
+    const texte = SECTION.replace(/https?:\/\/\S+/g, "").replace(
+      "Recrutement : devenir apporteur",
+      "",
+    );
     expect(texte).not.toMatch(
       /recrut|candidature|qualiopi|freelance|grenoble|salari[ée]s? d'Axion/i,
     );

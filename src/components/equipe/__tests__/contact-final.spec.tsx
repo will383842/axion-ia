@@ -106,13 +106,13 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(container.textContent).not.toContain("Parler de votre projet");
   });
 
-  it("bandeau « Devenir collaborateur d'Axion-IA.com » : fond mocha, seul lien « Rejoindre le réseau »", () => {
+  it("bandeau « Devenir collaborateur d'Axion-IA.com » : fond mocha, seul lien « Rejoindre l'équipe »", () => {
     const { container } = rendre();
     const bandeau = container.querySelector("#devenir-collaborateur") as HTMLElement;
     expect(bandeau.querySelector("h2")?.textContent).toBe("Devenir collaborateur d'Axion-IA.com");
     expect(bandeau.getAttribute("data-fond")).toBe("fonce");
     expect(bandeau.className).toMatch(/\bnoir\b.*\brej\b/);
-    expect(bandeau.querySelector("a")?.textContent).toBe("Rejoindre le réseau Axion-IA.com");
+    expect(bandeau.querySelector("a")?.textContent).toBe("Rejoindre l'équipe Axion-IA.com");
     expect(container.innerHTML.match(/devenir-commercial-ia/g) ?? []).toHaveLength(1);
     expect(bandeau.querySelector('a[href="/devenir-commercial-ia"]')?.className).toContain("lt");
   });
