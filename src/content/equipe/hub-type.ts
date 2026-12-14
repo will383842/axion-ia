@@ -18,7 +18,7 @@ export const HUB_TYPE_REJOINDRE_TEXTE =
   "Vous connaissez des dirigeants de TPE ou de PME que l’IA pourrait aider ? Vous faites les présentations ; Axion-IA.com établit le devis et réalise la mission.";
 /** Décision n° 43 : seul endroit où « réseau » paraît côté clients. */
 export const HUB_TYPE_REJOINDRE_LIEN = "Rejoindre le réseau";
-export const HUB_TYPE_REJOINDRE_HREF = "/fr/devenir-commercial-ia";
+export const HUB_TYPE_REJOINDRE_HREF = "/devenir-commercial-ia";
 export const HUB_TYPE_ETAPES = [
   "Vous faites les présentations",
   "Axion-IA.com établit le devis",

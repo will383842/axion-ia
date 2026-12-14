@@ -24,6 +24,33 @@ import {
   HUB_TYPE_PERSONNE_PRES,
 } from "@/content/equipe/hub-type";
 
+/**
+ * Lien du hub : une adresse déjà préfixée de la langue (`/fr/…`) passe par une balise `<a>` ; le `Link` de
+ * next-intl ajouterait la langue une seconde fois (`/fr/fr/…`, 404).
+ */
+function LienHub({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  if (href.startsWith("/fr")) {
+    return (
+      <a className={className} href={href}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link className={className} href={href as never}>
+      {children}
+    </Link>
+  );
+}
+
 const DATE_LISIBLE = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
   month: "long",
@@ -333,9 +360,9 @@ export function SectionPersonnes({
   const joindre = (
     <aside className="pc-join" key="join">
       <p className="ct">Vous connaissez des dirigeants de TPE ou de PME ?</p>
-      <Link className="btn" href={lienJoindre.href as never}>
+      <LienHub className="btn" href={lienJoindre.href}>
         {lienJoindre.libelle} <Fleche />
-      </Link>
+      </LienHub>
     </aside>
   );
   return (
@@ -534,13 +561,13 @@ export function SectionRejoindre({
             <Accent titre={titre} mot={motAccent} />
           </h2>
           <p>{texte}</p>
-          <Link className="btn" href={href as never}>
+          <LienHub className="btn" href={href}>
             {lien} <Fleche />
-          </Link>
+          </LienHub>
           {lienSecondaire ? (
-            <Link className="lien-carrieres" href={lienSecondaire.href as never}>
+            <LienHub className="lien-carrieres" href={lienSecondaire.href}>
               {lienSecondaire.libelle}
-            </Link>
+            </LienHub>
           ) : null}
           <ol className="etapes">
             {HUB_TYPE_ETAPES.map((e, i) => (

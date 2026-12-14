@@ -1,17 +1,31 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 
 import type { FichePublique } from "@/lib/equipe";
 
-vi.mock("@/i18n/navigation", () => ({
-  Link: ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => (
-    <a href={href} {...rest}>
+// `@/i18n/navigation` reste le vrai module (il appelle `createNavigation`). Seul `next-intl/navigation`, que
+// vitest ne sait pas charger ici (import ESM de `next/navigation` sans extension), est remplacé par un `Link`
+// qui fait ce que fait le vrai : ajouter la langue active devant toute adresse reçue, déjà préfixée ou non.
+vi.mock("next-intl/navigation", () => {
+  const Link = ({ href, children, ...rest }: { href: string; children?: React.ReactNode }) => (
+    <a href={`/fr${href === "/" ? "" : href}`} {...rest}>
       {children}
     </a>
-  ),
-}));
+  );
+  const rien = () => undefined;
+  return {
+    createNavigation: () => ({
+      Link,
+      redirect: rien,
+      usePathname: () => "/",
+      useRouter: () => ({ push: rien, replace: rien }),
+      getPathname: () => "/",
+    }),
+  };
+});
 
-import { CartePersonne } from "../SectionsHub";
+import { CartePersonne, SectionRejoindre } from "../SectionsHub";
 
 const fiche: FichePublique = {
   slug: "alice",
@@ -25,11 +39,51 @@ const fiche: FichePublique = {
   initiales: "A",
 };
 
-describe("CartePersonne — lien vers la fiche", () => {
-  it("le href est celui reçu, sans second préfixe de langue", () => {
-    const { container } = render(<CartePersonne fiche={fiche} href="/fr/equipe/alice" />);
-    const a = container.querySelector("a.voir");
-    expect(a?.getAttribute("href")).toBe("/fr/equipe/alice");
+function rendre(ui: React.ReactElement) {
+  return render(
+    <NextIntlClientProvider locale="fr" messages={{}}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
+
+describe("Hub équipe — liens sans second préfixe de langue", () => {
+  it("carte : le href vers la fiche est celui reçu", () => {
+    const { container } = rendre(<CartePersonne fiche={fiche} href="/fr/equipe/alice" />);
+    expect(container.querySelector("a.voir")?.getAttribute("href")).toBe("/fr/equipe/alice");
     expect(container.innerHTML).not.toContain("/fr/fr/");
+  });
+
+  it("« Rejoindre » reçoit une adresse déjà préfixée : pas de /fr/fr/", () => {
+    const { container } = rendre(
+      <SectionRejoindre
+        titre="Rejoindre l’équipe"
+        motAccent="équipe"
+        texte="t"
+        lien="Rejoindre le réseau"
+        href="/fr/devenir-commercial-ia"
+        lienSecondaire={{ href: "/fr/carrieres", libelle: "Carrières" }}
+      />,
+    );
+    expect(container.querySelector("a.btn")?.getAttribute("href")).toBe(
+      "/fr/devenir-commercial-ia",
+    );
+    expect(container.querySelector("a.lien-carrieres")?.getAttribute("href")).toBe("/fr/carrieres");
+    expect(container.innerHTML).not.toContain("/fr/fr/");
+  });
+
+  it("« Rejoindre » reçoit une adresse sans langue : une seule langue ajoutée", () => {
+    const { container } = rendre(
+      <SectionRejoindre
+        titre="Rejoindre l’équipe"
+        motAccent="équipe"
+        texte="t"
+        lien="Rejoindre le réseau"
+        href="/devenir-commercial-ia"
+      />,
+    );
+    expect(container.querySelector("a.btn")?.getAttribute("href")).toBe(
+      "/fr/devenir-commercial-ia",
+    );
   });
 });

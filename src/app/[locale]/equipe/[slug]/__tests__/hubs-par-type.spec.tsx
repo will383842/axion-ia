@@ -131,7 +131,7 @@ describe("page d'un hub par type", () => {
   it("vocabulaire : « réseau » seulement dans le lien « Rejoindre le réseau » ; jamais apporteur, indépendant, prix, Grenoble", async () => {
     m.hub.mockResolvedValue(hubDe(DEUX));
     const html = renderToStaticMarkup(await Page({ params: params("mise-en-relation") }));
-    expect(html).toContain('href="/fr/devenir-commercial-ia"');
+    expect(html).toContain('href="/devenir-commercial-ia"');
     const texte = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
     expect(texte).toContain("Rejoindre le réseau");
     expect(texte.replaceAll("Rejoindre le réseau", "")).not.toMatch(/r[ée]seau/i);
