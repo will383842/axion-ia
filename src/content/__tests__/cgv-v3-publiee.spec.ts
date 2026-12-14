@@ -60,7 +60,9 @@ describe("CGV v3 publiées : variante normale (environnement non défini)", () =
   it("le texte FR est la v3 : professionnels seulement, 60 articles, annexes", async () => {
     const { getLegal } = await import("@/content/legal");
     const fr = getLegal("conditions-generales").fr as Page;
-    expect(texteComplet(fr)).toContain("Axion-IA contracte avec des professionnels, des associations");
+    expect(texteComplet(fr)).toContain(
+      "Axion-IA contracte avec des professionnels, des associations",
+    );
     const articles = fr.sections.filter((s) => /Article \d+\. /.test(s.title));
     expect(articles).toHaveLength(60);
     articles.forEach((s, i) => {

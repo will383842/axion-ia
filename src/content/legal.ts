@@ -225,7 +225,16 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         {
           title: "TITRE I – CADRE · Article 1. Axion-IA",
           anchor: "article-1",
-          body: "1.1 Les présentes conditions sont proposées par AXION IA, société par actions simplifiée immatriculée au registre du commerce et des sociétés de Grenoble sous le numéro 108 018 631, dont le siège est situé " + IDENTITE_LEGALE.rue + ", " + IDENTITE_LEGALE.complement + ", " + IDENTITE_LEGALE.codePostal + " " + IDENTITE_LEGALE.ville + ", numéro de TVA intracommunautaire FR51108018631, représentée par son président, Williams Jullin (« Axion-IA »).\n1.2 Déclaration d'activité de prestataire de formation enregistrée sous le numéro 84381100438 auprès du préfet de la région Auvergne-Rhône-Alpes. Cet enregistrement ne vaut pas agrément de l'État.\n1.3 Contact : contact@axion-ia.com.",
+          body:
+            "1.1 Les présentes conditions sont proposées par AXION IA, société par actions simplifiée immatriculée au registre du commerce et des sociétés de Grenoble sous le numéro 108 018 631, dont le siège est situé " +
+            IDENTITE_LEGALE.rue +
+            ", " +
+            IDENTITE_LEGALE.complement +
+            ", " +
+            IDENTITE_LEGALE.codePostal +
+            " " +
+            IDENTITE_LEGALE.ville +
+            ", numéro de TVA intracommunautaire FR51108018631, représentée par son président, Williams Jullin (« Axion-IA »).\n1.2 Déclaration d'activité de prestataire de formation enregistrée sous le numéro 84381100438 auprès du préfet de la région Auvergne-Rhône-Alpes. Cet enregistrement ne vaut pas agrément de l'État.\n1.3 Contact : contact@axion-ia.com.",
         },
         {
           title: "Article 2. Objet, champ et qualité du Client",

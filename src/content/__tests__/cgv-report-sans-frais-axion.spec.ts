@@ -79,7 +79,9 @@ describe("CGV : report à l'initiative d'Axion-IA, sans frais", () => {
       expect(a).toContain(
         "Pour la seule personne morale non professionnelle (article 53.3), hors force majeure (article 39) et hors faute du Client, Axion-IA verse en outre une indemnité égale à la somme la plus élevée entre l'acompte",
       );
-      expect(a).toContain("le Client professionnel reçoit, en plus des sommes versées, la réparation de son préjudice direct prouvé");
+      expect(a).toContain(
+        "le Client professionnel reçoit, en plus des sommes versées, la réparation de son préjudice direct prouvé",
+      );
       const a53 = alinea(53, "53.3");
       expect(a53).toContain(
         "Cette indemnité forfaitaire ne vise qu'elle ; le Client professionnel reçoit",
@@ -87,7 +89,9 @@ describe("CGV : report à l'initiative d'Axion-IA, sans frais", () => {
       expect(a53).toContain("Axion-IA n'annule pas la prestation");
       expect(a53).toContain("au moins 2 nouvelles dates dans les 6 mois");
       // Aucune autre clause n'ouvre une indemnité égale à l'acompte.
-      expect(tout.match(/indemnité égale à la somme la plus élevée entre l'acompte/g)?.length ?? 0).toBe(2);
+      expect(
+        tout.match(/indemnité égale à la somme la plus élevée entre l'acompte/g)?.length ?? 0,
+      ).toBe(2);
       expect(alinea(53, "53.3")).toContain(
         "notamment celles de l'article 42, si Axion-IA renonce à l'exécuter",
       );
