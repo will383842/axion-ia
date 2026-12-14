@@ -9,6 +9,7 @@ vi.mock("../rendu/photo", () => ({
 }));
 
 import { couleursAffiche } from "../../affiche-journee-ia";
+import { KIT_RESEAUX } from "../../kit-reseaux-textes";
 import { SOCLE, FAMILLES_KIT } from "../rendu/briques";
 import { construireArbre, rendreVisuel } from "../rendu/rendu";
 import { MENTION_SANS_PAGE } from "../textes/descriptif";
@@ -30,7 +31,27 @@ const GAELLE: PersonneKit = {
   secteurs: ["BTP"],
 };
 const SANS_PAGE: PersonneKit = { ...GAELLE, sansPage: true, palette: "defaut" };
-const PERSONNES = [GAELLE, JULIEN, SANS_PAGE] as PersonneKit[];
+/** Lieux longs : un département à article (« dans les Alpes-de-Haute-Provence »), une ville à rallonge. Un modèle pour tous : f, m, neutre. */
+const LONG_DEP_F: PersonneKit = {
+  ...GAELLE,
+  nom: "Gaëlle",
+  lieu: "dans les Alpes-de-Haute-Provence",
+  lieuCourt: "Alpes-de-Haute-Provence",
+};
+const LONG_VILLE_M: PersonneKit = {
+  ...JULIEN,
+  lieu: "à Saint-Germain-en-Laye",
+  lieuCourt: "Saint-Germain-en-Laye",
+};
+const LONG_DEP_NEUTRE: PersonneKit = { ...LONG_DEP_F, sansPage: true, palette: "defaut" };
+const PERSONNES = [
+  GAELLE,
+  JULIEN,
+  SANS_PAGE,
+  LONG_DEP_F,
+  LONG_VILLE_M,
+  LONG_DEP_NEUTRE,
+] as PersonneKit[];
 
 /** Tous les visuels image du kit (hors Google, qui n'a pas de texte de marque personnel). */
 const VISUELS: readonly (readonly [CleReseau, string, number, number])[] = [
@@ -40,9 +61,12 @@ const VISUELS: readonly (readonly [CleReseau, string, number, number])[] = [
   ["tiktok", "publication-epinglee", 1080, 1920],
   ["facebook", "photo-profil", 1080, 1080],
   ["facebook", "photo-profil-cachet", 1080, 1080],
+  ["instagram", "a-la-une-secteurs", 1080, 1920],
+  ["instagram", "a-la-une-contact", 1080, 1920],
+  ["google-business", "gbp-couverture", 1024, 576],
 ];
 
-const INTERDIT = /r[ée]seau|apporteu|ind[ée]pendan|commercial/i;
+const INTERDIT = /r[ée]seau(?!x? sociau?x?)|apporteu|ind[ée]pendan|commercial|freelance/i;
 
 describe("kit épuré · vocabulaire", () => {
   it.each(PERSONNES.map((p) => [p.palette + "/" + p.nom, p] as const))(
@@ -61,6 +85,29 @@ describe("kit épuré · vocabulaire", () => {
   it("la mention du kit sans page ne dit pas « réseau »", () => {
     expect(MENTION_SANS_PAGE).not.toMatch(INTERDIT);
     expect(FAMILLES_KIT.defaut.accord).toBe("");
+  });
+
+  it("les textes du kit (KIT_RESEAUX) ne disent « réseau » que dans « réseau social »", () => {
+    const textes: string[] = [];
+    const lire = (v: unknown): void => {
+      if (typeof v === "string") textes.push(v);
+      else if (typeof v === "function")
+        textes.push((v as (...a: never[]) => string)(...([1, 2] as never[])));
+      else if (v && typeof v === "object") Object.values(v).forEach(lire);
+    };
+    const { ...copie } = KIT_RESEAUX;
+    lire(copie);
+    for (const t of textes) expect(t).not.toMatch(INTERDIT);
+  });
+
+  it("sans page : « avec Axion-IA.com », jamais « Gaëlle, Axion-IA.com »", async () => {
+    const arbre = await construireArbre(
+      SANS_PAGE,
+      specVisuel("linkedin", "banniere") as SpecVisuel,
+    );
+    const texte = textesDe(arbre!).join(" ");
+    expect(texte).toMatch(/avec Axion-IA\.com/);
+    expect(MENTION_SANS_PAGE).toBe("Avec Axion-IA.com");
   });
 
   it("les libellés et usages des visuels ne disent pas « réseau »", () => {
@@ -163,8 +210,8 @@ describe.each(PERSONNES.map((p) => [p.palette + "/" + p.nom, p] as const))(
         for (const [k, boite] of contenu(b)) expect(touche(boite!, m), k).toBe(false);
     });
 
-    // Le lieu d'une personne sans ville est son département (« dans le Rhône ») : l'étiquette passe sur deux lignes
-    // et garde le plancher de 56 px, comme pour une ville ou une personne sans lieu.
+    // Le lieu d'une personne sans ville est son département (« dans le Rhône ») : l'étiquette passe sur plusieurs lignes ;
+    // un lieu qui ne tient pas devient le lieu court (« Rhône », ville seule). Le plancher de 56 px vaut pour tous.
     it("texte principal ≥ 56 px à pleine échelle (prénom et étiquette), lieu = ville ou département", async () => {
       {
         for (const [reseau, id] of [
@@ -177,10 +224,7 @@ describe.each(PERSONNES.map((p) => [p.palette + "/" + p.nom, p] as const))(
             (await construireArbre(p, specVisuel(reseau, id) as SpecVisuel))!,
           );
           expect(b.prenom!.taille!, `${reseau} prénom`).toBeGreaterThanOrEqual(56);
-          // LinkedIn n'a pas la hauteur de trois lignes (zone basse y 188–364) : avec un département, l'étiquette y garde
-          // deux lignes et descend à 48 px au plus bas ; partout ailleurs le plancher est 56 px.
-          const plancher = reseau === "linkedin" && p.lieu?.startsWith("dans") ? 48 : 56;
-          expect(b.etiquette!.taille!, `${reseau} étiquette`).toBeGreaterThanOrEqual(plancher);
+          expect(b.etiquette!.taille!, `${reseau} étiquette`).toBeGreaterThanOrEqual(56);
         }
       }
     });

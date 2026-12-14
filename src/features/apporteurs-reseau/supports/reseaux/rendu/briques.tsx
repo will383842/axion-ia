@@ -34,7 +34,7 @@ export const SOCLE = {
 
 type RVBA = readonly [number, number, number, number];
 export interface FamilleKit {
-  /** Mot devant « Axion-IA.com » dans l'étiquette ; vide pour le kit sans page (aucun accord connu : « Axion-IA.com à Lyon »). */
+  /** Mot devant « Axion-IA.com » dans l'étiquette ; vide pour le kit sans page (aucun accord connu : « avec Axion-IA.com à Lyon »). */
   accord: "collaboratrice" | "collaborateur" | "";
   vif: string;
   solaire: string;
@@ -314,17 +314,25 @@ export function Etiquette(
   { deuxLignes = false, lignesMax = 2 }: { deuxLignes?: boolean; lignesMax?: 2 | 3 } = {},
 ): ReactElement {
   const F = familleDe(ctx);
-  const fin = `Axion-IA.com${ctx.p.lieu ? ` ${ctx.p.lieu}` : ""}`;
   const mesure = ctx.mesurer(700);
-  const uneLigne = [`${F.accord} ${fin}`.trim()];
+  // Sans accord connu (kit sans page) : « avec Axion-IA.com à Lyon », jamais « Gaëlle, Axion-IA.com à Lyon ».
+  const mot = F.accord || "avec";
   const lieu = ctx.p.lieu ? ` ${ctx.p.lieu}` : "";
+  const court = ctx.p.lieuCourt ?? "";
   // Candidats, du plus court au plus haut : une ligne, deux lignes (accord / « Axion-IA.com à Lyon »), trois lignes
   // (accord / « Axion-IA.com » / lieu : le lieu long d'un département, « dans le Rhône »). On prend le premier qui
   // tient à la taille voulue : le texte garde sa taille plutôt que de rétrécir ; `deuxLignes` saute la première.
+  // Repli quand rien ne tient avec le lieu complet (« dans les Alpes-de-Haute-Provence ») : le lieu court (« Alpes-de-
+  // Haute-Provence », la ville seule) en ligne raccourcie ; en dernier recours, pas de lieu du tout.
   const candidats: string[][] = [];
-  if (!deuxLignes || !F.accord) candidats.push(uneLigne);
-  if (F.accord) candidats.push([F.accord, fin]);
-  if (F.accord && lieu && lignesMax >= 3) candidats.push([F.accord, "Axion-IA.com", lieu.trim()]);
+  const ajouter = (fin: string, avecTrois: string | null) => {
+    if (!deuxLignes) candidats.push([`${mot} ${fin}`]);
+    candidats.push([mot, fin]);
+    if (avecTrois && lignesMax >= 3) candidats.push([mot, "Axion-IA.com", avecTrois]);
+  };
+  ajouter(`Axion-IA.com${lieu}`, lieu ? lieu.trim() : null);
+  if (court) candidats.push([mot, `Axion-IA.com · ${court}`]);
+  if (lieu) ajouter("Axion-IA.com", null);
   const tient = (l: string[]) =>
     Math.max(...l.map((x) => mesure(x, taille, -0.02))) + 1.4 * taille <= largeurMax;
   const lignes = candidats.find(tient) ?? candidats.filter((c) => c.length <= lignesMax).at(-1)!;

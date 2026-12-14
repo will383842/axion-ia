@@ -27,8 +27,8 @@ describe("LinkedIn · fiche", () => {
       { x: 580, y: 188, l: 700, h: 176 },
     ]);
     expect(s.recadrages.map((r) => r.appareil).sort()).toEqual(["ordinateur", "telephone"]);
-    expect(specVisuel("linkedin", "banniere-ordinateur")).toBeNull();
-    expect(specVisuel("linkedin", "banniere-telephone")).toBeNull();
+    expect(specVisuel("linkedin", "banniere-ordinateur")).toBe(specVisuel("linkedin", "banniere"));
+    expect(specVisuel("linkedin", "banniere-telephone")).toBe(specVisuel("linkedin", "banniere"));
     expect(LINKEDIN.visuels.map((v) => v.id)).toEqual(
       expect.arrayContaining(["banniere", "photo-profil"]),
     );

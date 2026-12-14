@@ -418,8 +418,18 @@ export const VISUELS_PAR_RESEAU: Readonly<Record<CleReseau, readonly SpecVisuel[
   "google-business": [GBP_LOGO, GBP_COUVERTURE, GBP_PHOTO],
 };
 
+/** Anciens liens et favoris : « réseau/ancien id » → nouvel id du même réseau. */
+const ANCIENS_IDENTIFIANTS: Readonly<Record<string, string>> = {
+  "facebook/banniere-ordinateur": "couverture",
+  "facebook/banniere-telephone": "couverture",
+  "linkedin/banniere-ordinateur": "banniere",
+  "linkedin/banniere-telephone": "banniere",
+};
+
 /** Cherche un visuel d'un réseau (photo de profil comprise) ; `null` si inconnu. */
-export function specVisuel(reseau: CleReseau, id: string): SpecVisuel | null {
+export function specVisuel(reseau: CleReseau, idDemande: string): SpecVisuel | null {
+  // Anciens identifiants (un fichier par appareil) : ils mènent au fichier unique d'aujourd'hui, sans 404.
+  const id = ANCIENS_IDENTIFIANTS[`${reseau}/${idDemande}`] ?? idDemande;
   // Google Business n'a pas de photo de profil : ses trois images sont ses seuls visuels.
   const communs = reseau === "google-business" ? [] : PHOTOS_PROFIL;
   return [...communs, ...VISUELS_PAR_RESEAU[reseau]].find((s) => s.id === id) ?? null;

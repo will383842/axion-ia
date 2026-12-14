@@ -26,8 +26,10 @@ describe("Facebook : fiche", () => {
     expect(s.repere).toBe("logo");
     // Un seul fichier : les deux recadrages (ordinateur ET téléphone) sont portés par la même spec.
     expect(s.recadrages.map((r) => r.appareil).sort()).toEqual(["ordinateur", "telephone"]);
-    expect(specVisuel("facebook", "banniere-ordinateur")).toBeNull();
-    expect(specVisuel("facebook", "banniere-telephone")).toBeNull();
+    expect(specVisuel("facebook", "banniere-ordinateur")).toBe(
+      specVisuel("facebook", "couverture"),
+    );
+    expect(specVisuel("facebook", "banniere-telephone")).toBe(specVisuel("facebook", "couverture"));
   });
 
   it("visuels : photo de profil (logo, logo + cachet) puis la couverture unique", () => {
