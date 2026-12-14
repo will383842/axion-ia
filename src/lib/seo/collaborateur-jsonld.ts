@@ -23,8 +23,7 @@ import {
 } from "@/lib/seo/williams-person";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe";
 import { LIBELLE_PLUME_IA, idNoeudPlumeIa } from "@/lib/seo/plume-ia";
-import { REGIONS } from "@/content/regions";
-import { nomDepartement } from "@/lib/equipe/departements";
+import { nomDepartementSansArticle, nomRegionDuDepartement } from "@/lib/equipe/departements";
 import { codeDepartementConnu, regionsFrance, villeAffichable } from "@/lib/equipe/presence";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
@@ -82,41 +81,54 @@ function jobTitleV2(accord: FichePublique["accord"]): string {
       : "Membre de l'équipe d'Axion-IA.com";
 }
 
-/** Nom d'un département sans article (« le Rhône » → « Rhône »). */
 function departementSansArticle(code: string | undefined): string | null {
-  const nom = nomDepartement(code);
-  return nom ? nom.replace(/^(le |la |les |l')/, "") : null;
+  return nomDepartementSansArticle(code);
 }
 
 /**
- * Lieu de la personne (fiche v2) : ville affichée + région, sinon (ville masquée) le département seul.
- * Jamais de `PostalAddress`. Région inconnue : pas de `containedInPlace`.
+ * Lieu de la personne (fiche v2) : ville affichée, contenue dans son département, lui-même contenu dans sa
+ * région ; ville masquée : le département seul. Jamais de `PostalAddress`. Département ou région inconnus :
+ * le niveau est omis, jamais deviné.
  */
 function workLocationV2(fiche: FichePublique): Noeud | null {
+  const dep = departementSansArticle(fiche.departement);
   if (fiche.ville) {
-    const region = fiche.departement
-      ? REGIONS.find((r) => r.departements.includes(fiche.departement as string))?.nameFr
-      : undefined;
+    const region = nomRegionDuDepartement(fiche.departement);
+    const regionNoeud: Noeud | null = region
+      ? { "@type": "AdministrativeArea", name: region }
+      : null;
+    const depNoeud: Noeud | null = dep
+      ? {
+          "@type": "AdministrativeArea",
+          name: dep,
+          ...(regionNoeud ? { containedInPlace: regionNoeud } : {}),
+        }
+      : null;
+    const parent = depNoeud ?? regionNoeud;
     return {
       "@type": "City",
       name: fiche.ville,
-      ...(region ? { containedInPlace: { "@type": "AdministrativeArea", name: region } } : {}),
+      ...(parent ? { containedInPlace: parent } : {}),
     };
   }
-  const dep = departementSansArticle(fiche.departement);
   return dep ? { "@type": "AdministrativeArea", name: dep } : null;
 }
 
 /**
- * Zone servie (fiche v2, lot 11) : le département de la personne puis « France » (la personne intervient
- * partout en France). La ville n'y figure que si elle est affichée (`fiche.ville` est vide sinon : règle RGPD
- * B1). Jamais de `LocalBusiness` ni d'adresse : la personne n'est pas une entreprise distincte.
+ * Zone servie (fiche v2) : la ville si elle est affichée (`fiche.ville` est vide sinon : règle RGPD B1), le
+ * département, la région, puis « France » (la personne intervient partout en France). Ville masquée :
+ * département puis France, sans région. Jamais de `LocalBusiness` ni d'adresse.
  */
 function areaServedV2(fiche: FichePublique): Noeud[] {
   const zones: Noeud[] = [];
   const dep = departementSansArticle(fiche.departement);
-  if (dep) zones.push({ "@type": "AdministrativeArea", name: dep });
   if (fiche.ville) zones.push({ "@type": "City", name: fiche.ville });
+  // Ville = département (Paris) : une seule entrée, la ville.
+  if (dep && dep.trim().toLowerCase() !== (fiche.ville ?? "").trim().toLowerCase()) {
+    zones.push({ "@type": "AdministrativeArea", name: dep });
+  }
+  const region = fiche.ville ? nomRegionDuDepartement(fiche.departement) : null;
+  if (region) zones.push({ "@type": "AdministrativeArea", name: region });
   zones.push({ "@type": "Country", name: "France" });
   return zones;
 }

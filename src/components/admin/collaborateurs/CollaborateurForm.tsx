@@ -62,6 +62,8 @@ export interface FicheInitiale {
   photoUrl256: string | null;
   questionnaireVersion: string | null;
   categoryAnswers: unknown;
+  /** Posé à l'envoi (lieu ambigu) ; la console ne le recalcule pas. */
+  departementAPreciser?: boolean;
 }
 
 const liste = (s: string): string[] =>
@@ -505,6 +507,12 @@ export function CollaborateurForm({
 
         <fieldset className="space-y-2">
           <legend>Lieu (ville ou département, jamais d&apos;adresse)</legend>
+          {modeValidation && initial.departementAPreciser && !f.departmentCode && !f.citySlug ? (
+            <p role="status" data-constat="departement-a-preciser">
+              Département à préciser : plusieurs communes portent ce nom. Choisissez la ville ou le
+              département ci-dessous ; rien n&apos;est bloqué.
+            </p>
+          ) : null}
           <p>
             Lieu actuel : <strong>{f.locationLabel || "aucun"}</strong>
             {f.locationLabel ? (

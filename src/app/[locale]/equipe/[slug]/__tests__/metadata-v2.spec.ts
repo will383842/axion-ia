@@ -76,9 +76,9 @@ async function meta(m = membre()) {
 }
 
 describe("generateMetadata fiche v2", () => {
-  it("titre absolu = H1 avec « .com », ≤ 60", async () => {
+  it("titre absolu : H1 avec le département (« à Lyon, Rhône »), « .com », ≤ 60", async () => {
     const m = await meta();
-    expect(m.title).toEqual({ absolute: "Camille, collaboratrice Axion-IA.com à Lyon" });
+    expect(m.title).toEqual({ absolute: "Camille, collaboratrice Axion-IA.com à Lyon, Rhône" });
     expect((m.title as { absolute: string }).absolute.length).toBeLessThanOrEqual(60);
   });
 
@@ -96,7 +96,7 @@ describe("generateMetadata fiche v2", () => {
   it("méta mot pour mot, ≤ 155 caractères", async () => {
     const m = await meta();
     expect(m.description).toBe(
-      "Camille, collaboratrice du réseau Axion-IA.com à Lyon : son parcours, les secteurs qu'elle connaît et comment joindre Axion-IA.com.",
+      "Camille, collaboratrice du réseau Axion-IA.com à Lyon, Rhône : son parcours, les secteurs qu'elle connaît et comment joindre Axion-IA.com.",
     );
     expect(m.description!.length).toBeLessThanOrEqual(155);
   });
@@ -114,8 +114,8 @@ describe("generateMetadata fiche v2", () => {
     const m = await meta(
       membre({ categoryAnswers: { commun: { presenteeComme: "autre" }, categorie: {} } }),
     );
-    expect(m.description).toMatch(
-      /^Camille, du réseau des collaborateurs d'Axion-IA\.com à Lyon : /,
+    expect(m.description).toBe(
+      "Camille, du réseau des collaborateurs d'Axion-IA.com à Lyon, Rhône (69), Auvergne-Rhône-Alpes : son parcours, ses secteurs et comment joindre Axion-IA.com.",
     );
     expect(m.description!.length).toBeLessThanOrEqual(155);
   });
@@ -128,7 +128,7 @@ describe("generateMetadata fiche v2", () => {
       departement: "78",
     });
     expect(d).toBe(
-      "Marie-Charlotte, collaboratrice du réseau Axion-IA.com à Saint-Germain-en-Laye-sur-Seine : son parcours, les secteurs qu'elle connaît.",
+      "Marie-Charlotte, collaboratrice du réseau Axion-IA.com à Saint-Germain-en-Laye-sur-Seine, Yvelines : son parcours, les secteurs qu'elle connaît.",
     );
     expect(d.length).toBeLessThanOrEqual(155);
   });
@@ -139,7 +139,7 @@ describe("generateMetadata fiche v2", () => {
     expect(og.type).toBe("profile");
     expect(og.firstName).toBe("Camille");
     expect(og).not.toHaveProperty("lastName");
-    expect(og.title).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(og.title).toBe("Camille, collaboratrice Axion-IA.com à Lyon, Rhône");
     expect(m.alternates?.languages).not.toHaveProperty("en");
     expect(m.alternates?.languages).toHaveProperty("x-default");
     expect(m.alternates?.canonical).toBe("/fr/equipe/camille");
@@ -177,7 +177,7 @@ describe("generateMetadata fiche v2", () => {
       images: Array<{ url: string; width: number; height: number }>;
     };
     expect(og.type).toBe("profile");
-    expect(og.title).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
+    expect(og.title).toBe("Camille, collaboratrice Axion-IA.com à Lyon, Rhône");
     expect(typeof og.description).toBe("string");
     expect(og.url).toMatch(/\/fr\/equipe\/camille$/);
     expect(og.locale).toBe("fr_FR");

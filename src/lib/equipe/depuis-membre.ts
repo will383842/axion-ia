@@ -21,7 +21,15 @@ import type {
 import { MODELE_NEUTRE, remplirPrenom, type ModeleCategorie } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
-import { altPortrait, lieuApres, reponseCourte, titreFiche } from "./reponse-courte";
+import { nomDepartementSansArticle } from "./departements";
+import {
+  altPortrait,
+  lieuApres,
+  lieuApresAvecDepartement,
+  lieuApresComplet,
+  reponseCourte,
+  titreFiche,
+} from "./reponse-courte";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import { categorieAUnModele, categoriePublique } from "./depuis-membre-categorie";
 import { estLieuPropre, estTextePropre, fichePublique } from "./regles";
@@ -62,32 +70,78 @@ const MARQUE = "Axion-IA.com";
  * (« {Prénom}, collaboratrice à {Ville} »). Titre absolu : la route n'ajoute aucun suffixe.
  */
 export function titreFicheV2(f: Parameters<typeof titreFiche>[0]): string {
-  const h1 = titreFiche(f);
-  if (h1.length <= TITRE_MAX) return h1;
-  return h1.replace(` ${MARQUE}`, "");
+  const sansMarque = (t: string) => t.replace(` ${MARQUE}`, "");
+  const simple = titreFiche(f);
+  // Avec le département quand il tient (« … à Nantes, Loire-Atlantique »), jamais coupé au milieu d'un mot.
+  const enrichi = (() => {
+    const lieu = lieuApresAvecDepartement(f);
+    const base = lieuApres(f);
+    return lieu && base && lieu !== base ? simple.replace(base, lieu) : simple;
+  })();
+  for (const t of [enrichi, sansMarque(enrichi)]) if (t.length <= TITRE_MAX) return t;
+  if (simple.length <= TITRE_MAX) return simple;
+  return sansMarque(simple);
 }
 
 /**
- * Méta description d'une fiche v2 (155 caractères au plus) ; au-delà, sans « et comment joindre
- * Axion-IA.com ». Accord neutre : « du réseau des collaborateurs d'Axion-IA.com ».
+ * Méta description d'une fiche v2 (155 caractères au plus, jamais coupée au milieu d'un mot) : le lieu
+ * y est complet (« à Nantes, Loire-Atlantique (44), Pays de la Loire »). Trop long, on retire d'abord
+ * la région, puis le département, en gardant l'appel à l'action « et comment joindre Axion-IA.com » :
+ * il ne tombe qu'en dernier, avant un repli borné à 155 signes sans couper un mot. Accord neutre :
+ * « du réseau des collaborateurs d'Axion-IA.com ».
  */
 export function metaFicheV2(f: Parameters<typeof titreFiche>[0]): string {
-  const lieu = lieuApres(f);
-  const pos = lieu ? ` ${lieu}` : "";
-  const tete =
-    f.accord === "f"
-      ? `${f.nom}, collaboratrice du réseau ${MARQUE}${pos}`
-      : f.accord === "m"
-        ? `${f.nom}, collaborateur du réseau ${MARQUE}${pos}`
-        : `${f.nom}, du réseau des collaborateurs d'${MARQUE}${pos}`;
   const secteurs =
     f.accord === "f"
       ? "les secteurs qu'elle connaît"
       : f.accord === "m"
         ? "les secteurs qu'il connaît"
         : "ses secteurs";
-  const complet = `${tete} : son parcours, ${secteurs} et comment joindre ${MARQUE}.`;
-  return complet.length <= META_MAX ? complet : `${tete} : son parcours, ${secteurs}.`;
+  const construire = (lieu: string | null) => {
+    const pos = lieu ? ` ${lieu}` : "";
+    const tete =
+      f.accord === "f"
+        ? `${f.nom}, collaboratrice du réseau ${MARQUE}${pos}`
+        : f.accord === "m"
+          ? `${f.nom}, collaborateur du réseau ${MARQUE}${pos}`
+          : `${f.nom}, du réseau des collaborateurs d'${MARQUE}${pos}`;
+    return [
+      `${tete} : son parcours, ${secteurs} et comment joindre ${MARQUE}.`,
+      `${tete} : son parcours, ${secteurs}.`,
+    ];
+  };
+  const niveaux = [lieuApresComplet(f), lieuApresAvecDepartement(f), lieuApres(f)].filter(
+    (l, i, tous) => tous.indexOf(l) === i,
+  );
+  // 1. Avec l'appel à l'action, du lieu le plus complet au plus court.
+  for (const lieu of niveaux) {
+    const ok = construire(lieu)[0]!;
+    if (ok.length <= META_MAX) return ok;
+  }
+  // 2. Sans l'appel à l'action, même ordre.
+  for (const lieu of niveaux) {
+    const ok = construire(lieu)[1]!;
+    if (ok.length <= META_MAX) return ok;
+  }
+  // 3. Dernier repli : la phrase courte, bornée à 155 signes, jamais coupée au milieu d'un mot.
+  const tete = construire(lieuApres(f))[1]!.split(" : ")[0]!;
+  const court = `${tete} : son parcours.`;
+  return borneSansCouperUnMot(court, META_REPLI_MAX);
+}
+
+const META_REPLI_MAX = META_MAX;
+
+/** Coupe au dernier espace avant `max` (jamais au milieu d'un mot) et termine par un point. */
+function borneSansCouperUnMot(texte: string, max: number): string {
+  if (texte.length <= max) return texte;
+  // Une place est gardée pour le point final.
+  const coupe = texte.slice(0, max);
+  const espace = coupe.lastIndexOf(" ");
+  const tronque = (espace > 0 ? coupe.slice(0, espace) : texte.slice(0, max - 1)).replace(
+    /[\s,;:.\-–]+$/,
+    "",
+  );
+  return `${tronque}.`;
 }
 
 function nombreDeMots(t: string): number {
@@ -178,15 +232,33 @@ function sectionsDeCategorie(
  * Jamais de « (NN) » dans le libellé.
  */
 export function villePublique(
-  m: Pick<MembrePublic, "afficherVille" | "citySlug" | "locationLabel" | "category">,
+  m: Pick<MembrePublic, "afficherVille" | "citySlug" | "locationLabel" | "category"> &
+    Partial<Pick<MembrePublic, "departmentCode">>,
 ): string | null {
   const apporteur = m.category === "apporteur";
   if (apporteur && !m.afficherVille) return null;
   const nom = m.citySlug ? getVilleCore(m.citySlug)?.nameFr : undefined;
   if (nom) return nom;
-  if (apporteur) return null;
-  const libelle = (m.locationLabel ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
-  return libelle === "" ? null : libelle;
+  const brut = m.locationLabel ?? "";
+  const libelle = brut.replace(/\s*\([^)]*\)\s*$/, "").trim();
+  if (libelle === "") return null;
+  // Commune de moins de 5 000 habitants (`CommuneGeo`, sans `citySlug`) : sa ville s'affiche quand la personne
+  // l'a choisi. Un libellé qui n'est que le NOM du département n'est pas une ville.
+  if (apporteur) {
+    // Seul un libellé résolu (« Commune (NN) », département de la fiche) est une ville : une saisie libre
+    // (« 12 rue des Lilas ») n'est jamais publiée.
+    const code = /\(([0-9AB]{2,3})\)\s*$/i.exec(brut)?.[1];
+    if (!code || code !== (m.departmentCode ?? null)) return null;
+    const dep = nomDepartementSansArticle(m.departmentCode ?? null);
+    const norm = (t: string) =>
+      t
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    return dep && norm(dep) === norm(libelle) ? null : libelle;
+  }
+  return libelle;
 }
 
 /**

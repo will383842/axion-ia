@@ -82,7 +82,11 @@ describe("Person v2", () => {
     expect(person.workLocation).toEqual({
       "@type": "City",
       name: "Lyon",
-      containedInPlace: { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
+      containedInPlace: {
+        "@type": "AdministrativeArea",
+        name: "Rhône",
+        containedInPlace: { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
+      },
     });
     expect(person.knowsAbout).toEqual(contenu.v2!.secteurs.map((s) => s.nom));
   });
@@ -138,14 +142,26 @@ describe("Person v2", () => {
 });
 
 describe("Person v2 : zone servie (lot 11)", () => {
-  it("ville affichée : département, ville, puis France ; jamais de LocalBusiness", () => {
+  it("ville affichée : ville, département, région, puis France ; jamais de LocalBusiness", () => {
     const { person } = noeuds(membre());
     expect(person.areaServed).toEqual([
-      { "@type": "AdministrativeArea", name: "Rhône" },
       { "@type": "City", name: "Lyon" },
+      { "@type": "AdministrativeArea", name: "Rhône" },
+      { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
       { "@type": "Country", name: "France" },
     ]);
     expect(JSON.stringify(person)).not.toContain("LocalBusiness");
+  });
+
+  it("Paris (75) : la ville et le département portent le même nom, une seule entrée « Paris »", () => {
+    const { person } = noeuds(
+      membre({ citySlug: "paris", departmentCode: "75", locationLabel: "Paris" }),
+    );
+    expect(person.areaServed).toEqual([
+      { "@type": "City", name: "Paris" },
+      { "@type": "AdministrativeArea", name: "Île-de-France" },
+      { "@type": "Country", name: "France" },
+    ]);
   });
 
   it("ville masquée : le nom de la ville n'apparaît nulle part dans la zone servie", () => {
