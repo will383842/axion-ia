@@ -244,6 +244,26 @@ describe("soumettreQuestionnaire", () => {
       "team-attestation-v1",
     );
   });
+  it("lieu ambigu : categoryAnswers.lieu.departementAPreciser est écrit ; lieu clair : absent", async () => {
+    m.geo.findMany.mockResolvedValue([
+      { nom: "Saint-Pierre", departement: "15", latitude: 1, longitude: 1 },
+      { nom: "Saint-Pierre", departement: "67", latitude: 2, longitude: 2 },
+    ]);
+    await soumettreQuestionnaire(
+      entree({ reponse: reponse({ commun: { ...reponse().commun, lieu: "Saint-Pierre" } }) }),
+    );
+    const ambigu = m.tm.create.mock.calls[0]![0].data;
+    expect(ambigu.categoryAnswers.lieu).toEqual({ departementAPreciser: true });
+    expect(ambigu.departmentCode).toBeNull();
+    expect(ambigu).not.toHaveProperty("departementAPreciser");
+    m.tm.create.mockClear();
+    m.geo.findMany.mockResolvedValue([]);
+    m.city.findMany.mockResolvedValue([
+      { slug: "annecy", name: "Annecy", departmentCode: "74", latitude: 45.9, longitude: 6.12 },
+    ]);
+    await soumettreQuestionnaire(entree());
+    expect(m.tm.create.mock.calls[0]![0].data.categoryAnswers).not.toHaveProperty("lieu");
+  });
   it("adresse : ville connue → prénom-ville ; département saisi → prénom-département (jamais le numéro)", async () => {
     m.city.findMany.mockResolvedValueOnce([
       { slug: "annecy", name: "Annecy", departmentCode: "74", latitude: 45.9, longitude: 6.12 },
@@ -252,7 +272,8 @@ describe("soumettreQuestionnaire", () => {
     expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-annecy");
     m.tm.create.mockClear();
     m.city.findMany
-      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]) // ville : égalité
+      .mockResolvedValueOnce([]) // ville : requête large
       .mockResolvedValueOnce([
         { departmentName: "Rhône", departmentCode: "69", latitude: 45.7, longitude: 4.8 },
       ]);
@@ -294,6 +315,30 @@ describe("soumettreQuestionnaire", () => {
     expect(b.departmentCode).toBeNull();
     expect(b.departementAPreciser).toBe(true);
   });
+  it("« Saint-Pierre » : plus de 60 lignes larges ne masquent pas les homonymes exacts (égalité d'abord)", async () => {
+    const exacte = (where: unknown) =>
+      ((where as { OR: Array<Record<string, { equals?: string }>> }).OR ?? []).every(
+        (c) => Object.values(c)[0]?.equals !== undefined,
+      );
+    const bruit = Array.from({ length: 60 }, (_, i) => ({
+      nom: `Saint-Pierre-de-Lieu-${i}`,
+      departement: "01",
+      latitude: 1,
+      longitude: 1,
+    }));
+    m.geo.findMany.mockImplementation(async ({ where }: { where: unknown }) =>
+      exacte(where)
+        ? [
+            { nom: "Saint-Pierre", departement: "15", latitude: 1, longitude: 1 },
+            { nom: "Saint-Pierre", departement: "67", latitude: 2, longitude: 2 },
+          ]
+        : bruit,
+    );
+    const r = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, "Saint-Pierre");
+    expect(r).toMatchObject({ citySlug: null, departmentCode: null, departementAPreciser: true });
+    expect(m.geo.findMany).toHaveBeenCalledTimes(1);
+    expect(exacte(m.geo.findMany.mock.calls[0]![0].where)).toBe(true);
+  });
   it("City ne suffit pas : une autre commune du même nom ailleurs → département à préciser", async () => {
     m.city.findMany.mockResolvedValueOnce([
       {
@@ -323,7 +368,7 @@ describe("soumettreQuestionnaire", () => {
     expect(r.departementAPreciser).toBeUndefined();
   });
   it("accents : « Saint-Etienne » retrouve « Saint-Étienne » ; Corse (2A) et Réunion (974)", async () => {
-    m.city.findMany.mockResolvedValueOnce([
+    m.city.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([
       {
         slug: "saint-etienne",
         name: "Saint-Étienne",
@@ -371,7 +416,9 @@ describe("soumettreQuestionnaire", () => {
     ];
     for (const [saisie, nom, dep] of cas) {
       m.city.findMany.mockResolvedValueOnce([]);
-      m.geo.findMany.mockResolvedValueOnce([{ nom, departement: dep, latitude: 1, longitude: 1 }]);
+      m.geo.findMany
+        .mockResolvedValueOnce([]) // égalité : ne voit pas les accents
+        .mockResolvedValueOnce([{ nom, departement: dep, latitude: 1, longitude: 1 }]);
       const r = await resoudreLieu({ city: m.city, communeGeo: m.geo } as never, saisie);
       expect(r).toMatchObject({ departmentCode: dep, locationLabel: `${nom} (${dep})` });
       expect(r.departementAPreciser).toBeUndefined();

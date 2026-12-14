@@ -213,29 +213,47 @@ export async function resoudreLieu(
   const cle = cleCommune(commune);
   const prefiltre = prefiltreNom(commune);
   // OU : égalité (insensible à la casse) ou ET de tous les fragments ; le tri final se fait sur `cleCommune`.
-  const filtreNom = <C extends string>(champ: C) => ({
-    OR: prefiltre.map((c) =>
-      Array.isArray(c)
-        ? { AND: c.map((f) => ({ [champ]: { ...f, mode: "insensitive" as const } })) }
-        : { [champ]: { ...c, mode: "insensitive" as const } },
-    ),
+  // `exact` ne garde que les égalités : requête étroite, jamais noyée par des « Saint-Pierre-de-… ».
+  const filtreNom = <C extends string>(champ: C, exact: boolean) => ({
+    OR: prefiltre
+      .filter((c) => !exact || !Array.isArray(c))
+      .map((c) =>
+        Array.isArray(c)
+          ? { AND: c.map((f) => ({ [champ]: { ...f, mode: "insensitive" as const } })) }
+          : { [champ]: { ...c, mode: "insensitive" as const } },
+      ),
   });
   const memeNom = <T extends { name?: string; nom?: string }>(rows: T[] | undefined): T[] =>
     (rows ?? []).filter((r) => cleCommune(r.name ?? r.nom ?? "") === cle);
+  // D'abord l'égalité (take 60) ; la requête large (préfiltre à fragments, qui peut ramener des
+  // centaines de noms voisins sans tri) ne sert que si l'égalité ne trouve rien, pour les variantes
+  // d'accents ou de tirets que `equals` ne voit pas.
+  const chercher = async <R extends { name?: string; nom?: string }>(
+    lire: (where: object) => Promise<R[] | undefined>,
+    champ: "name" | "nom",
+  ): Promise<R[]> => {
+    const exactes = memeNom(await lire(filtreNom(champ, true)));
+    if (exactes.length > 0) return exactes;
+    return memeNom(await lire(filtreNom(champ, false)));
+  };
 
-  const villes = memeNom(
-    await tx.city.findMany({
-      where: filtreNom("name"),
-      select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
-      take: 60,
-    }),
+  const villes = await chercher(
+    (where) =>
+      tx.city.findMany({
+        where,
+        select: { slug: true, name: true, departmentCode: true, latitude: true, longitude: true },
+        take: 60,
+      }),
+    "name",
   );
-  const communes = memeNom(
-    await tx.communeGeo.findMany({
-      where: filtreNom("nom"),
-      select: { nom: true, departement: true, latitude: true, longitude: true },
-      take: 60,
-    }),
+  const communes = await chercher(
+    (where) =>
+      tx.communeGeo.findMany({
+        where,
+        select: { nom: true, departement: true, latitude: true, longitude: true },
+        take: 60,
+      }),
+    "nom",
   );
   if (villes.length > 1) return { ...libre, departementAPreciser: true };
   if (villes.length === 1) {

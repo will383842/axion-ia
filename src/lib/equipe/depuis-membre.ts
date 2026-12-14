@@ -87,7 +87,7 @@ export function titreFicheV2(f: Parameters<typeof titreFiche>[0]): string {
  * Méta description d'une fiche v2 (155 caractères au plus, jamais coupée au milieu d'un mot) : le lieu
  * y est complet (« à Nantes, Loire-Atlantique (44), Pays de la Loire »). Trop long, on retire d'abord
  * la région, puis le département, en gardant l'appel à l'action « et comment joindre Axion-IA.com » :
- * il ne tombe qu'en dernier, avant un repli borné à ~158 signes sans couper un mot. Accord neutre :
+ * il ne tombe qu'en dernier, avant un repli borné à 155 signes sans couper un mot. Accord neutre :
  * « du réseau des collaborateurs d'Axion-IA.com ».
  */
 export function metaFicheV2(f: Parameters<typeof titreFiche>[0]): string {

@@ -151,6 +151,23 @@ describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)",
     });
     expect(data.pageClauseAccordAt).toBeInstanceOf(Date);
   });
+  it("lieu ambigu : categoryAnswers.lieu.departementAPreciser est écrit ; lieu clair : absent", async () => {
+    m.geo.findMany.mockResolvedValue([
+      { nom: "Saint-Pierre", departement: "15", latitude: 1, longitude: 1 },
+      { nom: "Saint-Pierre", departement: "67", latitude: 2, longitude: 2 },
+    ]);
+    await demanderMaPage(demande({ reponse: reponse({ lieu: "Saint-Pierre" }) }) as never);
+    const ambigu = m.tm.create.mock.calls[0]![0].data;
+    expect(ambigu.categoryAnswers.lieu).toEqual({ departementAPreciser: true });
+    expect(ambigu.departmentCode).toBeNull();
+    m.tm.create.mockClear();
+    m.geo.findMany.mockResolvedValue([]);
+    m.city.findMany.mockResolvedValue([
+      { slug: "annecy", name: "Annecy", departmentCode: "74", latitude: 45.9, longitude: 6.12 },
+    ]);
+    await demanderMaPage(demande() as never);
+    expect(m.tm.create.mock.calls[0]![0].data.categoryAnswers).not.toHaveProperty("lieu");
+  });
   it("adresse : ville de la fiche et case cochée → prénom-ville ; case non cochée → prénom-département", async () => {
     m.city.findMany.mockResolvedValue([
       { slug: "lyon", name: "Lyon", departmentCode: "69", latitude: 45.76, longitude: 4.83 },
