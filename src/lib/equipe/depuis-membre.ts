@@ -8,6 +8,7 @@
  *  - LinkedIn seulement avec consentement LinkedIn daté et URL https ;
  *  - aucun e-mail : la ligne publique n'en porte pas.
  */
+import { secteursSupplementaires } from "@/lib/equipe/secteurs-liens";
 import { getRegionByDepartement, getVilleCore, isVilleIndexable } from "@/content/villes/core";
 import { reponseFaqExemples } from "./exemples-concrets";
 import { faqLocalisee, type LieuFaq } from "./faq-locale";
@@ -346,6 +347,11 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
     const phrase = n <= 3 ? texte(`secteur_${n}_phrase`) : undefined;
     if (nom) secteurs.push({ nom, phrase: phrase ?? "" });
   }
+  const autresSecteurs = secteursSupplementaires(
+    brut("secteurs_choix"),
+    brut("secteur_autre"),
+    secteurs.map((x) => x.nom),
+  ).filter(propre);
   const citations = ["terrain_phrase", "terrain_temps_perdu", "terrain_comprendre"]
     .map(propreBrut)
     .filter((t): t is string => t !== undefined);
@@ -371,6 +377,7 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
     langues,
     etapes,
     secteurs,
+    ...(autresSecteurs.length > 0 ? { autresSecteurs } : {}),
     citations,
     ...(options.anneeArrivee !== undefined ? { anneeArrivee: options.anneeArrivee } : {}),
     ...(region ? { regionNom: region.nameFr, regionSlug: region.slug } : {}),
@@ -424,7 +431,12 @@ export function faqV2(
       question: pronom
         ? `Quels secteurs ${prenom} connaît-${pronom} ?`
         : `Quels sont les secteurs que connaît ${prenom} ?`,
-      answer: v2.secteurs.map((s) => avecPoint(`${s.nom} : ${s.phrase}`)).join(" "),
+      answer: [
+        ...v2.secteurs.map((s) => avecPoint(`${s.nom} : ${s.phrase}`)),
+        ...(v2.autresSecteurs && v2.autresSecteurs.length > 0
+          ? [avecPoint(`Et aussi : ${v2.autresSecteurs.join(", ")}`)]
+          : []),
+      ].join(" "),
       origine: "personne",
     });
   }

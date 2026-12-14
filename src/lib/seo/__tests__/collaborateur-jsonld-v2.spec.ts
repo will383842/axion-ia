@@ -2,6 +2,7 @@
  * GAB-10a : nœud Person et ProfilePage d'une fiche v2 (propriétés exactes, 7 propriétés interdites).
  */
 import { describe, expect, it } from "vitest";
+import { SECTEURS_CHOIX_V2 } from "@/lib/equipe/donnees/questionnaires";
 import { BRAND } from "@/lib/brand";
 import { fichePublique } from "@/lib/equipe";
 import { CAMILLE_V2 } from "@/lib/equipe/__fixtures__/camille-v2";
@@ -215,5 +216,21 @@ describe("ProfilePage v2", () => {
     expect(page.mainEntity).toEqual({ "@id": `${BRAND.url}/fr/equipe/camille#person` });
     expect(page.dateModified).toBe(D.toISOString());
     expect(page).toHaveProperty("speakable");
+  });
+
+  it("knowsAbout contient tous les secteurs, au-delà des 5 détaillés", () => {
+    const base = membre();
+    const brutes = (base.categoryAnswers as { categorie: Record<string, string> }).categorie;
+    const m = membre({
+      categoryAnswers: {
+        categorie: {
+          ...brutes,
+          secteurs_choix: SECTEURS_CHOIX_V2.filter((s) => s !== "Autre").join(" ; "),
+        },
+      },
+    });
+    const { person } = noeuds(m);
+    const savoir = person.knowsAbout as string[];
+    for (const s of SECTEURS_CHOIX_V2.filter((x) => x !== "Autre")) expect(savoir).toContain(s);
   });
 });

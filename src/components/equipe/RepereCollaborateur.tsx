@@ -1,7 +1,7 @@
 import type { ContenuV2 } from "@/lib/equipe/contenu";
 import type { Accord } from "@/lib/equipe/types";
 import { avecMarque } from "./marque";
-import { illDeSecteur } from "./SectionsPersonneA";
+import { illDeSecteur } from "./ill-de-secteur";
 
 /**
  * Années de métier : écart entre l'année de mise à jour de la page et la première année citée dans le
