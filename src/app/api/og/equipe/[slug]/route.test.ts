@@ -96,6 +96,21 @@ describe("GET /api/og/equipe/[slug]", () => {
     expect(r.status).toBe(200);
   });
 
+  it("logo rectangle dans le panneau (pas la variante à logo carré), aucun mot interdit", async () => {
+    const source = (await import("node:fs")).readFileSync(
+      join(process.cwd(), "src/app/api/og/equipe/[slug]/route.tsx"),
+      "utf8",
+    );
+    expect(source).toContain("axion-ia-logo-vectoriel-blanc-fond-sombre.svg");
+    expect(source).not.toContain("lireVariantePublique");
+    expect(source).toMatch(/LARGEUR_LOGO = (2[4-9]\d|[3-9]\d\d)/);
+    expect(source).not.toMatch(/réseau|apporteur|indépendant/i);
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel("camille-lyon");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("image/png");
+  });
+
   it("la base est relue à chaque appel (pas de force-static)", async () => {
     m.findFirst.mockResolvedValue(ok);
     await appel("camille-lyon");
