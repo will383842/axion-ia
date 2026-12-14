@@ -368,7 +368,7 @@ describe("toutes les fiches du catalogue : polices incorporées et format exact,
           sortie,
         );
         exigerPolicesIncorporees(b);
-        exigerPagesMm(b, [...mm[sortie]], 1);
+        exigerPagesMm(b, [...mm[sortie]] as [number, number], 1);
       }
     },
     60_000,
