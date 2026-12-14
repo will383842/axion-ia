@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../hubs-type-lecture", () => ({
+  cheminsFichesDuMemeType: vi.fn(async () => [] as string[]),
   cheminsHubDuMembre: vi.fn(async (slug: string) =>
     slug === "camille-hub" ? ["/fr/equipe/mise-en-relation"] : [],
   ),

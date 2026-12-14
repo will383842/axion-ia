@@ -15,8 +15,12 @@ vi.mock("@/server/cache/revalidate-and-purge", () => ({
 }));
 const hubs = vi.hoisted(() => ({
   cheminsHubDuMembre: vi.fn(async (_s: string) => [] as string[]),
+  cheminsFichesDuMemeType: vi.fn(async (_s: string) => [] as string[]),
 }));
-vi.mock("../hubs-type-lecture", () => ({ cheminsHubDuMembre: hubs.cheminsHubDuMembre }));
+vi.mock("../hubs-type-lecture", () => ({
+  cheminsHubDuMembre: hubs.cheminsHubDuMembre,
+  cheminsFichesDuMemeType: hubs.cheminsFichesDuMemeType,
+}));
 
 import { cheminsPublicsFiche } from "../chemins-publics";
 import { revaliderFicheEquipe } from "../revalider";
@@ -55,6 +59,28 @@ describe("revaliderFicheEquipe", () => {
       "/fr/equipe/mise-en-relation",
       "/fr/implantations/auvergne-rhone-alpes",
     ]);
+  });
+
+  it("les fiches du même type ne sont JAMAIS dans le premier appel : photos et plan d'un retrait gardés", async () => {
+    hubs.cheminsHubDuMembre.mockResolvedValueOnce(["/fr/equipe/mise-en-relation"]);
+    const quarante = Array.from({ length: 40 }, (_, i) => `/fr/equipe/p${i}`);
+    hubs.cheminsFichesDuMemeType.mockResolvedValueOnce(quarante);
+    const photos = ["/api/og/equipe/camille", "/equipe/photo/camille-1024.avif"];
+    await revaliderFicheEquipe("camille", photos);
+    const premier = m.revalidateAndPurge.mock.calls[0]![0] as string[];
+    expect(premier).toEqual(expect.arrayContaining([...photos, "/sitemaps/images-equipe.xml"]));
+    expect(premier.some((c) => c.startsWith("/fr/equipe/p"))).toBe(false);
+    // Ensuite les fiches du même type, par lots de 25 (purgerEdge coupe à 30) : 25 puis 15.
+    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(3);
+    expect(m.revalidateAndPurge.mock.calls[1]![0]).toEqual(quarante.slice(0, 25));
+    expect(m.revalidateAndPurge.mock.calls[2]![0]).toEqual(quarante.slice(25));
+    expect(m.revalidateAndPurge.mock.calls[1]![2]).toBe("equipe-meme-type");
+    expect(m.revalidateAndPurge.mock.calls[2]![2]).toBe("equipe-meme-type");
+  });
+
+  it("sans fiche du même type à revalider : un seul appel", async () => {
+    await revaliderFicheEquipe("camille");
+    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(1);
   });
 
   it("rend une promesse", () => {

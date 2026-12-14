@@ -140,8 +140,9 @@ export function membresIndexablesEquipe(membres: ReadonlyArray<MembrePublic>): M
 export function fichesSitemapEquipe(
   membres: ReadonlyArray<MembrePublic>,
 ): Array<{ slug: string; lastModified: Date }> {
-  return membresIndexablesEquipe(membres).map((m) => ({
-    slug: m.slug,
-    lastModified: m.updatedAt,
-  }));
+  // Une adresse = une ligne (jamais deux fois la même URL au plan).
+  const vus = new Set<string>();
+  return membresIndexablesEquipe(membres)
+    .filter((m) => (vus.has(m.slug) ? false : (vus.add(m.slug), true)))
+    .map((m) => ({ slug: m.slug, lastModified: m.updatedAt }));
 }

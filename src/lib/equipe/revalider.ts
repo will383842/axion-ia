@@ -7,7 +7,11 @@ import { getRegionByDepartement } from "@/content/villes/core";
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
 import { listPublishedMembers } from "./collaborateurs";
 import { cheminsPublicsFiche } from "./chemins-publics";
-import { cheminsHubDeCategorie, cheminsHubDuMembre } from "./hubs-type-lecture";
+import {
+  cheminsFichesDuMemeType,
+  cheminsHubDeCategorie,
+  cheminsHubDuMembre,
+} from "./hubs-type-lecture";
 import { tousLesCodesDepartement } from "./departements-limitrophes";
 import { cheminDepartement, cheminsZoneCollaborateur } from "./zone";
 
@@ -32,11 +36,38 @@ export async function revaliderFicheEquipe(
 ): Promise<ResultatInvalidation> {
   expirerCarteCollaborateurs();
   const hubs = await cheminsHubDuMembre(slug);
-  return revalidateAndPurge(
+  // Priorité de purge : la fiche, ses photos et le plan du site d'abord (RGPD : un retrait doit purger
+  // l'edge), jamais noyés par les autres fiches du type (plafond de 30 URLs par appel).
+  const resultat = await revalidateAndPurge(
     cheminsPublicsFiche(slug, [...hubs, ...extras]),
     revalidatePath,
     "equipe",
   );
+  // Le fil d'Ariane des autres fiches du type passe de 3 à 4 niveaux (ou l'inverse) quand le hub franchit
+  // le seuil : second appel, seulement à ce moment-là.
+  const memeType = await cheminsFichesDuMemeType(slug);
+  if (memeType.length > 0) await revaliderFichesEquipe(memeType, "equipe-meme-type");
+  return resultat;
+}
+
+/**
+ * Revalide (origine + edge) des fiches publiées, par lots de `TAILLE_LOT_FICHES`, sans jamais lever : à
+ * appeler après un changement qui touche le niveau 3 du fil (type désactivé, adresse ou libellé du hub
+ * changés, interrupteur basculé). Hors contexte Next (CLI), seule la purge de l'edge a lieu ; l'ISR de
+ * 24 h reprend la main pour l'origine.
+ */
+export const TAILLE_LOT_FICHES = 25;
+export async function revaliderFichesEquipe(
+  chemins: ReadonlyArray<string>,
+  contexte = "equipe-fiches-du-type",
+): Promise<void> {
+  for (let i = 0; i < chemins.length; i += TAILLE_LOT_FICHES) {
+    try {
+      await revalidateAndPurge(chemins.slice(i, i + TAILLE_LOT_FICHES), revalidatePath, contexte);
+    } catch {
+      // Jamais bloquant.
+    }
+  }
 }
 
 /** Expire la carte de France des collaborateurs. Ne lève jamais : la purge des chemins doit toujours suivre. */

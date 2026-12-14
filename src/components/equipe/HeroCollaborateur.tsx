@@ -37,6 +37,7 @@ export function HeroCollaborateur({
   contenu,
   filAriane = false,
   contact,
+  hub,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -44,6 +45,8 @@ export function HeroCollaborateur({
   contact?: { href: string; libelle: string };
   /** Fil d'Ariane dans le héros (maquettes : « Accueil / Équipe / Prénom ») ; la route retire alors sa bande. */
   filAriane?: boolean;
+  /** Hub du type, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane + lien vers le hub. */
+  hub?: { href: string; libelle: string };
 }) {
   // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
   // fiches gardent le rendu historique.
@@ -72,9 +75,19 @@ export function HeroCollaborateur({
               <li>
                 <Link href="/equipe">Équipe</Link>
               </li>
+              {hub ? (
+                <li>
+                  <Link href={hub.href as never}>{hub.libelle}</Link>
+                </li>
+              ) : null}
               <li aria-current="page">{fiche.nom}</li>
             </ol>
           </nav>
+        ) : null}
+        {filAriane && hub ? (
+          <p className="lienhub" data-lien="hub-type">
+            <Link href={hub.href as never}>Voir les autres collaborateurs de l&apos;équipe</Link>
+          </p>
         ) : null}
         <div className="hg">
           <div className="ht">

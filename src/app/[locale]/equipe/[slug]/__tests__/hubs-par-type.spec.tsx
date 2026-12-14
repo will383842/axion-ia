@@ -16,7 +16,10 @@ const m = vi.hoisted(() => ({
     throw new Error(`NEXT_REDIRECT ${url}`);
   }),
 }));
-vi.mock("@/lib/equipe/hubs-type-lecture", () => ({ resoudreHubType: m.hub }));
+vi.mock("@/lib/equipe/hubs-type-lecture", () => ({
+  resoudreHubType: m.hub,
+  hubDuMembre: vi.fn(async () => null),
+}));
 vi.mock("@/lib/equipe/collaborateurs", () => ({
   resoudreFicheEquipe: m.fiche,
   lireReperesFiche: vi.fn(async () => null),
