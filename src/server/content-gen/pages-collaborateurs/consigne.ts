@@ -3,8 +3,8 @@
  * Les deux consignes sont des chaînes FIGÉES (versions `pc-redaction-v1` et `pc-controle-v1`) : un test les compare.
  */
 /** Seule formule de remboursement admise dans les fiches (décision relecture Opus, point 8). */
-export const GARANTIE_V3 =
-  "au moins 10 000 euros HT de gains identifiés par an, sinon remboursé intégralement";
+export const GARANTIE_V3 = `au moins ${String(SEUIL_REMBOURSEMENT_EUR).replace(/\B(?=(\d{3})+$)/g, " ")} euros HT de gains identifiés par an, sinon remboursé intégralement`;
+import { SEUIL_REMBOURSEMENT_EUR } from "@/content/journee-ia-commun";
 import { localiserDansDepartement } from "@/lib/equipe/departements";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import type { ChoixEnvoye, IdQuestion } from "./questions-envoyees";
