@@ -37,4 +37,11 @@ describe("lastmod de /fr/equipe", () => {
     lire.mockReturnValue([]);
     expect(dateHub(await sitemap({ id: Promise.resolve("pages") }))).toBe(HUB_DATE_MAJ);
   });
+  it("liste la fiche publiée de Gaëlle dans le plan des pages", async () => {
+    lire.mockReturnValue([
+      { slug: "gaelle-nantes", lastModified: new Date("2026-12-06T10:00:00Z") },
+    ]);
+    const plan = await sitemap({ id: Promise.resolve("pages") });
+    expect(plan.map((x) => new URL(x.url).pathname)).toContain("/fr/equipe/gaelle-nantes");
+  });
 });

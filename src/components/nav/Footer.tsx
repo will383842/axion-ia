@@ -256,7 +256,7 @@ export async function Footer() {
             */}
             {isFr && (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <span>Vous êtes apporteur d&apos;affaires ?</span>
+                <span>Vous êtes collaboratrice ou collaborateur d&apos;Axion-IA.com ?</span>
                 <NextLink
                   href="/apporteur/dossier/retrouver"
                   prefetch={false}

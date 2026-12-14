@@ -34,4 +34,14 @@ describe("revaliderPagesEquipeApresMiseEnLigne", () => {
     expect(r.cheminsRevalides).toEqual(chemins);
     expect(revalidateTagMock).toHaveBeenCalledWith("carte-collaborateurs", expect.anything());
   });
+
+  it("revalide les plans du site, EN DERNIER (le plafond de purge coupe la fin)", async () => {
+    await revaliderPagesEquipeApresMiseEnLigne();
+    const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);
+    expect(chemins.slice(-3)).toEqual([
+      "/sitemap/pages.xml",
+      "/sitemaps/images-equipe.xml",
+      "/sitemap-index.xml",
+    ]);
+  });
 });

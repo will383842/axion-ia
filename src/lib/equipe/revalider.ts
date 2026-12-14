@@ -67,6 +67,10 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
     const region = getRegionByDepartement(code);
     return region ? [cheminDepartement(region.slug, code)] : [];
   });
-  const chemins = ["/fr/equipe", ...hubs, "/fr/implantations", ...zones, ...departements];
+  // Plans du site EN DERNIER (le plafond de purge coupe la fin : ni photos ni pages équipe ne sautent). Le plan des
+  // pages est bâti sur la base factice au build puis gardé 24 h (`revalidate = 86400`) : sans cette revalidation,
+  // les fiches publiées en sont absentes jusqu'à 24 h après chaque mise en ligne.
+  const plans = ["/sitemap/pages.xml", "/sitemaps/images-equipe.xml", "/sitemap-index.xml"];
+  const chemins = ["/fr/equipe", ...hubs, "/fr/implantations", ...zones, ...departements, ...plans];
   return revalidateAndPurge([...new Set(chemins)], revalidatePath, "equipe-mise-en-ligne");
 }
