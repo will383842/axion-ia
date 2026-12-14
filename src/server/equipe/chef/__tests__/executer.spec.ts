@@ -144,8 +144,8 @@ describe("executerChef (lot 5)", () => {
     }
   });
 
-  it("consentement v3 obligatoire : sans lui, aucune préparation", async () => {
-    const { db, deps, d } = monter({
+  it("sans consentement v3 : la préparation n'est plus refusée pour ce motif", async () => {
+    const { deps, d } = monter({
       fiche: {
         status: "en_preparation",
         apporteurReseauId: "d1",
@@ -154,11 +154,9 @@ describe("executerChef (lot 5)", () => {
         erasureRequestedAt: null,
       },
     });
-    expect(await executerChef("c1", deps)).toBe("non_rendu");
-    expect(d.ameliorer).not.toHaveBeenCalled();
-    // La fiche retrouve son statut d'origine : elle ne reste pas coincée en « en_preparation ».
-    expect(statutsEcrits(db)).toEqual(["en_apercu"]);
-    expect(d.alerterBloquee).toHaveBeenCalledWith("m1", "accord_v3_absent");
+    await executerChef("c1", deps);
+    expect(d.alerterBloquee).not.toHaveBeenCalledWith("m1", "accord_v3_absent");
+    expect(d.ameliorer).toHaveBeenCalled();
   });
 
   it("contrôle de fidélité (constat majeur) : même « prête », la page n'arrive pas en validation_axion", async () => {

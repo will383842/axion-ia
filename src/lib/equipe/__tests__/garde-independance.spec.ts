@@ -78,3 +78,19 @@ describe("garde-independance : mentions d'IA (pluriel, « des IA », écrit / cr
     expect(motsInterdits("J'aide les artisans à utiliser l'IA.", "public")).toEqual([]);
   });
 });
+
+describe("garde-independance : texte de la personne (14/12/2026)", () => {
+  const T = "Gestion administrative et commerciale ; j'ai été commerciale. Elle couvre le dossier.";
+  it("« commercial » et « couvre » passent dans un texte de personne", () => {
+    expect(motsInterdits(T, "public", { texteDePersonne: true })).toEqual([]);
+  });
+  it("les mêmes mots bloquent dans un texte d'Axion-IA.com", () => {
+    const r = motsInterdits(T, "public");
+    expect(r).toContain("« commercial »");
+    expect(r).toContain("« couvre »");
+  });
+  it("« salarié » et « territoire » bloquent toujours, même dans un texte de personne", () => {
+    const r = motsInterdits("Salariés sur un territoire", "public", { texteDePersonne: true });
+    expect(r).toEqual(expect.arrayContaining(["« salarié »", "« territoire »"]));
+  });
+});

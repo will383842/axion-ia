@@ -25,7 +25,6 @@ import {
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { verifierPlafondMois } from "@/server/equipe/textes/plafonds";
 
-import { aAccordV3 } from "./accord";
 import { causeDe, coutPageAcceptable, motifBlocage, type CauseChef } from "./blocage";
 import { STATUT_EN_PREPARATION } from "./etat-page-web";
 
@@ -328,10 +327,6 @@ export async function executerChef(chefId: string, deps: DepsChef = defaut()): P
     }
     if (m.status !== STATUT_EN_PREPARATION || m.apporteurReseauId === null) {
       return await terminer("non_rendu", "statut_inattendu", "repli");
-    }
-    if (!aAccordV3(m)) {
-      await rendreStatut();
-      return await terminer("non_rendu", "accord_v3_absent", "repli");
     }
     // Sans l'examen, aucune page ne peut être déclarée « prête ».
     if (!(await deps.examenActif())) {
