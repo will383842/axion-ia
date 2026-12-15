@@ -134,7 +134,7 @@ describe("page d'un hub par type", () => {
   it("vocabulaire : jamais « réseau », apporteur, indépendant, prix, Grenoble", async () => {
     m.hub.mockResolvedValue(hubDe(DEUX));
     const html = renderToStaticMarkup(await Page({ params: params("mise-en-relation") }));
-    expect(html).toContain('href="/fr/devenir-commercial-ia"');
+    expect(html).toContain('href="/devenir-commercial-ia"');
     const texte = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
     expect(texte).toMatch(/Rejoindre l(&#x27;|')équipe Axion-IA\.com/);
     expect(texte).not.toMatch(/r[ée]seau/i);
