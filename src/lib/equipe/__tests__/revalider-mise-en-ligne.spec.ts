@@ -44,6 +44,7 @@ describe("revaliderPagesEquipeApresMiseEnLigne", () => {
     const premiers = chemins.slice(0, MAX_URLS_PAR_PURGE);
     for (const plan of [
       "/sitemap/pages.xml",
+      "/sitemaps/equipe.xml",
       "/sitemaps/images-equipe.xml",
       "/sitemap-index.xml",
     ]) {

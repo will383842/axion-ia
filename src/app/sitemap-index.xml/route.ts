@@ -97,6 +97,8 @@ const CUSTOM_SITEMAPS: ReadonlyArray<string> = [
   // Photos de l'équipe (C3) — toujours listé : la route répond 200 avec au moins le portrait de
   // Williams (statique), même sans membre publié ni base. Cf. `app/sitemaps/images-equipe.xml/route.ts`.
   "/sitemaps/images-equipe.xml",
+  // Plan des fiches publiées de l'équipe (`app/sitemaps/equipe.xml/route.ts`) : toujours listé, Williams y figure même sans base.
+  "/sitemaps/equipe.xml",
   // Image Sitemap — services (73 images marketing) + villes France (2 157 communes).
   // image-bank-complet audit 2026-05-20.
   "/sitemap-images-services.xml",
@@ -355,7 +357,7 @@ export async function GET(): Promise<Response> {
     if (path === "/sitemaps/images-en.xml") return EN_LOCALE_ENABLED;
     // La route répond toujours 200 : Williams (statique) y figure même sans base ni membre publié.
     // Le plan est donc toujours annoncé (il compte au moins le portrait de Williams).
-    if (path === "/sitemaps/images-equipe.xml") return true;
+    if (path === "/sitemaps/images-equipe.xml" || path === "/sitemaps/equipe.xml") return true;
     // Tour France IA refermé → landing en 404 → pas de sitemap du Tour.
     if (path === "/sitemap-tour-france-ia.xml") return TOUR_PUBLIC;
     return true;
@@ -381,19 +383,21 @@ export async function GET(): Promise<Response> {
     // sitemap-news-evergreen.xml → même source (Article isNews) → même signal
     // sitemap-knowledge.xml      → max(updatedAt) KnowledgeEntry (signal fraîcheur réel)
     const lm =
-      path === "/sitemaps/images-equipe.xml"
-        ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
-        : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
-          ? derniereModification(videosEnLigne).toISOString()
-          : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
-            ? lastmods.news
-            : path === "/sitemap-knowledge.xml"
-              ? lastmods.knowledge
-              : // Blog (articles tier-1) + images blog : suivent les articles →
-                // max(updatedAt) blog (signal de fraîcheur réel).
-                path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
-                ? lastmods.blog
-                : lastmods.fallback;
+      path === "/sitemaps/equipe.xml"
+        ? (plusRecent(fichesEquipe) ?? new Date(lastmods.fallback)).toISOString()
+        : path === "/sitemaps/images-equipe.xml"
+          ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
+          : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
+            ? derniereModification(videosEnLigne).toISOString()
+            : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
+              ? lastmods.news
+              : path === "/sitemap-knowledge.xml"
+                ? lastmods.knowledge
+                : // Blog (articles tier-1) + images blog : suivent les articles →
+                  // max(updatedAt) blog (signal de fraîcheur réel).
+                  path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
+                  ? lastmods.blog
+                  : lastmods.fallback;
     return `  <sitemap>
     <loc>${SITE_URL}${path}</loc>
     <lastmod>${lm}</lastmod>
