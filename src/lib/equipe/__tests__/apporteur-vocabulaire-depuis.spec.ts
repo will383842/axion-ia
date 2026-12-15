@@ -124,7 +124,7 @@ describe("fiche d'un apporteur : le jobTitle n'est jamais public", () => {
       roleName: "Collaboratrice d'Axion-IA.com",
       startDate: "2026-12",
     });
-    expect(personne["affiliation"]).toBeDefined();
+    expect(personne["affiliation"]).toEqual({ "@id": `${SITE_URL}/#organization` });
     expect(jsonld).not.toContain("worksFor");
     expect(jsonld).not.toContain("alumniOf");
     const page = (graphe as Array<Record<string, unknown>>).find(

@@ -84,9 +84,7 @@ describe("fiches équipe dans le plan des pages (vrai filtre `fichesSitemapEquip
     ]);
     const p = chemins(await sitemap({ id: Promise.resolve("pages") }));
     for (const slug of ["ines", "camille", "zoe"]) expect(p).toContain(`/fr/equipe/${slug}`);
-    for (const slug of ["williams", "manon"]) {
-      expect(p.filter((x) => x === `/fr/equipe/${slug}`).length).toBeLessThanOrEqual(1);
-    }
+    expect(p.filter((x) => x === "/fr/equipe/williams")).toHaveLength(1);
     expect(p).not.toContain("/fr/equipe/questionnaire");
     expect(p).not.toContain("/fr/equipe/retrait");
     expect(new Set(p).size).toBe(p.length);

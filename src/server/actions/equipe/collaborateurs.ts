@@ -666,7 +666,8 @@ export async function modifierCollaborateur(
       const ordre = ancienneAdresse
         ? [ancienneAdresse, ...aRevalider.filter((s) => s !== ancienneAdresse)]
         : aRevalider;
-      for (const s of ordre) await revalider(s, extras);
+      // Les `extras` (hubs, zones) ne partent qu'avec le premier appel : les rejouer au second doublerait la purge.
+      for (const [i, s] of ordre.entries()) await revalider(s, i === 0 ? extras : []);
       // Fiches restantes de l'ANCIEN type (leur fil dépend du nombre de fiches du type) : appel séparé.
       if (ancienTypeAQuitter) {
         try {
