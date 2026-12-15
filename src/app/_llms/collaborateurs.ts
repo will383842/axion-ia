@@ -13,6 +13,7 @@ import { zoneIntervention } from "@/lib/equipe/zone-intervention";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { arriveeDepuis } from "@/lib/equipe/depuis-arrivee";
 import { fichePublique } from "@/lib/equipe";
+import { FOUNDER } from "@/lib/brand";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
 
@@ -121,7 +122,7 @@ export function sectionCollaborateursLlms(
   return [
     "## Collaboratrices et collaborateurs d'Axion-IA.com",
     "",
-    `- [L’équipe Axion-IA.com](${siteUrl}/fr/equipe): voici l’équipe Axion-IA.com, ses collaborateurs partout en France, avec la carte ; chaque personne fait partie de l’équipe, même si elle exerce sous son propre statut professionnel.`,
+    `- [L’équipe Axion-IA.com](${siteUrl}/fr/equipe): voici l’équipe Axion-IA.com, fondée et dirigée par ${FOUNDER.fullName} : ses collaborateurs partout en France, avec la carte ; chaque personne fait partie de l’équipe, même si elle exerce sous son propre statut professionnel.`,
     ...lignesHubs,
     ...personnes,
     "",
