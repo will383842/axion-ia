@@ -23,6 +23,7 @@ import { SectionsCategorie } from "./SectionsCategorie";
 import { ServicesEtDirection } from "./ServicesEtDirection";
 import { BandeauAppel } from "./visuels/BandeauAppel";
 import { CSS_FICHE_V4 } from "./fiche-v4-css";
+import { CSS_FICHE_V4_MOBILE } from "./fiche-v4-mobile-css";
 import { CSS_FICHE_V4_AJOUTS } from "./fiche-v4-ajouts-css";
 import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { Link } from "@/i18n/navigation";
@@ -238,7 +239,11 @@ export function ProfilCollaborateur({
 
   return (
     <div className="fv4">
-      <style dangerouslySetInnerHTML={{ __html: CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS }} />
+      <style
+        dangerouslySetInnerHTML={{
+          __html: CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS + CSS_FICHE_V4_MOBILE,
+        }}
+      />
       <svg
         width="0"
         height="0"
