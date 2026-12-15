@@ -9,16 +9,11 @@ import { redirectionsAnciensVisuels, titreDepuisSlug } from "../anciens-visuels"
 const regles = redirectionsAnciensVisuels();
 
 describe("anciens visuels → cartes /api/og", () => {
-  it("couvre chaque image du manifeste du blog + les pages + le Tour", () => {
+  it("couvre chaque image du manifeste du blog + les pages", () => {
     for (const chemin of Object.values(OG_BLOG_RAPATRIE)) {
       expect(regles.some((r) => r.source === chemin)).toBe(true);
     }
-    for (const s of [
-      "/og/pages/appel-45-min-gratuit.png",
-      "/og/pages/guide-ia-2026-gratuit.png",
-      "/tour-france-ia/opengraph-image.jpg",
-      "/tour-france-ia/twitter-image.jpg",
-    ]) {
+    for (const s of ["/og/pages/appel-45-min-gratuit.png", "/og/pages/guide-ia-2026-gratuit.png"]) {
       expect(regles.some((r) => r.source === s)).toBe(true);
     }
   });

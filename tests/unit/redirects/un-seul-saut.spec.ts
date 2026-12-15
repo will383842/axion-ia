@@ -43,7 +43,8 @@ describe("redirects() — un seul saut", () => {
   it("aucune règle ne vise une adresse /ia-<ville> (410 voulu) et le nombre reste borné", async () => {
     const r = await regles();
     expect(r.filter((x) => /^\/(?:(?:fr|en)\/)?ia-/.test(x.source))).toEqual([]);
-    expect(r.length).toBeLessThan(450);
+    // 450 → 480 : +136 règles `/og/*` (anciens visuels de partage → /api/og), liste fermée.
+    expect(r.length).toBeLessThan(480);
   });
 
   it("l'offre, les prix, les apporteurs ne bougent pas", async () => {

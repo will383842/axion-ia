@@ -49,15 +49,6 @@ function carte(titre: string): string {
 const PAGES: ReadonlyArray<readonly [string, string]> = [
   ["/og/pages/appel-45-min-gratuit.png", "Un appel de 45 minutes, offert"],
   ["/og/pages/guide-ia-2026-gratuit.png", "Le guide IA 2026, gratuit"],
-  // Fichiers de convention Next (`src/app/tour-france-ia/*-image.jpg`) : même carte pour les deux.
-  [
-    "/tour-france-ia/opengraph-image.jpg",
-    "Vous entendez parler d'IA partout et ne savez plus par où commencer ? Nous, si.",
-  ],
-  [
-    "/tour-france-ia/twitter-image.jpg",
-    "Vous entendez parler d'IA partout et ne savez plus par où commencer ? Nous, si.",
-  ],
 ];
 
 export function redirectionsAnciensVisuels(): RedirectionVisuel[] {
