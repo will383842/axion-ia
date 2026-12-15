@@ -209,12 +209,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // ne parcourt que le sitemap du blog — une actualité n'y est donc pas, et
     // retombe simplement sur sa hero.
     ...resoudreImagePartageArticle(
-      {
-        ogImage: t.ogImage,
-        featuredImage: t.article.featuredImage,
-        slug,
-        categorySlug: t.article.category?.slug ?? null,
-      },
+      { ogImage: t.ogImage, featuredImage: t.article.featuredImage, slug },
       SITE_URL,
     ),
     // SEO news 2026 — OG article:* (fraîcheur + attribution, lus par

@@ -34,10 +34,10 @@ describe("titres Search Console", () => {
       .exec(apropos)![1]!
       .replace("${FOUNDER.fullName}", "Williams Jullin");
     const devenir = lire("src/app/[locale]/devenir-commercial-ia/page.tsx");
-    // Un seul titre pour les deux branches (montant publié ou non) : le terme cherché,
-    // « commercial IA », est en tête.
+    // Un seul titre pour les deux branches (montant publié ou non) : lot 1b, « Rejoindre
+    // l'équipe Axion-IA.com » (plus de « commercial indépendant » ni d'« apporteur » au titre).
     const t2 = /const TITRE_META = "([^"]+)"/.exec(devenir)![1]!;
-    expect(t2.startsWith("Commercial IA")).toBe(true);
+    expect(t2).toBe("Rejoindre l'équipe Axion-IA.com");
     expect(devenir.match(/title: TITRE_META/g)).toHaveLength(2);
     const d2 = /"(Devenez commercial IA indépendant : présentez la Journée IA[^"]+)"/.exec(
       devenir,
@@ -47,7 +47,7 @@ describe("titres Search Console", () => {
       expect(t).toContain("Axion-IA");
     }
     // /a-propos est la page de la marque : la marque est en tête (exception assumée).
-    expect(t2.endsWith("Axion-IA")).toBe(true);
+    expect(t2.endsWith("Axion-IA.com")).toBe(true);
     for (const d of [d1, d2]) {
       expect(d.length).toBeGreaterThanOrEqual(150);
       expect(d.length).toBeLessThanOrEqual(158);

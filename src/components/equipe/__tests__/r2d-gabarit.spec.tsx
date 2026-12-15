@@ -199,7 +199,7 @@ function verifierGabarit(c: Cas) {
     expect(a.className).toMatch(/focus-visible:ring-(terracotta|mocha-fg)|\bbtn\b/);
   }
   // Aucune image sans dimensions : le portrait est dans un conteneur à ratio fixe.
-  expect(racine.querySelector("figure [class*='aspect-square']")).not.toBeNull();
+  expect(racine.querySelector("figure .arche [class*='h-full']")).not.toBeNull();
 }
 
 describe("R2d — fiche de Williams", () => {

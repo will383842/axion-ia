@@ -3,7 +3,7 @@
 //
 // Contraintes de la fiche HUB-1 :
 //   • composant SERVEUR (aucun état, aucune interaction, zéro JS client) ;
-//   • illustration de rubrique (verte) via next/image, largeur + hauteur FIXES (640×400,
+//   • photo de l'article via next/image, largeur + hauteur FIXES (640×400,
 //     cadre `aspect-[16/10]`) → CLS = 0 ;
 //   • la première carte de la page est rendue en `priority`, toutes les autres
 //     en `lazy` ;
@@ -12,7 +12,6 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { formaterDateAffichee } from "@/lib/seo/date-affichee";
-import { altIllustrationArticle, urlIllustrationArticle } from "@/lib/seo/illustration-article";
 import { cn } from "@/lib/utils";
 import { libelleCategorieBlog } from "./blog-category-labels";
 
@@ -105,26 +104,37 @@ export function BlogArticleCard({
           isSide && "lg:flex-row",
         )}
       >
-        <div
-          className={cn(
-            "bg-sand relative w-full shrink-0 overflow-hidden",
-            isSide && "aspect-[16/10] lg:aspect-[4/3] lg:w-2/5",
-            !isSide && "aspect-[16/10]",
-          )}
-        >
-          {/* Illustration de rubrique (PNG déjà dimensionné, mis en cache) : pas de photo de tiers. */}
-          <Image
-            src={urlIllustrationArticle(post.categorySlug)}
-            alt={altIllustrationArticle(categoryLabel)}
-            width={640}
-            height={400}
-            unoptimized
-            priority={priority}
-            loading={priority ? "eager" : "lazy"}
-            sizes={imageSizes}
-            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+        {post.featuredImage ? (
+          <div
+            className={cn(
+              "bg-sand relative w-full shrink-0 overflow-hidden",
+              isSide && "aspect-[16/10] lg:aspect-[4/3] lg:w-2/5",
+              !isSide && "aspect-[16/10]",
+            )}
+          >
+            <Image
+              src={post.featuredImage}
+              alt={post.featuredImageAlt ?? post.title}
+              width={640}
+              height={400}
+              priority={priority}
+              loading={priority ? "eager" : "lazy"}
+              sizes={imageSizes}
+              className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+            />
+          </div>
+        ) : (
+          // Pas de photo en base : on réserve exactement la même boîte (CLS = 0)
+          // plutôt que d'inventer un visuel ou de casser l'alignement des cartes.
+          <div
+            aria-hidden="true"
+            className={cn(
+              "bg-sand w-full shrink-0",
+              isSide && "aspect-[16/10] lg:aspect-[4/3] lg:w-2/5",
+              !isSide && "aspect-[16/10]",
+            )}
           />
-        </div>
+        )}
 
         <div
           className={cn(

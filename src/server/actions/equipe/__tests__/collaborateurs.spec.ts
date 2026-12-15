@@ -1,6 +1,7 @@
 /**
  * @vitest-environment node
  */
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -552,6 +553,14 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     expect(chemins.indexOf("/fr/equipe/marie-lyon")).toBeLessThan(
       chemins.indexOf("/fr/equipe/marie-nantes"),
     );
+    // Les chemins de zone (ancienne et nouvelle ville) ne partent qu'une fois : pas de double purge.
+    for (const zone of cheminsZoneCollaborateur({
+      departmentCode: "44",
+      citySlug: "nantes",
+      afficherVille: true,
+    })) {
+      expect(chemins.filter((c) => c === zone)).toHaveLength(1);
+    }
     expect(m.signaler).toHaveBeenCalledWith(
       "marie-nantes",
       expect.arrayContaining(["/fr/equipe/marie-lyon"]),

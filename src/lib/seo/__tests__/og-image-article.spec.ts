@@ -34,25 +34,19 @@ describe("image de partage d'un article", () => {
     expect(fragment.ogImage).toBe("https://axion-ia.com/og/mon-choix.png");
   });
 
-  it("sans surcharge, l'illustration de rubrique remplace la hero (jamais de photo tierce)", () => {
+  it("sans surcharge, la hero de l'article sert d'image de partage", () => {
     const fragment = resoudreImagePartageArticle(
-      {
-        ogImage: null,
-        featuredImage: "https://images.unsplash.com/photo-123?w=1080",
-        categorySlug: "blog-formations-ia",
-      },
+      { ogImage: null, featuredImage: "https://images.unsplash.com/photo-123?w=1080" },
       ORIGINE,
     );
 
-    expect(fragment.ogImage).toBe("https://axion-ia.com/api/og/article/formation");
-    expect(fragment.ogImageWidth).toBe(1200);
-    expect(fragment.ogImageHeight).toBe(675);
+    expect(fragment.ogImage).toBe("https://images.unsplash.com/photo-123?w=1080");
   });
 
-  it("sans rien, l'illustration de la rubrique générale est posée", () => {
-    expect(
-      resoudreImagePartageArticle({ ogImage: null, featuredImage: null }, ORIGINE).ogImage,
-    ).toBe("https://axion-ia.com/api/og/article/generale");
+  it("sans rien, on ne force aucune image : la fabrique posera la carte générique", () => {
+    expect(resoudreImagePartageArticle({ ogImage: null, featuredImage: null }, ORIGINE)).toEqual(
+      {},
+    );
   });
 
   it("un chemin relatif devient absolu — aucun robot social ne résout un chemin", () => {
@@ -69,7 +63,7 @@ describe("image de partage d'un article", () => {
       ORIGINE,
     );
 
-    expect(fragment.ogImage).toBe("https://axion-ia.com/api/og/article/generale");
+    expect(fragment.ogImage).toBe("https://axion-ia.com/hero.png");
   });
 
   it("dimensions déclarées seulement si la surcharge a été MESURÉE", () => {

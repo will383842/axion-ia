@@ -3820,6 +3820,9 @@ export const CSS_HUB = `.hubm {
   font-size: 0.8125rem;
 }
 .hubm .pgrid > .role-t a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: inherit;
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;

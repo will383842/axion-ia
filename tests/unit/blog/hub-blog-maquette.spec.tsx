@@ -136,13 +136,12 @@ function noeud(graph: Array<Record<string, unknown>>, type: string): Record<stri
 }
 
 describe("cartes d'article — photo, dimensions fixes, priorité", () => {
-  it("rend l'illustration verte de rubrique en next/image 640×400 et « Mis à jour le »", () => {
+  it("rend la photo en next/image 640×400 et « Mis à jour le »", () => {
     const html = renderToStaticMarkup(
       <BlogArticleCard post={VINGT_ARTICLES[0]!} locale="fr" variant="featured" priority />,
     );
-    expect(html).toContain('src="/api/og/article/formation"');
-    expect(html).not.toContain("/images/blog/article-1.webp");
-    expect(html).toContain("Illustration verte de la rubrique");
+    expect(html).toContain('src="/images/blog/article-1.webp"');
+    expect(html).toContain('alt="Photo de l’article 1"');
     expect(html).toContain('width="640"');
     expect(html).toContain('height="400"');
     expect(html).toContain("Mis à jour le");
@@ -163,11 +162,11 @@ describe("cartes d'article — photo, dimensions fixes, priorité", () => {
     expect(suivante).toContain('loading="lazy"');
   });
 
-  it("même boîte, même illustration quand l'article n'a pas de photo (CLS = 0)", () => {
+  it("réserve la même boîte quand l'article n'a pas de photo (CLS = 0)", () => {
     const html = renderToStaticMarkup(
       <BlogArticleCard post={{ ...VINGT_ARTICLES[0]!, featuredImage: null }} locale="fr" />,
     );
-    expect(html).toContain('src="/api/og/article/formation"');
+    expect(html).not.toContain("<img");
     expect(html).toContain("aspect-[16/10]");
   });
 
