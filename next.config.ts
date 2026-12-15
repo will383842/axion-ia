@@ -4,6 +4,7 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 import createNextIntlPlugin from "next-intl/plugin";
 import { readdirSync } from "node:fs";
 import { etendreRedirections } from "./src/lib/redirections/etendre";
+import { redirectionsAnciensVisuels } from "./src/lib/redirections/anciens-visuels";
 import { REDIRECTION_SECTEURS_PRESTATIONS_VIDES } from "./src/lib/redirections/secteurs-prestations-vides";
 import { CAS_CONCRETS_AFFICHES } from "./src/content/preuves-sociales";
 
@@ -297,6 +298,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return etendreRedirections(
       [
+        // Anciennes images de partage → cartes `/api/og` (301, fichiers conservés).
+        ...redirectionsAnciensVisuels(),
         // Ancienne fiche PDF d'apporteur retirée du dépôt public (PR #2399) : les e-mails déjà
         // envoyés pointaient dessus. 302 (temporaire, pas mis en mémoire) vers la page publique
         // des apporteurs, plutôt qu'un 404 sec ; la fiche actuelle s'ouvre par le lien personnel.
