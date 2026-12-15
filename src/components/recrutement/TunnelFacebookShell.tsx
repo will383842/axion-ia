@@ -26,8 +26,8 @@ import { ROUTES } from "@/lib/routes";
 import { PIED } from "@/content/recrutement/tunnel-facebook";
 
 const STYLE_SANS_CHROME = `
-body:has(.tunnel-facebook) header.bg-terracotta,
-body:has(.tunnel-facebook) footer.bg-mocha-rich,
+body:has(.tunnel-facebook) header[data-chrome="entete-public"],
+body:has(.tunnel-facebook) footer[data-chrome="pied-public"],
 body:has(.tunnel-facebook) aside.bg-sage-soft { display: none !important; }
 `.trim();
 
@@ -35,7 +35,7 @@ body:has(.tunnel-facebook) aside.bg-sage-soft { display: none !important; }
 // L'en-tête est déjà rendu par le layout racine (son JavaScript est déjà dans la page) : on cesse seulement de le
 // masquer, donc 0 octet de JavaScript en plus. Le pied de page du site reste masqué (le pied légal suffit).
 const STYLE_AVEC_MENU = `
-body:has(.tunnel-facebook) footer.bg-mocha-rich,
+body:has(.tunnel-facebook) footer[data-chrome="pied-public"],
 body:has(.tunnel-facebook) aside.bg-sage-soft { display: none !important; }
 `.trim();
 

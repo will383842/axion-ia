@@ -225,9 +225,9 @@ export default async function Contact({ params }: Props) {
 
   // Masque le Footer global (rendu dans [locale]/layout.tsx) uniquement sur
   // /contact, via le pattern `:has()` du shell admin (cf. layout admin).
-  // bg-mocha-rich = classe racine unique du Footer public.
+  // data-chrome="pied-public" = attribut stable du Footer public (la classe de couleur a changé).
   const hideFooterCss = `
-    body:has(.contact-minimal) footer.bg-mocha-rich { display: none !important; }
+    body:has(.contact-minimal) footer[data-chrome="pied-public"] { display: none !important; }
   `.trim();
 
   return (

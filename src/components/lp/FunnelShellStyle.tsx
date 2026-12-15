@@ -25,8 +25,8 @@ const FUNNEL_SHELL_CSS = `
   body:has(.axion-vsl-shell) {
     background-color: var(--color-ink);
   }
-  body:has(.axion-vsl-shell) header.bg-terracotta,
-  body:has(.axion-vsl-shell) footer.bg-mocha-rich {
+  body:has(.axion-vsl-shell) header[data-chrome="entete-public"],
+  body:has(.axion-vsl-shell) footer[data-chrome="pied-public"] {
     display: none !important;
   }
   body:has(.axion-vsl-shell) #main {

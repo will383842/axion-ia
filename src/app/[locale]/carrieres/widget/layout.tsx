@@ -22,8 +22,8 @@ const hideShellCss = `
   body:has(.axion-offers-embed-shell) {
     background: transparent !important;
   }
-  body:has(.axion-offers-embed-shell) header.bg-terracotta,
-  body:has(.axion-offers-embed-shell) footer.bg-mocha-rich {
+  body:has(.axion-offers-embed-shell) header[data-chrome="entete-public"],
+  body:has(.axion-offers-embed-shell) footer[data-chrome="pied-public"] {
     display: none !important;
   }
   body:has(.axion-offers-embed-shell) #main {
