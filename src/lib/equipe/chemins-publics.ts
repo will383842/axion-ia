@@ -30,6 +30,9 @@ export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> 
   const ordre = [
     `/fr/equipe/${slug}`,
     "/fr/equipe",
+    // Image de partage (même URL qu'avant) : une photo, un prénom ou une ville changés doivent se voir dans les
+    // aperçus sans attendre le `s-maxage`. Un seul chemin : le plafond de purge coupe la fin de la liste.
+    `/api/og/equipe/${slug}`,
     ...extras,
     "/sitemap/pages.xml",
     "/sitemaps/images-equipe.xml",
