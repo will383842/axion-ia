@@ -15,8 +15,8 @@ import { revaliderFicheDepuisLeWorker } from "../revalider-distant";
 const SEPT = [
   "/fr/equipe/camille",
   "/fr/equipe",
-  "/api/og/equipe/camille",
   "/sitemap/pages.xml",
+  "/sitemaps/equipe.xml",
   "/sitemaps/images-equipe.xml",
   "/sitemap-index.xml",
   "/llms.txt",
@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 describe("revaliderFicheDepuisLeWorker", () => {
-  it("poste les huit chemins avec l'en-tête secret", async () => {
+  it("poste les sept chemins avec l'en-tête secret", async () => {
     fetchMock.mockResolvedValue({ ok: true });
     expect(await revaliderFicheDepuisLeWorker("camille")).toBe(true);
     const [url, init] = fetchMock.mock.calls[0]!;

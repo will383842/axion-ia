@@ -8,6 +8,7 @@ import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisWilliams } from "@/lib/equipe/adaptateurs";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { roleCollaborateur } from "@/lib/equipe/depuis-arrivee";
 import { accordPourPhoto } from "@/lib/equipe/photo-adresse";
 import { SITE_URL } from "@/lib/seo";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
@@ -37,7 +38,7 @@ export async function GET(): Promise<Response> {
     const photo = ficheDepuisMembre(m).fiche.photo;
     if (!photo?.src.startsWith("/equipe/photo/")) continue;
     const accord = accordPourPhoto(m.categoryAnswers);
-    const libelle = `${m.firstName}, ${accord === "f" ? "collaboratrice" : accord === "m" ? "collaborateur" : "de l'équipe"} Axion-IA.com`;
+    const libelle = `${m.firstName}, ${roleCollaborateur(accord)}`;
     entrees.push(
       `  <url>\n    <loc>${escapeXml(`${SITE_URL}/fr/equipe/${m.slug}`)}</loc>\n    <lastmod>${m.updatedAt.toISOString()}</lastmod>\n    <image:image>\n      <image:loc>${escapeXml(`${SITE_URL}${photo.src}`)}</image:loc>\n      <image:caption>${escapeXml(libelle)}</image:caption>\n      <image:title>${escapeXml(libelle)}</image:title>\n    </image:image>\n  </url>`,
     );

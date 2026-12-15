@@ -28,8 +28,8 @@ import { revaliderFicheEquipe } from "../revalider";
 const SEPT = [
   "/fr/equipe/camille",
   "/fr/equipe",
-  "/api/og/equipe/camille",
   "/sitemap/pages.xml",
+  "/sitemaps/equipe.xml",
   "/sitemaps/images-equipe.xml",
   "/sitemap-index.xml",
   "/llms.txt",
@@ -39,26 +39,24 @@ const SEPT = [
 beforeEach(() => m.revalidateAndPurge.mockClear());
 
 describe("revaliderFicheEquipe", () => {
-  it("passe exactement les huit chemins publics à revalidateAndPurge", async () => {
+  it("passe exactement les sept chemins publics à revalidateAndPurge", async () => {
     await revaliderFicheEquipe("camille");
     expect(m.revalidateAndPurge).toHaveBeenCalledWith(SEPT, m.revalidatePath, "equipe");
   });
 
-  it("place les chemins supplémentaires en 4e position, juste après l'image de partage", async () => {
+  it("place les chemins supplémentaires en 3e position", async () => {
     await revaliderFicheEquipe("camille", ["/fr/implantations/auvergne-rhone-alpes"]);
     const chemins = m.revalidateAndPurge.mock.calls[0]![0] as string[];
-    expect(chemins[2]).toBe("/api/og/equipe/camille");
-    expect(chemins[3]).toBe("/fr/implantations/auvergne-rhone-alpes");
+    expect(chemins[2]).toBe("/fr/implantations/auvergne-rhone-alpes");
   });
 
   it("F2 : le hub du type de la fiche passe en tête des chemins supplémentaires", async () => {
     hubs.cheminsHubDuMembre.mockResolvedValueOnce(["/fr/equipe/mise-en-relation"]);
     await revaliderFicheEquipe("camille", ["/fr/implantations/auvergne-rhone-alpes"]);
     const chemins = m.revalidateAndPurge.mock.calls[0]![0] as string[];
-    expect(chemins.slice(0, 5)).toEqual([
+    expect(chemins.slice(0, 4)).toEqual([
       "/fr/equipe/camille",
       "/fr/equipe",
-      "/api/og/equipe/camille",
       "/fr/equipe/mise-en-relation",
       "/fr/implantations/auvergne-rhone-alpes",
     ]);
@@ -97,9 +95,9 @@ describe("cheminsPublicsFiche", () => {
     expect(cheminsPublicsFiche("camille", ["/fr/equipe", "/x"])).toEqual([
       "/fr/equipe/camille",
       "/fr/equipe",
-      "/api/og/equipe/camille",
       "/x",
       "/sitemap/pages.xml",
+      "/sitemaps/equipe.xml",
       "/sitemaps/images-equipe.xml",
       "/sitemap-index.xml",
       "/llms.txt",
