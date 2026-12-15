@@ -30,20 +30,20 @@ export function sha256(donnees: Buffer | string): string {
 
 /** Data URI du logo officiel. Refuse un fichier dont l'empreinte diffère de `LOGO_SHA256`. */
 export function chargerLogo(variante: VarianteLogo = "couleur"): Promise<string> {
-  let p = memoire.get(variante);
-  if (!p) {
-    p = readFile(join(process.cwd(), "public", "images", FICHIERS_LOGO[variante])).then(
-      (octets) => {
-        if (sha256(octets) !== LOGO_SHA256[variante]) {
-          throw new Error(
-            `Logo ${variante} : empreinte différente du fichier officiel (le logo ne se redessine pas).`,
-          );
-        }
-        return `data:image/svg+xml;base64,${octets.toString("base64")}`;
-      },
-    );
-    p.catch(() => memoire.delete(variante));
-    memoire.set(variante, p);
-  }
+  const connu = memoire.get(variante);
+  if (connu) return connu;
+  const p = readFile(join(process.cwd(), "public", "images", FICHIERS_LOGO[variante])).then(
+    (octets) => {
+      if (sha256(octets) !== LOGO_SHA256[variante]) {
+        throw new Error(
+          `Logo ${variante} : empreinte différente du fichier officiel (le logo ne se redessine pas).`,
+        );
+      }
+      const uri = `data:image/svg+xml;base64,${octets.toString("base64")}`;
+      // Seul un succès est mémorisé : un échec se retente au prochain appel.
+      memoire.set(variante, Promise.resolve(uri));
+      return uri;
+    },
+  );
   return p;
 }

@@ -12,21 +12,23 @@ const memoire = new Map<string, Promise<string>>();
 const PUBLIC = () => resolve(process.cwd(), "public");
 
 export function chargerPhoto(src: string): Promise<string> {
-  let p = memoire.get(src);
-  if (!p) {
-    const fichier = resolve(join(PUBLIC(), src));
-    if (!fichier.startsWith(PUBLIC() + sep))
-      return Promise.reject(new Error(`Photo hors de public/ : ${src}`));
-    p = readFile(fichier)
-      .then((octets) =>
-        sharp(octets)
-          .resize({ width: 900, height: 900, fit: "inside", withoutEnlargement: true })
-          .jpeg({ quality: 82 })
-          .toBuffer(),
-      )
-      .then((jpeg) => `data:image/jpeg;base64,${jpeg.toString("base64")}`);
-    p.catch(() => memoire.delete(src));
-    memoire.set(src, p);
-  }
+  const connu = memoire.get(src);
+  if (connu) return connu;
+  const fichier = resolve(join(PUBLIC(), src));
+  if (!fichier.startsWith(PUBLIC() + sep))
+    return Promise.reject(new Error(`Photo hors de public/ : ${src}`));
+  const p = readFile(fichier)
+    .then((octets) =>
+      sharp(octets)
+        .resize({ width: 900, height: 900, fit: "inside", withoutEnlargement: true })
+        .jpeg({ quality: 82 })
+        .toBuffer(),
+    )
+    .then((jpeg) => {
+      const uri = `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+      // Seul un succès est mémorisé : un échec se retente au prochain appel.
+      memoire.set(src, Promise.resolve(uri));
+      return uri;
+    });
   return p;
 }

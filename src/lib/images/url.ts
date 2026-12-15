@@ -4,11 +4,11 @@
  * Sans clé, ou si la signature ne correspond pas, on rend la carte « marque » neutre : une URL
  * d'image ne peut pas faire écrire n'importe quel texte sous le logo de la marque.
  *
+ * Sans `node:crypto` (module importé par des routes edge, cf. `hmac.ts`).
  * Servies par `src/app/api/og/carte/[role]/route.tsx` (lot 1a).
  */
-import { createHmac, timingSafeEqual } from "node:crypto";
-
 import { IMAGES_VERSION } from "./cache";
+import { egalesDureeConstante, hmacSha256 } from "./hmac";
 import { estRole, type DonneesEntree, type Role } from "./regles";
 
 /** Chemin (relatif) de la route `src/app/api/og/carte/[role]` ; l'appelant le fait précéder de l'origine du site. */
@@ -20,7 +20,9 @@ const lireCle = (): string | undefined => {
 };
 
 const signer = (cle: string, role: string, d: string, v: string): string =>
-  createHmac("sha256", cle).update(`${role}\n${d}\n${v}`).digest("base64url");
+  Buffer.from(
+    hmacSha256(new TextEncoder().encode(cle), new TextEncoder().encode(`${role}\n${d}\n${v}`)),
+  ).toString("base64url");
 
 const encoder = (donnees: unknown): string =>
   Buffer.from(JSON.stringify(donnees ?? {}), "utf8").toString("base64url");
@@ -63,9 +65,7 @@ export function lireUrlImage(role: string, params: URLSearchParams): ParametresI
   if (!estRole(role)) return neutre(versionnee);
   if (role === "marque" && !d) return { role, donnees: {}, versionnee, repli: false };
   if (!cle || !d || !s) return neutre(versionnee);
-  const attendu = Buffer.from(signer(cle, role, d, v));
-  const recu = Buffer.from(s);
-  if (attendu.length !== recu.length || !timingSafeEqual(attendu, recu)) return neutre(versionnee);
+  if (!egalesDureeConstante(signer(cle, role, d, v), s)) return neutre(versionnee);
   try {
     return {
       role,
