@@ -1,6 +1,6 @@
 /**
  * F2 (lot L4) : lecture des hubs par type pour la route `/fr/equipe/[slug]`, le plan du site, `llms.txt`,
- * le hub `/fr/equipe` et la purge.
+ * le hub `/fr/equipe`, le fil d'Ariane des fiches (`hubDuMembre`) et la purge (hub, fiches du type).
  *
  * Interrupteur `equipe.hubs_par_type` ÉTEINT (défaut) : aucun hub, aucune redirection, aucune ligne de plan :
  * tout appelant retrouve son comportement d'avant. Build (stub.invalid), base absente ou en erreur : même chose.

@@ -82,11 +82,11 @@ export async function Footer() {
     // Hub /avis — absent tant qu'aucun avis n'est publié (le hub rend alors 404).
     ...(avisEnLigne ? [{ href: "/avis", label: isFr ? "Avis clients" : "Client reviews" }] : []),
     { href: "/presse", label: isFr ? "Presse" : "Press" },
-    // Réseau d'apporteurs d'affaires (décision Will B5, 2026-09-19) : un apporteur
-    // est un indépendant qui recommande, pas un salarié — il n'est donc PAS rangé
-    // sous « Carrières ». Cible `/devenir-commercial-ia` (page indexée) et non la
-    // landing Facebook `/apporteur-affaires` de la maquette, qui est une page de
-    // canal publicitaire.
+    // « Rejoindre l'équipe » (décision Will B5, 2026-09-19) : une collaboratrice ou un collaborateur
+    // n'est pas un salarié, ce lien n'est donc PAS rangé sous « Carrières ». Cible
+    // `/devenir-commercial-ia` (page indexée), et non la landing de canal publicitaire de la maquette.
+    // Le lien « Vous êtes collaboratrice ou collaborateur d'Axion-IA.com ? » plus bas mène, lui, à
+    // l'espace des personnes déjà dans l'équipe.
     {
       href: "/devenir-commercial-ia",
       label: isFr ? "Rejoindre l'équipe" : "Join the team",

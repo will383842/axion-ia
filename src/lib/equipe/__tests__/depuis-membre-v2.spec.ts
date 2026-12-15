@@ -62,8 +62,8 @@ describe("ficheDepuisMembre : contenu v2", () => {
     expect(v2.secteurs).toHaveLength(2);
     expect(v2.citations).toEqual([CAMILLE_V2.categoryAnswers.categorie["terrain_phrase"]]);
     expect(v2.arrivee?.moisAnnee).toBe("décembre 2026");
-    expect(v2.regionSlug).toBeTruthy();
-    expect(v2.regionNom).toBeTruthy();
+    expect(v2.regionSlug).toBe("auvergne-rhone-alpes");
+    expect(v2.regionNom).toBe("Auvergne-Rhône-Alpes");
     const t = ficheDepuisMembre(membre(THOMAS_V2));
     expect(t.fiche.accord).toBe("m");
     expect(t.contenu.v2!.etapes).toHaveLength(4);
