@@ -12,6 +12,7 @@ import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/inte
 
 import { seDeconnecterAction } from "./actions-deconnexion";
 import { CadreV10 } from "./_v10/CadreV10";
+import { LiensLegaux } from "./_communs/LiensLegaux";
 import { icone } from "./Coquille";
 import { estConsole, lienOnglet, type ContexteEspace } from "./_vues/contexte";
 import {
@@ -472,6 +473,8 @@ export function EspaceCadre(p: {
           </nav>
         ) : null}
         {children}
+        {/* Les pages légales, sans fuite du lien personnel. */}
+        {enConsole ? null : <LiensLegaux className="border-border mt-10 border-t pt-4" />}
       </main>
 
       {/* Téléphone : les onglets du bas, sans factures ni aide. */}
