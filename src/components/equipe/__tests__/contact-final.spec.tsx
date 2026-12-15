@@ -80,8 +80,8 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
       container.querySelector(`a[data-cta$="${zone}-appel"]`)?.getAttribute("href"),
     ];
     const haut = paire("hero");
-    expect(haut[0]).toBeTruthy();
-    expect(haut[1]).toBeTruthy();
+    expect(haut[0]).toMatch(/^\/(fr\/)?contact/);
+    expect(haut[1]).toBe("/appel?depuis=equipe-camille-lyon");
     expect(paire("cta")).toEqual(haut);
     // Maquettes : sous 600 px, les boutons du héros deviennent la barre fixe en bas de l'écran (CSS seul) ;
     // il n'y a plus de troisième paire de boutons.
@@ -133,7 +133,7 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     const suivants = (
       container.querySelector("#devenir-collaborateur") as HTMLElement
     ).compareDocumentPosition(pied);
-    expect(suivants & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(suivants & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("aucun « apporteur » dans <main>, ligne légale une fois, aucun « indépendant » ni « freelance »", () => {
