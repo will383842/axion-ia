@@ -29,7 +29,7 @@ const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
   category: "apporteur",
   firstName: p.slug.charAt(0).toUpperCase() + p.slug.slice(1),
   organizationName: null,
-  jobTitle: null,
+  jobTitle: "",
   headline: "Elle présente Axion-IA.com aux dirigeants.",
   bioMd: null,
   skills: [],
