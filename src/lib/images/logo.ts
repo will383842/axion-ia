@@ -42,8 +42,8 @@ export function chargerLogo(variante: VarianteLogo = "couleur"): Promise<string>
         return `data:image/svg+xml;base64,${octets.toString("base64")}`;
       },
     );
-    p.catch(() => memoire.delete(variante));
     memoire.set(variante, p);
+    p.catch(() => memoire.clear());
   }
   return p;
 }
