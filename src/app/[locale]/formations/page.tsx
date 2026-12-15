@@ -5,6 +5,7 @@
 // « par métier » (9) et « par secteur d'activité » (8). Le séminaire est
 // présenté À PART, la formule mensuelle/bi-mensuelle est conservée. Prix
 // PUBLICS par groupe, dérivés de la matrice pricing.ts (jamais en dur).
+import { partageCarte } from "@/lib/images/cartes";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -111,6 +112,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       loc === "fr"
         ? "Vos équipes repartent avec des usages concrets de l’IA, travaillés sur leurs tâches et outils. Formations sur site ou à distance, prix par groupe, sur devis."
         : `Corporate AI training on site: general offers plus role-specific and industry-specific programmes, priced per group (${EFFECTIF_PLAGE_EN}). Practical use cases for your teams.`,
+    ...partageCarte("formations-ia", SITE_URL),
   });
 }
 

@@ -55,6 +55,7 @@ import {
 
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PORTEES } from "@/lib/reviews/portees";
+import { partageCarte } from "@/lib/images/cartes";
 /**
  * 15 minutes — la fraîcheur des CRÉNEAUX, pas celle du texte. Aligné sur
  * `SLOTS_REVALIDATE_SECONDS` (`src/server/calendly/availability.ts`) ; la valeur
@@ -149,20 +150,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
         ? "Vous ne savez plus par où commencer avec l’IA ? Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone : vous repartez avec des pistes concrètes."
         : "Diagnostic IA, 45 min, en visio ou par téléphone, sans engagement : on fait le point sur votre projet IA avec l’équipe d’Axion-IA.",
       alternates: { fr: "/appel", en: "/book-a-call" },
-      // Image de partage dédiée (2026-09-27) : ce lien est épinglé dans la
-      // « Sélection » du profil LinkedIn, où la vignette ne fait que ~190 px de
-      // large. La carte générique `/api/og` y devenait illisible ; celle-ci est
-      // calibrée pour rester lisible à cette taille. Dimensions MESURÉES.
-      ogImage: `${SITE_URL}/og/pages/appel-45-min-gratuit.png`,
-      ogImageWidth: 1200,
-      ogImageHeight: 628,
-      // V8 : l'alt recopie ce que la carte écrit (« PARLONS DE VOTRE PROJET IA · 45 MIN · GRATUIT »).
-      ...(isFr
-        ? {
-            ogImageAlt:
-              "Williams Jullin, fondateur d'Axion-IA, et l'invitation : Parlons de votre projet IA, 45 minutes, gratuit",
-          }
-        : {}),
+      // Image de partage : carte « offre » du système d'images (`/api/og/images/diagnostic-ia`).
+      ...partageCarte("diagnostic-ia", SITE_URL),
     })),
     title: { absolute: titleStr },
   };

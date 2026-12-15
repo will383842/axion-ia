@@ -22,6 +22,7 @@
 
 import { BRAND } from "@/lib/brand";
 import { buildBreadcrumbNode } from "@/lib/seo/breadcrumb-node";
+import { imageObjectCarte } from "@/lib/images/cartes";
 import { SITE_URL } from "@/lib/site-url";
 
 import { CONDITIONS, DEFINITION, FAQ, META, NOM_DU_TOUR, PROMESSE } from "./contenu";
@@ -65,7 +66,7 @@ export function jsonLdDuTour(): Record<string, unknown> {
         isPartOf: { "@id": `${SITE_URL}/#website` },
         publisher: organisation,
         about: { "@id": `${url}#tour` },
-        primaryImageOfPage: `${SITE_URL}${META.image}`,
+        primaryImageOfPage: imageObjectCarte("tour-france-ia", SITE_URL),
         breadcrumb: { "@id": `${url}#breadcrumb` },
       },
       {
