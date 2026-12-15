@@ -25,7 +25,8 @@ import { MODELE_NEUTRE, remplirPrenom, type ModeleCategorie } from "./modeles-ca
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
 import { normaliserMarque } from "./normaliser-marque";
-import { metaSeoV3, titreSeoV3 } from "./titre-meta-v3";
+import { faqClient } from "./faq-client";
+import { metaBesoinVilleV3, metaSeoV3, titreBesoinVilleV3, titreSeoV3 } from "./titre-meta-v3";
 import { arriveeDepuis, mentionDepuis, roleCollaborateur } from "./depuis-arrivee";
 import { libelleRole } from "./libelle-role";
 import { nomDepartementSansArticle } from "./departements";
@@ -569,26 +570,24 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     titreSeo: normaliserMarque(
       pub
         ? m.category === "apporteur"
-          ? titreFicheV2(pub)
+          ? titreBesoinVilleV3({ ...pub, fonction: "" })
           : titreSeoV3(pub)
         : titreCollaborateur(m.firstName.trim(), fonctionPropre),
     ),
     metaDescription: normaliserMarque(
       (pub
-        ? metaSeoV3(
-            m.category === "apporteur"
-              ? {
-                  ...pub,
-                  fonction: "",
-                  ...(arrivee
-                    ? {
-                        // Minuscule sur la seule initiale : « Axion-IA.com » garde sa casse.
-                        depuis: `${roleCollaborateur(pub.accord).charAt(0).toLowerCase()}${roleCollaborateur(pub.accord).slice(1)} depuis ${arrivee.moisAnnee}`,
-                      }
-                    : {}),
-                }
-              : pub,
-          )
+        ? m.category === "apporteur"
+          ? metaBesoinVilleV3({
+              ...pub,
+              fonction: "",
+              ...(arrivee
+                ? {
+                    // Minuscule sur la seule initiale : « Axion-IA.com » garde sa casse.
+                    depuis: `${roleCollaborateur(pub.accord).charAt(0).toLowerCase()}${roleCollaborateur(pub.accord).slice(1)} depuis ${arrivee.moisAnnee}`,
+                  }
+                : {}),
+            })
+          : metaSeoV3(pub)
         : "") ||
         reponsePropre ||
         (fonctionPropre
@@ -605,12 +604,22 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     identite,
     ...(competences.length > 0 ? { competences } : {}),
     ...(sectionsCategorie.length > 0 ? { sectionsCategorie } : {}),
-    faq: v2Contenu
-      ? faqV2(prenomPublic, fiche.accord, v2Contenu, m.slug, {
-          ...(villePropre ? { ville: villePropre } : {}),
-          ...(regionFaq ? { region: regionFaq } : {}),
-        })
-      : [...faqPersonne, ...faqModele],
+    faq: (() => {
+      const base = v2Contenu
+        ? faqV2(prenomPublic, fiche.accord, v2Contenu, m.slug, {
+            ...(villePropre ? { ville: villePropre } : {}),
+            ...(regionFaq ? { region: regionFaq } : {}),
+          })
+        : [...faqPersonne, ...faqModele];
+      // Les questions d'un dirigeant (besoin + ville), pour un collaborateur seulement ; « Comment joindre » reste en dernier.
+      if (m.category !== "apporteur") return base;
+      const client = faqClient(prenomPublic, fiche.accord, {
+        ...(villePropre ? { ville: villePropre } : {}),
+        departement: pub?.departement,
+      });
+      const joindre = base.filter((q) => q.id === "faq-joindre");
+      return [...base.filter((q) => q.id !== "faq-joindre"), ...client, ...joindre];
+    })(),
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:
