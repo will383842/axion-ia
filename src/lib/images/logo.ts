@@ -42,7 +42,7 @@ export function chargerLogo(variante: VarianteLogo = "couleur"): Promise<string>
         return `data:image/svg+xml;base64,${octets.toString("base64")}`;
       },
     );
-    p.catch(() => memoire.delete(variante));
+    p.catch(() => memoire.clear()); // échec : on ne garde pas la promesse rejetée
     memoire.set(variante, p);
   }
   return p;

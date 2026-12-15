@@ -25,7 +25,7 @@ export function chargerPhoto(src: string): Promise<string> {
           .toBuffer(),
       )
       .then((jpeg) => `data:image/jpeg;base64,${jpeg.toString("base64")}`);
-    p.catch(() => memoire.delete(src));
+    p.catch(() => memoire.clear()); // échec : on ne garde pas la promesse rejetée
     memoire.set(src, p);
   }
   return p;
