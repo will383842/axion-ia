@@ -8,7 +8,7 @@ import { join, resolve, sep } from "node:path";
 
 import sharp from "sharp";
 
-const memoire = new Map<string, Promise<string>>();
+const memoire = new Map<string, Promise<string> | null>();
 const PUBLIC = () => resolve(process.cwd(), "public");
 
 export function chargerPhoto(src: string): Promise<string> {
@@ -25,7 +25,7 @@ export function chargerPhoto(src: string): Promise<string> {
           .toBuffer(),
       )
       .then((jpeg) => `data:image/jpeg;base64,${jpeg.toString("base64")}`);
-    p.catch(() => memoire.delete(src));
+    p.catch(() => memoire.set(src, null)); // échec : on retentera
     memoire.set(src, p);
   }
   return p;

@@ -22,7 +22,7 @@ export const LOGO_SHA256: Record<VarianteLogo, string> = {
   blanc: "b223446036a63349d051ab6d5afbda0730da95b2d88907b1f95b916be44c0472",
 };
 
-const memoire = new Map<VarianteLogo, Promise<string>>();
+const memoire = new Map<VarianteLogo, Promise<string> | null>();
 
 export function sha256(donnees: Buffer | string): string {
   return createHash("sha256").update(donnees).digest("hex");
@@ -42,7 +42,7 @@ export function chargerLogo(variante: VarianteLogo = "couleur"): Promise<string>
         return `data:image/svg+xml;base64,${octets.toString("base64")}`;
       },
     );
-    p.catch(() => memoire.delete(variante));
+    p.catch(() => memoire.set(variante, null)); // échec : on retentera
     memoire.set(variante, p);
   }
   return p;
