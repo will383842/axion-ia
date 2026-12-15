@@ -68,3 +68,16 @@ b45c38780 feat(equipe): fiche collaborateur sans intitulé libre, mention « dep
 af7487393 feat(console): e-mails envoyés sur la fiche apporteur (#3710)
 d71deb04d fix(console): « Commandes » rangée avec les outils épinglés, fin du groupe à part (#3718)
 ```
+
+## Résultat de l'étape 2 : BLOQUÉE (aucun changement fait sur feat/images-systeme-lot0)
+
+1. `git worktree add /tmp/lot0 origin/feat/images-systeme-lot0` (sandbox, puis hors sandbox) :
+   `fatal: could not create directory of '/home/runner/work/axion-ia/axion-ia/.git/worktrees/lot0': Read-only file system`
+2. Repli, `git switch -C feat/images-systeme-lot0 origin/feat/images-systeme-lot0` dans le dépôt principal :
+   `error: unable to unlink old 'package.json': Device or resource busy`
+   `fatal: cannot create directory at 'scripts/images': Read-only file system`
+   Le checkout a échoué à mi-parcours ; l'arbre a été restauré (`git checkout -- .`), branche restée `chore/diag-lot0`.
+3. Plaquette lue (`git show origin/docs/plaquette-images-reference:docs/images/plaquette-identite-visuelle.html`, 16931 octets) : lecture OK.
+
+Conséquence : les gabarits de `src/lib/images/` n'ont pas été alignés, rien n'a été poussé sur `feat/images-systeme-lot0` (reste à 99dd0bb43).
+Il faut un environnement où `.git/worktrees` et `scripts/` sont inscriptibles. Aucune différence de `pnpm-lock.yaml` constatée (checkout interrompu).
