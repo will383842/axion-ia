@@ -59,10 +59,7 @@ import {
 } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
-import {
-  hubDuMembre as hubDuMembreSansCache,
-  resoudreHubType as resoudreHubSansCache,
-} from "@/lib/equipe/hubs-type-lecture";
+import { resoudreHubType as resoudreHubSansCache } from "@/lib/equipe/hubs-type-lecture";
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -81,7 +78,6 @@ import {
 // Une seule lecture par rendu (métadonnées + page).
 const resoudreFicheEquipe = cache(resoudreSansCache);
 const resoudreHubType = cache(resoudreHubSansCache);
-const hubDuMembre = cache(hubDuMembreSansCache);
 
 /** F1 : page fondateur, lue une fois par rendu ; `null` = interrupteur éteint = page actuelle. */
 const chargerPageFondateurV2 = cache(() =>
@@ -176,7 +172,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `${SITE_URL}/api/og/equipe-williams`,
       width: 1200,
       height: 630,
-      alt: `${FOUNDER.fullName}, ${WILLIAMS_FONCTION}`,
+      alt: `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`,
     };
     return {
       ...meta,
@@ -415,16 +411,9 @@ export default async function PublicAuthorPage({ params }: Props) {
     if (!publique || publique.slug !== fiche.slug) notFound();
     const carteFrance = await carteDesMembres();
     const contactPage = await interrupteurEquipeActif(CLES_EQUIPE.contactPage);
-    // Hub du type, seulement indexable (N ≥ 2) : fil d'Ariane à 4 niveaux. Sinon `undefined` : 3 niveaux, inchangé.
-    const hubType = await hubDuMembre(resolu.membre.category);
-    // Le dirigeant principal n'est dans aucun hub par type : ni fil à 4 niveaux, ni lien, ni JSON-LD de hub.
-    const hub =
-      hubType && !publique.estDirigeantPrincipal
-        ? { href: `/equipe/${hubType.hubSlug}`, libelle: hubType.type.libellePublic }
-        : undefined;
     return (
       <>
-        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { hub: hub ?? null })} />
+        <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu)} />
         <FicheAvecPalette palette={paletteDe(resolu.membre.categoryAnswers)}>
           <ProfilCollaborateur
             filAriane
@@ -432,7 +421,6 @@ export default async function PublicAuthorPage({ params }: Props) {
             fiche={publique}
             contenu={contenu}
             indexable
-            {...(hub ? { hub } : {})}
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>
