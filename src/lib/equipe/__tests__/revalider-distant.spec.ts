@@ -16,6 +16,7 @@ const SEPT = [
   "/fr/equipe/camille",
   "/fr/equipe",
   "/sitemap/pages.xml",
+  "/sitemaps/equipe.xml",
   "/sitemaps/images-equipe.xml",
   "/sitemap-index.xml",
   "/llms.txt",
