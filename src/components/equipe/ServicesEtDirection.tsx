@@ -8,7 +8,7 @@ import {
 } from "@/content/journee-ia-commun";
 import { aVille, enRegion } from "@/content/villes/journee-ia-locale";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
-import { Fleche, Ill, SectionPersonne } from "./SectionPersonne";
+import { BasculeMobile, Fleche, Ill, SectionPersonne } from "./SectionPersonne";
 import { avecMarque } from "./marque";
 
 /** Phrase de la carte « La Journée IA » : le résultat d'abord. */
@@ -122,6 +122,7 @@ export function ServicesEtDirection({
       id="services"
       titre="Ce qu'Axion-IA.com réalise pour les entreprises"
       fond="vif"
+      classe="rpl"
     >
       <div className="vg">
         <article className="vedette rv" data-service-vedette="">
@@ -131,15 +132,16 @@ export function ServicesEtDirection({
           </div>
           <h3>La Journée IA</h3>
           <p>{PHRASE_JOURNEE}</p>
-          <ol className="pj" aria-label="Le déroulé de la Journée IA">
+          <BasculeMobile libelle="Voir le déroulé et le remboursement" />
+          <ol className="pj sup" aria-label="Le déroulé de la Journée IA">
             {PASTILLES_JOURNEE.map((x) => (
               <li key={x.moment}>
                 <b>{x.moment}</b> {x.texte}
               </li>
             ))}
           </ol>
-          <p className="att">{ATTESTATION_JOURNEE}</p>
-          <p className="bd-ia">{LIGNE_BRAS_DROIT}</p>
+          <p className="att sup">{ATTESTATION_JOURNEE}</p>
+          <p className="bd-ia sup">{LIGNE_BRAS_DROIT}</p>
           <div className="lk">
             <Link href={CHEMIN_JOURNEE_IA as never} className="lt">
               Découvrir la Journée IA
@@ -147,7 +149,7 @@ export function ServicesEtDirection({
             </Link>
             {lienLocal}
           </div>
-          <div className="gar">
+          <div className="gar sup">
             <p className="gt">Le remboursement de la Journée IA</p>
             <blockquote>{GARANTIE_PHRASE}</blockquote>
             <p className="cond">{CONDITION_GARANTIE}</p>

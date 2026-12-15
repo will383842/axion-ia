@@ -30,7 +30,10 @@ export function RubanFiche({
     <div className="rubs">
       <div className="rub" aria-hidden="true">
         {rubans.map((r) => (
-          <div key={r.classe} className={`bd ${r.classe}`}>
+          <div
+            key={r.classe}
+            className={`bd ${r.classe}${r.classe === "b-sol" && secteurs.length > 0 ? "\x20dbl" : ""}`}
+          >
             <div className={r.piste}>
               {[0, 1].map((k) => (
                 <ul key={k}>

@@ -29,7 +29,12 @@ const LIBELLES_LEGENDE: Readonly<Record<Categorie, string>> = {
 function positionCss(p: PointCarte): React.CSSProperties {
   const pct = (v: number, max: number) =>
     `${Math.min(100, Math.max(0, (v / max) * 100)).toFixed(1)}%`;
-  return { "--x": pct(p.x, LARGEUR_CARTE), "--y": pct(p.y, HAUTEUR_CARTE) } as React.CSSProperties;
+  return {
+    "--x": pct(p.x, LARGEUR_CARTE),
+    "--y": pct(p.y, HAUTEUR_CARTE),
+    // Même position en nombre (0 à 1) : l'étiquette du téléphone reste à 8 px des bords de la carte.
+    "--xn": Math.min(1, Math.max(0, p.x / LARGEUR_CARTE)).toFixed(3),
+  } as React.CSSProperties;
 }
 
 export function ReseauFiche({
