@@ -32,6 +32,7 @@ export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> 
     "/fr/equipe",
     ...extras,
     "/sitemap/pages.xml",
+    "/sitemaps/equipe.xml",
     "/sitemaps/images-equipe.xml",
     "/sitemap-index.xml",
     "/llms.txt",
