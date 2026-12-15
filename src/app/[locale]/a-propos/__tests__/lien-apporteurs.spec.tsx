@@ -39,4 +39,12 @@ describe("a-propos — lien vers les apporteurs", () => {
       "Devenir apporteur d'affaires indépendant",
     );
   });
+
+  it("le rendu FR lie le hub /equipe et porte l'alt du portrait du fondateur", async () => {
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "fr" }) }));
+    expect(html).toMatch(/<a[^>]*href="\/equipe"/);
+    expect(html.replace(/&#x27;|&#39;/g, "'")).toContain(
+      'alt="Portrait de Williams Jullin, fondateur d\'Axion-IA.com"',
+    );
+  });
 });
