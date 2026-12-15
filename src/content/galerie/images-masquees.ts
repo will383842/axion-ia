@@ -9,7 +9,10 @@
  *    « zéro risque », « zéro erreur » gravés dans l'image ;
  *  - `marque-tiers` : marque ou couverture d'un tiers ;
  *  - `image-coupee` : image recadrée, texte tronqué ;
- *  - `fausse-equipe` : équipe, photo ou clients inventés présentés comme réels.
+ *  - `fausse-equipe` : équipe, photo ou clients inventés présentés comme réels ;
+ *  - `hors-charte` (lot 1b du système d'images) : prix ou montant en euros lisible dans
+ *    l'image, logo de société tierce, mention « apporteur » ou « indépendant ». Inventaire
+ *    et limites de la vérification : `docs/images/inventaire-hors-charte.csv`.
  * Un slogan général (« Gagnez du temps ») ne suffit PAS. Un chiffre seul (« +45 % »,
  * « 80 % traités auto ») ne suffit PAS non plus : décision du propriétaire, les images
  * chiffrées restent indexées ; l'ancien motif `chiffres-sans-source` est retiré.
@@ -19,7 +22,8 @@
  * Edge-safe : littéral pur, aucun import.
  */
 
-export type MotifMasquage = "promesse-garantie" | "marque-tiers" | "image-coupee" | "fausse-equipe";
+export type MotifMasquage =
+  "promesse-garantie" | "marque-tiers" | "image-coupee" | "fausse-equipe" | "hors-charte";
 
 export interface ImageMasquee {
   slug: string;
@@ -338,6 +342,22 @@ export const IMAGES_MASQUEES: ReadonlyArray<ImageMasquee> = [
     slug: `${A}veille-marches-publics-47000-sources-opportunites-ia-banniere`,
     motif: "promesse-garantie",
     detail: `« 47,000 sources », « Estimation de succès 94% », « Aucun appel d'offres manqué » ; sigle BOAMP [chiffres-sans-source + promesse-garantie]`,
+  },
+  // — Lot 1b : hors charte (prix ou montant lisible dans l'image) —
+  {
+    slug: `${A}reduction-dechets-viande-300-a-47-euros-reassort-ia-carre`,
+    motif: "hors-charte",
+    detail: "« 300 € de viande jetée chaque semaine », « 47 € après automatisation »",
+  },
+  {
+    slug: `${A}relance-clients-nuit-virement-3200-euros-ia-carre`,
+    motif: "hors-charte",
+    detail: "Notification bancaire « Virement reçu 3 200 € »",
+  },
+  {
+    slug: `${A}reporting-executif-ca-1248000-euros-marge-leads-ia-banniere`,
+    motif: "hors-charte",
+    detail: "« CA semaine 1,248,000 € », courbe en € et « Impact estimé : -18K € »",
   },
 ];
 

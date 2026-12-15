@@ -60,7 +60,7 @@ interface Props {
  * le montant n'y figure plus (le titre tient en 60 caractères avec la marque) et
  * n'apparaît dans la description que si l'interrupteur R7 le publie.
  */
-const TITRE_META = "Commercial IA indépendant · apporteur d'affaires · Axion-IA";
+const TITRE_META = "Rejoindre l'équipe Axion-IA.com";
 
 function textesMeta() {
   const p = chiffresApporteurs();
