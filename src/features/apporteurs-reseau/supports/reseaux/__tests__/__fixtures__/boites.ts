@@ -8,8 +8,13 @@ export interface Boite {
   y: number;
   l: number;
   h: number;
+  /** Corps du texte (px du fichier), pour le prénom et l'étiquette. */
+  taille?: number;
 }
-export type BoitesGabarit = Record<"prenom" | "etiquette" | "logo" | "cachet", Boite | undefined>;
+export type BoitesGabarit = Record<
+  "prenom" | "etiquette" | "logo" | "cachet" | "photo",
+  Boite | undefined
+>;
 
 type El = ReactElement<{ style?: CSSProperties; children?: ReactNode; src?: string }>;
 
@@ -39,6 +44,7 @@ export async function boitesDe(arbre: ReactElement): Promise<BoitesGabarit> {
     etiquette: undefined,
     logo: undefined,
     cachet: undefined,
+    photo: undefined,
   };
   parcourir(arbre, (e) => {
     const s = e.props?.style;
@@ -51,10 +57,23 @@ export async function boitesDe(arbre: ReactElement): Promise<BoitesGabarit> {
     } else if (s.flexDirection === "column" && texteDe(e.props.children).endsWith(",")) {
       const enfant = (e.props.children as El[])[0]!;
       const T = num(enfant.props.style?.fontSize);
-      r.prenom = { x, y, l: m[800](texteDe(enfant), T, -0.045), h: T };
+      r.prenom = { x, y, l: m[800](texteDe(enfant), T, -0.045), h: T, taille: T };
     } else if (typeof s.transform === "string" && s.transform.endsWith("rotate(-2deg)")) {
       const t = num(s.fontSize);
-      r.etiquette = { x, y, l: m[700](texteDe(e), t, -0.02) + 1.4 * t, h: t * 1.12 + t * 0.6 };
+      // La pilule porte sa largeur et sa hauteur exactes dans son style (une ou deux lignes).
+      r.etiquette = {
+        x,
+        y,
+        l: num(s.width),
+        h: Number.isNaN(num(s.height)) ? t * 1.12 + t * 0.6 : num(s.height),
+        taille: t,
+      };
+    } else if (
+      s.overflow === "hidden" &&
+      typeof s.borderRadius === "string" &&
+      s.borderRadius.includes("px ")
+    ) {
+      r.photo = { x, y, l: num(s.width), h: num(s.height) };
     } else if (s.borderRadius === 999 && s.width === s.height) {
       const d = num(s.width);
       r.cachet = { x, y, l: d, h: d };

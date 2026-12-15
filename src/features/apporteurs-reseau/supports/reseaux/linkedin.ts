@@ -3,7 +3,7 @@ import { PHOTOS_PROFIL, VISUELS_PAR_RESEAU } from "./zones";
 
 /**
  * Kit LinkedIn (plan § 4.3, § 5, § 7.3, § 8.3). Parcours facultatif : rien n'y est une obligation.
- * `PHOTOS_PROFIL[0]` est la photo avec logo ; les deux ids de bannière (ordinateur, téléphone) servent la même image.
+ * `PHOTOS_PROFIL[0]` est la photo avec logo ; l'id « banniere » est UN SEUL fichier, correct sur ordinateur et sur téléphone.
  */
 export const LINKEDIN: ReseauKit = {
   cle: "linkedin",
@@ -25,7 +25,7 @@ export const LINKEDIN: ReseauKit = {
         "Votre bannière et votre photo de profil sont prêtes, à vos couleurs. La même bannière sert sur ordinateur et sur téléphone.",
       action: {
         type: "telecharger",
-        visuels: ["banniere-ordinateur", "photo-profil"],
+        visuels: ["banniere", "photo-profil"],
       },
     },
     {

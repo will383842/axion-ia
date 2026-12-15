@@ -65,10 +65,11 @@ describe("Mes supports : les visuels réseaux tout de suite", () => {
   it("chaque réseau : bannière (ou publication) et photo de profil, chacune avec « Télécharger »", () => {
     for (const r of ["facebook", "linkedin"]) {
       const bloc = new RegExp(`data-reseau="${r}"[\\s\\S]*?</section>`).exec(kit)?.[0] ?? "";
-      expect(bloc).toContain('data-visuel="banniere-ordinateur"');
+      const principal = r === "facebook" ? "couverture" : "banniere";
+      expect(bloc).toContain(`data-visuel="${principal}"`);
       expect(bloc).toContain('data-visuel="photo-profil"');
       expect(bloc).toContain(
-        `href="${apporteur.base}/supports/kit-reseaux/${r}/banniere-ordinateur/png?dl=1"`,
+        `href="${apporteur.base}/supports/kit-reseaux/${r}/${principal}/png?dl=1"`,
       );
       expect(bloc).toContain(
         `href="${apporteur.base}/supports/kit-reseaux/${r}/photo-profil/png?dl=1"`,
@@ -102,9 +103,7 @@ describe("Mes supports : les visuels réseaux tout de suite", () => {
     }
     expect(kit.match(/Préparation…/g)?.length).toBe(8);
     // Couverture Facebook 1640 × 924 → aperçu 960 × 541 : même rapport.
-    expect(kit).toMatch(
-      /facebook\/banniere-ordinateur\/png\?apercu=1"[^>]*width="960"[^>]*height="541"/,
-    );
+    expect(kit).toMatch(/facebook\/couverture\/png\?apercu=1"[^>]*width="960"[^>]*height="541"/);
   });
 
   it("la carte puis le kit, après les fiches ; conseils repliés tout en bas", () => {
@@ -122,9 +121,7 @@ describe("Mes supports : les visuels réseaux tout de suite", () => {
     const c = renderToStaticMarkup(
       <VueMesSupports ctx={console_} q="" carte={<p>CARTE</p>} kitReseaux kit={KIT} />,
     );
-    expect(c).toContain(
-      `src="/fr/admin-x/apporteurs/${ID}/kit-apercu/facebook/banniere-ordinateur"`,
-    );
+    expect(c).toContain(`src="/fr/admin-x/apporteurs/${ID}/kit-apercu/facebook/couverture"`);
     expect(c).not.toContain("/png");
     expect(c).not.toContain("jeton");
     expect(c).not.toContain("/pdf");

@@ -16,6 +16,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
 import {
   CLES_RESEAUX,
+  idVisuelActuel,
   kitDe,
   lirePersonneKit,
   rendreApercuVisuelKit,
@@ -59,10 +60,12 @@ export async function GET(
   if (!session?.user?.id) return refus(401, "Session expirée : reconnectez-vous.");
   const role = (session.user as { role?: string }).role ?? "";
   if (!peutVoirEspaceApporteur(role)) return refus(403, "Accès réservé.");
-  const { id, reseau, visuel } = await params;
+  const { id, reseau, visuel: visuelDemande } = await params;
   const cle = CLES_RESEAUX.find((c) => c === reseau);
-  if (!kitReseauxActif() || !UUID.test(id) || !cle || !/^[a-z0-9-]{1,60}$/.test(visuel))
+  if (!kitReseauxActif() || !UUID.test(id) || !cle || !/^[a-z0-9-]{1,60}$/.test(visuelDemande))
     return refus(404, "Aperçu introuvable.");
+  // Anciens liens et favoris : l'identifiant d'hier devient celui d'aujourd'hui AVANT la liste blanche.
+  const visuel = idVisuelActuel(cle, visuelDemande);
   try {
     const espace = await lireEspacePourConsole(id.toLowerCase());
     if (espace.etat !== "ouvert") return refus(404, "Aperçu introuvable.");

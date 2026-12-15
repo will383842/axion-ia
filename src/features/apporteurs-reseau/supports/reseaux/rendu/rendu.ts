@@ -20,7 +20,7 @@ import { mesureurTtf, type Mesureur } from "./mesure";
 import { chargerPolices } from "./polices";
 
 /** Monte à CHAQUE changement visuel d'un gabarit : invalide le cache mémoire. */
-export const VERSION_GABARITS = 2;
+export const VERSION_GABARITS = 3;
 
 export interface OptionsRendu {
   format?: "png" | "svg";

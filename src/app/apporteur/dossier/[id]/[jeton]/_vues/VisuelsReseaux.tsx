@@ -36,8 +36,7 @@ export function reseauxMontres(kit: KitPersonne): Reseau[] {
 /** La bannière du réseau (sinon sa publication à épingler) et sa photo de profil. */
 export function visuelsPrincipaux(r: Reseau): { principal: Visuel | null; profil: Visuel | null } {
   const principal =
-    r.visuels.find((v) => v.id === "banniere-ordinateur") ??
-    r.visuels.find((v) => v.id.startsWith("banniere")) ??
+    r.visuels.find((v) => v.id === "couverture" || v.id === "banniere") ??
     r.visuels.find((v) => v.id === "publication-epinglee") ??
     null;
   return { principal, profil: r.visuels.find((v) => v.id === "photo-profil") ?? null };
