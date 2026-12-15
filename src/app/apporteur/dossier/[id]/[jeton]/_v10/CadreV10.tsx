@@ -18,6 +18,7 @@ import {
   type Onglet,
   type OngletMenu,
 } from "../textes-espace";
+import { LiensLegaux } from "../_communs/LiensLegaux";
 import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { PastilleInitiales } from "./blocs/PastilleInitiales";
@@ -355,6 +356,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
           ) : null}
           {enConsole ? null : <Deconnexion id={id} jeton={jeton} surMocha={false} />}
         </footer>
+        {/* Toutes largeurs : les pages légales, sans fuite du lien personnel. */}
+        {enConsole ? null : (
+          <LiensLegaux className="border-border mt-10 border-t pt-4 min-[900px]:mt-12" />
+        )}
       </main>
 
       {/* Téléphone : la barre du bas. */}
