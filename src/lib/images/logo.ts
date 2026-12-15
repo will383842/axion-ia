@@ -22,28 +22,24 @@ export const LOGO_SHA256: Record<VarianteLogo, string> = {
   blanc: "b223446036a63349d051ab6d5afbda0730da95b2d88907b1f95b916be44c0472",
 };
 
-const memoire = new Map<VarianteLogo, Promise<string>>();
+const memoire = new Map<VarianteLogo, string>();
 
 export function sha256(donnees: Buffer | string): string {
   return createHash("sha256").update(donnees).digest("hex");
 }
 
 /** Data URI du logo officiel. Refuse un fichier dont l'empreinte diffère de `LOGO_SHA256`. */
-export function chargerLogo(variante: VarianteLogo = "couleur"): Promise<string> {
-  let p = memoire.get(variante);
-  if (!p) {
-    p = readFile(join(process.cwd(), "public", "images", FICHIERS_LOGO[variante])).then(
-      (octets) => {
-        if (sha256(octets) !== LOGO_SHA256[variante]) {
-          throw new Error(
-            `Logo ${variante} : empreinte différente du fichier officiel (le logo ne se redessine pas).`,
-          );
-        }
-        return `data:image/svg+xml;base64,${octets.toString("base64")}`;
-      },
+export async function chargerLogo(variante: VarianteLogo = "couleur"): Promise<string> {
+  const connu = memoire.get(variante);
+  if (connu) return connu;
+  const octets = await readFile(join(process.cwd(), "public", "images", FICHIERS_LOGO[variante]));
+  if (sha256(octets) !== LOGO_SHA256[variante]) {
+    throw new Error(
+      `Logo ${variante} : empreinte différente du fichier officiel (le logo ne se redessine pas).`,
     );
-    p.catch(() => memoire.delete(variante));
-    memoire.set(variante, p);
   }
-  return p;
+  // Seul un succès est mémorisé : un échec se retente au prochain appel.
+  const uri = `data:image/svg+xml;base64,${octets.toString("base64")}`;
+  memoire.set(variante, uri);
+  return uri;
 }
