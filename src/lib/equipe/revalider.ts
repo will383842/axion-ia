@@ -17,6 +17,9 @@ import { cheminDepartement, cheminsZoneCollaborateur } from "./zone";
 
 export { cheminsPublicsFiche };
 
+/** Page du fondateur : porte la section « L'équipe d'Axion-IA.com ». */
+export const CHEMIN_PAGE_WILLIAMS = "/fr/equipe/williams";
+
 /**
  * Invalide ce que le public voit d'une fiche : la fiche, le hub, le hub de son type (F2), le plan des
  * fiches, le plan des images, l'index des plans et les fichiers `llms`, côté origine puis côté Cloudflare
@@ -47,6 +50,8 @@ export async function revaliderFicheEquipe(
   // le seuil : second appel, seulement à ce moment-là.
   const memeType = await cheminsFichesDuMemeType(slug);
   if (memeType.length > 0) await revaliderFichesEquipe(memeType, "equipe-meme-type");
+  // La page de Williams liste les personnes publiées : elle se met à jour avec chaque mise en ligne.
+  await revaliderFichesEquipe([CHEMIN_PAGE_WILLIAMS], "equipe-williams");
   return resultat;
 }
 
@@ -104,6 +109,14 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
   // Le plan des pages est bâti sur la base factice au build puis gardé 24 h (`revalidate = 86400`) : sans cette
   // revalidation, les fiches publiées en sont absentes jusqu'à 24 h après chaque mise en ligne.
   const plans = ["/sitemap/pages.xml", "/sitemaps/images-equipe.xml", "/sitemap-index.xml"];
-  const chemins = ["/fr/equipe", ...hubs, ...plans, "/fr/implantations", ...zones, ...departements];
+  const chemins = [
+    "/fr/equipe",
+    CHEMIN_PAGE_WILLIAMS,
+    ...hubs,
+    ...plans,
+    "/fr/implantations",
+    ...zones,
+    ...departements,
+  ];
   return revalidateAndPurge([...new Set(chemins)], revalidatePath, "equipe-mise-en-ligne");
 }

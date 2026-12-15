@@ -37,6 +37,14 @@ const SEPT = [
 
 beforeEach(() => m.revalidateAndPurge.mockClear());
 
+describe("page de Williams (section « L'équipe d'Axion-IA.com »)", () => {
+  it("est revalidée à chaque mise en ligne, par un appel à part (les sept chemins ne changent pas)", async () => {
+    await revaliderFicheEquipe("camille");
+    const appels = m.revalidateAndPurge.mock.calls.map((a) => [a[0], a[2]]);
+    expect(appels).toContainEqual([["/fr/equipe/williams"], "equipe-williams"]);
+  });
+});
+
 describe("revaliderFicheEquipe", () => {
   it("passe exactement les sept chemins publics à revalidateAndPurge", async () => {
     await revaliderFicheEquipe("camille");
@@ -71,16 +79,16 @@ describe("revaliderFicheEquipe", () => {
     expect(premier).toEqual(expect.arrayContaining([...photos, "/sitemaps/images-equipe.xml"]));
     expect(premier.some((c) => c.startsWith("/fr/equipe/p"))).toBe(false);
     // Ensuite les fiches du même type, par lots de 25 (purgerEdge coupe à 30) : 25 puis 15.
-    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(3);
+    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(4); // + la page de Williams, en dernier
     expect(m.revalidateAndPurge.mock.calls[1]![0]).toEqual(quarante.slice(0, 25));
     expect(m.revalidateAndPurge.mock.calls[2]![0]).toEqual(quarante.slice(25));
     expect(m.revalidateAndPurge.mock.calls[1]![2]).toBe("equipe-meme-type");
     expect(m.revalidateAndPurge.mock.calls[2]![2]).toBe("equipe-meme-type");
   });
 
-  it("sans fiche du même type à revalider : un seul appel", async () => {
+  it("sans fiche du même type à revalider : la fiche, puis la page de Williams", async () => {
     await revaliderFicheEquipe("camille");
-    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(1);
+    expect(m.revalidateAndPurge).toHaveBeenCalledTimes(2);
   });
 
   it("rend une promesse", () => {
