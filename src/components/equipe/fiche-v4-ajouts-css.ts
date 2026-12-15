@@ -58,7 +58,7 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .pm .ici{background:var(--t);color:var(--color-paper)}" +
   "@media(max-width:599px){.fv4 .pm li{font-size:.9375rem;padding:2px 7px}.fv4 .pm .ici{font-size:.9375rem}.fv4 .pm .d{width:9px;height:9px}}" +
   ".fv4 .communes{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}" +
-  ".fv4 .zp{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.fv4 .zp .pil{min-height:44px;padding:8px 18px}" +
+  ".fv4 .zp{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.fv4 .zp .pil{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:8px 18px;overflow-wrap:anywhere}.fv4 .zp li{max-width:100%}" +
   ".fv4 .zp li:nth-child(3n+2) .pil{background:var(--color-paper)}.fv4 .zp li:nth-child(3n) .pil{background:var(--d)}" +
   // Passages surlignés du texte de présentation : à la taille du texte qui les porte.
   ".fv4 .hist mark{font-size:1em}.fv4 .hist p:not(.ouv) mark{font-size:1.15em}@media(min-width:600px){.fv4 .hist mark,.fv4 .hist p:not(.ouv) mark{font-size:27px}}" +
