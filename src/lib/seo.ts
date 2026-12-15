@@ -28,6 +28,9 @@ import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
 import { SITE_URL } from "@/lib/site-url";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 import { surchargeOgPour } from "@/server/seo/og-overrides";
+import { urlImage } from "@/lib/images/url";
+import { SCHEMAS, compterMots, MOTS_TITRE_MAX, type Role } from "@/lib/images/regles";
+import type { Rubrique } from "@/lib/images/charte";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
 import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
 export { SITE_URL };
@@ -423,7 +426,12 @@ export async function buildProductMetadata({
   // For pages that need a custom static OG (homepage), pass `ogImage`.
   const resolvedOgImage =
     ogImageEffectif ??
-    urlOgParDefaut({ title: ogTitreEffectif, accent: ogAccent, eyebrow: ogEyebrowEffectif });
+    urlOgParDefaut({
+      title: ogTitreEffectif,
+      accent: ogAccent,
+      eyebrow: ogEyebrowEffectif,
+      path,
+    });
   // Dimensions déclarées aux réseaux sociaux (`og:image:width` / `height`).
   //
   // 🔴 Recensement OG 2026-08-17 — ces deux nombres étaient écrits en dur à
@@ -582,6 +590,113 @@ export async function buildProductMetadata({
 }
 
 /**
+ * Rôle (gabarit du système d'images) et rubrique (touche de couleur) de la carte par défaut, par
+ * préfixe de chemin SANS locale. Le premier préfixe qui correspond (segment entier) gagne ; `"/"`
+ * seul correspond à l'accueil ; tout autre chemin retombe sur `marque`. Gabarits pour tous les
+ * collaborateurs : aucune donnée personnelle, le titre vient de la page.
+ *
+ * Touches : accueil en mandarine (orange), services en safran, villes en brique, hub et
+ * « rejoindre » en framboise (la prune de la charte). La charte ne porte ni touche verte ni touche
+ * pêche : les articles prennent la mandarine « ressources » et les offres la brique, jusqu'à
+ * décision de Will (§ 17). Les rôles `citation` et `evenement` demandent des données (auteur,
+ * lieu, mois) qu'un titre de page ne porte pas : ils ne sont servis que par un appelant qui les a.
+ */
+export const ROLE_PAR_CHEMIN: ReadonlyArray<{
+  prefixes: readonly string[];
+  role: Role;
+  rubrique: Rubrique;
+}> = [
+  { prefixes: ["/"], role: "marque", rubrique: "audit" },
+  {
+    prefixes: [
+      "/interventions",
+      "/formations",
+      "/audit",
+      "/un-a-un",
+      "/sites-web-augmentes",
+      "/implementation",
+      "/cartographie",
+      "/journee-ia",
+      "/certification-qualiopi",
+    ],
+    role: "service",
+    rubrique: "metiers",
+  },
+  {
+    prefixes: [
+      "/blog",
+      "/actualites",
+      "/connaissances",
+      "/guides",
+      "/guide-ia",
+      "/faq",
+      "/centre-aide",
+      "/glossaire",
+      "/comparaisons",
+      "/ressources",
+      "/cas-concrets",
+      "/observatoire-ia",
+      "/podcast",
+    ],
+    role: "article",
+    rubrique: "ressources",
+  },
+  { prefixes: ["/implantations"], role: "ville", rubrique: "generale" },
+  {
+    prefixes: ["/tarifs", "/prix-audit-ia", "/demande-devis", "/roi", "/simulateur"],
+    role: "offre",
+    rubrique: "generale",
+  },
+  { prefixes: ["/equipe"], role: "hub-equipe", rubrique: "formation" },
+  { prefixes: ["/carrieres"], role: "rejoindre", rubrique: "formation" },
+];
+
+const dansPrefixe = (chemin: string, prefixe: string): boolean =>
+  prefixe === "/" ? chemin === "/" : chemin === prefixe || chemin.startsWith(`${prefixe}/`);
+
+/** Titre d'une carte : sans suffixe de marque, 8 mots et 80 caractères au plus. */
+function titreDeCarte(title: string): string {
+  const mots = title
+    .replace(/\s*[·|–—-]\s*Axion-IA(?:\.com)?\s*$/i, "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, MOTS_TITRE_MAX);
+  while (mots.length > 1 && mots.join(" ").length > 80) mots.pop();
+  return mots.join(" ").slice(0, 80);
+}
+
+/**
+ * URL signée de la carte par défaut d'une page (`/api/og/carte/<rôle>`). Données invalides
+ * (mot interdit, prix…) ou clé `IMAGES_SIGNATURE_CLE` absente : carte « marque » neutre, jamais
+ * d'erreur au rendu de la page.
+ */
+export function urlCarteParDefaut({ path, title }: { path: string; title: string }): string {
+  const chemin = (path.split("?")[0] ?? "").replace(/\/+$/, "") || "/";
+  const regle = ROLE_PAR_CHEMIN.find((r) => r.prefixes.some((p) => dansPrefixe(chemin, p)));
+  const t = titreDeCarte(title);
+  const segments = chemin.split("/").filter(Boolean);
+  let role: Role = regle?.role ?? "marque";
+  const rubrique = regle?.rubrique ?? "generale";
+  let donnees: Record<string, unknown> = { titre: t, rubrique };
+  if (role === "ville") {
+    const ville = (segments.at(-1) ?? "").replace(/-/g, " ");
+    if (segments.length >= 3 && ville) {
+      donnees = { ville: ville.charAt(0).toUpperCase() + ville.slice(1), rubrique };
+    } else {
+      role = "service";
+    }
+  }
+  if (role === "hub-equipe" && segments.length > 1) role = "service";
+  // Hub et « rejoindre » portent leur titre et leur accent par défaut (« équipe » en accent).
+  if (role === "hub-equipe" || role === "rejoindre") donnees = { rubrique };
+  if (compterMots(t) < 1 || !SCHEMAS[role].safeParse(donnees).success) {
+    role = "marque";
+    donnees = {};
+  }
+  return `${SITE_URL}${urlImage(role, donnees as never)}`;
+}
+
+/**
  * URL de la carte d'aperçu dynamique `/api/og` (titre, accent et surtitre
  * facultatifs). Source unique du calcul : `buildProductMetadata` l'appelle, et
  * les pages qui déclarent leur `primaryImageOfPage` en JSON-LD s'en servent
@@ -591,11 +706,15 @@ export function urlOgParDefaut({
   title,
   eyebrow,
   accent,
+  path,
 }: {
   title: string;
   eyebrow?: string | undefined;
   accent?: string | undefined;
+  /** Chemin sans préfixe de locale : si fourni, carte du système d'images (`/api/og/carte/…`). */
+  path?: string | undefined;
 }): string {
+  if (path !== undefined) return urlCarteParDefaut({ path, title });
   return (
     `${SITE_URL}/api/og?title=${encodeURIComponent(title)}` +
     `${accent ? `&accent=${accent}` : ""}` +
