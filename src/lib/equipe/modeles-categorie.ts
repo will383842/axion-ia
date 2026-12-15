@@ -272,7 +272,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         reponse:
           "{prenom} fait connaître Axion-IA.com à des dirigeants et présente la Journée IA ; Axion-IA.com établit le devis et réalise la mission.",
         paragraphes: [
-          "{prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. {prenom} vous présente Axion-IA.com lorsque l'IA peut aider votre entreprise.",
+          "{prenom} fait partie de l'équipe d'Axion-IA.com. {prenom} vous présente Axion-IA.com lorsque l'IA peut aider votre entreprise.",
           "{prenom} ne vend pas, ne conseille pas à la place d'Axion-IA.com et ne remet pas de devis : ce travail est celui d'Axion-IA.com.",
         ],
       },
@@ -282,22 +282,22 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         surTitre: "Un message reçu",
         question: "Que faire après un message de {prenom} ?",
         reponse:
-          "{prenom} fait partie du réseau d'Axion-IA.com et vous présente Axion-IA.com ; le devis est toujours établi par Axion-IA.com, que vous pouvez joindre directement.",
+          "{prenom} fait partie de l'équipe d'Axion-IA.com et vous présente Axion-IA.com ; le devis est toujours établi par Axion-IA.com, que vous pouvez joindre directement.",
         paragraphes: [
-          "{prenom} fait partie du réseau d'Axion-IA.com et vous présente Axion-IA.com. Vous n'avez rien à régler à {prenom} : le devis est toujours établi par Axion-IA.com.",
+          "{prenom} fait partie de l'équipe d'Axion-IA.com et vous présente Axion-IA.com. Vous n'avez rien à régler à {prenom} : le devis est toujours établi par Axion-IA.com.",
           "En cas de doute, contactez Axion-IA.com directement : nous vous répondons.",
         ],
         lien: { href: "/contact", libelle: "Contacter Axion-IA.com" },
       },
       {
         id: "devenir",
-        titre: "Rejoindre le réseau des collaborateurs",
-        surTitre: "Réseau",
-        question: "Comment devenir collaborateur du réseau Axion-IA.com ?",
+        titre: "Rejoindre l'équipe d'Axion-IA.com",
+        surTitre: "Équipe",
+        question: "Comment rejoindre l'équipe d'Axion-IA.com ?",
         reponse:
-          "Le réseau Axion-IA.com accueille des collaborateurs partout en France ; la page dédiée présente le rôle et la façon de candidater.",
+          "L'équipe d'Axion-IA.com accueille des collaboratrices et collaborateurs partout en France ; la page dédiée présente le rôle et la façon de candidater.",
         paragraphes: [
-          "Vous connaissez des dirigeants que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France.",
+          "Vous connaissez des dirigeants que l'IA pourrait aider ? L'équipe d'Axion-IA.com accueille des collaboratrices et collaborateurs partout en France.",
         ],
         lien: {
           href: "/devenir-commercial-ia",
@@ -363,7 +363,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         id: "salarie",
         question: "Quel est le lien entre {prenom} et Axion-IA.com ?",
         answer:
-          "{prenom} fait connaître Axion-IA.com sans vendre : {prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. Le devis est établi par Axion-IA.com.",
+          "{prenom} fait connaître Axion-IA.com sans vendre : {prenom} fait partie de l'équipe d'Axion-IA.com. Le devis est établi par Axion-IA.com.",
       },
       {
         id: "devis",

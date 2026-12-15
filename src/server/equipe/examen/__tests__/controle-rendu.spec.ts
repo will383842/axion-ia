@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { controlerRendu } from "../controle-rendu";
 
 const URL_PAGE = "https://axion-ia.com/fr/equipe/camille";
-const TITRE = "Camille, apporteuse d'affaires · Axion-IA.com"; // 45
+const TITRE = "Camille, collaboratrice · Axion-IA.com"; // 38 → ajusté ci-dessous
 const META =
   "Camille met en relation des dirigeants et Axion-IA.com pour des projets d'IA concrets, avec un suivi simple et humain."; // ~125 → ajusté ci-dessous
 const META_OK = `${META} Découvrez son parcours et prenez contact.`.slice(0, 150);
@@ -50,7 +50,7 @@ describe("controlerRendu", () => {
     expect(
       codes(page({ sansHead: ["title"], head: `<title>${"a".repeat(61)}</title>` })),
     ).toContain("titre_longueur");
-    const t = "Camille, apporteuse d'affaires et partenaire d…";
+    const t = "Camille, collaboratrice d'Axion-IA.com et partenaire d…";
     expect(codes(page({ sansHead: ["title"], head: `<title>${t}</title>` }))).toContain(
       "titre_ellipse",
     );
@@ -135,6 +135,33 @@ describe("controlerRendu", () => {
     expect(d?.message).not.toContain("sans « .com »");
     expect(d?.message).toContain("« depuis 2023 »");
     expect(d?.message).toContain("« indépendant »");
+  });
+
+  it.each([
+    ["apporteur", "« apporteur »"],
+    ["réseau", "« réseau »"],
+    ["commerciale", "« commercial »"],
+    ["freelance", "« freelance »"],
+    ["salariée", "« salarié »"],
+    ["employé", "« employé »"],
+  ])("mot interdit visible : %s", (mot, libelle) => {
+    const d = controlerRendu(
+      page({ body: `<main><h1>Camille</h1><p>Elle est ${mot} ici.</p></main>` }),
+      { url: URL_PAGE },
+    ).find((x) => x.code === "mot_interdit_visible");
+    expect(d?.message).toContain(libelle);
+  });
+
+  it("« réseaux sociaux » ne bloque pas", () => {
+    expect(
+      codes(page({ body: "<main><h1>Camille</h1><p>Active sur les réseaux sociaux.</p></main>" })),
+    ).toEqual([]);
+  });
+
+  it("le pied de page global, hors <main>, n'est pas contrôlé", () => {
+    const body =
+      "<header>Réseau</header><main><h1>Camille</h1><p>Texte.</p></main><footer>Vous êtes apporteur d'affaires ?</footer>";
+    expect(codes(page({ body }))).toEqual([]);
   });
 
   it("« Axion-IA.com » et le JSON-LD ne déclenchent pas le contrôle des mots interdits", () => {

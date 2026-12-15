@@ -106,9 +106,7 @@ export function PiedFiche({
           {v2.sansRecrutement ? null : (
             <p className="rej-l">
               <Link href={"/devenir-commercial-ia" as never} className="lt">
-                {v2.fondateur
-                  ? "Rejoindre l'équipe Axion-IA.com"
-                  : "Rejoindre le réseau Axion-IA.com"}
+                {"Rejoindre l'équipe Axion-IA.com"}
                 <Fleche />
               </Link>
             </p>

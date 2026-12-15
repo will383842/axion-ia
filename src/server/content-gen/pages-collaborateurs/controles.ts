@@ -3,7 +3,7 @@
  */
 import { faitsAbsentsDesReponses } from "@/lib/equipe/fidelite-faits";
 import { corrigerMarque } from "@/lib/equipe/corriger-marque";
-import { motsInterdits } from "@/lib/equipe/garde-independance";
+import { LIBELLES_TOLERES_PERSONNE, motsInterdits } from "@/lib/equipe/garde-independance";
 import { GARANTIE_V3 } from "./consigne";
 import { detecterTutoiement } from "../quality/vouvoiement";
 import {
@@ -119,7 +119,7 @@ export function alerteDiversite(
   return { alerte: similarite >= seuil, similarite };
 }
 
-const LIBELLES_PERSONNE: ReadonlySet<string> = new Set(["« commercial »", "« couvre »"]);
+const LIBELLES_PERSONNE: ReadonlySet<string> = LIBELLES_TOLERES_PERSONNE;
 
 export function controlerSection(
   id: IdQuestion,

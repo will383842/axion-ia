@@ -256,7 +256,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("3 · mots absents ; un seul lien « Rejoindre le réseau Axion-IA.com » ; accord masculin de Thomas", () => {
+  it("3 · mots absents ; un seul lien « Rejoindre l'équipe Axion-IA.com » ; accord masculin de Thomas", () => {
     for (const c of [camille, thomas]) {
       for (const interdit of ["recommande", "promesse", "apporteur"]) {
         expect(c.toutLeTexte.toLowerCase(), interdit).not.toContain(interdit.toLowerCase());
@@ -265,10 +265,10 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       // « apport » au début d'un mot (apport, apporte…) ; « rapport » (garantie de la Journée IA) reste permis.
       expect(c.toutLeTexte, "apport").not.toMatch(/\bapport/i);
       // Le bandeau « Devenir collaborateur d'Axion-IA.com » est voulu par la maquette v4 (décision de Will du
-      // 08/12/2026) : le tableau d'origine l'interdisait. Le seul « réseau » côté clients est ce lien.
+      // 08/12/2026) : le tableau d'origine l'interdisait. Plus de « réseau » côté clients.
       expect(c.toutLeTexte).toContain("Devenir collaborateur d'Axion-IA.com");
       const rejoindre = c.liens.filter(
-        (a) => a.textContent?.trim() === "Rejoindre le réseau Axion-IA.com",
+        (a) => a.textContent?.trim() === "Rejoindre l'équipe Axion-IA.com",
       );
       expect(rejoindre).toHaveLength(1);
     }
@@ -283,13 +283,11 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     }
   });
 
-  it("3 ter · le mot « réseau » n'apparaît que dans le lien « Rejoindre le réseau Axion-IA.com »", () => {
+  it("3 ter · le mot « réseau » n'apparaît nulle part côté clients", () => {
     for (const c of [camille, thomas]) {
       // Texte visible ; le JSON-LD garde le `jobTitle` de la décision n° 50, et la tuile « Club » reprend
       // telle quelle la réponse de la personne (le fixture y écrit « Réseau d'entrepreneurs du Rhône »).
-      const sans = c.texte
-        .replace(/Rejoindre le réseau Axion-IA\.com/g, "")
-        .replace(/Réseau d'entrepreneurs du Rhône/g, "");
+      const sans = c.texte.replace(/Réseau d'entrepreneurs du Rhône/g, "");
       expect(sans, "réseau").not.toMatch(/r[ée]seau/i);
     }
   });

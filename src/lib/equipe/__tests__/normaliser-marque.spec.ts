@@ -74,6 +74,17 @@ describe("plus de blocage pour « Axion-IA » sans « .com »", () => {
     expect(echecJobTitle).toBe(false);
     if (r.success) expect(r.data.jobTitle.length).toBeLessThanOrEqual(120);
   });
+  it("console : jobTitle d'une fiche apporteur refusé sur « réseau », pas sur « commerciale »", () => {
+    const fiche = (category: string, jobTitle: string) =>
+      champsFicheSchema.safeParse({ category, firstName: "Marie", jobTitle });
+    const echoue = (r: ReturnType<typeof fiche>) =>
+      !r.success && r.error.issues.some((i) => i.path[0] === "jobTitle");
+    expect(echoue(fiche("apporteur", "Du réseau Axion-IA.com"))).toBe(true);
+    expect(echoue(fiche("apporteur", "Ancienne commerciale, je couvre Lyon"))).toBe(false);
+    // Une autre catégorie : le mot d'une autre liste ne bloque pas.
+    expect(echoue(fiche("conseiller", "Ancienne commerciale, je couvre Lyon"))).toBe(false);
+    expect(echoue(fiche("conseiller", "Ancienne commerciale"))).toBe(false);
+  });
   it("le contrôle ne bloque plus", () => {
     expect(motsInterdits("Avec Axion-IA, je travaille.", "public")).toEqual([]);
   });
