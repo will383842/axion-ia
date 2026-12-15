@@ -24,9 +24,9 @@ export function LiensLegaux({ className = "" }: { className?: string }): React.J
   return (
     <div
       data-liens-legaux=""
-      className={`text-fg-soft flex flex-wrap gap-x-5 text-[16px] ${className}`.trim()}
+      className={`text-fg-soft flex flex-wrap gap-x-5 text-[18px] ${className}`.trim()}
     >
-      <p className="sr-only">Informations légales</p>
+      <span className="sr-only">Informations légales</span>
       {LIENS_LEGAUX.map((l) => (
         <a
           key={l.href}
