@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CODES_MOTIF, LIBELLES_MOTIF, codeMotif, libelleMotif } from "../codes";
+import {
+  CODES_MOTIF,
+  LIBELLES_MOTIF,
+  codeMotif,
+  estCodeConnu,
+  libelleMotif,
+  motifDepuisInspection,
+} from "../codes";
 
 // Le libellé ANGLAIS de l'API (`coverageState`) et le libellé FRANÇAIS du CSV donnent le même code.
 const PAIRES: ReadonlyArray<[string, string, (typeof CODES_MOTIF)[number]]> = [
@@ -52,9 +59,68 @@ describe("codes de motifs", () => {
     expect(codeMotif(fr)).toBe(code);
   });
 
-  it("couvre les 16 codes du plan", () => {
-    expect(new Set(PAIRES.map((p) => p[2]))).toEqual(new Set(CODES_MOTIF));
-    expect(CODES_MOTIF).toHaveLength(16);
+  it("couvre les 16 codes d'origine et ajoute les 4 nouveaux en fin de liste", () => {
+    expect(new Set(PAIRES.map((p) => p[2]))).toEqual(new Set(CODES_MOTIF.slice(0, 16)));
+    expect(CODES_MOTIF).toHaveLength(20);
+    expect(CODES_MOTIF.slice(16)).toEqual([
+      "indexe_bloque_robots",
+      "erreur_redirection",
+      "indexe_sans_contenu",
+      "bloque_outil_suppression",
+    ]);
+  });
+
+  it.each([
+    ["Indexed, though blocked by robots.txt", "indexe_bloque_robots"],
+    ["Redirect error", "erreur_redirection"],
+    ["Indexed without content", "indexe_sans_contenu"],
+    ["Blocked by page removal tool", "bloque_outil_suppression"],
+    ["Blocked by robots.txt", "robots_txt"],
+  ])("« %s » → %s", (texte, code) => {
+    expect(codeMotif(texte)).toBe(code);
+    expect(libelleMotif(code)).not.toBe(code);
+  });
+
+  it("un code inconnu s'affiche brut, sans planter", () => {
+    expect(libelleMotif("code_futur_inconnu")).toBe("code_futur_inconnu");
+    expect(estCodeConnu("code_futur_inconnu")).toBe(false);
+  });
+
+  it("motifDepuisInspection", () => {
+    const m = motifDepuisInspection;
+    expect(m({ pageFetchState: "SOFT_404" })).toBe("soft_404");
+    expect(m({ pageFetchState: "REDIRECT_ERROR" })).toBe("erreur_redirection");
+    expect(m({ pageFetchState: "NOT_FOUND" })).toBe("introuvable_404");
+    expect(m({ pageFetchState: "BLOCKED_4XX" })).toBe("erreur_4xx");
+    expect(m({ pageFetchState: "ACCESS_DENIED" })).toBe("non_autorisee_401");
+    expect(m({ pageFetchState: "ACCESS_FORBIDDEN" })).toBe("acces_interdit_403");
+    expect(m({ pageFetchState: "SERVER_ERROR" })).toBe("erreur_5xx");
+    expect(m({ pageFetchState: "BLOCKED_ROBOTS_TXT" })).toBe("robots_txt");
+    expect(
+      m({
+        coverageState: "Indexed, though blocked by robots.txt",
+        pageFetchState: "BLOCKED_ROBOTS_TXT",
+      }),
+    ).toBe("indexe_bloque_robots");
+    expect(m({ coverageState: "Submitted and indexed", pageFetchState: "SUCCESSFUL" })).toBe(
+      "indexe",
+    );
+    expect(m({ coverageState: "Truc inédit", pageFetchState: "SUCCESSFUL" })).toBe(
+      "autre:Truc inédit",
+    );
+    expect(m({ pageFetchState: "SOFT_404" })).toBe("soft_404");
+    // Conflit : le texte de couverture reconnu prime sur pageFetchState.
+    expect(m({ coverageState: "Submitted and indexed", pageFetchState: "SOFT_404" })).toBe(
+      "indexe",
+    );
+    expect(m({ coverageState: "Page with redirect", pageFetchState: "NOT_FOUND" })).toBe(
+      codeMotif("Page with redirect"),
+    );
+    // Couverture vide + état absent de la table : rien de décisif, jamais « autre: ».
+    for (const etat of ["SUCCESSFUL", "UNSPECIFIED", "INTERNAL_CRAWL_ERROR", "INCONNU_X"]) {
+      expect(m({ pageFetchState: etat })).toBeNull();
+      expect(m({ coverageState: "", pageFetchState: etat })).toBeNull();
+    }
   });
 
   it("tolère la casse, les accents et la ponctuation", () => {
