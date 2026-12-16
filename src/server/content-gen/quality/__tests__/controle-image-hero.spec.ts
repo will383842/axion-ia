@@ -145,7 +145,7 @@ describe("helpers", () => {
     expect(resoudreOgImage("ftp://x/a.png", ORIGINE)).toBeNull();
   });
   it("interrupteur : actif par défaut, éteignable", () => {
-    expect(controleImageHeroActif({})).toBe(true);
-    expect(controleImageHeroActif({ CONTENU_CONTROLE_IMAGE_HERO: "false" })).toBe(false);
+    expect(controleImageHeroActif({} as NodeJS.ProcessEnv)).toBe(true);
+    expect(controleImageHeroActif({ CONTENU_CONTROLE_IMAGE_HERO: "false" } as unknown as NodeJS.ProcessEnv)).toBe(false);
   });
 });
