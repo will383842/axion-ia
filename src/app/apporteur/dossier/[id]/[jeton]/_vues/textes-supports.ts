@@ -16,7 +16,7 @@ export const SUPPORTS_RESERVE = {
       "Ceci est un lien d'exemple : cette page ne s'y ouvre pas. Ouvrez-la depuis votre propre lien personnel.",
   },
   lien: {
-    pastille: "Lien à vérifier",
+    pastille: "Réservé",
     titre: "Supports",
     texte:
       "Ce lien ne permet pas d'ouvrir cette page. Utilisez le lien personnel qui vous a été envoyé par e-mail.",

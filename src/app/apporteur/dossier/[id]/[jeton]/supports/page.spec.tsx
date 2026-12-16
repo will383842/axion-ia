@@ -105,7 +105,7 @@ describe("accès", () => {
     [
       "lien invalide",
       () => void (h.dossier = null),
-      "Lien à vérifier",
+      "Réservé",
       "Ce lien ne permet pas d'ouvrir cette page.",
     ],
   ])("écran d'accès, jamais un 404, message juste : %s", async (_n, prep, pastille, phrase) => {
