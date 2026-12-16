@@ -75,28 +75,46 @@ describe("B06 : file vectorisée par lots, comparaison complète", () => {
     expect(embedVoyageBatch).toHaveBeenCalledTimes(1);
   });
 
-  it("aucun échantillon ni exclusion : la requête n'a aucun filtre d'ancienneté ni de limite < borne", async () => {
+  it("la requête borne la file par une fenêtre de temps, les plus récents d'abord", async () => {
     findMany.mockResolvedValue(jobs(3));
     await portsContexteReel().voisins(contenu as never, "cur");
-    const arg = findMany.mock.calls[0]![0] as { where: Record<string, unknown>; take: number };
-    expect(arg.where).not.toHaveProperty("createdAt");
-    expect(arg.where).not.toHaveProperty("updatedAt");
+    const arg = findMany.mock.calls[0]![0] as {
+      where: { id: unknown; createdAt?: { gte: Date } };
+      take: number;
+      orderBy: unknown;
+    };
     expect(arg.where.id).toEqual({ not: "cur" }); // le job en cours n'est pas son propre voisin
+    const age = Date.now() - arg.where.createdAt!.gte.getTime();
+    expect(age).toBeGreaterThan(13.9 * 24 * 3_600_000);
+    expect(age).toBeLessThan(14.1 * 24 * 3_600_000);
+    expect(arg.orderBy).toEqual({ createdAt: "desc" });
     expect(arg.take).toBe(301);
   });
 
-  it("300 contenus : accepté (plusieurs lots)", async () => {
+  it("300 contenus : accepté (plusieurs lots), alerte de proximité", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     findMany.mockResolvedValue(jobs(300));
     const v = await portsContexteReel().voisins(contenu as never, "cur");
     expect(v.filter((x) => x.etat === "en_file")).toHaveLength(300);
+    expect(warn.mock.calls.join()).toContain("file_doublon_proche_saturation");
+    warn.mockRestore();
   });
 
-  it("301 contenus : indisponible, aucun appel Voyage de lot", async () => {
+  it("sous 80 % de la borne : aucune alerte", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    findMany.mockResolvedValue(jobs(239));
+    await portsContexteReel().voisins(contenu as never, "cur");
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("301 contenus dans la fenêtre : plus d'erreur, les 300 plus récents sont comparés, alerte", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     findMany.mockResolvedValue(jobs(301));
-    await expect(portsContexteReel().voisins(contenu as never, "cur")).rejects.toThrow(
-      "plus de 300 contenus en file",
-    );
-    expect(embedVoyageBatch).not.toHaveBeenCalled();
+    const v = await portsContexteReel().voisins(contenu as never, "cur");
+    expect(v.filter((x) => x.etat === "en_file")).toHaveLength(300);
+    expect(warn.mock.calls.join()).toContain("file_doublon_saturee");
+    warn.mockRestore();
   });
 
   it("un lot Voyage en échec : indisponible (jamais une file partielle)", async () => {
