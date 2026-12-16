@@ -291,4 +291,59 @@ describe("tâche sondes", () => {
     expect(cles).not.toContain("seo_crux_historique");
     expect(cles).toContain("seo_sondes_dernier");
   });
+  it("historique CrUX : panne partielle, la série en erreur garde ses points du dernier relevé", async () => {
+    const point = { semaine: "2026-12-01", lcp: 1200, inp: 80, cls: 0.01 };
+    const ancien = {
+      releveLe: "2026-11-01T00:00:00.000Z",
+      series: [{ cible: "origine", formFactor: "PHONE", etat: "donnees", points: [point] }],
+    };
+    const f = vi.fn(async (url: string, init?: { body?: string }) => {
+      if (!String(url).includes("queryHistoryRecord")) return rep("<html></html>");
+      const corps = JSON.parse(init?.body ?? "{}") as { origin?: string; formFactor?: string };
+      if (corps.origin && corps.formFactor === "PHONE") throw new Error("boum");
+      return new Response(
+        JSON.stringify({
+          record: {
+            metrics: { largest_contentful_paint: { percentilesTimeseries: { p75s: [1000] } } },
+            collectionPeriods: [{ lastDate: { year: 2026, month: 12, day: 8 } }],
+          },
+        }),
+        { status: 200 },
+      );
+    });
+    const upsert = vi.fn(async () => ({}));
+    const prisma = {
+      contentGenConfig: {
+        upsert,
+        findUnique: vi.fn(async ({ where }: { where: { key: string } }) =>
+          where.key === "seo_crux_historique" ? { value: ancien } : null,
+        ),
+      },
+    } as never;
+    await tacheSondes({
+      prisma,
+      env: { SEO_SONDES_ENABLED: "true", CRUX_API_KEY: "k" },
+      fetcher: f as never,
+      pause: sansPause,
+      lireCertificat: async () => null,
+      maintenant: () => new Date("2026-12-16T07:00:00Z"),
+    });
+    const appel = (
+      upsert.mock.calls as unknown as [
+        {
+          where: { key: string };
+          update: {
+            value: {
+              series: Array<{ cible: string; formFactor: string; etat: string; points: unknown[] }>;
+            };
+          };
+        },
+      ][]
+    ).find((c) => c[0].where.key === "seo_crux_historique");
+    const serie = appel?.[0].update.value.series.find(
+      (x) => x.cible === "origine" && x.formFactor === "PHONE",
+    );
+    expect(serie?.etat).toBe("donnees");
+    expect(serie?.points).toEqual([point]);
+  });
 });

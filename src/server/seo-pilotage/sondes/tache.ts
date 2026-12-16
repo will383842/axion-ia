@@ -137,8 +137,22 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       (cruxHistorique.statut === "ok" || cruxHistorique.statut === "signale") &&
       (aDesDonnees || !enErreur)
     ) {
+      // Panne partielle : une série en erreur reprend celle du dernier bon relevé (si elle y figure),
+      // au lieu de l'effacer.
+      const anciennes = (precedent?.value as { series?: unknown } | null | undefined)?.series;
+      const seriesFinales = cruxHistorique.series.map((s) => {
+        if (s.etat !== "erreur" || !Array.isArray(anciennes)) return s;
+        const avant = (anciennes as Array<Partial<typeof s>>).find(
+          (a) => a.cible === s.cible && a.formFactor === s.formFactor && a.etat === "donnees",
+        );
+        return avant ? (avant as typeof s) : s;
+      });
       const jsonH = JSON.parse(
-        JSON.stringify({ releveLe: maintenant.toISOString(), ...cruxHistorique }),
+        JSON.stringify({
+          releveLe: maintenant.toISOString(),
+          ...cruxHistorique,
+          series: seriesFinales,
+        }),
       ) as object;
       await deps.prisma.contentGenConfig.upsert({
         where: { key: CLE_CONFIG_CRUX_HISTORIQUE },
