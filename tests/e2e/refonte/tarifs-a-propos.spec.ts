@@ -132,7 +132,7 @@ for (const p of PAGES) {
       });
     }
 
-    test("un seul lien d'appel, avec l'origine, et aucun montant autre que le prix de la Journée IA et ses seuils", async ({
+    test("chaque lien d'appel porte son origine, et aucun montant autre que le prix de la Journée IA et ses seuils", async ({
       page,
     }) => {
       await activerApercu(page);

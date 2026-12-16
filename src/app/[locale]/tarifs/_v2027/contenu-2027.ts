@@ -15,7 +15,11 @@
  *     refuse tout montant autre que le prix de la Journée IA et les deux seuils de conditions ;
  *   · la TVA est dite en mots (« la TVA au taux en vigueur s'ajoute sur les factures »), comme l'ancienne page.
  */
-import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
+import {
+  CONDITION_GARANTIE,
+  DELAI_RAPPORT_JOURS_OUVRES,
+  REGLE_REMBOURSEMENT,
+} from "@/content/journee-ia-commun";
 import { EFFECTIF_MAX } from "@/content/formations/effectif";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice, libelleSurDevis } from "@/content/pricing";
@@ -192,7 +196,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Que se passe-t-il si la Journée IA ne rapporte pas assez ?",
-    r: "Si les gains identifiés dans votre rapport n’atteignent pas le seuil de la règle de remboursement, la journée vous est remboursée sur demande écrite, aux conditions de l’article 47.10 des conditions générales de vente. La règle complète est affichée sur la page.",
+    r: `${REGLE_REMBOURSEMENT.phrase} ${CONDITION_GARANTIE}`,
   },
 ];
 

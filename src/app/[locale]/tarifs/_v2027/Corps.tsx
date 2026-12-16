@@ -35,6 +35,7 @@ import { formatAmount } from "@/content/pricing";
 
 import {
   APPEL_FINAL,
+  APPUI,
   CLE_PAGE,
   DATE_MAJ_ISO,
   DATE_MAJ_LISIBLE,
@@ -77,7 +78,7 @@ export function CorpsTarifs2027() {
           <div className="tar-hero-t">
             <FilAriane items={[...FIL]} />
             <Titre niveau={1} id="hero-heading" large texte={H1} />
-            <p className="tar-appui">Six prestations, un prix affiché, des devis écrits.</p>
+            <p className="tar-appui">{APPUI}</p>
             <div className="tar-act">
               <BoutonAppel depuis="tarifs-hero" micro />
             </div>

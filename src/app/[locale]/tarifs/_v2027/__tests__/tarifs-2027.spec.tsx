@@ -161,6 +161,12 @@ describe("rendu du corps", () => {
     expect(JSON.stringify(liste)).not.toMatch(/price|€|offers/i);
   });
 
+  it("la FAQ sur le remboursement cite la règle ET sa condition, mot pour mot (elle part seule dans le JSON-LD)", () => {
+    const r = contenu.FAQ.at(-1)!.r;
+    expect(r).toContain(REGLE_REMBOURSEMENT.phrase);
+    expect(r).toContain(CONDITION_GARANTIE);
+  });
+
   it("« En bref » : 40 mots au plus, commence par « Les tarifs d’Axion-IA.com »", () => {
     expect(contenu.EN_BREF.startsWith("Les tarifs d’Axion-IA.com")).toBe(true);
     expect(contenu.EN_BREF.split(/\s+/).length).toBeLessThanOrEqual(40);
@@ -177,7 +183,7 @@ describe("liens finaux", () => {
       expect(lienResolu(h.replace(/^\/fr(?=\/|$)/, "") || "/"), h).toBe(true);
   });
 
-  it("les six prestations de la FICHE-SEO sont liées, et la page n'a qu'un lien d'appel", () => {
+  it("les six prestations de la FICHE-SEO sont liées, et chaque lien d'appel porte son origine", () => {
     const html = rendu();
     for (const h of [
       "/fr/journee-ia",
@@ -191,6 +197,8 @@ describe("liens finaux", () => {
     ]) {
       expect(html, h).toContain(`href="${h}"`);
     }
+    const appels = [...html.matchAll(/href="(\/fr\/appel[^"]*)"/g)].map((m) => m[1]);
+    expect(appels).toEqual(["/fr/appel?depuis=tarifs-hero", "/fr/appel?depuis=tarifs-fin"]);
   });
 });
 

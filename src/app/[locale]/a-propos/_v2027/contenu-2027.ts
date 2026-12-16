@@ -201,11 +201,11 @@ export const REJOINDRE = {
   ],
   pas: [
     "Vous présentez la Journée IA aux dirigeants que vous connaissez.",
-    "Chaque candidature est lue par un membre de l’équipe.",
-    "Vous apparaissez sur la carte, à votre ville.",
+    "Un membre de l’équipe vous répond et vous accompagne.",
+    "Vous pouvez apparaître sur la carte, à votre ville.",
   ],
   titrePas: "Comment ça se passe",
-  fin: "Chaque nouvelle personne apparaît ensuite sur la carte, à sa ville.",
+  fin: "Chaque nouvelle personne peut ensuite apparaître sur la carte, à sa ville.",
 } as const;
 
 // ── FAQ : huit questions, texte visible = FAQPage ───────────────────────────────────────────────────────────────────
@@ -223,7 +223,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Qui travaille chez Axion-IA.com ?",
-    r: "Chez Axion-IA.com, une équipe de direction, des spécialistes IA qui auditent et forment, des développeurs qui mettent l’IA en place, des collaborateurs qui présentent la Journée IA aux dirigeants qu’ils connaissent, et des partenaires. Chaque personne figure sur la carte, à sa ville.",
+    r: "Chez Axion-IA.com, une équipe de direction, des spécialistes IA qui auditent et forment, des développeurs qui mettent l’IA en place, des collaborateurs qui présentent la Journée IA aux dirigeants qu’ils connaissent, et des partenaires. Chaque personne publiée figure sur la carte, à sa ville.",
   },
   {
     q: "Axion-IA.com intervient-elle à distance ?",
@@ -243,7 +243,7 @@ export const FAQ: ReadonlyArray<QuestionFaq> = [
   },
   {
     q: "Comment rejoindre Axion-IA.com ?",
-    r: "Pour rejoindre Axion-IA.com, vous pouvez devenir collaborateur et présenter la Journée IA aux dirigeants que vous connaissez, ou consulter nos offres d’emploi. Chaque candidature est lue par un membre de l’équipe, et chaque nouvelle personne apparaît ensuite sur la carte, à sa ville.",
+    r: "Pour rejoindre Axion-IA.com, vous pouvez devenir collaborateur et présenter la Journée IA aux dirigeants que vous connaissez, ou consulter nos offres d’emploi. Chaque candidature est lue par un membre de l’équipe, et chaque nouvelle personne peut ensuite apparaître sur la carte, à sa ville.",
   },
 ];
 
