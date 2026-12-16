@@ -29,7 +29,7 @@ import { MoteursIa } from "./MoteursIa";
 import { MajArticles } from "./MajArticles";
 import { Propositions } from "./Propositions";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
-import { Indexation, SitemapsSante } from "./Indexation";
+import { Indexation, QuotaIndexationOffres, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
@@ -501,6 +501,11 @@ interface Props {
   /** Chargé seulement pour l'onglet « Équipe » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
   readonly indexation?: IndexationEcran | null | undefined;
+  /** Onglet « Google » : quota du jour de l'API d'indexation des offres (`null` = non chargé). */
+  readonly quotaOffres?:
+    | { readonly envoyees: number | null; readonly quota: number; readonly allume: boolean }
+    | null
+    | undefined;
   /** Lot 22 : mises à jour d'articles à valider (onglet Équipe). */
   readonly majArticles?:
     { readonly actif: boolean; readonly lignes: ReadonlyArray<PropositionMaj> } | null | undefined;
@@ -577,6 +582,7 @@ export function PilotageV2({
   decisions = null,
   majArticles = null,
   indexation = null,
+  quotaOffres = null,
   sitemaps = null,
   aujourdhui = null,
   verifications = [],
@@ -721,6 +727,7 @@ export function PilotageV2({
             )}
           </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
+            {quotaOffres ? <QuotaIndexationOffres {...quotaOffres} /> : null}
             <Indexation donnees={indexation} />
             {/* V2-5 : dépôt d'un export « Pages » ; le résultat s'affiche par `RESULTATS`. */}
             <ImportGsc autorise={prospectsAutorise} />

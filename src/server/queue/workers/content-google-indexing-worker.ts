@@ -20,6 +20,7 @@ import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 import { estUrlEligibleIndexingApiGoogle } from "@/server/content-gen/indexing/enqueue";
 import { indexingPublishUrl, isIndexingApiReady } from "@/server/content-gen/seo/indexing-client";
+import { incrementerQuotaGoogle } from "@/server/content-gen/indexing/quota-google";
 
 const QUEUE_NAME = "content-google-indexing";
 
@@ -54,6 +55,8 @@ async function processJob(job: Job<GoogleIndexingJobPayload>): Promise<void> {
   }
 
   const ok = await indexingPublishUrl(url, type);
+  // Compteur du jour (quota Google 200/j) : chaque appel réellement passé à l'API compte.
+  await incrementerQuotaGoogle();
   if (ok) {
     console.log(`[google-indexing] published ${url} type=${type}`);
   } else {

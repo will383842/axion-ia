@@ -14,11 +14,11 @@
 
 ## Prérequis (V1.5+)
 
-- Service account JSON inline (single-line, escape `\n`) dans Coolify env `GOOGLE_INDEXING_SA_JSON`.
-- Project ID Google Cloud `axion-ia-indexing`.
-- Indexing API enabled sur le projet.
-- SSOT env vars aligné audit indexation 2026-05-15 P0-9 — voir `.env.example:114`,
-  `content-google-indexing-worker.ts:41`, `scripts/content-gen/check-prod-env.sh:39`.
+- Pas de compte de service : le client (`src/server/content-gen/seo/indexing-client.ts`) s'authentifie par OAuth (jeton de rafraîchissement). Variables : `GSC_OAUTH_CLIENT_ID`, `GSC_OAUTH_CLIENT_SECRET` (client partagé avec la Search Console) et `INDEXING_OAUTH_REFRESH_TOKEN` (portée `auth/indexing`, obtenu par `scripts/indexing-oauth-init.mjs`). `GOOGLE_INDEXING_SA_JSON` n'est lu par aucun code : ne pas la renseigner.
+- Interrupteur `GOOGLE_INDEXING_API_ENABLED` : éteint par défaut, rien n'est mis en file tant qu'il n'est pas `true`. L'allumer est une décision de Will.
+- Indexing API activée sur le projet Google Cloud.
+- Compteur du jour : clé Redis `google-indexing:quota:<jour Pacifique>`, incrémentée par le worker ; affichée dans la console (Pilotage SEO, onglet Google, bloc « Indexation ») : « envoyées aujourd'hui / 200, interrupteur allumé|éteint ».
+- Envois : URL_UPDATED (publication) et URL_DELETED (archivage, tier abaissé, offre dépubliée, changement d'adresse, offre expirée depuis moins de 48 h). `scripts/seo/notifier-offres-google.ts` envoie les retraits avant les mises à jour, avec un quota commun de 200/jour.
 
 ## Étapes V1.5+
 

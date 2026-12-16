@@ -340,6 +340,10 @@ export async function upsertJobOfferAction(
         select: {
           publishedAt: true,
           slug: true,
+          status: true,
+          filledAt: true,
+          indexationTier: true,
+          validThrough: true,
           natureCollaboration: true,
           _count: { select: { applications: true } },
         },
@@ -462,8 +466,18 @@ export async function upsertJobOfferAction(
     if (existing?.slug && existing.slug !== d.slug) {
       revalidatePath(`/fr/carrieres/${existing.slug}`);
     }
-    if (d.status === "published") pingOfferIndexing(d.slug, "publish", offer);
-    else if (d.status === "archived") pingOfferIndexing(d.slug, "delete");
+    // Google Indexing API : lire l'état d'AVANT. Une offre qui était publiée et indexable et
+    // qui ne l'est plus (tier abaissé, dépubliée) ou dont l'adresse change reçoit URL_DELETED
+    // (sinon Google garde une annonce périmée). Éteint (`GOOGLE_INDEXING_API_ENABLED`) = rien en file.
+    const slugChange = Boolean(existing?.slug && existing.slug !== d.slug);
+    const etaitIndexable = Boolean(existing?.status && isJobOfferIndexable(existing));
+    const estIndexable = d.status === "published" && isJobOfferIndexable(offer);
+    if (slugChange && etaitIndexable && existing?.slug) pingOfferIndexing(existing.slug, "delete");
+    if (d.status === "published") {
+      if (etaitIndexable && !estIndexable && !slugChange) pingOfferIndexing(d.slug, "delete");
+      else pingOfferIndexing(d.slug, "publish", offer);
+    } else if (d.status === "archived") pingOfferIndexing(d.slug, "delete");
+    else if (etaitIndexable && !slugChange) pingOfferIndexing(d.slug, "delete");
     return { ok: true, id: offer.id, created };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";

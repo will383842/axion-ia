@@ -206,3 +206,21 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
     </section>
   );
 }
+
+/** Quota de l'API d'indexation des offres d'emploi : envoyées aujourd'hui (jour du Pacifique) / 200. */
+export function QuotaIndexationOffres({
+  envoyees,
+  quota,
+  allume,
+}: {
+  readonly envoyees: number | null;
+  readonly quota: number;
+  readonly allume: boolean;
+}) {
+  return (
+    <p className="admin-meta-block" data-testid="quota-indexation-offres">
+      Offres d&apos;emploi signalées à Google aujourd&apos;hui : {nombre(envoyees)} / {quota},
+      interrupteur {allume ? "allumé" : "éteint"}.
+    </p>
+  );
+}
