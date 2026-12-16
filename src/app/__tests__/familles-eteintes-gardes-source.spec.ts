@@ -9,7 +9,7 @@ const lire = (p: string) => readFileSync(join(process.cwd(), "src/app", p), "utf
 
 describe("familles éteintes : portes en place", () => {
   it.each([
-    ["sitemap-avis.xml/route.ts", /avisPublies\(\)[\s\S]{0,80}404/],
+    ["sitemap-avis.xml/route.ts", /avisPublies(?:Strict)?\(\)[\s\S]{0,80}404/],
     ["sitemap-videos.xml/route.ts", /status:\s*404/],
     ["[locale]/avis/feed.xml/route.ts", /avisPublies\(\)[\s\S]{0,80}404/],
     ["[locale]/cas-concrets/feed.xml/route.ts", /CAS_CONCRETS_AFFICHES[\s\S]{0,80}404/],

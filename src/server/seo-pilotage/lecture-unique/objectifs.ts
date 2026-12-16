@@ -11,6 +11,18 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { CLE_TENDANCES_INDEXATION } from "../ecran/tendances-indexation";
+import { CLE_APPARENCES, type ValeurApparences } from "../ingestion/apparences";
+import { misesAJourGoogleDans } from "./calendrier-google";
+import {
+  echantillonDepuisPoints,
+  etalonner,
+  libelleIndexation,
+  lireImportPages,
+  partIndexee,
+  type EchantillonIndexation,
+  type EtalonnageIndexation,
+  type ImportPages,
+} from "./etalonnage-indexation";
 import { lireSommeClicsGoogle, type LecteurClicsGoogle } from "./clics-google";
 import { compterProspectsRecherche, premierRendezVousLe } from "./prospects";
 import {
@@ -28,7 +40,8 @@ import {
 } from "../objectifs/evaluation";
 
 export type LecteurObjectifs = LecteurClicsGoogle &
-  Pick<PrismaClient, "rendezVousArrivee" | "geoPanelReponse" | "contentGenConfig">;
+  Pick<PrismaClient, "rendezVousArrivee" | "geoPanelReponse" | "contentGenConfig"> &
+  Partial<Pick<PrismaClient, "seoMotifJour" | "bingPageSemaine">>;
 
 /** Fenêtre de lecture : 28 jours, comme partout dans l'écran. */
 export const FENETRE_JOURS = 28;
@@ -69,6 +82,14 @@ export interface LigneObjectif {
   /** Idem pour la valeur d'il y a 90 jours. */
   readonly masqueIl90: boolean;
   readonly onglet: string;
+  /** Indexation seulement : l'échantillon mesuré (taille, intervalle de Wilson) et son libellé. */
+  readonly echantillon: EchantillonIndexation | null;
+  /** Indexation seulement : export « Pages » de moins de 35 jours, montré EN PREMIER. */
+  readonly importPages: ImportPages | null;
+  /** Indexation seulement : « Export Pages … · échantillon de N pages … ». */
+  readonly libelleMesure: string | null;
+  /** Indexation seulement : l'écart import / échantillon dépasse le seuil. */
+  readonly etalonnage: EtalonnageIndexation | null;
   /** Courbe : un point par décalage de `DECALAGES_COURBE`. */
   readonly courbe: {
     readonly jours: ReadonlyArray<string>;
@@ -193,7 +214,7 @@ interface PointIndexation {
   readonly motifs?: unknown;
 }
 
-interface AlerteMotifLue {
+export interface AlerteMotifLue {
   readonly motif: string;
   readonly avant: number;
   readonly apres: number;
@@ -201,25 +222,17 @@ interface AlerteMotifLue {
 
 interface LectureIndexation {
   readonly valeurs: Valeurs;
+  readonly echantillon: EchantillonIndexation | null;
+  readonly importPages: ImportPages | null;
   readonly alertes: ReadonlyArray<AlerteMotifLue>;
 }
 
-/**
- * % de pages INDEXABLES (tout sauf les exclusions voulues : noindex, doublon, canonique ailleurs)
- * qui sont indexées, d'après le dernier relevé hebdomadaire des motifs d'exclusion visé.
- */
-export function partIndexee(motifs: unknown): number | null {
-  if (typeof motifs !== "object" || motifs === null) return null;
-  const m = motifs as Record<string, unknown>;
-  const n = (k: string): number => (typeof m[k] === "number" ? (m[k] as number) : 0);
-  const total = Object.values(m).reduce<number>((s, v) => s + (typeof v === "number" ? v : 0), 0);
-  const indexables = total - n("exclu");
-  return indexables > 0 ? (n("indexe") / indexables) * 100 : null;
-}
+export { partIndexee };
 
 async function lireIndexation(
-  db: Pick<PrismaClient, "contentGenConfig">,
+  db: Pick<PrismaClient, "contentGenConfig"> & Partial<Pick<PrismaClient, "seoMotifJour">>,
   fins: ReadonlyArray<string>,
+  maintenant: Date,
 ): Promise<LectureIndexation> {
   const ligne = await db.contentGenConfig.findUnique({ where: { key: CLE_TENDANCES_INDEXATION } });
   const v = ligne?.value as { points?: unknown; alertes?: unknown } | null | undefined;
@@ -237,7 +250,135 @@ async function lireIndexation(
     }
     return meilleur === null ? null : partIndexation(meilleur);
   });
-  return { valeurs, alertes };
+  return {
+    valeurs,
+    alertes,
+    echantillon: echantillonDepuisPoints(points),
+    importPages: await lireImportPages(db, maintenant),
+  };
+}
+
+/** Lundis (AAAA-MM-JJ) des semaines ENTIÈREMENT comprises dans [debut, fin]. */
+function lundisComplets(debut: string, fin: string): string[] {
+  let j = debut;
+  while (new Date(`${j}T00:00:00Z`).getUTCDay() !== 1) j = ajouterJours(j, 1);
+  const lundis: string[] = [];
+  while (ajouterJours(j, 6) <= fin) {
+    lundis.push(j);
+    j = ajouterJours(j, 7);
+  }
+  return lundis;
+}
+
+/**
+ * Clics Bing sur la fenêtre de 28 jours, ramenés à 4 semaines. Seules les semaines ENTIÈRES de la
+ * fenêtre comptent, et il faut TOUTES : une semaine manquante (relevé qui ne remonte pas assez
+ * loin, passage raté) ou coupée par la fin de fenêtre rendrait une somme plus petite, donc un faux
+ * « ça recule ». Une semaine absente = `null`, jamais une somme partielle.
+ *
+ * La plus ancienne semaine du relevé peut être PARTIELLE (l'historique de l'API commence en cours
+ * de semaine) : sans marqueur de complétude en base, elle ne compte pas comme complète. Une
+ * fenêtre qui l'inclut est indisponible.
+ */
+async function lireBingClics(
+  db: Partial<Pick<PrismaClient, "bingPageSemaine">>,
+  fins: ReadonlyArray<string>,
+): Promise<Valeurs> {
+  const bing = db.bingPageSemaine;
+  if (!bing) return fins.map(() => null);
+  const BORNE = 20_000;
+  const plusAncienne = await bing.findMany({
+    orderBy: { semaine: "asc" },
+    take: 1,
+    select: { semaine: true },
+  });
+  const premiere = plusAncienne[0]?.semaine;
+  if (!premiere) return fins.map(() => null);
+  const premiereJour = enJour(premiere);
+  const l = await parFenetre(fins, async (fin) => {
+    const lundis = lundisComplets(debutDe(fin), fin);
+    if (lundis.length < 3) return null;
+    if (lundis.some((j) => j <= premiereJour)) return null;
+    const lignes = await bing.findMany({
+      where: { semaine: { in: lundis.map((j) => enDate(j)) } },
+      select: { semaine: true, clics: true },
+      take: BORNE,
+    });
+    // Borne atteinte : des lignes ont pu être coupées, la somme serait partielle.
+    if (lignes.length === 0 || lignes.length >= BORNE) return null;
+    const presentes = new Set(lignes.map((x) => enJour(x.semaine)));
+    if (lundis.some((j) => !presentes.has(j))) return null;
+    const somme = lignes.reduce((t, x) => t + x.clics, 0);
+    return (somme * (FENETRE_JOURS / 7)) / lundis.length;
+  });
+  return l.map((v) => v ?? null);
+}
+
+/** Baisse minimale (en part) d'un type de résultat enrichi, et plancher de clics avant. */
+const SEUIL_BAISSE_ENRICHI = 0.2;
+const PLANCHER_CLICS_ENRICHI = 20;
+/** Retard maximal du relevé des apparences (relevé hebdomadaire, le mardi) sur la fin de fenêtre. */
+const RETARD_RELEVE_APPARENCES_MAX_JOURS = 7;
+
+/**
+ * Nombre de types de résultats enrichis (type « web », par apparence) dont les clics ont baissé de
+ * plus de 20 % entre les 28 jours qui précèdent `fin` et les 28 d'avant, SANS mise à jour de Google
+ * dans la fenêtre. Le relevé couvre 90 jours : une fenêtre hors relevé donne `null`, jamais 0.
+ */
+async function lireResultatsEnrichis(
+  db: Pick<PrismaClient, "contentGenConfig">,
+  fins: ReadonlyArray<string>,
+  finCourante: string,
+): Promise<Valeurs> {
+  const ligne = await db.contentGenConfig.findUnique({ where: { key: CLE_APPARENCES } });
+  const web = (ligne?.value as ValeurApparences | null | undefined)?.types?.["web"];
+  const lignes = web && web.etat === "ok" && web.parDate ? web.lignes : null;
+  const valeur = ligne?.value as ValeurApparences | null | undefined;
+  let debutReleve = valeur?.debut;
+  const finReleve = valeur?.fin;
+  if (!lignes || typeof debutReleve !== "string" || typeof finReleve !== "string") {
+    return fins.map(() => null);
+  }
+  // Relevé tronqué : seuls les jours récents restent ; le plus ancien jour gardé peut être coupé,
+  // la couverture complète commence le lendemain.
+  if (web?.tronque === true) {
+    const plusAncien = lignes.reduce<string | null>(
+      (m, x) => (x.date !== null && (m === null || x.date < m) ? x.date : m),
+      null,
+    );
+    if (plusAncien === null) return fins.map(() => null);
+    const apres = ajouterJours(plusAncien, 1);
+    if (apres > debutReleve) debutReleve = apres;
+  }
+  // Le relevé n'est repris que le mardi : la fenêtre se cale sur SA fin (décalage appliqué à toutes
+  // les fenêtres, pour garder 28 jours d'écart entre elles), tant qu'il a moins de 7 jours de
+  // retard. Plus vieux : indisponible. (Sinon l'objectif ne se lisait que le jour du relevé.)
+  const retard = Math.round(
+    (Date.parse(`${finCourante}T00:00:00Z`) - Date.parse(`${finReleve}T00:00:00Z`)) / 86_400_000,
+  );
+  if (retard > RETARD_RELEVE_APPARENCES_MAX_JOURS) return fins.map(() => null);
+  const decalage = Math.max(0, retard);
+  return fins.map((finDemandee) => {
+    const fin = ajouterJours(finDemandee, -decalage);
+    const debut = debutDe(fin);
+    const debutAvant = debutDe(ajouterJours(debut, -1));
+    if (debutAvant < debutReleve || fin > finReleve) return null;
+    const somme = new Map<string, { avant: number; apres: number }>();
+    for (const x of lignes) {
+      if (x.date === null) continue;
+      const cas = somme.get(x.apparence) ?? { avant: 0, apres: 0 };
+      if (x.date >= debut && x.date <= fin) cas.apres += x.clics;
+      else if (x.date >= debutAvant && x.date < debut) cas.avant += x.clics;
+      somme.set(x.apparence, cas);
+    }
+    const expliquee = misesAJourGoogleDans(debutAvant, fin).length > 0;
+    let n = 0;
+    for (const c of somme.values()) {
+      if (c.avant < PLANCHER_CLICS_ENRICHI) continue;
+      if ((c.avant - c.apres) / c.avant > SEUIL_BAISSE_ENRICHI && !expliquee) n += 1;
+    }
+    return n;
+  });
 }
 
 const partIndexation = (p: PointIndexation): number | null => partIndexee(p.motifs);
@@ -250,11 +391,14 @@ const sansMasque = (valeurs: Valeurs): SerieMasquee => ({
 const jolie = (n: number): string => Math.round(n).toLocaleString("fr-FR");
 
 /** Cause probable : seulement quand ça stagne ou recule ; renvoie vers l'onglet qui l'explique. */
-function causeProbable(
+export function causeProbable(
   def: DefinitionObjectif,
   tendance: EvaluationObjectif["tendance"],
   alertes: ReadonlyArray<AlerteMotifLue>,
+  cibleAtteinte = false,
 ): CauseProbable | null {
+  // Cible atteinte : il n'y a rien à expliquer, aucune « cause » n'est affichée.
+  if (cibleAtteinte) return null;
   if (tendance !== "stagne" && tendance !== "recule") return null;
   if (def.cle === "indexation" || def.cle === "clics" || def.cle === "affichages") {
     const a = alertes[0];
@@ -272,6 +416,9 @@ function causeProbable(
     affichages: "Cause à chercher dans les pages dont les affichages ont baissé.",
     "citations-ia": "Cause à chercher dans les réponses du panel où Axion-IA.com n'est plus cité.",
     prospects: "Cause à chercher dans les pages d'arrivée des rendez-vous.",
+    "resultats-enrichis":
+      "Cause à chercher dans les types de résultats enrichis qui ont perdu des clics.",
+    "bing-clics": "Cause à chercher dans les pages dont les clics Bing ont baissé.",
   };
   return { texte: texte[def.cle], onglet: def.onglet };
 }
@@ -297,7 +444,7 @@ export async function lireObjectifs(
   const nbCourbe = jours.length;
 
   const vide = (): SerieMasquee => sansMasque(fins.map(() => null));
-  const [google, citations, prospects, indexation] = await Promise.all([
+  const [google, citations, prospects, indexation, enrichis, bingClics] = await Promise.all([
     lireGoogle(db, fins).catch((): PointsGoogle => ({
       clics: fins.map(() => null),
       affichages: fins.map(() => null),
@@ -305,10 +452,16 @@ export async function lireObjectifs(
     })),
     lireCitations(db, fins).then(sansMasque, vide),
     lireProspects(db, fins, nbCourbe).catch((): LectureProspects => ({ ...vide(), finsDepart })),
-    lireIndexation(db, fins).catch((): LectureIndexation => ({
+    lireIndexation(db, fins, maintenant).catch((): LectureIndexation => ({
       valeurs: fins.map(() => null),
       alertes: [],
+      echantillon: null,
+      importPages: null,
     })),
+    lireResultatsEnrichis(db, fins, jours[jours.length - 1]!).catch(
+      () => fins.map(() => null) as Valeurs,
+    ),
+    lireBingClics(db, fins).catch(() => fins.map(() => null) as Valeurs),
   ]);
 
   prospectsDepart = prospects.finsDepart;
@@ -319,6 +472,8 @@ export async function lireObjectifs(
     "citations-ia": citations,
     prospects,
     indexation: sansMasque(indexation.valeurs),
+    "resultats-enrichis": sansMasque(enrichis),
+    "bing-clics": sansMasque(bingClics),
   };
 
   const lignes = defs.map<LigneObjectif>((def) => {
@@ -366,11 +521,28 @@ export async function lireObjectifs(
       feu,
       tendance,
       phrase,
-      cause: causeProbable(def, tendance, indexation.alertes),
+      cause: causeProbable(
+        def,
+        tendance,
+        indexation.alertes,
+        ev.cible !== null &&
+          actuelle !== null &&
+          (actuelle - ev.cible) * (def.meilleur === "haut" ? 1 : -1) >= 0,
+      ),
       masquee: mAct,
       masqueIl28: mIl28,
       masqueIl90: mIl90,
       onglet: def.onglet,
+      echantillon: def.cle === "indexation" ? indexation.echantillon : null,
+      importPages: def.cle === "indexation" ? indexation.importPages : null,
+      libelleMesure:
+        def.cle === "indexation" && indexation.echantillon !== null
+          ? libelleIndexation(indexation.echantillon, indexation.importPages)
+          : null,
+      etalonnage:
+        def.cle === "indexation"
+          ? etalonner(indexation.echantillon, indexation.importPages, maintenant)
+          : null,
       courbe: { jours, valeurs: courbe, trajectoire: jours.map(attenduA) },
     };
   });
