@@ -87,7 +87,11 @@ import {
   decisionGardeFactCheck,
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
-import { couperAuMot, preparerMetas } from "@/server/content-gen/quality/metas-publication";
+import {
+  couperMetaDescription,
+  preparerMetas,
+  titreEnMetaTitre,
+} from "@/server/content-gen/quality/metas-publication";
 import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
@@ -769,10 +773,10 @@ async function executePublishPipeline(
     ? undefined
     : await lireMetasPrises({
         titres: [metasBrutes.title],
-        metaTitres: [metasBrutes.metaTitle, metasBrutes.title.slice(0, 70)],
+        metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title)],
         metaDescriptions: [
           metasBrutes.metaDescription,
-          couperAuMot(metasBrutes.directAnswer ?? "", 160),
+          couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
         ],
       }).catch(() => undefined);
   const metas = preparerMetas(

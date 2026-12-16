@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { couperAuMot, preparerMetas } from "../metas-publication";
+import { couperAuMot, couperMetaDescription, preparerMetas } from "../metas-publication";
+import { META_LENGTH } from "../../shared/meta-length";
 
 const vide = {
   titres: new Set<string>(),
@@ -51,5 +52,37 @@ describe("préparation des métas", () => {
     expect(r.title).toBe(e.title);
     expect(r.metaTitle).toBe(e.title); // repli libre sur le titre
     expect(r.restes).toHaveLength(2); // titre et méta-description rapportés, non réécrits
+  });
+
+  it("titre repris en metaTitle : borné à 49 comme la porte B11, ville gardée", () => {
+    const title = "Automatiser la gestion des devis et des factures pour les artisans à Lyon";
+    const r = preparerMetas(
+      { title, metaTitle: "Facturation simple : le guide", metaDescription: "ok", motCle: "devis" },
+      vide,
+    );
+    expect(r.metaTitle.length).toBeLessThanOrEqual(META_LENGTH.metaTitle.max);
+    expect(r.metaTitle).toMatch(/Lyon$/);
+    expect(r.metaTitle).toContain("devis");
+  });
+  it("mot-clé perdu par la coupe à 49 : rapporté, metaTitle d'origine gardé", () => {
+    const title = "Automatiser la gestion des devis et des factures pour les artisans à Lyon";
+    const r = preparerMetas(
+      {
+        title,
+        metaTitle: "Gestion des devis : le guide",
+        metaDescription: "ok",
+        motCle: "artisans",
+      },
+      vide,
+    );
+    expect(r.metaTitle).toBe("Gestion des devis : le guide");
+    expect(r.restes.join()).toContain("artisans");
+  });
+  it("méta trop longue : coupée en fin de phrase quand une phrase tient", () => {
+    const meta =
+      "Les artisans de Lyon gagnent du temps sur leurs devis grâce à l'IA, avec des outils simples et des exemples concrets. Une seconde phrase beaucoup trop longue pour tenir.";
+    const coupe = couperMetaDescription(meta);
+    expect(coupe.length).toBeLessThanOrEqual(160);
+    expect(coupe.endsWith(".")).toBe(true);
   });
 });
