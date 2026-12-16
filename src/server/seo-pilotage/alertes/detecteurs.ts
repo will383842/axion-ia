@@ -322,6 +322,35 @@ const LIBELLES_SENTINELLE: Readonly<Record<string, string>> = {
   retour_detourne: "bouton « Retour » détourné (historique empilé sans action de l'utilisateur)",
 };
 
+/** Un relevé de sondes plus vieux que cela ne dit plus rien de l'état actuel : on se tait. */
+export const FRAICHEUR_SENTINELLE_JOURS = 2;
+
+/**
+ * Lit les constats de la sentinelle dans la valeur `seo_sondes` (déjà chargée). `null` si le
+ * relevé est absent, non daté ou trop vieux : un relevé figé (sondes coupées, tâche en panne) ne
+ * doit pas relancer chaque jour la même alerte GRAVE.
+ */
+export function constatsSentinelleFrais(
+  valeur: unknown,
+  maintenant: Date,
+): ConstatSentinelleLu[] | null {
+  const v = valeur as { releveLe?: unknown; sentinelle?: { constats?: unknown } } | null;
+  if (!v || typeof v !== "object" || typeof v.releveLe !== "string") return null;
+  const t = Date.parse(v.releveLe);
+  if (!Number.isFinite(t)) return null;
+  const age = maintenant.getTime() - t;
+  if (age < 0 || age > FRAICHEUR_SENTINELLE_JOURS * 86_400_000) return null;
+  const c = v.sentinelle?.constats;
+  if (!Array.isArray(c)) return null;
+  return c.filter(
+    (x): x is ConstatSentinelleLu =>
+      !!x &&
+      typeof x.chemin === "string" &&
+      typeof x.code === "string" &&
+      typeof x.detail === "string",
+  );
+}
+
 /**
  * Sentinelle anti-piratage (R11) : une alerte GRAVE par constat. Jamais de correction automatique :
  * l'action demandée est une vérification humaine. `null` ou liste vide : on se tait.

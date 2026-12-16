@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { alertesSentinelle } from "../../alertes/detecteurs";
+import { alertesSentinelle, constatsSentinelleFrais } from "../../alertes/detecteurs";
 import {
   HOTES_SCRIPTS_AUTORISES,
   analyserPage,
@@ -82,6 +82,26 @@ describe("sentinelle : fixtures injectées", () => {
     expect(a).toHaveLength(1);
     expect(a[0]?.titre).toMatch(/^GRAVE/);
     expect(alertesSentinelle(null)).toEqual([]);
+  });
+  it("se tait sur un relevé figé, non daté ou futur (pas d'alerte GRAVE rejouée chaque jour)", () => {
+    const maintenant = new Date("2026-03-10T08:00:00Z");
+    const constats = [{ chemin: "/fr", code: "spam", detail: "poker" }];
+    const releve = (releveLe: unknown) => ({ releveLe, sentinelle: { constats } });
+    expect(constatsSentinelleFrais(releve("2026-03-09T06:00:00Z"), maintenant)).toEqual(constats);
+    expect(constatsSentinelleFrais(releve("2026-03-01T06:00:00Z"), maintenant)).toBeNull();
+    expect(constatsSentinelleFrais(releve("2026-03-11T06:00:00Z"), maintenant)).toBeNull();
+    expect(constatsSentinelleFrais(releve(undefined), maintenant)).toBeNull();
+    expect(constatsSentinelleFrais(releve("pas une date"), maintenant)).toBeNull();
+    expect(constatsSentinelleFrais(null, maintenant)).toBeNull();
+    expect(
+      constatsSentinelleFrais(
+        {
+          releveLe: "2026-03-10T06:00:00Z",
+          sentinelle: { constats: [{ chemin: 1 }, ...constats] },
+        },
+        maintenant,
+      ),
+    ).toEqual(constats);
   });
 });
 

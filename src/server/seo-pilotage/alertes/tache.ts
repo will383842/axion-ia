@@ -27,6 +27,7 @@ import {
   alertesExploration,
   alertesSondeurRobots,
   alertesSentinelle,
+  constatsSentinelleFrais,
   type ConstatSentinelleLu,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
@@ -260,16 +261,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
       where: { key: CLE_CONFIG_SONDES },
       select: { value: true },
     });
-    const v = ligne?.value as { sentinelle?: { constats?: unknown } } | null;
-    const c = v?.sentinelle?.constats;
-    if (!Array.isArray(c)) return null;
-    return c.filter(
-      (x): x is ConstatSentinelleLu =>
-        !!x &&
-        typeof x.chemin === "string" &&
-        typeof x.code === "string" &&
-        typeof x.detail === "string",
-    );
+    return constatsSentinelleFrais(ligne?.value ?? null, maintenant);
   });
 
   const [pages, depense] = await Promise.all([
