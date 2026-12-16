@@ -333,7 +333,7 @@ export async function construireDossier(
     lire(async () => {
       const r = lireRum(await lireConfig(prisma, "web_vitals_p75"));
       if (r.statut === "indisponible") throw new Error(r.raison);
-      return r;
+      return assainir(r);
     }),
     lire(() => lireConfig(prisma, CLE_EXPLORATION).then(assainir)),
     lire(() => lireConfig(prisma, CLE_CONFIG_HOTE).then(assainir)),

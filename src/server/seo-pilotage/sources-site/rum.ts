@@ -36,21 +36,38 @@ export function p75(values: readonly number[]): number {
   return sorted[idx] ?? 0;
 }
 
-/** p75 par (gabarit, métrique). Les échantillons sans gabarit et les groupes < 5 sont écartés. */
+/** `pageType` arrive d'un point d'entrée public : forme stricte, sinon écarté. */
+const RE_GABARIT = /^[a-z0-9-]{1,40}$/;
+/** Nombre maximal de gabarits gardés (les plus échantillonnés). */
+export const MAX_GABARITS_RUM = 30;
+
+/**
+ * p75 par (gabarit, métrique). Les échantillons sans gabarit, au gabarit hors `^[a-z0-9-]{1,40}$`
+ * et les groupes < 5 sont écartés ; seuls les 30 gabarits les plus échantillonnés sont gardés.
+ */
 export function agregerParGabarit(
   samples: readonly EchantillonGabarit[],
   minEchantillons: number = MIN_ECHANTILLONS_RUM,
 ): AgregatGabarit[] {
   const groupes = new Map<string, { pageType: string; metric: string; values: number[] }>();
   for (const s of samples) {
-    if (!s.pageType || !Number.isFinite(s.value)) continue;
+    if (!s.pageType || !RE_GABARIT.test(s.pageType) || !Number.isFinite(s.value)) continue;
     const cle = `${s.pageType}\u001f${s.metric}`;
     const g = groupes.get(cle) ?? { pageType: s.pageType, metric: s.metric, values: [] };
     g.values.push(s.value);
     groupes.set(cle, g);
   }
-  return [...groupes.values()]
-    .filter((g) => g.values.length >= minEchantillons)
+  const gardes = [...groupes.values()].filter((g) => g.values.length >= minEchantillons);
+  const total = new Map<string, number>();
+  for (const g of gardes) total.set(g.pageType, (total.get(g.pageType) ?? 0) + g.values.length);
+  const top = new Set(
+    [...total.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, MAX_GABARITS_RUM)
+      .map(([k]) => k),
+  );
+  return gardes
+    .filter((g) => top.has(g.pageType))
     .map((g) => ({
       pageType: g.pageType,
       metric: g.metric,
@@ -118,6 +135,9 @@ export function lireRum(snapshot: unknown): ResultatRum {
       inp: m.INP ?? null,
       cls: m.CLS ?? null,
     }));
+  if (lignes.length === 0) {
+    return { statut: "indisponible", raison: "instantané sans aucune ligne par gabarit" };
+  }
   return {
     statut: "ok",
     calculeLe: typeof s["computed_at"] === "string" ? s["computed_at"] : null,

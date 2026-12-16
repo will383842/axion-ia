@@ -35,6 +35,25 @@ describe("agregerParGabarit", () => {
   });
 });
 
+describe("agregerParGabarit — entrée publique", () => {
+  it("écarte les gabarits hors forme et garde les 30 plus échantillonnés", () => {
+    const mauvais = ["Blog", "a/b", "x".repeat(41), "a b", "https://e.fr"];
+    const s = mauvais.flatMap((m) => serie(m, "LCP", [1, 2, 3, 4, 5]));
+    expect(agregerParGabarit(s)).toEqual([]);
+    const beaucoup = Array.from({ length: 35 }, (_, i) =>
+      serie(
+        `g${String(i).padStart(2, "0")}`,
+        "LCP",
+        Array.from({ length: 5 + i }, (_, k) => k),
+      ),
+    ).flat();
+    const r = agregerParGabarit(beaucoup);
+    expect(r).toHaveLength(30);
+    expect(r.some((l) => l.pageType === "g00")).toBe(false);
+    expect(r.some((l) => l.pageType === "g34")).toBe(true);
+  });
+});
+
 describe("lireRum", () => {
   it("rend une ligne par gabarit, null (jamais 0) pour une métrique sans données", () => {
     const r = lireRum({
@@ -63,6 +82,9 @@ describe("lireRum", () => {
     for (const v of [null, undefined, "x", {}, { aggregates: [] }]) {
       expect(lireRum(v).statut).toBe("indisponible");
     }
-    expect(lireRum({ par_gabarit: [] })).toMatchObject({ statut: "ok", lignes: [] });
+    expect(lireRum({ par_gabarit: [] }).statut).toBe("indisponible");
+    expect(
+      lireRum({ par_gabarit: [{ pageType: "x", metric: "LCP", count: 2, p75: 1 }] }).statut,
+    ).toBe("indisponible");
   });
 });
