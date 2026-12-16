@@ -218,10 +218,10 @@ export function libelleMotif(code: string): string {
 }
 
 export interface EtatsInspection {
-  readonly coverageState?: string | null;
-  readonly pageFetchState?: string | null;
-  readonly indexingState?: string | null;
-  readonly robotsTxtState?: string | null;
+  readonly coverageState?: string | null | undefined;
+  readonly pageFetchState?: string | null | undefined;
+  readonly indexingState?: string | null | undefined;
+  readonly robotsTxtState?: string | null | undefined;
 }
 
 /** Correspondance `pageFetchState` (API d'inspection) → code canonique. */

@@ -13,9 +13,9 @@ import { motifDepuisInspection } from "../motifs/codes";
 export interface ResultatARecopier {
   readonly couverture: string | null;
   readonly verdict: string | null;
-  readonly pageFetchState?: string | null;
-  readonly indexingState?: string | null;
-  readonly robotsTxtState?: string | null;
+  readonly pageFetchState?: string | null | undefined;
+  readonly indexingState?: string | null | undefined;
+  readonly robotsTxtState?: string | null | undefined;
 }
 
 type PrismaInventaire = Pick<PrismaClient, "seoUrlConnue">;
