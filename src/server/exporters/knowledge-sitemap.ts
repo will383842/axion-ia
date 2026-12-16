@@ -36,7 +36,7 @@ import type { Prisma } from "../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
 import { buildKbPublicUrl } from "@/content/knowledge/routes";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
-import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
+import { SitemapDbIndisponibleError, estPanneBase } from "@/lib/seo/sitemap-erreur";
 
 /**
  * Types KB dont l'URL publique calculée ne mène à AUCUNE page de détail (404).
@@ -160,18 +160,11 @@ export async function listKnowledgeSitemapEntries(
     }
     return out;
   } catch (err) {
-    // P2021 = table inexistante (premier deploy post-merge KB).
-    // P1001/P1012 = DB unreachable. ECONNREFUSED/ENOTFOUND = host invalide.
-    // Tous → bootstrap-safe + DB-stub-safe.
-    const code =
-      err instanceof Error && "code" in err ? ((err as { code: string }).code ?? "") : "";
-    if (
-      code === "P2021" ||
-      code === "P1001" ||
-      code === "P1012" ||
-      code === "ECONNREFUSED" ||
-      code === "ENOTFOUND"
-    ) {
+    // Panne de base reconnue (P2021 table absente au bootstrap, P1001/P1002/P1008/P1012/P1017,
+    // P2024, PrismaClientInitializationError, ECONNREFUSED/ENOTFOUND/ETIMEDOUT) : liste unique
+    // dans `estPanneBase`. Bootstrap-safe + DB-stub-safe.
+    if (estPanneBase(err)) {
+      const code = (err as { code?: string }).code ?? (err as Error).name;
       if (options.strict) throw new SitemapDbIndisponibleError("knowledge");
       console.warn(`[KB sitemap] DB unavailable (${code}) — returning empty`);
       return [];

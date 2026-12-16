@@ -39,7 +39,7 @@ const CODES_RESEAU = new Set(["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT"]);
 /**
  * `true` seulement pour une PANNE de base (injoignable, table absente, délai dépassé) ;
  * une erreur de requête ordinaire (bug de code, donnée inattendue) n'en est pas une et
- * doit remonter telle quelle. Même liste que `knowledge-sitemap.ts`.
+ * doit remonter telle quelle. Liste unique : `knowledge-sitemap.ts` l'utilise aussi (pas de copie locale).
  */
 export function estPanneBase(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
