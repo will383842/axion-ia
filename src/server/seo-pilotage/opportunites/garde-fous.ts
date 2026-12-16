@@ -1,6 +1,6 @@
-import { detecterInterdits } from "@/lib/contenu/interdits-publication";
-import { evaluerSujetCible } from "@/server/content-gen/sujet-cible";
-import { normaliserUrl } from "@/server/content-gen/strategie/carte-requetes";
+import { detecterInterdits } from "../adaptateur/axion-lib-contenu-interdits-publication";
+import { evaluerSujetCible } from "../adaptateur/axion-server-content-gen-sujet-cible";
+import { normaliserUrl } from "../adaptateur/axion-server-content-gen-strategie-carte-requetes";
 import type { Proposition, Signalement, Sortie } from "./types";
 
 /**

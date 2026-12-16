@@ -3,7 +3,7 @@
  * Les entités HTML sont décodées AVANT toute comparaison d'URL (`&amp;` du HTML = `&` de l'adresse) :
  * la fausse alerte « 20 URL galerie à canonique ≠ URL » du 07/12 venait d'un `&amp;` non décodé.
  */
-import { estNoeudAnnonce } from "@/lib/seo/job-posting-lecture";
+import { estNoeudAnnonce } from "../adaptateur/axion-lib-seo-job-posting-lecture";
 
 import type { DefautPublication } from "./types";
 

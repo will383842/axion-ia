@@ -7,7 +7,7 @@ import {
   detecterInterdits,
   normaliserPourControle,
   type OptionsInterdits,
-} from "@/lib/contenu/interdits-publication";
+} from "../adaptateur/axion-lib-contenu-interdits-publication";
 
 const OPTIONS_PAR_DEFAUT: OptionsInterdits = { actualite: false, financementPublicAutorise: false };
 const RE_VILLE = /(?<![a-z0-9])gren[o]ble(?![a-z0-9])/;

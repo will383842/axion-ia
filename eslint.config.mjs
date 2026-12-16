@@ -65,6 +65,28 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // P-produit-4 — frontière moteur / site : le pilotage SEO n'importe le site QUE par
+    // `src/server/seo-pilotage/adaptateur/`. Autorisés : `@/lib/prisma`, `@/server/queue`.
+    // Ne vise que les imports STATIQUES (les imports dynamiques `import("@/…")` restent à migrer).
+    // Dossier de l'adaptateur et tests exclus.
+    files: ["src/server/seo-pilotage/**/*.{ts,tsx}"],
+    ignores: ["src/server/seo-pilotage/adaptateur/**", "src/server/seo-pilotage/**/__tests__/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/*", "!@/lib/prisma", "!@/server/queue", "!@/server/queue/*"],
+              message:
+                "Frontière moteur / site (P-produit-4) : importer le site par src/server/seo-pilotage/adaptateur/, jamais directement.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // CLI scripts, seed scripts, BullMQ workers : `console.log` est la
     // sortie standard de ces fichiers (pas de framework de logging à côté).
     // Désactiver `no-console` ici évite ~175 warnings parasites sans

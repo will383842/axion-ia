@@ -2,7 +2,7 @@ import {
   construireCarte,
   normaliserUrl,
   type EntreeCarte,
-} from "@/server/content-gen/strategie/carte-requetes";
+} from "../adaptateur/axion-server-content-gen-strategie-carte-requetes";
 import { construireCourbeCtr } from "./courbe-ctr";
 import {
   detecterCannibalisation,

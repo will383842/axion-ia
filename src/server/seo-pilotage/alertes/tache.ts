@@ -11,8 +11,8 @@
  * aucune alerte. Aucune requête de recherche ni donnée personnelle dans le courriel.
  */
 import { Prisma, EmailLogStatus, type PrismaClient } from "../../../../prisma/generated/client";
-import { adminPath } from "@/lib/admin-path";
-import { destinataireRapportHebdo } from "@/lib/destinataires-internes";
+import { adminPath } from "../adaptateur/axion-lib-admin-path";
+import { destinataireRapportHebdo } from "../adaptateur/axion-lib-destinataires-internes";
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
 import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";

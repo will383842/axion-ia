@@ -11,7 +11,10 @@
  * Un type refusé par l'API (400) est « indisponible » pour lui seul ; un quota ou un refus d'accès
  * arrête le passage. Des nombres et des codes seulement dans les journaux.
  */
-import { gscDernierJourFinal, type GscTypeRecherche } from "@/server/content-gen/seo/gsc-client";
+import {
+  gscDernierJourFinal,
+  type GscTypeRecherche,
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { ingererJour, type DepsIngestion } from "./jour";
 
 export const TYPES_SUPPLEMENTAIRES = [

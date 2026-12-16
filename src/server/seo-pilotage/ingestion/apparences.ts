@@ -19,7 +19,7 @@ import {
   type GscLotResultat,
   type GscSearchAnalyticsParams,
   type GscTypeRecherche,
-} from "@/server/content-gen/seo/gsc-client";
+} from "../adaptateur/axion-server-content-gen-seo-gsc-client";
 import { ajouterJours, enJour } from "./dates";
 
 export const CLE_APPARENCES = "gsc:apparences";

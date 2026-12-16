@@ -1,4 +1,4 @@
-import { normaliserUrl } from "@/server/content-gen/strategie/carte-requetes";
+import { normaliserUrl } from "../adaptateur/axion-server-content-gen-strategie-carte-requetes";
 import { ctrReference, type CourbeCtr } from "./courbe-ctr";
 import {
   classerIntention,
