@@ -20,7 +20,13 @@
 // `BULLMQ_DISABLED=true`, phase de build Next. Le journal reste émis.
 import { sendTelegram } from "@/lib/telegram";
 
-export type TypeErreurSignalement = "refus-4xx" | "erreur-5xx" | "timeout" | "reseau";
+export type TypeErreurSignalement =
+  | "refus-4xx"
+  | "erreur-5xx"
+  | "timeout"
+  | "reseau"
+  /** Refus 403 d'un point d'accès Microsoft (api.indexnow.org ou www.bing.com). */
+  | "microsoft-refus";
 export type MoteurSignalement = "indexnow" | "bing";
 
 export interface EchecSignalement {
@@ -33,9 +39,12 @@ export interface EchecSignalement {
   readonly contexte: string;
   /** Ce qui a été fait de l'autre côté, en une phrase (pour l'alerte). */
   readonly repli: string;
+  /** Fenêtre anti-bruit en secondes ; défaut `FENETRE_ANTI_BRUIT_SEC` (1 h). */
+  readonly fenetreSec?: number;
 }
 
 export const FENETRE_ANTI_BRUIT_SEC = 3600;
+export const FENETRE_QUOTIDIENNE_SEC = 86_400;
 
 /** Classe une erreur : par code HTTP s'il y en a un, sinon timeout ou réseau. */
 export function classerErreur(statut: number | null, erreur?: unknown): TypeErreurSignalement {
@@ -63,15 +72,18 @@ export function reinitialiserAntiBruit(): void {
 }
 
 /** Vrai si cette clé n'a pas déjà alerté dans la fenêtre (et la réserve). */
-async function reserverCreneau(cle: string): Promise<boolean> {
+async function reserverCreneau(
+  cle: string,
+  fenetreSec: number = FENETRE_ANTI_BRUIT_SEC,
+): Promise<boolean> {
   try {
     const { redis } = await import("@/lib/redis");
-    const ok = await redis.set(cle, "1", "EX", FENETRE_ANTI_BRUIT_SEC, "NX");
+    const ok = await redis.set(cle, "1", "EX", fenetreSec, "NX");
     return ok === "OK";
   } catch {
     const maintenant = Date.now();
     const dernier = vusEnMemoire.get(cle);
-    if (dernier != null && maintenant - dernier < FENETRE_ANTI_BRUIT_SEC * 1000) return false;
+    if (dernier != null && maintenant - dernier < fenetreSec * 1000) return false;
     vusEnMemoire.set(cle, maintenant);
     return true;
   }
@@ -84,7 +96,9 @@ function corpsAlerte(e: EchecSignalement): string {
     `${e.nbUrls} url(s), contexte « ${e.contexte} ».\n` +
     `Détail : ${e.detail.slice(0, 200)}.\n` +
     `Repli : ${e.repli}.\n` +
-    `Une alerte au plus par heure et par type d'erreur.`
+    (e.fenetreSec != null && e.fenetreSec >= FENETRE_QUOTIDIENNE_SEC
+      ? `Une alerte au plus par jour pour ce type.`
+      : `Une alerte au plus par heure et par type d'erreur.`)
   );
 }
 
@@ -111,7 +125,7 @@ export async function alerterEchecSignalement(
   );
   try {
     if (alerteInhibee()) return "inactive";
-    if (!(await reserverCreneau(`alerte:signalement-moteur:${e.moteur}:${e.type}`))) {
+    if (!(await reserverCreneau(`alerte:signalement-moteur:${e.moteur}:${e.type}`, e.fenetreSec))) {
       return "etouffee";
     }
     await sendTelegram({ tag: "MONITORING", body: corpsAlerte(e) });
