@@ -11,8 +11,8 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ProviderError } from "@/server/content-gen/providers/IProvider";
 import type { GeneratorOutput } from "@/server/content-gen/generators/types";
 
-/** Marqueur du brouillon : la génération a eu lieu (et été payée), l'aval n'est pas terminé. */
-export const MARQUEUR_GENERATION_TERMINEE = "generationTerminee";
+export { MARQUEUR_GENERATION_TERMINEE } from "./effacer-brouillon";
+import { MARQUEUR_GENERATION_TERMINEE } from "./effacer-brouillon";
 
 /** Clé du contexte de génération (mot-clé, intention, gabarit) rangé dans le brouillon. */
 export const CLE_CONTEXTE_GENERATION = "contexteGeneration";
