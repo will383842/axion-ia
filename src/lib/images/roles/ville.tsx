@@ -1,7 +1,7 @@
 import { ENCRE, IVOIRE, NOM_MARQUE, SAFRAN, TOUCHES } from "../charte";
 import { Cadre, Cachet, TrameFrance, POINTS_ILLUSTRATIFS, abs, flex } from "../socle";
 
-import { Colonne, photosDeVisuel, toucheDe, visuelDe, texteSur, type Gabarit } from "./commun";
+import { Colonne, photosDeVisuel, toucheDe, visuelDe, type Gabarit } from "./commun";
 
 export const ville: Gabarit<"ville"> = {
   fond: () => "ivoire",
