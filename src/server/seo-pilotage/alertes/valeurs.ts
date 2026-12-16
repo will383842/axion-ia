@@ -2,7 +2,7 @@
  * Alertes de VALEUR (P-mesure-4) — DÉTECTEURS PURS, aucun accès base, réseau ni variable
  * d'environnement. Trois signaux que le seuil unique sur le total (`alertesChute`) ne voit pas :
  *   1. un motif d'exclusion qui grossit (+20 % d'une semaine à l'autre ET +50 adresses) ;
- *   2. les 404 relevées par les sondes, en hausse de plus de 30 % sur 7 jours (404 voulues exclues) ;
+ *   2. les 404 de l'import « Pages », en hausse de plus de 30 % sur 7 jours (404 voulues exclues) ;
  *   3. un gabarit de page dont les clics des 7 derniers jours baissent de 30 % contre les 28 d'avant.
  *
  * Règle d'or de ce module : une donnée `null` (illisible, absente) ne produit JAMAIS d'alerte.
@@ -11,7 +11,7 @@
  * Aucune requête de recherche, aucune donnée personnelle : des codes de motif, des gabarits, des nombres.
  */
 import { alertesMotifs } from "../ecran/tendances-indexation";
-import { classer404 } from "../registres/404-voulues";
+import { classer404, type ContexteClassement404 } from "../registres/404-voulues";
 import { libelleMotif } from "../motifs";
 import type { Alerte } from "./detecteurs";
 
@@ -64,12 +64,13 @@ export function alertesMotifExclusion(
   lignes: ReadonlyArray<MotifJourLu> | null,
   intervalle = "",
 ): Alerte[] {
-  if (!lignes || lignes.length === 0) return [];
-  const dernier = lignes.reduce((m, l) => (l.date > m ? l.date : m), "");
+  const motifs = (lignes ?? []).filter((l) => !HORS_MOTIFS_EXCLUSION.has(l.motif));
+  if (motifs.length === 0) return [];
+  const dernier = motifs.reduce((m, l) => (l.date > m ? l.date : m), "");
   const t = Date.parse(dernier);
   if (!Number.isFinite(t)) return [];
-  const apres = sommeParMotif(lignes, dernier);
-  const avant = sommeParMotif(lignes, jourIso(t - 7 * MS_JOUR));
+  const apres = sommeParMotif(motifs, dernier);
+  const avant = sommeParMotif(motifs, jourIso(t - 7 * MS_JOUR));
   return alertesMotifs(avant, apres, ECART_MIN_MOTIF).map((m) => ({
     cle: `valeur-motif:${m.motif}`,
     titre: `Le motif d'exclusion « ${libelleMotif(m.motif)} » grossit`,
@@ -79,36 +80,52 @@ export function alertesMotifExclusion(
   }));
 }
 
-export interface Url404Lue {
-  readonly adresse: string;
-  /** Date du dernier relevé de ce statut 404. */
-  readonly vueLe: Date;
+/** Code canonique du motif « Introuvable (404) » de l'import « Pages » (`motifs/codes.ts`). */
+export const MOTIF_404 = "introuvable_404";
+/**
+ * Lignes de `SeoMotifJour` qui ne sont PAS des motifs d'exclusion : les totaux de l'aperçu
+ * (`indexe`, `non_indexe`) et le motif 404, jugé par son propre détecteur (404 voulues exclues).
+ */
+const HORS_MOTIFS_EXCLUSION: ReadonlySet<string> = new Set(["indexe", "non_indexe", MOTIF_404]);
+
+export interface Entree404 {
+  /** Effectifs quotidiens du motif « Introuvable (404) » (import « Pages »), toutes dates lues. */
+  readonly serie: ReadonlyArray<{ readonly date: string; readonly nombre: number }>;
+  /** Adresses du dernier export du motif 404 : celles que le registre classe « voulues » sont retirées. */
+  readonly adresses: ReadonlyArray<string>;
+  /** Contexte du registre (avis affichés, page indexable) ; inconnu = la 404 alerte. */
+  readonly contexte: ContexteClassement404;
 }
 
-/** 404 relevées en hausse de plus de 30 % sur 7 jours ; les 404 voulues (registre P-ia-8) sont écartées. */
-export function alertes404Hausse(
-  urls: ReadonlyArray<Url404Lue> | null,
-  maintenant: Date,
-  intervalle = "",
-): Alerte[] {
-  if (!urls) return [];
-  const t = maintenant.getTime();
-  let courant = 0;
-  let precedent = 0;
-  for (const u of urls) {
-    if (classer404(u.adresse, {}).voulue) continue;
-    const age = t - u.vueLe.getTime();
-    if (age < 0) continue;
-    if (age <= 7 * MS_JOUR) courant += 1;
-    else if (age <= 14 * MS_JOUR) precedent += 1;
-  }
+/**
+ * 404 en hausse de plus de 30 % sur 7 jours (dernier jour relevé contre 7 jours avant), hors 404
+ * voulues (registre P-ia-8). Une SÉRIE datée, jamais la date du dernier relevé par adresse : une
+ * adresse revue chaque jour ne doit pas « quitter » la semaine d'avant. Le nombre de 404 voulues du
+ * dernier export est retiré des deux points (planché à 0) : une vague de 404 voulues n'alerte pas.
+ */
+export function alertes404Hausse(e: Entree404 | null, intervalle = ""): Alerte[] {
+  if (!e || e.serie.length === 0) return [];
+  const dernier = e.serie.reduce((m, l) => (l.date > m ? l.date : m), "");
+  const t = Date.parse(dernier);
+  if (!Number.isFinite(t)) return [];
+  const ilYa7 = jourIso(t - 7 * MS_JOUR);
+  const somme = (date: string): number | null => {
+    const l = e.serie.filter((x) => x.date === date);
+    return l.length === 0 ? null : l.reduce((a, x) => a + x.nombre, 0);
+  };
+  const brutCourant = somme(dernier);
+  const brutPrecedent = somme(ilYa7);
+  if (brutCourant === null || brutPrecedent === null) return [];
+  const voulues = e.adresses.filter((a) => classer404(a, e.contexte).voulue).length;
+  const courant = Math.max(0, brutCourant - voulues);
+  const precedent = Math.max(0, brutPrecedent - voulues);
   if (precedent < PLANCHER_404) return [];
   if (courant <= precedent * (1 + SEUIL_HAUSSE_404)) return [];
   return [
     {
       cle: "valeur-404",
       titre: "Les pages introuvables (404) sont en hausse",
-      quoi: `${courant} adresses relevées en 404 sur 7 jours contre ${precedent} les 7 jours d'avant (+${pct((courant - precedent) / precedent)}), hors 404 voulues.${intervalle}`,
+      quoi: `${courant} adresses en 404 au ${dernier} contre ${precedent} sept jours avant (+${pct((courant - precedent) / precedent)}), hors 404 voulues.${intervalle}`,
       action:
         "Ouvrir l'onglet Exploration, repérer le gabarit touché, puis vérifier la dernière mise en ligne (routes, redirections, sitemaps).",
     },
@@ -134,6 +151,10 @@ export function alertesBaisseGabarit(
   const fin7 = jourIso(fin);
   const debut28 = jourIso(fin - 34 * MS_JOUR);
   const fin28 = jourIso(fin - 7 * MS_JOUR);
+  // Fenêtre récente incomplète (ingestion en retard ou arrêtée) : jours manquants = clics « nuls »
+  // qui feraient alerter tous les gabarits à la fois. On ne juge pas.
+  const presents = new Set(lignes.map((l) => l.jour));
+  for (let k = 0; k < 7; k += 1) if (!presents.has(jourIso(fin - k * MS_JOUR))) return [];
   const cumul = new Map<string, { sept: number; vingtHuit: number }>();
   for (const l of lignes) {
     if (l.typePage === null || l.typePage === "") continue;
