@@ -13,6 +13,7 @@ import { photoEnAttenteDeValidation } from "./photo-publique";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { estSlugRedirige } from "./redirections";
 import { lireFicheProvisoire, type FicheProvisoirePublique } from "./provisoire-lecture";
+import { STATUTS_PARCOURS_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-regles";
 
 export type { MembrePublic } from "./depuis-membre";
 
@@ -209,12 +210,23 @@ export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeReso
   if (membre) return { type: "membre", membre };
   const provisoire = await lireFicheProvisoire(slug);
   if (provisoire) return { type: "provisoire", fiche: provisoire };
-  const actuel = await ouVide<{ slug: string } | null>(null, () =>
-    prisma.teamMember.findFirst({
+  const actuel = await ouVide<{ slug: string } | null>(null, async () => {
+    const publie = await prisma.teamMember.findFirst({
       where: { previousSlugs: { has: slug }, ...PUBLIE },
       select: { slug: true },
-    }),
-  );
+    });
+    if (publie) return publie;
+    // Une page provisoire dont l'adresse a changé (ville retirée, D4) redirige aussi vers l'adresse courante.
+    return prisma.teamMember.findFirst({
+      where: {
+        previousSlugs: { has: slug },
+        provisoireEnLigneAt: { not: null },
+        status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
+        erasureRequestedAt: null,
+      },
+      select: { slug: true },
+    });
+  });
   if (actuel) return { type: "deplace", slug: actuel.slug };
   const profil = await lireAuteur(slug);
   if (profil && profil.isActive) return { type: "auteur", profil };

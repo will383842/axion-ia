@@ -2,6 +2,7 @@
 // Composant SERVEUR, lecture seule ; une panne de lecture n'affiche rien (le reste de la fiche est inchangé).
 
 import { prisma } from "@/lib/prisma";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { RetraitPageProvisoire } from "./RetraitPageProvisoire";
 
 export async function BlocPageProvisoire({ apporteurId }: { apporteurId: string }) {
@@ -22,6 +23,10 @@ export async function BlocPageProvisoire({ apporteurId }: { apporteurId: string 
             : m.provisoireEnLigneAt
               ? "provisoire"
               : "aucune";
+    }
+    // Interrupteur éteint : le geste n'est offert que pour une page provisoire déjà en ligne.
+    if (etat !== "provisoire" && !(await interrupteurEquipeActif(CLES_EQUIPE.pageProvisoire))) {
+      return null;
     }
   } catch {
     return null;

@@ -6,22 +6,30 @@ import { etapesApres, mentionTransmission, sousTitreEcrireA } from "../ecrire-a"
 
 describe("Écrire à Prénom : variante provisoire (D7)", () => {
   it("dit que le message est reçu par Axion-IA.com seule, sans promettre d'information à la personne", () => {
-    expect(sousTitreEcrireA("Marie", "f", true)).toBe(TEXTES_ECRIRE_A_PROVISOIRE.sousTitre);
-    expect(sousTitreEcrireA("Marie", "f", true)).not.toMatch(/informé/);
+    expect(sousTitreEcrireA("Marie", "f", false, true)).toBe(TEXTES_ECRIRE_A_PROVISOIRE.sousTitre);
+    expect(sousTitreEcrireA("Marie", "f", false, true)).not.toMatch(/informé/);
     expect(mentionTransmission("Marie", true)).toMatch(/restent chez Axion-IA\.com/);
     expect(mentionTransmission("Marie", true)).not.toMatch(/Marie/);
-    expect(etapesApres("Marie", "f", true)).toEqual(TEXTES_ECRIRE_A_PROVISOIRE.etapes);
+    expect(etapesApres("Marie", "f", false, true)).toEqual(TEXTES_ECRIRE_A_PROVISOIRE.etapes);
   });
   it("la page validée garde ses textes actuels, mot pour mot", () => {
     expect(sousTitreEcrireA("Marie", "f")).toBe(
-      "Quelques lignes suffisent. Axion-IA.com vous répond, et Marie peut en être informée.",
+      "Quelques lignes suffisent. Votre message arrive chez Axion-IA.com, qui vous répond.",
     );
     expect(mentionTransmission("Marie")).toBe(
       "Axion-IA.com peut transmettre votre message et vos coordonnées à Marie pour y donner suite. Aucune revente, aucun profilage.",
     );
     expect(etapesApres("Marie", "f")[1]).toBe(
-      "Axion-IA.com vous répond, et Marie peut en être informée.",
+      "Axion-IA.com reçoit votre message et vous répond. Axion-IA.com prend contact avec vous.",
     );
+  });
+  it("page provisoire : aucune promesse de délai au nom de la personne, même si la promesse est permise", () => {
+    const textes = [
+      sousTitreEcrireA("Marie", "f", true, true),
+      ...etapesApres("Marie", "f", true, true),
+      mentionTransmission("Marie", true),
+    ].join(" ");
+    expect(textes).not.toMatch(/4 heures|quatre heures|prévenu|SIRET|informé/i);
   });
   it("aucun mot « provisoire » (D6) ni vocabulaire interdit sur le site", () => {
     const tout = [

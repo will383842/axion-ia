@@ -73,6 +73,14 @@ describe("cibleDuScan (pure)", () => {
     fiche: { type: "membre" as const, slug: SLUG, category: "apporteur" },
   };
   it("page en ligne → /fr/equipe/<slug>", () => expect(cibleDuScan(ok)).toBe(`/fr/equipe/${SLUG}`));
+  it("page provisoire visible → /fr/equipe/<slug> (jamais une 404)", () =>
+    expect(
+      cibleDuScan({ ...ok, fiche: { type: "provisoire", slug: SLUG, category: "apporteur" } }),
+    ).toBe(`/fr/equipe/${SLUG}`));
+  it("page provisoire d'une autre adresse → accueil", () =>
+    expect(
+      cibleDuScan({ ...ok, fiche: { type: "provisoire", slug: "autre", category: "apporteur" } }),
+    ).toBe("/fr"));
   it("code désactivé depuis la console → /fr (accueil)", () =>
     expect(cibleDuScan({ ...ok, desactive: true })).toBe("/fr"));
   it.each([
@@ -94,6 +102,12 @@ describe("resoudreScanCarte", () => {
     const c = await resoudreScanCarte([CODE], entetes());
     expect(c).toBe(`${SITE_URL}/fr/equipe/${SLUG}`);
     expect(c).not.toContain("?");
+  });
+  it("1 bis. page provisoire visible → la page ; masquée (résolution vide) → accueil", async () => {
+    h.fiche.mockResolvedValue({ type: "provisoire", fiche: { slug: SLUG } });
+    expect(await resoudreScanCarte([CODE], entetes())).toBe(`${SITE_URL}/fr/equipe/${SLUG}`);
+    h.fiche.mockResolvedValue(null);
+    expect(await resoudreScanCarte([CODE], entetes())).toBe(ACCUEIL);
   });
   it("2. résilié, ou resilieAt posé alors que le statut est encore signe → accueil", async () => {
     h.apporteur.mockResolvedValue({ statut: "resilie", effaceLe: null, resilieAt: new Date() });

@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   pause: vi.fn(),
   invites: vi.fn(),
   journal: vi.fn(),
+  interrupteur: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -21,6 +22,10 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("../page-equipe-retrait", () => ({ retirerPageEquipeDeLApporteur: h.retrait }));
 vi.mock("../page-provisoire-accord", () => ({ retirerAccordProvisoire: h.accord }));
 vi.mock("@/server/equipe/demandes/reglages", () => ({ ecrireInformation: h.pause }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { pageProvisoire: "equipe.page_provisoire" },
+  interrupteurEquipeActif: h.interrupteur,
+}));
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 
 import { retirerPageEtCouperLesDemandes } from "../page-provisoire-retrait";
@@ -29,12 +34,32 @@ const T = new Date("2026-12-16T10:00:00Z");
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.membre.mockResolvedValue({ id: "m1", contactEmailHash: "hash" });
+  h.interrupteur.mockResolvedValue(true);
+  h.membre.mockResolvedValue({
+    id: "m1",
+    contactEmailHash: "hash",
+    provisoireEnLigneAt: new Date("2026-12-10T10:00:00Z"),
+  });
   h.retrait.mockResolvedValue({ etat: "retiree", ecritures: true, revalidee: true });
   h.accord.mockResolvedValue(undefined);
   h.pause.mockResolvedValue(undefined);
   h.invites.mockResolvedValue({ count: 1 });
   h.journal.mockResolvedValue({});
+});
+
+describe("retirer la page et couper les demandes : interrupteur equipe.page_provisoire", () => {
+  it("éteint, dossier sans page provisoire (page validée) : le geste est refusé, rien ne bouge", async () => {
+    h.interrupteur.mockResolvedValue(false);
+    h.membre.mockResolvedValue({ id: "m1", contactEmailHash: "hash", provisoireEnLigneAt: null });
+    const r = await retirerPageEtCouperLesDemandes("a1", "admin-1", "blocage", T);
+    expect(r.ok).toBe(false);
+    expect(h.retrait).not.toHaveBeenCalled();
+    expect(h.pause).not.toHaveBeenCalled();
+  });
+  it("éteint, mais une page provisoire est déjà en ligne : le geste reste possible", async () => {
+    h.interrupteur.mockResolvedValue(false);
+    expect((await retirerPageEtCouperLesDemandes("a1", "admin-1", "blocage", T)).ok).toBe(true);
+  });
 });
 
 describe("retirer la page et couper les demandes", () => {

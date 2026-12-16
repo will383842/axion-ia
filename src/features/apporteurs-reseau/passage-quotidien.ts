@@ -399,6 +399,7 @@ type NomEtape =
   | "emails-argent-a-renvoyer"
   | "pages-equipe-fin-contrat"
   | "pages-provisoires"
+  | "pages-provisoires-masquees"
   | "pages-equipe-invitations"
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
@@ -477,6 +478,17 @@ async function passer(
         // Le worker n'a pas de contexte de requête : revalidation par la route interne.
         const { revaliderFicheDepuisLeWorker } = await import("@/lib/equipe/revalider-distant");
         await rattraperPagesProvisoires(maintenant, async (slug, extras) =>
+          revaliderFicheDepuisLeWorker(slug, extras),
+        );
+      },
+    ],
+    // Page provisoire masquée (90 jours, préavis, accord retiré) : point de carte retiré, cache de la carte expiré.
+    [
+      "pages-provisoires-masquees",
+      async () => {
+        const { masquerPagesProvisoiresInvisibles } = await import("./page-provisoire");
+        const { revaliderFicheDepuisLeWorker } = await import("@/lib/equipe/revalider-distant");
+        await masquerPagesProvisoiresInvisibles(maintenant, async (slug, extras) =>
           revaliderFicheDepuisLeWorker(slug, extras),
         );
       },

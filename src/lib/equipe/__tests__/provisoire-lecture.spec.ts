@@ -9,11 +9,14 @@ const h = vi.hoisted(() => ({
   tmMany: vi.fn(),
   app: vi.fn(),
   appMany: vi.fn(),
+  accord: vi.fn(),
+  accordMany: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMember: { findFirst: h.tmFind, findMany: h.tmMany },
     apporteurReseau: { findUnique: h.app, findMany: h.appMany },
+    apporteurPageProvisoireAccord: { findUnique: h.accord, findMany: h.accordMany },
   },
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
@@ -44,12 +47,34 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("DATABASE_URL", "postgresql://u:p@db.example:5432/x");
   h.interrupteur.mockResolvedValue(true);
+  h.accord.mockResolvedValue({ retireAt: null });
+  h.accordMany.mockResolvedValue([{ apporteurId: "a1", retireAt: null }]);
   h.tmFind.mockResolvedValue(LIGNE);
   h.app.mockResolvedValue({
     statut: "signe",
     signeParSocieteAt: new Date("2026-12-16T08:00:00Z"),
     resilieAt: null,
     effaceLe: null,
+  });
+});
+
+describe("lireFicheProvisoire : accord retiré, préavis (D9)", () => {
+  it("accord retiré : la page n'est plus en ligne", async () => {
+    h.accord.mockResolvedValue({ retireAt: new Date("2026-12-18T10:00:00Z") });
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+  });
+  it("aucun accord enregistré : la page n'est pas en ligne", async () => {
+    h.accord.mockResolvedValue(null);
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+  });
+  it("préavis ouvert : la page n'est plus en ligne", async () => {
+    h.app.mockResolvedValue({
+      statut: "signe",
+      signeParSocieteAt: new Date("2026-12-16T08:00:00Z"),
+      resilieAt: new Date("2026-12-19T08:00:00Z"),
+      effaceLe: null,
+    });
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
   });
 });
 
@@ -175,5 +200,27 @@ describe("listPointsProvisoires (carte)", () => {
   it("dossier non signé : le point disparaît", async () => {
     h.appMany.mockResolvedValue([]);
     expect(await listPointsProvisoires(MAINTENANT)).toEqual([]);
+  });
+});
+
+describe("listPointsProvisoires : accord retiré, préavis (D9)", () => {
+  beforeEach(() => {
+    h.tmMany.mockResolvedValue([
+      { ...LIGNE, category: "apporteur", citySlug: null, latitude: 45, longitude: 5 },
+    ]);
+    h.appMany.mockResolvedValue([{ id: "a1", resilieAt: null }]);
+  });
+  it("cas nominal : un point", async () => {
+    expect(await listPointsProvisoires(MAINTENANT)).toHaveLength(1);
+  });
+  it("accord retiré : aucun point", async () => {
+    h.accordMany.mockResolvedValue([
+      { apporteurId: "a1", retireAt: new Date("2026-12-18T10:00:00Z") },
+    ]);
+    expect(await listPointsProvisoires(MAINTENANT)).toHaveLength(0);
+  });
+  it("préavis ouvert : aucun point", async () => {
+    h.appMany.mockResolvedValue([{ id: "a1", resilieAt: new Date("2026-12-19T08:00:00Z") }]);
+    expect(await listPointsProvisoires(MAINTENANT)).toHaveLength(0);
   });
 });

@@ -37,6 +37,8 @@ import { prenomPourLaPage } from "./page-equipe-regles";
 import {
   GABARIT_PROVISOIRE,
   STATUT_PROVISOIRE,
+  STATUTS_PARCOURS_PROVISOIRE,
+  etatPublic,
   peutCreerProvisoire,
   type MotifNonCreation,
 } from "./page-provisoire-regles";
@@ -288,4 +290,90 @@ export async function rattraperPagesProvisoires(
     }
   }
   return { examines: signes.length, crees };
+}
+
+/**
+ * Pages provisoires MASQUÉES par `etatPublic` (90 jours écoulés, préavis ouvert, accord retiré, dossier plus signé) :
+ * le point de carte est retiré (`showOnMap = false`) et le cache de la carte (`carte-collaborateurs`) est expiré par
+ * la revalidation injectée. La fiche et l'accord restent (rien n'est effacé). Idempotent : seules les fiches encore
+ * placées sur la carte sont reprises. Sans effet si aucune page provisoire n'est en ligne.
+ */
+export async function masquerPagesProvisoiresInvisibles(
+  maintenant: Date = new Date(),
+  revalider: Revalidateur = revalidateurApplication,
+): Promise<{ examines: number; masquees: number }> {
+  const l = await prisma.teamMember.findMany({
+    where: {
+      category: "apporteur",
+      showOnMap: true,
+      provisoireEnLigneAt: { not: null },
+      status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
+      apporteurReseauId: { not: null },
+    },
+    select: {
+      id: true,
+      slug: true,
+      status: true,
+      provisoireEnLigneAt: true,
+      erasureRequestedAt: true,
+      apporteurReseauId: true,
+      departmentCode: true,
+      citySlug: true,
+      afficherVille: true,
+    },
+    take: 200,
+  });
+  if (l.length === 0) return { examines: 0, masquees: 0 };
+  const ids = l.map((m) => m.apporteurReseauId!);
+  const dossiers = new Map(
+    (
+      await prisma.apporteurReseau.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, statut: true, resilieAt: true, effaceLe: true },
+      })
+    ).map((d) => [d.id, d] as const),
+  );
+  const accords = new Map(
+    (
+      await prisma.apporteurPageProvisoireAccord.findMany({
+        where: { apporteurId: { in: ids } },
+        select: { apporteurId: true, retireAt: true },
+      })
+    ).map((a) => [a.apporteurId, a.retireAt] as const),
+  );
+  let masquees = 0;
+  for (const m of l) {
+    const d = dossiers.get(m.apporteurReseauId!);
+    const etat = etatPublic(
+      {
+        status: m.status,
+        provisoireEnLigneAt: m.provisoireEnLigneAt,
+        erasureRequestedAt: m.erasureRequestedAt,
+      },
+      {
+        dossierSigne: d?.statut === "signe" && !d.effaceLe,
+        maintenant,
+        accordRetireAt: accords.has(m.apporteurReseauId!)
+          ? accords.get(m.apporteurReseauId!)!
+          : maintenant,
+        preavisOuvert: (d?.resilieAt ?? null) !== null,
+      },
+    );
+    if (etat !== "invisible") continue;
+    try {
+      await prisma.teamMember.update({ where: { id: m.id }, data: { showOnMap: false } });
+      masquees += 1;
+      await revalider(
+        m.slug,
+        cheminsZoneCollaborateur({
+          departmentCode: m.departmentCode,
+          citySlug: m.citySlug,
+          afficherVille: m.afficherVille,
+        }),
+      );
+    } catch (err) {
+      signalerErreurReseau("page provisoire : point de carte non retiré", err);
+    }
+  }
+  return { examines: l.length, masquees };
 }

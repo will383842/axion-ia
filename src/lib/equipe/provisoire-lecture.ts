@@ -78,13 +78,23 @@ export async function lireFicheProvisoire(
       select: { statut: true, signeParSocieteAt: true, resilieAt: true, effaceLe: true },
     });
     if (!dossier?.signeParSocieteAt) return null;
+    const accord = await prisma.apporteurPageProvisoireAccord.findUnique({
+      where: { apporteurId: m.apporteurReseauId },
+      select: { retireAt: true },
+    });
     const etat = etatPublic(
       {
         status: m.status,
         provisoireEnLigneAt: m.provisoireEnLigneAt,
         erasureRequestedAt: m.erasureRequestedAt,
       },
-      { dossierSigne: dossier.statut === "signe" && !dossier.effaceLe, maintenant },
+      {
+        dossierSigne: dossier.statut === "signe" && !dossier.effaceLe,
+        maintenant,
+        // D9 : accord retiré ou préavis ouvert = retrait immédiat. Pas d'accord du tout : invisible.
+        accordRetireAt: accord ? accord.retireAt : maintenant,
+        preavisOuvert: dossier.resilieAt !== null,
+      },
     );
     if (etat !== "provisoire") return null;
     return {
@@ -145,17 +155,22 @@ export async function listPointsProvisoires(
       take: 2000,
     });
     if (l.length === 0) return [];
-    const signes = new Set(
+    const ids = l.map((m) => m.apporteurReseauId!);
+    const signes = new Map(
       (
         await prisma.apporteurReseau.findMany({
-          where: {
-            id: { in: l.map((m) => m.apporteurReseauId!) },
-            statut: "signe",
-            effaceLe: null,
-          },
-          select: { id: true },
+          where: { id: { in: ids }, statut: "signe", effaceLe: null },
+          select: { id: true, resilieAt: true },
         })
-      ).map((a) => a.id),
+      ).map((a) => [a.id, a.resilieAt] as const),
+    );
+    const accords = new Map(
+      (
+        await prisma.apporteurPageProvisoireAccord.findMany({
+          where: { apporteurId: { in: ids } },
+          select: { apporteurId: true, retireAt: true },
+        })
+      ).map((a) => [a.apporteurId, a.retireAt] as const),
     );
     return l
       .filter(
@@ -166,7 +181,14 @@ export async function listPointsProvisoires(
               provisoireEnLigneAt: m.provisoireEnLigneAt,
               erasureRequestedAt: m.erasureRequestedAt,
             },
-            { dossierSigne: signes.has(m.apporteurReseauId!), maintenant },
+            {
+              dossierSigne: signes.has(m.apporteurReseauId!),
+              maintenant,
+              accordRetireAt: accords.has(m.apporteurReseauId!)
+                ? accords.get(m.apporteurReseauId!)!
+                : maintenant,
+              preavisOuvert: (signes.get(m.apporteurReseauId!) ?? null) !== null,
+            },
           ) === "provisoire",
       )
       .map((m) => ({
