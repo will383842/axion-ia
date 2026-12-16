@@ -154,6 +154,10 @@ const COUVERTURE_PAR_CODE: Readonly<Record<CodeMotif, string>> = {
   acces_interdit_403: "Blocked due to access forbidden (403)",
   non_autorisee_401: "Blocked due to unauthorized request (401)",
   inconnue_google: "URL is unknown to Google",
+  indexe_bloque_robots: "Indexed, though blocked by robots.txt",
+  erreur_redirection: "Redirect error",
+  indexe_sans_contenu: "Indexed without content",
+  bloque_outil_suppression: "Blocked by page removal tool",
 };
 
 /** Un motif d'import est-il une exclusion voulue (classé `exclu` comme dans l'échantillon) ? */
