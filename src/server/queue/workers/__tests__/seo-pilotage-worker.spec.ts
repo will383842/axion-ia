@@ -93,6 +93,7 @@ describe("worker seo-pilotage", () => {
       "robots-ia",
       "panel-geo",
       "bing-releve",
+      "bing-releve-jour",
       "opportunites",
       "propositions",
       "mesure-effets",

@@ -101,6 +101,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-4 b : inspection hors liste (400 par jour, quota partagé), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.
   "inspection-hors-liste",
+  // P-bing-5 : relevé Bing QUOTIDIEN (08 h 41), À LA FIN (un ancien worker l'ignore : tâche inconnue).
+  // Éteint par `BING_RELEVE_ENABLED`.
+  "bing-releve-jour",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -152,6 +155,8 @@ export interface TachesInjectees {
   readonly propositionsMaj?: TacheInjectee;
   /** Sources du lot 21 (graphe interne, CSV déposé, liens entrants Bing). Absentes : « non branché ». */
   readonly sourcesLiens?: import("@/server/seo-pilotage/liens/tache").SourcesLiens;
+  /** P-bing-5 : lectures Bing du relevé quotidien (client du contenu automatisé). Absentes : la tâche saute. */
+  readonly lecturesBingJour?: import("@/server/seo-pilotage/bing").LecturesBingJour;
 }
 
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
@@ -290,6 +295,23 @@ export async function runSeoPilotageJob(
       }
       console.log(
         `[seo-pilotage-worker] bing-releve (${mode}) : ${b.pages} page(s), ${b.semaines} semaine(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "bing-releve-jour") {
+      // Même interrupteur `BING_RELEVE_ENABLED`, lu dans la tâche AVANT la clé et tout appel.
+      if (!autres?.lecturesBingJour) return { issue: "saute", motif: "lecture_bing_non_branchee" };
+      const { tacheBingReleveJour } = await import("@/server/seo-pilotage/bing");
+      const b = await tacheBingReleveJour({
+        prisma: prisma as never,
+        lire: autres.lecturesBingJour,
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] bing-releve-jour sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] bing-releve-jour (${mode}) : ${b.compteurs} compteur(s), ${b.echantillon} page(s) d'échantillon`,
       );
       return { issue: "fait", tache };
     }

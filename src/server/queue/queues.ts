@@ -43,6 +43,7 @@ import {
   PATTERN_SEO_ROBOTS_IA,
   PATTERN_SEO_PANEL_GEO,
   PATTERN_SEO_BING_RELEVE,
+  PATTERN_SEO_BING_RELEVE_JOUR,
   PATTERN_SEO_PURGE,
   PATTERN_SEO_RECALCUL,
   PATTERN_SEO_RATTRAPAGE,
@@ -2140,6 +2141,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_INSPECTION_HORS_LISTE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // P-bing-5 : à la FIN (un ancien worker ignore le nom). Éteint par `BING_RELEVE_ENABLED`.
+      { tache: "bing-releve-jour", pattern: PATTERN_SEO_BING_RELEVE_JOUR, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

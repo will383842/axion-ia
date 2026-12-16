@@ -130,3 +130,157 @@ export async function tacheBingReleve(deps: DepsBingReleve): Promise<IssueBingRe
     semaines: semaines.length,
   };
 }
+
+// ─── P-bing-5 : relevé QUOTIDIEN (`bing-releve-jour`, 08 h 41 Paris) ─────────────────────────────
+// Quota de soumission, statistiques et erreurs d'exploration, plans de site, trafic du site, et
+// GetUrlInfo sur un échantillon de 50 pages au plus. Stockage EXISTANT : des compteurs dans
+// `SeoMotifJour` (source `bing_releve`, une ligne par jour et par motif, `famille` vide). Aucune URL,
+// aucune requête, aucun chiffre de trafic n'entre dans le code ou un journal : seuls des nombres
+// sont écrits en base. Même interrupteur que l'hebdomadaire : `BING_RELEVE_ENABLED`, lu AVANT la clé.
+// Chaque lecture indisponible (`null`) est simplement non écrite : jamais un zéro inventé.
+
+export const SOURCE_RELEVE_JOUR = "bing_releve";
+export const ECHANTILLON_MAX = 50;
+
+export interface LecturesBingJour {
+  readonly quota: () => Promise<{
+    readonly dailyQuota: number;
+    readonly monthlyQuota: number;
+  } | null>;
+  readonly statsExploration: () => Promise<ReadonlyArray<{
+    readonly date: string;
+    readonly pagesCrawled: number;
+    readonly crawlErrors: number;
+    readonly inIndex: number;
+  }> | null>;
+  readonly erreursExploration: () => Promise<ReadonlyArray<{ readonly problemes: number }> | null>;
+  readonly plans: () => Promise<ReadonlyArray<{ readonly statut: string }> | null>;
+  readonly trafic: () => Promise<ReadonlyArray<{
+    readonly date: Date;
+    readonly clics: number;
+    readonly impressions: number;
+  }> | null>;
+  /** Une URL absolue. `null` = lecture indisponible. */
+  readonly infoUrl: (url: string) => Promise<{ readonly indexed: boolean } | null>;
+}
+
+export interface DepsBingReleveJour {
+  readonly prisma: {
+    readonly seoMotifJour: { upsert(a: never): unknown };
+    readonly bingPageSemaine: { findMany(a: never): Promise<ReadonlyArray<{ page: string }>> };
+    readonly $transaction: (ops: never) => Promise<unknown>;
+  };
+  readonly lire: LecturesBingJour;
+  readonly maintenant?: Date;
+  /** Origine des adresses de l'échantillon (chemins relevés → URL absolues). */
+  readonly siteUrl?: string;
+}
+
+export type IssueBingReleveJour =
+  | { readonly issue: "saute"; readonly motif: string }
+  | { readonly issue: "fait"; readonly compteurs: number; readonly echantillon: number };
+
+export async function tacheBingReleveJour(deps: DepsBingReleveJour): Promise<IssueBingReleveJour> {
+  if (!bingReleveActif()) return { issue: "saute", motif: "bing_releve_eteint" };
+  if (!process.env["BING_WMT_API_KEY"]) return { issue: "saute", motif: MOTIF_CLE_ABSENTE };
+
+  const l = deps.lire;
+  const compteurs: Array<{ motif: string; nombre: number }> = [];
+  const poser = (motif: string, nombre: number) => {
+    if (Number.isFinite(nombre)) compteurs.push({ motif, nombre: Math.round(nombre) });
+  };
+
+  const quota = await l.quota();
+  if (quota) {
+    poser("quota_soumission_jour", quota.dailyQuota);
+    poser("quota_soumission_mois", quota.monthlyQuota);
+  }
+  const stats = await l.statsExploration();
+  if (stats && stats.length > 0) {
+    const dernier = [...stats].sort((a, b) => (a.date < b.date ? 1 : -1))[0]!;
+    poser("exploration_pages", dernier.pagesCrawled);
+    poser("exploration_erreurs", dernier.crawlErrors);
+    poser("pages_en_index", dernier.inIndex);
+  }
+  const erreurs = await l.erreursExploration();
+  if (erreurs) {
+    poser("pages_en_erreur", erreurs.length);
+    poser(
+      "problemes_exploration",
+      erreurs.reduce((s, e) => s + e.problemes, 0),
+    );
+  }
+  const plans = await l.plans();
+  if (plans) {
+    poser("plans_total", plans.length);
+    poser("plans_en_erreur", plans.filter((p) => /error|erreur|fail/i.test(p.statut)).length);
+  }
+  const trafic = await l.trafic();
+  if (trafic && trafic.length > 0) {
+    const fin = Math.max(...trafic.map((t) => t.date.getTime()));
+    const recent = trafic.filter((t) => t.date.getTime() > fin - 7 * 86_400_000);
+    poser(
+      "trafic_clics_7j",
+      recent.reduce((s, t) => s + t.clics, 0),
+    );
+    poser(
+      "trafic_impressions_7j",
+      recent.reduce((s, t) => s + t.impressions, 0),
+    );
+  }
+
+  // Échantillon : les pages les plus vues du dernier relevé hebdomadaire, 50 au plus.
+  const site = (
+    deps.siteUrl ??
+    process.env["NEXT_PUBLIC_SITE_URL"] ??
+    "https://axion-ia.com"
+  ).replace(/\/+$/, "");
+  const lignes = await deps.prisma.bingPageSemaine.findMany({
+    orderBy: [{ semaine: "desc" }, { impressions: "desc" }],
+    take: ECHANTILLON_MAX,
+    select: { page: true },
+  } as never);
+  const pages = [...new Set(lignes.map((x) => x.page))]
+    .filter((p) => p.startsWith("/"))
+    .slice(0, ECHANTILLON_MAX);
+  let lues = 0;
+  let indexees = 0;
+  for (const p of pages) {
+    const info = await l.infoUrl(`${site}${p}`);
+    if (info === null) continue;
+    lues++;
+    if (info.indexed) indexees++;
+  }
+  if (pages.length > 0 && lues > 0) {
+    poser("echantillon_lues", lues);
+    poser("echantillon_indexees", indexees);
+  }
+
+  if (compteurs.length === 0) return { issue: "saute", motif: "lecture Bing indisponible" };
+
+  const t = deps.maintenant ?? new Date();
+  const jour = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()));
+  await deps.prisma.$transaction(
+    compteurs.map((c) =>
+      deps.prisma.seoMotifJour.upsert({
+        where: {
+          date_source_motif_famille: {
+            date: jour,
+            source: SOURCE_RELEVE_JOUR,
+            motif: c.motif,
+            famille: "",
+          },
+        },
+        create: {
+          date: jour,
+          source: SOURCE_RELEVE_JOUR,
+          motif: c.motif,
+          famille: "",
+          nombre: c.nombre,
+        },
+        update: { nombre: c.nombre },
+      } as never),
+    ) as never,
+  );
+  return { issue: "fait", compteurs: compteurs.length, echantillon: lues };
+}

@@ -272,3 +272,133 @@ export async function bingWmtGetLinkCounts(): Promise<ReadonlyArray<BingWmtLienE
     return null;
   }
 }
+
+// ─── P-bing-5 : relevé quotidien (erreurs d'exploration, plans, trafic, sites) ───────────────
+// Méthodes `GetCrawlIssues`, `GetFeeds`, `GetRankAndTrafficStats`, `GetUserSites` de l'API JSON
+// Bing Webmaster. Comme pour P17, la documentation officielle n'a pas pu être relue d'ici : noms
+// de champs à confirmer au premier relevé réel ; toute forme inattendue rend `null` ou une liste
+// vide, jamais un chiffre inventé. L'URL d'appel porte la clé : elle n'est JAMAIS journalisée, et
+// aucun message d'erreur ne la contient (statut HTTP ou nom d'erreur seulement).
+
+export interface BingWmtProblemeExploration {
+  readonly url: string;
+  readonly codeHttp: number;
+  readonly problemes: number;
+  readonly liensEntrants: number;
+}
+
+export interface BingWmtPlan {
+  readonly url: string;
+  readonly type: string;
+  readonly statut: string;
+  readonly derniereLecture: Date | null;
+  readonly taille: number;
+}
+
+export interface BingWmtTraficJour {
+  readonly date: Date;
+  readonly clics: number;
+  readonly impressions: number;
+}
+
+export interface BingWmtSite {
+  readonly url: string;
+  readonly verifie: boolean;
+}
+
+/** Appel d'une méthode en lecture. `null` si clé absente, statut non 2xx, réponse illisible ou erreur réseau. */
+async function lireListeBing(
+  methode: "GetCrawlIssues" | "GetFeeds" | "GetRankAndTrafficStats" | "GetUserSites",
+  avecSite: boolean,
+): Promise<ReadonlyArray<Record<string, unknown>> | null> {
+  const apiKey = process.env["BING_WMT_API_KEY"];
+  if (!apiKey) return null;
+  const siteUrl = process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL;
+  const url = `${BING_WMT_API}/${methode}?apikey=${encodeURIComponent(apiKey)}${
+    avecSite ? `&siteUrl=${encodeURIComponent(siteUrl)}` : ""
+  }`;
+  try {
+    const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) {
+      console.error(`[bing-wmt-client] ${methode} ${res.status}`);
+      capturerMessage(`Bing WMT ${methode} ${res.status}`, {
+        level: "warning",
+        tags: { component: "bing-wmt-client", endpoint: methode },
+      });
+      return null;
+    }
+    const data = (await res.json()) as { d?: unknown };
+    if (!Array.isArray(data.d)) return null;
+    return data.d.filter((r): r is Record<string, unknown> => typeof r === "object" && r !== null);
+  } catch (err) {
+    console.error(`[bing-wmt-client] ${methode} error: ${errName(err)}`);
+    return null;
+  }
+}
+
+const nombreBing = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+
+function dateBing(v: unknown): Date | null {
+  const m = typeof v === "string" ? /^\/Date\((-?\d{1,15})(?:[+-]\d{4})?\)\/$/.exec(v) : null;
+  if (!m?.[1]) return null;
+  const d = new Date(Number(m[1]));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** Pages en erreur d'exploration (code HTTP, nombre de problèmes). `null` si clé absente ou API en échec. */
+export async function bingWmtGetCrawlIssues(): Promise<ReadonlyArray<BingWmtProblemeExploration> | null> {
+  const rows = await lireListeBing("GetCrawlIssues", true);
+  if (rows === null) return null;
+  return rows.flatMap((r) =>
+    typeof r["Url"] === "string"
+      ? [
+          {
+            url: r["Url"],
+            codeHttp: nombreBing(r["HttpCode"]),
+            problemes: nombreBing(r["Issues"]),
+            liensEntrants: nombreBing(r["InLinks"]),
+          },
+        ]
+      : [],
+  );
+}
+
+/** Plans de site (sitemaps) connus de Bing. `null` si clé absente ou API en échec. */
+export async function bingWmtGetFeeds(): Promise<ReadonlyArray<BingWmtPlan> | null> {
+  const rows = await lireListeBing("GetFeeds", true);
+  if (rows === null) return null;
+  return rows.flatMap((r) =>
+    typeof r["Url"] === "string"
+      ? [
+          {
+            url: r["Url"],
+            type: typeof r["Type"] === "string" ? r["Type"] : "",
+            statut: typeof r["Status"] === "string" ? r["Status"] : "",
+            derniereLecture: dateBing(r["LastCrawled"]),
+            taille: nombreBing(r["FileSize"]),
+          },
+        ]
+      : [],
+  );
+}
+
+/** Clics et impressions par jour, tout le site. `null` si clé absente ou API en échec. */
+export async function bingWmtGetRankAndTrafficStats(): Promise<ReadonlyArray<BingWmtTraficJour> | null> {
+  const rows = await lireListeBing("GetRankAndTrafficStats", true);
+  if (rows === null) return null;
+  return rows.flatMap((r) => {
+    const date = dateBing(r["Date"]);
+    return date
+      ? [{ date, clics: nombreBing(r["Clicks"]), impressions: nombreBing(r["Impressions"]) }]
+      : [];
+  });
+}
+
+/** Sites du compte Bing (vérifiés ou non). `null` si clé absente ou API en échec. */
+export async function bingWmtGetUserSites(): Promise<ReadonlyArray<BingWmtSite> | null> {
+  const rows = await lireListeBing("GetUserSites", false);
+  if (rows === null) return null;
+  return rows.flatMap((r) =>
+    typeof r["Url"] === "string" ? [{ url: r["Url"], verifie: Boolean(r["IsVerified"]) }] : [],
+  );
+}

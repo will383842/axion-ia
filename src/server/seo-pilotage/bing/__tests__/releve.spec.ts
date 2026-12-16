@@ -4,6 +4,9 @@ import {
   agregerParSemaine,
   analyserDateBing,
   tacheBingReleve,
+  tacheBingReleveJour,
+  ECHANTILLON_MAX,
+  MOTIF_CLE_ABSENTE,
   type LignePageBing,
 } from "../releve";
 
@@ -94,5 +97,107 @@ describe("relevé Bing (P17)", () => {
     const r = await tacheBingReleve({ prisma, lirePages: async () => null });
     expect(r).toEqual({ issue: "saute", motif: "lecture Bing indisponible" });
     expect(upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("tacheBingReleveJour (P-bing-5)", () => {
+  const lectures = () => ({
+    quota: vi.fn(async () => ({ dailyQuota: 10, monthlyQuota: 300 })),
+    statsExploration: vi.fn(async () => [
+      { date: "/Date(1)/", pagesCrawled: 5, crawlErrors: 1, inIndex: 4 },
+    ]),
+    erreursExploration: vi.fn(async () => [{ problemes: 2 }]),
+    plans: vi.fn(async () => [{ statut: "Success" }]),
+    trafic: vi.fn(async () => [{ date: new Date(1_764_288_000_000), clics: 1, impressions: 9 }]),
+    infoUrl: vi.fn(async () => ({ indexed: true })),
+  });
+  const base = (lire: ReturnType<typeof lectures>, nbPages = 80) => {
+    const upsert = vi.fn((a: unknown) => a);
+    const $transaction = vi.fn(async () => []);
+    return {
+      upsert,
+      $transaction,
+      deps: {
+        prisma: {
+          seoMotifJour: { upsert },
+          bingPageSemaine: {
+            findMany: vi.fn(async (a: { take: number }) =>
+              Array.from({ length: Math.min(nbPages, a.take) }, (_, i) => ({ page: `/p${i}` })),
+            ),
+          },
+          $transaction,
+        },
+        lire,
+      } as never,
+    };
+  };
+
+  beforeEach(() => {
+    delete process.env["BING_RELEVE_ENABLED"];
+    delete process.env["BING_WMT_API_KEY"];
+  });
+  afterEach(() => {
+    delete process.env["BING_RELEVE_ENABLED"];
+    delete process.env["BING_WMT_API_KEY"];
+  });
+
+  it("éteinte : aucune lecture, aucun fetch", async () => {
+    process.env["BING_WMT_API_KEY"] = "k";
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const lire = lectures();
+    const { deps, $transaction } = base(lire);
+    expect(await tacheBingReleveJour(deps)).toEqual({
+      issue: "saute",
+      motif: "bing_releve_eteint",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    for (const f of Object.values(lire)) expect(f).not.toHaveBeenCalled();
+    expect($transaction).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("allumée sans clé : saute sans lecture", async () => {
+    process.env["BING_RELEVE_ENABLED"] = "true";
+    const lire = lectures();
+    const r = await tacheBingReleveJour(base(lire).deps);
+    expect(r).toEqual({ issue: "saute", motif: MOTIF_CLE_ABSENTE });
+    expect(lire.quota).not.toHaveBeenCalled();
+  });
+
+  it("allumée : écrit les compteurs, échantillon borné à 50", async () => {
+    process.env["BING_RELEVE_ENABLED"] = "true";
+    process.env["BING_WMT_API_KEY"] = "k";
+    const lire = lectures();
+    const { deps, upsert } = base(lire, 80);
+    const r = await tacheBingReleveJour(deps);
+    expect(r.issue).toBe("fait");
+    expect(lire.infoUrl).toHaveBeenCalledTimes(50);
+    expect(ECHANTILLON_MAX).toBe(50);
+    expect(upsert).toHaveBeenCalled();
+    const motifs = upsert.mock.calls.map(
+      (c) => (c[0] as { create: { motif: string } }).create.motif,
+    );
+    expect(motifs).toContain("quota_soumission_jour");
+    expect(motifs).toContain("echantillon_indexees");
+  });
+
+  it("toutes lectures indisponibles : saute, aucune écriture", async () => {
+    process.env["BING_RELEVE_ENABLED"] = "true";
+    process.env["BING_WMT_API_KEY"] = "k";
+    const lire = {
+      quota: vi.fn(async () => null),
+      statsExploration: vi.fn(async () => null),
+      erreursExploration: vi.fn(async () => null),
+      plans: vi.fn(async () => null),
+      trafic: vi.fn(async () => null),
+      infoUrl: vi.fn(async () => null),
+    };
+    const { deps, $transaction } = base(lire as never, 3);
+    expect(await tacheBingReleveJour(deps)).toEqual({
+      issue: "saute",
+      motif: "lecture Bing indisponible",
+    });
+    expect($transaction).not.toHaveBeenCalled();
   });
 });

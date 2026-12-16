@@ -21,6 +21,8 @@ export const PATTERN_CHAINE_ANALYSE = "17 9 * * 1";
 export const PATTERN_SEO_PANEL_GEO = "17 8 * * 1-5";
 /** Relevé Bing (P17) : le lundi, 08 h 37 à Paris, hebdomadaire ; jamais sur la minute 0. Éteint par `BING_RELEVE_ENABLED`. */
 export const PATTERN_SEO_BING_RELEVE = "37 8 * * 1";
+/** Relevé Bing quotidien (P-bing-5) : 08 h 41 à Paris, jamais sur la minute 0. Éteint par `BING_RELEVE_ENABLED`. */
+export const PATTERN_SEO_BING_RELEVE_JOUR = "41 8 * * *";
 /** Cohortes de la porte qualité (Q12) : le lundi, 08 h 47 à Paris, après le suivi de 08 h 17. */
 export const PATTERN_PORTE_COHORTES = "47 8 * * 1";
 /** Opportunités (lot 1 SEO-GSC, P7) : le lundi, 10 h 07 à Paris, après la collecte, le recalcul et les relevés du lundi matin. */
