@@ -14,6 +14,12 @@ import {
   type EtatLecture,
 } from "@/server/seo-pilotage/ecran/lecture-manuelle";
 import {
+  empreintesActif,
+  lireCompteursEquipe,
+  type CompteurEquipe,
+  type CompteurGroupe,
+} from "@/server/seo-pilotage/empreintes";
+import {
   lireEquipe,
   type ApiGsc,
   type OngletGscLu,
@@ -41,6 +47,21 @@ const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/
 const dollars = (n: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(n);
 
+const n = (v: number | null): string => (v === null ? "non lu" : String(v));
+const groupe = (g: CompteurGroupe): string =>
+  `${g.pages} pages · photo ${n(g.avecPhoto)} · empreinte ${n(g.avecEmpreinte)} · doublons ${n(g.pagesEnDoublon)} (${n(g.groupesDoublons)} groupes)`;
+const colonnesCompteur: AdminTableColumn<CompteurEquipe>[] = [
+  { key: "s", header: "Semaine", cell: (l) => l.semaine },
+  { key: "e", header: "Équipe", cell: (l) => groupe(l.equipe) },
+  { key: "a", header: "Apporteurs", cell: (l) => groupe(l.apporteurs) },
+  {
+    key: "c",
+    header: "Couverture images-équipe",
+    align: "right",
+    cell: (l) => (l.couvertureImagesPct === null ? "non lu" : `${l.couvertureImagesPct} %`),
+  },
+];
+
 /** `voitLArgent` : seuls les administrateurs voient les coûts (un éditeur ne les voit pas). */
 export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?: boolean } = {}) {
   const aujourdhui = new Date().toISOString().slice(0, 10);
@@ -55,6 +76,7 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
       </AdminCard>
     );
   }
+  const compteurs = empreintesActif() ? await lireCompteursEquipe(prisma) : undefined;
   const colonnesOnglets: AdminTableColumn<OngletGscLu>[] = [
     {
       key: "o",
@@ -182,6 +204,38 @@ export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?
           caption="État de chaque rubrique de Google Search Console"
         />
       </section>
+      {compteurs !== undefined && (
+        <section aria-labelledby="eq-empreintes" className="space-y-2">
+          <h2 id="eq-empreintes" className="text-base font-semibold">
+            Pages équipe et apporteurs (compteur de la semaine)
+          </h2>
+          {compteurs === null ? (
+            <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
+              Le compteur : <strong>indisponible</strong> pour l&apos;instant. Ce n&apos;est pas un
+              zéro.
+            </p>
+          ) : (
+            <>
+              <p className="admin-meta-block">
+                Nombres seulement, relevés le lundi. Les doublons d&apos;empreinte sont tolérés mais
+                comptés. « non lu » = la source n&apos;a pas répondu.
+              </p>
+              <AdminTable
+                columns={colonnesCompteur}
+                rows={compteurs}
+                getRowId={(l) => l.semaine}
+                caption="Pages publiques équipe et apporteurs, par semaine"
+                emptyState={
+                  <AdminEmptyState
+                    title="Aucun relevé"
+                    description="Le premier relevé arrive le lundi, après le contrôle des images."
+                  />
+                }
+              />
+            </>
+          )}
+        </section>
+      )}
       <section aria-labelledby="eq-passages" className="space-y-2">
         <h2 id="eq-passages" className="text-base font-semibold">
           Derniers passages de l&apos;équipe
