@@ -177,7 +177,7 @@ export default async function Home({ params }: HomeProps) {
                 </Link>
                 <Link
                   href="/journee-ia"
-                  className={`${BOUTON_CONTOUR} max-sm:min-h-[4.5rem] sm:whitespace-nowrap`}
+                  className={`${BOUTON_CONTOUR} max-[389px]:min-h-[4.6875rem] sm:whitespace-nowrap`}
                 >
                   {T(heros.lienJournee)}
                 </Link>
