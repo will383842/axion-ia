@@ -21,7 +21,14 @@ import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { signalerAuxMoteurs } from "@/lib/indexnow";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 import { redis } from "@/lib/redis";
-import { alertIndexNowFailStreak } from "@/server/content-gen/shared/content-gen-alerts";
+import {
+  alertIndexNowFailStreak,
+  alertPageServieEcart,
+} from "@/server/content-gen/shared/content-gen-alerts";
+import {
+  controlerPageServie,
+  estUrlControlable,
+} from "@/server/content-gen/shared/controle-page-servie";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
 const QUEUE_NAME = "content-indexnow";
@@ -139,6 +146,7 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
     );
     // Succès → reset le streak counter
     await resetIndexNowFailStreak();
+    if (origin === "content-gen") await controlerPagesServies(validUrls, siteUrl);
   } catch (err) {
     // IndexNow down ne doit pas faire échouer une publication
     if (err instanceof EchecIndexNow) throw err; // déjà compté ci-dessus
@@ -146,6 +154,34 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
     console.warn(`[indexnow-worker] error:`, err);
     if (estDernierEssai(job)) await recordIndexNowFail(reason);
     throw err;
+  }
+}
+
+/**
+ * Contrôle en lecture seule de la page servie, après publication (canonique, image d'en-tête,
+ * JSON-LD, Open Graph, sitemap). Un écart est journalisé et signalé, rien n'est dépublié ; ne
+ * lève jamais (le ping est déjà parti, un retry le rejouerait). Seul le site lui-même est appelé.
+ */
+async function controlerPagesServies(urls: ReadonlyArray<string>, siteUrl: string): Promise<void> {
+  const cibles = urls.filter((u) => estUrlControlable(u, siteUrl)).slice(0, 5);
+  for (const url of cibles) {
+    try {
+      const { ecarts } = await controlerPageServie(url, { siteUrl });
+      if (ecarts.length === 0) {
+        console.log(`[indexnow-worker] page servie conforme : ${new URL(url).pathname}`);
+        continue;
+      }
+      const lignes = ecarts.map((e) => `${e.code} : ${e.detail}`);
+      console.warn(
+        `[indexnow-worker] page servie : ${ecarts.length} écart(s) ${url} — ${lignes.join(" | ")}`,
+      );
+      await alertPageServieEcart(url, lignes);
+    } catch (err) {
+      console.warn(
+        "[indexnow-worker] contrôle page servie abandonné :",
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 }
 

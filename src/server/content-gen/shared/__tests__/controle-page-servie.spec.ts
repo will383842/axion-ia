@@ -1,0 +1,226 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  analyserPageServie,
+  controlerPageServie,
+  estUrlControlable,
+  presentDansSitemap,
+  urlEstDuSite,
+} from "../controle-page-servie";
+
+const SITE = "https://axion-ia.com";
+const URL_PAGE = `${SITE}/fr/blog/mon-article`;
+const IMG = `${SITE}/illustrations/blog/mon-article.webp`;
+
+function page(
+  opts: {
+    canonical?: string | null;
+    og?: string[];
+    jsonld?: string[];
+    extraHead?: string;
+  } = {},
+): string {
+  const canonical =
+    opts.canonical === null ? "" : `<link rel="canonical" href="${opts.canonical ?? URL_PAGE}"/>`;
+  const og = (
+    opts.og ?? [
+      `<meta property="og:type" content="article"/>`,
+      `<meta property="og:title" content="Titre"/>`,
+      `<meta property="og:image" content="${IMG}"/>`,
+    ]
+  ).join("");
+  const ld = (
+    opts.jsonld ?? [
+      JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: "Titre",
+        image: [IMG],
+      }),
+    ]
+  )
+    .map((j) => `<script type="application/ld+json">${j}</script>`)
+    .join("");
+  return `<html><head><title>T</title>${canonical}${og}${ld}${opts.extraHead ?? ""}</head><body><h1>Titre</h1></body></html>`;
+}
+
+const codes = (html: string) => analyserPageServie(html, URL_PAGE).map((e) => e.code);
+
+describe("analyserPageServie", () => {
+  it("page conforme : aucun écart", () => {
+    expect(codes(page())).toEqual([]);
+  });
+  it("canonique absente", () => {
+    expect(codes(page({ canonical: null }))).toContain("canonique-absente");
+  });
+  it("canonique relative ou différente de l'URL servie", () => {
+    expect(codes(page({ canonical: "/fr/blog/mon-article" }))).toContain("canonique-differente");
+    expect(codes(page({ canonical: `${SITE}/fr/blog/autre` }))).toContain("canonique-differente");
+  });
+  it("canonique acceptée avec attributs dans un autre ordre", () => {
+    const h = page({ canonical: null, extraHead: `<link href="${URL_PAGE}" rel="canonical">` });
+    expect(codes(h)).toEqual([]);
+  });
+  it("deux og:image = plusieurs images d'en-tête", () => {
+    const h = page({
+      og: [
+        `<meta property="og:type" content="article"/>`,
+        `<meta property="og:title" content="T"/>`,
+        `<meta property="og:image" content="${IMG}"/>`,
+        `<meta property="og:image" content="${SITE}/autre.webp"/>`,
+      ],
+    });
+    expect(codes(h)).toContain("image-multiple");
+  });
+  it("image JSON-LD différente de og:image", () => {
+    const h = page({
+      jsonld: [
+        JSON.stringify({ "@type": "BlogPosting", headline: "T", image: `${SITE}/autre.webp` }),
+      ],
+    });
+    expect(codes(h)).toContain("image-incoherente");
+  });
+  it("JSON-LD absent", () => {
+    expect(codes(page({ jsonld: [] }))).toContain("jsonld-absent");
+  });
+  it("JSON-LD illisible", () => {
+    expect(codes(page({ jsonld: ["{pas du json"] }))).toContain("jsonld-illisible");
+  });
+  it("JSON-LD lisible sans type article", () => {
+    const h = page({ jsonld: [JSON.stringify({ "@type": "FAQPage" })] });
+    expect(codes(h)).toContain("jsonld-article-absent");
+  });
+  it("JSON-LD en @graph", () => {
+    const h = page({
+      jsonld: [
+        JSON.stringify({
+          "@graph": [
+            { "@type": "BreadcrumbList" },
+            { "@type": "NewsArticle", headline: "T", image: IMG },
+          ],
+        }),
+      ],
+    });
+    expect(codes(h)).toEqual([]);
+  });
+  it("Open Graph incomplet", () => {
+    const h = page({ og: [`<meta property="og:image" content="${IMG}"/>`] });
+    const c = codes(h);
+    expect(c).toContain("og-type-invalide");
+    expect(c).toContain("og-titre-absent");
+  });
+  it("og:image relative", () => {
+    const h = page({
+      og: [
+        `<meta property="og:type" content="article"/>`,
+        `<meta property="og:title" content="T"/>`,
+        `<meta property="og:image" content="/x.webp"/>`,
+      ],
+    });
+    expect(codes(h)).toContain("og-image-invalide");
+  });
+});
+
+describe("presentDansSitemap", () => {
+  const xml = `<urlset><url><loc>${URL_PAGE}</loc></url><url><loc> ${SITE}/fr/blog/b </loc></url></urlset>`;
+  it("trouve une URL, tolère les espaces", () => {
+    expect(presentDansSitemap(xml, URL_PAGE)).toBe(true);
+    expect(presentDansSitemap(xml, `${SITE}/fr/blog/b`)).toBe(true);
+  });
+  it("ne confond pas un préfixe", () => {
+    expect(presentDansSitemap(xml, `${SITE}/fr/blog/mon`)).toBe(false);
+  });
+});
+
+describe("urlEstDuSite / estUrlControlable", () => {
+  it("refuse tout autre hôte", () => {
+    expect(urlEstDuSite(URL_PAGE, SITE)).toBe(true);
+    expect(urlEstDuSite("https://evil.example/fr/blog/x", SITE)).toBe(false);
+    expect(urlEstDuSite("https://axion-ia.com.evil.example/fr/blog/x", SITE)).toBe(false);
+    expect(urlEstDuSite("http://axion-ia.com/fr/blog/x", SITE)).toBe(false);
+    expect(urlEstDuSite("https://user@axion-ia.com/fr/blog/x", SITE)).toBe(false);
+    expect(urlEstDuSite("pas une url", SITE)).toBe(false);
+  });
+  it("seules les pages blog et actualités sont contrôlées", () => {
+    expect(estUrlControlable(URL_PAGE, SITE)).toBe(true);
+    expect(estUrlControlable(`${SITE}/fr/actualites/x`, SITE)).toBe(true);
+    expect(estUrlControlable(`${SITE}/fr/villes/lyon`, SITE)).toBe(false);
+  });
+});
+
+describe("controlerPageServie", () => {
+  const reponse = (corps: string, status = 200) => new Response(corps, { status });
+  const sitemapOk = `<urlset><url><loc>${URL_PAGE}</loc></url></urlset>`;
+
+  it("n'appelle jamais un autre hôte", async () => {
+    const fetchFn = vi.fn();
+    const r = await controlerPageServie("https://evil.example/fr/blog/x", {
+      siteUrl: SITE,
+      fetchFn,
+      attendre: async () => {},
+    });
+    expect(fetchFn).not.toHaveBeenCalled();
+    expect(r.ecarts.map((e) => e.code)).toEqual(["hote-refuse"]);
+  });
+  it("page conforme et au sitemap : aucun écart, lecture seule (GET)", async () => {
+    const fetchFn = vi.fn(async (u: string | URL | Request) =>
+      String(u).includes("sitemap") ? reponse(sitemapOk) : reponse(page()),
+    );
+    const r = await controlerPageServie(URL_PAGE, {
+      siteUrl: SITE,
+      fetchFn: fetchFn as unknown as typeof fetch,
+      attendre: async () => {},
+    });
+    expect(r.ecarts).toEqual([]);
+    for (const c of fetchFn.mock.calls) {
+      expect(String(c[0]).startsWith(SITE)).toBe(true);
+      expect(((c as unknown[])[1] as RequestInit | undefined)?.method ?? "GET").toBe("GET");
+    }
+  });
+  it("HTTP non 200 : écart, pas d'analyse", async () => {
+    const fetchFn = vi.fn(async () => reponse("", 404));
+    const r = await controlerPageServie(URL_PAGE, {
+      siteUrl: SITE,
+      fetchFn: fetchFn as unknown as typeof fetch,
+      attendre: async () => {},
+    });
+    expect(r.ecarts.map((e) => e.code)).toEqual(["http-statut"]);
+  });
+  it("absent du sitemap : une seconde lecture après attente, puis écart", async () => {
+    const attendre = vi.fn(async () => {});
+    const fetchFn = vi.fn(async (u: string | URL | Request) =>
+      String(u).includes("sitemap") ? reponse("<urlset/>") : reponse(page()),
+    );
+    const r = await controlerPageServie(URL_PAGE, {
+      siteUrl: SITE,
+      fetchFn: fetchFn as unknown as typeof fetch,
+      attendre,
+    });
+    expect(attendre).toHaveBeenCalledTimes(1);
+    expect(r.ecarts.map((e) => e.code)).toEqual(["sitemap-absent"]);
+  });
+  it("redirection vers un autre hôte : refusée", async () => {
+    const fetchFn = vi.fn(
+      async () => new Response("", { status: 301, headers: { location: "https://evil.example/" } }),
+    );
+    const r = await controlerPageServie(URL_PAGE, {
+      siteUrl: SITE,
+      fetchFn: fetchFn as unknown as typeof fetch,
+      attendre: async () => {},
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(r.ecarts.map((e) => e.code)).toEqual(["http-statut"]);
+  });
+  it("erreur réseau : écart, pas d'exception", async () => {
+    const fetchFn = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    const r = await controlerPageServie(URL_PAGE, {
+      siteUrl: SITE,
+      fetchFn: fetchFn as unknown as typeof fetch,
+      attendre: async () => {},
+    });
+    expect(r.ecarts.map((e) => e.code)).toEqual(["lecture-impossible"]);
+  });
+});
