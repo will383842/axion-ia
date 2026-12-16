@@ -95,6 +95,20 @@ const eslintConfig = defineConfig([
           message:
             "Frontière moteur / site (P-produit-4) : import dynamique du site par src/server/seo-pilotage/adaptateur/, jamais directement.",
         },
+        {
+          // `import(\`@/…\`)` : un gabarit ne se vérifie pas, tout chemin `@/` y est refusé.
+          selector:
+            "ImportExpression[source.type='TemplateLiteral'][source.quasis.0.value.raw=/^@\\u002F/]",
+          message:
+            "Frontière moteur / site (P-produit-4) : import dynamique du site par src/server/seo-pilotage/adaptateur/, jamais directement.",
+        },
+        {
+          // `typeof import("@/…")` : dépendance de type au site, comme un `import type`.
+          selector:
+            ":matches(TSImportType[source.value=/^@\\u002F(?!(lib\\u002Fprisma|server\\u002Fqueue(\\u002F.+)?)$)/], TSImportType[argument.literal.value=/^@\\u002F(?!(lib\\u002Fprisma|server\\u002Fqueue(\\u002F.+)?)$)/])",
+          message:
+            "Frontière moteur / site (P-produit-4) : type du site par src/server/seo-pilotage/adaptateur/, jamais directement.",
+        },
       ],
     },
   },

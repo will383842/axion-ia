@@ -59,6 +59,20 @@ describe("frontière moteur / site (P-produit-4)", () => {
     ]);
   }, 60_000);
 
+  it("refuse un import dynamique par gabarit et un `typeof import` du site", async () => {
+    const code = [
+      "export async function f() {",
+      "  return import(`@/lib/telegram`);",
+      "}",
+      'export type T = typeof import("@/lib/seo");',
+      'export type U = typeof import("@/lib/prisma");',
+    ].join("\n");
+    expect(await erreursFrontiere(code, "zz-essai/fichier.ts")).toEqual([
+      "2:no-restricted-syntax",
+      "4:no-restricted-syntax",
+    ]);
+  }, 60_000);
+
   it("laisse passer les autorisés, l'adaptateur, les paquets et les chemins relatifs", async () => {
     const code = [
       'import { prisma } from "@/lib/prisma";',
