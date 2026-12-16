@@ -61,14 +61,17 @@ describe("factures V10 : numéro, date d'encaissement, TVA", () => {
     expect(h).toContain(T.numeroSerie);
   });
 
-  it("date d'encaissement : retenue par la source (samedi → jour ouvré suivant)", () => {
+  it("date d'encaissement : jamais recalculée depuis l'émission (le PDF prend le paiement intégral)", () => {
+    // L'émission tombe un samedi : l'ancien rendu affichait « Date d'encaissement : 30 novembre »,
+    // alors que le PDF imprime le paiement INTÉGRAL du client (souvent antérieur, parfois une plage).
     const retenue = dateEncaissementRetenue(SAMEDI);
     expect(retenue.getTime()).toBeGreaterThan(SAMEDI.getTime());
     const h = rendu(APPORTEUR, null);
     expect(h).toContain("Émise le 28 novembre 2026");
-    expect(h).toContain("Date d&#x27;encaissement : 30 novembre 2026");
-    // Un avoir ne porte ni émission ni encaissement.
-    expect(h.match(/Date d&#x27;encaissement/g)).toHaveLength(1);
+    expect(h).not.toContain("30 novembre 2026");
+    expect(h).not.toMatch(/Date d&#x27;encaissement\s*:/);
+    // La règle générale reste dite une fois, sans date.
+    expect(h).toContain(T.dateEncaissement.replace(/'/g, "&#x27;"));
   });
 
   it("franchise : art. 293 B, sans TVA ; assujetti : TVA ; inconnu : rien sur la TVA des pièces", () => {

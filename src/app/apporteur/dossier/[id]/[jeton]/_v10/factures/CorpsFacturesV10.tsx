@@ -2,19 +2,20 @@
 //
 // Composant SERVEUR, sans état ni JavaScript client : les pièces arrivent déjà lues par
 // `lireEspaceCommissions` et `relevesDeLEspace` (mêmes fonctions que la page actuelle). Il ne
-// calcule aucun montant et ne retire jamais la TVA : il affiche le régime de la fiche et la
-// date d'encaissement retenue par `autofacture-donnees.ts`.
+// calcule aucun montant et ne retire jamais la TVA : il affiche le régime de la fiche.
+//
+// ⚠️ AUCUNE date d'encaissement par pièce : la seule date connue ici est l'ÉMISSION
+// (`autofactureEmiseAt`, à défaut `majAt`). La date d'encaissement imprimée sur le PDF est le
+// paiement INTÉGRAL du client (`datesDePrestation`), souvent antérieur, parfois une plage
+// « du … au … ». La recalculer depuis l'émission affichait une date fausse (relecture IMP-14).
+// Pour l'afficher un jour, il faudra exposer `paiementsIntegraux` (zone S3) et reprendre la plage.
 //
 // ⚠️ NON BRANCHÉ : la page `factures/page.tsx` est dans la PR 3537 (zone interdite à ce lot).
 // Le branchement (cadre `CadreV10`, onglets, interrupteur) reste à faire après sa fusion.
 // Mode console : aucun jeton, les PDF deviennent du texte non cliquable.
 
-import { dateEncaissementRetenue } from "@/features/apporteurs-reseau/autofacture-donnees";
 import type { RegimeTvaAffiche } from "@/features/apporteurs-reseau/design-v10/regles-affichees";
-import type {
-  EspaceCommissionsVue,
-  PieceVue,
-} from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import type { EspaceCommissionsVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
 import type { ReleveDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
@@ -36,12 +37,6 @@ const dateLongue = (d: Date) =>
     year: "numeric",
     timeZone: "Europe/Paris",
   });
-
-/** Date d'encaissement retenue (`autofacture-donnees.ts`) d'une facture datée ; `null` pour un avoir. */
-function encaissementAffiche(piece: PieceVue): string | null {
-  if (piece.genre !== "facture" || !piece.le) return null;
-  return dateLongue(dateEncaissementRetenue(piece.le));
-}
 
 export function CorpsFacturesV10({
   contexte,
@@ -77,7 +72,6 @@ export function CorpsFacturesV10({
           <ul className="mt-2 grid gap-3">
             {vue.pieces.map((p) => {
               const lien = lienDocument(contexte, `/factures/${p.numero}`);
-              const encaisse = encaissementAffiche(p);
               return (
                 <li key={p.numero}>
                   <Carte className="flex flex-wrap items-center justify-between gap-3">
@@ -99,9 +93,6 @@ export function CorpsFacturesV10({
                       {/* Un avoir peut ne pas porter de date : on n'affiche alors que son numéro. */}
                       {p.genre === "facture" && p.le ? (
                         <p className="text-fg-soft text-[16px]">{T.emiseLe(dateLongue(p.le))}</p>
-                      ) : null}
-                      {encaisse ? (
-                        <p className="text-fg-soft text-[16px]">{T.encaissementLe(encaisse)}</p>
                       ) : null}
                     </div>
                     {lien === null ? (

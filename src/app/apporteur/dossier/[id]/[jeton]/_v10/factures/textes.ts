@@ -40,5 +40,4 @@ export const TEXTES_FACTURES_V10 = {
   factureNumero: (numero: string) => `Facture n° ${numero}`,
   avoirNumero: (numero: string) => `Avoir n° ${numero}`,
   emiseLe: (date: string) => `Émise le ${date}`,
-  encaissementLe: (date: string) => `Date d'encaissement : ${date}`,
 } as const;
