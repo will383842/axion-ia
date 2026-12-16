@@ -210,7 +210,11 @@ const INTERRUPTEURS = [
 ] as const;
 
 /** Interrupteurs d'équipe (table `site_settings`) à allumer pour que « Ma page » et les rappels s'ouvrent. */
-const CLES_EQUIPE_ALLUMEES = ["equipe.ma_page_v2", "equipe.fenetre_rappel"] as const;
+const CLES_EQUIPE_ALLUMEES = [
+  "equipe.ma_page_v2",
+  "equipe.fenetre_rappel",
+  "equipe.suivi_demande_page",
+] as const;
 
 /** Instant figé des cas d'expiration : 70 jours après le dernier envoi (1er octobre 2026). */
 const MAINTENANT_FIGE = new Date("2026-12-10T10:00:00.000Z");
@@ -497,6 +501,8 @@ async function semer(court: string, o: OptionsSemis = {}): Promise<Apporteur> {
         memberId: fiche.id,
         apporteurId: a.id,
         informe: "avec_coordonnees",
+        // Partie B : une demande affectée, pour l'action de suivi (interrupteur d'affectation éteint : rien ne bouge).
+        affectation: "provisoire",
       },
       select: { id: true },
     });
@@ -1813,6 +1819,31 @@ const ACTIONS: Action[] = [
       const { formulaireRappelPersonne } = await import(`${D}/demandes/actions`);
       return formulaireRappelPersonne(
         formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId! }),
+      );
+    },
+    attendu: (i) => expect(i).toBe("undefined"),
+    ecrit: true,
+  },
+  // ── demandes/actions-suivi.ts (partie B : geste de suivi, interrupteur `equipe.suivi_demande_page` posé) ──
+  {
+    nom: "noterSuiviAction",
+    famille: "signe",
+    appel: async (c, donnees) => {
+      const { noterSuiviAction } = await import(`${D}/demandes/actions-suivi`);
+      return noterSuiviAction(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, geste: "pas_joint" }),
+      );
+    },
+    attendu: (i) => expect(i).toBe('OK:{"ok":true}'),
+    ecrit: true,
+  },
+  {
+    nom: "formulaireSuivi",
+    famille: "signe-propre",
+    appel: async (c, donnees) => {
+      const { formulaireSuivi } = await import(`${D}/demandes/actions-suivi`);
+      return formulaireSuivi(
+        formulaire({ id: c.id, jeton: c.jeton, demandeId: donnees.demandeId!, geste: "pas_joint" }),
       );
     },
     attendu: (i) => expect(i).toBe("undefined"),
