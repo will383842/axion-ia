@@ -26,6 +26,7 @@ import {
   PATTERN_SEO_PROPOSITIONS_MOTIFS,
   PATTERN_SEO_INVENTAIRE,
   PATTERN_SEO_JSONLD_VALIDATEUR,
+  PATTERN_SEO_PLANS_DU_SITE,
   PATTERN_SEO_PROPOSITIONS_MAJ,
   PATTERN_SEO_LIENS,
   PATTERN_SEO_CONTROLE_IMAGES,
@@ -2164,6 +2165,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_PROPOSITIONS_MOTIFS,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // P-sitemap-1 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PLANS_DU_SITE_ENABLED`.
+      { tache: "plans-du-site", pattern: PATTERN_SEO_PLANS_DU_SITE, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(
