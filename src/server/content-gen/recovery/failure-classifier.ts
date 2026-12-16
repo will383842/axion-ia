@@ -77,6 +77,10 @@ const TRANSIENT_PATTERNS: ReadonlyArray<RegExp> = [
  * dominante est alors bien la qualité, pas le réseau.
  */
 const PERMANENT_PATTERNS: ReadonlyArray<RegExp> = [
+  // R1 — `DelaiJobDepasseError` : son message cite `CONTENT_GEN_JOB_TIMEOUT_MS`
+  // (donc « timeout »). Relancer un job qui a épuisé son délai repaie tout.
+  /d[ée]lai maximal/i,
+  /CONTENT_GEN_JOB_TIMEOUT_MS/,
   /aucun output valide/i,
   /output invalide/i,
   // Libellés réels observés en production (échecs de génération, pas d'infra).

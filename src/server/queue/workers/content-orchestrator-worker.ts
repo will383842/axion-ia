@@ -913,7 +913,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     // produit et déjà payé.
     const improver = getQualityImproverQueue();
     const stranded = improver
-      ? await sweepStrandedQualityJobs(improver, recovery)
+      ? await sweepStrandedQualityJobs(improver, recovery, genQueue)
       : { requeued: 0, skipped: 0, closed: 0 };
     // Les clôtures comptent dans le total : un tick qui n'a rien relancé mais a
     // vidé la tête de fenêtre a fait un travail réel, et le taire laisserait

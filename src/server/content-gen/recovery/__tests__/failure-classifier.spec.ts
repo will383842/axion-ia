@@ -10,6 +10,7 @@
 
 import { describe, it, expect } from "vitest";
 import { classifyFailure, isAutoRetryable } from "../failure-classifier";
+import { DelaiJobDepasseError } from "@/server/queue/lib/delai-job";
 
 describe("classifyFailure — messages réels de production (2026-08-15)", () => {
   it.each([
@@ -70,5 +71,22 @@ describe("isAutoRetryable — budget de tentatives", () => {
 
   it("ne relance jamais un échec de génération, même au premier essai", () => {
     expect(isAutoRetryable("blog-article: plan invalide après 2 tentatives", 0, 3)).toBe(false);
+  });
+});
+
+describe("R1 — délai maximal du job dépassé", () => {
+  it("n'est PAS transitoire : le relancer repaierait tout (le message cite pourtant « timeout »)", () => {
+    const msg =
+      "Génération interrompue : délai maximal de 20 min dépassé (variable CONTENT_GEN_JOB_TIMEOUT_MS). Le job n'est pas rejoué automatiquement : relancez-le depuis la console si besoin.";
+    expect(classifyFailure(msg)).toBe("permanent");
+    expect(isAutoRetryable(msg, 0, 3)).toBe(false);
+  });
+
+  it("le vrai message de DelaiJobDepasseError est classé permanent", () => {
+    expect(classifyFailure(new DelaiJobDepasseError(20 * 60_000).message)).toBe("permanent");
+  });
+
+  it("un vrai timeout réseau reste transitoire", () => {
+    expect(classifyFailure("ETIMEDOUT fetch failed")).toBe("transient");
   });
 });

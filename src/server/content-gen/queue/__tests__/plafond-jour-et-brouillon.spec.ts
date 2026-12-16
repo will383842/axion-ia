@@ -80,7 +80,7 @@ describe("plafond par jour", () => {
 
   it("le worker applique le garde avant le passage à running", () => {
     const src = readFileSync("src/server/queue/workers/content-gen-worker.ts", "utf8");
-    const iGarde = src.indexOf("verifierPlafondJour(");
+    const iGarde = src.indexOf("reserverPlafondJour(");
     const iRunning = src.indexOf('data: { status: "running", startedAt');
     expect(iGarde).toBeGreaterThan(0);
     expect(iGarde).toBeLessThan(iRunning);
@@ -140,5 +140,31 @@ describe("effacement du brouillon sur rejeu volontaire", () => {
     expect(actions.match(/effacerBrouillon: true/g)).toHaveLength(2);
     const reprise = readFileSync("src/server/content-gen/recovery/backlog-recovery.ts", "utf8");
     expect(reprise).not.toMatch(/requeueContentGenJob\(queue, job, \{/);
+  });
+});
+
+describe("worker : plafonds Claude et brouillon d'équipe (R3, R5, R6)", () => {
+  const src = readFileSync("src/server/queue/workers/content-gen-worker.ts", "utf8");
+
+  it("R3 : plafond_jour / plafond_mois reportent le job au lieu de le faire échouer", () => {
+    const iReport = src.indexOf('"BlogClaudeRefusError" &&');
+    const iEchec = src.indexOf('status: "failed",\n        errorMessage: errMsg');
+    expect(iReport).toBeGreaterThan(0);
+    expect(iReport).toBeLessThan(iEchec);
+    expect(src.slice(iReport, iEchec)).toContain("sauvegarderBrouillon(");
+    expect(src.slice(iReport, iEchec)).toContain("reporterBorne(");
+  });
+
+  it("R5 : l'équipe reprend le brouillon payé et le sauvegarde après sa première écriture", () => {
+    const iEquipe = src.indexOf("} else if (suiviEquipe && reprendreBrouillon(");
+    const iPremiere = src.indexOf("await premiereEcriture(suiviEquipe");
+    expect(iEquipe).toBeGreaterThan(0);
+    expect(iEquipe).toBeLessThan(iPremiere);
+    const apres = src.slice(iPremiere, iPremiere + 3500);
+    expect(apres).toContain("brouillonASauvegarder = improvementFeedback === undefined");
+  });
+
+  it("R6 : la réservation du jour est relâchée en fin de job", () => {
+    expect(src).toContain("portReservation.liberer(contentGenJobId)");
   });
 });

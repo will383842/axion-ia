@@ -6,11 +6,23 @@ vi.mock("../../shared/generation-log", () => ({ logStep: vi.fn() }));
 vi.mock("../../strategie/carte-requetes-source", () => ({ chargerCarteRequetes: vi.fn() }));
 vi.mock("../../config-store", () => ({ readContentGenConfigDirect: vi.fn() }));
 vi.mock("../../porte-qualite-contexte-reel-io", () => ({ enrichirContexteReel: vi.fn() }));
+vi.mock("../../porte-qualite-coupe-circuit-io", () => ({ lireVueCoupeCircuitIo: vi.fn() }));
+vi.mock("../../queue/plafond-jour", () => ({
+  depenseDuJourParisUsd: vi.fn(),
+  plafondJourUsd: vi.fn(),
+  verifierPlafondJour: vi.fn(),
+}));
 
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
 import { PlafondAtteintError } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
-import { adressePrivee, appelQuiReporte, briefPretDepuisJson, testerLienExterne } from "./ports-io";
+import {
+  adressePrivee,
+  appelQuiReporte,
+  briefPretDepuisJson,
+  repriseDepuisJson,
+  testerLienExterne,
+} from "./ports-io";
 
 const requete = { role: "strateg", modele: "m", system: "s", user: "u", maxTokens: 1 } as never;
 
@@ -145,5 +157,41 @@ describe("testerLienExterne", () => {
     await expect(
       testerLienExterne("file:///etc/passwd", { resoudre: publique, requeter: vi.fn() }),
     ).rejects.toThrow();
+  });
+});
+
+describe("repriseDepuisJson (R4 : points de reprise après l'écriture)", () => {
+  const article = { directAnswer: "R.", bodyHtml: "<h2>A</h2>", faq: [], h1DansSortieBrute: false };
+  const verdict = { versionPorte: "v1", verdict: "publiable", note: 90, criteres: [] };
+
+  it("relit l'article, le compteur de réécritures et le verdict", () => {
+    const r = repriseDepuisJson({
+      version: 1,
+      reprise: { version: 1, article, reecritures: 1, verdict },
+    });
+    expect(r).toMatchObject({ article, reecritures: 1, verdict });
+  });
+
+  it("une enveloppe de brief ancienne, sans reprise, rend null (compatible avec l'existant)", () => {
+    expect(repriseDepuisJson({ version: 1, brief: {}, structure: {} })).toBeNull();
+    expect(repriseDepuisJson(null)).toBeNull();
+  });
+
+  it("une reprise abîmée rend null : on repaie plutôt que de rejouer à moitié", () => {
+    expect(
+      repriseDepuisJson({
+        reprise: { version: 1, article: { ...article, bodyHtml: "" }, reecritures: 0 },
+      }),
+    ).toBeNull();
+    expect(repriseDepuisJson({ reprise: { version: 1, article, reecritures: -1 } })).toBeNull();
+    expect(repriseDepuisJson({ reprise: { version: 2, article, reecritures: 0 } })).toBeNull();
+  });
+
+  it("un verdict illisible est ignoré, l'article reste repris", () => {
+    const r = repriseDepuisJson({
+      reprise: { version: 1, article, reecritures: 0, verdict: { note: "x" } },
+    });
+    expect(r?.verdict).toBeUndefined();
+    expect(r?.article).toEqual(article);
   });
 });
