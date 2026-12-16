@@ -45,6 +45,8 @@ interface Props {
   prenom: string;
   accord: AccordPersonne;
   depuisAppel: string;
+  /** Page provisoire : le message reste chez Axion-IA.com (mention de transmission adaptée). */
+  provisoire?: boolean;
 }
 
 function Champ({
@@ -83,7 +85,13 @@ function Champ({
   );
 }
 
-export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props) {
+export function FormulaireEcrireA({
+  action,
+  prenom,
+  accord,
+  depuisAppel,
+  provisoire = false,
+}: Props) {
   const [erreurs, setErreurs] = React.useState<Erreurs>({});
   const [envoi, setEnvoi] = React.useState(false);
   const [erreurServeur, setErreurServeur] = React.useState<string | null>(null);
@@ -273,7 +281,7 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
           >
             politique de confidentialité
           </Link>
-          . {mentionTransmission(prenom)}
+          . {mentionTransmission(prenom, provisoire)}
         </label>
       </div>
       {erreurs.consent ? (

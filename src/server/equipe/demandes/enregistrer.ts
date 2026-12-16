@@ -24,6 +24,8 @@ export interface MembreDemande {
   prenom: string;
   apporteurReseauId: string | null;
   publicationConsentVersion: string | null;
+  /** La page est provisoire : aucune transmission, Axion-IA.com répond seule. */
+  provisoire?: boolean;
 }
 
 export interface ArgsEnregistrerDemandePage {
@@ -138,6 +140,7 @@ export async function enregistrerDemandePage(
 
   const { motif, avecCoordonnees } = decisionInformation({
     interrupteurInformer,
+    pageProvisoire: membre.provisoire === true,
     reglage: etat.etat,
     accordV2: aAccordPageV2(membre),
     opposeCollaborateur,

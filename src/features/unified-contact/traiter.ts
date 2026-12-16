@@ -84,6 +84,8 @@ export interface EquipeResolue {
   slug: string;
   prenom: string;
   publicationConsentVersion: string | null;
+  /** Page provisoire : la demande reste chez Axion-IA.com (rien n'est transmis à la personne). */
+  provisoire?: boolean;
 }
 
 /** Ce que l'écran de confirmation de la sous-page peut savoir (aucune coordonnée du collaborateur). */
@@ -408,6 +410,7 @@ export async function traiterContactUnifie(
             prenom: equipe.prenom,
             apporteurReseauId: equipe.apporteurId,
             publicationConsentVersion: equipe.publicationConsentVersion,
+            ...(equipe.provisoire ? { provisoire: true } : {}),
           },
           siret,
           rappelSouhaite,

@@ -112,6 +112,7 @@ const NON_ENVOYE: Record<string, string> = {
   non_envoye_pause: "non envoyé : information en pause",
   non_envoye_accord_manquant: "non envoyé : accord de publication manquant",
   non_envoye_interrupteur: "non envoyé : information éteinte",
+  non_envoye_page_provisoire: "non envoyé : page pas encore validée, Axion-IA.com répond seule",
   non_envoye_opposition: "non envoyé : opposition",
   non_envoye_erreur: "non envoyé : erreur",
 };

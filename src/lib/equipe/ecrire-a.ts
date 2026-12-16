@@ -3,6 +3,7 @@
  * aucun nom de famille. Vocabulaire : « collaboratrice / collaborateur d'Axion-IA.com ».
  */
 import { telephoneEstLisible } from "@/lib/telephone";
+import { TEXTES_ECRIRE_A_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-textes";
 import type { AccordPersonne } from "./phrase-message-arrive";
 
 export function motRappele(accord: AccordPersonne = "n"): string {
@@ -18,12 +19,19 @@ export function motInforme(accord: AccordPersonne = "n"): string {
  * conditions décidées par le serveur (`enregistrerDemandePage` : interrupteur, accord de page,
  * opposition, SIRET). L'écran de réussite, lui, dit ce qui s'est vraiment passé (`issue.informe`).
  */
-export function sousTitreEcrireA(prenom: string, accord: AccordPersonne = "n"): string {
+export function sousTitreEcrireA(
+  prenom: string,
+  accord: AccordPersonne = "n",
+  provisoire = false,
+): string {
+  // Page provisoire : Axion-IA.com seule reçoit et répond (texte à valider : `page-provisoire-textes.ts`).
+  if (provisoire) return TEXTES_ECRIRE_A_PROVISOIRE.sousTitre;
   return `Quelques lignes suffisent. Axion-IA.com vous répond, et ${prenom} peut en être ${motInforme(accord)}.`;
 }
 
 /** Mention de transparence (destinataires) : ce qui peut être transmis au collaborateur. */
-export function mentionTransmission(prenom: string): string {
+export function mentionTransmission(prenom: string, provisoire = false): string {
+  if (provisoire) return TEXTES_ECRIRE_A_PROVISOIRE.mention;
   return `Axion-IA.com peut transmettre votre message et vos coordonnées à ${prenom} pour y donner suite. Aucune revente, aucun profilage.`;
 }
 
@@ -34,7 +42,12 @@ export function scinderNom(nom: string): { prenom: string; nomFamille: string } 
 }
 
 /** « Ce qui se passe ensuite », en trois étapes. */
-export function etapesApres(prenom: string, accord: AccordPersonne = "n"): ReadonlyArray<string> {
+export function etapesApres(
+  prenom: string,
+  accord: AccordPersonne = "n",
+  provisoire = false,
+): ReadonlyArray<string> {
+  if (provisoire) return TEXTES_ECRIRE_A_PROVISOIRE.etapes;
   return [
     "Votre message arrive chez Axion-IA.com.",
     `Axion-IA.com vous répond, et ${prenom} peut en être ${motInforme(accord)}.`,

@@ -10,11 +10,18 @@ export type Informe =
   | "non_envoye_pause"
   | "non_envoye_accord_manquant"
   | "non_envoye_interrupteur"
+  /** La page est provisoire (« Ma page » pas encore validée) : tout reste chez Axion-IA.com. */
+  | "non_envoye_page_provisoire"
   | "non_envoye_opposition"
   | "non_envoye_erreur";
 
 export interface EntreeDecision {
   interrupteurInformer: boolean;
+  /**
+   * La demande vient d'une page PROVISOIRE (conception « page provisoire », D7 et D18) : la personne n'a pas validé
+   * « Ma page », elle ne reçoit ni la demande ni les coordonnées ; Axion-IA.com répond seule.
+   */
+  pageProvisoire?: boolean;
   reglage: "active" | "pause";
   accordV2: boolean;
   opposeCollaborateur: boolean;
@@ -29,6 +36,9 @@ export function decisionInformation(e: EntreeDecision): {
   avecCoordonnees: boolean;
 } {
   if (!e.interrupteurInformer) return { motif: "non_envoye_interrupteur", avecCoordonnees: false };
+  // Juste après l'interrupteur, avant la pause, l'accord et l'opposition : une page provisoire ne transmet jamais.
+  if (e.pageProvisoire === true)
+    return { motif: "non_envoye_page_provisoire", avecCoordonnees: false };
   if (e.reglage === "pause") return { motif: "non_envoye_pause", avecCoordonnees: false };
   if (!e.accordV2) return { motif: "non_envoye_accord_manquant", avecCoordonnees: false };
   if (e.opposeCollaborateur) return { motif: "non_envoye_opposition", avecCoordonnees: false };

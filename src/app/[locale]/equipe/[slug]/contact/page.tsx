@@ -43,6 +43,8 @@ interface Contexte {
   accord: "f" | "m" | "n";
   titreComplet: string;
   fiche: FichePublique;
+  /** Page provisoire : le message reste chez Axion-IA.com (textes propres, aucune transmission). */
+  provisoire: boolean;
 }
 
 /** La fiche publiée d'un collaborateur du réseau, ou `null` (interrupteur éteint compris). */
@@ -50,6 +52,30 @@ async function lireContexte(locale: string, slug: string): Promise<Contexte | nu
   if (!hasLocale(routing.locales, locale) || locale !== "fr") return null;
   if (!(await interrupteurEquipeActif("equipe.contact_page"))) return null;
   const resolu = await resoudreFicheEquipe(slug).catch(() => null);
+  // Page provisoire : même formulaire, sans portrait ni fiche complète (avatar à initiales, prénom, département).
+  if (resolu?.type === "provisoire") {
+    const f = fichePublique({
+      slug,
+      categorie: "apporteur",
+      prenom: resolu.fiche.prenom,
+      estDirigeantPrincipal: false,
+      accord: "n",
+      fonction: "",
+      reponseQui: "",
+      afficherSurCarte: true,
+      ...(resolu.fiche.ville ? { ville: resolu.fiche.ville } : {}),
+      departement: resolu.fiche.departementCode,
+    });
+    if (!f || f.slug !== slug) return null;
+    return {
+      slug,
+      prenom: f.nom,
+      accord: "n",
+      titreComplet: `Écrire à ${f.nom}`,
+      fiche: f,
+      provisoire: true,
+    };
+  }
   if (!resolu || resolu.type !== "membre") return null;
   if (resolu.membre.category !== "apporteur") return null;
   try {
@@ -62,6 +88,7 @@ async function lireContexte(locale: string, slug: string): Promise<Contexte | nu
       accord: publique.accord,
       titreComplet: `Écrire à ${titreFiche(publique)}`,
       fiche: publique,
+      provisoire: false,
     };
   } catch {
     return null;
@@ -158,7 +185,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           Écrire à {c.prenom}
         </h1>
         <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
-          {sousTitreEcrireA(c.prenom, c.accord)}
+          {sousTitreEcrireA(c.prenom, c.accord, c.provisoire)}
         </p>
         <ol
           aria-label="Mise en relation"
@@ -192,6 +219,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           prenom={c.prenom}
           accord={c.accord}
           depuisAppel={depuisDeLaFiche(slug, true)}
+          provisoire={c.provisoire}
         />
         <section aria-labelledby="ensuite" className="bg-sand mt-10 rounded-3xl p-5">
           <h2
@@ -202,7 +230,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             Ce qui se passe ensuite
           </h2>
           <ol className="text-fg-soft mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
-            {etapesApres(c.prenom, c.accord).map((e) => (
+            {etapesApres(c.prenom, c.accord, c.provisoire).map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ol>
