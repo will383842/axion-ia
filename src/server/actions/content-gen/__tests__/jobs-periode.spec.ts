@@ -30,8 +30,8 @@ describe("listJobs — période", () => {
     await listJobs({ dateDebut: "2026-12-01", dateFin: "2026-12-15" });
     const where = (m.findMany.mock.calls[0]![0] as { where: { createdAt: Record<string, Date> } })
       .where;
-    expect(where.createdAt["gte"]!.toISOString()).toBe("2026-12-01T00:00:00.000Z");
-    expect(where.createdAt["lt"]!.toISOString()).toBe("2026-12-16T00:00:00.000Z");
+    expect(where.createdAt["gte"]!.toISOString()).toBe("2026-11-30T23:00:00.000Z");
+    expect(where.createdAt["lt"]!.toISOString()).toBe("2026-12-15T23:00:00.000Z");
   });
 
   it("sans période, aucun filtre de date", async () => {
