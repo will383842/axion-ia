@@ -76,9 +76,9 @@ describe("PageVideo — une page jamais pauvre (§6.5)", () => {
 describe("mention IA (AI Act art. 50) — visible AVANT le lecteur", () => {
   const cas: Array<[boolean, boolean, string | null]> = [
     [false, false, null],
-    [true, false, "Voix de synthèse générée par IA."],
-    [false, true, "Présentateur numérique généré par IA."],
-    [true, true, "Vidéo réalisée avec un présentateur et une voix générés par IA."],
+    [true, false, "Voix de synthèse."],
+    [false, true, "Présentateur numérique de synthèse."],
+    [true, true, "Vidéo réalisée avec un présentateur et une voix de synthèse."],
   ];
   it.each(cas)("voix=%s double=%s", (voix, double, attendu) => {
     const h = rendre(uneVideo({ iaVoixGeneree: voix, iaDoubleNumerique: double }));

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MELLE_COPY: VilleCopy = {
   pitchFr:
-    "Melle (79), petite ville des Deux-Sèvres classée pour ses mines d'argent mérovingiennes et ses églises romanes inscrites au patrimoine mondial UNESCO, est un pôle de services du Mellois en Poitou. Tissu TPE artisans, commerçants, PME agricoles et agroalimentaires, professions libérales. Axion-IA répond aux besoins de toutes les entreprises du sud Deux-Sèvres.",
+    "Melle (79), petite ville des Deux-Sèvres classée pour ses mines d'argent mérovingiennes et ses églises romanes inscrites au patrimoine mondial UNESCO, est un pôle de services du Mellois en Poitou. Tissu TPE artisans, commerçants, PME agricoles et agroalimentaires, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises du sud Deux-Sèvres.",
   pitchEn:
-    "Melle (79), petite ville des Deux-Sèvres classée pour ses mines d'argent mérovingiennes et ses églises romanes inscrites au patrimoine mondial UNESCO, est un pôle de services du Mellois en Poitou. Tissu TPE artisans, commerçants, PME agricoles et agroalimentaires, professions libérales. Axion-IA répond aux besoins de toutes les entreprises du sud Deux-Sèvres.",
+    "Melle (79), petite ville des Deux-Sèvres classée pour ses mines d'argent mérovingiennes et ses églises romanes inscrites au patrimoine mondial UNESCO, est un pôle de services du Mellois en Poitou. Tissu TPE artisans, commerçants, PME agricoles et agroalimentaires, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises du sud Deux-Sèvres.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melle (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-bourg, PME agricoles et agroalimentaires du Mellois, professions libérales, acteurs du tourisme patrimonial (mines d'argent, art roman UNESCO) et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melle (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-bourg, PME agricoles et agroalimentaires du Mellois, professions libérales, acteurs du tourisme patrimonial (mines d'argent, art roman UNESCO) et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melle (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-bourg, PME agricoles et agroalimentaires du Mellois, professions libérales, acteurs du tourisme patrimonial (mines d'argent, art roman UNESCO) et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Melle (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-bourg, PME agricoles et agroalimentaires du Mellois, professions libérales, acteurs du tourisme patrimonial (mines d'argent, art roman UNESCO) et services aux entreprises.",
   seoHook: "TPE & PME Deux-Sèvres",
   ecosystemFr:
     "Melle est un pôle de services du Mellois en Poitou, classée pour ses mines d'argent mérovingiennes et ses trois églises romanes inscrites au patrimoine mondial UNESCO (Chemins de Saint-Jacques-de-Compostelle). Tissu TPE artisans, commerces de proximité, PME agricoles/agroalimentaires, professions libérales et tourisme patrimonial.",
@@ -48,8 +48,8 @@ export const MELLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Melle et dans le Mellois ?",
-      a: "Oui, Axion-IA intervient à Melle et tout le Mellois en Poitou (Celles-sur-Belle, Lezay, Chef-Boutonne). Consultants depuis Niort (30 min) ou Poitiers (50 min). Couverture complète du sud Deux-Sèvres.",
+      q: "Axion-IA.com intervient-il à Melle et dans le Mellois ?",
+      a: "Oui, Axion-IA.com intervient à Melle et tout le Mellois en Poitou (Celles-sur-Belle, Lezay, Chef-Boutonne). Nous intervenons partout en France, sur place ou à distance. Couverture complète du sud Deux-Sèvres.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles et agroalimentaires ?",
@@ -64,8 +64,8 @@ export const MELLE_COPY: VilleCopy = {
       a: "Pour les acteurs du tourisme patrimonial à Melle (mines d'argent, églises romanes UNESCO), nous proposons : agents conversationnels visiteurs multilingues, automatisation réservations, classification archives patrimoniales, et plateformes web IA sur mesure.",
     },
     {
-      q: "Comment se passe une mission depuis Niort ou Poitiers ?",
-      a: "Nos consultants viennent de Niort (30 min) ou Poitiers (50 min). Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à Melle ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

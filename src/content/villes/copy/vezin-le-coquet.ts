@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VEZIN_LE_COQUET_COPY: VilleCopy = {
   pitchFr:
-    "Vezin-le-Coquet (35), commune résidentielle de l'ouest de Rennes Métropole, bénéficie d'une situation privilégiée aux portes de Rennes. Tissu de TPE/PME tertiaires et de services, artisans BTP portés par la dynamique immobilière, commerces de proximité, professions libérales et indépendants. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Vezin-le-Coquet (35), commune résidentielle de l'ouest de Rennes Métropole, bénéficie d'une situation privilégiée aux portes de Rennes. Tissu de TPE/PME tertiaires et de services, artisans BTP portés par la dynamique immobilière, commerces de proximité, professions libérales et indépendants. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Vezin-le-Coquet (35), commune résidentielle de l'ouest de Rennes Métropole, bénéficie d'une situation privilégiée aux portes de Rennes. Tissu de TPE/PME tertiaires et de services, artisans BTP portés par la dynamique immobilière, commerces de proximité, professions libérales et indépendants. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Vezin-le-Coquet (35), commune résidentielle de l'ouest de Rennes Métropole, bénéficie d'une situation privilégiée aux portes de Rennes. Tissu de TPE/PME tertiaires et de services, artisans BTP portés par la dynamique immobilière, commerces de proximité, professions libérales et indépendants. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vezin-le-Coquet (35). Nous accompagnons tous types d'activités : TPE et PME tertiaires de l'ouest de Rennes Métropole, artisans BTP, commerçants de proximité, professions libérales, indépendants et prestataires de services aux entreprises du bassin rennais ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vezin-le-Coquet (35). Nous accompagnons tous types d'activités : TPE et PME tertiaires de l'ouest de Rennes Métropole, artisans BTP, commerçants de proximité, professions libérales, indépendants et prestataires de services aux entreprises du bassin rennais ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vezin-le-Coquet (35). Nous accompagnons tous types d'activités : TPE et PME tertiaires de l'ouest de Rennes Métropole, artisans BTP, commerçants de proximité, professions libérales, indépendants et prestataires de services aux entreprises du bassin rennais ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vezin-le-Coquet (35). Nous accompagnons tous types d'activités : TPE et PME tertiaires de l'ouest de Rennes Métropole, artisans BTP, commerçants de proximité, professions libérales, indépendants et prestataires de services aux entreprises du bassin rennais ouest.",
   seoHook: "tertiaire services & artisanat construction",
   ecosystemFr:
     "Vezin-le-Coquet est une commune résidentielle de l'ouest de Rennes Métropole, en forte croissance démographique. L'économie locale repose sur les TPE/PME tertiaires et services aux entreprises, les artisans BTP portés par la pression immobilière, les commerces de proximité, les professions libérales (santé, conseil) et les indépendants. Accès direct rocade ouest Rennes et proximité pôle numérique Rennes Atalante.",
@@ -48,8 +48,8 @@ export const VEZIN_LE_COQUET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vezin-le-Coquet ?",
-      a: "Oui, Axion-IA intervient à Vezin-le-Coquet et dans tout l'ouest de Rennes Métropole (Le Rheu, Pacé, L'Hermitage, Mordelles). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vezin-le-Coquet ?",
+      a: "Oui, Axion-IA.com intervient à Vezin-le-Coquet et dans tout l'ouest de Rennes Métropole (Le Rheu, Pacé, L'Hermitage, Mordelles). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires de l'ouest de Rennes ?",
@@ -57,7 +57,7 @@ export const VEZIN_LE_COQUET_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Vezin-le-Coquet  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest Rennes Métropole, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest Rennes Métropole, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
     },
     {
       q: "Travaillez-vous avec les professions libérales de Vezin-le-Coquet ?",
@@ -65,7 +65,7 @@ export const VEZIN_LE_COQUET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vezin-le-Coquet ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Possibilité métro ligne b proximité Le Gast. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
     },
   ],
 };

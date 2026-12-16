@@ -37,10 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/faq/par-thematique",
-    title: isFr ? "FAQ par thématique · Axion-IA" : "FAQ by topic · Axion-IA",
+    title: isFr
+      ? "FAQ IA par thème : formations, audit, tarifs · Axion-IA.com"
+      : "FAQ by topic · Axion-IA.com",
     description: isFr
-      ? "Parcourez les questions fréquentes Axion-IA par thématique : interventions et formations IA, implémentation, audit IA, tarifs, process, RGPD, coaching."
-      : "Browse Axion-IA FAQs by topic: AI sessions and training, implementation, AI audit, pricing, process, GDPR, coaching.",
+      ? "Questions fréquentes sur l’IA en entreprise, par thème. Formations, mise en place, audit, tarifs, méthode, sites web : des réponses courtes, une par page."
+      : "Browse Axion-IA.com FAQs by topic: AI sessions and training, implementation, AI audit, pricing, process, GDPR, coaching.",
   });
 }
 
@@ -74,7 +76,7 @@ export default async function FaqTopicsPage({ params }: Props) {
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: "/faq/par-thematique",
-    name: isFr ? "FAQ Axion-IA par thématique" : "Axion-IA FAQ by topic",
+    name: isFr ? "FAQ Axion-IA.com par thématique" : "Axion-IA.com FAQ by topic",
     items: FAQ_CATEGORIES.map((cat, i) => ({
       url: `${SITE_URL}/${locale}/faq/par-thematique/${cat.slug}`,
       name: isFr ? cat.labelFr : cat.labelEn,
@@ -87,11 +89,11 @@ export default async function FaqTopicsPage({ params }: Props) {
     locale: loc,
     path: "/faq/par-thematique",
     name: isFr
-      ? "FAQ Axion-IA par thématique — toutes les familles de questions"
-      : "Axion-IA FAQ by topic — every family of questions",
+      ? "FAQ Axion-IA.com par thématique — toutes les familles de questions"
+      : "Axion-IA.com FAQ by topic — every family of questions",
     description: isFr
-      ? "Les thématiques de la FAQ Axion-IA : interventions et formations IA, implémentation, audit, tarifs, process, RGPD, sites web, coaching 1-to-1."
-      : "Axion-IA FAQ topics: AI sessions and training, implementation, audit, pricing, process, GDPR, websites, 1-to-1 coaching.",
+      ? "Les thématiques de la FAQ Axion-IA.com : interventions et formations IA, implémentation, audit, tarifs, process, RGPD, sites web, coaching 1-to-1."
+      : "Axion-IA.com FAQ topics: AI sessions and training, implementation, audit, pricing, process, GDPR, websites, 1-to-1 coaching.",
     speakable: true,
     extra: {
       about: { "@id": `${SITE_URL}/#organization` },
@@ -149,11 +151,11 @@ export default async function FaqTopicsPage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow="FAQ"
-        title={isFr ? "La FAQ, organisée" : "The FAQ, organised"}
-        titleEm={isFr ? "par thématique" : "by topic"}
+        title={isFr ? "FAQ sur l’IA en entreprise," : "The FAQ, organised"}
+        titleEm={isFr ? "par thème" : "by topic"}
         description={
           isFr
-            ? "Choisissez une famille de questions pour aller droit au but : interventions et formations IA, implémentation, audit, tarifs, process & RGPD, sites web, coaching 1-to-1. Réponses courtes, sourcées, citables par les IA."
+            ? "Cette FAQ regroupe les questions fréquentes sur l’IA en entreprise par thème : formations IA, mise en place, audit, tarifs et facturation, méthode et sites web. Choisissez un thème pour accéder aux réponses courtes, ou consultez la liste complète de toutes les questions."
             : "Pick a family of questions to get straight to the point: AI sessions and training, implementation, audit, pricing, process & GDPR, websites, 1-to-1 coaching. Short, sourced, AI-citable answers."
         }
         media={<FaqHeroImage slot="topics" isFr={isFr} priority />}
@@ -285,7 +287,7 @@ export default async function FaqTopicsPage({ params }: Props) {
         titleEm={isFr ? "votre cas" : "your case"}
         description={
           isFr
-            ? "Écrivez-nous à contact@axion-ia.com ou réservez un rendez-vous gratuit de 45 minutes : nous répondons précisément à votre contexte, sans engagement."
+            ? "Écrivez-nous à contact@axion-ia.com ou réservez un échange gratuit et sans engagement : nous répondons précisément à votre contexte."
             : "Email us at contact@axion-ia.com or book a free 45-minute meeting: we answer your exact context, no strings attached."
         }
         cta={

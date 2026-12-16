@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEGLES_COPY: VilleCopy = {
   pitchFr:
-    "Bègles (33, Gironde), 31 831 habitants, commune de Bordeaux Métropole en limite sud de Bordeaux rive gauche de la Garonne. Tissu TPE/PME mixte : économie créative et numérique (parc des Terres Neuves), artisans BTP, commerces de proximité, restauration et héritage aéronautique. Axion-IA accompagne les structures économiques béglaises et de l'agglo bordelaise.",
+    "Bègles (33, Gironde), 31 831 habitants, commune de Bordeaux Métropole en limite sud de Bordeaux rive gauche de la Garonne. Tissu TPE/PME mixte : économie créative et numérique (parc des Terres Neuves), artisans BTP, commerces de proximité, restauration et héritage aéronautique. Axion-IA.com accompagne les structures économiques béglaises et de l'agglo bordelaise.",
   pitchEn:
-    "Bègles (33, Gironde), 31 831 habitants, commune de Bordeaux Métropole en limite sud de Bordeaux rive gauche de la Garonne. Tissu TPE/PME mixte : économie créative et numérique (parc des Terres Neuves), artisans BTP, commerces de proximité, restauration et héritage aéronautique. Axion-IA accompagne les structures économiques béglaises et de l'agglo bordelaise.",
+    "Bègles (33, Gironde), 31 831 habitants, commune de Bordeaux Métropole en limite sud de Bordeaux rive gauche de la Garonne. Tissu TPE/PME mixte : économie créative et numérique (parc des Terres Neuves), artisans BTP, commerces de proximité, restauration et héritage aéronautique. Axion-IA.com accompagne les structures économiques béglaises et de l'agglo bordelaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bègles (33). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI de l'agglomération bordelaise : artisans BTP, studios créatifs et numériques du parc des Terres Neuves, commerces de proximité, restauration et acteurs de l'économie environnementale. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bègles (33). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI de l'agglomération bordelaise : artisans BTP, studios créatifs et numériques du parc des Terres Neuves, commerces de proximité, restauration et acteurs de l'économie environnementale. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bègles (33). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI de l'agglomération bordelaise : artisans BTP, studios créatifs et numériques du parc des Terres Neuves, commerces de proximité, restauration et acteurs de l'économie environnementale. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bègles (33). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI de l'agglomération bordelaise : artisans BTP, studios créatifs et numériques du parc des Terres Neuves, commerces de proximité, restauration et acteurs de l'économie environnementale. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
   seoHook: "économie créative & artisanat Bordeaux Métropole",
   ecosystemFr:
     "Bègles est une commune dense de Bordeaux Métropole (3 196 hab/km²), située en limite sud de Bordeaux rive gauche, à la confluence du projet d'aménagement Euratlantique. Économie locale tournée vers le numérique et la création (parc d'activités des Terres Neuves), l'artisanat BTP, le commerce de proximité, la restauration et la rénovation urbaine. Héritage industriel (ancienne raffinerie, sécherie de morue) reconverti en quartiers mixtes le long de la Garonne.",
@@ -49,7 +49,7 @@ export const BEGLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Bègles, au cœur de l'OIN Bordeaux Euratlantique, Axion-IA conçoit et augmente des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. À deux pas de la Cité Numérique (ex-centre de tri postal reconverti, Microsoft, OnePoint) et de son incubateur e-commerce & Retailtech, nous travaillons aussi bien le e-commerce que l'audiovisuel des Terres Neuves ou la cleantech du parc Eunice Newton. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bègles, itérations à distance.",
+        hero: "À Bègles, au cœur de l'OIN Bordeaux Euratlantique, Axion-IA.com conçoit et augmente des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. À deux pas de la Cité Numérique (ex-centre de tri postal reconverti, Microsoft, OnePoint) et de son incubateur e-commerce & Retailtech, nous travaillons aussi bien le e-commerce que l'audiovisuel des Terres Neuves ou la cleantech du parc Eunice Newton. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bègles, itérations à distance.",
         whyHere: [
           "Écosystème numérique de la Cité Numérique de Bègles : startups e-commerce et Retailtech de l'incubateur 2022 (Cali Intelligence, Fari Analytics, Locadeo, CibleR…), éditeurs, pure players et grands comptes type Microsoft ou OnePoint.",
           "Économie créative du parc des Terres Neuves (audiovisuel, musique, cinéma, Image Hub, studios virtuels HDR) : sites vitrines, portfolios riches médias et plateformes de diffusion qui tiennent la charge.",
@@ -106,7 +106,7 @@ export const BEGLES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour grands comptes du numérique béglais (type Microsoft, OnePoint) : refonte de plateformes, design system d'entreprise, équipe Axion-IA dédiée en mode produit.",
+              "Programmes pluriannuels pour grands comptes du numérique béglais (type Microsoft, OnePoint) : refonte de plateformes, design system d'entreprise, équipe Axion-IA.com dédiée en mode produit.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const BEGLES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de Bordeaux Métropole — de la Cité Numérique de Bègles aux Terres Neuves — ou repris en interne.",
       },
       en: {
-        hero: "In Bègles, at the heart of the Bordeaux Euratlantique national-interest project, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Steps from the Cité Numérique (a converted former postal sorting centre, home to Microsoft and OnePoint) and its e-commerce & Retailtech incubator, we serve e-commerce, the Terres Neuves audiovisual cluster and the cleantech of the Eunice Newton park alike. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Bègles kick-off, remote iterations.",
+        hero: "In Bègles, at the heart of the Bordeaux Euratlantique national-interest project, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your content, semantic search, agents and automations. Steps from the Cité Numérique (a converted former postal sorting centre, home to Microsoft and OnePoint) and its e-commerce & Retailtech incubator, we serve e-commerce, the Terres Neuves audiovisual cluster and the cleantech of the Eunice Newton park alike. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Bègles kick-off, remote iterations.",
         whyHere: [
           "Digital ecosystem of the Cité Numérique de Bègles: e-commerce and Retailtech startups from the 2022 incubator (Cali Intelligence, Fari Analytics, Locadeo, CibleR…), software vendors, pure players and large groups such as Microsoft and OnePoint.",
           "Creative economy of the Terres Neuves park (audiovisual, music, film, Image Hub, HDR virtual studios): showcase sites, media-rich portfolios and streaming platforms built to handle the load.",
@@ -161,7 +161,7 @@ export const BEGLES_COPY: VilleCopy = {
           {
             step: "Acceptance + go-live",
             detail:
-              "Acceptance tests, Web Vitals and SEO/AEO validated, production release without downtime. Quick access from Bordeaux-Saint-Jean (high-speed rail) in 10 minutes.",
+              "Acceptance tests, Web Vitals and SEO/AEO validated, production release without downtime. Axion-IA.com works anywhere in France, on site or remotely, including in Bègles.",
           },
           {
             step: "Delivery + autonomy",
@@ -192,7 +192,7 @@ export const BEGLES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for large digital accounts in Bègles (such as Microsoft, OnePoint): platform redesigns, enterprise design system, dedicated Axion-IA team in product mode.",
+              "Multi-year programmes for large digital accounts in Bègles (such as Microsoft, OnePoint): platform redesigns, enterprise design system, dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const BEGLES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bègles et dans Bordeaux Métropole ?",
-      a: "Oui, Axion-IA intervient à Bègles et dans toute Bordeaux Métropole (Bordeaux, Talence, Villenave-d'Ornon, Floirac, Bouliac, Latresne). Accès gare Bordeaux-Saint-Jean (TGV) à 10 min.",
+      q: "Axion-IA.com intervient-il à Bègles et dans Bordeaux Métropole ?",
+      a: "Oui, Axion-IA.com intervient à Bègles et dans toute Bordeaux Métropole (Bordeaux, Talence, Villenave-d'Ornon, Floirac, Bouliac, Latresne).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Bègles ?",
@@ -237,12 +237,12 @@ export const BEGLES_COPY: VilleCopy = {
       a: "À Bègles, nous accompagnons en priorité les TPE et PME : artisans BTP, studios créatifs et numériques du parc Terres Neuves, commerces de proximité, restauration. Les ETI sont également accompagnées en complément.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à Bègles ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à Bègles ?",
       a: "Toutes nos missions à Bègles intègrent un audit trail RGPD complet : cartographie des données, base légale, durées de conservation, registre des traitements. Code custom hébergé en UE.",
     },
     {
       q: "Quels sont les délais d'intervention à Bègles ?",
-      a: "Williams se déplace à Bègles sous 5 jours ouvrés en moyenne. Mission sur site dans vos locaux Terres Neuves, sur chantier BTP ou en boutique. Accès via A630 rocade sortie 20 ou tramway TBM lignes C et F.",
+      a: "Williams intervient à Bègles sous 5 jours ouvrés en moyenne. Mission sur site dans vos locaux Terres Neuves, sur chantier BTP ou en boutique.",
     },
   ],
 };

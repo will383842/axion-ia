@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TRANS_EN_PROVENCE_COPY: VilleCopy = {
   pitchFr:
-    "Trans-en-Provence (83), commune du centre-Var dans la vallée de la Nartuby aux portes de Draguignan, est connue pour ses cascades et son patrimoine provençal. Tissu de TPE artisans, commerçants, restaurateurs et PME résidentielles, BTP et services autour de l'agglomération dracénoise. Axion-IA y intervient pour tous types d'activités.",
+    "Trans-en-Provence (83), commune du centre-Var dans la vallée de la Nartuby aux portes de Draguignan, est connue pour ses cascades et son patrimoine provençal. Tissu de TPE artisans, commerçants, restaurateurs et PME résidentielles, BTP et services autour de l'agglomération dracénoise. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Trans-en-Provence (83), commune du centre-Var dans la vallée de la Nartuby aux portes de Draguignan, est connue pour ses cascades et son patrimoine provençal. Tissu de TPE artisans, commerçants, restaurateurs et PME résidentielles, BTP et services autour de l'agglomération dracénoise. Axion-IA y intervient pour tous types d'activités.",
+    "Trans-en-Provence (83), commune du centre-Var dans la vallée de la Nartuby aux portes de Draguignan, est connue pour ses cascades et son patrimoine provençal. Tissu de TPE artisans, commerçants, restaurateurs et PME résidentielles, BTP et services autour de l'agglomération dracénoise. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trans-en-Provence (83). Nous accompagnons TPE artisans, commerçants, restaurateurs et PME BTP et services de l'agglomération dracénoise et du centre-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trans-en-Provence (83). Nous accompagnons TPE artisans, commerçants, restaurateurs et PME BTP et services de l'agglomération dracénoise et du centre-Var. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trans-en-Provence (83). Nous accompagnons TPE artisans, commerçants, restaurateurs et PME BTP et services de l'agglomération dracénoise et du centre-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trans-en-Provence (83). Nous accompagnons TPE artisans, commerçants, restaurateurs et PME BTP et services de l'agglomération dracénoise et du centre-Var. Audit sur place sur mesure.",
   seoHook: "artisanat résidentiel & commerce proximité",
   ecosystemFr:
     "Trans-en-Provence est une commune résidentielle et économique du centre-Var, intégrée à l'agglomération dracénoise (Communauté d'agglo Dracénoise). Économie tirée par les TPE artisanat, le BTP, le commerce de proximité, les services aux entreprises, la restauration et un tourisme patrimonial (cascades, vieux village). Tissu de TPE/PME local.",
@@ -48,8 +48,8 @@ export const TRANS_EN_PROVENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trans-en-Provence et dans l'agglomération dracénoise ?",
-      a: "Oui, Axion-IA intervient à Trans-en-Provence et dans toute la Dracénie (Draguignan, Les Arcs, Lorgues, La Motte, Le Muy, Vidauban). Hub TGV Les Arcs-Draguignan à 10 min.",
+      q: "Axion-IA.com intervient-il à Trans-en-Provence et dans l'agglomération dracénoise ?",
+      a: "Oui, Axion-IA.com intervient à Trans-en-Provence et dans toute la Dracénie (Draguignan, Les Arcs, Lorgues, La Motte, Le Muy, Vidauban).",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE artisanale à Trans-en-Provence ?",

@@ -41,12 +41,23 @@
 import * as React from "react";
 import { useLocale } from "next-intl";
 import { usePathname } from "next/navigation";
+// 🔑 Contexte qui porte le nonce de la requête au rendu serveur (SSR). Le chemin est écrit
+// avec `/../` À DESSEIN : webpack, pour la compilation serveur seulement, réécrit toute
+// requête qui contient `./` et finit par `.shared-runtime` vers l'instance VENDORISÉE de
+// Next (celle que `App` de `app-render` fournit) ; `next/script` s'y prend de même, avec un
+// import relatif. Avec le chemin direct `next/dist/shared/lib/…`, la couche SSR obtient une
+// AUTRE instance du contexte, dont `nonce` reste vide (mesuré : le script sortait sans
+// attribut sur la console). Côté navigateur le module est le vrai, sans effet utile.
+import { HeadManagerContext } from "next/dist/client/../shared/lib/head-manager-context.shared-runtime";
 import { isRouteSansScriptsTiers } from "@/lib/analytics/ad-landing-routes";
 import { isRouteTunnelFacebook } from "@/lib/analytics/tunnel-facebook-routes";
 import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
 import { Link } from "@/i18n/navigation";
 import { trackFunnel } from "@/lib/tracking";
 import { UTM_KEYS } from "@/lib/utm";
+import { COOKIE_PROVENANCE_REFUSEE } from "@/lib/arrivee-accord-cookies";
+import { BANNIERE_SANS_META_EN, BANNIERE_SANS_META_FR } from "@/content/arrivee-notice";
+import { CHEMIN_PRIVE_SOURCE, SEGMENT_JETON_SOURCE, cheminArriveeEstPublic } from "@/lib/arrivee";
 
 // 🔴 v2 (2026-10-10, RGPD). La v1 a été posée par un bandeau qui ne nommait QUE
 // Microsoft Clarity ; le pixel Meta est arrivé le 2026-09-03 (PR 963) sans changer
@@ -58,6 +69,34 @@ export const ANALYTICS_CONSENT_KEY = "axion-cookie-consent-v2";
 const ANALYTICS_CONSENT_TS_KEY = "axion-cookie-consent-v2:ts";
 const ANALYTICS_CONSENT_EXPIRY_MS = 13 * 30 * 24 * 60 * 60 * 1000; // 13 mois CNIL
 const CONSENT_CHANGE_EVENT = "axion-consent-changed";
+// Choix par finalité (« Personnaliser ») : refus de la seule mesure de provenance, les autres finalités acceptées.
+// Absent = provenance suit « Accepter ». Effacé par tout refus global et par le retrait du consentement.
+const PROVENANCE_REFUSEE_KEY = COOKIE_PROVENANCE_REFUSEE;
+
+function provenanceRefusee(): boolean {
+  try {
+    return window.localStorage.getItem(PROVENANCE_REFUSEE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function memoriserRefusProvenance(refusee: boolean): void {
+  try {
+    if (refusee) window.localStorage.setItem(PROVENANCE_REFUSEE_KEY, "1");
+    else window.localStorage.removeItem(PROVENANCE_REFUSEE_KEY);
+  } catch {
+    // Stockage indisponible : le cookie ci-dessous (lu par le serveur) porte le refus.
+  }
+  try {
+    // Miroir lisible par le serveur : la page de rendez-vous n'envoie la provenance à Calendly qu'avec l'accord.
+    document.cookie = refusee
+      ? `${COOKIE_PROVENANCE_REFUSEE}=1; path=/; max-age=${13 * 30 * 24 * 3600}; SameSite=Lax`
+      : `${COOKIE_PROVENANCE_REFUSEE}=; path=/; max-age=0; SameSite=Lax`;
+  } catch {
+    // Stockage indisponible : le refus tient pour cette page seulement (aucun envoi n'a lieu).
+  }
+}
 
 export type ConsentValue = "accepted" | "declined" | "unknown";
 export type ConsentChoice = "accepted" | "declined";
@@ -189,7 +228,10 @@ export function writeAnalyticsConsent(value: ConsentChoice): void {
   persist(value, Date.now());
   // Un refus (bandeau ou « Préférences cookies ») efface aussi le cookie de
   // provenance qu'un « Accepter » antérieur aurait posé.
-  if (value === "declined") effacerProvenance();
+  if (value === "declined") {
+    memoriserRefusProvenance(false);
+    effacerProvenance();
+  }
   emit();
 }
 
@@ -198,6 +240,7 @@ export function resetAnalyticsConsent(): void {
   if (typeof window === "undefined") return;
   snapshot = "unknown";
   clearPersisted();
+  memoriserRefusProvenance(false);
   effacerProvenance();
   emit();
 }
@@ -286,6 +329,7 @@ export function useIsHydrated(): boolean {
 // (Server Component) doit pouvoir le lire pour masquer le bandeau sur la
 // console, et il ne peut pas importer un module « use client » pour cela.
 const BANNER_ID = ID_BANNIERE_CONSENTEMENT;
+
 // Cookie de provenance après « Accepter » : cf. `envoyerProvenanceApresAccord`.
 const ROUTE_PROVENANCE = "/api/utm-consent";
 const DRAPEAU_PROVENANCE = "__axionProvenanceEnvoyee";
@@ -308,8 +352,10 @@ export const SCRIPT_AVANT_HYDRATATION = [
   // Même effacement que `effacerProvenance`.
   `function del(){try{delete window[${JSON.stringify(DRAPEAU_PROVENANCE)}];fetch(${JSON.stringify(ROUTE_PROVENANCE)},{method:"DELETE",credentials:"same-origin",keepalive:true}).catch(function(){})}catch(e){}}`,
   // Même envoi que `envoyerProvenanceApresAccord`, même drapeau, mêmes clés.
-  `function prov(){try{if(window[${JSON.stringify(DRAPEAU_PROVENANCE)}])return;var q=new URLSearchParams(location.search),o={},n=0,C=${JSON.stringify(UTM_KEYS)};`,
+  `function prov(){try{if(window[${JSON.stringify(DRAPEAU_PROVENANCE)}])return;try{if(localStorage.getItem(${JSON.stringify(PROVENANCE_REFUSEE_KEY)})==="1")return}catch(e){}var q=new URLSearchParams(location.search),o={},n=0,C=${JSON.stringify(UTM_KEYS)};`,
   "for(var j=0;j<C.length;j++){var x=q.get(C[j]);if(x){o[C[j]]=x;n++}}",
+  // C7a : page d'arrivée (chemin seul) et HÔTE du référent seul ; jamais la requête ni l'adresse entière.
+  `var pa=location.pathname;if(pa&&pa.length<=300&&!new RegExp(${JSON.stringify(CHEMIN_PRIVE_SOURCE)},"i").test(pa)&&!new RegExp(${JSON.stringify(SEGMENT_JETON_SOURCE)}).test(pa)){o.pa=pa;n++;try{if(document.referrer){var rh=new URL(document.referrer).hostname;if(rh)o.rh=rh}}catch(e){}}`,
   `if(!n)return;window[${JSON.stringify(DRAPEAU_PROVENANCE)}]=true;fetch(${JSON.stringify(ROUTE_PROVENANCE)},{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(o),credentials:"same-origin",keepalive:true}).catch(function(){})}catch(e){}}`,
   'var bs=el.querySelectorAll("[data-consent]");',
   'for(var i=0;i<bs.length;i++){(function(b){b.addEventListener("click",function(){poser(b.getAttribute("data-consent"))})})(bs[i])}',
@@ -332,11 +378,25 @@ export function envoyerProvenanceApresAccord(): void {
   try {
     const w = window as unknown as Record<string, unknown>;
     if (w[DRAPEAU_PROVENANCE]) return;
+    if (provenanceRefusee()) return;
     const q = new URLSearchParams(window.location.search);
     const utm: Record<string, string> = {};
     for (const cle of UTM_KEYS) {
       const v = q.get(cle);
       if (v) utm[cle] = v;
+    }
+    // C7a — page d'arrivée (chemin seul, sans requête) et HÔTE du référent seul. Le serveur les
+    // ignore tant que `PROSPECTS_ARRIVEE_ENABLED` est éteint.
+    // Page privée ou porteuse d'un jeton (portail, espace-formateur…) : ni `pa` ni `rh`.
+    const pa = window.location.pathname;
+    if (pa && pa.length <= 300 && cheminArriveeEstPublic(pa, null)) {
+      utm["pa"] = pa;
+      try {
+        const rh = document.referrer ? new URL(document.referrer).hostname : "";
+        if (rh) utm["rh"] = rh;
+      } catch {
+        // Référent illisible : pas de `rh`.
+      }
     }
     if (Object.keys(utm).length === 0) return;
     w[DRAPEAU_PROVENANCE] = true;
@@ -383,9 +443,30 @@ export function effacerProvenance(): void {
  * n'est pas compté (rare, et sans effet sur la décision).
  */
 function repondreAuBandeau(choix: ConsentChoice): void {
+  // « Accepter » global : le choix affiché = le choix appliqué, un refus de provenance mémorisé tombe.
+  if (choix === "accepted") memoriserRefusProvenance(false);
   writeAnalyticsConsent(choix);
   if (choix === "accepted") envoyerProvenanceApresAccord();
   trackFunnel("Consent Banner Answered", { step: choix });
+}
+
+/**
+ * « Personnaliser » : choix par finalité. `mesure` = Microsoft Clarity (et Meta sur le tunnel Facebook) ;
+ * `provenance` = page, canal et campagne d'arrivée. Sans `mesure`, tout est refusé (la provenance n'est
+ * jamais envoyée seule). Avec `mesure` sans `provenance`, le consentement est « accepté » et la provenance
+ * reste refusée : rien n'est envoyé ni déposé.
+ */
+function repondreParFinalite(mesure: boolean, provenance: boolean): void {
+  if (!mesure) {
+    writeAnalyticsConsent("declined");
+    trackFunnel("Consent Banner Answered", { step: "declined" });
+    return;
+  }
+  memoriserRefusProvenance(!provenance);
+  writeAnalyticsConsent("accepted");
+  if (provenance) envoyerProvenanceApresAccord();
+  else effacerProvenance();
+  trackFunnel("Consent Banner Answered", { step: "accepted" });
 }
 
 export function CookieConsent() {
@@ -393,6 +474,22 @@ export function CookieConsent() {
   const isFr = locale === "fr";
   const consent = useAnalyticsConsent();
   const pathname = usePathname();
+  const [perso, setPerso] = React.useState(false);
+  // Décochées par défaut : aucune case précochée (CJUE, Planet49).
+  const [choixMesure, setChoixMesure] = React.useState(false);
+  const [choixProvenance, setChoixProvenance] = React.useState(false);
+  // 🔴 2026-12-05 — LE NONCE DU SCRIPT EN LIGNE. Sur la console (CSP stricte :
+  // `nonce` + `strict-dynamic`, sans `unsafe-inline`), ce `<script>` n'en portait
+  // pas : Chromium le refusait à CHAQUE page (« Executing inline script violates
+  // the following Content Security Policy directive », hachage sha256-F7uCrh…),
+  // et la spéc 17 des apporteurs, qui exige une console propre, rougissait sur
+  // `17.liste` (premier cas d'une suite en série : les 64 suivants sautaient).
+  // Le nonce de la requête est celui que Next range dans `HeadManagerContext` (instance vendorisée, cf. l'import)
+  // pour ses propres scripts ; il n'existe qu'au rendu d'une requête (console,
+  // dynamique). Sur les pages publiques prérendues il est absent : aucun attribut,
+  // et la CSP souple (`unsafe-inline`) laisse passer, comme avant. On ne lit PAS
+  // `headers()` ici : le layout racine resterait statique pour les pages publiques.
+  const nonce = React.useContext(HeadManagerContext)?.nonce;
 
   // Pages d'atterrissage publicitaire et écrans de fin du parcours d'appel :
   // aucun script tiers n'y est chargé (`Clarity` et `LinkedInInsight` s'y
@@ -476,11 +573,11 @@ export function CookieConsent() {
             >
               {avecMeta
                 ? isFr
-                  ? "Plausible (anonyme, UE, sans cookie) est toujours actif. Acceptez-vous en plus le pixel Meta (mesure de la campagne Facebook et reciblage, cookies _fbp et _fbc, transfert UE vers les USA sous clauses types), Microsoft Clarity (heatmaps et replay anonymisés) et la mesure de la provenance des campagnes ? "
-                  : "Plausible (anonymous, EU, cookie-less) is always active. Do you also accept the Meta pixel (Facebook campaign measurement and retargeting, _fbp and _fbc cookies, EU to US transfer under SCC), Microsoft Clarity (anonymized heatmaps and replay) and campaign-origin measurement? "
+                  ? "Plausible (anonyme, UE, sans cookie) est toujours actif. Acceptez-vous en plus le pixel Meta (mesure de la campagne Facebook et reciblage, cookies _fbp et _fbc, transfert UE vers les USA sous clauses types), Microsoft Clarity (heatmaps et replay anonymisés) et la mesure de votre provenance (page d'arrivée, type de site d'origine, campagne), rattachée à votre demande si vous nous contactez ? "
+                  : "Plausible (anonymous, EU, cookie-less) is always active. Do you also accept the Meta pixel (Facebook campaign measurement and retargeting, _fbp and _fbc cookies, EU to US transfer under SCC), Microsoft Clarity (anonymized heatmaps and replay) and measurement of your origin (arrival page, type of referring site, campaign), attached to your request if you contact us? "
                 : isFr
-                  ? "Plausible (anonyme, sans cookie) reste actif. Acceptez-vous Microsoft Clarity (replay anonymisé, UE → US sous SCC) et la mesure de la provenance des campagnes ? "
-                  : "Plausible (anonymous, cookie-less) stays on. Do you accept Microsoft Clarity (anonymized replay, EU → US under SCC) and campaign-origin measurement? "}
+                  ? BANNIERE_SANS_META_FR
+                  : BANNIERE_SANS_META_EN}
               <Link
                 href="/cookies"
                 className="text-terracotta-deep hover:text-terracotta underline"
@@ -495,6 +592,58 @@ export function CookieConsent() {
                 {isFr ? "Sous-processeurs" : "Sub-processors"}
               </Link>
             </p>
+            <button
+              type="button"
+              aria-expanded={perso}
+              aria-controls="cookie-consent-perso"
+              onClick={() => setPerso((v) => !v)}
+              className="text-terracotta-deep hover:text-terracotta w-fit text-[13px] underline sm:text-sm"
+            >
+              {isFr ? "Personnaliser" : "Customize"}
+            </button>
+            {perso ? (
+              <fieldset
+                id="cookie-consent-perso"
+                className="text-fg-soft flex flex-col gap-1 text-[13px] sm:text-sm"
+              >
+                <legend className="sr-only">
+                  {isFr ? "Choix par finalité" : "Choice by purpose"}
+                </legend>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={choixMesure}
+                    onChange={(e) => {
+                      setChoixMesure(e.target.checked);
+                      if (!e.target.checked) setChoixProvenance(false);
+                    }}
+                  />
+                  {isFr
+                    ? avecMeta
+                      ? "Mesure : Meta, Microsoft Clarity"
+                      : "Mesure : Microsoft Clarity"
+                    : avecMeta
+                      ? "Measurement: Meta, Microsoft Clarity"
+                      : "Measurement: Microsoft Clarity"}
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={choixProvenance}
+                    disabled={!choixMesure}
+                    onChange={(e) => setChoixProvenance(e.target.checked)}
+                  />
+                  {isFr ? "Provenance (page, canal, campagne)" : "Origin (page, channel, campaign)"}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => repondreParFinalite(choixMesure, choixProvenance)}
+                  className="border-border text-fg hover:bg-bg-soft mt-1 h-9 w-fit rounded-md border px-3 text-sm font-medium"
+                >
+                  {isFr ? "Valider mes choix" : "Save my choices"}
+                </button>
+              </fieldset>
+            ) : null}
           </div>
           <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:flex sm:w-auto">
             <button
@@ -516,7 +665,13 @@ export function CookieConsent() {
           </div>
         </div>
       </div>
-      <script dangerouslySetInnerHTML={{ __html: SCRIPT_AVANT_HYDRATATION }} />
+      {/* `suppressHydrationWarning` : le navigateur vide l'attribut `nonce` du DOM
+          après l'analyse, et le rendu client ne reçoit pas le nonce du serveur. */}
+      <script
+        nonce={nonce}
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: SCRIPT_AVANT_HYDRATATION }}
+      />
     </>
   );
 }

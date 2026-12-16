@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TEMPLEUVE_EN_PEVELE_COPY: VilleCopy = {
   pitchFr:
-    "Templeuve-en-Pévèle (59), commune française du département du Nord (région Hauts-de-France) située au cœur du pays de Pévèle entre Lille et Douai, conjugue caractère rural, terroir agricole et tissu économique diversifié. Tissu TPE artisanat BTP et services, PME agroalimentaire et industrie, exploitations agricoles, commerces de proximité, services aux entreprises de la métropole lilloise. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Templeuve-en-Pévèle (59), commune française du département du Nord (région Hauts-de-France) située au cœur du pays de Pévèle entre Lille et Douai, conjugue caractère rural, terroir agricole et tissu économique diversifié. Tissu TPE artisanat BTP et services, PME agroalimentaire et industrie, exploitations agricoles, commerces de proximité, services aux entreprises de la métropole lilloise. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Templeuve-en-Pévèle (59), commune française du département du Nord (région Hauts-de-France) située au cœur du pays de Pévèle entre Lille et Douai, conjugue caractère rural, terroir agricole et tissu économique diversifié. Tissu TPE artisanat BTP et services, PME agroalimentaire et industrie, exploitations agricoles, commerces de proximité, services aux entreprises de la métropole lilloise. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Templeuve-en-Pévèle (59), commune française du département du Nord (région Hauts-de-France) située au cœur du pays de Pévèle entre Lille et Douai, conjugue caractère rural, terroir agricole et tissu économique diversifié. Tissu TPE artisanat BTP et services, PME agroalimentaire et industrie, exploitations agricoles, commerces de proximité, services aux entreprises de la métropole lilloise. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Templeuve-en-Pévèle (59). Nous accompagnons tous types d'activités : TPE artisans BTP et services du pays de Pévèle, PME agroalimentaire et industrie, exploitations agricoles, commerçants et services aux entreprises de la métropole lilloise et de l'arrondissement de Lille.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Templeuve-en-Pévèle (59). Nous accompagnons tous types d'activités : TPE artisans BTP et services du pays de Pévèle, PME agroalimentaire et industrie, exploitations agricoles, commerçants et services aux entreprises de la métropole lilloise et de l'arrondissement de Lille.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Templeuve-en-Pévèle (59). Nous accompagnons tous types d'activités : TPE artisans BTP et services du pays de Pévèle, PME agroalimentaire et industrie, exploitations agricoles, commerçants et services aux entreprises de la métropole lilloise et de l'arrondissement de Lille.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Templeuve-en-Pévèle (59). Nous accompagnons tous types d'activités : TPE artisans BTP et services du pays de Pévèle, PME agroalimentaire et industrie, exploitations agricoles, commerçants et services aux entreprises de la métropole lilloise et de l'arrondissement de Lille.",
   seoHook: "artisanat & agroalimentaire",
   ecosystemFr:
     "Templeuve-en-Pévèle est positionnée à 20 min sud-est de Lille et 20 min nord de Douai, au cœur du pays de Pévèle, terroir rural et agricole entre la métropole lilloise et le bassin minier. Tissu TPE/PME diversifié : artisanat BTP, services, agroalimentaire, exploitations agricoles, commerces, services aux entreprises. Accès A23 et A1 vers Lille, Paris et la Belgique frontalière (Tournai 30 min).",
@@ -48,8 +48,8 @@ export const TEMPLEUVE_EN_PEVELE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Templeuve-en-Pévèle et pays de Pévèle ?",
-      a: "Oui, Axion-IA intervient à Templeuve-en-Pévèle et tout le pays de Pévèle (Orchies, Cysoing, Pont-à-Marcq, Genech). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Templeuve-en-Pévèle et pays de Pévèle ?",
+      a: "Oui, Axion-IA.com intervient à Templeuve-en-Pévèle et tout le pays de Pévèle (Orchies, Cysoing, Pont-à-Marcq, Genech). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP et services du pays de Pévèle ?",
@@ -65,7 +65,7 @@ export const TEMPLEUVE_EN_PEVELE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Templeuve-en-Pévèle ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Templeuve-en-Pévèle, comme partout en France, ou à distance.",
     },
   ],
 };

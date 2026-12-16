@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROMBAS_COPY: VilleCopy = {
   pitchFr:
-    "Rombas (57), commune française du département de la Moselle (région Grand Est) située en vallée de l'Orne, est une ancienne ville sidérurgique reconvertie en pôle PME industrielles diversifiées, logistique et services. Tissu TPE artisans BTP, PME industrielles reconverties, commerces, services aux entreprises, professions libérales. Ses habitants sont les Rombasiens. Axion-IA y travaille avec les organisations du territoire.",
+    "Rombas (57), commune française du département de la Moselle (région Grand Est) située en vallée de l'Orne, est une ancienne ville sidérurgique reconvertie en pôle PME industrielles diversifiées, logistique et services. Tissu TPE artisans BTP, PME industrielles reconverties, commerces, services aux entreprises, professions libérales. Ses habitants sont les Rombasiens. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Rombas (57), commune française du département de la Moselle (région Grand Est) située en vallée de l'Orne, est une ancienne ville sidérurgique reconvertie en pôle PME industrielles diversifiées, logistique et services. Tissu TPE artisans BTP, PME industrielles reconverties, commerces, services aux entreprises, professions libérales. Ses habitants sont les Rombasiens. Axion-IA y travaille avec les organisations du territoire.",
+    "Rombas (57), commune française du département de la Moselle (région Grand Est) située en vallée de l'Orne, est une ancienne ville sidérurgique reconvertie en pôle PME industrielles diversifiées, logistique et services. Tissu TPE artisans BTP, PME industrielles reconverties, commerces, services aux entreprises, professions libérales. Ses habitants sont les Rombasiens. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rombas (57). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles vallée de l'Orne issues de la reconversion sidérurgique, logistique sillon mosellan, commerçants, services aux entreprises de la Communauté de communes Rives de Moselle et Pays Orne-Moselle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rombas (57). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles vallée de l'Orne issues de la reconversion sidérurgique, logistique sillon mosellan, commerçants, services aux entreprises de la Communauté de communes Rives de Moselle et Pays Orne-Moselle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rombas (57). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles vallée de l'Orne issues de la reconversion sidérurgique, logistique sillon mosellan, commerçants, services aux entreprises de la Communauté de communes Rives de Moselle et Pays Orne-Moselle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rombas (57). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles vallée de l'Orne issues de la reconversion sidérurgique, logistique sillon mosellan, commerçants, services aux entreprises de la Communauté de communes Rives de Moselle et Pays Orne-Moselle.",
   seoHook: "agglomération est",
   ecosystemFr:
     "Rombas est positionnée en vallée de l'Orne, à l'ouest du sillon mosellan, entre Metz (20 min sud-est) et Thionville (25 min nord). Ancienne ville sidérurgique majeure du bassin lorrain reconvertie depuis les années 1980-1990 en pôle PME industrielles diversifiées (mécanique, métallurgie de transformation, plasturgie, logistique). Tissu TPE artisans BTP, commerces de proximité, PME industrielles, services. Intégrée à la Communauté de communes du Pays Orne-Moselle.",
@@ -48,8 +48,8 @@ export const ROMBAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rombas et Pays Orne-Moselle ?",
-      a: "Oui, Axion-IA intervient à Rombas et toute la Communauté de communes du Pays Orne-Moselle (Amnéville, Clouange, Moyeuvre-Grande, Pierrevillers). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rombas et Pays Orne-Moselle ?",
+      a: "Oui, Axion-IA.com intervient à Rombas et toute la Communauté de communes du Pays Orne-Moselle (Amnéville, Clouange, Moyeuvre-Grande, Pierrevillers). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME industrielles reconverties ?",
@@ -65,7 +65,7 @@ export const ROMBAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Rombas ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Rombas, comme partout en France, ou à distance.",
     },
   ],
 };

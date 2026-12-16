@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BLAIN_COPY: VilleCopy = {
   pitchFr:
-    "Blain (44), commune de Loire-Atlantique traversée par le canal de Nantes à Brest et limitrophe de la forêt domaniale du Gâvre (la plus grande forêt de Loire-Atlantique), possède un château médiéval (château de la Groulais). Tissu de TPE artisans, PME bois/agroalimentaire, exploitations agricoles, commerces ruraux. Axion-IA couvre les activités professionnelles du bassin.",
+    "Blain (44), commune de Loire-Atlantique traversée par le canal de Nantes à Brest et limitrophe de la forêt domaniale du Gâvre (la plus grande forêt de Loire-Atlantique), possède un château médiéval (château de la Groulais). Tissu de TPE artisans, PME bois/agroalimentaire, exploitations agricoles, commerces ruraux. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Blain (44), commune de Loire-Atlantique traversée par le canal de Nantes à Brest et limitrophe de la forêt domaniale du Gâvre (la plus grande forêt de Loire-Atlantique), possède un château médiéval (château de la Groulais). Tissu de TPE artisans, PME bois/agroalimentaire, exploitations agricoles, commerces ruraux. Axion-IA couvre les activités professionnelles du bassin.",
+    "Blain (44), commune de Loire-Atlantique traversée par le canal de Nantes à Brest et limitrophe de la forêt domaniale du Gâvre (la plus grande forêt de Loire-Atlantique), possède un château médiéval (château de la Groulais). Tissu de TPE artisans, PME bois/agroalimentaire, exploitations agricoles, commerces ruraux. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Blain (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME filière bois et agroalimentaire, exploitants agricoles (élevage, polyculture), commerçants, acteurs du tourisme fluvial (canal Nantes-Brest) et services aux entreprises du nord Loire-Atlantique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Blain (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME filière bois et agroalimentaire, exploitants agricoles (élevage, polyculture), commerçants, acteurs du tourisme fluvial (canal Nantes-Brest) et services aux entreprises du nord Loire-Atlantique.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Blain (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME filière bois et agroalimentaire, exploitants agricoles (élevage, polyculture), commerçants, acteurs du tourisme fluvial (canal Nantes-Brest) et services aux entreprises du nord Loire-Atlantique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Blain (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME filière bois et agroalimentaire, exploitants agricoles (élevage, polyculture), commerçants, acteurs du tourisme fluvial (canal Nantes-Brest) et services aux entreprises du nord Loire-Atlantique.",
   seoHook: "filière bois & agroalimentaire élevage",
   ecosystemFr:
     "Blain est une commune du nord Loire-Atlantique traversée par le canal de Nantes à Brest, à proximité immédiate de la forêt domaniale du Gâvre (la plus grande du département). Château médiéval de la Groulais (XIIIe siècle). Économie rurale : filière bois (scieries, exploitation forestière), agroalimentaire, élevage bovin, polyculture, artisanat BTP, tourisme fluvial et vert.",
@@ -48,8 +48,8 @@ export const BLAIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Blain et nord Loire-Atlantique ?",
-      a: "Oui, Axion-IA intervient à Blain et tout le nord Loire-Atlantique (Le Gâvre, Guémené-Penfao, Nozay, Nort-sur-Erdre). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Blain et nord Loire-Atlantique ?",
+      a: "Oui, Axion-IA.com intervient à Blain et tout le nord Loire-Atlantique (Le Gâvre, Guémené-Penfao, Nozay, Nort-sur-Erdre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec la filière bois et les scieries ?",
@@ -65,7 +65,7 @@ export const BLAIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Blain ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible (gîtes canal Nantes-Brest).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Blain, comme partout en France, ou à distance.",
     },
   ],
 };

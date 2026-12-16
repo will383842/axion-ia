@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOUANS_SARTOUX_COPY: VilleCopy = {
   pitchFr:
-    "Mouans-Sartoux (06), pionnière nationale du 100 % bio en restauration scolaire et organisatrice du Festival international du livre, allie engagement environnemental et dynamisme culturel entre Grasse et Cannes. Tissu TPE/PME agriculture bio, commerce équitable, artisanat, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mouans-Sartoux (06), pionnière nationale du 100 % bio en restauration scolaire et organisatrice du Festival international du livre, allie engagement environnemental et dynamisme culturel entre Grasse et Cannes. Tissu TPE/PME agriculture bio, commerce équitable, artisanat, services et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Mouans-Sartoux (06), pionnière nationale du 100 % bio en restauration scolaire et organisatrice du Festival international du livre, allie engagement environnemental et dynamisme culturel entre Grasse et Cannes. Tissu TPE/PME agriculture bio, commerce équitable, artisanat, services et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Mouans-Sartoux (06), pionnière nationale du 100 % bio en restauration scolaire et organisatrice du Festival international du livre, allie engagement environnemental et dynamisme culturel entre Grasse et Cannes. Tissu TPE/PME agriculture bio, commerce équitable, artisanat, services et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouans-Sartoux (06). Nous accompagnons tous types d'activités : TPE agriculture bio et commerce équitable, artisans, commerçants, professions libérales, PME services et entreprises culturelles du bassin Grasse-Cannes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouans-Sartoux (06). Nous accompagnons tous types d'activités : TPE agriculture bio et commerce équitable, artisans, commerçants, professions libérales, PME services et entreprises culturelles du bassin Grasse-Cannes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouans-Sartoux (06). Nous accompagnons tous types d'activités : TPE agriculture bio et commerce équitable, artisans, commerçants, professions libérales, PME services et entreprises culturelles du bassin Grasse-Cannes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mouans-Sartoux (06). Nous accompagnons tous types d'activités : TPE agriculture bio et commerce équitable, artisans, commerçants, professions libérales, PME services et entreprises culturelles du bassin Grasse-Cannes.",
   seoHook: "agriculture bio & commerce équitable",
   ecosystemFr:
     "Mouans-Sartoux est une référence nationale en alimentation durable : première commune de France à servir 100 % bio dans ses cantines scolaires (régie municipale agricole). Le Festival international du livre attire 50 000 visiteurs annuels. Située entre Grasse (parfumerie) et Cannes (événementiel), la commune offre un cadre résidentiel prisé avec un tissu de TPE/PME diversifié.",
@@ -48,8 +48,8 @@ export const MOUANS_SARTOUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mouans-Sartoux et bassin Grasse-Cannes ?",
-      a: "Oui, Axion-IA intervient à Mouans-Sartoux et sur tout le bassin Grasse-Cannes (Mougins, Pégomas, La Roquette-sur-Siagne, Peymeinade). Couverture arrière-pays azuréen et accès rapide depuis Nice (35 min A8) ou Cannes (15 min).",
+      q: "Axion-IA.com intervient-il à Mouans-Sartoux et bassin Grasse-Cannes ?",
+      a: "Oui, Axion-IA.com intervient à Mouans-Sartoux et sur tout le bassin Grasse-Cannes (Mougins, Pégomas, La Roquette-sur-Siagne, Peymeinade).",
     },
     {
       q: "Travaillez-vous avec les TPE agriculture bio et circuits courts ?",
@@ -64,8 +64,8 @@ export const MOUANS_SARTOUX_COPY: VilleCopy = {
       a: "Pour les acteurs culturels de Mouans-Sartoux (Festival du livre, associations, éditeurs), nous proposons : agents conversationnels visiteurs, automatisation billetterie, gestion bénévoles, classification archives, promotion événementielle IA.",
     },
     {
-      q: "Comment se déroule une mission depuis Cannes ou Nice ?",
-      a: "Nos consultants interviennent depuis Cannes (15 min), Nice (35 min A8) ou Grasse (10 min). Gare Mouans-Sartoux sur ligne TER Cannes-Grasse. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
+      q: "Comment se déroule une mission Axion-IA.com à Mouans-Sartoux ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],
 };

@@ -8,7 +8,7 @@
  * tissu local). MATIÈRE éditoriale unique anti-doorway HCU 2024.
  *
  * RÈGLE ABSOLUE : aucune institution mentionnée n'est partenaire/client/
- * certificateur d'Axion-IA. Wording = « la ville accueille X », « siège
+ * certificateur d'Axion-IA.com. Wording = « la ville accueille X », « siège
  * historique de Y », « campus de Z ». Pas de « certifié par », « partenaire »,
  * « validé par ».
  *
@@ -144,7 +144,7 @@ function buildInstitutionsList(slug: string): ReadonlyArray<string> {
   if (!data) return [];
   const out: string[] = [];
 
-  // Pôles compétitivité (institutions de l'écosystème, pas partenaires Axion-IA)
+  // Pôles compétitivité (institutions de l'écosystème, pas partenaires Axion-IA.com)
   if (data.polesCompetitivite && data.polesCompetitivite.length > 0) {
     const pole = data.polesCompetitivite[0];
     if (pole) out.push(pole.nom);
@@ -341,8 +341,8 @@ export function VilleEcosystemeLocal({ ville, isFr, verticale }: VilleEcosysteme
             </ul>
             <p className="text-fg-muted mt-4 max-w-3xl text-xs leading-relaxed">
               {isFr
-                ? "Mention informative de l'écosystème local. Axion-IA n'a aucune relation commerciale, partenariat ou certification avec ces institutions."
-                : "Informative mention of the local ecosystem. Axion-IA has no commercial relationship, partnership, or certification with these institutions."}
+                ? "Mention informative de l'écosystème local. Axion-IA.com n'a aucune relation commerciale, partenariat ou certification avec ces institutions."
+                : "Informative mention of the local ecosystem. Axion-IA.com has no commercial relationship, partnership, or certification with these institutions."}
             </p>
           </div>
         ) : null}

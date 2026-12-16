@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTMORENCY_COPY: VilleCopy = {
   pitchFr:
-    "Montmorency, dans le Val-d'Oise, est une ville résidentielle de caractère, dominée par sa collégiale Saint-Martin et marquée par le souvenir de Jean-Jacques Rousseau, en lisière de la forêt de Montmorency. Au nord de Paris, son économie repose sur le commerce de proximité, les professions de santé, l'artisanat et les services aux particuliers et aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME locales pour automatiser leurs tâches répétitives avec un ROI mesurable.",
+    "Montmorency, dans le Val-d'Oise, est une ville résidentielle de caractère, dominée par sa collégiale Saint-Martin et marquée par le souvenir de Jean-Jacques Rousseau, en lisière de la forêt de Montmorency. Au nord de Paris, son économie repose sur le commerce de proximité, les professions de santé, l'artisanat et les services aux particuliers et aux entreprises. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME locales pour automatiser leurs tâches répétitives avec un ROI mesurable.",
   pitchEn:
-    "Montmorency, dans le Val-d'Oise, est une ville résidentielle de caractère, dominée par sa collégiale Saint-Martin et marquée par le souvenir de Jean-Jacques Rousseau, en lisière de la forêt de Montmorency. Au nord de Paris, son économie repose sur le commerce de proximité, les professions de santé, l'artisanat et les services aux particuliers et aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME locales pour automatiser leurs tâches répétitives avec un ROI mesurable.",
+    "Montmorency, dans le Val-d'Oise, est une ville résidentielle de caractère, dominée par sa collégiale Saint-Martin et marquée par le souvenir de Jean-Jacques Rousseau, en lisière de la forêt de Montmorency. Au nord de Paris, son économie repose sur le commerce de proximité, les professions de santé, l'artisanat et les services aux particuliers et aux entreprises. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME locales pour automatiser leurs tâches répétitives avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorency (95, Val-d'Oise). Nous accompagnons en priorité les TPE puis les PME de cette ville résidentielle du nord parisien : commerces de proximité, professions de santé, artisans, professions libérales et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorency (95, Val-d'Oise). Nous accompagnons en priorité les TPE puis les PME de cette ville résidentielle du nord parisien : commerces de proximité, professions de santé, artisans, professions libérales et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorency (95, Val-d'Oise). Nous accompagnons en priorité les TPE puis les PME de cette ville résidentielle du nord parisien : commerces de proximité, professions de santé, artisans, professions libérales et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorency (95, Val-d'Oise). Nous accompagnons en priorité les TPE puis les PME de cette ville résidentielle du nord parisien : commerces de proximité, professions de santé, artisans, professions libérales et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "commerce proximité & santé",
   ecosystemFr:
     "Montmorency cultive un cadre résidentiel et patrimonial, entre sa collégiale Saint-Martin, la maison de Jean-Jacques Rousseau et la vaste forêt de Montmorency qui structure le territoire. Son économie de proximité s'appuie sur les commerces du centre, les professions de santé, les cabinets libéraux et l'artisanat, dans un bassin résidentiel aisé du Val-d'Oise relié à Paris et à Enghien-les-Bains. Ces TPE et PME de services, riches en rendez-vous et relances, sont idéales pour l'automatisation IA et les agents conversationnels.",
@@ -53,7 +53,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Montmorency des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville résidentielle du Val-d'Oise, dominée par sa collégiale Saint-Martin et marquée par la mémoire de Jean-Jacques Rousseau, en lisière de la forêt de Montmorency et voisine d'Enghien-les-Bains, où l'économie repose sur les commerces du centre, les cabinets de santé, les professions libérales et l'artisanat. Que vous soyez un commerce du centre, un cabinet médical ou dentaire, un artisan du bâtiment ou une profession libérale, on couvre tout : vitrine e-commerce multi-CMS, application métier ou plateforme SaaS IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Montmorency, itérations à distance pour tout le nord du Val-d'Oise.",
+        hero: "Axion-IA.com conçoit et augmente à Montmorency des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville résidentielle du Val-d'Oise, dominée par sa collégiale Saint-Martin et marquée par la mémoire de Jean-Jacques Rousseau, en lisière de la forêt de Montmorency et voisine d'Enghien-les-Bains, où l'économie repose sur les commerces du centre, les cabinets de santé, les professions libérales et l'artisanat. Que vous soyez un commerce du centre, un cabinet médical ou dentaire, un artisan du bâtiment ou une profession libérale, on couvre tout : vitrine e-commerce multi-CMS, application métier ou plateforme SaaS IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Montmorency, itérations à distance pour tout le nord du Val-d'Oise.",
         whyHere: [
           "Forte densité de cabinets de santé et paramédicaux dans ce bassin résidentiel aisé du nord parisien, entre le centre historique et les quartiers proches de la forêt de Montmorency : nous construisons des portails de prise de rendez-vous en ligne, rappels SMS automatisés et formulaires sécurisés, conformes RGPD et hébergés en UE, pour que les données patients des praticiens médicaux et dentaires restent maîtrisées.",
           "Commerce de proximité du centre-ville, à l'ombre de la collégiale Saint-Martin et le long des rues marchandes proches de la place du Marché : vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec click-and-collect, fiches produits optimisées et chatbot qui répond aux demandes clients 7j/7, calibrées pour une clientèle habituée au standard d'Enghien-les-Bains et de Paris.",
@@ -74,7 +74,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : prise de rendez-vous en ligne, boutique e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents de relance et automatisations branchés sur votre CRM ou ERP. Démos hebdomadaires en visio depuis Montmorency.",
+              "Greffe IA sur l'existant ou build IA-native : prise de rendez-vous en ligne, boutique e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents de relance et automatisations branchés sur votre CRM ou ERP. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -110,7 +110,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit pour les grands employeurs et groupes du bassin parisien voisin, de la Plaine de France et du Val-d'Oise.",
+              "Programmes pluriannuels : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit pour les grands employeurs et groupes du bassin parisien voisin, de la Plaine de France et du Val-d'Oise.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, périmètre écrit avant de démarrer. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre l'accueil de vos patients ou la prise de commandes des commerces. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Projet transférable à tout prestataire local du Val-d'Oise ou de la région parisienne, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Montmorency des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville résidentielle du Val-d'Oise, dominée par sa collégiale Saint-Martin et marquée par la mémoire de Jean-Jacques Rousseau, en lisière de la forêt de Montmorency et voisine d'Enghien-les-Bains, où l'économie repose sur les commerces du centre, les cabinets de santé, les professions libérales et l'artisanat. Que vous soyez un commerce du centre, un cabinet médical ou dentaire, un artisan du bâtiment ou une profession libérale, on couvre tout : vitrine e-commerce multi-CMS, application métier ou plateforme SaaS IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Montmorency, itérations à distance pour tout le nord du Val-d'Oise.",
+        hero: "Axion-IA.com conçoit et augmente à Montmorency des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, prise de rendez-vous en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville résidentielle du Val-d'Oise, dominée par sa collégiale Saint-Martin et marquée par la mémoire de Jean-Jacques Rousseau, en lisière de la forêt de Montmorency et voisine d'Enghien-les-Bains, où l'économie repose sur les commerces du centre, les cabinets de santé, les professions libérales et l'artisanat. Que vous soyez un commerce du centre, un cabinet médical ou dentaire, un artisan du bâtiment ou une profession libérale, on couvre tout : vitrine e-commerce multi-CMS, application métier ou plateforme SaaS IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Montmorency, itérations à distance pour tout le nord du Val-d'Oise.",
         whyHere: [
           "Forte densité de cabinets de santé et paramédicaux dans ce bassin résidentiel aisé du nord parisien, entre le centre historique et les quartiers proches de la forêt de Montmorency : nous construisons des portails de prise de rendez-vous en ligne, rappels SMS automatisés et formulaires sécurisés, conformes RGPD et hébergés en UE, pour que les données patients des praticiens médicaux et dentaires restent maîtrisées.",
           "Commerce de proximité du centre-ville, à l'ombre de la collégiale Saint-Martin et le long des rues marchandes proches de la place du Marché : vitrines e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) avec click-and-collect, fiches produits optimisées et chatbot qui répond aux demandes clients 7j/7, calibrées pour une clientèle habituée au standard d'Enghien-les-Bains et de Paris.",
@@ -160,7 +160,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : prise de rendez-vous en ligne, boutique e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents de relance et automatisations branchés sur votre CRM ou ERP. Démos hebdomadaires en visio depuis Montmorency.",
+              "Greffe IA sur l'existant ou build IA-native : prise de rendez-vous en ligne, boutique e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents de relance et automatisations branchés sur votre CRM ou ERP. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -196,7 +196,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit pour les grands employeurs et groupes du bassin parisien voisin, de la Plaine de France et du Val-d'Oise.",
+              "Programmes pluriannuels : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit pour les grands employeurs et groupes du bassin parisien voisin, de la Plaine de France et du Val-d'Oise.",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const MONTMORENCY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il sur site à Montmorency ?",
+      q: "Axion-IA.com intervient-il sur site à Montmorency ?",
       a: "Oui. Nos experts IA se déplacent à Montmorency et dans le nord du Val-d'Oise pour réaliser audits, interventions et implémentations dans vos locaux, généralement sous cinq jours ouvrés après validation.",
     },
     {
@@ -245,8 +245,8 @@ export const MONTMORENCY_COPY: VilleCopy = {
       a: "Oui. Les TPE puis les PME sont notre public prioritaire à Montmorency. Nous adaptons les formats aux petites structures de services et commerces. Les ETI restent un public marginal de notre activité.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Enghien-les-Bains ?",
-      a: "Montmorency est à environ 15 km de Paris et voisine d'Enghien-les-Bains, à une vingtaine de minutes du centre par le Transilien. Nous couvrons tout le nord du Val-d'Oise.",
+      q: "Comment se déroule une mission Axion-IA.com à Montmorency ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

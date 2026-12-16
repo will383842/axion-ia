@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PLESSIS_BOUCHARD_COPY: VilleCopy = {
   pitchFr:
-    "Le Plessis-Bouchard (95), commune résidentielle du Val-d'Oise au sein de l'agglomération Val-et-Forêt, dispose d'un tissu de TPE artisanales, PME de services, commerces de centre-bourg et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Le Plessis-Bouchard (95), commune résidentielle du Val-d'Oise au sein de l'agglomération Val-et-Forêt, dispose d'un tissu de TPE artisanales, PME de services, commerces de centre-bourg et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Le Plessis-Bouchard (95), commune résidentielle du Val-d'Oise au sein de l'agglomération Val-et-Forêt, dispose d'un tissu de TPE artisanales, PME de services, commerces de centre-bourg et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Le Plessis-Bouchard (95), commune résidentielle du Val-d'Oise au sein de l'agglomération Val-et-Forêt, dispose d'un tissu de TPE artisanales, PME de services, commerces de centre-bourg et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Plessis-Bouchard (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales, indépendants et prestataires de l'agglomération Val-et-Forêt.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Plessis-Bouchard (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales, indépendants et prestataires de l'agglomération Val-et-Forêt.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Plessis-Bouchard (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales, indépendants et prestataires de l'agglomération Val-et-Forêt.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Plessis-Bouchard (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales, indépendants et prestataires de l'agglomération Val-et-Forêt.",
   seoHook: "artisanat maintenance & commerce proximité",
   ecosystemFr:
     "Le Plessis-Bouchard est une commune résidentielle du Val-d'Oise, intégrée à l'agglomération Val-et-Forêt avec Franconville et Beauchamp. Tissu économique de TPE artisanales, PME de services tertiaires, commerces de centre-bourg, professions libérales de santé et prestataires connectés au bassin d'emploi Cergy-Pontoise et La Défense.",
@@ -48,8 +48,8 @@ export const LE_PLESSIS_BOUCHARD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Plessis-Bouchard et dans Val-et-Forêt ?",
-      a: "Oui, Axion-IA intervient au Plessis-Bouchard et dans toute l'agglomération Val-et-Forêt (Franconville, Beauchamp, Montlignon, Saint-Prix). Nos consultants se déplacent depuis Paris Gare du Nord (25 min en Transilien H).",
+      q: "Axion-IA.com intervient-il au Plessis-Bouchard et dans Val-et-Forêt ?",
+      a: "Oui, Axion-IA.com intervient au Plessis-Bouchard et dans toute l'agglomération Val-et-Forêt (Franconville, Beauchamp, Montlignon, Saint-Prix). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA au Plessis-Bouchard ?",
@@ -64,8 +64,8 @@ export const LE_PLESSIS_BOUCHARD_COPY: VilleCopy = {
       a: "Interventions sur site demi-journée ou journée complète dans vos locaux au Plessis-Bouchard. Sessions en visio également possibles. Vos équipes repartent avec des outils IA configurés et opérationnels pour leur métier.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA au Plessis-Bouchard ?",
-      a: "Nos consultants se déplacent au Plessis-Bouchard depuis Paris (25 min Transilien H, gare de Franconville-Le Plessis-Bouchard). Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
+      q: "Comment se déroule une mission Axion-IA.com au Plessis-Bouchard ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
     },
   ],
 };

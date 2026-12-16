@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_MESNIL_LE_ROI_COPY: VilleCopy = {
   pitchFr:
-    "Le Mesnil-le-Roi (78), commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Tissu de TPE et PME de conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services haut de gamme. Axion-IA y intervient pour tous types d'activités de la boucle de Seine.",
+    "Le Mesnil-le-Roi (78), commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Tissu de TPE et PME de conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services haut de gamme. Axion-IA.com y intervient pour tous types d'activités de la boucle de Seine.",
   pitchEn:
-    "Le Mesnil-le-Roi (78), commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Tissu de TPE et PME de conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services haut de gamme. Axion-IA y intervient pour tous types d'activités de la boucle de Seine.",
+    "Le Mesnil-le-Roi (78), commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Tissu de TPE et PME de conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services haut de gamme. Axion-IA.com y intervient pour tous types d'activités de la boucle de Seine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-le-Roi (78). Nous accompagnons TPE et PME : cabinets conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services de cette commune résidentielle de prestige en bord de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-le-Roi (78). Nous accompagnons TPE et PME : cabinets conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services de cette commune résidentielle de prestige en bord de Seine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-le-Roi (78). Nous accompagnons TPE et PME : cabinets conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services de cette commune résidentielle de prestige en bord de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-le-Roi (78). Nous accompagnons TPE et PME : cabinets conseil, professions libérales, commerces de village, prestataires immobiliers et entreprises de services de cette commune résidentielle de prestige en bord de Seine. Audit sur place sur mesure.",
   seoHook: "conseil coaching & professions libérales",
   ecosystemFr:
     "Le Mesnil-le-Roi est une commune résidentielle de prestige en bord de Seine, face à Maisons-Laffitte, dans le nord-est des Yvelines. Village au cadre verdoyant et à l'habitat pavillonnaire recherché. Tissu économique : professions libérales, TPE conseil et coaching, commerces de village, prestataires immobiliers et services haut de gamme. Communes voisines : Maisons-Laffitte, Sartrouville, Le Pecq, Saint-Germain-en-Laye, Carrières-sur-Seine.",
@@ -48,8 +48,8 @@ export const LE_MESNIL_LE_ROI_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Mesnil-le-Roi ?",
-      a: "Oui, Axion-IA intervient au Mesnil-le-Roi et dans toute la boucle de Seine (Maisons-Laffitte, Sartrouville, Le Pecq, Saint-Germain-en-Laye, Carrières-sur-Seine). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il au Mesnil-le-Roi ?",
+      a: "Oui, Axion-IA.com intervient au Mesnil-le-Roi et dans toute la boucle de Seine (Maisons-Laffitte, Sartrouville, Le Pecq, Saint-Germain-en-Laye, Carrières-sur-Seine). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Mesnil-le-Roi ?",
@@ -65,7 +65,7 @@ export const LE_MESNIL_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA au Mesnil-le-Roi ?",
-      a: "Nos consultants rejoignent Le Mesnil-le-Roi via la gare de Maisons-Laffitte (RER A, 25 min Paris Étoile) à 5 min.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

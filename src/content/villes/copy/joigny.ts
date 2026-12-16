@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JOIGNY_COPY: VilleCopy = {
   pitchFr:
-    "Joigny (89), sous-préfecture de l'Yonne en bord de rivière, allie patrimoine Renaissance, vignoble jovinien et activité économique diversifiée. Tissu de TPE/PME commerce, artisanat BTP, services, agroalimentaire et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Joigny (89), sous-préfecture de l'Yonne en bord de rivière, allie patrimoine Renaissance, vignoble jovinien et activité économique diversifiée. Tissu de TPE/PME commerce, artisanat BTP, services, agroalimentaire et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Joigny (89), sous-préfecture de l'Yonne en bord de rivière, allie patrimoine Renaissance, vignoble jovinien et activité économique diversifiée. Tissu de TPE/PME commerce, artisanat BTP, services, agroalimentaire et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Joigny (89), sous-préfecture de l'Yonne en bord de rivière, allie patrimoine Renaissance, vignoble jovinien et activité économique diversifiée. Tissu de TPE/PME commerce, artisanat BTP, services, agroalimentaire et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Joigny (89). Nous accompagnons TPE et PME : commerçants de centre-ville, artisans BTP, prestataires de services, viticulteurs joviniens et professions libérales de la sous-préfecture de l'Yonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Joigny (89). Nous accompagnons TPE et PME : commerçants de centre-ville, artisans BTP, prestataires de services, viticulteurs joviniens et professions libérales de la sous-préfecture de l'Yonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Joigny (89). Nous accompagnons TPE et PME : commerçants de centre-ville, artisans BTP, prestataires de services, viticulteurs joviniens et professions libérales de la sous-préfecture de l'Yonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Joigny (89). Nous accompagnons TPE et PME : commerçants de centre-ville, artisans BTP, prestataires de services, viticulteurs joviniens et professions libérales de la sous-préfecture de l'Yonne. Audit sur place sur mesure.",
   seoHook: "commerce proximité & artisanat maintenance",
   ecosystemFr:
     "Joigny est une sous-préfecture de l'Yonne en bord de rivière, connue pour son centre historique Renaissance et ses côtes du vignoble jovinien. L'économie locale repose sur le commerce de centre-ville, l'artisanat BTP, les services aux entreprises, l'agroalimentaire et les professions libérales. Pôle administratif et de services du nord-ouest de l'Yonne. Proximité d'Auxerre (25 min) et de Sens (30 min).",
@@ -48,8 +48,8 @@ export const JOIGNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Joigny et dans le nord de l'Yonne ?",
-      a: "Oui, Axion-IA intervient à Joigny et dans tout le nord de l'Yonne (Auxerre, Sens, Villeneuve-sur-Yonne, Migennes). A6 à 10 min, Paris à 1h30 en TER depuis la gare Joigny-Laroche.",
+      q: "Axion-IA.com intervient-il à Joigny et dans le nord de l'Yonne ?",
+      a: "Oui, Axion-IA.com intervient à Joigny et dans tout le nord de l'Yonne (Auxerre, Sens, Villeneuve-sur-Yonne, Migennes).",
     },
     {
       q: "Combien coûte un audit IA à Joigny  ?",

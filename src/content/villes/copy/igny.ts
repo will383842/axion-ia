@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const IGNY_COPY: VilleCopy = {
   pitchFr:
-    "Igny (91), commune résidentielle du nord de l'Essonne dans la vallée de la Bièvre, bénéficie de la proximité immédiate du plateau de Saclay et de son écosystème d'innovation. Tissu TPE services, professions libérales, PME conseil et ingénierie, commerces de proximité. Axion-IA accompagne entreprises et indépendants.",
+    "Igny (91), commune résidentielle du nord de l'Essonne dans la vallée de la Bièvre, bénéficie de la proximité immédiate du plateau de Saclay et de son écosystème d'innovation. Tissu TPE services, professions libérales, PME conseil et ingénierie, commerces de proximité. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Igny (91), commune résidentielle du nord de l'Essonne dans la vallée de la Bièvre, bénéficie de la proximité immédiate du plateau de Saclay et de son écosystème d'innovation. Tissu TPE services, professions libérales, PME conseil et ingénierie, commerces de proximité. Axion-IA accompagne entreprises et indépendants.",
+    "Igny (91), commune résidentielle du nord de l'Essonne dans la vallée de la Bièvre, bénéficie de la proximité immédiate du plateau de Saclay et de son écosystème d'innovation. Tissu TPE services, professions libérales, PME conseil et ingénierie, commerces de proximité. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Igny (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil et ingénierie proches du plateau de Saclay, commerces vallée de la Bièvre, artisans, indépendants et services aux entreprises du nord-Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Igny (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil et ingénierie proches du plateau de Saclay, commerces vallée de la Bièvre, artisans, indépendants et services aux entreprises du nord-Essonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Igny (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil et ingénierie proches du plateau de Saclay, commerces vallée de la Bièvre, artisans, indépendants et services aux entreprises du nord-Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Igny (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil et ingénierie proches du plateau de Saclay, commerces vallée de la Bièvre, artisans, indépendants et services aux entreprises du nord-Essonne. Audit sur place sur mesure.",
   seoHook: "conseil ingénierie & services aux",
   ecosystemFr:
     "Igny est une commune résidentielle du nord de l'Essonne, nichée dans la vallée de la Bièvre. Sa proximité avec le plateau de Saclay (Paris-Saclay, HEC, CentraleSupélec, CEA) irrigue un tissu de TPE services, professions libérales, cabinets conseil et ingénierie. Commerces de proximité, artisans BTP, services à la personne.",
@@ -48,8 +48,8 @@ export const IGNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Igny et dans le nord de l'Essonne ?",
-      a: "Oui, Axion-IA intervient à Igny et dans tout le nord de l'Essonne (Bièvres, Vauhallan, Palaiseau, Massy). Couverture vallée de la Bièvre et plateau de Saclay.",
+      q: "Axion-IA.com intervient-il à Igny et dans le nord de l'Essonne ?",
+      a: "Oui, Axion-IA.com intervient à Igny et dans tout le nord de l'Essonne (Bièvres, Vauhallan, Palaiseau, Massy). Couverture vallée de la Bièvre et plateau de Saclay.",
     },
     {
       q: "Travaillez-vous avec les professions libérales et cabinets conseil ?",
@@ -64,8 +64,8 @@ export const IGNY_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME ingénierie et conseil proches de Paris-Saclay sur leurs cas IA : automatisation reporting, classification données techniques, prédiction délais projets, optimisation ressources.",
     },
     {
-      q: "Comment se passe une mission à Igny depuis Paris ?",
-      a: "Nos consultants interviennent à Igny (30 min depuis Paris via RER B+C, Massy-Palaiseau à 10 min). Aéroport Orly à 20 min.",
+      q: "Comment se déroule une mission à Igny ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Igny, comme partout en France, ou à distance.",
     },
   ],
 };

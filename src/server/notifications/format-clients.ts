@@ -224,17 +224,21 @@ export function lignesDetailClient(event: EvenementClient | EvenementCalendlyNon
     case "CLIENT_CALL_CANCELED":
     case "CALENDLY_INVITEE_CANCELED": {
       const p = event.payload;
-      const qui =
-        p.cancelerType === "host"
-          ? `l'hôte${p.canceledBy ? ` (${p.canceledBy})` : ""}`
-          : p.canceledBy || (p.cancelerType === "invitee" ? "la personne invitée" : undefined);
+      const qui = p.annuleCarInterdit
+        ? "le site (adresse interdite de réservation)"
+        : p.annuleDepuisLeSite
+          ? "la personne, depuis le site (lien d'annulation)"
+          : p.cancelerType === "host"
+            ? `l'hôte${p.canceledBy ? ` (${p.canceledBy})` : ""}`
+            : p.canceledBy || (p.cancelerType === "invitee" ? "la personne invitée" : undefined);
       return [
         ligne("Type de RDV", typeRdv(p)),
         ligne("Était prévu le", humanDateOrText(p.eventStartTime)),
         "",
         ligne("Nom", p.inviteeName),
-        ligne("E-mail", p.inviteeEmail),
-        ligne("Téléphone", p.inviteePhone),
+        // Annulé d'office : ligne E-mail masquée (la cause « adresse interdite » est dite sur la ligne « Annulé par »), jamais le téléphone.
+        ligne("E-mail", p.annuleCarInterdit ? undefined : p.inviteeEmail),
+        ligne("Téléphone", p.annuleCarInterdit ? undefined : p.inviteePhone),
         ligne("Annulé par", qui),
         "",
         "Motif :",
@@ -315,6 +319,7 @@ export function lignesDetailClient(event: EvenementClient | EvenementCalendlyNon
         ligne("Périmètre", p.scope),
         "",
         ligne("Source", p.source),
+        ligne("Page de", p.pageDe),
         ligne("Page", p.pageUrl),
         ligne("UTM", utm(p)),
         ligne("Ville d'origine", p.referrerCity),

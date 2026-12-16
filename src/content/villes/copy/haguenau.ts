@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const HAGUENAU_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Haguenau, deuxième ville du Bas-Rhin et quatrième d'Alsace avec 36 391 habitants (aire urbaine de 61 637). Sous-préfecture intégrée à la Communauté d'agglomération de Haguenau et à la Collectivité européenne d'Alsace, la ville s'étend sur 18 259 hectares — la commune la plus vaste d'Alsace — au cœur d'un tissu industriel et tertiaire dense. Notre cabinet IA opérationnelle se déplace sur site pour automatiser les processus métier (devis, ordres de fabrication, OCR, relances), avec un focus marqué TPE-PME et un complément ETI.",
+    "Axion-IA.com accompagne les TPE et PME de Haguenau, deuxième ville du Bas-Rhin et quatrième d'Alsace avec 36 391 habitants (aire urbaine de 61 637). Sous-préfecture intégrée à la Communauté d'agglomération de Haguenau et à la Collectivité européenne d'Alsace, la ville s'étend sur 18 259 hectares — la commune la plus vaste d'Alsace — au cœur d'un tissu industriel et tertiaire dense. Notre cabinet IA opérationnelle se déplace sur site pour automatiser les processus métier (devis, ordres de fabrication, OCR, relances), avec un focus marqué TPE-PME et un complément ETI.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Haguenau, deuxième ville du Bas-Rhin et quatrième d'Alsace avec 36 391 habitants (aire urbaine de 61 637). Sous-préfecture intégrée à la Communauté d'agglomération de Haguenau et à la Collectivité européenne d'Alsace, la ville s'étend sur 18 259 hectares — la commune la plus vaste d'Alsace — au cœur d'un tissu industriel et tertiaire dense. Notre cabinet IA opérationnelle se déplace sur site pour automatiser les processus métier (devis, ordres de fabrication, OCR, relances), avec un focus marqué TPE-PME et un complément ETI.",
+    "Axion-IA.com accompagne les TPE et PME de Haguenau, deuxième ville du Bas-Rhin et quatrième d'Alsace avec 36 391 habitants (aire urbaine de 61 637). Sous-préfecture intégrée à la Communauté d'agglomération de Haguenau et à la Collectivité européenne d'Alsace, la ville s'étend sur 18 259 hectares — la commune la plus vaste d'Alsace — au cœur d'un tissu industriel et tertiaire dense. Notre cabinet IA opérationnelle se déplace sur site pour automatiser les processus métier (devis, ordres de fabrication, OCR, relances), avec un focus marqué TPE-PME et un complément ETI.",
   directAnswerFr:
-    "Axion-IA intervient à Haguenau (Bas-Rhin, Collectivité européenne d'Alsace) pour les TPE, PME et ETI industrielles et tertiaires de l'agglomération. Williams se déplace sur site depuis Paris pour conduire un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}. Nos automatisations sont livrées en code custom (Python, Node, n8n self-host), sans no-code propriétaire, hébergées en Europe et conformes RGPD dès le cadrage.",
+    "Axion-IA.com intervient à Haguenau (Bas-Rhin, Collectivité européenne d'Alsace) pour les TPE, PME et ETI industrielles et tertiaires de l'agglomération. Nous nous déplaçons chez vous pour conduire un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}. Nos automatisations sont livrées en code custom (Python, Node, n8n self-host), sans no-code propriétaire, hébergées en Europe et conformes RGPD dès le cadrage.",
   directAnswerEn:
-    "Axion-IA intervient à Haguenau (Bas-Rhin, Collectivité européenne d'Alsace) pour les TPE, PME et ETI industrielles et tertiaires de l'agglomération. Williams se déplace sur site depuis Paris pour conduire un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}. Nos automatisations sont livrées en code custom (Python, Node, n8n self-host), sans no-code propriétaire, hébergées en Europe et conformes RGPD dès le cadrage.",
+    "Axion-IA.com intervient à Haguenau (Bas-Rhin, Collectivité européenne d'Alsace) pour les TPE, PME et ETI industrielles et tertiaires de l'agglomération. Nous nous déplaçons chez vous pour conduire un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}. Nos automatisations sont livrées en code custom (Python, Node, n8n self-host), sans no-code propriétaire, hébergées en Europe et conformes RGPD dès le cadrage.",
   seoHook: "industrie & tertiaire alsacien",
   ecosystemFr:
     "Haguenau combine un pôle industriel historique (fabrication de produits métalliques, plasturgie, agroalimentaire, équipementiers) et un tissu tertiaire de centre-ville (commerce, services administratifs, santé). La forêt de Haguenau (13 800 hectares au sein d'un massif de 20 000 ha) et la rivière Moder structurent le territoire. La ville dessert plusieurs zones d'activités et son éco-quartier Thurot, sous-préfecture du Bas-Rhin et siège de l'agglomération.",
@@ -51,7 +51,7 @@ export const HAGUENAU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Sites web et plateformes SaaS augmentés par l'IA sur mesure à Haguenau : Axion-IA conçoit des sites et applications métier pour le tissu industriel le plus dense d'Alsace, où un emploi sur trois est industriel (contre un sur cinq en région). Nous adressons les équipementiers et industriels 4.0 de la Z.A. Sandlach (SEW Usocome, Schaeffler, Siemens, Mars Wrigley), les enseignes de distribution de la Z.C. Taubenhof (Decathlon, Norauto, King Jouet, Action) et les artisans-potiers de Soufflenheim et Betschdorf. Front-ends rapides, e-commerce multi-CMS, portails B2B connectés à l'ERP, chatbot RAG et recherche sémantique — code custom, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "Sites web et plateformes SaaS augmentés par l'IA sur mesure à Haguenau : Axion-IA.com conçoit des sites et applications métier pour le tissu industriel le plus dense d'Alsace, où un emploi sur trois est industriel (contre un sur cinq en région). Nous adressons les équipementiers et industriels 4.0 de la Z.A. Sandlach (SEW Usocome, Schaeffler, Siemens, Mars Wrigley), les enseignes de distribution de la Z.C. Taubenhof (Decathlon, Norauto, King Jouet, Action) et les artisans-potiers de Soufflenheim et Betschdorf. Front-ends rapides, e-commerce multi-CMS, portails B2B connectés à l'ERP, chatbot RAG et recherche sémantique — code custom, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Bassin industriel à dominante automatismes et équipementiers : SEW Usocome (siège à Haguenau, réducteurs et systèmes d'entraînement, labellisé « Vitrine Industrie du Futur »), Schaeffler et Siemens engagés en Industrie 4.0 — nous bâtissons des portails techniques, configurateurs produits et catalogues B2B reliés à leurs systèmes de production.",
           "La Z.A. Sandlach concentre près de 5 000 emplois industriels (Mars Wrigley, Siemens, Schaeffler, SEW) ; nous y livrons des plateformes de suivi de commandes, espaces fournisseurs et interfaces qualité connectées aux flux usine plutôt que de simples sites vitrines.",
@@ -130,14 +130,14 @@ export const HAGUENAU_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis pour un site à Haguenau ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet. Williams se déplace ensuite sur site à Haguenau (gare TER à 15 min de Strasbourg, A4 via la D1340) pour le cadrage avant tout développement.",
+            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet.",
           },
         ],
         guarantees:
           "Tous nos sites et plateformes SaaS livrés à Haguenau sont développés en code custom et vous appartiennent : pas de verrou éditeur, pas d'abonnement plateforme imposé, code remis à vos équipes. Hébergement en Union européenne, conformité RGPD dès le cadrage (minimisation, registre des traitements, clauses sous-traitance signées). Devis à partir de 24 à 48 h selon la complexité, tarifs cadrés avant démarrage. Nous revendiquons UX/UI, mobile-first, e-commerce multi-CMS et briques IA, avec une mesure des Web Vitals à la livraison.",
       },
       en: {
-        hero: "Custom AI-augmented websites and SaaS platforms in Haguenau: Axion-IA builds sites and business applications for Alsace's densest industrial fabric, where one job in three is industrial (versus one in five regionally). We serve the Industry 4.0 manufacturers and equipment makers of the Sandlach industrial zone (SEW Usocome, Schaeffler, Siemens, Mars Wrigley), the retail chains of the Taubenhof commercial zone (Decathlon, Norauto, King Jouet, Action) and the potter-artisans of Soufflenheim and Betschdorf. Fast front-ends, multi-CMS e-commerce, ERP-connected B2B portals, RAG chatbots and semantic search — custom code, EU GDPR-compliant hosting, no vendor lock-in.",
+        hero: "Custom AI-augmented websites and SaaS platforms in Haguenau: Axion-IA.com builds sites and business applications for Alsace's densest industrial fabric, where one job in three is industrial (versus one in five regionally). We serve the Industry 4.0 manufacturers and equipment makers of the Sandlach industrial zone (SEW Usocome, Schaeffler, Siemens, Mars Wrigley), the retail chains of the Taubenhof commercial zone (Decathlon, Norauto, King Jouet, Action) and the potter-artisans of Soufflenheim and Betschdorf. Fast front-ends, multi-CMS e-commerce, ERP-connected B2B portals, RAG chatbots and semantic search — custom code, EU GDPR-compliant hosting, no vendor lock-in.",
         whyHere: [
           'An industrial basin dominated by automation and equipment makers: SEW Usocome (headquartered in Haguenau, gear motors and drive systems, awarded the "Industry of the Future Showcase" label), Schaeffler and Siemens committed to Industry 4.0 — we build technical portals, product configurators and B2B catalogues connected to their production systems.',
           "The Sandlach industrial zone concentrates nearly 5,000 industrial jobs (Mars Wrigley, Siemens, Schaeffler, SEW); there we deliver order-tracking platforms, supplier portals and quality interfaces wired into factory flows rather than mere brochure sites.",
@@ -216,7 +216,7 @@ export const HAGUENAU_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we receive a quote for a site in Haguenau?",
-            a: "We deliver a quote from 24 to 48 hours depending on project complexity. Williams then travels on site to Haguenau (TER station 15 minutes from Strasbourg, A4 via the D1340) for scoping before any development.",
+            a: "We deliver a quote from 24 to 48 hours depending on project complexity. Axion-IA.com works anywhere in France, on site or remotely, including in Haguenau, with a scoping phase before any development.",
           },
         ],
         guarantees:
@@ -227,27 +227,27 @@ export const HAGUENAU_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour un audit IA à Haguenau ?",
+      q: "Quels sont les tarifs Axion-IA.com pour un audit IA à Haguenau ?",
       a: "L'Audit sur place 4h sur site à Haguenau démarre à {{price:audit-flash|flat}}. Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, devis signé avant tout démarrage, sans abonnement.",
     },
     {
-      q: "Williams se déplace-t-il à Haguenau depuis Paris ?",
-      a: "Oui. Williams se déplace à Haguenau sous 5 jours ouvrés. L'accès s'effectue par la gare de Haguenau (TER toutes les 15 min depuis Strasbourg), l'A4 via la D1340 ou l'aéroport de Strasbourg-Entzheim à 40 km.",
+      q: "Vous déplacez-vous à Haguenau ?",
+      a: "Oui. Axion IA intervient partout en France, sur site ou à distance. Williams intervient à Haguenau sous 5 jours ouvrés.",
     },
     {
       q: "Quelles communes de l'agglomération haguenovienne couvrez-vous ?",
-      a: "Lors d'un déplacement à Haguenau, nous couvrons aussi la Communauté d'agglomération : Bischwiller, Schweighouse-sur-Moder, Brumath, Soufflenheim, Mertzwiller et Niederbronn-les-Bains, toutes accessibles en moins de 30 minutes.",
+      a: "Axion IA intervient partout en France, sur site ou à distance : à Haguenau comme dans la Communauté d'agglomération — Bischwiller, Schweighouse-sur-Moder, Brumath, Soufflenheim, Mertzwiller et Niederbronn-les-Bains.",
     },
     {
-      q: "Quels secteurs haguenoviens Axion-IA accompagne-t-il en priorité ?",
+      q: "Quels secteurs haguenoviens Axion-IA.com accompagne-t-il en priorité ?",
       a: "Nos cas d'usage les plus fréquents à Haguenau concernent les TPE-PME industrielles (métallurgie, plasturgie, agroalimentaire), les ETI équipementières, le commerce de gros, le commerce de détail centre-ville et le secteur santé/action sociale.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Haguenau ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Haguenau ?",
       a: "Toutes les automatisations livrées à Haguenau reposent sur du code custom hébergé en Europe (Python, Node, n8n self-host), avec minimisation des données, registre des traitements, AIPD si nécessaire et clauses sous-traitance RGPD signées avant démarrage.",
     },
     {
-      q: "Axion-IA propose-t-il du no-code aux entreprises de Haguenau ?",
+      q: "Axion-IA.com propose-t-il du no-code aux entreprises de Haguenau ?",
       a: "Non. Notre cabinet livre exclusivement du code custom (Python, Node.js, n8n self-host) — vos automatisations vous appartiennent, sans abonnement plateforme imposé ni risque de migration forcée.",
     },
   ],

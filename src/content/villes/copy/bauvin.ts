@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BAUVIN_COPY: VilleCopy = {
   pitchFr:
-    "Bauvin (59), commune du sud de la métropole lilloise dans le bassin minier du Nord, compte 5 249 habitants. Tissu TPE artisans, PME logistiques et industrielles, commerces de proximité, exploitations agricoles et professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Bauvin (59), commune du sud de la métropole lilloise dans le bassin minier du Nord, compte 5 249 habitants. Tissu TPE artisans, PME logistiques et industrielles, commerces de proximité, exploitations agricoles et professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Bauvin (59), commune du sud de la métropole lilloise dans le bassin minier du Nord, compte 5 249 habitants. Tissu TPE artisans, PME logistiques et industrielles, commerces de proximité, exploitations agricoles et professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Bauvin (59), commune du sud de la métropole lilloise dans le bassin minier du Nord, compte 5 249 habitants. Tissu TPE artisans, PME logistiques et industrielles, commerces de proximité, exploitations agricoles et professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bauvin (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME logistiques et industrielles, commerçants, exploitants agricoles, professions libérales et services aux entreprises du sud Lillois et bassin minier.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bauvin (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME logistiques et industrielles, commerçants, exploitants agricoles, professions libérales et services aux entreprises du sud Lillois et bassin minier.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bauvin (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME logistiques et industrielles, commerçants, exploitants agricoles, professions libérales et services aux entreprises du sud Lillois et bassin minier.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bauvin (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME logistiques et industrielles, commerçants, exploitants agricoles, professions libérales et services aux entreprises du sud Lillois et bassin minier.",
   seoHook: "artisanat rénovation & logistique transport",
   ecosystemFr:
     "Bauvin est au sud de Lille, entre la métropole lilloise et le bassin minier. Position stratégique entre Lille, Lens et Douai, proximité axes A1/A21. Économie mixte : TPE artisanat, PME logistiques, agriculture (plaine de la Deûle), commerces et professions libérales.",
@@ -48,8 +48,8 @@ export const BAUVIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bauvin et dans le sud Lillois ?",
-      a: "Oui, Axion-IA intervient à Bauvin et tout le sud de la métropole lilloise (Seclin, Provin, Annœullin, Houplin-Ancoisne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bauvin et dans le sud Lillois ?",
+      a: "Oui, Axion-IA.com intervient à Bauvin et tout le sud de la métropole lilloise (Seclin, Provin, Annœullin, Houplin-Ancoisne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME logistiques de l'axe A1/A21 ?",

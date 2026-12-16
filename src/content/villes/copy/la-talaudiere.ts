@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_TALAUDIERE_COPY: VilleCopy = {
   pitchFr:
-    "La Talaudière (42), commune en banlieue nord immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Position notable de zones d'activités. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA répond aux besoins des activités professionnelles présentes du nord stéphanois.",
+    "La Talaudière (42), commune en banlieue nord immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Position notable de zones d'activités. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes du nord stéphanois.",
   pitchEn:
-    "La Talaudière (42), commune en banlieue nord immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Position notable de zones d'activités. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA répond aux besoins des activités professionnelles présentes du nord stéphanois.",
+    "La Talaudière (42), commune en banlieue nord immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Position notable de zones d'activités. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes du nord stéphanois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Talaudière (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles zones d'activités, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Talaudière (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles zones d'activités, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Talaudière (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles zones d'activités, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Talaudière (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles zones d'activités, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
   seoHook: "tertiaires zones & industrielles diversifiées",
   ecosystemFr:
     "La Talaudière est intégrée à Saint-Étienne Métropole, en banlieue nord immédiate de Saint-Étienne. Position stratégique : zones d'activités notables (concentration PME tertiaires et industrielles diversifiées). Tissu péri-urbain mixte, TPE artisanat BTP, commerces de proximité, professions libérales.",
@@ -48,8 +48,8 @@ export const LA_TALAUDIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Talaudière et nord Saint-Étienne ?",
-      a: "Oui, Axion-IA intervient à La Talaudière et toute la banlieue nord stéphanoise (Saint-Étienne à 10 min, Sorbiers limitrophe, Villars). Consultants depuis Lyon (50 min) ou Saint-Étienne (10 min).",
+      q: "Axion-IA.com intervient-il à La Talaudière et nord Saint-Étienne ?",
+      a: "Oui, Axion-IA.com intervient à La Talaudière et dans toute la banlieue nord stéphanoise (Saint-Étienne, Sorbiers, Villars).",
     },
     {
       q: "Travaillez-vous avec les PME zones d'activités ?",
@@ -64,8 +64,8 @@ export const LA_TALAUDIERE_COPY: VilleCopy = {
       a: "Pour les professions libérales à La Talaudière, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : agents IA RDV, classification dossiers, CRM augmentés.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ou Saint-Étienne ?",
-      a: "Nos consultants viennent de Lyon (50 min) ou Saint-Étienne (10 min). Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à La Talaudière ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

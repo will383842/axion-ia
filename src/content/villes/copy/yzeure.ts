@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const YZEURE_COPY: VilleCopy = {
   pitchFr:
-    "Yzeure (03), commune en banlieue immédiate de Moulins dans l'Allier, est positionnée en Bourbonnais. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, agriculture bourbonnaise. Axion-IA collabore avec toutes les structures locales de l'agglomération moulinoise.",
+    "Yzeure (03), commune en banlieue immédiate de Moulins dans l'Allier, est positionnée en Bourbonnais. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, agriculture bourbonnaise. Axion-IA.com collabore avec toutes les structures locales de l'agglomération moulinoise.",
   pitchEn:
-    "Yzeure (03), commune en banlieue immédiate de Moulins dans l'Allier, est positionnée en Bourbonnais. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, agriculture bourbonnaise. Axion-IA collabore avec toutes les structures locales de l'agglomération moulinoise.",
+    "Yzeure (03), commune en banlieue immédiate de Moulins dans l'Allier, est positionnée en Bourbonnais. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, agriculture bourbonnaise. Axion-IA.com collabore avec toutes les structures locales de l'agglomération moulinoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yzeure (03). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Bourbonnais, agriculteurs/éleveurs, TPE artisans BTP, commerçants et services aux entreprises de l'agglomération moulinoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yzeure (03). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Bourbonnais, agriculteurs/éleveurs, TPE artisans BTP, commerçants et services aux entreprises de l'agglomération moulinoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yzeure (03). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Bourbonnais, agriculteurs/éleveurs, TPE artisans BTP, commerçants et services aux entreprises de l'agglomération moulinoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yzeure (03). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Bourbonnais, agriculteurs/éleveurs, TPE artisans BTP, commerçants et services aux entreprises de l'agglomération moulinoise.",
   seoHook: "TPE & PME Allier",
   ecosystemFr:
     "Yzeure est en banlieue de Moulins, Bourbonnais. Tissu PME tertiaires/industrielles, agriculture bourbonnaise (élevage charolais, grandes cultures), TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const YZEURE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Yzeure et agglomération Moulins ?",
-      a: "Oui, Axion-IA intervient à Yzeure et toute l'agglomération moulinoise (Moulins à 5 min, Avermes, Toulon-sur-Allier). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Yzeure et agglomération Moulins ?",
+      a: "Oui. Axion-IA.com intervient à Yzeure et dans toute l'agglomération moulinoise (Moulins, Avermes, Toulon-sur-Allier), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les éleveurs charolais ?",
@@ -65,7 +65,7 @@ export const YZEURE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Yzeure ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Yzeure, comme partout en France, ou à distance.",
     },
   ],
 };

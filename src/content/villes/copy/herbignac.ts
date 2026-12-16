@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HERBIGNAC_COPY: VilleCopy = {
   pitchFr:
-    "Herbignac (44), bourg du nord de la Brière en Loire-Atlantique, entre Guérande et Pontchâteau. Tissu TPE artisans et commerçants, PME services, exploitations agricoles, tourisme vert Brière, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du nord Brière.",
+    "Herbignac (44), bourg du nord de la Brière en Loire-Atlantique, entre Guérande et Pontchâteau. Tissu TPE artisans et commerçants, PME services, exploitations agricoles, tourisme vert Brière, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du nord Brière.",
   pitchEn:
-    "Herbignac (44), bourg du nord de la Brière en Loire-Atlantique, entre Guérande et Pontchâteau. Tissu TPE artisans et commerçants, PME services, exploitations agricoles, tourisme vert Brière, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du nord Brière.",
+    "Herbignac (44), bourg du nord de la Brière en Loire-Atlantique, entre Guérande et Pontchâteau. Tissu TPE artisans et commerçants, PME services, exploitations agricoles, tourisme vert Brière, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du nord Brière.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Herbignac (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services, exploitations agricoles, acteurs du tourisme vert en Brière, professions libérales et entreprises du nord Brière.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Herbignac (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services, exploitations agricoles, acteurs du tourisme vert en Brière, professions libérales et entreprises du nord Brière.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Herbignac (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services, exploitations agricoles, acteurs du tourisme vert en Brière, professions libérales et entreprises du nord Brière.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Herbignac (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME services, exploitations agricoles, acteurs du tourisme vert en Brière, professions libérales et entreprises du nord Brière.",
   seoHook: "TPE & PME Loire-Atlantique",
   ecosystemFr:
     "Herbignac est un bourg dynamique au nord du Parc naturel régional de Brière. Agriculture, artisanat, commerces de proximité et tourisme vert. Proximité Guérande (15 km) et La Baule. Tissu TPE artisans, exploitations agricoles, PME services et professions libérales.",
@@ -48,8 +48,8 @@ export const HERBIGNAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Herbignac et en Brière ?",
-      a: "Oui, Axion-IA intervient à Herbignac et tout le nord Brière (Guérande, Pontchâteau, Assérac, Saint-Lyphard). Consultants depuis Saint-Nazaire (25 min) ou Nantes (1h10). Couverture complète du secteur.",
+      q: "Axion-IA.com intervient-il à Herbignac et en Brière ?",
+      a: "Oui, Axion-IA.com intervient à Herbignac et tout le nord Brière (Guérande, Pontchâteau, Assérac, Saint-Lyphard). Nous intervenons partout en France, sur place ou à distance. Couverture complète du secteur.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles ?",

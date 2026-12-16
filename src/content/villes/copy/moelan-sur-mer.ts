@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOELAN_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Moëlan-sur-Mer (29), commune littorale du sud Finistère entre les rias du Belon et de l'Aven, est mondialement connue pour ses huîtres plates Belon. TPE ostréicoles, PME touristiques, artisans, commerces de bourg, professions libérales et exploitants agricoles composent son tissu économique. Axion-IA opère pour entreprises et indépendants du secteur des rias du Belon et de l'Aven.",
+    "Moëlan-sur-Mer (29), commune littorale du sud Finistère entre les rias du Belon et de l'Aven, est mondialement connue pour ses huîtres plates Belon. TPE ostréicoles, PME touristiques, artisans, commerces de bourg, professions libérales et exploitants agricoles composent son tissu économique. Axion-IA.com opère pour entreprises et indépendants du secteur des rias du Belon et de l'Aven.",
   pitchEn:
-    "Moëlan-sur-Mer (29), commune littorale du sud Finistère entre les rias du Belon et de l'Aven, est mondialement connue pour ses huîtres plates Belon. TPE ostréicoles, PME touristiques, artisans, commerces de bourg, professions libérales et exploitants agricoles composent son tissu économique. Axion-IA opère pour entreprises et indépendants du secteur des rias du Belon et de l'Aven.",
+    "Moëlan-sur-Mer (29), commune littorale du sud Finistère entre les rias du Belon et de l'Aven, est mondialement connue pour ses huîtres plates Belon. TPE ostréicoles, PME touristiques, artisans, commerces de bourg, professions libérales et exploitants agricoles composent son tissu économique. Axion-IA.com opère pour entreprises et indépendants du secteur des rias du Belon et de l'Aven.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moëlan-sur-Mer (29). Nous accompagnons tous types d'activités : TPE ostréicoles des rias du Belon et de l'Aven, PME touristiques, artisans, commerçants de bourg, professions libérales, exploitants agricoles et indépendants du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moëlan-sur-Mer (29). Nous accompagnons tous types d'activités : TPE ostréicoles des rias du Belon et de l'Aven, PME touristiques, artisans, commerçants de bourg, professions libérales, exploitants agricoles et indépendants du secteur.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moëlan-sur-Mer (29). Nous accompagnons tous types d'activités : TPE ostréicoles des rias du Belon et de l'Aven, PME touristiques, artisans, commerçants de bourg, professions libérales, exploitants agricoles et indépendants du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moëlan-sur-Mer (29). Nous accompagnons tous types d'activités : TPE ostréicoles des rias du Belon et de l'Aven, PME touristiques, artisans, commerçants de bourg, professions libérales, exploitants agricoles et indépendants du secteur.",
   seoHook: "huîtres Belon & tourisme littoral",
   ecosystemFr:
     "Moëlan-sur-Mer est une commune littorale du sud Finistère nichée entre les estuaires du Belon et de l'Aven. L'économie locale repose sur l'ostréiculture de renommée mondiale (huîtres plates Belon), le tourisme balnéaire et nautique (ports de Brigneau et Merrien), l'agriculture et l'artisanat. La commune bénéficie de la proximité de Quimperlé et du dynamisme touristique de la côte sud bretonne.",
@@ -48,8 +48,8 @@ export const MOELAN_SUR_MER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Moëlan-sur-Mer et sur la côte sud Finistère ?",
-      a: "Oui, Axion-IA intervient à Moëlan-sur-Mer et sur toute la côte sud Finistère (Riec-sur-Belon, Clohars-Carnoët, Névez, Pont-Aven). Déplacement depuis Quimperlé en 15 min, depuis Lorient en 35 min.",
+      q: "Axion-IA.com intervient-il à Moëlan-sur-Mer et sur la côte sud Finistère ?",
+      a: "Oui, Axion-IA.com intervient à Moëlan-sur-Mer et sur toute la côte sud Finistère (Riec-sur-Belon, Clohars-Carnoët, Névez, Pont-Aven). Nous nous déplaçons chez vous, partout en France.",
     },
     {
       q: "Travaillez-vous avec les ostréiculteurs et professionnels de la mer ?",
@@ -65,7 +65,7 @@ export const MOELAN_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Moëlan-sur-Mer ?",
-      a: "Nos consultants se déplacent depuis Quimperlé (15 min) ou Lorient (35 min). Gare TGV de Lorient sur la ligne Paris-Quimper.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

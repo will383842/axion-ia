@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VANNES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Vannes (55 000 habitants, préfecture du Morbihan) sur leurs projets d'intelligence artificielle : automatisation, agents conversationnels, refonte de processus métier. Capitale historique des Vénètes et porte d'entrée du Golfe du Morbihan, Vannes concentre un tissu économique singulier : nautisme de haut niveau (Multiplast, course au large IMOCA, refit-yachting Vannes-Conleau), agroalimentaire et cosmétique végétale (Cargill, écosystème Yves Rocher à La Gacilly), R&D pneumatiques (Michelin), services financiers (Crédit Mutuel ARKEA). Nos experts IA seniors interviennent sur site dans le centre historique, au parc de Laroiseau et autour de l'Université Bretagne Sud, avec une priorité claire aux TPE et PME — les ETI restent accompagnées en complément.",
+    "Axion-IA.com accompagne les TPE et PME de Vannes (55 000 habitants, préfecture du Morbihan) sur leurs projets d'intelligence artificielle : automatisation, agents conversationnels, refonte de processus métier. Capitale historique des Vénètes et porte d'entrée du Golfe du Morbihan, Vannes concentre un tissu économique singulier : nautisme de haut niveau (Multiplast, course au large IMOCA, refit-yachting Vannes-Conleau), agroalimentaire et cosmétique végétale (Cargill, écosystème Yves Rocher à La Gacilly), R&D pneumatiques (Michelin), services financiers (Crédit Mutuel ARKEA). Nos experts IA seniors interviennent sur site dans le centre historique, au parc de Laroiseau et autour de l'Université Bretagne Sud, avec une priorité claire aux TPE et PME — les ETI restent accompagnées en complément.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Vannes (55 000 habitants, préfecture du Morbihan) sur leurs projets d'intelligence artificielle : automatisation, agents conversationnels, refonte de processus métier. Capitale historique des Vénètes et porte d'entrée du Golfe du Morbihan, Vannes concentre un tissu économique singulier : nautisme de haut niveau (Multiplast, course au large IMOCA, refit-yachting Vannes-Conleau), agroalimentaire et cosmétique végétale (Cargill, écosystème Yves Rocher à La Gacilly), R&D pneumatiques (Michelin), services financiers (Crédit Mutuel ARKEA). Nos experts IA seniors interviennent sur site dans le centre historique, au parc de Laroiseau et autour de l'Université Bretagne Sud, avec une priorité claire aux TPE et PME — les ETI restent accompagnées en complément.",
+    "Axion-IA.com accompagne les TPE et PME de Vannes (55 000 habitants, préfecture du Morbihan) sur leurs projets d'intelligence artificielle : automatisation, agents conversationnels, refonte de processus métier. Capitale historique des Vénètes et porte d'entrée du Golfe du Morbihan, Vannes concentre un tissu économique singulier : nautisme de haut niveau (Multiplast, course au large IMOCA, refit-yachting Vannes-Conleau), agroalimentaire et cosmétique végétale (Cargill, écosystème Yves Rocher à La Gacilly), R&D pneumatiques (Michelin), services financiers (Crédit Mutuel ARKEA). Nos experts IA seniors interviennent sur site dans le centre historique, au parc de Laroiseau et autour de l'Université Bretagne Sud, avec une priorité claire aux TPE et PME — les ETI restent accompagnées en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE et PME de Vannes et du Golfe du Morbihan sur leurs chantiers d'intelligence artificielle (audit, interventions sur site, implémentation, accompagnement un-à-un, sites web augmentés). Nous couvrons Vannes intra-muros, le parc d'activités de Laroiseau, le cluster nautique de Vannes-Conleau, ainsi que les communes du Golfe (Séné, Arradon, Ploeren, Sarzeau) et la zone d'influence Lorient-Auray. Les ETI locales sont accompagnées en complément, après les TPE/PME. Tarifs publics consultables sur la page Pricing, sans devis opaque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE et PME de Vannes et du Golfe du Morbihan sur leurs chantiers d'intelligence artificielle (audit, interventions sur site, implémentation, accompagnement un-à-un, sites web augmentés). Nous couvrons Vannes intra-muros, le parc d'activités de Laroiseau, le cluster nautique de Vannes-Conleau, ainsi que les communes du Golfe (Séné, Arradon, Ploeren, Sarzeau) et la zone d'influence Lorient-Auray. Les ETI locales sont accompagnées en complément, après les TPE/PME. Tarifs publics consultables sur la page Pricing, sans devis opaque.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE et PME de Vannes et du Golfe du Morbihan sur leurs chantiers d'intelligence artificielle (audit, interventions sur site, implémentation, accompagnement un-à-un, sites web augmentés). Nous couvrons Vannes intra-muros, le parc d'activités de Laroiseau, le cluster nautique de Vannes-Conleau, ainsi que les communes du Golfe (Séné, Arradon, Ploeren, Sarzeau) et la zone d'influence Lorient-Auray. Les ETI locales sont accompagnées en complément, après les TPE/PME. Tarifs publics consultables sur la page Pricing, sans devis opaque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE et PME de Vannes et du Golfe du Morbihan sur leurs chantiers d'intelligence artificielle (audit, interventions sur site, implémentation, accompagnement un-à-un, sites web augmentés). Nous couvrons Vannes intra-muros, le parc d'activités de Laroiseau, le cluster nautique de Vannes-Conleau, ainsi que les communes du Golfe (Séné, Arradon, Ploeren, Sarzeau) et la zone d'influence Lorient-Auray. Les ETI locales sont accompagnées en complément, après les TPE/PME. Tarifs publics consultables sur la page Pricing, sans devis opaque.",
   seoHook: "nautisme, agro & Golfe",
   ecosystemFr:
     "Vannes structure un écosystème économique atypique pour une préfecture de 55 000 habitants. La filière nautique y est de classe mondiale : chantier Multiplast (multicoques IMOCA, Ultim, Class40), refit et équipementiers à Vannes-Conleau, course au large soutenue par les acteurs régionaux. L'agroalimentaire et la cosmétique végétale rayonnent depuis La Gacilly (écosystème Yves Rocher) et Cargill. Michelin opère un centre R&D pneumatiques tourisme à Vannes. Le Crédit Mutuel ARKEA y a un ancrage régional fort. Le tourisme côtier (Golfe du Morbihan, Quiberon, Carnac), le BTP (résidences secondaires) et le commerce du centre historique médiéval complètent un tissu très TPE/PME, irrigué par l'Université Bretagne Sud (UBS).",
@@ -53,7 +53,7 @@ export const VANNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Vannes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Sur un territoire qui a vu naître des éditeurs SaaS comme MGDIS (dématérialisation des aides publiques) ou Medaviz (télémédecine) et qui ouvre en 2025 son campus cyberdéfense & data science au PIBS, nous travaillons avec une exigence cyber et RGPD native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vannes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Vannes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Sur un territoire qui a vu naître des éditeurs SaaS comme MGDIS (dématérialisation des aides publiques) ou Medaviz (télémédecine) et qui ouvre en 2025 son campus cyberdéfense & data science au PIBS, nous travaillons avec une exigence cyber et RGPD native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vannes, itérations à distance.",
         whyHere: [
           "Tissu SaaS vannetais réel : édition logicielle pour le secteur public (MGDIS, PIBS de Kerino), e-santé/télémédecine (Medaviz), groupes numériques comme Dimood, le tout accompagné par la technopole VIPE.",
           "Exigence cyber native : Vannes abrite l'ENSIBS (école d'ingénieurs cybersécurité), son Cyber Security Center équipé de la CyberRange Airbus, et le campus cyber & data science de 16 M€ ouvrant en 2025 — nous calons nos sites et SaaS sur ces standards (SecNumCloud, hébergement souverain).",
@@ -110,7 +110,7 @@ export const VANNES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit, pour les groupes régionaux type Crédit Mutuel ARKEA ou les acteurs industriels du Morbihan (Michelin R&D).",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit, pour les groupes régionaux type Crédit Mutuel ARKEA ou les acteurs industriels du Morbihan (Michelin R&D).",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const VANNES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et durcissement sécurité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, compatible exigences SecNumCloud), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin Vannes-Lorient-Auray ou repris en interne, en lien avec les compétences cyber et data formées localement.",
       },
       en: {
-        hero: "In Vannes, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. On a territory that gave rise to SaaS publishers such as MGDIS (public-aid digitalisation) and Medaviz (telemedicine), and which opens its cyberdefence & data science campus at PIBS in 2025, we work with native cyber and GDPR requirements. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Vannes kick-off, remote iterations.",
+        hero: "In Vannes, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. On a territory that gave rise to SaaS publishers such as MGDIS (public-aid digitalisation) and Medaviz (telemedicine), and which opens its cyberdefence & data science campus at PIBS in 2025, we work with native cyber and GDPR requirements. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Vannes kick-off, remote iterations.",
         whyHere: [
           "A real Vannes SaaS fabric: public-sector software publishing (MGDIS, PIBS in Kerino), e-health/telemedicine (Medaviz), digital groups such as Dimood, all supported by the VIPE technopole.",
           "Native cyber requirement: Vannes hosts ENSIBS (cybersecurity engineering school), its Cyber Security Center equipped with the Airbus CyberRange, and the 16 M€ cyber & data science campus opening in 2025 — we align our sites and SaaS with these standards (SecNumCloud, sovereign hosting).",
@@ -196,7 +196,7 @@ export const VANNES_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team, for regional groups such as Crédit Mutuel ARKEA or Morbihan industrial players (Michelin R&D).",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team, for regional groups such as Crédit Mutuel ARKEA or Morbihan industrial players (Michelin R&D).",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const VANNES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il auprès des TPE et PME de Vannes ?",
+      q: "Axion-IA.com intervient-il auprès des TPE et PME de Vannes ?",
       a: "Oui, notre priorité claire à Vannes est l'accompagnement des TPE puis des PME du Morbihan, dans tous les secteurs présents : nautisme, agroalimentaire, tourisme côtier, BTP, commerce du centre historique, services aux entreprises. Les ETI locales sont accompagnées en complément.",
     },
     {
@@ -241,8 +241,8 @@ export const VANNES_COPY: VilleCopy = {
       a: "Nous intervenons dans Vannes intra-muros et dans toutes les communes du Golfe : Séné, Arradon, Ploeren, Saint-Avé, Theix-Noyalo, Sarzeau et la presqu'île de Rhuys, ainsi qu'à Auray, Lorient et dans le sud-Morbihan plus largement.",
     },
     {
-      q: "Comment rejoindre vos clients vannetais ?",
-      a: "Vannes est reliée à Paris-Montparnasse par TGV en 2 h 45, gare en centre-ville. L'aéroport Lorient Bretagne Sud (50 km) et Rennes-Saint-Jacques (110 km) complètent la desserte. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Intervenez-vous auprès des entreprises vannetaises ?",
+      a: "Oui. Axion IA intervient à Vannes comme partout en France, sur place ou à distance.",
     },
     {
       q: "L'Université Bretagne Sud joue-t-elle un rôle dans l'écosystème IA local ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_CRAU_COPY: VilleCopy = {
   pitchFr:
-    "La Crau (83), commune de l'agglomération toulonnaise, compte près de 19 600 habitants. Agriculture maraîchère, viticulture Côtes de Provence, zones d'activités tournées vers Toulon est, tissu de TPE artisanales, PME agroalimentaires, commerces et services. Axion-IA accompagne tout le tissu professionnel local.",
+    "La Crau (83), commune de l'agglomération toulonnaise, compte près de 19 600 habitants. Agriculture maraîchère, viticulture Côtes de Provence, zones d'activités tournées vers Toulon est, tissu de TPE artisanales, PME agroalimentaires, commerces et services. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "La Crau (83), commune de l'agglomération toulonnaise, compte près de 19 600 habitants. Agriculture maraîchère, viticulture Côtes de Provence, zones d'activités tournées vers Toulon est, tissu de TPE artisanales, PME agroalimentaires, commerces et services. Axion-IA accompagne tout le tissu professionnel local.",
+    "La Crau (83), commune de l'agglomération toulonnaise, compte près de 19 600 habitants. Agriculture maraîchère, viticulture Côtes de Provence, zones d'activités tournées vers Toulon est, tissu de TPE artisanales, PME agroalimentaires, commerces et services. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Crau (83). Nous accompagnons tous types d'activités : TPE maraîchers et artisans, PME viticoles et agroalimentaires Côtes de Provence, commerces, professions libérales et services de l'agglo Toulon est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Crau (83). Nous accompagnons tous types d'activités : TPE maraîchers et artisans, PME viticoles et agroalimentaires Côtes de Provence, commerces, professions libérales et services de l'agglo Toulon est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Crau (83). Nous accompagnons tous types d'activités : TPE maraîchers et artisans, PME viticoles et agroalimentaires Côtes de Provence, commerces, professions libérales et services de l'agglo Toulon est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Crau (83). Nous accompagnons tous types d'activités : TPE maraîchers et artisans, PME viticoles et agroalimentaires Côtes de Provence, commerces, professions libérales et services de l'agglo Toulon est.",
   seoHook: "agriculture maraîchère & viticulture côtes",
   ecosystemFr:
     "La Crau est un pôle économique de l'est toulonnais, mêlant agriculture maraîchère, viticulture Côtes de Provence et zones d'activités. Tissu de TPE, PME agroalimentaires et commerces de proximité. Toulon à 15 min, Hyères à 10 min, A57 et A570 directes.",
@@ -48,8 +48,8 @@ export const LA_CRAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Crau et dans l'agglo Toulon est ?",
-      a: "Oui, Axion-IA intervient à La Crau et dans toute l'agglo Toulon est (Hyères, La Garde, La Valette, Solliès). Consultants accessibles en 15 min depuis Toulon et 12 min depuis l'aéroport Toulon-Hyères.",
+      q: "Axion-IA.com intervient-il à La Crau et dans l'agglo Toulon est ?",
+      a: "Oui, Axion-IA.com intervient à La Crau et dans toute l'agglo Toulon est (Hyères, La Garde, La Valette, Solliès). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les domaines viticoles de La Crau ?",
@@ -65,7 +65,7 @@ export const LA_CRAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à La Crau ?",
-      a: "Nos consultants interviennent depuis Toulon (15 min) ou l'aéroport Toulon-Hyères (12 min). Déplacement sur site dans vos locaux professionnels, exploitation, domaine ou commerce. Agglo Toulon est bien desservie.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Sur site, nous travaillons dans vos locaux professionnels, votre exploitation, votre domaine ou votre commerce.",
     },
   ],
 };

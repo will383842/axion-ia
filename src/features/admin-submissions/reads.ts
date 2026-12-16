@@ -114,6 +114,12 @@ export interface SubmissionListItem {
    */
   pretASignerLe: string | null;
   /**
+   * details.contratDemande.le — le candidat a cliqué « Je souhaite devenir apporteur d'affaires –
+   * recevoir mon contrat » dans l'e-mail « après notre échange » (ISO). Pour une liste regroupée par
+   * personne : la demande la plus RÉCENTE de toutes ses lignes (`listerPersonnesApporteurs`).
+   */
+  contratDemandeLe: string | null;
+  /**
    * Combien de lignes la MÊME personne occupe dans ce périmètre (≥ 1).
    *
    * 🔑 `1` pour toute liste non regroupée : le champ dit toujours la vérité,
@@ -143,6 +149,242 @@ export interface SubmissionListResult {
   transmissionPartnersOuverte: boolean;
 }
 
+// Plafond partagé par les deux lectures en mémoire (recherche, regroupement
+// par personne). Une boîte admin ne l'approche pas : voir la mesure R1.
+const SCAN_CAP = 2000;
+
+// Sélection partagée liste + recherche.
+const SELECT_LISTE = {
+  id: true,
+  type: true,
+  status: true,
+  locale: true,
+  companyName: true,
+  contactName: true,
+  contactEmail: true,
+  contactPhone: true,
+  sector: true,
+  assignedTo: true,
+  submittedAt: true,
+  replyCount: true,
+  needsAttention: true,
+  archivedAt: true,
+  deletedAt: true,
+  lastRepliedAt: true,
+  contactEmailHash: true,
+  // Form v2 — `details` JSON contient unifiedType (le champ `type` DB n'a que
+  // 5 valeurs enum, vs 12 types unifiés).
+  details: true,
+  // Dernière reply → lastReplyStatus (badge "Échec envoi").
+  replies: {
+    orderBy: { repliedAt: "desc" },
+    take: 1,
+    select: { deliveryStatus: true },
+  },
+} satisfies Prisma.SubmissionSelect;
+
+/** `details.contratDemande.le` s'il est une date lisible (ISO), sinon `null`. */
+function contratDemandeDe(details: Record<string, unknown> | null): string | null {
+  const d = details?.["contratDemande"];
+  const le = d && typeof d === "object" ? (d as { le?: unknown }).le : undefined;
+  return typeof le === "string" && !Number.isNaN(Date.parse(le)) ? le : null;
+}
+
+// Mappe une ligne DB → SubmissionListItem. DÉCHIFFRE le PII : contactName /
+// contactEmail sont stockés chiffrés (enc:v1) par le formulaire ; decryptPii
+// est un no-op sur les valeurs en clair (leads chatbot) → sûr partout.
+const mapRow = (s: Prisma.SubmissionGetPayload<{ select: typeof SELECT_LISTE }>) => {
+  const details =
+    s.details && typeof s.details === "object" && !Array.isArray(s.details)
+      ? (s.details as Record<string, unknown>)
+      : null;
+  const unifiedType =
+    details && typeof details.unifiedType === "string" ? details.unifiedType : null;
+  const subType = details && typeof details.subType === "string" ? details.subType : null;
+  const origine = details && typeof details.origine === "string" ? details.origine : null;
+  const sansSuiteAt =
+    details && typeof details.sansSuiteAt === "string" ? details.sansSuiteAt : null;
+  const pretASignerLe =
+    details && typeof details.pretASignerAt === "string" ? details.pretASignerAt : null;
+  const contratDemandeLe = contratDemandeDe(details);
+  const rawMessage = details && typeof details.message === "string" ? details.message.trim() : "";
+  return {
+    id: s.id,
+    type: s.type,
+    status: s.status,
+    locale: s.locale,
+    companyName: s.companyName,
+    contactName: decryptPii(s.contactName),
+    contactEmail: decryptPii(s.contactEmail),
+    contactPhone: s.contactPhone ? decryptPii(s.contactPhone) : null,
+    messageExtrait: rawMessage
+      ? rawMessage.length > 300
+        ? `${rawMessage.slice(0, 300)}…`
+        : rawMessage
+      : null,
+    sector: s.sector,
+    assignedTo: s.assignedTo,
+    submittedAt: s.submittedAt,
+    replyCount: s.replyCount,
+    needsAttention: s.needsAttention,
+    archivedAt: s.archivedAt,
+    deletedAt: s.deletedAt,
+    lastRepliedAt: s.lastRepliedAt,
+    lastReplyStatus: s.replies[0]?.deliveryStatus ?? null,
+    unifiedType,
+    subType,
+    origine,
+    sansSuiteAt,
+    pretASignerLe,
+    contratDemandeLe,
+    lignesDeLaPersonne: 1,
+    etape: null,
+    prenomSeul: details?.["vsl"] !== undefined && details?.["vsl"] !== null,
+  };
+};
+
+/**
+ * **TOUTES les personnes du périmètre apporteurs**, une ligne par personne, sans
+ * pagination (plafond de lecture : 2000 lignes). `listSubmissions` la découpe en
+ * pages ; la liste par étape (`liste-apporteurs-par-etape.ts`) en a besoin entière
+ * pour compter et filtrer AVANT de découper.
+ *
+ * ── UNE LIGNE PAR PERSONNE ───────────────────────────────────────────────
+ *
+ * La console montrait une ligne par FORMULAIRE : une personne qui laisse ses
+ * cinq champs, revient valider l'écran 1, puis envoie son dossier complet
+ * occupait trois lignes. Mesuré le 19/09 (R2) : 2 personnes sur 2 lignes.
+ *
+ * 🔑 REGROUPEMENT EN MÉMOIRE, ET C'EST UN CHOIX MESURÉ. Un `groupBy` SQL
+ * paginerait en base, mais il rassemblerait TOUS les `contactEmailHash` nuls
+ * dans un seul groupe — c'est-à-dire cinq personnes distinctes fondues en une
+ * (R3 : 5 lignes sur 17 sans empreinte). La population entière du périmètre
+ * tient en 17 lignes, et grandit de 5 à 8 par mois (R1) : le plafond de 2000
+ * laisse vingt ans de marge, et le jour où il serait atteint la liste serait
+ * TRONQUÉE, pas fausse.
+ *
+ * Avec une recherche libre, on filtre d'abord en mémoire (texte déchiffré), puis on
+ * regroupe de la même façon : les compteurs comptent des personnes.
+ */
+export interface OptionsPersonnesApporteurs {
+  /** Personnes (clé = empreinte d'e-mail, sinon `id:<id>`) à ne pas rendre : déjà dans les actifs. */
+  readonly exclureCles?: ReadonlySet<string>;
+  /** Ne garder que les personnes dont la ligne représentative est rangée (archivée). */
+  readonly seulementRangees?: boolean;
+}
+
+/** La clé d'une personne : l'empreinte quand elle existe, l'identifiant sinon. */
+const clePersonne = (l: { id: string; contactEmailHash: string | null }): string =>
+  l.contactEmailHash ?? `id:${l.id}`;
+
+/**
+ * Les clés des personnes d'une vue, SANS déchiffrer (on ne lit que l'id et
+ * l'empreinte). Ignore la recherche libre : sert à savoir « cette personne est-elle
+ * déjà dans les actifs ? », pas à filtrer un texte.
+ */
+export async function clesPersonnesApporteurs(parsed: ListSubmissionsInput): Promise<Set<string>> {
+  const lignes = await prisma.submission.findMany({
+    where: buildSubmissionsWhere({ ...parsed, search: undefined }),
+    take: SCAN_CAP,
+    select: { id: true, contactEmailHash: true },
+  });
+  return new Set(lignes.map(clePersonne));
+}
+
+/**
+ * Combien de personnes dans une vue, sans déchiffrer quoi que ce soit (même
+ * regroupement que `listerPersonnesApporteurs`, mais on ne lit que l'id,
+ * l'empreinte et `archivedAt`). Avec une recherche libre, le texte est chiffré :
+ * on retombe sur la lecture complète (seul cas coûteux, volontaire).
+ */
+export async function compterPersonnesApporteurs(
+  parsed: ListSubmissionsInput,
+  options: OptionsPersonnesApporteurs = {},
+): Promise<number> {
+  if (normalizeSearch(parsed.search)) {
+    return (await listerPersonnesApporteurs(parsed, options)).length;
+  }
+  const lignes = await prisma.submission.findMany({
+    where: buildSubmissionsWhere(parsed),
+    orderBy: { submittedAt: parsed.tri === "ancien" ? "asc" : "desc" },
+    take: SCAN_CAP,
+    select: { id: true, contactEmailHash: true, archivedAt: true },
+  });
+  const premiere = new Map<string, { archivedAt: Date | null }>();
+  for (const l of lignes) {
+    const cle = clePersonne(l);
+    if (!premiere.has(cle)) premiere.set(cle, l);
+  }
+  let n = 0;
+  for (const [cle, l] of premiere) {
+    if (options.exclureCles?.has(cle)) continue;
+    if (options.seulementRangees && l.archivedAt === null) continue;
+    n += 1;
+  }
+  return n;
+}
+
+export async function listerPersonnesApporteurs(
+  parsed: ListSubmissionsInput,
+  options: OptionsPersonnesApporteurs = {},
+): Promise<SubmissionListItem[]> {
+  const where = buildSubmissionsWhere(parsed);
+  const searchQ = normalizeSearch(parsed.search);
+  const lignes = await prisma.submission.findMany({
+    where,
+    orderBy: { submittedAt: parsed.tri === "ancien" ? "asc" : "desc" },
+    take: SCAN_CAP,
+    select: SELECT_LISTE,
+  });
+
+  // Clé : l'empreinte quand elle existe, l'identifiant sinon. 🔑 Se replier
+  // sur l'id isole la ligne au lieu de la confondre avec les autres orphelines
+  // — une personne de trop vaut mieux que deux personnes fondues en une.
+  const cleDe = (l: (typeof lignes)[number]): string => clePersonne(l);
+
+  // Avec une recherche, on trouve d'abord les PERSONNES dont une ligne correspond (texte
+  // déchiffré), puis on regroupe TOUTES les lignes de ces personnes : l'étape la plus avancée
+  // ne dépend pas de la ligne qui a répondu à la recherche, et la personne est comptée une fois.
+  const clesTrouvees = searchQ
+    ? new Set(lignes.filter((l) => matchSubmissionSearch(mapRow(l), searchQ)).map(cleDe))
+    : null;
+
+  const groupes = new Map<string, typeof lignes>();
+  for (const l of lignes) {
+    const cle = cleDe(l);
+    if (clesTrouvees && !clesTrouvees.has(cle)) continue;
+    const g = groupes.get(cle);
+    if (g) g.push(l);
+    else groupes.set(cle, [l]);
+  }
+
+  // `lignes` est déjà trié selon `tri` : le premier élément de chaque groupe est
+  // la ligne la plus récente (ou la plus ancienne), et l'ordre d'insertion des
+  // groupes suit celui des personnes. Rien à retrier.
+  // Avec une recherche, la ligne montrée est la première qui CORRESPOND (pas une autre ligne de la
+  // même personne) ; l'étape, elle, reste calculée sur toutes les lignes du groupe.
+  const gardes = [...groupes.entries()].filter(
+    ([cle, g]) =>
+      !options.exclureCles?.has(cle) && (!options.seulementRangees || g[0]!.archivedAt !== null),
+  );
+  return gardes.map(([, g]) => {
+    const montree =
+      (searchQ ? g.find((l) => matchSubmissionSearch(mapRow(l), searchQ)) : undefined) ?? g[0]!;
+    // La demande de contrat vit sur la ligne qui a reçu l'e-mail, pas forcément sur la ligne montrée :
+    // on lit TOUTES les lignes de la personne, la plus récente l'emporte.
+    const demandes = g
+      .map((l) => contratDemandeDe(l.details as Record<string, unknown> | null))
+      .filter((x): x is string => x !== null)
+      .sort();
+    return {
+      ...mapRow(montree),
+      contratDemandeLe: demandes.length > 0 ? (demandes[demandes.length - 1] as string) : null,
+      lignesDeLaPersonne: g.length,
+      etape: etapeLaPlusAvancee(g),
+    };
+  });
+}
+
 /**
  * **LE CORPS DE `listSubmissionsAction`, MOT POUR MOT, MOINS SA GARDE.**
  *
@@ -162,138 +404,16 @@ export async function listSubmissions(
   // `contactName` sont chiffrés au repos (AES-GCM, IV aléatoire → non
   // déterministe), donc un `contains` SQL ne matche jamais. On filtre en mémoire
   // après déchiffrement (voir plus bas). `companyName` reste en clair.
-  // Plafond partagé par les deux lectures en mémoire (recherche, regroupement
-  // par personne). Une boîte admin ne l'approche pas : voir la mesure R1.
-  const SCAN_CAP = 2000;
-
   const where = buildSubmissionsWhere(parsed);
-
-  // Sélection partagée liste + recherche.
-  const select = {
-    id: true,
-    type: true,
-    status: true,
-    locale: true,
-    companyName: true,
-    contactName: true,
-    contactEmail: true,
-    contactPhone: true,
-    sector: true,
-    assignedTo: true,
-    submittedAt: true,
-    replyCount: true,
-    needsAttention: true,
-    archivedAt: true,
-    deletedAt: true,
-    lastRepliedAt: true,
-    contactEmailHash: true,
-    // Form v2 — `details` JSON contient unifiedType (le champ `type` DB n'a que
-    // 5 valeurs enum, vs 12 types unifiés).
-    details: true,
-    // Dernière reply → lastReplyStatus (badge "Échec envoi").
-    replies: {
-      orderBy: { repliedAt: "desc" },
-      take: 1,
-      select: { deliveryStatus: true },
-    },
-  } satisfies Prisma.SubmissionSelect;
-
-  // Mappe une ligne DB → SubmissionListItem. DÉCHIFFRE le PII : contactName /
-  // contactEmail sont stockés chiffrés (enc:v1) par le formulaire ; decryptPii
-  // est un no-op sur les valeurs en clair (leads chatbot) → sûr partout.
-  const mapRow = (s: Prisma.SubmissionGetPayload<{ select: typeof select }>) => {
-    const details =
-      s.details && typeof s.details === "object" && !Array.isArray(s.details)
-        ? (s.details as Record<string, unknown>)
-        : null;
-    const unifiedType =
-      details && typeof details.unifiedType === "string" ? details.unifiedType : null;
-    const subType = details && typeof details.subType === "string" ? details.subType : null;
-    const origine = details && typeof details.origine === "string" ? details.origine : null;
-    const sansSuiteAt =
-      details && typeof details.sansSuiteAt === "string" ? details.sansSuiteAt : null;
-    const pretASignerLe =
-      details && typeof details.pretASignerAt === "string" ? details.pretASignerAt : null;
-    const rawMessage = details && typeof details.message === "string" ? details.message.trim() : "";
-    return {
-      id: s.id,
-      type: s.type,
-      status: s.status,
-      locale: s.locale,
-      companyName: s.companyName,
-      contactName: decryptPii(s.contactName),
-      contactEmail: decryptPii(s.contactEmail),
-      contactPhone: s.contactPhone ? decryptPii(s.contactPhone) : null,
-      messageExtrait: rawMessage
-        ? rawMessage.length > 300
-          ? `${rawMessage.slice(0, 300)}…`
-          : rawMessage
-        : null,
-      sector: s.sector,
-      assignedTo: s.assignedTo,
-      submittedAt: s.submittedAt,
-      replyCount: s.replyCount,
-      needsAttention: s.needsAttention,
-      archivedAt: s.archivedAt,
-      deletedAt: s.deletedAt,
-      lastRepliedAt: s.lastRepliedAt,
-      lastReplyStatus: s.replies[0]?.deliveryStatus ?? null,
-      unifiedType,
-      subType,
-      origine,
-      sansSuiteAt,
-      pretASignerLe,
-      lignesDeLaPersonne: 1,
-      etape: null,
-      prenomSeul: details?.["vsl"] !== undefined && details?.["vsl"] !== null,
-    };
-  };
+  const select = SELECT_LISTE;
 
   const searchQ = normalizeSearch(parsed.search);
 
   let mapped: ReturnType<typeof mapRow>[];
   let total: number;
   // ── UNE LIGNE PAR PERSONNE, sur le seul périmètre apporteurs ───────────
-  //
-  // La console montrait une ligne par FORMULAIRE : une personne qui laisse ses
-  // cinq champs, revient valider l'écran 1, puis envoie son dossier complet
-  // occupait trois lignes. Mesuré le 19/09 (R2) : 2 personnes sur 2 lignes.
-  //
-  // 🔑 REGROUPEMENT EN MÉMOIRE, ET C'EST UN CHOIX MESURÉ. Un `groupBy` SQL
-  // paginerait en base, mais il rassemblerait TOUS les `contactEmailHash` nuls
-  // dans un seul groupe — c'est-à-dire cinq personnes distinctes fondues en une
-  // (R3 : 5 lignes sur 17 sans empreinte). La population entière du périmètre
-  // tient en 17 lignes, et grandit de 5 à 8 par mois (R1) : le plafond de 2000
-  // laisse vingt ans de marge, et le jour où il serait atteint la liste serait
-  // TRONQUÉE, pas fausse.
   if (parsed.perimetre === "apporteurs" && !searchQ) {
-    const lignes = await prisma.submission.findMany({
-      where,
-      orderBy: { submittedAt: parsed.tri === "ancien" ? "asc" : "desc" },
-      take: SCAN_CAP,
-      select,
-    });
-
-    // Clé : l'empreinte quand elle existe, l'identifiant sinon. 🔑 Se replier
-    // sur l'id isole la ligne au lieu de la confondre avec les autres orphelines
-    // — une personne de trop vaut mieux que deux personnes fondues en une.
-    const groupes = new Map<string, typeof lignes>();
-    for (const l of lignes) {
-      const cle = l.contactEmailHash ?? `id:${l.id}`;
-      const g = groupes.get(cle);
-      if (g) g.push(l);
-      else groupes.set(cle, [l]);
-    }
-
-    // `lignes` est déjà trié du plus récent au plus ancien : le premier élément
-    // de chaque groupe est donc la ligne la plus récente, et l'ordre
-    // d'insertion des groupes suit celui des personnes. Rien à retrier.
-    const personnes = [...groupes.values()].map((g) => ({
-      ...mapRow(g[0]!),
-      lignesDeLaPersonne: g.length,
-      etape: etapeLaPlusAvancee(g),
-    }));
-
+    const personnes = await listerPersonnesApporteurs(parsed);
     const debut = (parsed.page - 1) * parsed.pageSize;
     return {
       items: personnes.slice(debut, debut + parsed.pageSize),

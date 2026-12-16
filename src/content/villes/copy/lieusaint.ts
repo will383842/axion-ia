@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LIEUSAINT_COPY: VilleCopy = {
   pitchFr:
-    "Lieusaint (77), commune de Seine-et-Marne au coeur de la ville nouvelle de Sénart, accueille le Carré Sénart, l'un des plus grands centres commerciaux d'Île-de-France. Zones d'activités commerciales et logistiques, TPE artisans et prestataires, PME distribution et services, commerçants et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Lieusaint (77), commune de Seine-et-Marne au coeur de la ville nouvelle de Sénart, accueille le Carré Sénart, l'un des plus grands centres commerciaux d'Île-de-France. Zones d'activités commerciales et logistiques, TPE artisans et prestataires, PME distribution et services, commerçants et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Lieusaint (77), commune de Seine-et-Marne au coeur de la ville nouvelle de Sénart, accueille le Carré Sénart, l'un des plus grands centres commerciaux d'Île-de-France. Zones d'activités commerciales et logistiques, TPE artisans et prestataires, PME distribution et services, commerçants et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Lieusaint (77), commune de Seine-et-Marne au coeur de la ville nouvelle de Sénart, accueille le Carré Sénart, l'un des plus grands centres commerciaux d'Île-de-France. Zones d'activités commerciales et logistiques, TPE artisans et prestataires, PME distribution et services, commerçants et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lieusaint (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME distribution et logistique du pôle Carré Sénart, commerçants, professions libérales et entreprises de services du sud Seine-et-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lieusaint (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME distribution et logistique du pôle Carré Sénart, commerçants, professions libérales et entreprises de services du sud Seine-et-Marne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lieusaint (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME distribution et logistique du pôle Carré Sénart, commerçants, professions libérales et entreprises de services du sud Seine-et-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lieusaint (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME distribution et logistique du pôle Carré Sénart, commerçants, professions libérales et entreprises de services du sud Seine-et-Marne. Audit sur place sur mesure.",
   seoHook: "commerce grande & logistique transport",
   ecosystemFr:
     "Lieusaint est le coeur économique de la ville nouvelle de Sénart avec le Carré Sénart, l'un des plus grands centres commerciaux d'Île-de-France (plus de 200 enseignes). Le pôle d'activités concentre distribution, logistique et services. Tissu TPE artisans, PME commerciales, prestataires et professions libérales. Communes voisines : Savigny-le-Temple, Moissy-Cramayel, Nandy, Réau.",
@@ -48,8 +48,8 @@ export const LIEUSAINT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lieusaint et dans le secteur Sénart ?",
-      a: "Oui, Axion-IA intervient à Lieusaint et dans tout le secteur Sénart (Savigny-le-Temple, Moissy-Cramayel, Nandy, Réau, Combs-la-Ville). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Lieusaint et dans le secteur Sénart ?",
+      a: "Oui, Axion-IA.com intervient à Lieusaint et dans tout le secteur Sénart (Savigny-le-Temple, Moissy-Cramayel, Nandy, Réau, Combs-la-Ville). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Lieusaint ?",
@@ -64,8 +64,8 @@ export const LIEUSAINT_COPY: VilleCopy = {
       a: "Oui, nos interventions IA sur site à Lieusaint sont adaptées aux TPE artisans et commerces. Formats demi-journée ou journée complète, vos équipes repartent autonomes sur les outils IA configurés métier.",
     },
     {
-      q: "Comment accédez-vous à Lieusaint depuis Paris ?",
-      a: "Nos consultants rejoignent Lieusaint en 40 min depuis Paris Gare de Lyon (RER D, station Lieusaint-Moissy). Accès direct A5 et Francilienne N104.",
+      q: "Comment se déroule une mission à Lieusaint ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Lieusaint, comme partout en France, ou à distance.",
     },
   ],
 };

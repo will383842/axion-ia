@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COMBOURG_COPY: VilleCopy = {
   pitchFr:
-    "Combourg (35), petite ville du nord de l'Ille-et-Vilaine célèbre pour son château où vécut Chateaubriand, conjugue tourisme patrimonial et tissu économique rural. TPE artisans, commerces de bourg, PME de services, professions libérales, exploitants agricoles (polyculture-élevage laitier) et acteurs tourisme littéraire. Axion-IA accompagne entreprises et indépendants.",
+    "Combourg (35), petite ville du nord de l'Ille-et-Vilaine célèbre pour son château où vécut Chateaubriand, conjugue tourisme patrimonial et tissu économique rural. TPE artisans, commerces de bourg, PME de services, professions libérales, exploitants agricoles (polyculture-élevage laitier) et acteurs tourisme littéraire. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Combourg (35), petite ville du nord de l'Ille-et-Vilaine célèbre pour son château où vécut Chateaubriand, conjugue tourisme patrimonial et tissu économique rural. TPE artisans, commerces de bourg, PME de services, professions libérales, exploitants agricoles (polyculture-élevage laitier) et acteurs tourisme littéraire. Axion-IA accompagne entreprises et indépendants.",
+    "Combourg (35), petite ville du nord de l'Ille-et-Vilaine célèbre pour son château où vécut Chateaubriand, conjugue tourisme patrimonial et tissu économique rural. TPE artisans, commerces de bourg, PME de services, professions libérales, exploitants agricoles (polyculture-élevage laitier) et acteurs tourisme littéraire. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Combourg (35). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial (château de Chateaubriand), TPE artisans et commerçants du bourg, PME de services, professions libérales, exploitants agricoles et acteurs agroalimentaires du pays de Combourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Combourg (35). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial (château de Chateaubriand), TPE artisans et commerçants du bourg, PME de services, professions libérales, exploitants agricoles et acteurs agroalimentaires du pays de Combourg.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Combourg (35). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial (château de Chateaubriand), TPE artisans et commerçants du bourg, PME de services, professions libérales, exploitants agricoles et acteurs agroalimentaires du pays de Combourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Combourg (35). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial (château de Chateaubriand), TPE artisans et commerçants du bourg, PME de services, professions libérales, exploitants agricoles et acteurs agroalimentaires du pays de Combourg.",
   seoHook: "tourisme patrimonial & artisanat construction",
   ecosystemFr:
     "Combourg est une petite ville du nord de l'Ille-et-Vilaine, célèbre pour son château classé où vécut Chateaubriand (Mémoires d'outre-tombe). L'économie locale associe tourisme patrimonial et littéraire (château, lac Tranquille), TPE artisans BTP, commerces de bourg, PME de services, professions libérales et agriculture (polyculture-élevage laitier breton). Carrefour entre Rennes, Saint-Malo et Dinan.",
@@ -48,8 +48,8 @@ export const COMBOURG_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Combourg et nord Ille-et-Vilaine ?",
-      a: "Oui, Axion-IA intervient à Combourg et dans tout le nord de l'Ille-et-Vilaine (Tinténiac, Hédé-Bazouges, Dol-de-Bretagne, Pleine-Fougères). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Combourg et nord Ille-et-Vilaine ?",
+      a: "Oui, Axion-IA.com intervient à Combourg et dans tout le nord de l'Ille-et-Vilaine (Tinténiac, Hédé-Bazouges, Dol-de-Bretagne, Pleine-Fougères). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les acteurs du tourisme patrimonial à Combourg ?",
@@ -57,7 +57,7 @@ export const COMBOURG_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Combourg  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays de Combourg, il identifie les cas d'usage IA à fort ROI pour votre activité (tourisme, artisanat, agriculture, commerce). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays de Combourg, il identifie les cas d'usage IA à fort ROI pour votre activité (tourisme, artisanat, agriculture, commerce). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les exploitants agricoles du pays de Combourg ?",
@@ -65,7 +65,7 @@ export const COMBOURG_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Combourg ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. TER possible gare de Combourg (ligne Rennes-Saint-Malo). Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUIDEL_COPY: VilleCopy = {
   pitchFr:
-    "Guidel (56), commune littorale de l'agglomération de Lorient (12 338 hab), conjugue les plages de Guidel-Plages, un cadre de vie attractif et un tissu économique varié. TPE et PME tourisme balnéaire, hôtellerie-restauration, commerces, artisanat, BTP, services, nautisme, agriculture. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Guidel (56), commune littorale de l'agglomération de Lorient (12 338 hab), conjugue les plages de Guidel-Plages, un cadre de vie attractif et un tissu économique varié. TPE et PME tourisme balnéaire, hôtellerie-restauration, commerces, artisanat, BTP, services, nautisme, agriculture. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Guidel (56), commune littorale de l'agglomération de Lorient (12 338 hab), conjugue les plages de Guidel-Plages, un cadre de vie attractif et un tissu économique varié. TPE et PME tourisme balnéaire, hôtellerie-restauration, commerces, artisanat, BTP, services, nautisme, agriculture. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Guidel (56), commune littorale de l'agglomération de Lorient (12 338 hab), conjugue les plages de Guidel-Plages, un cadre de vie attractif et un tissu économique varié. TPE et PME tourisme balnéaire, hôtellerie-restauration, commerces, artisanat, BTP, services, nautisme, agriculture. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guidel (56). Nous accompagnons TPE et PME : tourisme balnéaire et hôtellerie-restauration de Guidel-Plages, commerces, artisans, BTP, services, nautisme, agriculteurs de l'agglomération de Lorient. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guidel (56). Nous accompagnons TPE et PME : tourisme balnéaire et hôtellerie-restauration de Guidel-Plages, commerces, artisans, BTP, services, nautisme, agriculteurs de l'agglomération de Lorient. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guidel (56). Nous accompagnons TPE et PME : tourisme balnéaire et hôtellerie-restauration de Guidel-Plages, commerces, artisans, BTP, services, nautisme, agriculteurs de l'agglomération de Lorient. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guidel (56). Nous accompagnons TPE et PME : tourisme balnéaire et hôtellerie-restauration de Guidel-Plages, commerces, artisans, BTP, services, nautisme, agriculteurs de l'agglomération de Lorient. Audit sur place sur mesure.",
   seoHook: "tourisme balnéaire & artisanat",
   ecosystemFr:
     "Guidel est une commune littorale morbihannaise de Lorient Agglomération, connue pour ses plages (Guidel-Plages, Le Loc'h) et son cadre de vie. Tissu TPE/PME : tourisme balnéaire, hôtellerie-restauration, commerce, artisanat, BTP, services, nautisme, agriculture.",
@@ -48,8 +48,8 @@ export const GUIDEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Guidel et sur Lorient Agglomération ?",
-      a: "Oui, Axion-IA intervient à Guidel et dans toute Lorient Agglomération. Lorient centre à 20 min, aéroport Lorient Bretagne Sud à 15 min, voie express RN 165 à 5 min.",
+      q: "Axion-IA.com intervient-il à Guidel et sur Lorient Agglomération ?",
+      a: "Oui, Axion-IA.com intervient à Guidel et dans toute Lorient Agglomération.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Guidel  ?",
@@ -64,8 +64,8 @@ export const GUIDEL_COPY: VilleCopy = {
       a: "Oui, gestion devis, planning chantiers, suivi marges, maintenance prédictive, optimisation supply chain, e-commerce pour artisans BTP et professionnels du nautisme de Guidel.",
     },
     {
-      q: "Comment accéder à Guidel depuis Paris ?",
-      a: "Gare TGV de Lorient à 25 min (Paris-Montparnasse à 3 h en TGV direct). Aéroport Lorient Bretagne Sud à 15 min. Voie express RN 165 à 5 min.",
+      q: "Comment se déroule une mission à Guidel ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Guidel, comme partout en France, ou à distance.",
     },
   ],
 };

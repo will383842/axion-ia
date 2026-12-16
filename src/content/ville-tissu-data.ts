@@ -28,7 +28,7 @@ export interface SectorIaOpportunity {
 }
 
 /**
- * Catalogue 16 secteurs B2B Axion-IA fréquents en France. L'ordre n'a pas
+ * Catalogue 16 secteurs B2B Axion-IA.com fréquents en France. L'ordre n'a pas
  * d'importance — le matcher prend la première entrée dont l'un des keywords
  * est inclus dans le libellé `topSectorsNaf`. Conserver des keywords génériques
  * pour matcher des libellés variés (« Banque & Finance », « Banque, Assurance

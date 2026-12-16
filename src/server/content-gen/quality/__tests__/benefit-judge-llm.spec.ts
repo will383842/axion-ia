@@ -24,6 +24,20 @@ describe("benefit-judge-llm (PH3)", () => {
     expect(r?.score).toBe(85);
   });
 
+  it("ne transmet pas le bénéfice chiffré au juge et n'exige aucun chiffre", async () => {
+    generateMock.mockResolvedValue({ output: '{"total":50,"passed":false,"feedback_court":"x"}' });
+    await judgeBenefitConcreteness({
+      content: "c",
+      context: { ...ctx, benefitMeasured: "BENEFICE-SECRET-42" },
+      jobId: "j0",
+      contentType: "comparison",
+    });
+    const texte = JSON.stringify(generateMock.mock.calls[0]?.[0]);
+    expect(texte).not.toContain("BENEFICE-SECRET-42");
+    expect(texte).toContain("aucun chiffre non sourcé");
+    expect(texte).not.toContain("limpide et chiffré");
+  });
+
   it("passe par provider-router (COST-TRACKÉ), role text + openai, jamais new Anthropic", async () => {
     generateMock.mockResolvedValue({
       output: '{"total":50,"passed":false,"feedback_court":"faible"}',

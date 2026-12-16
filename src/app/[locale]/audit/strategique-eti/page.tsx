@@ -12,6 +12,8 @@ import {
   buildPrimaryImageOfPage,
   buildWebPageJsonLd,
 } from "@/lib/seo";
+import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
+import { termesPourOffre } from "@/content/maillage-glossaire";
 
 // Sprint 14.10.8 (Will 2026-05-12) — wrapper Audit Stratégique ETI via template.
 
@@ -34,9 +36,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/audit/strategique-eti" : "/audit/strategic-eti",
     title: isFr
-      ? `Audit Stratégique ETI · sur devis · Axion-IA`
-      : `Mid-cap Strategic AI audit · on request · Axion-IA`,
-    description: isFr ? c.promiseFr : c.promiseEn,
+      ? `Audit IA ETI et grand groupe : plan et règles · Axion-IA.com`
+      : `Mid-cap Strategic AI audit · on request · Axion-IA.com`,
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/strategique-eti", en: "/audit/strategic-eti" },
   });
 }
@@ -61,8 +63,10 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
   const webPageJsonLd = buildWebPageJsonLd({
     locale: loc,
     path,
-    name: isFr ? "Audit Stratégique ETI · Axion-IA" : "Mid-cap Strategic AI audit · Axion-IA",
-    description: isFr ? c.promiseFr : c.promiseEn,
+    name: isFr
+      ? "Audit IA ETI et grand groupe : plan et règles"
+      : "Mid-cap Strategic AI audit · Axion-IA.com",
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,
     ...(buildPrimaryImageOfPage("/audit/strategique-eti")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/audit/strategique-eti") } }
@@ -72,6 +76,7 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
   return (
     <>
       <AuditDetailPage tier={TIER} locale={loc} />
+      <TermesGlossaireLies locale={locale} termes={termesPourOffre("audit", "strategique-eti")} />
       <JsonLd data={webPageJsonLd} />
       {imagesJsonLd ? <JsonLd data={imagesJsonLd} /> : null}
     </>

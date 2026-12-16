@@ -12,6 +12,8 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
+import { demanderAvisPourDevis } from "@/server/reviews/invitations-clients";
+import * as Sentry from "@sentry/nextjs";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -63,5 +65,12 @@ export async function marquerDevisLivreAction(id: string): Promise<ActionResult<
     changes: { livre: true },
     session,
   });
+  // Chantier « Avis » (L10) : crée l'invitation (aucun envoi ici ; le balayage L8 envoie à J+3).
+  // Interrupteur éteint par défaut ; échec doux, la livraison est déjà actée.
+  try {
+    await demanderAvisPourDevis(idParsed.data, "devis_livre", session.userId);
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "marquerDevisLivreAction:avis" } });
+  }
   return { data: { id: idParsed.data } };
 }

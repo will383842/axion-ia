@@ -27,6 +27,8 @@ description: >-
   « aperçu as-student », « charte éditoriale e-learning ».
 ---
 
+> **Charte (2026-12-06)** : `docs/charte/CHARTE-AXION-IA-COM.md` fait foi pour les couleurs, la typographie, la voix et le nom « Axion-IA.com ». Les couleurs et le bleu cités plus bas sont périmés : en cas d'écart, la charte gagne.
+
 # Skill — Axion-IA LMS Authoring (outil auteur + IA pédagogique + médias)
 
 > Périmètre : **créer et générer le contenu** des cours e-learning. Tout ce qui concerne
@@ -306,7 +308,7 @@ Le **tuteur apprenant** (assistance pédagogique ancrée, Qualiopi Ind.19) est s
 
 Aligné sur le reste de la plateforme (cf. skill qualiopi) :
 
-- Couleurs tokens `@theme` (Tailwind v4) : terracotta `#c24a1b`, bleu `#1a4dd9`, ivoire `#faf8f3`, mocha `#2a2520`.
+- Couleurs tokens `@theme` (Tailwind v4) : orange brique `#b23f16`, ivoire `#faf8f3`, mocha `#2a2520` (aucun bleu de marque ; voir la charte).
 - Typographies : Manrope (corps), Fraunces (titres), Inconsolata (code/données).
 - Ton : professionnel, concret, orienté praticien IA ; vouvoiement ; phrases courtes ; exemples sectoriels. Éviter le jargon non défini et le hype ("révolutionnaire", "unique") — banni côté content-gen, à respecter ici aussi.
 - FR canonique (EN désactivé) : tout le contenu et l'UI auteur en français.

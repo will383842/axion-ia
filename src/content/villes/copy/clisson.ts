@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CLISSON_COPY: VilleCopy = {
   pitchFr:
-    "Clisson (44), cité de caractère du vignoble nantais en Loire-Atlantique, connue pour le Hellfest et son château médiéval. Tissu TPE viticulteurs et artisans, PME tourisme et événementiel, commerces de centre-bourg, restauration, professions libérales. Axion-IA y travaille avec les organisations du territoire du vignoble nantais.",
+    "Clisson (44), cité de caractère du vignoble nantais en Loire-Atlantique, connue pour le Hellfest et son château médiéval. Tissu TPE viticulteurs et artisans, PME tourisme et événementiel, commerces de centre-bourg, restauration, professions libérales. Axion-IA.com y travaille avec les organisations du territoire du vignoble nantais.",
   pitchEn:
-    "Clisson (44), cité de caractère du vignoble nantais en Loire-Atlantique, connue pour le Hellfest et son château médiéval. Tissu TPE viticulteurs et artisans, PME tourisme et événementiel, commerces de centre-bourg, restauration, professions libérales. Axion-IA y travaille avec les organisations du territoire du vignoble nantais.",
+    "Clisson (44), cité de caractère du vignoble nantais en Loire-Atlantique, connue pour le Hellfest et son château médiéval. Tissu TPE viticulteurs et artisans, PME tourisme et événementiel, commerces de centre-bourg, restauration, professions libérales. Axion-IA.com y travaille avec les organisations du territoire du vignoble nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clisson (44). Nous accompagnons tous types d'activités : TPE viticulteurs et artisans du Muscadet, PME tourisme et événementiel (dont l'écosystème Hellfest), commerces de centre-bourg, restauration, professions libérales et entreprises du vignoble nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clisson (44). Nous accompagnons tous types d'activités : TPE viticulteurs et artisans du Muscadet, PME tourisme et événementiel (dont l'écosystème Hellfest), commerces de centre-bourg, restauration, professions libérales et entreprises du vignoble nantais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clisson (44). Nous accompagnons tous types d'activités : TPE viticulteurs et artisans du Muscadet, PME tourisme et événementiel (dont l'écosystème Hellfest), commerces de centre-bourg, restauration, professions libérales et entreprises du vignoble nantais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Clisson (44). Nous accompagnons tous types d'activités : TPE viticulteurs et artisans du Muscadet, PME tourisme et événementiel (dont l'écosystème Hellfest), commerces de centre-bourg, restauration, professions libérales et entreprises du vignoble nantais.",
   seoHook: "vignoble nantais",
   ecosystemFr:
     "Clisson est une cité de caractère du vignoble Muscadet à 30 km au sud-est de Nantes. Le Hellfest (festival metal international) génère un écosystème événementiel et touristique majeur. Tissu TPE viticulteurs, artisans, commerces patrimoine, restauration, professions libérales. Château médiéval classé, architecture italianisante.",
@@ -48,8 +48,8 @@ export const CLISSON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Clisson et vignoble nantais ?",
-      a: "Oui, Axion-IA intervient à Clisson et tout le vignoble nantais (Vallet, Le Pallet, Gorges, Gétigné). Nous intervenons partout en France, sur place ou à distance. Couverture complète du sud Loire-Atlantique.",
+      q: "Axion-IA.com intervient-il à Clisson et vignoble nantais ?",
+      a: "Oui, Axion-IA.com intervient à Clisson et tout le vignoble nantais (Vallet, Le Pallet, Gorges, Gétigné). Nous intervenons partout en France, sur place ou à distance. Couverture complète du sud Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les viticulteurs et domaines du Muscadet ?",
@@ -65,7 +65,7 @@ export const CLISSON_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous sur site dans les domaines viticoles ?",
-      a: "Oui, nos consultants se déplacent directement dans votre domaine, chai, commerce ou bureau à Clisson. Pour les multi-jours, hébergement local possible.",
+      a: "Oui, nos consultants se déplacent directement dans votre domaine, chai, commerce ou bureau à Clisson.",
     },
   ],
 };

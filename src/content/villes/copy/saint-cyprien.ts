@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CYPRIEN_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Cyprien (66), station balnéaire du littoral catalan avec marina, golf et port de plaisance, fait partie de la Communauté de communes Sud Roussillon. Tissu TPE tourisme haut de gamme, PME hôtellerie, commerces, résidences de vacances, activités nautiques. Axion-IA y intervient pour tous types d'activités du littoral roussillonnais.",
+    "Saint-Cyprien (66), station balnéaire du littoral catalan avec marina, golf et port de plaisance, fait partie de la Communauté de communes Sud Roussillon. Tissu TPE tourisme haut de gamme, PME hôtellerie, commerces, résidences de vacances, activités nautiques. Axion-IA.com y intervient pour tous types d'activités du littoral roussillonnais.",
   pitchEn:
-    "Saint-Cyprien (66), station balnéaire du littoral catalan avec marina, golf et port de plaisance, fait partie de la Communauté de communes Sud Roussillon. Tissu TPE tourisme haut de gamme, PME hôtellerie, commerces, résidences de vacances, activités nautiques. Axion-IA y intervient pour tous types d'activités du littoral roussillonnais.",
+    "Saint-Cyprien (66), station balnéaire du littoral catalan avec marina, golf et port de plaisance, fait partie de la Communauté de communes Sud Roussillon. Tissu TPE tourisme haut de gamme, PME hôtellerie, commerces, résidences de vacances, activités nautiques. Axion-IA.com y intervient pour tous types d'activités du littoral roussillonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyprien (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces, activités nautiques et golfiques, indépendants et professions libérales du Sud Roussillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyprien (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces, activités nautiques et golfiques, indépendants et professions libérales du Sud Roussillon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyprien (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces, activités nautiques et golfiques, indépendants et professions libérales du Sud Roussillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyprien (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces, activités nautiques et golfiques, indépendants et professions libérales du Sud Roussillon.",
   seoHook: "station balnéaire",
   ecosystemFr:
     "Saint-Cyprien est une station balnéaire du Sud Roussillon dotée d'un port de plaisance (2 200 anneaux), d'un golf 27 trous et de plages méditerranéennes. Économie touristique dominante : résidences de vacances, hôtellerie, restauration, nautisme. Village historique avec TPE artisans, commerces et services.",
@@ -48,8 +48,8 @@ export const SAINT_CYPRIEN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Cyprien et dans le Sud Roussillon ?",
-      a: "Oui, Axion-IA intervient à Saint-Cyprien et tout le Sud Roussillon (Elne, Argelès-sur-Mer, Canet-en-Roussillon, Latour-Bas-Elne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Cyprien et dans le Sud Roussillon ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Cyprien et tout le Sud Roussillon (Elne, Argelès-sur-Mer, Canet-en-Roussillon, Latour-Bas-Elne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme balnéaire premium ?",

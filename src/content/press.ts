@@ -3,29 +3,16 @@
 // FR canonical · EN miroir. Parité enforced via tests/content/press.test.ts.
 
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
+import { WILLIAMS_CITATIONS } from "@/content/equipe/williams";
 import { FOUNDER } from "@/lib/brand";
-import {
-  IMPLEMENTATION_TIERS,
-  INTERVENTION_TIERS,
-  formatTierPrice,
-  getEntryLabel,
-  getTierById,
-} from "@/content/pricing";
 
-// ─────────────────────────────────────────────────────────────────
-// Helpers prix dérivés (zéro hardcode — Sprint 14.10.5). R7 (ordre de Williams du
-// 08/11/2026) : plus aucun montant d'offre au public — `getEntryLabel` et
-// `formatTierPrice` lisent l'interrupteur de pricing.ts et rendent « Sur devis ».
-// ─────────────────────────────────────────────────────────────────
-const formationJour = getTierById(INTERVENTION_TIERS, "formation-generale-1j");
-
+// Kit média (G9-10d) : « start-up française » avec ses collaborateurs, aucun prix,
+// aucun résultat chiffré ou promis. Les faits viennent de `content/equipe/williams.ts`.
 function pressReleaseLaunchBody(loc: "fr" | "en"): string {
-  const interventionsEntry = getEntryLabel(INTERVENTION_TIERS, loc, { compact: true });
-  const implEntry = getEntryLabel(IMPLEMENTATION_TIERS, loc, { compact: true });
   if (loc === "fr") {
-    return `Axion-IA, cabinet IA opérationnel, annonce le lancement de sa plateforme axion-ia.com. Le site présente trois modules d'intervention — sessions terrain ${interventionsEntry}, audits IA chiffrés en 4 niveaux (Flash, Ciblé, Stratégique PME, Stratégique ETI), et implémentations sur mesure ${implEntry} — avec une promesse mesurable : un retour sur investissement chiffré dès la mise en production. Hébergée en UE, la plateforme cible les entreprises de toutes tailles, de l'artisan à l'ETI.`;
+    return `Axion-IA.com, start-up française d'intelligence artificielle appliquée à l'entreprise, annonce le lancement de sa plateforme axion-ia.com. Le site présente ce que ses collaborateurs proposent aux dirigeants : des formations, du coaching individuel, des audits IA, la mise en place de solutions sur les outils de l'entreprise et des sites web. La démarche avance pas à pas, sur de vrais dossiers, et le dirigeant décide à chaque étape. Les données sont hébergées dans l'Union européenne.`;
   }
-  return `Axion-IA, an operational AI consultancy, announces the launch of its platform axion-ia.com. The site presents three service modules — on-site sessions ${interventionsEntry}, AI audits in 4 tiers (Flash, Targeted, Strategic SME, Strategic Mid-cap), and custom implementations ${implEntry} — with one measurable promise: a costed return on investment from the moment of go-live. Hosted in the EU, the platform targets companies of all sizes, from sole traders to mid-caps.`;
+  return `Axion-IA.com, a French start-up working on artificial intelligence applied to business, announces the launch of its platform axion-ia.com. The site presents what its people offer to business leaders: training, individual coaching, AI audits, solutions set up on the company's own tools and websites. The approach moves step by step, on real files, and the business leader decides at every stage. Data is hosted in the European Union.`;
 }
 
 export type PressReleaseTag = "launch" | "partnership" | "study" | "product" | "milestone";
@@ -128,16 +115,16 @@ export const PRESS_PITCH: { fr: PressPitchLocale; en: PressPitchLocale } = {
   fr: {
     eyebrow: "Pitch presse",
     short:
-      "Axion-IA est un cabinet de conseil en intelligence artificielle opérationnelle. Il aide les entreprises de toutes tailles — de l'artisan à l'ETI — à passer de l'idée IA à des usages concrets à retour sur investissement mesurable, en quelques semaines : démonstration sur leurs données réelles, plan d'action chiffré, mise en production accompagnée, hébergement en Union européenne conforme au RGPD.",
+      "Axion-IA (AXION IA SAS) est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà. Ses collaborateurs chiffrent ce que chaque tâche coûte, essaient à petite échelle sur de vrais dossiers, puis installent ce que le dirigeant décide de garder, partout en France.",
     boilerplate:
-      "Axion-IA est un cabinet de conseil en intelligence artificielle opérationnelle qui accompagne les entreprises de toutes tailles, de l'artisan à l'ETI. Le cabinet identifie, démontre puis déploie des usages d'IA à retour sur investissement mesurable — démonstrations sur données réelles, plan d'action chiffré, mise en production rapide, hébergement en Union européenne conforme au RGPD. Contact presse : presse@axion-ia.com.",
+      "Axion-IA (AXION IA SAS) est une start-up française d'intelligence artificielle appliquée à l'entreprise. Fondée et dirigée par Williams Jullin, elle accompagne avec ses collaborateurs les dirigeants de TPE et de PME : Journée IA, mise en place, automatisation, formation et coaching. Sa méthode tient en trois temps : Chiffrer, Essayer, Trancher. Les données sont hébergées dans l'Union européenne. Contact presse : presse@axion-ia.com.",
   },
   en: {
     eyebrow: "Press pitch",
     short:
-      "Axion-IA is an operational artificial intelligence consultancy. It helps companies of all sizes — from sole traders to mid-caps — move from the AI idea to concrete use cases with measurable return on investment, in a matter of weeks: demonstration on their real data, costed action plan, supported go-live, hosting in the European Union compliant with the GDPR.",
+      "Axion-IA (AXION IA SAS) is a French start-up that helps leaders of small and medium-sized businesses put artificial intelligence in place step by step, with the team they already have. Its people cost out each task, try on a small scale with real files, then install what the business leader decides to keep, anywhere in France.",
     boilerplate:
-      "Axion-IA is an operational artificial intelligence consultancy serving companies of all sizes, from sole traders to mid-caps. The firm identifies, demonstrates and deploys AI use cases with measurable return on investment — demos on real data, costed action plan, fast go-live, hosting in the European Union compliant with the GDPR. Press contact: presse@axion-ia.com.",
+      "Axion-IA (AXION IA SAS) is a French start-up working on artificial intelligence applied to business. Founded and led by Williams Jullin, it supports leaders of small and medium-sized businesses with its people: AI Day, implementation, automation, training and coaching. Its method has three steps: cost, try, decide. Data is hosted in the European Union. Press contact: presse@axion-ia.com.",
   },
 };
 
@@ -172,15 +159,9 @@ export const PRESS_FACTS: ReadonlyArray<PressFact> = [
     },
   },
   {
-    id: "starting-price",
-    fr: {
-      label: "Tarif",
-      value: `${formatTierPrice(formationJour, "fr", { compact: true })} · ${formationJour.durationFr ?? "1 journée"}`,
-    },
-    en: {
-      label: "Pricing",
-      value: `${formatTierPrice(formationJour, "en", { compact: true })} · ${formationJour.durationEn ?? "1 day"}`,
-    },
+    id: "founder",
+    fr: { label: "Fondateur et dirigeant", value: FOUNDER.fullName },
+    en: { label: "Founder and CEO", value: FOUNDER.fullName },
   },
   {
     id: "interview-formats",
@@ -275,11 +256,11 @@ export const PRESS_KIT_ASSETS: ReadonlyArray<PressKitAsset> = [
     format: "WebP",
     fr: {
       title: "Logo principal",
-      description: "Wordmark Axion-IA, version couleur fond blanc.",
+      description: "Wordmark Axion-IA.com, version couleur fond blanc.",
     },
     en: {
       title: "Primary logo",
-      description: "Axion-IA wordmark, color version, white background.",
+      description: "Axion-IA.com wordmark, color version, white background.",
     },
   },
   {
@@ -384,13 +365,13 @@ export const PRESS_RELEASES: ReadonlyArray<PressRelease> = [
     publishedAt: "2026-05-07",
     tag: "launch",
     fr: {
-      title: "Axion-IA lance sa plateforme de cabinet IA opérationnel",
-      dek: "Le cabinet ouvre axion-ia.com, un point d'entrée unique pour les entreprises souhaitant identifier et déployer des usages IA à ROI mesurable.",
+      title: "Axion-IA.com lance sa plateforme axion-ia.com",
+      dek: "La start-up française ouvre axion-ia.com, un point d'entrée pour les dirigeants qui veulent mettre l'IA en place dans leur entreprise.",
       body: pressReleaseLaunchBody("fr"),
     },
     en: {
-      title: "Axion-IA launches its operational AI consultancy platform",
-      dek: "The firm opens axion-ia.com, a single entry point for companies looking to identify and deploy AI use cases with measurable ROI.",
+      title: "Axion-IA.com launches its platform axion-ia.com",
+      dek: "The French start-up opens axion-ia.com, an entry point for business leaders who want to put AI to work in their company.",
       body: pressReleaseLaunchBody("en"),
     },
   },
@@ -399,14 +380,14 @@ export const PRESS_RELEASES: ReadonlyArray<PressRelease> = [
     publishedAt: "2026-05-07",
     tag: "milestone",
     fr: {
-      title: "Axion-IA publie sa méthode en quatre étapes",
+      title: "Axion-IA.com publie sa méthode en quatre étapes",
       dek: "Cadrage, démonstration, plan chiffré, mise en production — pour passer de l'idée IA au déploiement opérationnel sans POC perdu.",
-      body: "Axion-IA détaille pour la presse sa méthode propriétaire en quatre étapes. Étape 1 : cadrage 45 minutes gratuit pour qualifier le besoin. Étape 2 : démonstration sur site ou à distance, sur les vraies données du client. Étape 3 : plan chiffré priorisé livré sous 5 jours. Étape 4 : mise en production avec 30 jours de support inclus. Cette approche élimine les POC théoriques sans suite, traditionnellement responsables de 80 % des échecs IA en entreprise.",
+      body: "Axion-IA.com détaille pour la presse sa méthode propriétaire en quatre étapes. Étape 1 : Diagnostic IA gratuit de 45 minutes pour qualifier le besoin. Étape 2 : démonstration sur site ou à distance, sur les vraies données du client. Étape 3 : plan chiffré et classé par priorité. Étape 4 : mise en production. À chaque étape, le dirigeant décide de continuer ou d'arrêter, à partir de ce qu'il a vu sur ses propres dossiers.",
     },
     en: {
-      title: "Axion-IA publishes its four-step method",
+      title: "Axion-IA.com publishes its four-step method",
       dek: "Scoping, demonstration, costed plan, production — to go from AI idea to operational deployment without abandoned POCs.",
-      body: "Axion-IA details its proprietary four-step method for the press. Step 1: free 45-minute scoping call to qualify the need. Step 2: on-site or remote demonstration on the client's real data. Step 3: prioritized costed plan delivered within 5 days. Step 4: production deployment with 30 days of support included. This approach eliminates the abandoned theoretical POCs traditionally responsible for 80% of enterprise AI failures.",
+      body: "Axion-IA.com details its proprietary four-step method for the press. Step 1: free 45-minute scoping call to qualify the need. Step 2: on-site or remote demonstration on the client's real data. Step 3: prioritized costed plan. Step 4: production deployment. At every step, the business leader decides whether to continue or stop, based on what they have seen on their own files.",
     },
   },
   {
@@ -414,14 +395,14 @@ export const PRESS_RELEASES: ReadonlyArray<PressRelease> = [
     publishedAt: "2026-05-07",
     tag: "study",
     fr: {
-      title: "Souveraineté IA : Axion-IA confirme l'hébergement UE par défaut",
+      title: "Souveraineté IA : Axion-IA.com confirme l'hébergement UE par défaut",
       dek: "Tous les workloads clients sont hébergés sur Hetzner Frankfurt. Aucun envoi de données sensibles à des tiers sans consentement explicite.",
-      body: "Face aux préoccupations croissantes des dirigeants européens sur la souveraineté des données IA, Axion-IA confirme une politique d'hébergement UE par défaut. Toute donnée client transite et reste sur Hetzner CPX32 à Frankfurt. Les modèles IA peuvent être hébergés on-premise ou sur infrastructure dédiée si requis. La politique RGPD est strictement appliquée : exercice des droits sous 30 jours, anonymisation systématique des échantillons utilisés en démos, DPO joignable à contact@axion-ia.com.",
+      body: "Face aux préoccupations croissantes des dirigeants européens sur la souveraineté des données IA, Axion-IA.com confirme une politique d'hébergement UE par défaut. Toute donnée client transite et reste sur Hetzner CPX32 à Frankfurt. Les modèles IA peuvent être hébergés on-premise ou sur infrastructure dédiée si requis. La politique RGPD est strictement appliquée : exercice des droits sous 30 jours, anonymisation systématique des échantillons utilisés en démos, DPO joignable à contact@axion-ia.com.",
     },
     en: {
-      title: "AI sovereignty: Axion-IA confirms EU hosting by default",
+      title: "AI sovereignty: Axion-IA.com confirms EU hosting by default",
       dek: "All client workloads are hosted on Hetzner Frankfurt. No sensitive data sent to third parties without explicit consent.",
-      body: "Faced with growing concerns from European executives about AI data sovereignty, Axion-IA confirms a default EU hosting policy. All client data transits through and remains on Hetzner CPX32 in Frankfurt. AI models can be hosted on-premise or on dedicated infrastructure if required. GDPR policy is strictly enforced: rights exercise within 30 days, systematic anonymization of samples used in demos, DPO reachable at contact@axion-ia.com.",
+      body: "Faced with growing concerns from European executives about AI data sovereignty, Axion-IA.com confirms a default EU hosting policy. All client data transits through and remains on Hetzner CPX32 in Frankfurt. AI models can be hosted on-premise or on dedicated infrastructure if required. GDPR policy is strictly enforced: rights exercise within 30 days, systematic anonymization of samples used in demos, DPO reachable at contact@axion-ia.com.",
     },
   },
 ];
@@ -435,6 +416,9 @@ export const PRESS_MEDIA_COVERAGE: ReadonlyArray<MediaCoverageItem> = [] as cons
 // ─────────────────────────────────────────────────────────────────
 // PORTE-PAROLE — interview-ready. Photo réelle à fournir Phase 2.
 // ─────────────────────────────────────────────────────────────────
+/** Citation mise en avant : reprise mot pour mot de la fiche du fondateur. */
+const CITATION_PRINCIPALE: string = WILLIAMS_CITATIONS.items[4];
+
 export const PRESS_SPOKESPERSONS: ReadonlyArray<PressSpokesperson> = [
   {
     id: "will",
@@ -444,28 +428,51 @@ export const PRESS_SPOKESPERSONS: ReadonlyArray<PressSpokesperson> = [
       "Operational artificial intelligence",
       "AI implementation in SMEs",
       "AI audit methodology",
-      "AI ROI measurement",
+      "AI cost assessment",
       "EU data sovereignty",
     ],
     fr: {
-      name: "Williams",
+      name: FOUNDER.fullName,
       // Voix « nous » (audit GEO 2026-11-11) : la fonction vient de `FOUNDER`, et la bio ne
       // promet plus que Williams intervient lui-même sur chaque mission.
       role: FOUNDER.roleLineFr,
-      bio: "Dix ans en transformation digitale, opérationnel terrain. Williams a fondé Axion-IA, et c'est notre approche qu'il porte en interview : démos sur données réelles, plans chiffrés, mise en production rapide. Interviews en français et en anglais.",
-      quote:
-        "L'IA en entreprise ne se joue pas sur la technologie, mais sur l'exécution. La plupart des projets échouent parce qu'ils ne dépassent jamais le stade du POC. Notre rôle, c'est de prouver la valeur sur les vraies données du client, puis de la mettre en production — avec un retour sur investissement chiffré, pas une promesse.",
+      // Biographie courte du kit média.
+      bio: "Williams Jullin est le fondateur et dirigeant d'Axion-IA.com, start-up française. Après plus de trente ans de direction d'entreprises, il se consacre à l'intelligence artificielle appliquée à l'entreprise.",
+      quote: CITATION_PRINCIPALE,
     },
     en: {
-      name: "Williams",
+      name: FOUNDER.fullName,
       role: FOUNDER.roleLineEn,
-      bio: "Ten years in digital transformation, hands-on field practice. Williams founded Axion-IA and speaks for our approach in interviews: demos on real data, costed plans, fast go-live. Interviews in French and English.",
+      bio: "Williams Jullin is the founder and CEO of Axion-IA.com, a French start-up. After more than thirty years running companies, he has focused on artificial intelligence applied to business.",
       // EN = miroir FR (locale EN désactivée, aucun travail de traduction — Will).
-      quote:
-        "L'IA en entreprise ne se joue pas sur la technologie, mais sur l'exécution. La plupart des projets échouent parce qu'ils ne dépassent jamais le stade du POC. Notre rôle, c'est de prouver la valeur sur les vraies données du client, puis de la mettre en production — avec un retour sur investissement chiffré, pas une promesse.",
+      quote: CITATION_PRINCIPALE,
     },
   },
 ] as const;
+
+// ─────────────────────────────────────────────────────────────────
+// KIT MÉDIA — textes prêts à reprendre sur le porte-parole et l'entreprise.
+// FR seulement (locale EN désactivée). Faits : `content/equipe/williams.ts`.
+// La biographie courte est `PRESS_SPOKESPERSONS[0].fr.bio`.
+// ─────────────────────────────────────────────────────────────────
+export const PRESS_KIT_MEDIA = {
+  titres: ["Expert IA", "Architecte IA", "Spécialiste de l'IA appliquée à l'entreprise"],
+  biographieLongue: [
+    "Williams Jullin est le fondateur et dirigeant d'Axion-IA.com, start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place dans leur entreprise.",
+    "Il dirige des entreprises depuis plus de trente ans. Il a dirigé plusieurs entités et de grandes équipes, en France et à l'international. Il connaît de l'intérieur les contraintes d'un dirigeant : la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer.",
+    "Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
+    "Il a fondé Axion-IA.com pour donner aux TPE et PME ce qu'il aurait voulu avoir comme dirigeant : des collaborateurs qui disent où l'IA est utile, puis s'occupent de la mettre en place. La méthode tient en trois temps : Chiffrer, Essayer, Trancher.",
+  ],
+  citations: WILLIAMS_CITATIONS.items.filter((c) => c !== CITATION_PRINCIPALE),
+  presentations: [
+    {
+      titre: "Axion-IA.com en une phrase",
+      texte:
+        "Axion-IA.com est une start-up française qui aide les dirigeants de TPE et de PME à mettre l'intelligence artificielle en place pas à pas, avec l'équipe qu'ils ont déjà.",
+    },
+    { titre: "Présentation complète", texte: PRESS_PITCH.fr.boilerplate },
+  ],
+} as const;
 
 // ─────────────────────────────────────────────────────────────────
 // FAQ presse — questions journalistes (FAQPage JSON-LD via FaqAccordion).
@@ -474,14 +481,14 @@ const ALL_PRESS_FAQ: ReadonlyArray<PressFaqEntry> = [
   {
     id: "company",
     fr: {
-      question: "Quelle est la structure juridique d'Axion-IA ?",
+      question: "Quelle est la structure juridique d'Axion-IA.com ?",
       answer:
-        "Axion-IA est une société par actions simplifiée (SAS) française. La facturation est émise en euros, hors taxes, avec la TVA applicable selon le régime en vigueur et la résidence du client.",
+        "Axion-IA.com est une société par actions simplifiée (SAS) française. La facturation est émise en euros, hors taxes, avec la TVA applicable selon le régime en vigueur et la résidence du client.",
     },
     en: {
-      question: "What is Axion-IA's legal structure?",
+      question: "What is Axion-IA.com's legal structure?",
       answer:
-        "Axion-IA is a French simplified joint-stock company (SAS). Invoicing is in euros, excluding tax, with VAT applied according to the applicable regime and the client's residence.",
+        "Axion-IA.com is a French simplified joint-stock company (SAS). Invoicing is in euros, excluding tax, with VAT applied according to the applicable regime and the client's residence.",
     },
   },
   {
@@ -489,12 +496,12 @@ const ALL_PRESS_FAQ: ReadonlyArray<PressFaqEntry> = [
     fr: {
       question: "Qui sont vos clients types ?",
       answer:
-        "Axion-IA accompagne tous types d'entreprises — artisans, TPE, PME, ETI, grandes organisations. La méthode s'adapte à l'échelle, mais reste identique : démo sur données réelles, plan chiffré, mise en production rapide.",
+        "Axion-IA.com accompagne tous types d'entreprises — artisans, TPE, PME, ETI, grandes organisations. La méthode s'adapte à l'échelle, mais reste identique : démo sur données réelles, plan chiffré, mise en production rapide.",
     },
     en: {
       question: "Who are your typical clients?",
       answer:
-        "Axion-IA serves companies of all sizes — sole traders, small businesses, SMEs, mid-caps, large organizations. The method adapts to scale but remains identical: demo on real data, costed plan, fast production deployment.",
+        "Axion-IA.com serves companies of all sizes — sole traders, small businesses, SMEs, mid-caps, large organizations. The method adapts to scale but remains identical: demo on real data, costed plan, fast production deployment.",
     },
   },
   {
@@ -515,23 +522,23 @@ const ALL_PRESS_FAQ: ReadonlyArray<PressFaqEntry> = [
     fr: {
       question: "Acceptez-vous les interviews vidéo et podcast ?",
       answer:
-        "Oui. Williams, fondateur, est disponible pour interviews écrites, vocales (téléphone, Zoom, Google Meet), vidéo (studio ou visio HD) et podcast. Langues : FR et EN.",
+        "Oui. Williams Jullin, fondateur, est disponible pour interviews écrites, vocales (téléphone, Zoom, Google Meet), vidéo (studio ou visio HD) et podcast. Langues : FR et EN.",
     },
     en: {
       question: "Do you accept video and podcast interviews?",
       answer:
-        "Yes. Williams, founder, is available for written, voice (phone, Zoom, Google Meet), video (studio or HD video call) and podcast interviews. Languages: FR and EN.",
+        "Yes. Williams Jullin, founder, is available for written, voice (phone, Zoom, Google Meet), video (studio or HD video call) and podcast interviews. Languages: FR and EN.",
     },
   },
   {
     id: "data-policy",
     fr: {
-      question: "Comment Axion-IA traite-t-elle les données clients ?",
+      question: "Comment Axion-IA.com traite-t-elle les données clients ?",
       answer:
         "Hébergement UE par défaut sur Hetzner Frankfurt. Aucun envoi de données sensibles à des tiers sans consentement explicite. Politique RGPD complète, exercice des droits sous 30 jours, anonymisation systématique des échantillons utilisés en démos.",
     },
     en: {
-      question: "How does Axion-IA handle client data?",
+      question: "How does Axion-IA.com handle client data?",
       answer:
         "EU hosting by default on Hetzner Frankfurt. No sensitive data sent to third parties without explicit consent. Full GDPR policy, rights exercise within 30 days, systematic anonymization of samples used in demos.",
     },
@@ -541,12 +548,12 @@ const ALL_PRESS_FAQ: ReadonlyArray<PressFaqEntry> = [
     fr: {
       question: "Proposez-vous des exclusivités presse ?",
       answer:
-        "Oui, sous réserve de réciprocité éditoriale. Pour les annonces produits ou études sectorielles, Axion-IA peut accorder une fenêtre d'embargo de 24 à 72 h à un média lead. Contact : presse@axion-ia.com avec sujet « Exclusivité ».",
+        "Oui, sous réserve de réciprocité éditoriale. Pour les annonces produits ou études sectorielles, Axion-IA.com peut accorder une fenêtre d'embargo de 24 à 72 h à un média lead. Contact : presse@axion-ia.com avec sujet « Exclusivité ».",
     },
     en: {
       question: "Do you offer press exclusives?",
       answer:
-        'Yes, subject to editorial reciprocity. For product announcements or sector studies, Axion-IA can grant a 24 to 72-hour embargo window to a lead media outlet. Contact: presse@axion-ia.com with subject "Exclusive".',
+        'Yes, subject to editorial reciprocity. For product announcements or sector studies, Axion-IA.com can grant a 24 to 72-hour embargo window to a lead media outlet. Contact: presse@axion-ia.com with subject "Exclusive".',
     },
   },
 ] as const;

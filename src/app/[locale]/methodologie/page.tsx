@@ -56,11 +56,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/methodologie",
     title:
       locale === "fr"
-        ? "Méthodologie Axion-IA · 4 étapes vers le ROI"
-        : "Axion-IA methodology · 4 steps to ROI",
+        ? "Passer à l’IA avec un vrai plan, en 4 étapes · Axion-IA.com"
+        : "Axion-IA.com methodology · 4 steps to ROI",
     description:
       locale === "fr"
-        ? "La méthode Axion-IA en 4 étapes : cartographie terrain, audit en 5 jours, implémentation en 6-8 semaines, ROI mesuré. Découplée du contrat long. Demandez un audit."
+        ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA.com en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
         : "Our methodology: field audit, applied demos, costed plan, piloted implementation.",
     alternates: { fr: "/methodologie", en: "/methodology" },
     // og:type "article" et non "website" (défaut) : la page émet déjà un nœud
@@ -95,10 +95,10 @@ export default async function MethodologyPage({ params }: Props) {
     locale: loc,
     path: "/methodologie",
     name: isFr
-      ? "Méthodologie Axion-IA · 4 étapes vers le ROI"
-      : "Axion-IA methodology · 4 steps to ROI",
+      ? "Passer à l’IA avec un vrai plan, en 4 étapes · Axion-IA.com"
+      : "Axion-IA.com methodology · 4 steps to ROI",
     description: isFr
-      ? "La méthode Axion-IA en 4 étapes : cartographie terrain, audit en 5 jours, implémentation en 6-8 semaines, ROI mesuré. Découplée du contrat long. Demandez un audit."
+      ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA.com en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
       : "Our methodology: field audit, applied demos, costed plan, piloted implementation.",
     speakable: true,
   });
@@ -110,10 +110,10 @@ export default async function MethodologyPage({ params }: Props) {
     locale: loc,
     path: loc === "fr" ? "/methodologie" : "/methodology",
     headline: isFr
-      ? "Méthodologie Axion-IA · 4 étapes vers le ROI"
-      : "Axion-IA methodology · 4 steps to ROI",
+      ? "Passer à l’IA avec un vrai plan, en 4 étapes · Axion-IA.com"
+      : "Axion-IA.com methodology · 4 steps to ROI",
     description: isFr
-      ? "Notre méthode propriétaire en 4 étapes : identifier sur le terrain, auditer en 5 jours, implémenter en 6-8 semaines, mesurer le ROI réel."
+      ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA.com en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
       : "Our proprietary 4-step method: identify in the field, audit in 5 days, implement in 6-8 weeks, measure real ROI.",
     datePublished: "2025-12-01",
     dateModified: dateRoute("/methodologie"),
@@ -128,16 +128,16 @@ export default async function MethodologyPage({ params }: Props) {
   const breadcrumbItems = [{ href: "/methodologie", label: isFr ? "Méthodologie" : "Methodology" }];
 
   // HowTo JSON-LD — AEO 2026 critical : Google AI Overviews + Perplexity
-  // citent les HowTo schemas pour répondre aux requêtes « comment Axion-IA
+  // citent les HowTo schemas pour répondre aux requêtes « comment Axion-IA.com
   // procède ? », « quelles étapes pour un audit IA ? », etc.
   const howToJsonLd = buildHowToJsonLd({
     locale: loc,
     path: "/methodologie",
     name: isFr
-      ? "Méthodologie Axion-IA · 4 étapes vers le ROI"
-      : "Axion-IA methodology · 4 steps to ROI",
+      ? "Passer à l’IA avec un vrai plan, en 4 étapes · Axion-IA.com"
+      : "Axion-IA.com methodology · 4 steps to ROI",
     description: isFr
-      ? "Notre méthode propriétaire en 4 étapes : identifier sur le terrain, auditer en 5 jours, implémenter en 6-8 semaines, mesurer le ROI réel."
+      ? "Identifier, auditer, mettre en place, mesurer. La méthode d’Axion-IA.com en 4 étapes, sur vos données et votre façon de travailler. Rien de théorique."
       : "Our proprietary 4-step method: identify in the field, audit in 5 days, implement in 6-8 weeks, measure real ROI.",
     totalTime: "P12W",
     // Prix d'entrée de la méthode = tarif SSOT du format collectif (1 journée)
@@ -159,11 +159,11 @@ export default async function MethodologyPage({ params }: Props) {
           },
           {
             name: "Implémenter",
-            text: "Mise en production en 6-8 semaines : cadrage technique, prototype itératif, tests utilisateurs, déploiement progressif, support 30 jours inclus.",
+            text: "Mise en production en 6-8 semaines : cadrage technique, prototype itératif, tests utilisateurs, déploiement progressif.",
           },
           {
             name: "Mesurer",
-            text: "Mesure du ROI réel post-déploiement : heures économisées, coût économisé, impact qualitatif. Itération si dérive de qualité observée.",
+            text: "Indicateurs de mesure du ROI convenus avant le déploiement, remis pour que vous comptiez vous-même les heures économisées, le coût économisé et l'impact qualitatif.",
           },
         ]
       : [
@@ -177,11 +177,11 @@ export default async function MethodologyPage({ params }: Props) {
           },
           {
             name: "Implement",
-            text: "Production deployment in 6-8 weeks: technical scoping, iterative prototype, user testing, progressive rollout, 30-day support included.",
+            text: "Production deployment in 6-8 weeks: technical scoping, iterative prototype, user testing, progressive rollout.",
           },
           {
             name: "Measure",
-            text: "Real ROI measurement post-deployment: hours saved, cost saved, qualitative impact. Iteration if quality drift is observed.",
+            text: "ROI indicators agreed before deployment, handed over so you can measure hours saved, cost saved and qualitative impact yourself.",
           },
         ],
   });
@@ -271,18 +271,14 @@ export default async function MethodologyPage({ params }: Props) {
             "Tests utilisateurs, déploiement progressif",
             "Stack open-source ou propriétaire selon le cas",
           ],
-          livrable: "Solution en production · 30 jours de support",
+          livrable: "Solution en production",
         },
         {
           n: "04",
           h: "Mesurer",
-          p: "On revient compter ce que ça a réellement rapporté, sur les indicateurs convenus au départ.",
-          bullets: [
-            "Heures et coûts économisés, impact qualitatif",
-            "Itération si une dérive de qualité apparaît",
-            "Aucun engagement long terme",
-          ],
-          livrable: "ROI mesuré",
+          p: "Les indicateurs convenus au départ vous sont remis pour compter vous-même ce que ça rapporte.",
+          bullets: ["Heures et coûts économisés, impact qualitatif", "Aucun engagement long terme"],
+          livrable: "Indicateurs de ROI",
         },
       ]
     : [
@@ -317,18 +313,14 @@ export default async function MethodologyPage({ params }: Props) {
             "User testing, progressive rollout",
             "Open-source or proprietary stack as needed",
           ],
-          livrable: "Solution in production · 30 days of support",
+          livrable: "Solution in production",
         },
         {
           n: "04",
           h: "Measure",
-          p: "We come back and count what it actually returned, on the indicators agreed upfront.",
-          bullets: [
-            "Hours and costs saved, qualitative impact",
-            "Iteration if quality drift appears",
-            "No long-term commitment",
-          ],
-          livrable: "Measured ROI",
+          p: "The indicators agreed upfront are handed over so you can count what it returns yourself.",
+          bullets: ["Hours and costs saved, qualitative impact", "No long-term commitment"],
+          livrable: "ROI indicators",
         },
       ];
 
@@ -371,9 +363,9 @@ export default async function MethodologyPage({ params }: Props) {
     ? [
         {
           id: "duree-audit",
-          question: "Combien de temps dure un audit IA Axion-IA ?",
+          question: "Combien de temps dure un audit IA Axion-IA.com ?",
           answer:
-            "L'audit IA Axion-IA se déroule sur 5 jours : cartographie complète des process, scoring ROI/complexité par opportunité et plan d'implémentation chiffré priorisé. Vous repartez avec un livrable PDF de 25 à 40 pages et un atelier de restitution.",
+            "L'audit IA Axion-IA.com se déroule sur 5 jours : cartographie complète des process, scoring ROI/complexité par opportunité et plan d'implémentation chiffré priorisé. Vous repartez avec un livrable PDF de 25 à 40 pages et un atelier de restitution.",
         },
         {
           id: "arret-apres-audit",
@@ -383,21 +375,21 @@ export default async function MethodologyPage({ params }: Props) {
         },
         {
           id: "roi-attendu",
-          question: "Quel ROI attendre d'une mission Axion-IA ?",
+          question: "Quel ROI attendre d'une mission Axion-IA.com ?",
           answer:
             "Le ROI est calculé sur des indicateurs convenus avant le déploiement (heures économisées, coût économisé, impact qualitatif), pas sur des projections marketing. Il est mesuré sur vos process réels après mise en production, puis ajusté si une dérive de qualité est observée.",
         },
         {
           id: "etapes",
-          question: "Quelles sont les étapes de la méthodologie Axion-IA ?",
+          question: "Quelles sont les étapes de la méthodologie Axion-IA.com ?",
           answer:
-            "Quatre temps clairement séparés, chacun produisant un livrable concret : Identifier (cartographie terrain en 1 journée), Auditer (audit en 5 jours), Implémenter (mise en production en 6-8 semaines, support 30 jours inclus), Mesurer (ROI réel post-déploiement).",
+            "Quatre temps clairement séparés, chacun produisant un livrable concret : Identifier (cartographie terrain en 1 journée), Auditer (audit en 5 jours), Implémenter (mise en production en 6-8 semaines), Mesurer (indicateurs de ROI remis au client).",
         },
         {
           id: "par-ou-commencer",
           question: "Par où commencer si on n'a jamais fait d'IA ?",
           answer:
-            "Par l'étape 1, la journée d'intervention sur site. Aucun pré-requis technique : on part de vos process actuels et de vos vrais documents. À la fin de la journée, vous avez 3 à 5 pistes chiffrées et vous savez si la suite vaut le coup. Beaucoup d'entreprises s'arrêtent là et déploient les quick-wins en interne.",
+            "Par l'étape 1, la journée d'intervention sur site. Aucun pré-requis technique : on part de vos process actuels et de vos vrais documents. À la fin de la journée, vous avez 3 à 5 pistes chiffrées et vous savez si la suite vaut le coup.",
         },
         {
           id: "donnees-propres",
@@ -433,9 +425,9 @@ export default async function MethodologyPage({ params }: Props) {
     : [
         {
           id: "duree-audit",
-          question: "How long does an Axion-IA AI audit take?",
+          question: "How long does an Axion-IA.com AI audit take?",
           answer:
-            "The Axion-IA AI audit runs over 5 days: complete process mapping, ROI/complexity scoring per opportunity and a costed prioritised implementation plan. You leave with a 25-40 page PDF deliverable and a debrief workshop.",
+            "The Axion-IA.com AI audit runs over 5 days: complete process mapping, ROI/complexity scoring per opportunity and a costed prioritised implementation plan. You leave with a 25-40 page PDF deliverable and a debrief workshop.",
         },
         {
           id: "arret-apres-audit",
@@ -445,15 +437,15 @@ export default async function MethodologyPage({ params }: Props) {
         },
         {
           id: "roi-attendu",
-          question: "What ROI should we expect from an Axion-IA engagement?",
+          question: "What ROI should we expect from an Axion-IA.com engagement?",
           answer:
             "ROI is calculated on indicators agreed before deployment (hours saved, cost saved, qualitative impact), not on marketing projections. It is measured on your actual processes after go-live, then adjusted if quality drift is observed.",
         },
         {
           id: "etapes",
-          question: "What are the steps of the Axion-IA methodology?",
+          question: "What are the steps of the Axion-IA.com methodology?",
           answer:
-            "Four clearly separated phases, each producing a concrete deliverable: Identify (1-day field mapping), Audit (5-day audit), Implement (production in 6-8 weeks, 30-day support included), Measure (real post-deployment ROI).",
+            "Four clearly separated phases, each producing a concrete deliverable: Identify (1-day field mapping), Audit (5-day audit), Implement (production in 6-8 weeks), Measure (ROI indicators handed over to the client).",
         },
         {
           id: "par-ou-commencer",
@@ -525,18 +517,18 @@ export default async function MethodologyPage({ params }: Props) {
             {/* Colonne gauche — eyebrow + titre + description + CTA */}
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? "4 étapes vers le " : "4 steps to "}
+                {isFr ? "Passer à l’IA avec un vrai plan : " : "4 steps to "}
                 <span
                   className="text-terracotta mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "ROI mesurable" : "measurable ROI"}
+                  {isFr ? "notre méthode en 4 étapes" : "measurable ROI"}
                 </span>
               </h1>
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? "Méthodologie Axion-IA, éprouvée sur 50+ entreprises de la PME au grand groupe. On démontre sur vos données, pas sur des démos vendeur."
-                  : "Axion-IA methodology, proven on 50+ companies from small business to mid-market. We demonstrate on your data, not vendor demos."}
+                  ? "Notre méthode passe en 4 étapes : identifier ce qui se passe chez vous, auditer, mettre l’IA en place, puis mesurer. Elle commence par une journée sur place, dans vos locaux, avec vos équipes. On travaille sur vos données et sur votre façon de travailler, pas sur des démonstrations de vendeur."
+                  : "Axion-IA.com methodology: we work on your data and on the way you actually work, not on vendor demos."}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Cta href="/audit" size="lg">
@@ -557,8 +549,8 @@ export default async function MethodologyPage({ params }: Props) {
               className="hero-schema"
               ariaLabel={
                 isFr
-                  ? "Schéma méthodologie Axion-IA : votre entreprise au départ, 4 étapes méthodologiques (Identifier, Auditer, Implémenter, Mesurer), puis 4 résultats concrets (plan chiffré, process automatisés, équipes formées, ROI mesuré)."
-                  : "Axion-IA methodology diagram: your company at the start, 4 method steps (Identify, Audit, Implement, Measure), then 4 concrete outcomes (costed plan, automated processes, trained teams, measured ROI)."
+                  ? "Schéma méthodologie Axion-IA.com : votre entreprise au départ, 4 étapes méthodologiques (Identifier, Auditer, Implémenter, Mesurer), puis 4 résultats concrets (plan chiffré, process automatisés, équipes formées, ROI mesuré)."
+                  : "Axion-IA.com methodology diagram: your company at the start, 4 method steps (Identify, Audit, Implement, Measure), then 4 concrete outcomes (costed plan, automated processes, trained teams, measured ROI)."
               }
             />
           </div>
@@ -593,7 +585,7 @@ export default async function MethodologyPage({ params }: Props) {
               }
               alt={
                 isFr
-                  ? "Une équipe travaille devant un tableau blanc couvert de notes de cadrage."
+                  ? "Un homme et une femme discutent devant un tableau blanc couvert de notes, dans un bureau lumineux"
                   : "A team working at a whiteboard covered with scoping notes."
               }
             />
@@ -645,8 +637,8 @@ export default async function MethodologyPage({ params }: Props) {
         titleEm={isFr ? "cette méthode" : "method"}
         description={
           isFr
-            ? "Trois principes non-négociables qui guident chaque mission Axion-IA, du diagnostic flash à l'audit stratégique ETI."
-            : "Three non-negotiable principles guiding every Axion-IA engagement, from flash diagnosis to strategic mid-cap audit."
+            ? "Trois principes non-négociables qui guident chaque mission Axion-IA.com, du diagnostic flash à l'audit stratégique ETI."
+            : "Three non-negotiable principles guiding every Axion-IA.com engagement, from flash diagnosis to strategic mid-cap audit."
         }
       >
         <Container>
@@ -689,7 +681,7 @@ export default async function MethodologyPage({ params }: Props) {
             }
             alt={
               isFr
-                ? "Un intervenant échange avec deux salariés autour d'un poste de travail."
+                ? "Deux femmes assises côte à côte devant un grand écran d'ordinateur, l'une explique à l'autre"
                 : "A consultant talking with two employees around a workstation."
             }
           />

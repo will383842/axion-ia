@@ -29,111 +29,110 @@ const base = (slot: string) => `/illustrations/faq/${slot}.avif`;
 export const FAQ_IMAGES: Record<string, FaqImage> = {
   hub: {
     src: base("hub"),
-    nameFr: "FAQ Axion-IA — base de connaissances IA en entreprise",
-    nameEn: "Axion-IA FAQ — enterprise AI knowledge base",
+    nameFr: "FAQ Axion-IA.com — base de connaissances IA en entreprise",
+    nameEn: "Axion-IA.com FAQ — enterprise AI knowledge base",
     altFr:
-      "Base de connaissances Axion-IA : réponses aux questions fréquentes sur l'intelligence artificielle en entreprise — interventions, audit, implémentation, tarifs.",
+      "Bureau avec deux écrans, clavier et casque audio, fauteuil noir et murs sombres décorés",
     altEn:
-      "Axion-IA knowledge base: answers to frequently asked questions about enterprise artificial intelligence — sessions, audit, implementation, pricing.",
+      "Axion-IA.com knowledge base: answers to frequently asked questions about enterprise artificial intelligence — sessions, audit, implementation, pricing.",
     width: W,
     height: H,
   },
   topics: {
     src: base("topics"),
-    nameFr: "FAQ Axion-IA par thématique",
-    nameEn: "Axion-IA FAQ by topic",
+    nameFr: "FAQ Axion-IA.com par thématique",
+    nameEn: "Axion-IA.com FAQ by topic",
     altFr:
-      "FAQ Axion-IA organisée par thématique : familles de questions sur l'IA en entreprise — formations, implémentation, audit, tarifs, RGPD, coaching.",
+      "Bureau en bois clair avec une plante, un iMac, un calendrier mural et des chaises blanches",
     altEn:
-      "Axion-IA FAQ organised by topic: families of questions about enterprise AI — training, implementation, audit, pricing, GDPR, coaching.",
+      "Axion-IA.com FAQ organised by topic: families of questions about enterprise AI — training, implementation, audit, pricing, GDPR, coaching.",
     width: W,
     height: H,
   },
   general: {
     src: base("general"),
-    nameFr: "Axion-IA — cabinet IA opérationnel français",
-    nameEn: "Axion-IA — French operational AI consultancy",
+    nameFr: "Axion-IA.com — IA opérationnelle pour les entreprises françaises",
+    nameEn: "Axion-IA.com — French operational AI consultancy",
     altFr:
-      "Équipe Axion-IA en réunion — cabinet IA opérationnel français qui accompagne PME, ETI, grands groupes et TPE dans leur transformation par l'intelligence artificielle.",
+      "Réunion autour d'une longue table en bois : plusieurs personnes prennent des notes, carnets posés devant elles",
     altEn:
-      "Axion-IA team in a meeting — French operational AI consultancy supporting small businesses, SMEs, mid-caps and large enterprises in their AI transformation.",
+      "Axion-IA.com team in a meeting — French operational AI consultancy supporting small businesses, SMEs, mid-caps and large enterprises in their AI transformation.",
     width: W,
     height: H,
   },
   interventions: {
     src: base("interventions"),
-    nameFr: "Formation IA en entreprise Axion-IA",
-    nameEn: "Axion-IA enterprise AI training",
+    nameFr: "Formation IA en entreprise Axion-IA.com",
+    nameEn: "Axion-IA.com enterprise AI training",
     altFr:
-      "Session de formation IA en entreprise animée par Axion-IA — montée en compétence des équipes sur les outils d'intelligence artificielle, sur site et à distance.",
+      "Séance de formation dans une salle de réunion : l'animateur parle, les participants suivent sur leurs portables",
     altEn:
-      "Enterprise AI training session led by Axion-IA — upskilling teams on artificial intelligence tools, on site and remotely.",
+      "Enterprise AI training session led by Axion-IA.com — upskilling teams on artificial intelligence tools, on site and remotely.",
     width: W,
     height: H,
   },
   implementation: {
     src: base("implementation"),
-    nameFr: "Implémentation IA sur mesure Axion-IA",
-    nameEn: "Axion-IA custom AI implementation",
-    altFr:
-      "Développement et implémentation de solutions IA sur mesure par Axion-IA — automatisations, IA générative et intégrations dans les outils métier de l'entreprise.",
+    nameFr: "Implémentation IA sur mesure Axion-IA.com",
+    nameEn: "Axion-IA.com custom AI implementation",
+    altFr: "Gros plan sur du code informatique coloré affiché sur un écran sombre",
     altEn:
-      "Development and implementation of custom AI solutions by Axion-IA — automation, generative AI and integrations into the company's business tools.",
+      "Development and implementation of custom AI solutions by Axion-IA.com — automation, generative AI and integrations into the company's business tools.",
     width: W,
     height: H,
   },
   audit: {
     src: base("audit"),
-    nameFr: "Audit IA Axion-IA",
-    nameEn: "Axion-IA AI audit",
+    nameFr: "Audit IA Axion-IA.com",
+    nameEn: "Axion-IA.com AI audit",
     altFr:
-      "Audit IA Axion-IA — diagnostic et analyse de données pour identifier les opportunités d'automatisation et chiffrer le ROI de l'intelligence artificielle.",
+      "Mains sur le clavier d'un ordinateur portable affichant des courbes de données, une grande fenêtre derrière",
     altEn:
-      "Axion-IA AI audit — diagnosis and data analysis to identify automation opportunities and quantify the ROI of artificial intelligence.",
+      "Axion-IA.com AI audit — diagnosis and data analysis to identify automation opportunities and quantify the ROI of artificial intelligence.",
     width: W,
     height: H,
   },
   pricing: {
     src: base("pricing"),
-    nameFr: "Tarifs et facturation Axion-IA",
-    nameEn: "Axion-IA pricing and billing",
+    nameFr: "Tarifs et facturation Axion-IA.com",
+    nameEn: "Axion-IA.com pricing and billing",
     altFr:
-      "Tarifs et facturation des prestations IA Axion-IA — devis, budget, TVA et modalités de paiement des formations, audits et implémentations.",
+      "Formulaires imprimés, calculatrice sur un téléphone et stylo posés sur une table blanche",
     altEn:
-      "Pricing and billing of Axion-IA AI services — quotes, budget, VAT and payment terms for training, audits and implementations.",
+      "Pricing and billing of Axion-IA.com AI services — quotes, budget, VAT and payment terms for training, audits and implementations.",
     width: W,
     height: H,
   },
   process: {
     src: base("process"),
-    nameFr: "Méthode et process Axion-IA",
-    nameEn: "Axion-IA method and process",
+    nameFr: "Méthode et process Axion-IA.com",
+    nameEn: "Axion-IA.com method and process",
     altFr:
-      "Méthode et process Axion-IA — déroulé d'une mission IA, de la réservation au suivi, avec cadre RGPD et support après-vente.",
+      "Atelier d'équipe dans un loft : un animateur debout près d'un tableau de notes, trois collègues assis",
     altEn:
-      "Axion-IA method and process — how an AI mission unfolds, from booking to follow-up, with a GDPR framework and after-sales support.",
+      "Axion-IA.com method and process — how an AI mission unfolds, from booking to delivery, with a GDPR framework.",
     width: W,
     height: H,
   },
   "sites-web": {
     src: base("sites-web"),
-    nameFr: "Sites web et SaaS augmentés à l'IA Axion-IA",
-    nameEn: "Axion-IA AI-augmented websites and SaaS",
+    nameFr: "Sites web et SaaS augmentés à l'IA Axion-IA.com",
+    nameEn: "Axion-IA.com AI-augmented websites and SaaS",
     altFr:
-      "Création de sites web et d'applications SaaS augmentés à l'intelligence artificielle par Axion-IA — interfaces sur mesure et expériences pilotées par l'IA.",
+      "Ordinateur portable affichant l'interface de gestion d'un site web, une tasse noire posée à côté",
     altEn:
-      "Creation of AI-augmented websites and SaaS applications by Axion-IA — custom interfaces and AI-driven experiences.",
+      "Creation of AI-augmented websites and SaaS applications by Axion-IA.com — custom interfaces and AI-driven experiences.",
     width: W,
     height: H,
   },
   "un-a-un": {
     src: base("un-a-un"),
-    nameFr: "Coaching IA individuel 1-to-1 Axion-IA",
-    nameEn: "Axion-IA 1-to-1 AI coaching",
+    nameFr: "Coaching IA individuel 1-to-1 Axion-IA.com",
+    nameEn: "Axion-IA.com 1-to-1 AI coaching",
     altFr:
-      "Coaching IA individuel 1-to-1 Axion-IA pour dirigeants, cadres et managers — accompagnement personnalisé à la maîtrise de l'intelligence artificielle.",
+      "Deux femmes face à face autour d'une table en bois : l'une, souriante, prend des notes devant un ordinateur portable",
     altEn:
-      "Axion-IA 1-to-1 AI coaching for executives, managers and team leads — personalised support to master artificial intelligence.",
+      "Axion-IA.com 1-to-1 AI coaching for executives, managers and team leads — personalised support to master artificial intelligence.",
     width: W,
     height: H,
   },

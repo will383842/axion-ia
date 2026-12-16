@@ -23,9 +23,9 @@ import type { VilleCopy } from "./types";
 
 export const TOURS_COPY: VilleCopy = {
   pitchFr:
-    "Tours concentre un tissu industriel de premier rang (STMicroelectronics, SKF, Michelin Joué-lès-Tours), le pôle Smart Electricity S2E2 et 30 000 étudiants (Université François-Rabelais, Polytech). Axion-IA intervient sur site auprès des TPE tourangelles comme des ETI industrielles et tertiaires de Tours Métropole.",
+    "Tours concentre un tissu industriel de premier rang (STMicroelectronics, SKF, Michelin Joué-lès-Tours), le pôle Smart Electricity S2E2 et 30 000 étudiants (Université François-Rabelais, Polytech). Axion-IA.com intervient sur site auprès des TPE tourangelles comme des ETI industrielles et tertiaires de Tours Métropole.",
   pitchEn:
-    "Tours combines a top-tier industrial fabric (STMicroelectronics, SKF, Michelin Joué-lès-Tours), the S2E2 Smart Electricity pole and 30,000 students (Université François-Rabelais, Polytech). Axion-IA delivers on site, from local micro-businesses to mid-cap industrial and tertiary firms across Tours Métropole.",
+    "Tours combines a top-tier industrial fabric (STMicroelectronics, SKF, Michelin Joué-lès-Tours), the S2E2 Smart Electricity pole and 30,000 students (Université François-Rabelais, Polytech). Axion-IA.com delivers on site, from local micro-businesses to mid-cap industrial and tertiary firms across Tours Métropole.",
 
   servicesContext: {
     audit: {
@@ -45,15 +45,15 @@ export const TOURS_COPY: VilleCopy = {
       en: "1-to-1 AI coaching in Tours: individual coaching for executives and managers at industrial mid-caps (STMicro, SKF, Michelin, Hutchinson), S2E2 pole SMEs and the Mame ecosystem. On-site sessions across Tours Métropole or remote. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI tourangelles — site vitrine premium pour acteurs viticulture et œnotourisme Val de Loire (Vouvray AOC), portail client B2B pour fournisseurs ETI industrielles (STMicro, SKF, Michelin, Hutchinson) et pôle S2E2, dashboard métier connecté à votre CRM/ERP/GMAO. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Tours SMEs and mid-caps — premium showcase site for Val de Loire wine and oenotourism players (Vouvray AOC), B2B client portal for industrial mid-caps (STMicro, SKF, Michelin, Hutchinson) and S2E2 pole suppliers, business dashboard connected to your CRM/ERP/CMMS. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI tourangelles — site vitrine premium pour acteurs viticulture et œnotourisme Val de Loire (Vouvray AOC), portail client B2B pour fournisseurs ETI industrielles (STMicro, SKF, Michelin, Hutchinson) et pôle S2E2, dashboard métier connecté à votre CRM/ERP/GMAO. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Tours SMEs and mid-caps — premium showcase site for Val de Loire wine and oenotourism players (Vouvray AOC), B2B client portal for industrial mid-caps (STMicro, SKF, Michelin, Hutchinson) and S2E2 pole suppliers, business dashboard connected to your CRM/ERP/CMMS. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tours (37) sur site auprès des entreprises de Tours Métropole. Nous accompagnons TPE, PME, ETI et grandes entreprises tourangelles — secteurs industrie (STMicro, SKF, Michelin, Hutchinson), tertiaire (conseil, santé, commerce), énergie (pôle S2E2), agroalimentaire et viticulture Val de Loire — sur leurs cas IA concrets : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tours (37) sur site auprès des entreprises de Tours Métropole. Nous accompagnons TPE, PME, ETI et grandes entreprises tourangelles — secteurs industrie (STMicro, SKF, Michelin, Hutchinson), tertiaire (conseil, santé, commerce), énergie (pôle S2E2), agroalimentaire et viticulture Val de Loire — sur leurs cas IA concrets : diagnostic chiffré, démos sur vos vraies données, plan d'action actionnable. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Tours (37) on site across Tours Métropole businesses. We support micro-businesses, SMEs, mid-caps and large enterprises in Tours — industry (STMicro, SKF, Michelin, Hutchinson), services, energy (S2E2 pole), agrifood and Val de Loire wine — on their concrete AI use cases: costed diagnosis, demos on your real data, actionable plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that intervenes in Tours (37) on site across Tours Métropole businesses. We support micro-businesses, SMEs, mid-caps and large enterprises in Tours — industry (STMicro, SKF, Michelin, Hutchinson), services, energy (S2E2 pole), agrifood and Val de Loire wine — on their concrete AI use cases: costed diagnosis, demos on your real data, actionable plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "viticole, pharma & patrimoine",
 
@@ -79,14 +79,14 @@ export const TOURS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA à Tours cartographie précisément ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles — de la TPE du commerce tourangeau à l'ETI industrielle du bassin (industrie, énergie, agroalimentaire, services) — avec restitution en présentiel dans vos locaux et plan d'action actionnable remis en main propre.",
+        hero: "L'audit IA Axion-IA.com à Tours cartographie précisément ce qui peut être automatisé dans votre entreprise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles — de la TPE du commerce tourangeau à l'ETI industrielle du bassin (industrie, énergie, agroalimentaire, services) — avec restitution en présentiel dans vos locaux et plan d'action actionnable remis en main propre.",
         whyHere: [
           "Tours est un bassin industriel et tertiaire diversifié avec des ETI et GE de premier plan (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson) dont les process industriels, bureautiques et RH sont fortement automatisables.",
           "Le pôle S2E2 (Smart Electricity, siège Tours) génère un tissu de PME et ETI spécialisées en réseaux intelligents et efficacité énergétique — terrain fertile pour des cas IA sur la maintenance prédictive, l'optimisation énergétique et la documentation technique.",
           "L'Université de Tours (Rabelais), Polytech et l'ESCEM alimentent un vivier de PME tech et de startups (Mame, Village by CA, French Tech Loire Valley) habitués aux innovations mais parfois en retard sur les déploiements IA opérationnels.",
           "Nos consultants se déplacent sur site dans tout Tours Métropole (Tours centre, Joué-lès-Tours, Saint-Pierre-des-Corps, Chambray-lès-Tours, Saint-Cyr-sur-Loire, Saint-Avertin) — restitution toujours en présentiel.",
           "Tarifs publics affichés : aucun devis opaque, vous savez exactement ce que vous payez avant de signer, que vous soyez une TPE du Vieux-Tours ou une ETI industrielle du parc Granges-Galand.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -143,7 +143,7 @@ export const TOURS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Tours ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Tours ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
           },
           {
@@ -171,14 +171,14 @@ export const TOURS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit in Tours precisely maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers cover every size — from local micro-businesses to industrial mid-caps across the Tours basin (industry, energy, agrifood, services) — with an in-person read-out at your premises and a concrete action plan handed over face to face.",
+        hero: "Axion-IA.com's AI audit in Tours precisely maps what can be automated at your company and quantifies the 12-24 month return on investment. Four tiers cover every size — from local micro-businesses to industrial mid-caps across the Tours basin (industry, energy, agrifood, services) — with an in-person read-out at your premises and a concrete action plan handed over face to face.",
         whyHere: [
           "Tours is a diversified industrial and services basin with major ETIs and large groups (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson) whose industrial, office and HR processes are highly automatable.",
           "The S2E2 Smart Electricity pole (HQ Tours) generates a cluster of SMEs and mid-caps specialised in smart grids and energy efficiency — fertile ground for AI use cases on predictive maintenance, energy optimisation and technical documentation.",
           "Université de Tours (Rabelais), Polytech and ESCEM feed a pipeline of tech SMEs and startups (Mame, Village by CA, French Tech Loire Valley) open to innovation but often behind on operational AI deployments.",
           "Our consultants travel on site across all of Tours Métropole (Tours centre, Joué-lès-Tours, Saint-Pierre-des-Corps, Chambray-lès-Tours, Saint-Cyr-sur-Loire, Saint-Avertin) — read-out always in person.",
           "Public pricing displayed: no opaque quote game, you know exactly what you pay before signing, whether you're a micro-business in Vieux-Tours or an industrial mid-cap in Granges-Galand business park.",
-          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -235,7 +235,7 @@ export const TOURS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Tours?",
+            q: "How long does an Axion-IA.com AI audit take in Tours?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
           },
           {
@@ -265,7 +265,7 @@ export const TOURS_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Tours se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel. Adapté aux équipes industrielles, tertiaires et commerciales de Tours Métropole.",
+        hero: "Les interventions IA Axion-IA.com à Tours se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel. Adapté aux équipes industrielles, tertiaires et commerciales de Tours Métropole.",
         whyHere: [
           "Tours est un bassin diversifié avec des contextes métiers très différents — industrie (STMicro, SKF, Michelin, Hutchinson), énergie (S2E2), services B2B, santé, agroalimentaire, viticulture — ce qui nous force à calibrer chaque session sur VOS données réelles.",
           "Tous les sites de Tours Métropole couverts en présentiel : Tours centre, Joué-lès-Tours, Saint-Pierre-des-Corps, Chambray-lès-Tours, Saint-Avertin, Saint-Cyr-sur-Loire, La Riche.",
@@ -329,7 +329,7 @@ export const TOURS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Tours ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Tours ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi (2 jours) sur deux journées consécutives. Les formats Équipes et Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -342,7 +342,7 @@ export const TOURS_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Vos interventions sont-elles éligibles aux fonds de formation ?",
@@ -350,14 +350,14 @@ export const TOURS_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Tours come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work. Suited to industrial, service and commercial teams across Tours Métropole.",
+        hero: "Axion-IA.com's AI sessions in Tours come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work. Suited to industrial, service and commercial teams across Tours Métropole.",
         whyHere: [
           "Tours is a diversified basin with very different professional contexts — industry (STMicro, SKF, Michelin, Hutchinson), energy (S2E2), B2B services, healthcare, agrifood, wine — which forces us to calibrate each session on YOUR real data.",
           "All Tours Métropole sites covered in person: Tours centre, Joué-lès-Tours, Saint-Pierre-des-Corps, Chambray-lès-Tours, Saint-Avertin, Saint-Cyr-sur-Loire, La Riche.",
@@ -421,7 +421,7 @@ export const TOURS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Tours take?",
+            q: "How long does an Axion-IA.com session in Tours take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Teams and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -434,7 +434,7 @@ export const TOURS_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Are your sessions eligible for training funds?",
@@ -442,7 +442,7 @@ export const TOURS_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -451,7 +451,7 @@ export const TOURS_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Tours met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire à Tours. Priorité aux intégrations dans vos outils existants (ERP, GMAO, CRM, mails) — aucune reconstruction de stack.",
+        hero: "L'implémentation IA Axion-IA.com à Tours met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire à Tours. Priorité aux intégrations dans vos outils existants (ERP, GMAO, CRM, mails) — aucune reconstruction de stack.",
         whyHere: [
           "Tours concentre des ETI industrielles (STMicro, SKF, Hutchinson) et tertiaires dont les process sont mûrs pour l'IA : lecture automatique de documentation technique, gestion de non-conformités, optimisation d'ordres de fabrication, qualification de leads B2B.",
           "Le pôle S2E2 génère des cas IA spécifiques à l'énergie : analyse de données de consommation, maintenance prédictive sur réseaux, génération automatique de rapports réglementaires.",
@@ -481,11 +481,6 @@ export const TOURS_COPY: VilleCopy = {
             detail:
               "Sur site à Tours : tests d'acceptation utilisateurs, formation des ambassadeurs internes, livraison du runbook documentation, plan de monitoring de quelques semaines.",
           },
-          {
-            step: "Suivi post-go-live",
-            detail:
-              "À distance : surveillance des métriques de production, ajustements fins, mesure du ROI réel par rapport à la prédiction du SOW. Rapport final remis à clôture, mission close.",
-          },
         ],
         pricing: [
           {
@@ -510,12 +505,12 @@ export const TOURS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes pour les sites de grands groupes (STMicro, SKF, Michelin, Hutchinson) : cas d'usage cascadés par département, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes pour les sites de grands groupes (STMicro, SKF, Michelin, Hutchinson) : cas d'usage cascadés par département, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Tours ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Tours ?",
             a: "Cela dépend de l'ampleur. Un POC peut tenir en quelques semaines, une mission PME sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -543,7 +538,7 @@ export const TOURS_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Tours brings your AI cases to production with contractually-costed ROI, team training included. Hybrid mode on-site / remote, with a mandatory Tours kick-off. Focus on integrations into your existing tools (ERP, CMMS, CRM, email) — no stack rebuild.",
+        hero: "Axion-IA.com's AI implementation in Tours brings your AI cases to production with contractually-costed ROI, team training included. Hybrid mode on-site / remote, with a mandatory Tours kick-off. Focus on integrations into your existing tools (ERP, CMMS, CRM, email) — no stack rebuild.",
         whyHere: [
           "Tours concentrates industrial mid-caps (STMicro, SKF, Hutchinson) and service firms whose processes are ripe for AI: automatic technical documentation reading, non-conformity management, work order optimisation, B2B lead qualification.",
           "The S2E2 pole generates AI use cases specific to energy: consumption data analysis, predictive maintenance on grids, automatic generation of regulatory reports.",
@@ -573,11 +568,6 @@ export const TOURS_COPY: VilleCopy = {
             detail:
               "On site in Tours: user acceptance tests, training of internal ambassadors, runbook documentation delivery, multi-week monitoring plan.",
           },
-          {
-            step: "Post-go-live follow-up",
-            detail:
-              "Remote: production metrics monitoring, fine adjustments, real ROI vs SOW prediction measurement. Final report delivered at closure, mission closed.",
-          },
         ],
         pricing: [
           {
@@ -602,12 +592,12 @@ export const TOURS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Programs for large-group sites (STMicro, SKF, Michelin, Hutchinson): cascaded use cases by department, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Programs for large-group sites (STMicro, SKF, Michelin, Hutchinson): cascaded use cases by department, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Tours take?",
+            q: "How long does an Axion-IA.com implementation in Tours take?",
             a: "It depends on scope. A POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -637,7 +627,7 @@ export const TOURS_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA à Tours s'adresse aux dirigeants, cadres et ingénieurs des ETI industrielles (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson), des PME et start-ups de l'écosystème Mame et Village by CA, et des entreprises du pôle S2E2 (Smart Electricity). Pas de groupe, pas de programme générique : chaque séance est construite autour de vos enjeux réels, votre secteur et votre rythme de dirigeant. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Tours s'adresse aux dirigeants, cadres et ingénieurs des ETI industrielles (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson), des PME et start-ups de l'écosystème Mame et Village by CA, et des entreprises du pôle S2E2 (Smart Electricity). Pas de groupe, pas de programme générique : chaque séance est construite autour de vos enjeux réels, votre secteur et votre rythme de dirigeant. Tarif d'entrée {{price:intervention-dirigeants|flat}}.",
         whyHere: [
           "Tours concentre des ETI industrielles de premier rang (STMicro, SKF, Michelin, Hutchinson) dont les cadres techniques et managers ont besoin d'intégrer l'IA dans leur pratique quotidienne — documentation technique, processus qualité, gestion de production — sans passer par une formation collective inadaptée.",
           "Le pôle S2E2 (Smart Electricity) et son tissu de PME spécialisées en réseaux intelligents et efficacité énergétique génèrent des profils techniques et des dirigeants pour qui une montée en compétence IA personnalisée est stratégique.",
@@ -696,12 +686,12 @@ export const TOURS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Parcours grands comptes — sur devis",
             detail:
-              "Pour cadres dirigeants et directeurs de sites des grands groupes tourangeaux (STMicroelectronics, SKF, Michelin, Hutchinson). Format confidentiel haut niveau, agenda adapté aux contraintes de direction de site industriel. Frais en sus.",
+              "Pour cadres dirigeants et directeurs de sites des grands groupes tourangeaux (STMicroelectronics, SKF, Michelin, Hutchinson). Format confidentiel haut niveau, agenda adapté aux contraintes de direction de site industriel.",
           },
         ],
         faq: [
           {
-            q: "À qui s'adresse le coaching IA 1-to-1 Axion-IA à Tours ?",
+            q: "À qui s'adresse le coaching IA 1-to-1 Axion-IA.com à Tours ?",
             a: "À tout dirigeant, cadre ou manager de Tours Métropole souhaitant monter en compétence IA de façon personnalisée : ingénieurs et responsables des ETI industrielles (STMicro, SKF, Michelin, Hutchinson), dirigeants de PME et startups Mame, responsables du pôle S2E2, professions libérales, commerce. Tout profil B2B est éligible.",
           },
           {
@@ -729,7 +719,7 @@ export const TOURS_COPY: VilleCopy = {
           "Entretien de positionnement inclus sans engagement. Séances facturées au forfait, pas à l'heure — vous savez exactement ce que vous payez. Confidentialité stricte dès le démarrage, aucune référence publiée sans accord écrit. Aucun lock-in : les compétences acquises sont utilisables en autonomie totale.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Tours is for executives, managers and engineers at industrial mid-caps (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson), S2E2 Smart Electricity SMEs and the Mame and Village by CA innovation ecosystem. No group programme: each session is built around your real challenges, your sector and your executive pace. Price on request.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Tours is for executives, managers and engineers at industrial mid-caps (STMicroelectronics, SKF, Michelin Joué-lès-Tours, Hutchinson), S2E2 Smart Electricity SMEs and the Mame and Village by CA innovation ecosystem. No group programme: each session is built around your real challenges, your sector and your executive pace. Price on request.",
         whyHere: [
           "Tours concentrates top-tier industrial mid-caps (STMicro, SKF, Michelin, Hutchinson) whose technical managers and engineers need to integrate AI into their daily practice — technical documentation, quality processes, production management — without going through group training ill-suited to their level.",
           "The S2E2 Smart Electricity pole and its cluster of specialist smart grid and energy efficiency SMEs generate technical profiles and executives for whom personalised AI upskilling is strategic.",
@@ -788,12 +778,12 @@ export const TOURS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Large accounts programme — on quote",
             detail:
-              "For senior executives and site directors at Tours large-group sites (STMicroelectronics, SKF, Michelin, Hutchinson). Confidential senior format, schedule adapted to industrial site leadership constraints. Expenses billed separately.",
+              "For senior executives and site directors at Tours large-group sites (STMicroelectronics, SKF, Michelin, Hutchinson). Confidential senior format, schedule adapted to industrial site leadership constraints.",
           },
         ],
         faq: [
           {
-            q: "Who is Axion-IA's 1-to-1 AI coaching in Tours for?",
+            q: "Who is Axion-IA.com's 1-to-1 AI coaching in Tours for?",
             a: "For any executive, manager or engineer in Tours Métropole wanting personalised AI upskilling: industrial mid-cap engineers and managers (STMicro, SKF, Michelin, Hutchinson), Mame SME and startup founders, S2E2 pole managers, independent professionals, trade. Any B2B profile is eligible.",
           },
           {
@@ -823,7 +813,7 @@ export const TOURS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Tours des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Tours, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Tours des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Tours, itérations à distance.",
         whyHere: [
           "Projets web & SaaS tourangeaux : industrie (STMicroelectronics, SKF, Michelin), smart energy (pôle S2E2), enseignement & recherche (30 000 étudiants), PME et ETI de Tours Métropole.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -880,7 +870,7 @@ export const TOURS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -909,7 +899,7 @@ export const TOURS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région tourangelle ou repris en interne.",
       },
       en: {
-        hero: "In Tours, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Tours kick-off, remote iterations.",
+        hero: "In Tours, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Tours kick-off, remote iterations.",
         whyHere: [
           "Tours web & SaaS projects: industry (STMicroelectronics, SKF, Michelin), smart energy (S2E2 cluster), education & research (30,000 students), Tours Métropole SMEs and mid-caps.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -966,7 +956,7 @@ export const TOURS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -1000,7 +990,7 @@ export const TOURS_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Tours ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre industriel ou tertiaire. Aucun supplément géographique : le tarif est le même à Tours qu'ailleurs en France.",
+      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre industriel ou tertiaire.",
     },
     {
       q: "Avez-vous des références dans les secteurs industriels de Tours (semi-conducteurs, énergie, automobile) ?",

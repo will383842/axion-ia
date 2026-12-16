@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONTCHARRA_COPY: VilleCopy = {
   pitchFr:
-    "Pontcharra (38), commune de la vallée du Grésivaudan en Isère à la frontière avec la Savoie, est connue pour être le lieu de naissance du chevalier Bayard (« le chevalier sans peur et sans reproche », guerres d'Italie XVIe siècle). Tissu PME industrielles, TPE artisans BTP, commerces, agriculture. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Pontcharra (38), commune de la vallée du Grésivaudan en Isère à la frontière avec la Savoie, est connue pour être le lieu de naissance du chevalier Bayard (« le chevalier sans peur et sans reproche », guerres d'Italie XVIe siècle). Tissu PME industrielles, TPE artisans BTP, commerces, agriculture. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Pontcharra (38), commune de la vallée du Grésivaudan en Isère à la frontière avec la Savoie, est connue pour être le lieu de naissance du chevalier Bayard (« le chevalier sans peur et sans reproche », guerres d'Italie XVIe siècle). Tissu PME industrielles, TPE artisans BTP, commerces, agriculture. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Pontcharra (38), commune de la vallée du Grésivaudan en Isère à la frontière avec la Savoie, est connue pour être le lieu de naissance du chevalier Bayard (« le chevalier sans peur et sans reproche », guerres d'Italie XVIe siècle). Tissu PME industrielles, TPE artisans BTP, commerces, agriculture. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontcharra (38). Nous accompagnons tous types d'activités : PME industrielles du Grésivaudan / Combe de Savoie, TPE artisans BTP, commerçants, agriculteurs, indépendants, professions libérales et services aux entreprises de la limite Isère-Savoie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontcharra (38). Nous accompagnons tous types d'activités : PME industrielles du Grésivaudan / Combe de Savoie, TPE artisans BTP, commerçants, agriculteurs, indépendants, professions libérales et services aux entreprises de la limite Isère-Savoie.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontcharra (38). Nous accompagnons tous types d'activités : PME industrielles du Grésivaudan / Combe de Savoie, TPE artisans BTP, commerçants, agriculteurs, indépendants, professions libérales et services aux entreprises de la limite Isère-Savoie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontcharra (38). Nous accompagnons tous types d'activités : PME industrielles du Grésivaudan / Combe de Savoie, TPE artisans BTP, commerçants, agriculteurs, indépendants, professions libérales et services aux entreprises de la limite Isère-Savoie.",
   seoHook: "industrielles vallée & agriculture élevage",
   ecosystemFr:
     "Pontcharra occupe une position stratégique au débouché de la vallée du Grésivaudan vers la Combe de Savoie (frontière Isère-Savoie). Site historique (lieu de naissance du chevalier Bayard XVIe siècle, château de Bayard à Pontcharra). Tissu PME industrielles, TPE artisanat BTP, agriculture vallée, commerces et services péri-urbains.",
@@ -48,8 +48,8 @@ export const PONTCHARRA_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pontcharra et Combe de Savoie ?",
-      a: "Oui, Axion-IA intervient à Pontcharra et toute la zone frontière Isère-Savoie (La Rochette, Le Touvet, Goncelin, Allevard). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pontcharra et Combe de Savoie ?",
+      a: "Oui, Axion-IA.com intervient à Pontcharra et toute la zone frontière Isère-Savoie (La Rochette, Le Touvet, Goncelin, Allevard). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Grésivaudan ?",
@@ -65,7 +65,7 @@ export const PONTCHARRA_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin. Pour les multi-jours, hébergement local possible.",
+      a: "Sur place ou à distance, selon votre besoin.",
     },
   ],
 };

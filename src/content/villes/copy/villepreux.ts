@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEPREUX_COPY: VilleCopy = {
   pitchFr:
-    "Villepreux (78), commune de la plaine de Versailles à 20 km au sud-ouest de Paris, compte plus de 11 200 habitants. TPE artisanat et BTP, PME services aux entreprises, commerces de proximité, professions libérales, restauration. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Villepreux (78), commune de la plaine de Versailles à 20 km au sud-ouest de Paris, compte plus de 11 200 habitants. TPE artisanat et BTP, PME services aux entreprises, commerces de proximité, professions libérales, restauration. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Villepreux (78), commune de la plaine de Versailles à 20 km au sud-ouest de Paris, compte plus de 11 200 habitants. TPE artisanat et BTP, PME services aux entreprises, commerces de proximité, professions libérales, restauration. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Villepreux (78), commune de la plaine de Versailles à 20 km au sud-ouest de Paris, compte plus de 11 200 habitants. TPE artisanat et BTP, PME services aux entreprises, commerces de proximité, professions libérales, restauration. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villepreux (78). Nous accompagnons TPE et PME : artisans BTP, PME services aux entreprises, commerçants de proximité, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villepreux (78). Nous accompagnons TPE et PME : artisans BTP, PME services aux entreprises, commerçants de proximité, professions libérales, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villepreux (78). Nous accompagnons TPE et PME : artisans BTP, PME services aux entreprises, commerçants de proximité, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villepreux (78). Nous accompagnons TPE et PME : artisans BTP, PME services aux entreprises, commerçants de proximité, professions libérales, restaurateurs. Audit sur place sur mesure.",
   seoHook: "artisanat & services aux",
   ecosystemFr:
     "Villepreux est située dans la plaine de Versailles, à proximité du Technocentre Renault de Guyancourt et du technopôle Saint-Quentin-en-Yvelines. Tissu TPE artisanat et BTP, PME services aux entreprises, commerces de proximité, professions libérales.",
@@ -48,8 +48,8 @@ export const VILLEPREUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villepreux et plaine de Versailles ?",
-      a: "Oui, Axion-IA intervient à Villepreux et dans toute la plaine de Versailles (Versailles à 10 min, Saint-Quentin-en-Yvelines à 10 min, Paris-Montparnasse à 35 min via Transilien N).",
+      q: "Axion-IA.com intervient-il à Villepreux et plaine de Versailles ?",
+      a: "Oui. Axion-IA.com intervient à Villepreux et dans toute la plaine de Versailles, notamment à Versailles et à Saint-Quentin-en-Yvelines.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP de Villepreux ?",
@@ -65,7 +65,7 @@ export const VILLEPREUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villepreux ?",
-      a: "Paris-Montparnasse (35 min Transilien N), gare Villepreux-Les Clayes sur place. Versailles et Saint-Quentin-en-Yvelines à 10 min. Tarifs publics.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villepreux, comme partout en France, ou à distance.",
     },
   ],
 };

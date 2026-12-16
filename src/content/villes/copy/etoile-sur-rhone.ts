@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ETOILE_SUR_RHONE_COPY: VilleCopy = {
   pitchFr:
-    "Étoile-sur-Rhône (26), commune en banlieue sud immédiate de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Position vallée du Rhône, axe A7. Tissu PME tertiaires et industrielles, TPE artisans BTP, agriculture vallée, commerces. Axion-IA y intervient pour tous types d'activités du sud-Valence drômois.",
+    "Étoile-sur-Rhône (26), commune en banlieue sud immédiate de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Position vallée du Rhône, axe A7. Tissu PME tertiaires et industrielles, TPE artisans BTP, agriculture vallée, commerces. Axion-IA.com y intervient pour tous types d'activités du sud-Valence drômois.",
   pitchEn:
-    "Étoile-sur-Rhône (26), commune en banlieue sud immédiate de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Position vallée du Rhône, axe A7. Tissu PME tertiaires et industrielles, TPE artisans BTP, agriculture vallée, commerces. Axion-IA y intervient pour tous types d'activités du sud-Valence drômois.",
+    "Étoile-sur-Rhône (26), commune en banlieue sud immédiate de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Position vallée du Rhône, axe A7. Tissu PME tertiaires et industrielles, TPE artisans BTP, agriculture vallée, commerces. Axion-IA.com y intervient pour tous types d'activités du sud-Valence drômois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étoile-sur-Rhône (26). Nous accompagnons tous types d'activités : PME tertiaires et industrielles sud-Valence, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises de Valence Romans Agglo.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étoile-sur-Rhône (26). Nous accompagnons tous types d'activités : PME tertiaires et industrielles sud-Valence, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises de Valence Romans Agglo.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étoile-sur-Rhône (26). Nous accompagnons tous types d'activités : PME tertiaires et industrielles sud-Valence, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises de Valence Romans Agglo.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Étoile-sur-Rhône (26). Nous accompagnons tous types d'activités : PME tertiaires et industrielles sud-Valence, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises de Valence Romans Agglo.",
   seoHook: "tertiaires sud-valence & industrielles vallée",
   ecosystemFr:
     "Étoile-sur-Rhône est intégrée à Valence Romans Agglo (~225 000 hab) en banlieue sud immédiate de Valence sur l'axe A7. Position vallée du Rhône. Tissu PME tertiaires et industrielles, TPE artisanat BTP, agriculture vallée du Rhône (vergers, viticulture périphérique), commerces et services aux entreprises.",
@@ -48,8 +48,8 @@ export const ETOILE_SUR_RHONE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Étoile-sur-Rhône et sud Valence ?",
-      a: "Oui, Axion-IA intervient à Étoile-sur-Rhône et tout le sud-Valence (Beauvallon, Montoison, Livron-sur-Drôme à 15 min, Loriol). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Étoile-sur-Rhône et sud Valence ?",
+      a: "Oui, Axion-IA.com intervient à Étoile-sur-Rhône et dans tout le sud-Valence (Beauvallon, Montoison, Livron-sur-Drôme, Loriol), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires Valence Romans Agglo ?",
@@ -65,7 +65,7 @@ export const ETOILE_SUR_RHONE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Étoile-sur-Rhône ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Étoile-sur-Rhône, comme partout en France, ou à distance.",
     },
   ],
 };

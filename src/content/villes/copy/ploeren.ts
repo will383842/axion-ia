@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const PLOEREN_COPY: VilleCopy = {
   pitchFr:
-    "Ploeren (56), commune résidentielle de l'agglomération de Vannes à proximité du golfe du Morbihan, accueille un tissu économique dynamique de services et d'artisanat porté par la croissance du bassin vannetais. TPE artisanales, PME de services, commerces, professions libérales et prestataires tertiaires composent son économie. Axion-IA y mène ses missions auprès des organisations locales de l'agglomération vannetaise.",
+    "Ploeren (56), commune résidentielle de l'agglomération de Vannes à proximité du golfe du Morbihan, accueille un tissu économique dynamique de services et d'artisanat porté par la croissance du bassin vannetais. TPE artisanales, PME de services, commerces, professions libérales et prestataires tertiaires composent son économie. Axion-IA.com y mène ses missions auprès des organisations locales de l'agglomération vannetaise.",
   pitchEn:
-    "Ploeren (56), commune résidentielle de l'agglomération de Vannes à proximité du golfe du Morbihan, accueille un tissu économique dynamique de services et d'artisanat porté par la croissance du bassin vannetais. TPE artisanales, PME de services, commerces, professions libérales et prestataires tertiaires composent son économie. Axion-IA y mène ses missions auprès des organisations locales de l'agglomération vannetaise.",
+    "Ploeren (56), commune résidentielle de l'agglomération de Vannes à proximité du golfe du Morbihan, accueille un tissu économique dynamique de services et d'artisanat porté par la croissance du bassin vannetais. TPE artisanales, PME de services, commerces, professions libérales et prestataires tertiaires composent son économie. Axion-IA.com y mène ses missions auprès des organisations locales de l'agglomération vannetaise.",
   seoHook: "services, tertiaire & artisanat",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploeren (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, commerces, professions libérales et prestataires tertiaires du bassin vannetais. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploeren (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, commerces, professions libérales et prestataires tertiaires du bassin vannetais. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploeren (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, commerces, professions libérales et prestataires tertiaires du bassin vannetais. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploeren (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, commerces, professions libérales et prestataires tertiaires du bassin vannetais. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Ploeren est une commune résidentielle en pleine croissance de l'agglomération vannetaise, à quelques minutes du centre de Vannes et du golfe du Morbihan. L'économie locale repose sur les services aux entreprises, l'artisanat BTP, le commerce de proximité, les professions libérales et le tertiaire. Les zones d'activités communales accueillent PME de services, cabinets et prestataires qui gravitent autour du pôle économique vannetais.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PLOEREN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ploeren et dans l'agglomération vannetaise ?",
-      a: "Oui, Axion-IA intervient à Ploeren et dans toute l'agglomération de Vannes (Séné, Arradon, Baden, Theix-Noyalo, Saint-Avé). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ploeren et dans l'agglomération vannetaise ?",
+      a: "Oui, Axion-IA.com intervient à Ploeren et dans toute l'agglomération de Vannes (Séné, Arradon, Baden, Theix-Noyalo, Saint-Avé). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA proposez-vous aux PME de services à Ploeren ?",
@@ -57,15 +57,15 @@ export const PLOEREN_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Ploeren  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME ploerennaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME ploerennaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Ploeren ?",
       a: "Oui, nous accompagnons les professions libérales de Ploeren et de l'agglomération vannetaise : avocats, experts-comptables, médecins, architectes. Cas IA typiques : automatisation administratif, gestion agenda augmentée, rédaction assistée et analyse documentaire.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Ploeren ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Ploeren ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      q: "Comment se déroule une mission Axion-IA.com à Ploeren ?",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Ploeren ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

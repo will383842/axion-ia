@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RODEZ_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Rodez (12), préfecture de l'Aveyron. Ville du musée Soulages et de la cathédrale de grès rose, Rodez vit de l'agroalimentaire (RAGT semences), du commerce, de la santé et du tourisme culturel. Nous y apportons une IA concrète et utile aux petites structures du plateau aveyronnais.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Rodez (12), préfecture de l'Aveyron. Ville du musée Soulages et de la cathédrale de grès rose, Rodez vit de l'agroalimentaire (RAGT semences), du commerce, de la santé et du tourisme culturel. Nous y apportons une IA concrète et utile aux petites structures du plateau aveyronnais.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Rodez (12), préfecture de l'Aveyron. Ville du musée Soulages et de la cathédrale de grès rose, Rodez vit de l'agroalimentaire (RAGT semences), du commerce, de la santé et du tourisme culturel. Nous y apportons une IA concrète et utile aux petites structures du plateau aveyronnais.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Rodez (12), préfecture de l'Aveyron. Ville du musée Soulages et de la cathédrale de grès rose, Rodez vit de l'agroalimentaire (RAGT semences), du commerce, de la santé et du tourisme culturel. Nous y apportons une IA concrète et utile aux petites structures du plateau aveyronnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rodez (12), en Aveyron. Nous accompagnons en priorité les TPE puis les PME : acteurs de l'agroalimentaire et des semences (filière RAGT), commerces, professions de santé, artisans et structures touristiques liées au musée Soulages. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rodez (12), en Aveyron. Nous accompagnons en priorité les TPE puis les PME : acteurs de l'agroalimentaire et des semences (filière RAGT), commerces, professions de santé, artisans et structures touristiques liées au musée Soulages. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rodez (12), en Aveyron. Nous accompagnons en priorité les TPE puis les PME : acteurs de l'agroalimentaire et des semences (filière RAGT), commerces, professions de santé, artisans et structures touristiques liées au musée Soulages. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rodez (12), en Aveyron. Nous accompagnons en priorité les TPE puis les PME : acteurs de l'agroalimentaire et des semences (filière RAGT), commerces, professions de santé, artisans et structures touristiques liées au musée Soulages. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   seoHook: "agroalimentaire & semences",
   ecosystemFr:
     "Rodez, capitale de l'Aveyron, mêle patrimoine et économie productive : autour de la cathédrale de grès rose et du musée Soulages, dédié à Pierre Soulages né dans la ville, gravite un tourisme culturel actif. L'agroalimentaire structure le bassin, porté par la filière semencière RAGT, aux côtés du commerce, de la santé et d'un artisanat dense. Ce tissu de TPE et PME est un terrain idéal pour des automatisations IA pragmatiques.",
@@ -53,7 +53,7 @@ export const RODEZ_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
         whyHere: [
           "Filière semencière et agroalimentaire structurante : RAGT et son écosystème de coopératives, la coopérative Unicor (dont le siège est sur l'agglomération), Lactalis-Valmont et Sodiaal forment un terrain idéal pour des plateformes de traçabilité, des portails producteurs et de la gestion documentaire augmentée à l'IA, branchés sur vos ERP et votre SI existants.",
           "Tourisme culturel autour du musée Soulages, dédié à Pierre Soulages né à Rodez, et de la cathédrale de grès rose : hôtels, restaurants et lieux d'accueil ruthénois gagnent à un chatbot RAG multilingue, à la réservation directe et à la gestion d'avis, calibrés pour une clientèle française et internationale en pleine saison.",
@@ -110,7 +110,7 @@ export const RODEZ_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux et les pôles industriels de l'agglo ruthénoise : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et IA.",
+              "Programmes pluriannuels pour les grands employeurs régionaux et les pôles industriels de l'agglo ruthénoise : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et IA.",
           },
         ],
         faq: [
@@ -143,7 +143,7 @@ export const RODEZ_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou en période de commandes agricoles. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble est transférable à tout prestataire de l'Aveyron ou de l'Occitanie, ou repris par vos équipes en interne.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
         whyHere: [
           "Filière semencière et agroalimentaire structurante : RAGT et son écosystème de coopératives, la coopérative Unicor (dont le siège est sur l'agglomération), Lactalis-Valmont et Sodiaal forment un terrain idéal pour des plateformes de traçabilité, des portails producteurs et de la gestion documentaire augmentée à l'IA, branchés sur vos ERP et votre SI existants.",
           "Tourisme culturel autour du musée Soulages, dédié à Pierre Soulages né à Rodez, et de la cathédrale de grès rose : hôtels, restaurants et lieux d'accueil ruthénois gagnent à un chatbot RAG multilingue, à la réservation directe et à la gestion d'avis, calibrés pour une clientèle française et internationale en pleine saison.",
@@ -200,7 +200,7 @@ export const RODEZ_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux et les pôles industriels de l'agglo ruthénoise : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et IA.",
+              "Programmes pluriannuels pour les grands employeurs régionaux et les pôles industriels de l'agglo ruthénoise : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et IA.",
           },
         ],
         faq: [
@@ -237,8 +237,8 @@ export const RODEZ_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rodez ?",
-      a: "Oui, Axion-IA intervient à Rodez et dans tout l'Aveyron. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rodez ?",
+      a: "Oui, Axion-IA.com intervient à Rodez et dans tout l'Aveyron. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Rodez ?",

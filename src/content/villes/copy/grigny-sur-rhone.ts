@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GRIGNY_SUR_RHONE_COPY: VilleCopy = {
   pitchFr:
-    "Grigny (69), commune en banlieue sud de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position vallée du Rhône entre Lyon et Vienne. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA répond aux besoins de toutes les entreprises du sud lyonnais.",
+    "Grigny (69), commune en banlieue sud de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position vallée du Rhône entre Lyon et Vienne. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises du sud lyonnais.",
   pitchEn:
-    "Grigny (69), commune en banlieue sud de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position vallée du Rhône entre Lyon et Vienne. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA répond aux besoins de toutes les entreprises du sud lyonnais.",
+    "Grigny (69), commune en banlieue sud de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position vallée du Rhône entre Lyon et Vienne. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises du sud lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grigny (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grigny (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grigny (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grigny (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires sud & industrielles vallée",
   ecosystemFr:
     "Grigny est intégrée à la Métropole de Lyon, en banlieue sud (vallée du Rhône, entre Lyon et Vienne). Tissu péri-urbain mixte : PME tertiaires et industrielles, TPE artisanat BTP, commerces de proximité, professions libérales, agriculture résiduelle vallée du Rhône.",
@@ -48,8 +48,8 @@ export const GRIGNY_SUR_RHONE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Grigny et sud lyonnais ?",
-      a: "Oui, Axion-IA intervient à Grigny et tout le sud lyonnais (Givors limitrophe, Vienne à 15 min, Feyzin, Saint-Fons). Consultants depuis Lyon (25 min).",
+      q: "Axion-IA.com intervient-il à Grigny et sud lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Grigny et dans tout le sud lyonnais (Givors limitrophe, Vienne, Feyzin, Saint-Fons).",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -64,8 +64,8 @@ export const GRIGNY_SUR_RHONE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Grigny, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (25 min).",
+      q: "Comment se déroule une mission Axion-IA.com à Grigny ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

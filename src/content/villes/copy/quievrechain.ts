@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const QUIEVRECHAIN_COPY: VilleCopy = {
   pitchFr:
-    "Quiévrechain (59), commune frontalière belge de l'agglomération de Valenciennes, à la porte du Hainaut franco-belge. Tissu économique : TPE et PME industrielles héritières du bassin valenciennois (sidérurgie reconvertie, logistique), commerce de proximité, artisanat, prestataires B2B transfrontaliers franco-belges. Axion-IA y travaille avec les organisations du territoire du bassin valenciennois et du Hainaut transfrontalier.",
+    "Quiévrechain (59), commune frontalière belge de l'agglomération de Valenciennes, à la porte du Hainaut franco-belge. Tissu économique : TPE et PME industrielles héritières du bassin valenciennois (sidérurgie reconvertie, logistique), commerce de proximité, artisanat, prestataires B2B transfrontaliers franco-belges. Axion-IA.com y travaille avec les organisations du territoire du bassin valenciennois et du Hainaut transfrontalier.",
   pitchEn:
-    "Quiévrechain (59), commune frontalière belge de l'agglomération de Valenciennes, à la porte du Hainaut franco-belge. Tissu économique : TPE et PME industrielles héritières du bassin valenciennois (sidérurgie reconvertie, logistique), commerce de proximité, artisanat, prestataires B2B transfrontaliers franco-belges. Axion-IA y travaille avec les organisations du territoire du bassin valenciennois et du Hainaut transfrontalier.",
+    "Quiévrechain (59), commune frontalière belge de l'agglomération de Valenciennes, à la porte du Hainaut franco-belge. Tissu économique : TPE et PME industrielles héritières du bassin valenciennois (sidérurgie reconvertie, logistique), commerce de proximité, artisanat, prestataires B2B transfrontaliers franco-belges. Axion-IA.com y travaille avec les organisations du territoire du bassin valenciennois et du Hainaut transfrontalier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quiévrechain (59). Nous accompagnons TPE et PME : PME industrielles et logistiques du bassin valenciennois reconverti, prestataires B2B transfrontaliers franco-belges (Hainaut), commerçants, artisans et professions libérales de l'agglomération de Valenciennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quiévrechain (59). Nous accompagnons TPE et PME : PME industrielles et logistiques du bassin valenciennois reconverti, prestataires B2B transfrontaliers franco-belges (Hainaut), commerçants, artisans et professions libérales de l'agglomération de Valenciennes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quiévrechain (59). Nous accompagnons TPE et PME : PME industrielles et logistiques du bassin valenciennois reconverti, prestataires B2B transfrontaliers franco-belges (Hainaut), commerçants, artisans et professions libérales de l'agglomération de Valenciennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quiévrechain (59). Nous accompagnons TPE et PME : PME industrielles et logistiques du bassin valenciennois reconverti, prestataires B2B transfrontaliers franco-belges (Hainaut), commerçants, artisans et professions libérales de l'agglomération de Valenciennes.",
   seoHook: "bassin valenciennois",
   ecosystemFr:
     "Quiévrechain est une commune frontalière belge de l'agglomération de Valenciennes, à 5 min de la Belgique (Quévy, Mons). L'économie locale repose sur des TPE et PME industrielles héritières du bassin valenciennois reconverti (sidérurgie vers logistique, mécanique et services), le commerce transfrontalier franco-belge (flux Hainaut), l'artisanat et les services de proximité. La proximité de Valenciennes (10 min) et de l'autoroute A2 vers Bruxelles en fait un carrefour logistique actif.",
@@ -48,8 +48,8 @@ export const QUIEVRECHAIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Quiévrechain et dans le Valenciennois ?",
-      a: "Oui, Axion-IA intervient à Quiévrechain et dans toute l'agglomération de Valenciennes (Anzin, Bruay-sur-l'Escaut, Condé-sur-l'Escaut, Onnaing), incluant les flux transfrontaliers vers la Belgique (Quévy, Mons). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Quiévrechain et dans le Valenciennois ?",
+      a: "Oui, Axion-IA.com intervient à Quiévrechain et dans toute l'agglomération de Valenciennes (Anzin, Bruay-sur-l'Escaut, Condé-sur-l'Escaut, Onnaing), incluant les flux transfrontaliers vers la Belgique (Quévy, Mons). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et PME industrielles du Valenciennois ?",
@@ -57,7 +57,7 @@ export const QUIEVRECHAIN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Quiévrechain  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin valenciennois et transfrontalières Hainaut, il identifie les cas d'usage IA à fort ROI pour votre activité (industrie, logistique, B2B transfrontalier, commerce, artisanat). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin valenciennois et transfrontalières Hainaut, il identifie les cas d'usage IA à fort ROI pour votre activité (industrie, logistique, B2B transfrontalier, commerce, artisanat). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services pour les prestataires transfrontaliers franco-belges ?",
@@ -65,7 +65,7 @@ export const QUIEVRECHAIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Quiévrechain ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux industriels, bureau, commerce ou en visio. Pour missions multi-jours, hébergement à Valenciennes.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux industriels, bureau, commerce ou en visio.",
     },
   ],
 };

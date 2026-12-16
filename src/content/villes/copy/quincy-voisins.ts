@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const QUINCY_VOISINS_COPY: VilleCopy = {
   pitchFr:
-    "Quincy-Voisins (77), commune résidentielle au nord de Meaux en Seine-et-Marne, entre plaines céréalières et bassin d'emploi meldois. TPE artisanat BTP, commerces de proximité, PME services, professions libérales, exploitations agricoles. Axion-IA y intervient pour tous types d'activités.",
+    "Quincy-Voisins (77), commune résidentielle au nord de Meaux en Seine-et-Marne, entre plaines céréalières et bassin d'emploi meldois. TPE artisanat BTP, commerces de proximité, PME services, professions libérales, exploitations agricoles. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Quincy-Voisins (77), commune résidentielle au nord de Meaux en Seine-et-Marne, entre plaines céréalières et bassin d'emploi meldois. TPE artisanat BTP, commerces de proximité, PME services, professions libérales, exploitations agricoles. Axion-IA y intervient pour tous types d'activités.",
+    "Quincy-Voisins (77), commune résidentielle au nord de Meaux en Seine-et-Marne, entre plaines céréalières et bassin d'emploi meldois. TPE artisanat BTP, commerces de proximité, PME services, professions libérales, exploitations agricoles. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quincy-Voisins (77). Nous accompagnons TPE et PME : artisans BTP, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles du nord meldois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quincy-Voisins (77). Nous accompagnons TPE et PME : artisans BTP, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles du nord meldois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quincy-Voisins (77). Nous accompagnons TPE et PME : artisans BTP, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles du nord meldois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quincy-Voisins (77). Nous accompagnons TPE et PME : artisans BTP, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles du nord meldois. Audit sur place sur mesure.",
   seoHook: "services & agriculture céréalière",
   ecosystemFr:
     "Quincy-Voisins est une commune résidentielle du nord de Meaux en Seine-et-Marne, adossée aux plaines céréalières de la Brie. Tissu TPE artisanat BTP, commerces de proximité, PME services, professions libérales, exploitations agricoles.",
@@ -48,8 +48,8 @@ export const QUINCY_VOISINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Quincy-Voisins et environs ?",
-      a: "Oui, Axion-IA intervient à Quincy-Voisins et tout le nord meldois (Meaux à 10 min, gare Transilien ligne P à 12 min, CDG à 30 min, Paris à 50 min).",
+      q: "Axion-IA.com intervient-il à Quincy-Voisins et environs ?",
+      a: "Oui, Axion-IA.com intervient à Quincy-Voisins et dans tout le nord meldois (Meaux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans BTP du secteur ?",

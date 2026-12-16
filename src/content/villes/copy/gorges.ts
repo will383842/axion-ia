@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GORGES_COPY: VilleCopy = {
   pitchFr:
-    "Gorges (44), commune du vignoble nantais au sud-est de Nantes, se situe au cœur de l'appellation Muscadet Sèvre-et-Maine. Tissu de TPE viticoles, artisans, commerçants, PME agroalimentaires et industrielles, services aux entreprises du sud-est nantais. Axion-IA y intervient pour tous types d'activités du vignoble nantais.",
+    "Gorges (44), commune du vignoble nantais au sud-est de Nantes, se situe au cœur de l'appellation Muscadet Sèvre-et-Maine. Tissu de TPE viticoles, artisans, commerçants, PME agroalimentaires et industrielles, services aux entreprises du sud-est nantais. Axion-IA.com y intervient pour tous types d'activités du vignoble nantais.",
   pitchEn:
-    "Gorges (44), commune du vignoble nantais au sud-est de Nantes, se situe au cœur de l'appellation Muscadet Sèvre-et-Maine. Tissu de TPE viticoles, artisans, commerçants, PME agroalimentaires et industrielles, services aux entreprises du sud-est nantais. Axion-IA y intervient pour tous types d'activités du vignoble nantais.",
+    "Gorges (44), commune du vignoble nantais au sud-est de Nantes, se situe au cœur de l'appellation Muscadet Sèvre-et-Maine. Tissu de TPE viticoles, artisans, commerçants, PME agroalimentaires et industrielles, services aux entreprises du sud-est nantais. Axion-IA.com y intervient pour tous types d'activités du vignoble nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gorges (44). Nous accompagnons tous types d'activités : domaines viticoles muscadet, TPE artisans et commerçants, PME agroalimentaires et industrielles, professions libérales, entreprises de services du vignoble nantais et de Clisson. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gorges (44). Nous accompagnons tous types d'activités : domaines viticoles muscadet, TPE artisans et commerçants, PME agroalimentaires et industrielles, professions libérales, entreprises de services du vignoble nantais et de Clisson. Audit sur place accessible.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gorges (44). Nous accompagnons tous types d'activités : domaines viticoles muscadet, TPE artisans et commerçants, PME agroalimentaires et industrielles, professions libérales, entreprises de services du vignoble nantais et de Clisson. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gorges (44). Nous accompagnons tous types d'activités : domaines viticoles muscadet, TPE artisans et commerçants, PME agroalimentaires et industrielles, professions libérales, entreprises de services du vignoble nantais et de Clisson. Audit sur place accessible.",
   seoHook: "viticulture muscadet & agroalimentaire négoce",
   ecosystemFr:
     "Gorges est une commune de plus de 5 200 habitants dans le vignoble nantais, limitrophe de Clisson. L'économie locale est structurée autour de la viticulture (Muscadet Sèvre-et-Maine, crus communaux), l'agroalimentaire, les PME industrielles de la zone de Clisson, l'artisanat BTP et les commerces. Proximité immédiate du pôle économique clissonnais.",
@@ -48,8 +48,8 @@ export const GORGES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gorges et dans le vignoble nantais ?",
-      a: "Oui, Axion-IA intervient à Gorges et dans tout le vignoble nantais (Clisson, Vallet, Mouzillon, Le Pallet, Monnières). Nos consultants se déplacent sur site depuis Nantes en 25 minutes via A83.",
+      q: "Axion-IA.com intervient-il à Gorges et dans le vignoble nantais ?",
+      a: "Oui, Axion-IA.com intervient à Gorges et dans tout le vignoble nantais (Clisson, Vallet, Mouzillon, Le Pallet, Monnières). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "L'IA peut-elle aider un domaine viticole muscadet à Gorges ?",
@@ -64,8 +64,8 @@ export const GORGES_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME industrielles de Clisson et Gorges sur tous les cas IA : prédiction maintenance, automatisation qualité, optimisation production, agents IA service client B2B et gestion supply chain.",
     },
     {
-      q: "Comment se déroule une mission depuis Nantes ?",
-      a: "Nos consultants se déplacent depuis Nantes (25 min A83) ou Cholet (35 min). La gare TER de Clisson est à 5 min de Gorges.",
+      q: "Comment se déroule une mission à Gorges ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Gorges, comme partout en France, ou à distance.",
     },
   ],
 };

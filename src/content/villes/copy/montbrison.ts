@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTBRISON_COPY: VilleCopy = {
   pitchFr:
-    "Montbrison (42), sous-préfecture de la Loire et capitale historique du Forez, est positionnée dans la plaine du Forez. Tissu administration et services publics, PME tertiaires et industrielles, agriculture forézienne (fourme de Montbrison AOP), TPE artisans BTP, commerces. Axion-IA y travaille avec les organisations du territoire du Forez.",
+    "Montbrison (42), sous-préfecture de la Loire et capitale historique du Forez, est positionnée dans la plaine du Forez. Tissu administration et services publics, PME tertiaires et industrielles, agriculture forézienne (fourme de Montbrison AOP), TPE artisans BTP, commerces. Axion-IA.com y travaille avec les organisations du territoire du Forez.",
   pitchEn:
-    "Montbrison (42), sous-préfecture de la Loire et capitale historique du Forez, est positionnée dans la plaine du Forez. Tissu administration et services publics, PME tertiaires et industrielles, agriculture forézienne (fourme de Montbrison AOP), TPE artisans BTP, commerces. Axion-IA y travaille avec les organisations du territoire du Forez.",
+    "Montbrison (42), sous-préfecture de la Loire et capitale historique du Forez, est positionnée dans la plaine du Forez. Tissu administration et services publics, PME tertiaires et industrielles, agriculture forézienne (fourme de Montbrison AOP), TPE artisans BTP, commerces. Axion-IA.com y travaille avec les organisations du territoire du Forez.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montbrison (42). Nous accompagnons tous types d'activités : administration et services publics sous-préfecture, PME tertiaires/industrielles, producteurs fromagers AOP Fourme de Montbrison, agriculteurs forez, TPE artisans BTP, commerçants et services aux entreprises Loire Forez Agglo.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montbrison (42). Nous accompagnons tous types d'activités : administration et services publics sous-préfecture, PME tertiaires/industrielles, producteurs fromagers AOP Fourme de Montbrison, agriculteurs forez, TPE artisans BTP, commerçants et services aux entreprises Loire Forez Agglo.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montbrison (42). Nous accompagnons tous types d'activités : administration et services publics sous-préfecture, PME tertiaires/industrielles, producteurs fromagers AOP Fourme de Montbrison, agriculteurs forez, TPE artisans BTP, commerçants et services aux entreprises Loire Forez Agglo.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montbrison (42). Nous accompagnons tous types d'activités : administration et services publics sous-préfecture, PME tertiaires/industrielles, producteurs fromagers AOP Fourme de Montbrison, agriculteurs forez, TPE artisans BTP, commerçants et services aux entreprises Loire Forez Agglo.",
   seoHook: "administration services & fromages fourme",
   ecosystemFr:
     "Montbrison est la sous-préfecture de la Loire (héritage historique de capitale du Forez médiéval). Position centrale dans la plaine du Forez. Tissu administratif et services publics, PME tertiaires/industrielles, agriculture spécialisée notamment fromagère (Fourme de Montbrison AOP — l'un des fromages bleus emblématiques d'Auvergne-Rhône-Alpes), TPE artisanat BTP.",
@@ -48,8 +48,8 @@ export const MONTBRISON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montbrison et plaine du Forez ?",
-      a: "Oui, Axion-IA intervient à Montbrison et toute la plaine du Forez (Feurs à 15 min, Saint-Just-Saint-Rambert, Boën-sur-Lignon). Couverture Loire Forez Agglo. Consultants depuis Lyon (1h15) ou Saint-Étienne (30 min).",
+      q: "Axion-IA.com intervient-il à Montbrison et plaine du Forez ?",
+      a: "Oui. Nous intervenons à Montbrison et dans toute la plaine du Forez (Feurs, Saint-Just-Saint-Rambert, Boën-sur-Lignon), sur le territoire de Loire Forez Agglo.",
     },
     {
       q: "Travaillez-vous avec les producteurs AOP Fourme de Montbrison ?",
@@ -64,8 +64,8 @@ export const MONTBRISON_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Montbrison, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, classification photos.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ou Saint-Étienne ?",
-      a: "Nos consultants viennent de Lyon (1h15) ou Saint-Étienne (30 min). Pour les multi-jours, hébergement local possible (hôtels Forez). Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à Montbrison ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Montbrison, comme partout en France, ou à distance.",
     },
   ],
 };

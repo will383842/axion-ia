@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_REMY_LES_CHEVREUSE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Rémy-lès-Chevreuse (78), terminus du RER B sud dans les Yvelines, est la porte d'entrée de la vallée de Chevreuse. Commune résidentielle prisée, elle accueille TPE conseil et services, professions libérales, PME tertiaires et indépendants télétravaillant entre nature et Paris. Axion-IA accompagne entreprises et indépendants du sud Yvelines.",
+    "Saint-Rémy-lès-Chevreuse (78), terminus du RER B sud dans les Yvelines, est la porte d'entrée de la vallée de Chevreuse. Commune résidentielle prisée, elle accueille TPE conseil et services, professions libérales, PME tertiaires et indépendants télétravaillant entre nature et Paris. Axion-IA.com accompagne entreprises et indépendants du sud Yvelines.",
   pitchEn:
-    "Saint-Rémy-lès-Chevreuse (78), terminus du RER B sud dans les Yvelines, est la porte d'entrée de la vallée de Chevreuse. Commune résidentielle prisée, elle accueille TPE conseil et services, professions libérales, PME tertiaires et indépendants télétravaillant entre nature et Paris. Axion-IA accompagne entreprises et indépendants du sud Yvelines.",
+    "Saint-Rémy-lès-Chevreuse (78), terminus du RER B sud dans les Yvelines, est la porte d'entrée de la vallée de Chevreuse. Commune résidentielle prisée, elle accueille TPE conseil et services, professions libérales, PME tertiaires et indépendants télétravaillant entre nature et Paris. Axion-IA.com accompagne entreprises et indépendants du sud Yvelines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy-lès-Chevreuse (78). Nous accompagnons TPE et PME : consultants indépendants, professions libérales, PME tertiaires de la vallée de Chevreuse et entreprises du sud Yvelines connectées à Paris via le RER B.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy-lès-Chevreuse (78). Nous accompagnons TPE et PME : consultants indépendants, professions libérales, PME tertiaires de la vallée de Chevreuse et entreprises du sud Yvelines connectées à Paris via le RER B.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy-lès-Chevreuse (78). Nous accompagnons TPE et PME : consultants indépendants, professions libérales, PME tertiaires de la vallée de Chevreuse et entreprises du sud Yvelines connectées à Paris via le RER B.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy-lès-Chevreuse (78). Nous accompagnons TPE et PME : consultants indépendants, professions libérales, PME tertiaires de la vallée de Chevreuse et entreprises du sud Yvelines connectées à Paris via le RER B.",
   seoHook: "conseil consulting & professions libérales",
   ecosystemFr:
     "Saint-Rémy-lès-Chevreuse est le terminus sud du RER B, porte d'entrée du Parc naturel régional de la Haute Vallée de Chevreuse. Commune résidentielle haut de gamme prisée des cadres et indépendants télétravaillant vers Paris-Saclay. Tissu économique : TPE conseil et services, professions libérales (santé, juridique), PME tertiaires, artisans, commerces de centre-bourg.",
@@ -48,8 +48,8 @@ export const SAINT_REMY_LES_CHEVREUSE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Rémy-lès-Chevreuse ?",
-      a: "Oui, Axion-IA intervient à Saint-Rémy-lès-Chevreuse et dans toute la vallée de Chevreuse (Chevreuse, Gif-sur-Yvette, Orsay à 15 min, plateau de Saclay). Terminus RER B, accès direct Paris-Châtelet en 45 min.",
+      q: "Axion-IA.com intervient-il à Saint-Rémy-lès-Chevreuse ?",
+      a: "Oui. Nous intervenons à Saint-Rémy-lès-Chevreuse et dans toute la vallée de Chevreuse : Chevreuse, Gif-sur-Yvette, Orsay et le plateau de Saclay.",
     },
     {
       q: "Accompagnez-vous les consultants indépendants et télétravailleurs ?",
@@ -57,7 +57,7 @@ export const SAINT_REMY_LES_CHEVREUSE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Saint-Rémy-lès-Chevreuse  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée de Chevreuse, il identifie les cas d'usage IA à fort ROI pour votre activité (conseil, santé, juridique, commerce). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée de Chevreuse, il identifie les cas d'usage IA à fort ROI pour votre activité (conseil, santé, juridique, commerce). Tarifs publics.",
     },
     {
       q: "Intervenez-vous aussi sur le plateau de Saclay ?",

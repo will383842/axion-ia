@@ -132,6 +132,7 @@ export function borneEffective(depuis: Date, maintenant: Date): Date {
  * simulateur ROI (captcha passé). `autre` et le chatbot n'y sont PAS (voir `TYPES_A_CONFIRMER`).
  */
 export const TYPES_DEMANDE_AVEC_FICHE = [
+  "journee_ia",
   "audit",
   "implementation",
   "formation",
@@ -199,6 +200,8 @@ export function estColonneFicheDemandeAbsente(e: unknown): boolean {
 export const ACTION_DOUTE_DEMANDE_VU = "dossier.fiche_demande_doute";
 /** Le message s'est relié à une fiche qui existait déjà (la fiche n'est pas touchée). */
 export const ACTION_DEMANDE_LIEE = "submission.fiche_liee_automatique";
+/** Le geste « Créer la fiche prospect » (lot L1b) : la fiche créée à la main depuis un message. */
+export const ACTION_CREATION_DEPUIS_MESSAGE = "client.creation_depuis_message";
 /** Un refus de la porte unique (une trace par refus) : au 3e, le message est écarté. */
 export const ACTION_REFUS_PORTE_DEMANDE = "dossier.fiche_demande_refus_porte";
 /** Combien de refus de la porte avant d'écarter le message. */
@@ -262,6 +265,14 @@ export interface OptionsFicheDemande {
   readonly adressesPrevues?: Set<string>;
   /** Date d'activation : un message reçu avant elle n'est jamais traité. */
   readonly depuis?: Date | null;
+  /**
+   * Le geste « Créer la fiche prospect » (lot L1b) : une personne de la console crée la fiche d'un
+   * message que le balayage ne traite pas (`autre`, chatbot) ou qu'il n'a pas encore traité
+   * (interrupteur éteint). Mêmes refus que le balayage (apporteur, captcha non validé, corbeille,
+   * adresse effacée, exclue ou opposée, plusieurs fiches), même porte unique, même anti-doublon ;
+   * seuls changent : pas de date d'activation, la trace porte la personne qui a cliqué.
+   */
+  readonly manuelle?: { readonly parAdminId: string };
 }
 
 /** Les raisons sociales que le site met quand l'entreprise n'est pas connue. */
@@ -324,7 +335,9 @@ export async function assurerFicheDemande(
   if (s === null) return { statut: "ignoree" };
   if (s.ficheClientId !== null) return { statut: "deja_liee" };
   if (s.archivedAt) return { statut: "ignoree" };
-  if (options.depuis && s.submittedAt.getTime() < options.depuis.getTime()) {
+  const adminId = options.manuelle?.parAdminId ?? null;
+  const origine = options.manuelle ? "manuelle" : "automatique";
+  if (!options.manuelle && options.depuis && s.submittedAt.getTime() < options.depuis.getTime()) {
     return { statut: "ignoree" };
   }
   const avecFiche = estDemandeAvecFiche(s);
@@ -338,7 +351,8 @@ export async function assurerFicheDemande(
   ) {
     return { statut: "doute", raison: "effacee" };
   }
-  if (!avecFiche) return { statut: "doute", raison: "type_a_confirmer" };
+  // Un type « à confirmer » (`autre`, chatbot) ne crée rien tout seul ; un clic de la console, si.
+  if (!avecFiche && !options.manuelle) return { statut: "doute", raison: "type_a_confirmer" };
 
   const email = enClair(s.contactEmail)?.toLowerCase() ?? null;
   if (email === null || !isDecryptedEmailUsable(email)) {
@@ -374,11 +388,11 @@ export async function assurerFicheDemande(
       });
       await tx.activityLog.create({
         data: {
-          adminUserId: null,
+          adminUserId: adminId,
           action: ACTION_DEMANDE_LIEE,
           targetType: "Submission",
           targetId: submissionId,
-          changes: { origine: "automatique", clientId, motif },
+          changes: { origine, clientId, motif },
         },
       });
     });
@@ -438,7 +452,7 @@ export async function assurerFicheDemande(
 
   const cree = await db.$transaction(async (tx) => {
     const r = await creerOuRetrouverClient(dansLaTransaction(tx), donnees, personne, {
-      parAdminId: null,
+      parAdminId: adminId,
       // Aucune origine ne dit « formulaire du site » : `saisie` est la valeur neutre (pas de migration).
       origineContact: "saisie",
     });
@@ -446,22 +460,22 @@ export async function assurerFicheDemande(
     await tx.submission.update({ where: { id: submissionId }, data: { ficheClientId: r.id } });
     await tx.activityLog.create({
       data: {
-        adminUserId: null,
-        action: ACTION_CREATION_AUTOMATIQUE,
+        adminUserId: adminId,
+        action: options.manuelle ? ACTION_CREATION_DEPUIS_MESSAGE : ACTION_CREATION_AUTOMATIQUE,
         targetType: "Client",
         targetId: r.id,
-        changes: { origine: "automatique", origineFiche: "demande", submissionId },
+        changes: { origine, origineFiche: "demande", submissionId },
       },
     });
     if (lies.length > 0) {
       await tx.activityLog.create({
         data: {
-          adminUserId: null,
+          adminUserId: adminId,
           action: ACTION_DOUBLON_POSSIBLE,
           targetType: "Client",
           targetId: r.id,
           changes: {
-            origine: "automatique",
+            origine,
             origineFiche: "demande",
             submissionId,
             proches: lies.map((l) => ({ ...l })),
@@ -474,7 +488,7 @@ export async function assurerFicheDemande(
           niveau: "important",
           titre: "Fiche prospect créée : doublon possible",
           message:
-            `Une fiche prospect a été créée toute seule pour une demande reçue par le site, ` +
+            `Une fiche prospect a été créée ${options.manuelle ? "depuis un message" : "toute seule pour une demande reçue par le site"}, ` +
             `mais ${lies.length} fiche(s) lui ressemble(nt). Le lien est dans son historique ; ` +
             `la fusion se fera quand le SIRET sera renseigné.`,
           cibleType: "Client",

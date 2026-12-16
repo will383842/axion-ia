@@ -22,6 +22,7 @@ import type { AgendaFenetre, AgendaItem } from "./types";
 import { canalDuRendezVous } from "@/server/calendly/canal";
 import { typeEffectif } from "@/server/calendly/type-effectif";
 import { lienRejoindreVisio } from "@/features/admin-rendezvous/visio";
+import { lireContratEnvoyeLe } from "@/features/apporteurs-reseau/contrat-envoye-le";
 
 /**
  * Les statuts qui retirent le rendez-vous de l'occupation réelle.
@@ -100,8 +101,35 @@ async function chargerCalendly(
       rawPayload: true,
       // Le type classé (lot L3) ; NULL → le nom (`typeEffectif`).
       typeRendezVous: true,
+      // Pour « Contrat envoyé le JJ/MM » : un identifiant, jamais affiché ; lu seulement
+      // pour un rôle qui voit les appels.
+      ...(peutVoirAppels ? { linkedSubmissionId: true } : {}),
     },
   });
+
+  // UNE lecture groupée pour tous les échanges apporteur rattachés de la fenêtre.
+  const apporteurs = peutVoirAppels
+    ? lignes.filter(
+        (e) =>
+          "linkedSubmissionId" in e &&
+          e.linkedSubmissionId &&
+          e.status !== "canceled" &&
+          typeEffectif(e) === "apporteur",
+      )
+    : [];
+  let datesContrat = new Map<string, Date>();
+  if (apporteurs.length > 0) {
+    try {
+      datesContrat = await lireContratEnvoyeLe(
+        apporteurs.map((e) => ({
+          cle: e.id,
+          submissionIds: [(e as { linkedSubmissionId: string }).linkedSubmissionId],
+        })),
+      );
+    } catch {
+      // Information accessoire : l'agenda ne doit jamais tomber pour une date.
+    }
+  }
 
   return lignes.flatMap((e): AgendaItem[] => {
     if (!e.startTime) return [];
@@ -132,6 +160,7 @@ async function chargerCalendly(
         note: null,
         annule,
         typeRendezVous: typeEffectif(e),
+        ...(datesContrat.has(e.id) ? { contratEnvoyeLe: datesContrat.get(e.id) as Date } : {}),
       },
     ];
   });

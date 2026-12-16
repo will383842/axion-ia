@@ -86,8 +86,8 @@ export function SitesWebMethodology({ isFr }: SitesWebMethodologyProps): ReactNo
       ? "Comment augmenter son site web avec l'intelligence artificielle"
       : "How to augment your website with artificial intelligence",
     description: isFr
-      ? "Les 5 étapes d'Axion-IA pour intégrer l'IA dans votre site web existant ou construire une plateforme IA-native."
-      : "Axion-IA's 5 steps to integrate AI into your existing website or build an AI-native platform.",
+      ? "Les 5 étapes d'Axion-IA.com pour intégrer l'IA dans votre site web existant ou construire une plateforme IA-native."
+      : "Axion-IA.com's 5 steps to integrate AI into your existing website or build an AI-native platform.",
     totalTime: "P6W",
     steps: steps.map((s) => ({ name: s.name, text: s.text })),
   });

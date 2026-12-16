@@ -31,7 +31,7 @@ export function buildImplementationHowToJsonLd({
   return buildHowToJsonLd({
     locale,
     path,
-    name: isFr ? `Déployer ${lower} avec Axion-IA` : `Deploy ${lower} with Axion-IA`,
+    name: isFr ? `Déployer ${lower} avec Axion-IA.com` : `Deploy ${lower} with Axion-IA.com`,
     description: copy.answer,
     steps: copy.processSteps.map((s) => ({ name: s.title, text: s.description })),
   });

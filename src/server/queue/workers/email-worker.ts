@@ -3,7 +3,7 @@
 // Consume la queue `emails` : pour chaque job, render le template React Email
 // (via @react-email/render) puis envoie via Nodemailer.
 //
-// En dev  → Mailhog UI (http://localhost:8025) intercepte tout.
+// En dev  → Mailpit UI (http://localhost:8025) intercepte tout.
 // En prod → SMTP **ZeptoMail** (`smtp.zeptomail.eu:587`), depuis le 2026-08-16.
 //           Avant : Zoho Mail (`smtp.zoho.eu`) depuis le 2026-05-13, et avant
 //           encore, un en-tête qui annonçait « PowerMTA local sur Hetzner »
@@ -19,10 +19,16 @@ import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "../lib/sentry-worker";
 import { redactEmailValue, sansAdresse } from "../lib/sanitize-job-data";
 import { sendEmail, verifyTransport } from "@/lib/email/client";
-import type { SendEmailParams } from "@/lib/email/client";
+import { composerEnTetesFil, reponsesEntetesFilActives } from "@/lib/email/entetes-fil";
+import type { EnTetesFil } from "@/lib/email/entetes-fil";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import * as gabarits from "@/lib/email/templates";
 import { renderEmailTemplate } from "@/lib/email/templates";
+import {
+  GABARITS_A_PHRASE_PIECES_JOINTES,
+  payloadSansAnnexesOmises,
+} from "@/lib/email/templates/_annexes-jointes";
 import {
   estJetonOpposition,
   jetonOpposition,
@@ -31,12 +37,14 @@ import {
 } from "@/server/email/opposition-jeton";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
-import { isR2Configured, getObjectBufferR2 } from "@/lib/r2-storage";
+import { demarrerSurveillanceLimite } from "./email-limite-envoi-alerte";
 import { cloturerJournal, marquerAnnule, noterTentativeEchouee } from "@/server/email/email-log";
 import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
+import { GABARITS_COPIE_SANS_COORDONNEES } from "@/lib/email/gabarits-copie-sans-coordonnees";
 import { codeDuPayload, erreurSansCode, payloadPourRendu } from "@/server/email/code-en-file";
 // Base seule : sûr sur le trajet du worker (cf. l'en-tête de `journal.ts`).
+import { apresEnvoiEquipe } from "@/server/equipe/apres-envoi";
 import { marquerGuideEnvoye } from "@/server/guide-ia/journal";
 import { ENTITE_GUIDE } from "@/server/guide-ia/config";
 // 🔴 `verdict-envoi`, JAMAIS `suppression` : ce dernier importe paresseusement
@@ -112,7 +120,7 @@ async function ficheEffacee(submissionId: string): Promise<boolean | null> {
  *
  * Rend le motif de la retenue, ou `null` si l'envoi peut partir.
  */
-async function motifDeRetenueAuDepart(data: EmailJobData): Promise<string | null> {
+async function motifDeRetenueAuDepart(data: EmailJobData, jobId?: string): Promise<string | null> {
   const verdict = await verdictAvantEnvoi(data.to, {
     template: data.template,
     marketing: data.marketing === true,
@@ -143,73 +151,21 @@ async function motifDeRetenueAuDepart(data: EmailJobData): Promise<string | null
   // CAMP-1 — chaque gabarit relu déclare son lecteur dans le registre
   // (`relecture-au-depart.ts`) ; celui des rappels apporteurs est inchangé.
   const lecteur = RELECTURES_AU_DEPART.get(data.template);
-  if (lecteur) return lecteur(data);
+  if (lecteur) return lecteur(jobId === undefined ? data : { ...data, jobId });
   return null;
 }
 
-/**
- * Plafond cumulé des pièces jointes, en octets bruts (avant encodage base64).
- * Exporté pour que la garde soit testable — une borne qu'aucun test ne lit se
- * fait relever d'un facteur dix le jour où un envoi coince.
- */
-export const TAILLE_MAX_PJ_OCTETS = 10 * 1_048_576;
-
-/**
- * Hub facturation — résout les pièces jointes d'un job (clé R2 → Buffer).
- * FAIL-HARD (revue M8) : les templates affirment « le document est joint » —
- * envoyer sans la PJ serait un mensonge au client. PJ irrécupérable → throw
- * → retry BullMQ (backoff), puis job `failed` visible (Sentry + logs).
- */
-export async function resolveAttachments(
-  attachments: EmailJobData["attachments"],
-): Promise<SendEmailParams["attachments"]> {
-  if (!attachments || attachments.length === 0) return undefined;
-  if (!isR2Configured()) {
-    throw new Error(
-      "[email-worker] pièces jointes demandées mais R2 non configuré — envoi refusé (le template promet un document joint)",
-    );
-  }
-  const resolved: Array<{ filename: string; content: Buffer; contentType?: string }> = [];
-  let octetsTotal = 0;
-  for (const att of attachments) {
-    const buffer = await getObjectBufferR2(att.r2Key).catch(() => null);
-    if (buffer === null) {
-      throw new Error(
-        `[email-worker] PJ introuvable sur R2 (${att.r2Key}) — envoi refusé, retry BullMQ`,
-      );
-    }
-    octetsTotal += buffer.byteLength;
-    resolved.push({
-      filename: att.filename,
-      content: buffer,
-      contentType: att.contentType ?? "application/pdf",
-    });
-  }
-
-  // 🔴 Audit du 2026-08-16 — AUCUNE garde de taille n'existait.
-  //
-  // On tirait de R2 des tampons de taille arbitraire et on les confiait au
-  // relais. Le refus arrivait donc de Zoho, après transfert, sous la forme d'un
-  // rejet SMTP opaque — puis cinq fois de suite, le temps que BullMQ épuise ses
-  // tentatives à repousser les mêmes mégaoctets.
-  //
-  // Le seuil porte sur les octets BRUTS alors que le plafond des relais porte
-  // sur le message encodé : le base64 gonfle d'environ un tiers, et s'ajoutent
-  // le corps HTML et les en-têtes. 10 Mo bruts ≈ 13,7 Mo transmis, ce qui reste
-  // sous les plafonds usuels (~15 Mo ZeptoMail, ~20 Mo Zoho Mail) avec de la
-  // marge. Repère : le catalogue imprimable, la plus grosse PJ du dépôt, pèse
-  // 7,8 Mo — rien d'existant ne bute sur ce seuil aujourd'hui.
-  if (octetsTotal > TAILLE_MAX_PJ_OCTETS) {
-    const mo = (n: number): string => (n / 1_048_576).toFixed(1);
-    throw new Error(
-      `[email-worker] pièces jointes trop lourdes : ${mo(octetsTotal)} Mo bruts pour ` +
-        `${resolved.length} fichier(s), plafond ${mo(TAILLE_MAX_PJ_OCTETS)} Mo. Le relais ` +
-        `rejetterait le message après transfert — on refuse ici, avec un motif lisible. ` +
-        `Alléger le document ou le remplacer par un lien de téléchargement.`,
-    );
-  }
-  return resolved;
-}
+import { rebondDurDepuis } from "@/server/email/rebond-dur";
+import { signalerRetenueRebondAuDepart } from "@/server/email/alerte-retenue-depart";
+import { notePiecesFacultatives, resoudrePiecesJointes } from "@/server/email/pieces-jointes";
+// Pièces jointes : extraites dans `@/server/email/pieces-jointes` (partagées avec l'aperçu de la console).
+export {
+  TAILLE_MAX_PJ_OCTETS,
+  notePiecesFacultatives,
+  resolveAttachments,
+  resoudrePiecesJointes,
+} from "@/server/email/pieces-jointes";
+export type { PieceOmise, PiecesResolues } from "@/server/email/pieces-jointes";
 
 /**
  * STOP-T1b — le guide a-t-il DÉJÀ été servi par un autre job, parti APRÈS la mise en file de
@@ -269,8 +225,21 @@ function gabaritConnu(nom: string): boolean {
   }
 }
 
-export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
-  const worker = new Worker<EmailJobData, void, EmailJobName>(
+const LIMITE_ENVOIS_PAR_HEURE = 40;
+
+/**
+ * Résultat d'un job retenu au départ (journal clos « annulé », rien n'est parti). Le gestionnaire
+ * `completed` s'en sert pour écrire « retenu: » et jamais « sent: ».
+ */
+export type EmailRetenu = { retenu: string };
+
+/** Vrai seulement pour le résultat d'un job retenu ; tout autre résultat = le relais a accepté. */
+export function estEmailRetenu(r: unknown): r is EmailRetenu {
+  return typeof r === "object" && r !== null && typeof (r as EmailRetenu).retenu === "string";
+}
+
+export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, EmailJobName> {
+  const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
     "emails",
     async (job, token) => {
       const { to, locale, payload, marketing, entityType, entityId } = job.data;
@@ -311,7 +280,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
         const trace = "Retenu à l'envoi : e-mail en sommeil";
         if (job.id) await marquerAnnule(job.id, trace);
         console.warn(`[email-worker] ${trace} (job ${job.id ?? "sans identifiant"})`);
-        return;
+        return { retenu: "e-mail en sommeil" };
       }
 
       const jobId = job.id;
@@ -390,6 +359,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
       };
 
       let retenu = false;
+      let motifRetenu = "";
       try {
         // 🔴 2026-09-19 — sollicitation du réseau d'apporteurs : l'opposition et
         // l'effacement se relisent AU DÉPART. Un envoi retenu se clôt en « annulé », JAMAIS en
@@ -405,7 +375,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
           job.data.marketing === true
         ) {
           // Gabarit de repli : le contrôle relit le gabarit RÉELLEMENT rendu, pas le nom inconnu.
-          const motif = await motifDeRetenueAuDepart({ ...job.data, template });
+          const motif = await motifDeRetenueAuDepart({ ...job.data, template }, job.id);
           if (motif !== null) {
             const trace = `Retenu à l'envoi : ${motif}`;
             if (job.id) {
@@ -414,6 +384,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
               console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
             }
             retenu = true;
+            motifRetenu = motif;
           }
         } else if ((await dateDeMiseAEcart(to, template)) !== null) {
           // Décision du 11/11/2026 : une personne mise à l'écart (demande d'effacement) ne reçoit
@@ -428,6 +399,26 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
             console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
           }
           retenu = true;
+          motifRetenu = "la personne a demandé l'effacement";
+        } else if ((await rebondDurDepuis(to)) !== null) {
+          // 🔴 Défaut prouvé en production : les rappels J-1 et H-1, posés des jours à l'avance,
+          // partaient vers une adresse déjà revenue en erreur DÉFINITIVE. L'enfilage ne voit que
+          // l'état de son instant ; seul le départ voit le rebond arrivé entre-temps. Tout gabarit,
+          // programmé ou non (les sollicitations passent déjà par `verdictAvantEnvoi` plus haut).
+          // Clos en « annulé », jamais en échec : l'alarme des échecs n'est pas une panne.
+          const trace = "Retenu à l'envoi : adresse en rebond définitif";
+          // Alerte qui NOMME le document manquant (dédoublonnée par adresse), sauf pour les
+          // sollicitations, déjà muettes par choix.
+          if (!estSollicitationSoumiseAOpposition(template, payload)) {
+            await signalerRetenueRebondAuDepart(to, template);
+          }
+          if (job.id) {
+            await marquerAnnule(job.id, trace);
+          } else {
+            console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
+          }
+          retenu = true;
+          motifRetenu = "adresse en rebond définitif";
         }
         // STOP-T1b — « Votre guide » : une demande déjà servie par un autre job, parti après la
         // mise en file de celui-ci, ne reçoit pas le guide une seconde fois. Clos en « annulé »,
@@ -441,23 +432,36 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
               console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
             }
             retenu = true;
+            motifRetenu = "guide déjà envoyé pour cette demande";
           }
         }
       } catch (err) {
         return echecAuDepart(err);
       }
-      if (retenu) return;
+      if (retenu) return { retenu: motifRetenu };
 
       try {
+        // Pièces résolues AVANT le rendu : la phrase « pièces jointes » de certains gabarits ne
+        // cite que les annexes réellement parties (une facultative omise au GET n'est pas promise).
+        const payloadRendu = payloadPourRendu(template, payload);
+        const resolues = await resoudrePiecesJointes(job.data.attachments);
+        const payloadDuRendu = GABARITS_A_PHRASE_PIECES_JOINTES.has(template)
+          ? payloadSansAnnexesOmises(
+              payloadRendu,
+              resolues.omises.map((o) => o.filename),
+            )
+          : payloadRendu;
         const {
           subject: subjectRendu,
           html,
           text,
           famille,
-        } = await renderEmailTemplate(template, locale, payloadPourRendu(template, payload), {
+        } = await renderEmailTemplate(template, locale, payloadDuRendu, {
           destinataire: to,
         });
-        const attachments = await resolveAttachments(job.data.attachments);
+        const attachments = resolues.pieces.length > 0 ? resolues.pieces : undefined;
+        const notePieces = notePiecesFacultatives(resolues);
+        const noteCloture = [noteRepli, notePieces].filter(Boolean).join(" ");
         // Lot 2 : l'objet forcé depuis la corbeille prime sur celui du gabarit.
         const subject = job.data.sujet?.trim() ? job.data.sujet.trim() : subjectRendu;
         // RFC 8058 List-Unsubscribe (P0-RGPD-3 fix audit final 2026-05-09).
@@ -514,8 +518,9 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
           status: EmailLogStatus.sent,
           providerMessageId: result.messageId,
           sentAt: new Date(),
-          // Seul champ de trace écrit à la clôture : on y note le repli (sinon rien, inchangé).
-          ...(noteRepli ? { error: noteRepli } : {}),
+          // Seul champ de trace écrit à la clôture : on y note le repli et les pièces
+          // facultatives, jointes (empreinte) ou non (sinon rien, inchangé).
+          ...(noteCloture ? { error: noteCloture } : {}),
           ...(entityType ? { entityType } : {}),
           ...(entityId ? { entityId } : {}),
           ...(jobId ? { jobId } : {}),
@@ -532,11 +537,17 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
             subject,
             html,
             text,
-            attachmentNames: job.data.attachments?.map((a) => a.filename),
+            // Les pièces RÉELLEMENT parties : une facultative omise n'y figure pas.
+            attachmentNames: job.data.attachments
+              ? resolues.pieces.map((a) => a.filename)
+              : undefined,
             // S6b : seul un e-mail à code à usage unique transmet son gabarit (code masqué).
             ...(GABARITS_A_CODE_UNIQUE.has(template)
               ? { template, codeAMasquer: codeDuPayload(template, payload) }
-              : {}),
+              : GABARITS_COPIE_SANS_COORDONNEES.has(template)
+                ? // E4a : les coordonnées d'un tiers ne sont pas conservées (le gabarit suffit à les taire).
+                  { template }
+                : {}),
           });
         } catch (e) {
           console.error(
@@ -549,6 +560,9 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
         if (entityType === ENTITE_GUIDE && entityId) {
           await marquerGuideEnvoye(entityId);
         }
+        // A5a : le jeton nouveau ne vaut qu'après l'accord du relais.
+        // (le filtre par gabarit est dans `apresEnvoiEquipe` : les autres gabarits n'y font rien)
+        await apresEnvoiEquipe(template, payload).catch(() => undefined);
       } catch (errBrut) {
         // S6b (relecture sécurité) — un envoi à code n'expose jamais son code : le message
         // d'erreur (relais, rendu) est masqué AVANT d'aller au journal des envois, dans
@@ -624,7 +638,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
       // 🔑 Le limiteur BullMQ DIFFÈRE la prise du job : il ne consomme pas de
       // tentative et ne déclenche aucun backoff. Un e-mail retardé par le
       // bridage n'est pas un e-mail en risque de perte.
-      limiter: { max: 40, duration: 3_600_000 },
+      limiter: { max: LIMITE_ENVOIS_PAR_HEURE, duration: 3_600_000 },
       // 8 → 2. Le débit est déjà borné au-dessus ; au-delà de 2 en parallèle on
       // ne gagne rien qu'un pic de connexions simultanées, et le transport est
       // désormais mis en pool sur 2 connexions (cf. `client.ts`) — garder les
@@ -638,6 +652,10 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
       removeOnFail: { count: 5000 },
     },
   );
+
+  // Alerte console (jamais par e-mail : il serait retenu) quand la limite retient la file.
+  const arreterSurveillanceLimite = demarrerSurveillanceLimite(LIMITE_ENVOIS_PAR_HEURE);
+  worker.on("closed", arreterSurveillanceLimite);
 
   worker.on("ready", () => {
     console.log("[email-worker] ready");
@@ -663,8 +681,14 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
   // deja comme donnee personnelle et la masque avant Sentry. On ne protegeait
   // que le canal SaaS, jamais les journaux du conteneur. Le domaine reste
   // visible : c'est lui qui sert au diagnostic, et il n'identifie personne.
-  worker.on("completed", (job) =>
-    console.log(`[email-worker] sent: ${job.name} → ${redactEmailValue(String(job.data.to))}`),
+  // « sent » seulement si le relais a accepté ; un job retenu au départ « termine » aussi côté
+  // BullMQ (sans throw), mais rien n'est parti : on journalise « retenu », jamais « sent ».
+  worker.on("completed", (job, resultat) =>
+    console.log(
+      estEmailRetenu(resultat)
+        ? `[email-worker] retenu: ${job.name} → ${redactEmailValue(String(job.data.to))} (${resultat.retenu})`
+        : `[email-worker] sent: ${job.name} → ${redactEmailValue(String(job.data.to))}`,
+    ),
   );
   worker.on("failed", (job, err) => {
     // STOP-T1b — jamais `err.message` brut : un refus du relais y cite l'adresse. Nom et code
@@ -838,6 +862,11 @@ interface AdaptateurReponse<L extends LigneReponse> {
   reparerEnvoye(id: string): Promise<unknown>;
   /** Écrit l'envoi réussi (et ce qui va avec). */
   marquerEnvoye(ligne: L, messageId: string, maintenant: Date): Promise<unknown>;
+  /**
+   * Lot L4f (facultatif) : en-têtes de fil, lus seulement si `REPONSES_ENTETES_FIL` est allumé.
+   * Ne doit jamais lever (une erreur de lecture = pas d'en-têtes de fil, l'envoi part comme avant).
+   */
+  enTetesFil?(ligne: L): Promise<EnTetesFil | null>;
 }
 
 const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -1192,6 +1221,19 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
       return;
     }
 
+    // Lot L4f : en-têtes de fil (interrupteur éteint = aucun appel, envoi identique à avant).
+    // Lecture seule, AVANT l'envoi tenté, après le verrou : l'ordre verrou → relecture → envoi reste.
+    let fil: EnTetesFil | null = null;
+    if (a.enTetesFil && reponsesEntetesFilActives()) {
+      try {
+        fil = await a.enTetesFil(ligne);
+      } catch (e) {
+        // Meilleur effort : l'envoi part sans en-têtes de fil, mais l'échec reste visible.
+        captureWorkerError("email", "emails", ctx.job as Job, e);
+        fil = null;
+      }
+    }
+
     let messageId: string;
     envoiTente = true;
     try {
@@ -1201,6 +1243,7 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
         html: ligne.bodyHtml,
         text: ligne.bodyText,
         replyTo,
+        ...(fil ? fil : {}),
       });
       messageId = resultat.messageId;
     } catch (e) {
@@ -1368,6 +1411,23 @@ function adaptateurSubmissionReply(): AdaptateurReponse<LigneSubmissionReply> {
         where: { id, deliveryStatus: { in: ["pending", "failed"] }, sentAt: { not: null } },
         data: { deliveryStatus: "sent" },
       }),
+    // Lot L4f : dernier `internetMessageId` reçu DE LA PERSONNE à qui l'on répond (jamais une
+    // réponse automatique, jamais un message d'un autre expéditeur de la même fiche).
+    enTetesFil: async (ligne) => {
+      const empreinte = hashEmailForLookup(decryptPii(ligne.toEmail));
+      if (!empreinte) return composerEnTetesFil(ligne.id, null);
+      const recu = await prisma.submissionInboundReply.findFirst({
+        where: {
+          submissionId: ligne.submissionId,
+          auto: false,
+          fromEmailHash: empreinte,
+          internetMessageId: { not: null },
+        },
+        orderBy: { receivedAt: "desc" },
+        select: { internetMessageId: true },
+      });
+      return composerEnTetesFil(ligne.id, recu?.internetMessageId);
+    },
     // `failedAt`/`errorMsg` remis à null : un `sent` tardif efface un « issue inconnue ».
     marquerEnvoye: (ligne, messageId, now) =>
       prisma.$transaction([

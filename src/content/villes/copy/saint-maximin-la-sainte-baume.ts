@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MAXIMIN_LA_SAINTE_BAUME_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Maximin-la-Sainte-Baume (83), ville du centre-Var, compte près de 17 900 habitants. Pôle religieux et touristique avec la basilique abritant les reliques de Marie-Madeleine, zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Maximin-la-Sainte-Baume (83), ville du centre-Var, compte près de 17 900 habitants. Pôle religieux et touristique avec la basilique abritant les reliques de Marie-Madeleine, zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Saint-Maximin-la-Sainte-Baume (83), ville du centre-Var, compte près de 17 900 habitants. Pôle religieux et touristique avec la basilique abritant les reliques de Marie-Madeleine, zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Maximin-la-Sainte-Baume (83), ville du centre-Var, compte près de 17 900 habitants. Pôle religieux et touristique avec la basilique abritant les reliques de Marie-Madeleine, zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maximin-la-Sainte-Baume (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles centre-Var, professionnels du tourisme religieux, hôtellerie-restauration et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maximin-la-Sainte-Baume (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles centre-Var, professionnels du tourisme religieux, hôtellerie-restauration et services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maximin-la-Sainte-Baume (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles centre-Var, professionnels du tourisme religieux, hôtellerie-restauration et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maximin-la-Sainte-Baume (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles centre-Var, professionnels du tourisme religieux, hôtellerie-restauration et services.",
   seoHook: "tourisme religieux & industrielles zones",
   ecosystemFr:
     "Saint-Maximin-la-Sainte-Baume est un carrefour économique du centre-Var, mêlant tourisme religieux (basilique, reliques Marie-Madeleine), zones d'activités et économie résidentielle. Tissu de TPE, PME industrielles et commerces. Aix-en-Provence à 30 min, Marseille à 45 min, A8 directe.",
@@ -48,8 +48,8 @@ export const SAINT_MAXIMIN_LA_SAINTE_BAUME_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Maximin-la-Sainte-Baume et dans le centre-Var ?",
-      a: "Oui, Axion-IA intervient à Saint-Maximin-la-Sainte-Baume et dans tout le centre-Var (Brignoles, Tourves, Trets). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Maximin-la-Sainte-Baume et dans le centre-Var ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Maximin-la-Sainte-Baume et dans tout le centre-Var (Brignoles, Tourves, Trets). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME industrielles de Saint-Maximin ?",
@@ -65,7 +65,7 @@ export const SAINT_MAXIMIN_LA_SAINTE_BAUME_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Maximin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, atelier, usine, hôtel ou commerce. A8 directe.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels, atelier, usine, hôtel ou commerce.",
     },
   ],
 };

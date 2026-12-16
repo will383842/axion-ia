@@ -1,0 +1,43 @@
+{
+  "title": "Démêler vos journées éparpillées grâce à un audit",
+  "alt": "Loupe grossissant une puce orange marquée IA ; à gauche, fils et papiers emmêlés, à droite des icônes sur socles",
+  "caption": "Pour saisir d'un coup d'œil l'idée de l'audit : démêler d'abord le quotidien, puis choisir où l'IA vous sert vraiment.",
+  "description": "Vos journées filent entre les mails, les papiers et les urgences, sans que rien n'avance vraiment ? À gauche de l'image, des fils gris s'emmêlent avec des papiers. On y voit des points d'interrogation, une enveloppe, une carte d'identité, des feuilles et de petites horloges. Au centre, une loupe grossit une puce orange marquée IA. À droite, des flèches orange partent vers des socles blancs. Sur ces socles : un graphique en barres, une horloge, une pièce marquée €, une cible avec sa flèche. Un court texte est écrit sous chaque socle, et le logo Axion-IA figure en bas. Prenons l'exemple d'un commerce : commandes, factures et mails des fournisseurs arrivent en même temps. Votre équipe court, et vous ne savez plus quoi traiter en premier. L'audit commence par regarder comment votre équipe travaille, tâche par tâche. Il repère ensuite les pistes les plus utiles, classées par priorité, pour gagner du temps et mieux tenir vos frais. L'IA vient après, seulement là où elle vous sert. Rien de technique à préparer : on commence par une journée. Pour découvrir l'audit en détail, rendez-vous sur sa page (/fr/audit). Parlons-en : écrivez-nous (/fr/contact). Pour commencer : la Journée IA (/fr/journee-ia), avec l'audit le matin et la formation de vos équipes l'après-midi.",
+  "aiSummary": "L'audit Axion-IA regarde comment votre équipe travaille, tâche par tâche, et classe par priorité les pistes les plus utiles. Il vous aide à savoir par où commencer avec l'IA, plutôt que d'acheter des outils au hasard.",
+  "metaTitle": "Audit pour PME : démêler des journées éparpillées",
+  "metaDescription": "Entre des fils emmêlés et des icônes orange, une loupe grossit une puce marquée IA : l'audit Axion-IA aide votre PME à choisir calmement par où commencer.",
+  "ogTitle": "Démêler vos journées éparpillées grâce à un audit",
+  "ogDescription": "Une loupe sur une puce orange, entre fils emmêlés et icônes sur socles : un audit pour savoir par où commencer avec l'IA.",
+  "embedTitle": "Audit Axion-IA : démêler avant de choisir",
+  "keywordsPrimary": "audit pour PME",
+  "keywordsSecondary": [
+    "audit intelligence artificielle",
+    "par où commencer avec l'IA",
+    "gagner du temps en entreprise",
+    "audit PME commerce",
+    "Journée IA",
+    "moins de paperasse"
+  ],
+  "liens": ["/fr/audit", "/fr/contact", "/fr/journee-ia"],
+  "faq": [
+    {
+      "question": "À quoi sert l'audit proposé par Axion-IA ?",
+      "reponse": "Il sert à savoir par où commencer avec l'IA. On regarde comment votre équipe travaille, tâche par tâche. Puis on classe les pistes par priorité, avec une estimation de ce que chacune peut rapporter, calculée sur votre entreprise."
+    },
+    {
+      "question": "Faut-il préparer quelque chose avant l'audit ?",
+      "reponse": "Rien de technique. Vous échangez avec nous sur vos priorités et votre façon de travailler. Avec la Journée IA, nous venons dans vos locaux et la formation de l'après-midi part de vos vrais dossiers."
+    },
+    {
+      "question": "L'audit existe-t-il seul ou dans un ensemble ?",
+      "reponse": "Les deux. Vous pouvez le prendre seul, ou le faire suivre d'une formation et d'une mise en place sur mesure. La Journée IA associe l'audit le matin et la formation des équipes l'après-midi, avec une attestation par participant."
+    }
+  ],
+  "angle": {
+    "profil": "PME",
+    "situation": "des journées éparpillées entre mails, papiers et urgences",
+    "secteur": "commerce",
+    "processus": ["pilotage-chiffres", "paperasse-facturation"],
+    "offre": "audit"
+  }
+}

@@ -1,5 +1,7 @@
 # Design.md — Axion-IA · Doctrine visuelle v3 « Editorial Premium Light »
 
+> **⚠️ Remplacé le 2026-12-05 par [`docs/charte/CHARTE-AXION-IA-COM.md`](docs/charte/CHARTE-AXION-IA-COM.md), seule source de vérité de la charte (couleurs, typographie, logo, nom « Axion-IA.com », détails visuels, supports).** Ce fichier reste parce que du code et la CI le citent (`scripts/check-radius.ts`, `.github/workflows/ci.yml`) ; sa palette (§ 2) est retirée. Le reste est historique : en cas d'écart, la charte gagne.
+
 > **Source de vérité visuelle officielle** depuis 2026-05-06.
 > Dernière synchro avec le code : **2026-05-08** (typography hierarchy v3.2 — modular scale + hero cap, voir ADR 0007).
 > Supersedes la direction Webflow-inspired v1 (historique non gardé en ADR — l'ADR 0001 réel est `docs/adr/0001-stack-initial.md`, le pivot v3 est tracé dans ADR 0002).
@@ -22,96 +24,7 @@ Anti-références : SaaS B2C grand public, dashboards techniques type Linear/Not
 
 ## 2. Palette canon
 
-### 2.1 — Surfaces (4 tons éditoriaux, sans noir)
-
-| Token                | Hex       | Usage                                             |
-| -------------------- | --------- | ------------------------------------------------- |
-| `--color-bg`         | `#faf8f3` | Canvas par défaut — ivoire chaud                  |
-| `--color-paper`      | `#ffffff` | Cards, sections de contraste, modales             |
-| `--color-sand`       | `#f0e9da` | Sections « intermissions », alternance Hero       |
-| `--color-sand-deep`  | `#e6dcc4` | Bordures fortes, badges éditoriaux                |
-| `--color-mocha`      | `#2a2520` | Sections premium (Footer, CTA dark) — PAS du noir |
-| `--color-mocha-soft` | `#3d362f` | Gradients mocha → mocha-soft                      |
-| `--color-mocha-fg`   | `#f7f3ea` | Texte sur fonds mocha                             |
-
-### 2.2 — Foreground (texte sur surfaces claires)
-
-| Token              | Hex       | Usage                                                   |
-| ------------------ | --------- | ------------------------------------------------------- |
-| `--color-fg`       | `#1a1815` | Texte principal — anthracite-brun (PAS noir)            |
-| `--color-fg-soft`  | `#524b41` | Texte secondaire (descriptions, captions longs)         |
-| `--color-fg-muted` | `#6b6155` | Texte tertiaire (eyebrow, dates, métadonnées) — WCAG AA |
-
-> **Note 2026-05-07** : `fg-muted` a été assombri de `#80766a` → `#6b6155` pour passer WCAG AA sur paper et sand (cible 4.5:1 minimum). Toute référence à `#80766a` dans la doc ou le code est obsolète.
-
-### 2.3 — Accent primary (Editorial Blue)
-
-| Token                   | Hex       | Usage                                      |
-| ----------------------- | --------- | ------------------------------------------ |
-| `--color-primary`       | `#1a4dd9` | CTA primaire **unique**, links, focus ring |
-| `--color-primary-hover` | `#0f3aae` | Hover CTA primaire                         |
-| `--color-primary-fg`    | `#ffffff` | Texte sur primary                          |
-| `--color-primary-soft`  | `#e8efff` | Halo très doux fond d'icônes, badges info  |
-
-> **Règle stricte** : `#1a4dd9` est **la seule couleur** autorisée sur un CTA primaire (button bg, link underline, focus ring). Aucune autre couleur ne joue ce rôle. Confirmé par grep CI.
-
-### 2.4 — Accent éditorial (terracotta brique)
-
-| Token                     | Hex       | Usage                                                              |
-| ------------------------- | --------- | ------------------------------------------------------------------ |
-| `--color-terracotta`      | `#c24a1b` | Italiques signature `em.editorial`, divider footer, CTA dark hover |
-| `--color-terracotta-soft` | `#f5e3d8` | Halo terracotta très doux (badges accent, illustrations)           |
-| `--color-terracotta-deep` | `#8c3010` | Hover sur fonds clairs, focus ring sur fonds mocha                 |
-
-> Le terracotta est l'accent **éditorial** : jamais sur un CTA primaire, toujours en signature (italique serif, dot indicator hero, divider, hover éditorial).
-
-### 2.5 — Accent doux (vert sauge)
-
-| Token               | Hex       | Usage                                                 |
-| ------------------- | --------- | ----------------------------------------------------- |
-| `--color-sage`      | `#5e6c54` | Module Cas concrets, badges proof, indicateurs succès |
-| `--color-sage-soft` | `#e6ebe2` | Halo doux fonds de cards proof                        |
-
-> Le sage **remplace** le `#00d722` v1 (trop SaaS) tout en conservant le mapping ADR 0001 « Module Cas concrets = vert ». **Note 2026-05-07** : valeur assombrie de `#7a8870` → `#5e6c54` pour atteindre WCAG AA 5.0:1 sur paper. L'ancienne valeur `#7a8870` est obsolète.
-
-### 2.6 — Module-color mapping (CONSERVÉ depuis ADR 0001)
-
-| Module                             | Accent         | Token                             |
-| ---------------------------------- | -------------- | --------------------------------- |
-| Module 1 Interventions             | Editorial Blue | `--color-primary` `#1a4dd9`       |
-| Module 2 Audit                     | Orange         | `--color-accent-orange` `#ff6b00` |
-| Module 3 Implémentation            | Purple         | `--color-accent-purple` `#7a3dff` |
-| Cas concrets                       | Sage           | `--color-sage` `#5e6c54`          |
-| Stack / accent secondaire (legacy) | Green          | `--color-accent-green` `#00d722`  |
-| Blog / transversales               | Neutral        | —                                 |
-| Légal                              | Neutral        | —                                 |
-
-> **Discipline 1 couleur par section** : un module n'utilise son accent que sur les badges, l'eyebrow dot, l'illustration. Le CTA primaire reste **toujours** Editorial Blue. Aucune section ne combine 3+ couleurs.
-
-> **Note sur les tokens `--color-accent-*`** : les accents `orange`, `purple`, `green`, `pink`, `yellow`, `red` sont définis dans `globals.css` sous le bloc « Compatibilité v1/v2 » mais sont **toujours load-bearing** (utilisés par `ProductHero.tsx`, `Hero.tsx`, `Eyebrow.tsx`, `badge.tsx`, `alert.tsx`, formulaires, calendrier — 14 fichiers au 2026-05-07). Ne pas les supprimer sans audit transverse.
-
-### 2.7 — Tokens sémantiques (alerts, badges)
-
-| Token             | Hex       | Mapping                           |
-| ----------------- | --------- | --------------------------------- |
-| `--color-success` | `#5e7050` | Vert sauge sombre (cohérent sage) |
-| `--color-warning` | `#c24a1b` | = `--color-terracotta`            |
-| `--color-error`   | `#b8341c` | Brique rouge (alerts critiques)   |
-| `--color-info`    | `#1a4dd9` | = `--color-primary`               |
-
-> Mapping volontairement sobre : pas de jaune/orange criards. Le terracotta sert à la fois d'accent éditorial **et** de warning (cohérence chromatique).
-
-### 2.8 — Borders & dividers
-
-| Token                     | Hex       | Usage                                       |
-| ------------------------- | --------- | ------------------------------------------- |
-| `--color-border`          | `#e5ddc8` | Bordures par défaut (cards, inputs)         |
-| `--color-border-strong`   | `#c8bda0` | Focus ring sur fond clair, dividers marqués |
-| `--color-border-on-mocha` | `#4a4239` | Bordures sur fonds mocha                    |
-
-> Alias compat v1 : `--color-border-hover` = `--color-border-strong`, `--color-gray-300` = `#c8bda0`. Encore référencés dans certains composants legacy.
-
----
+Retirée le 2026-12-05 : les couleurs sont celles de la charte [`docs/charte/CHARTE-AXION-IA-COM.md`](docs/charte/CHARTE-AXION-IA-COM.md) (§ 4 à 6). Aucun bleu.
 
 ## 3. Typographie
 

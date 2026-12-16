@@ -5,22 +5,22 @@ import type { VilleCopy } from "./types";
 
 export const NEVERS_COPY: VilleCopy = {
   pitchFr:
-    "Nevers (58), préfecture de la Nièvre en Bourgogne-Franche-Comté, est une ville d'art et d'histoire au bord de la Loire, célèbre pour sa faïence d'art de Nevers, son sanctuaire Sainte-Bernadette et la proximité du circuit de Magny-Cours qui rythme la mécanique régionale. Son économie mêle artisanat d'art, PME industrielles et mécaniques, commerce, santé et tourisme. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser les tâches répétitives et fiabiliser leurs opérations, avec un retour sur investissement mesurable.",
+    "Nevers (58), préfecture de la Nièvre en Bourgogne-Franche-Comté, est une ville d'art et d'histoire au bord de la Loire, célèbre pour sa faïence d'art de Nevers, son sanctuaire Sainte-Bernadette et la proximité du circuit de Magny-Cours qui rythme la mécanique régionale. Son économie mêle artisanat d'art, PME industrielles et mécaniques, commerce, santé et tourisme. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser les tâches répétitives et fiabiliser leurs opérations, avec un retour sur investissement mesurable.",
   pitchEn:
-    "Nevers (58), préfecture de la Nièvre en Bourgogne-Franche-Comté, est une ville d'art et d'histoire au bord de la Loire, célèbre pour sa faïence d'art de Nevers, son sanctuaire Sainte-Bernadette et la proximité du circuit de Magny-Cours qui rythme la mécanique régionale. Son économie mêle artisanat d'art, PME industrielles et mécaniques, commerce, santé et tourisme. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser les tâches répétitives et fiabiliser leurs opérations, avec un retour sur investissement mesurable.",
+    "Nevers (58), préfecture de la Nièvre en Bourgogne-Franche-Comté, est une ville d'art et d'histoire au bord de la Loire, célèbre pour sa faïence d'art de Nevers, son sanctuaire Sainte-Bernadette et la proximité du circuit de Magny-Cours qui rythme la mécanique régionale. Son économie mêle artisanat d'art, PME industrielles et mécaniques, commerce, santé et tourisme. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser les tâches répétitives et fiabiliser leurs opérations, avec un retour sur investissement mesurable.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nevers (58, Nièvre) et dans toute l'agglomération nivernaise. Nous accompagnons en priorité les TPE artisanales, commerçantes et touristiques, puis les PME mécaniques et industrielles liées à l'écosystème de Magny-Cours, ainsi que les acteurs de santé et de services. Notre approche : un audit ciblé des irritants, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nevers (58, Nièvre) et dans toute l'agglomération nivernaise. Nous accompagnons en priorité les TPE artisanales, commerçantes et touristiques, puis les PME mécaniques et industrielles liées à l'écosystème de Magny-Cours, ainsi que les acteurs de santé et de services. Notre approche : un audit ciblé des irritants, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nevers (58, Nièvre) et dans toute l'agglomération nivernaise. Nous accompagnons en priorité les TPE artisanales, commerçantes et touristiques, puis les PME mécaniques et industrielles liées à l'écosystème de Magny-Cours, ainsi que les acteurs de santé et de services. Notre approche : un audit ciblé des irritants, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nevers (58, Nièvre) et dans toute l'agglomération nivernaise. Nous accompagnons en priorité les TPE artisanales, commerçantes et touristiques, puis les PME mécaniques et industrielles liées à l'écosystème de Magny-Cours, ainsi que les acteurs de santé et de services. Notre approche : un audit ciblé des irritants, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
   seoHook: "mécanique & artisanat d'art",
   ecosystemFr:
     "Nevers, préfecture de la Nièvre sur les bords de Loire, conjugue patrimoine, artisanat d'art et industrie. Sa faïence d'art reconnue, son sanctuaire Sainte-Bernadette et son centre historique en font une destination touristique, tandis que la proximité du circuit de Magny-Cours nourrit un pôle mécanique et de sous-traitance automobile. Autour gravitent des PME industrielles, des artisans d'art, des commerces, des acteurs de santé et de services. Ce tissu de TPE et PME, souvent piloté par des indépendants, est idéal pour des automatisations IA ciblées libérant du temps sur l'administratif et la production.",
   ecosystemEn:
     "Nevers, préfecture de la Nièvre sur les bords de Loire, conjugue patrimoine, artisanat d'art et industrie. Sa faïence d'art reconnue, son sanctuaire Sainte-Bernadette et son centre historique en font une destination touristique, tandis que la proximité du circuit de Magny-Cours nourrit un pôle mécanique et de sous-traitance automobile. Autour gravitent des PME industrielles, des artisans d'art, des commerces, des acteurs de santé et de services. Ce tissu de TPE et PME, souvent piloté par des indépendants, est idéal pour des automatisations IA ciblées libérant du temps sur l'administratif et la production.",
   distancesFr:
-    "Gare de Nevers en centre-ville (ligne Paris-Clermont, Paris à 2h). Circuit de Magny-Cours à 15 min, Bourges à 1h, Clermont-Ferrand à 1h30, Dijon à 2h, Lyon à 2h30 via l'A77 et l'A6. Nos consultants se déplacent sur site depuis Clermont-Ferrand ou Lyon, frais indiqués séparément, ou interviennent en visio.",
+    "Gare de Nevers en centre-ville (ligne Paris-Clermont, Paris à 2h). Circuit de Magny-Cours à 15 min, Bourges à 1h, Clermont-Ferrand à 1h30, Dijon à 2h, Lyon à 2h30 via l'A77 et l'A6. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Gare de Nevers en centre-ville (ligne Paris-Clermont, Paris à 2h). Circuit de Magny-Cours à 15 min, Bourges à 1h, Clermont-Ferrand à 1h30, Dijon à 2h, Lyon à 2h30 via l'A77 et l'A6. Nos consultants se déplacent sur site depuis Clermont-Ferrand ou Lyon, frais indiqués séparément, ou interviennent en visio.",
+    "Gare de Nevers en centre-ville (ligne Paris-Clermont, Paris à 2h). Circuit de Magny-Cours à 15 min, Bourges à 1h, Clermont-Ferrand à 1h30, Dijon à 2h, Lyon à 2h30 via l'A77 et l'A6. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "Mécanique et sous-traitance automobile (pôle Magny-Cours)",
     "Artisanat d'art et faïence de Nevers",
@@ -84,7 +84,7 @@ export const NEVERS_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Recette, mise en production sur hébergement UE conforme RGPD, formation de vos équipes nivernaises et remise des accès. Vous gardez la pleine maîtrise du site, sans dépendance contractuelle à Axion-IA.",
+              "Recette, mise en production sur hébergement UE conforme RGPD, formation de vos équipes nivernaises et remise des accès. Vous gardez la pleine maîtrise du site, sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,7 +132,7 @@ export const NEVERS_COPY: VilleCopy = {
           },
           {
             q: "Quels sont les délais et où sont hébergées les données ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. Tous les sites et plateformes sont hébergés en Union européenne, en conformité RGPD. Vous conservez la pleine maîtrise du code, des contenus et des accès après la mise en ligne, sans verrou éditeur ni dépendance contractuelle à Axion-IA.",
+            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. Tous les sites et plateformes sont hébergés en Union européenne, en conformité RGPD. Vous conservez la pleine maîtrise du code, des contenus et des accès après la mise en ligne, sans verrou éditeur ni dépendance contractuelle à Axion-IA.com.",
           },
         ],
         guarantees:
@@ -170,7 +170,7 @@ export const NEVERS_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Acceptance testing, deployment on EU GDPR-compliant hosting, training of your Nevers teams and handover of access. You keep full control of the site, with no contractual dependency on Axion-IA.",
+              "Acceptance testing, deployment on EU GDPR-compliant hosting, training of your Nevers teams and handover of access. You keep full control of the site, with no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const NEVERS_COPY: VilleCopy = {
           },
           {
             q: "What are the timelines and where is the data hosted?",
-            a: "A quote is provided from 24-48 h depending on project complexity. All sites and platforms are hosted in the European Union, GDPR-compliant. You keep full control of the code, content and access after go-live, with no vendor lock-in or contractual dependency on Axion-IA.",
+            a: "A quote is provided from 24-48 h depending on project complexity. All sites and platforms are hosted in the European Union, GDPR-compliant. You keep full control of the code, content and access after go-live, with no vendor lock-in or contractual dependency on Axion-IA.com.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const NEVERS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nevers et dans la Nièvre ?",
-      a: "Oui. Nous couvrons Nevers et l'agglomération nivernaise (Varennes-Vauzelles, Fourchambault, Magny-Cours). Nos consultants se déplacent sur site depuis Clermont-Ferrand (1h30) ou Lyon (2h30), ou interviennent en visio.",
+      q: "Axion-IA.com intervient-il à Nevers et dans la Nièvre ?",
+      a: "Oui. Nous couvrons Nevers et l'agglomération nivernaise (Varennes-Vauzelles, Fourchambault, Magny-Cours). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisanales, commerces et acteurs du tourisme ?",
@@ -245,8 +245,8 @@ export const NEVERS_COPY: VilleCopy = {
       a: "Non. Nous partons de vos logiciels actuels et commençons par un audit ciblé. L'objectif est un retour sur investissement rapide et mesurable, accessible à une TPE comme à une PME, pas un grand chantier coûteux.",
     },
     {
-      q: "Comment se passe une mission depuis Clermont-Ferrand ou Lyon ?",
-      a: "Le diagnostic et les sessions clés se déroulent sur site à Nevers ; le suivi se poursuit en visio.",
+      q: "Comment se déroule une mission Axion-IA.com à Nevers ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

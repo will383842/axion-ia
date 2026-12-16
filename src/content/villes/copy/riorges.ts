@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RIORGES_COPY: VilleCopy = {
   pitchFr:
-    "Riorges (42), commune en banlieue immédiate de Roanne dans la Loire, est intégrée à Roannais Agglomération. Tissu PME industrielles (héritage textile roannais) et tertiaires, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA y déploie son expertise pour toutes les organisations du Roannais.",
+    "Riorges (42), commune en banlieue immédiate de Roanne dans la Loire, est intégrée à Roannais Agglomération. Tissu PME industrielles (héritage textile roannais) et tertiaires, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA.com y déploie son expertise pour toutes les organisations du Roannais.",
   pitchEn:
-    "Riorges (42), commune en banlieue immédiate de Roanne dans la Loire, est intégrée à Roannais Agglomération. Tissu PME industrielles (héritage textile roannais) et tertiaires, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA y déploie son expertise pour toutes les organisations du Roannais.",
+    "Riorges (42), commune en banlieue immédiate de Roanne dans la Loire, est intégrée à Roannais Agglomération. Tissu PME industrielles (héritage textile roannais) et tertiaires, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA.com y déploie son expertise pour toutes les organisations du Roannais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Riorges (42). Nous accompagnons tous types d'activités : PME industrielles Roannais (héritage textile fort), tertiaires, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises de Roannais Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Riorges (42). Nous accompagnons tous types d'activités : PME industrielles Roannais (héritage textile fort), tertiaires, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises de Roannais Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Riorges (42). Nous accompagnons tous types d'activités : PME industrielles Roannais (héritage textile fort), tertiaires, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises de Roannais Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Riorges (42). Nous accompagnons tous types d'activités : PME industrielles Roannais (héritage textile fort), tertiaires, TPE artisans BTP, commerçants, agriculteurs périphériques, indépendants, professions libérales et services aux entreprises de Roannais Agglomération.",
   seoHook: "industrielles roannais & tertiaires services",
   ecosystemFr:
     "Riorges est intégrée à Roannais Agglomération (~99 000 hab), en banlieue immédiate de Roanne. Héritage industriel marqué par la filière textile roannaise (Roanne historiquement bassin textile français). Tissu PME industrielles diversifiées contemporaines, tertiaires, TPE artisanat BTP, commerces et agriculture périphérique.",
@@ -48,8 +48,8 @@ export const RIORGES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Riorges et Roannais Agglomération ?",
-      a: "Oui, Axion-IA intervient à Riorges et toute Roannais Agglomération (Roanne, Mably, Le Coteau, Villerest). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Riorges et Roannais Agglomération ?",
+      a: "Oui, Axion-IA.com intervient à Riorges et toute Roannais Agglomération (Roanne, Mably, Le Coteau, Villerest). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME textile Roannais ?",
@@ -65,7 +65,7 @@ export const RIORGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Riorges ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible (hôtels Roanne). Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Riorges, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEUVRY_COPY: VilleCopy = {
   pitchFr:
-    "Beuvry (62), commune du bassin minier entre Béthune et Lens dans le Pas-de-Calais, accueille TPE artisanales, commerces de proximité, PME de services et professions libérales. Axion-IA accompagne tout le tissu professionnel local du bassin minier.",
+    "Beuvry (62), commune du bassin minier entre Béthune et Lens dans le Pas-de-Calais, accueille TPE artisanales, commerces de proximité, PME de services et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du bassin minier.",
   pitchEn:
-    "Beuvry (62), commune du bassin minier entre Béthune et Lens dans le Pas-de-Calais, accueille TPE artisanales, commerces de proximité, PME de services et professions libérales. Axion-IA accompagne tout le tissu professionnel local du bassin minier.",
+    "Beuvry (62), commune du bassin minier entre Béthune et Lens dans le Pas-de-Calais, accueille TPE artisanales, commerces de proximité, PME de services et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du bassin minier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beuvry (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthuno-lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beuvry (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthuno-lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beuvry (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthuno-lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beuvry (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthuno-lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & professions libérales",
   ecosystemFr:
     "Beuvry est une commune résidentielle du bassin minier située entre Béthune et Lens. Tissu économique de TPE artisanales BTP, commerces de proximité, professions libérales et PME de services. Canal d'Aire traversant la commune, zones pavillonnaires et activités péri-urbaines.",
@@ -48,12 +48,12 @@ export const BEUVRY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beuvry ?",
-      a: "Oui, Axion-IA intervient à Beuvry et dans le bassin minier béthuno-lensois (Béthune, Lens, Nœux-les-Mines, Annezin). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Beuvry ?",
+      a: "Oui, Axion-IA.com intervient à Beuvry et dans le bassin minier béthuno-lensois (Béthune, Lens, Nœux-les-Mines, Annezin). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Tarifs audit IA à Beuvry  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans BTP de Beuvry ?",
@@ -65,7 +65,7 @@ export const BEUVRY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Beuvry ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Gare de Béthune à 5 min, Lille à 40 min. Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
     },
   ],
 };

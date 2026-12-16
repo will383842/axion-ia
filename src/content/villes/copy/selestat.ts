@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SELESTAT_COPY: VilleCopy = {
   pitchFr:
-    "Sélestat (67), sous-préfecture du Bas-Rhin de 19 589 habitants, ville d'art et d'histoire dotée de la Bibliothèque humaniste inscrite à l'UNESCO Mémoire du monde, ancrée dans la plaine d'Alsace au cœur du vignoble entre Strasbourg et Colmar. Tissu TPE/PME industrie diversifiée, viticulture, tourisme patrimonial, commerces de centre médiéval, artisans, services. Axion-IA y intervient pour tous types d'activités.",
+    "Sélestat (67), sous-préfecture du Bas-Rhin de 19 589 habitants, ville d'art et d'histoire dotée de la Bibliothèque humaniste inscrite à l'UNESCO Mémoire du monde, ancrée dans la plaine d'Alsace au cœur du vignoble entre Strasbourg et Colmar. Tissu TPE/PME industrie diversifiée, viticulture, tourisme patrimonial, commerces de centre médiéval, artisans, services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Sélestat (67), sous-préfecture du Bas-Rhin de 19 589 habitants, ville d'art et d'histoire dotée de la Bibliothèque humaniste inscrite à l'UNESCO Mémoire du monde, ancrée dans la plaine d'Alsace au cœur du vignoble entre Strasbourg et Colmar. Tissu TPE/PME industrie diversifiée, viticulture, tourisme patrimonial, commerces de centre médiéval, artisans, services. Axion-IA y intervient pour tous types d'activités.",
+    "Sélestat (67), sous-préfecture du Bas-Rhin de 19 589 habitants, ville d'art et d'histoire dotée de la Bibliothèque humaniste inscrite à l'UNESCO Mémoire du monde, ancrée dans la plaine d'Alsace au cœur du vignoble entre Strasbourg et Colmar. Tissu TPE/PME industrie diversifiée, viticulture, tourisme patrimonial, commerces de centre médiéval, artisans, services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sélestat (67). Nous accompagnons tous types d'activités : TPE/PME industrie diversifiée, viticulture, hôtellerie-restauration et tourisme patrimonial, artisans, commerces du centre médiéval, professions de services et acteurs de la sous-préfecture du Bas-Rhin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sélestat (67). Nous accompagnons tous types d'activités : TPE/PME industrie diversifiée, viticulture, hôtellerie-restauration et tourisme patrimonial, artisans, commerces du centre médiéval, professions de services et acteurs de la sous-préfecture du Bas-Rhin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sélestat (67). Nous accompagnons tous types d'activités : TPE/PME industrie diversifiée, viticulture, hôtellerie-restauration et tourisme patrimonial, artisans, commerces du centre médiéval, professions de services et acteurs de la sous-préfecture du Bas-Rhin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sélestat (67). Nous accompagnons tous types d'activités : TPE/PME industrie diversifiée, viticulture, hôtellerie-restauration et tourisme patrimonial, artisans, commerces du centre médiéval, professions de services et acteurs de la sous-préfecture du Bas-Rhin.",
   ecosystemFr:
     "Sélestat est sous-préfecture du Bas-Rhin, troisième ville d'Alsace pour la richesse patrimoniale médiévale, dotée de la Bibliothèque humaniste UNESCO et située sur la route des vins d'Alsace. Tissu TPE/PME industrie diversifiée, viticulture, tourisme patrimonial, hôtellerie-restauration, commerces de centre médiéval, artisans, services. Bassin de vie entre Strasbourg (30 km) et Colmar (20 km).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SELESTAT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sélestat ?",
-      a: "Oui, Axion-IA intervient à Sélestat et dans le Centre-Alsace (Colmar, route des vins, Ribeauvillé, Riquewihr). Consultants via A35 (accès direct) ou gare TER Sélestat sur la ligne Strasbourg-Mulhouse. Position centrale entre les deux métropoles alsaciennes.",
+      q: "Axion-IA.com intervient-il à Sélestat ?",
+      a: "Oui, Axion-IA.com intervient à Sélestat et dans le Centre-Alsace (Colmar, route des vins, Ribeauvillé, Riquewihr). Position centrale entre les deux métropoles alsaciennes.",
     },
     {
       q: "Travaillez-vous avec les vignerons et l'œnotourisme ?",
@@ -65,7 +65,7 @@ export const SELESTAT_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Sélestat ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sélestat est desservie par l'autoroute A35 et sa gare TER, entre Strasbourg (30 min) et Colmar (20 min), à 25 min de l'aéroport Strasbourg-Entzheim.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NOISY_LE_ROI_COPY: VilleCopy = {
   pitchFr:
-    "Noisy-le-Roi (78), commune résidentielle des Yvelines en lisière de la forêt de Marly, accueille un tissu de TPE de services, professions libérales, PME tertiaires et artisans dans un cadre verdoyant entre Versailles et Saint-Germain-en-Laye. Axion-IA accompagne tout le tissu professionnel local de l'ouest yvelinois.",
+    "Noisy-le-Roi (78), commune résidentielle des Yvelines en lisière de la forêt de Marly, accueille un tissu de TPE de services, professions libérales, PME tertiaires et artisans dans un cadre verdoyant entre Versailles et Saint-Germain-en-Laye. Axion-IA.com accompagne tout le tissu professionnel local de l'ouest yvelinois.",
   pitchEn:
-    "Noisy-le-Roi (78), commune résidentielle des Yvelines en lisière de la forêt de Marly, accueille un tissu de TPE de services, professions libérales, PME tertiaires et artisans dans un cadre verdoyant entre Versailles et Saint-Germain-en-Laye. Axion-IA accompagne tout le tissu professionnel local de l'ouest yvelinois.",
+    "Noisy-le-Roi (78), commune résidentielle des Yvelines en lisière de la forêt de Marly, accueille un tissu de TPE de services, professions libérales, PME tertiaires et artisans dans un cadre verdoyant entre Versailles et Saint-Germain-en-Laye. Axion-IA.com accompagne tout le tissu professionnel local de l'ouest yvelinois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Roi (78). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires de l'ouest yvelinois, artisans et commerçants de cette commune résidentielle entre forêt de Marly et plaine de Versailles.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Roi (78). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires de l'ouest yvelinois, artisans et commerçants de cette commune résidentielle entre forêt de Marly et plaine de Versailles.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Roi (78). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires de l'ouest yvelinois, artisans et commerçants de cette commune résidentielle entre forêt de Marly et plaine de Versailles.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Roi (78). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires de l'ouest yvelinois, artisans et commerçants de cette commune résidentielle entre forêt de Marly et plaine de Versailles.",
   seoHook: "professions libérales & services conseil",
   ecosystemFr:
     "Noisy-le-Roi est une commune résidentielle prisée de l'ouest des Yvelines, en lisière de la forêt de Marly, entre Versailles et Saint-Germain-en-Laye. Tissu économique : TPE de services et conseil, professions libérales (médecins, paramédicaux, avocats), PME tertiaires, artisans bâtiment et rénovation, commerces de centre-bourg. Cadre résidentiel attractif pour indépendants et cadres.",
@@ -48,8 +48,8 @@ export const NOISY_LE_ROI_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Noisy-le-Roi et dans l'ouest Yvelines ?",
-      a: "Oui, Axion-IA intervient à Noisy-le-Roi et dans tout l'ouest yvelinois (Versailles à 10 min, Saint-Germain-en-Laye à 15 min, Bailly, Villepreux, Fontenay-le-Fleury). Accès rapide Paris et La Défense via A13.",
+      q: "Axion-IA.com intervient-il à Noisy-le-Roi et dans l'ouest Yvelines ?",
+      a: "Oui, Axion-IA.com intervient à Noisy-le-Roi et dans tout l'ouest yvelinois (Versailles, Saint-Germain-en-Laye, Bailly, Villepreux, Fontenay-le-Fleury).",
     },
     {
       q: "Accompagnez-vous les professions libérales à Noisy-le-Roi ?",
@@ -57,7 +57,7 @@ export const NOISY_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Noisy-le-Roi  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (services, santé, artisanat, commerce). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (services, santé, artisanat, commerce). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans du secteur Marly-Versailles ?",
@@ -65,7 +65,7 @@ export const NOISY_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Noisy-le-Roi ?",
-      a: "Nos consultants interviennent à Noisy-le-Roi depuis Paris ou Versailles (10-35 min). Intervention dans vos locaux ou en visio.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux ou en visio.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const QUESTEMBERT_COPY: VilleCopy = {
   pitchFr:
-    "Questembert (56), bourg du pays vannetais célèbre pour ses halles classées du XVe siècle, accueille un tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et entreprises agricoles, agroalimentaires et touristiques du Morbihan rural. Axion-IA opère pour toutes les structures économiques de la commune du pays de Vannes.",
+    "Questembert (56), bourg du pays vannetais célèbre pour ses halles classées du XVe siècle, accueille un tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et entreprises agricoles, agroalimentaires et touristiques du Morbihan rural. Axion-IA.com opère pour toutes les structures économiques de la commune du pays de Vannes.",
   pitchEn:
-    "Questembert (56), bourg du pays vannetais célèbre pour ses halles classées du XVe siècle, accueille un tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et entreprises agricoles, agroalimentaires et touristiques du Morbihan rural. Axion-IA opère pour toutes les structures économiques de la commune du pays de Vannes.",
+    "Questembert (56), bourg du pays vannetais célèbre pour ses halles classées du XVe siècle, accueille un tissu de TPE/PME tertiaires, artisans BTP, commerces, professions libérales et entreprises agricoles, agroalimentaires et touristiques du Morbihan rural. Axion-IA.com opère pour toutes les structures économiques de la commune du pays de Vannes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Questembert (56). Nous accompagnons TPE et PME : artisans BTP, commerçants du bourg, professions libérales, exploitations agricoles, PME agroalimentaires et entreprises touristiques du pays vannetais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Questembert (56). Nous accompagnons TPE et PME : artisans BTP, commerçants du bourg, professions libérales, exploitations agricoles, PME agroalimentaires et entreprises touristiques du pays vannetais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Questembert (56). Nous accompagnons TPE et PME : artisans BTP, commerçants du bourg, professions libérales, exploitations agricoles, PME agroalimentaires et entreprises touristiques du pays vannetais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Questembert (56). Nous accompagnons TPE et PME : artisans BTP, commerçants du bourg, professions libérales, exploitations agricoles, PME agroalimentaires et entreprises touristiques du pays vannetais.",
   seoHook: "artisanat construction & commerce proximité",
   ecosystemFr:
     "Questembert se situe dans le pays vannetais, à 25 km à l'est de Vannes, sur l'axe Vannes-Redon. Bourg rural patrimonial avec ses halles XVe siècle classées Monument historique, la commune (8 133 habitants) anime un bassin de vie élargi. Tissu économique : TPE artisans BTP, commerces de proximité, professions libérales (santé, conseil), exploitations agricoles, PME agroalimentaires et entreprises touristiques liées au patrimoine local.",
@@ -48,8 +48,8 @@ export const QUESTEMBERT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Questembert et dans le pays vannetais ?",
-      a: "Oui, Axion-IA intervient à Questembert et dans tout le pays vannetais (Vannes à 25 min, Elven, Muzillac, La Vraie-Croix, Rochefort-en-Terre). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Questembert et dans le pays vannetais ?",
+      a: "Oui, Axion-IA.com intervient à Questembert et dans tout le pays vannetais (Vannes, Elven, Muzillac, La Vraie-Croix, Rochefort-en-Terre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles autour de Questembert ?",
@@ -57,7 +57,7 @@ export const QUESTEMBERT_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Questembert  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays vannetais, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, agriculture, commerce, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays vannetais, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, agriculture, commerce, professions libérales). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP de Questembert ?",

@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const PLOUZANE_COPY: VilleCopy = {
   pitchFr:
-    "Plouzané (29), commune de Brest Métropole accueillant le Technopôle Brest-Iroise et le campus IFREMER/IMT Atlantique, pôle de recherche océanographique et numérique de rang mondial. Tissu de TPE de services, PME technologiques, sous-traitants recherche marine, professions libérales et prestataires tertiaires. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Plouzané (29), commune de Brest Métropole accueillant le Technopôle Brest-Iroise et le campus IFREMER/IMT Atlantique, pôle de recherche océanographique et numérique de rang mondial. Tissu de TPE de services, PME technologiques, sous-traitants recherche marine, professions libérales et prestataires tertiaires. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Plouzané (29), commune de Brest Métropole accueillant le Technopôle Brest-Iroise et le campus IFREMER/IMT Atlantique, pôle de recherche océanographique et numérique de rang mondial. Tissu de TPE de services, PME technologiques, sous-traitants recherche marine, professions libérales et prestataires tertiaires. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Plouzané (29), commune de Brest Métropole accueillant le Technopôle Brest-Iroise et le campus IFREMER/IMT Atlantique, pôle de recherche océanographique et numérique de rang mondial. Tissu de TPE de services, PME technologiques, sous-traitants recherche marine, professions libérales et prestataires tertiaires. Axion-IA.com y mène ses missions auprès des organisations locales.",
   seoHook: "technopôle, océanographie & recherche",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouzané (29). Nous accompagnons TPE et PME : start-up du Technopôle Brest-Iroise, PME technologiques, sous-traitants recherche marine, professions libérales et services de cette commune de Brest Métropole à la pointe de la recherche océanographique. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouzané (29). Nous accompagnons TPE et PME : start-up du Technopôle Brest-Iroise, PME technologiques, sous-traitants recherche marine, professions libérales et services de cette commune de Brest Métropole à la pointe de la recherche océanographique. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouzané (29). Nous accompagnons TPE et PME : start-up du Technopôle Brest-Iroise, PME technologiques, sous-traitants recherche marine, professions libérales et services de cette commune de Brest Métropole à la pointe de la recherche océanographique. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouzané (29). Nous accompagnons TPE et PME : start-up du Technopôle Brest-Iroise, PME technologiques, sous-traitants recherche marine, professions libérales et services de cette commune de Brest Métropole à la pointe de la recherche océanographique. Audit sur place sur mesure.",
   ecosystemFr:
     "Plouzané héberge le Technopôle Brest-Iroise, premier pôle européen en sciences et technologies marines, avec IFREMER, IMT Atlantique, le SHOM, le Cedre et de nombreux laboratoires CNRS. Plus de 3 000 chercheurs et ingénieurs travaillent sur ce campus. Le tissu économique local mêle start-up deeptech, PME de services numériques et prestataires de la filière marine. Communes voisines : Brest, Guilers, Le Conquet, Locmaria-Plouzané, Saint-Renan.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PLOUZANE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Plouzané ?",
-      a: "Oui, Axion-IA intervient à Plouzané et dans toute Brest Métropole (Brest, Guilers, Le Conquet, Locmaria-Plouzané, Saint-Renan). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Plouzané ?",
+      a: "Oui, Axion-IA.com intervient à Plouzané et dans toute Brest Métropole (Brest, Guilers, Le Conquet, Locmaria-Plouzané, Saint-Renan). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Plouzané  ?",
@@ -65,7 +65,7 @@ export const PLOUZANE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Plouzané ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Plouzané est à 15 min de la gare de Brest (TGV) et 20 min de l'aéroport Brest-Bretagne.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DIGOIN_COPY: VilleCopy = {
   pitchFr:
-    "Digoin (71), commune de Saône-et-Loire à la confluence de la Loire et de l'Arroux. Pont-canal emblématique, tradition céramique et faïence. Tissu TPE artisanat, PME industrielles céramique, commerce centre-bourg, tourisme fluvial, agriculture. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Digoin (71), commune de Saône-et-Loire à la confluence de la Loire et de l'Arroux. Pont-canal emblématique, tradition céramique et faïence. Tissu TPE artisanat, PME industrielles céramique, commerce centre-bourg, tourisme fluvial, agriculture. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Digoin (71), commune de Saône-et-Loire à la confluence de la Loire et de l'Arroux. Pont-canal emblématique, tradition céramique et faïence. Tissu TPE artisanat, PME industrielles céramique, commerce centre-bourg, tourisme fluvial, agriculture. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Digoin (71), commune de Saône-et-Loire à la confluence de la Loire et de l'Arroux. Pont-canal emblématique, tradition céramique et faïence. Tissu TPE artisanat, PME industrielles céramique, commerce centre-bourg, tourisme fluvial, agriculture. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Digoin (71). Nous accompagnons TPE et PME : artisans céramistes et faïenciers, commerçants centre-bourg, acteurs tourisme fluvial (pont-canal, Loire), PME industrielles, agriculteurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Digoin (71). Nous accompagnons TPE et PME : artisans céramistes et faïenciers, commerçants centre-bourg, acteurs tourisme fluvial (pont-canal, Loire), PME industrielles, agriculteurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Digoin (71). Nous accompagnons TPE et PME : artisans céramistes et faïenciers, commerçants centre-bourg, acteurs tourisme fluvial (pont-canal, Loire), PME industrielles, agriculteurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Digoin (71). Nous accompagnons TPE et PME : artisans céramistes et faïenciers, commerçants centre-bourg, acteurs tourisme fluvial (pont-canal, Loire), PME industrielles, agriculteurs. Audit sur place sur mesure.",
   ecosystemFr:
     "Digoin est situé à la confluence de la Loire et de l'Arroux, célèbre pour son pont-canal et sa tradition céramique/faïence. Tissu TPE artisanat (céramique, faïence), PME industrielles, commerce centre-bourg, tourisme fluvial et véloroute, agriculture Charolais.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const DIGOIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Digoin et dans le Charolais ?",
-      a: "Oui, Axion-IA intervient à Digoin et tout le Charolais (Paray-le-Monial à 20 min, Moulins à 30 min, Roanne à 45 min). Le Creusot-TGV à 50 min, Lyon à 1h45.",
+      q: "Axion-IA.com intervient-il à Digoin et dans le Charolais ?",
+      a: "Oui. Nous intervenons à Digoin et dans tout le Charolais (Paray-le-Monial, Moulins, Roanne), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les artisans céramistes et faïenciers ?",
@@ -65,7 +65,7 @@ export const DIGOIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Digoin ?",
-      a: "Lyon à 1h45 via A6, Roanne à 45 min. Le Creusot-TGV à 50 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Digoin, comme partout en France, ou à distance.",
     },
   ],
 };

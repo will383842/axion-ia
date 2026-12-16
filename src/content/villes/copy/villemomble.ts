@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEMOMBLE_COPY: VilleCopy = {
   pitchFr:
-    "Villemomble (93), commune résidentielle de la banlieue est de Paris en Seine-Saint-Denis, bénéficie d'un accès rapide à la capitale et à ses pôles d'affaires. Son tissu mêle TPE artisanales du BTP, commerces de proximité, professions libérales, santé et PME de services. Axion-IA accompagne en priorité les TPE puis les PME villemomboises.",
+    "Villemomble (93), commune résidentielle de la banlieue est de Paris en Seine-Saint-Denis, bénéficie d'un accès rapide à la capitale et à ses pôles d'affaires. Son tissu mêle TPE artisanales du BTP, commerces de proximité, professions libérales, santé et PME de services. Axion-IA.com accompagne en priorité les TPE puis les PME villemomboises.",
   pitchEn:
-    "Villemomble (93), commune résidentielle de la banlieue est de Paris en Seine-Saint-Denis, bénéficie d'un accès rapide à la capitale et à ses pôles d'affaires. Son tissu mêle TPE artisanales du BTP, commerces de proximité, professions libérales, santé et PME de services. Axion-IA accompagne en priorité les TPE puis les PME villemomboises.",
+    "Villemomble (93), commune résidentielle de la banlieue est de Paris en Seine-Saint-Denis, bénéficie d'un accès rapide à la capitale et à ses pôles d'affaires. Son tissu mêle TPE artisanales du BTP, commerces de proximité, professions libérales, santé et PME de services. Axion-IA.com accompagne en priorité les TPE puis les PME villemomboises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemomble (93) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, professions de santé, professions libérales et PME de services de l'est parisien. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemomble (93) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, professions de santé, professions libérales et PME de services de l'est parisien. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemomble (93) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, professions de santé, professions libérales et PME de services de l'est parisien. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemomble (93) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, professions de santé, professions libérales et PME de services de l'est parisien. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   seoHook: "tpe & pme est parisien",
   ecosystemFr:
     "Villemomble est une commune résidentielle de l'est francilien, à la frontière de la Seine-Saint-Denis et de la Seine-et-Marne. Son économie repose sur un tissu de proximité : TPE artisanales du bâtiment, commerces de centre-ville, professions de santé, professions libérales et PME de services aux particuliers et aux entreprises. La proximité immédiate de Paris ouvre l'accès à un large bassin de donneurs d'ordre.",
@@ -53,12 +53,12 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA à Villemomble (93), pour le tissu réel de la commune : artisans du BTP, commerçants de l'avenue Outrebon et des marchés Outrebon (Place de la Résistance) et Époque (Grande Rue), professionnels de santé de la Maison de Santé du 25 avenue du Raincy, et PME de services installées en ZA La Garenne ou à l'Hôtel d'entreprises près de l'A3/A86. Devis à partir de 24-48 h selon la complexité, hébergement en Union européenne et conformité RGPD, code et données qui restent les vôtres.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Villemomble (93), pour le tissu réel de la commune : artisans du BTP, commerçants de l'avenue Outrebon et des marchés Outrebon (Place de la Résistance) et Époque (Grande Rue), professionnels de santé de la Maison de Santé du 25 avenue du Raincy, et PME de services installées en ZA La Garenne ou à l'Hôtel d'entreprises près de l'A3/A86. Devis à partir de 24-48 h selon la complexité, hébergement en Union européenne et conformité RGPD, code et données qui restent les vôtres.",
         whyHere: [
           "Tissu de TPE-PME de proximité dense — environ une entreprise pour treize habitants : nos chantiers à Villemomble partent des besoins concrets d'un artisan BTP qui veut un devis en ligne, d'un commerçant Outrebon qui veut une vitrine connectée à la carte 'Cœurs de ville', ou d'un cabinet de la Maison de Santé qui veut une prise de RDV intelligente.",
           "La ZA La Garenne (environ 12,29 ha, près de 125 entreprises) et l'Hôtel d'entreprises près de l'A3/A86 concentrent des PME de services et ateliers artisanaux : portails clients, devis automatisés et outils SaaS métier sur mesure y répondent à des process réels.",
           "Commerce de proximité fort autour de l'avenue Outrebon et des deux marchés municipaux : nous construisons boutiques e-commerce multi-CMS, click-and-collect et fidélité numérique adossés au dynamisme commerçant animé par l'ADEEV (121 avenue de Rosny).",
-          "Accessibilité RER E (gare Le Raincy-Villemomble-Montfermeil, à environ 3 min à pied du marché Outrebon) : nous intervenons partout en France, sur place ou à distance, pour les ateliers de cadrage et la recette, puis itérons à distance sur vos données.",
+          "Nous intervenons sur place à Villemomble, comme partout en France, ou à distance, pour les ateliers de cadrage et la recette, puis itérons à distance sur vos données.",
         ],
         methodology: [
           {
@@ -84,7 +84,7 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Passation complète : accès, documentation, formation de votre équipe. Vous gardez le code et les données, sans verrou éditeur. Suivi des performances et ajustements à distance après le lancement.",
+              "Passation complète : accès, documentation, formation de votre équipe. Vous gardez le code et les données, sans verrou éditeur.",
           },
         ],
         pricing: [
@@ -110,13 +110,13 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme + agents IA cadré",
             detail:
-              "Pour un donneur d'ordre disposant de sites ou d'équipes dans l'est parisien : conception d'une plateforme IA-native, agents métier et intégrations, hébergement UE, équipe Axion-IA dédiée.",
+              "Pour un donneur d'ordre disposant de sites ou d'équipes dans l'est parisien : conception d'une plateforme IA-native, agents métier et intégrations, hébergement UE, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
           {
             q: "Pouvez-vous créer un site avec prise de RDV pour un cabinet de la Maison de Santé de Villemomble ?",
-            a: "Oui. Nous concevons des sites de santé avec agent conversationnel de prise de RDV connecté à votre agenda, rappels automatiques et orientation des patients, dans le respect strict du RGPD et du secret médical. La Maison de Santé du 25 avenue du Raincy est desservie par le RER E, ce qui facilite nos ateliers sur place.",
+            a: "Oui. Nous concevons des sites de santé avec agent conversationnel de prise de RDV connecté à votre agenda, rappels automatiques et orientation des patients, dans le respect strict du RGPD et du secret médical.",
           },
           {
             q: "Faites-vous des boutiques e-commerce pour les commerçants de l'avenue Outrebon et des marchés ?",
@@ -136,15 +136,15 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au contrat. UX/UI mobile-first, e-commerce multi-CMS et briques IA (agents de RDV, devis automatisés, recherche sémantique) intégrés selon votre métier villemomblois. Hébergement en Union européenne par défaut et conformité RGPD. Vous conservez l'intégralité du code et des données, sans dépendance Axion-IA ni verrou éditeur : votre site reste repris par vos équipes ou tout intégrateur de l'est francilien.",
+          "Devis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au contrat. UX/UI mobile-first, e-commerce multi-CMS et briques IA (agents de RDV, devis automatisés, recherche sémantique) intégrés selon votre métier villemomblois. Hébergement en Union européenne par défaut et conformité RGPD. Vous conservez l'intégralité du code et des données, sans dépendance Axion-IA.com ni verrou éditeur : votre site reste repris par vos équipes ou tout intégrateur de l'est francilien.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms in Villemomble (93), for the town's real fabric: building-trade craftspeople, retailers along avenue Outrebon and at the Outrebon (Place de la Résistance) and Époque (Grande Rue) markets, healthcare professionals at the Maison de Santé at 25 avenue du Raincy, and service SMEs based in the ZA La Garenne business park or the Hôtel d'entreprises near the A3/A86. Quote from 24-48 h depending on complexity, European Union hosting and GDPR compliance, code and data that stay yours.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms in Villemomble (93), for the town's real fabric: building-trade craftspeople, retailers along avenue Outrebon and at the Outrebon (Place de la Résistance) and Époque (Grande Rue) markets, healthcare professionals at the Maison de Santé at 25 avenue du Raincy, and service SMEs based in the ZA La Garenne business park or the Hôtel d'entreprises near the A3/A86. Quote from 24-48 h depending on complexity, European Union hosting and GDPR compliance, code and data that stay yours.",
         whyHere: [
           "A dense fabric of local micro-businesses and SMEs — roughly one business per thirteen residents: our Villemomble projects start from concrete needs, such as a building-trade craftsperson wanting online quotes, an Outrebon retailer wanting a storefront tied to the 'Cœurs de ville' loyalty card, or a Maison de Santé practice wanting smart appointment booking.",
           "The ZA La Garenne business park (about 12.29 hectares, nearly 125 companies) and the Hôtel d'entreprises near the A3/A86 concentrate service SMEs and craft workshops: client portals, automated quoting and bespoke SaaS tools answer real processes there.",
           "Strong local retail around avenue Outrebon and the two municipal markets: we build multi-CMS e-commerce stores, click-and-collect and digital loyalty tied to the retail dynamism driven by the ADEEV (121 avenue de Rosny).",
-          "RER E accessibility (Le Raincy-Villemomble-Montfermeil station, about a 3-minute walk from the Outrebon market): we work on site or remotely, anywhere in France, for scoping workshops and acceptance, then iterate remotely on your data.",
+          "Axion-IA.com works anywhere in France, on site or remotely, including in Villemomble: scoping workshops and acceptance, then remote iterations on your data.",
         ],
         methodology: [
           {
@@ -170,7 +170,7 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Full handover: access, documentation, team training. You keep the code and data, no vendor lock-in. Performance monitoring and remote adjustments after launch.",
+              "Full handover: access, documentation, team training. You keep the code and data, no vendor lock-in.",
           },
         ],
         pricing: [
@@ -196,13 +196,13 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Scoped platform + AI agents program",
             detail:
-              "For a contractor with sites or teams in the eastern Paris area: AI-native platform design, business agents and integrations, EU hosting, dedicated Axion-IA team.",
+              "For a contractor with sites or teams in the eastern Paris area: AI-native platform design, business agents and integrations, EU hosting, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
           {
             q: "Can you build a site with appointment booking for a Maison de Santé practice in Villemomble?",
-            a: "Yes. We build healthcare sites with an appointment-booking conversational agent connected to your calendar, automatic reminders and patient routing, with strict GDPR and medical-confidentiality compliance. The Maison de Santé at 25 avenue du Raincy is served by the RER E, which makes on-site workshops easy.",
+            a: "Yes. We build healthcare sites with an appointment-booking conversational agent connected to your calendar, automatic reminders and patient routing, with strict GDPR and medical-confidentiality compliance. The Maison de Santé at 25 avenue du Raincy can host on-site workshops: Axion-IA.com works anywhere in France, on site or remotely, including in Villemomble.",
           },
           {
             q: "Do you build e-commerce stores for avenue Outrebon retailers and the markets?",
@@ -222,15 +222,15 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, with scope and deliverables set in the contract. Mobile-first UX/UI, multi-CMS e-commerce and AI building blocks (booking agents, automated quoting, semantic search) integrated for your Villemomble trade. EU hosting by default and GDPR compliance. You keep all the code and data, with no Axion-IA dependency or vendor lock-in: your site stays maintainable by your teams or any eastern Île-de-France integrator.",
+          "Quote from 24-48 h depending on complexity, with scope and deliverables set in the contract. Mobile-first UX/UI, multi-CMS e-commerce and AI building blocks (booking agents, automated quoting, semantic search) integrated for your Villemomble trade. EU hosting by default and GDPR compliance. You keep all the code and data, with no Axion-IA.com dependency or vendor lock-in: your site stays maintainable by your teams or any eastern Île-de-France integrator.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villemomble et dans l'est parisien ?",
-      a: "Oui, Axion-IA intervient à Villemomble et tout l'est francilien (Rosny-sous-Bois, Le Raincy, Gagny, Montfermeil, Neuilly-Plaisance). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villemomble et dans l'est parisien ?",
+      a: "Oui, Axion-IA.com intervient à Villemomble et tout l'est francilien (Rosny-sous-Bois, Le Raincy, Gagny, Montfermeil, Neuilly-Plaisance). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans et commerces de Villemomble ?",
@@ -246,7 +246,7 @@ export const VILLEMOMBLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villemomble ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villemomble, comme partout en France, ou à distance.",
     },
     {
       q: "Vos interventions sont-elles conformes au RGPD ?",

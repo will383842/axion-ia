@@ -141,8 +141,8 @@ test.describe("mesure a11y de la console @a11y-mesure", () => {
     // lancement sur « "beforeAll" hook timeout of 30000ms exceeded » — la
     // famille exacte que `a11y-admin.spec.ts` documente en tête (« un délai
     // plus long que son budget ne peut jamais expirer ») et que
-    // `console-editoriale.spec.ts` corrige déjà de la même façon. Trois
-    // fichiers, le même remède : c'est un défaut de PLATEFORME, pas de suite.
+    // l'ancienne spec de la console éditoriale (retirée) corrigeait de la même façon.
+    // Trois fichiers, le même remède : c'est un défaut de PLATEFORME, pas de suite.
     test.setTimeout(300_000);
 
     contexte = await browser.newContext({ baseURL: urlDeBase() });

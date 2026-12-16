@@ -20,6 +20,17 @@ const CAS: Array<[string, Record<string, unknown>]> = [
       piecesARetransmettre: ["RIB : illisible"],
     },
   ],
+  [
+    "apporteur-pieces-a-renvoyer",
+    {
+      contactName: "Claire Martin",
+      dossierUrl: URL_DOSSIER,
+      piecesARenvoyer: [
+        "Pièce d'identité : illisible",
+        "Extrait d'immatriculation (Kbis ou extrait RNE) de moins de 3 mois : le registre public n'a pas pu confirmer votre entreprise.",
+      ],
+    },
+  ],
   ["apporteur-dossier-refuse", { contactName: "Claire Martin" }],
   ["apporteur-contrat-signe", { contactName: "Claire Martin" }],
   [
@@ -61,7 +72,11 @@ describe("texte libre : le texte de Will remplace le corps, le châssis reste", 
   });
 
   it("garde le bouton d'action et son lien secret (lien du dossier, à compléter)", async () => {
-    for (const g of ["apporteur-dossier-lien", "apporteur-dossier-a-completer"]) {
+    for (const g of [
+      "apporteur-dossier-lien",
+      "apporteur-dossier-a-completer",
+      "apporteur-pieces-a-renvoyer",
+    ]) {
       const payload = CAS.find(([n]) => n === g)![1];
       const r = await renderEmailTemplate(g as never, "fr", { ...payload, texteLibre: LIBRE });
       expect(r.html).toContain("apporteur/dossier/x/y");
@@ -181,5 +196,20 @@ describe("validation du texte libre", () => {
   it("sépare les paragraphes sur une ligne vide", () => {
     expect(paragraphesLibres("a\nb\n\n\nc")).toEqual(["a\nb", "c"]);
     expect(paragraphesLibres("   ")).toBeNull();
+  });
+});
+
+describe("apporteur-pieces-a-renvoyer", () => {
+  const payload = CAS.find(([n]) => n === "apporteur-pieces-a-renvoyer")![1];
+
+  it("liste les pièces, vouvoie, ne demande aucune nouvelle signature, garde le bouton", async () => {
+    const r = await renderEmailTemplate("apporteur-pieces-a-renvoyer", "fr", payload);
+    expect(r.html).toContain("Merci pour votre contrat signé");
+    expect(r.html).toContain("Avant de le contresigner, il nous manque");
+    expect(r.html).toContain("Pièce d&#x27;identité : illisible");
+    expect(r.html).toContain("Kbis ou extrait RNE");
+    expect(r.html).toContain("Déposer mes documents");
+    expect(r.html).toContain("apporteur/dossier/x/y");
+    expect(r.html).not.toMatch(/signez à nouveau/i);
   });
 });

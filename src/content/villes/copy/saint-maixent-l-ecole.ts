@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MAIXENT_L_ECOLE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Maixent-l'École (79), commune des Deux-Sèvres sur la Sèvre niortaise, 7 595 habitants. Ville de garnison (ENSOA, école des sous-officiers), patrimoine médiéval, tissu de TPE artisans, PME de services et commerces. Axion-IA opère pour toutes les structures économiques de la commune du Val de Sèvre.",
+    "Saint-Maixent-l'École (79), commune des Deux-Sèvres sur la Sèvre niortaise, 7 595 habitants. Ville de garnison (ENSOA, école des sous-officiers), patrimoine médiéval, tissu de TPE artisans, PME de services et commerces. Axion-IA.com opère pour toutes les structures économiques de la commune du Val de Sèvre.",
   pitchEn:
-    "Saint-Maixent-l'École (79), commune des Deux-Sèvres sur la Sèvre niortaise, 7 595 habitants. Ville de garnison (ENSOA, école des sous-officiers), patrimoine médiéval, tissu de TPE artisans, PME de services et commerces. Axion-IA opère pour toutes les structures économiques de la commune du Val de Sèvre.",
+    "Saint-Maixent-l'École (79), commune des Deux-Sèvres sur la Sèvre niortaise, 7 595 habitants. Ville de garnison (ENSOA, école des sous-officiers), patrimoine médiéval, tissu de TPE artisans, PME de services et commerces. Axion-IA.com opère pour toutes les structures économiques de la commune du Val de Sèvre.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maixent-l'École (79). Nous accompagnons TPE, PME et artisans du Val de Sèvre : services, artisanat, commerces, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maixent-l'École (79). Nous accompagnons TPE, PME et artisans du Val de Sèvre : services, artisanat, commerces, professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maixent-l'École (79). Nous accompagnons TPE, PME et artisans du Val de Sèvre : services, artisanat, commerces, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Maixent-l'École (79). Nous accompagnons TPE, PME et artisans du Val de Sèvre : services, artisanat, commerces, professions libérales. Audit sur place sur mesure.",
   seoHook: "services prestataires & commerce centre-ville",
   ecosystemFr:
     "Saint-Maixent-l'École est une commune de 7 595 habitants sur la Sèvre niortaise. Ville de garnison historique (ENSOA, école nationale des sous-officiers d'active), patrimoine médiéval (abbatiale). Tissu de TPE artisans, PME de services, commerces de centre-ville, professions libérales et prestataires liés à la défense.",
@@ -48,8 +48,8 @@ export const SAINT_MAIXENT_L_ECOLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Maixent-l'École ?",
-      a: "Oui, Axion-IA intervient à Saint-Maixent-l'École et dans le Val de Sèvre (La Mothe-Saint-Héray, Celles-sur-Belle). La commune est desservie par la gare TGV et l'A10.",
+      q: "Axion-IA.com intervient-il à Saint-Maixent-l'École ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Maixent-l'École et dans le Val de Sèvre (La Mothe-Saint-Héray, Celles-sur-Belle).",
     },
     {
       q: "Quels services IA pour les PME de services à Saint-Maixent ?",
@@ -65,7 +65,7 @@ export const SAINT_MAIXENT_L_ECOLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Saint-Maixent ?",
-      a: "Nous intervenons à Saint-Maixent-l'École, desservie par la gare TGV et l'A10 (échangeur dédié). Niort à 25 min voiture. Mission sur site dans vos locaux.",
+      a: "Nous intervenons à Saint-Maixent-l'École. Mission sur site dans vos locaux.",
     },
   ],
 };

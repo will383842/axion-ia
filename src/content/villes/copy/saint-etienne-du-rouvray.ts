@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Étienne-du-Rouvray : sous-traitants industriels de la vallée de la Seine, PME du technopôle du Madrillet, artisans et négoces de l'agglomération rouennaise. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Étienne-du-Rouvray : sous-traitants industriels de la vallée de la Seine, PME du technopôle du Madrillet, artisans et négoces de l'agglomération rouennaise. On déploie des automatisations utiles, pas des effets d'annonce.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Étienne-du-Rouvray : sous-traitants industriels de la vallée de la Seine, PME du technopôle du Madrillet, artisans et négoces de l'agglomération rouennaise. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Étienne-du-Rouvray : sous-traitants industriels de la vallée de la Seine, PME du technopôle du Madrillet, artisans et négoces de l'agglomération rouennaise. On déploie des automatisations utiles, pas des effets d'annonce.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Étienne-du-Rouvray, en Seine-Maritime, pour les TPE et PME de la banlieue sud de Rouen : sous-traitants de l'industrie lourde et de la pétrochimie de la vallée de la Seine, PME innovantes du technopôle du Madrillet, artisans et négoces du Parc des Boucles de la Seine. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de service, reporting, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics et transparents ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Étienne-du-Rouvray, en Seine-Maritime, pour les TPE et PME de la banlieue sud de Rouen : sous-traitants de l'industrie lourde et de la pétrochimie de la vallée de la Seine, PME innovantes du technopôle du Madrillet, artisans et négoces du Parc des Boucles de la Seine. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de service, reporting, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics et transparents ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Étienne-du-Rouvray, en Seine-Maritime, pour les TPE et PME de la banlieue sud de Rouen : sous-traitants de l'industrie lourde et de la pétrochimie de la vallée de la Seine, PME innovantes du technopôle du Madrillet, artisans et négoces du Parc des Boucles de la Seine. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de service, reporting, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics et transparents ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Étienne-du-Rouvray, en Seine-Maritime, pour les TPE et PME de la banlieue sud de Rouen : sous-traitants de l'industrie lourde et de la pétrochimie de la vallée de la Seine, PME innovantes du technopôle du Madrillet, artisans et négoces du Parc des Boucles de la Seine. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de service, reporting, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics et transparents ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "industrie & sous-traitance vallée de Seine",
   ecosystemFr:
     "Saint-Étienne-du-Rouvray, deuxième ville de la métropole rouennaise, est marquée par l'industrie lourde et la pétrochimie de la vallée de la Seine, qui alimentent un réseau dense de sous-traitants et de PME de maintenance. La commune accueille aussi le technopôle du Madrillet, pôle d'enseignement supérieur, de recherche et d'entreprises innovantes en énergie et matériaux. Autour cohabitent artisans du bâtiment, négoces et prestataires de services. Ces petites structures, souvent dépourvues de service IT, sont la cible idéale d'automatisations IA à forte valeur ajoutée.",
@@ -53,7 +53,7 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Saint-Étienne-du-Rouvray, l'économie se joue sur deux fronts : le technopôle Rouen Madrillet Innovation (200 hectares, ~2 500 emplois, ~80 entreprises et start-ups gravitant autour de l'ESIGELEC, l'ESITech, l'INSA Rouen, le CESI et des laboratoires CORIA, GPM, LITIS) et la Z.I. du Bord de Seine (~73 hectares de logistique et d'impression, avec Amazon France Transport, Dachser ou Kiloutou). Axion-IA conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : vitrines techniques de spin-off deep-tech, portails de prise de rendez-vous et de suivi pour prestataires logistiques, espaces clients avec recherche sémantique. UX/UI, mobile, e-commerce multi-CMS et IA générative — code et hébergement maîtrisés, en UE, conformes RGPD.",
+        hero: "À Saint-Étienne-du-Rouvray, l'économie se joue sur deux fronts : le technopôle Rouen Madrillet Innovation (200 hectares, ~2 500 emplois, ~80 entreprises et start-ups gravitant autour de l'ESIGELEC, l'ESITech, l'INSA Rouen, le CESI et des laboratoires CORIA, GPM, LITIS) et la Z.I. du Bord de Seine (~73 hectares de logistique et d'impression, avec Amazon France Transport, Dachser ou Kiloutou). Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : vitrines techniques de spin-off deep-tech, portails de prise de rendez-vous et de suivi pour prestataires logistiques, espaces clients avec recherche sémantique. UX/UI, mobile, e-commerce multi-CMS et IA générative — code et hébergement maîtrisés, en UE, conformes RGPD.",
         whyHere: [
           "L'essaimage du Madrillet (spin-off des labos CORIA, GPM, LITIS, jeunes pousses issues de l'ESIGELEC, l'ESITech, l'INSA et du CESI) a besoin de sites vitrines et de SaaS techniques crédibles : nous traduisons un sujet de R&D — combustion, matériaux, calcul intensif sur MYRIA du CRIANN — en pages claires et en démos interactives.",
           "Les prestataires de la Z.I. du Bord de Seine (logistique type Amazon France Transport ou Dachser, location d'équipements Kiloutou, imprimeurs) ont besoin de portails de devis, de suivi d'expédition et d'espaces clients : nous montons des plateformes rapides avec chatbot et formulaires qualifiés, pensées pour le mobile en entrepôt et sur le terrain.",
@@ -84,7 +84,7 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
           {
             step: "Recette, formation & autonomie",
             detail:
-              "Tests sur vos vrais contenus et vos vrais flux, formation de vos équipes à l'édition et au pilotage des briques IA, remise de la documentation. Vous gardez la main : code, accès et hébergement vous appartiennent, sans dépendance à Axion-IA.",
+              "Tests sur vos vrais contenus et vos vrais flux, formation de vos équipes à l'édition et au pilotage des briques IA, remise de la documentation. Vous gardez la main : code, accès et hébergement vous appartiennent, sans dépendance à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
           "Devis remis à partir de 24 à 48 h selon la complexité, sur la base d'un cadrage réalisé à Saint-Étienne-du-Rouvray ou à distance. Hébergement en Union européenne et conformité RGPD intégrées dès la conception ; pour les structures du Madrillet et les centres d'essais manipulant des données techniques sensibles, gouvernance des accès renforcée. Vous restez propriétaire du code, des accès et de l'hébergement : sites livrés sans verrou éditeur, reprenables en interne ou par tout prestataire de la Métropole Rouen Normandie. Performances Web Vitals et accessibilité sous contrôle à la livraison.",
       },
       en: {
-        hero: "In Saint-Étienne-du-Rouvray, the economy runs on two fronts: the Rouen Madrillet Innovation technopark (200 hectares, ~2,500 jobs, ~80 companies and start-ups around ESIGELEC, ESITech, INSA Rouen, CESI and the CORIA, GPM and LITIS laboratories) and the Z.I. du Bord de Seine (~73 hectares of logistics and printing, home to Amazon France Transport, Dachser and Kiloutou). Axion-IA designs AI-augmented websites and SaaS platforms for this fabric: technical showcases for deep-tech spin-offs, booking and tracking portals for logistics providers, client areas with semantic search. UX/UI, mobile, multi-CMS e-commerce and generative AI — code and hosting under control, in the EU, GDPR-compliant.",
+        hero: "In Saint-Étienne-du-Rouvray, the economy runs on two fronts: the Rouen Madrillet Innovation technopark (200 hectares, ~2,500 jobs, ~80 companies and start-ups around ESIGELEC, ESITech, INSA Rouen, CESI and the CORIA, GPM and LITIS laboratories) and the Z.I. du Bord de Seine (~73 hectares of logistics and printing, home to Amazon France Transport, Dachser and Kiloutou). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: technical showcases for deep-tech spin-offs, booking and tracking portals for logistics providers, client areas with semantic search. UX/UI, mobile, multi-CMS e-commerce and generative AI — code and hosting under control, in the EU, GDPR-compliant.",
         whyHere: [
           "The Madrillet spin-off scene (offshoots of the CORIA, GPM and LITIS labs, ventures from ESIGELEC, ESITech, INSA and CESI) needs credible showcase sites and technical SaaS: we turn an R&D topic — combustion, materials, high-performance computing on the CRIANN's MYRIA supercomputer — into clear pages and interactive demos.",
           "Providers in the Z.I. du Bord de Seine (logistics such as Amazon France Transport or Dachser, equipment rental Kiloutou, printers) need quote portals, shipment tracking and client areas: we build fast platforms with chatbot and qualified forms, designed for mobile use in the warehouse and on site.",
@@ -170,7 +170,7 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
           {
             step: "Acceptance, training & autonomy",
             detail:
-              "Testing on your real content and real flows, training your teams to edit and run the AI blocks, documentation handover. You keep control: the code, access and hosting are yours, with no dependency on Axion-IA.",
+              "Testing on your real content and real flows, training your teams to edit and run the AI blocks, documentation handover. You keep control: the code, access and hosting are yours, with no dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -233,8 +233,8 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
       a: "Oui. Les sous-traitants industriels et PME de maintenance de la vallée de la Seine, autour de Saint-Étienne-du-Rouvray, font partie de nos cibles prioritaires. Nous automatisons leurs flux administratifs et reporting, sans intervenir sur leurs procédés industriels critiques.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Étienne-du-Rouvray ?",
-      a: "Oui, nos experts IA viennent dans vos locaux, des zones industrielles de la vallée de la Seine au technopôle du Madrillet. L'observation terrain reste le meilleur point de départ pour cibler des automatisations vraiment utiles.",
+      q: "Intervenez-vous à Saint-Étienne-du-Rouvray ?",
+      a: "Oui. Nous intervenons dans vos locaux à Saint-Étienne-du-Rouvray, des zones industrielles de la vallée de la Seine au technopôle du Madrillet. L'observation terrain reste le meilleur point de départ pour cibler des automatisations vraiment utiles.",
     },
     {
       q: "Quelles entreprises accompagnez-vous en priorité ici ?",
@@ -242,7 +242,7 @@ export const SAINT_ETIENNE_DU_ROUVRAY_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Étienne-du-Rouvray ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. La proximité de Rouen et l'accès par l'A13 nous permettent d'intervenir rapidement sur toute la métropole.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Saint-Étienne-du-Rouvray ?",

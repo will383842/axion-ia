@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LOIREAUXENCE_COPY: VilleCopy = {
   pitchFr:
-    "Loireauxence (44), commune nouvelle de Loire-Atlantique en bords de Loire entre Nantes et Ancenis, regroupe TPE artisanales, commerces de proximité, PME tertiaires et exploitations agricoles. Axion-IA collabore avec toutes les structures locales du bassin nantais est.",
+    "Loireauxence (44), commune nouvelle de Loire-Atlantique en bords de Loire entre Nantes et Ancenis, regroupe TPE artisanales, commerces de proximité, PME tertiaires et exploitations agricoles. Axion-IA.com collabore avec toutes les structures locales du bassin nantais est.",
   pitchEn:
-    "Loireauxence (44), commune nouvelle de Loire-Atlantique en bords de Loire entre Nantes et Ancenis, regroupe TPE artisanales, commerces de proximité, PME tertiaires et exploitations agricoles. Axion-IA collabore avec toutes les structures locales du bassin nantais est.",
+    "Loireauxence (44), commune nouvelle de Loire-Atlantique en bords de Loire entre Nantes et Ancenis, regroupe TPE artisanales, commerces de proximité, PME tertiaires et exploitations agricoles. Axion-IA.com collabore avec toutes les structures locales du bassin nantais est.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loireauxence (44). Nous accompagnons les TPE artisans, commerçants, PME tertiaires, professions libérales et exploitants agricoles de cette commune nouvelle en bords de Loire. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loireauxence (44). Nous accompagnons les TPE artisans, commerçants, PME tertiaires, professions libérales et exploitants agricoles de cette commune nouvelle en bords de Loire. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loireauxence (44). Nous accompagnons les TPE artisans, commerçants, PME tertiaires, professions libérales et exploitants agricoles de cette commune nouvelle en bords de Loire. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loireauxence (44). Nous accompagnons les TPE artisans, commerçants, PME tertiaires, professions libérales et exploitants agricoles de cette commune nouvelle en bords de Loire. Audit sur place sur mesure.",
   seoHook: "artisanat & agriculture élevage",
   ecosystemFr:
     "Loireauxence est une commune nouvelle (fusion 2016 de Varades, Belligné, La Chapelle-Saint-Sauveur, La Rouxière) en bords de Loire entre Nantes et Ancenis. Tissu TPE artisans, commerces de centre-bourg, PME tertiaires, professions libérales et exploitations agricoles.",
@@ -48,8 +48,8 @@ export const LOIREAUXENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Loireauxence ?",
-      a: "Oui, Axion-IA intervient à Loireauxence et dans tout l'est Loire-Atlantique (Ancenis à 10 min, Oudon, Ligné, Le Loroux-Bottereau). Gare Ancenis TER Nantes-Angers desservie. Couverture complète département 44.",
+      q: "Axion-IA.com intervient-il à Loireauxence ?",
+      a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à Loireauxence. Couverture complète département 44.",
     },
     {
       q: "Accompagnez-vous les TPE artisans et exploitants agricoles ?",
@@ -61,7 +61,7 @@ export const LOIREAUXENCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Loireauxence ?",
-      a: "Nos consultants se déplacent sur site à Loireauxence (40 min depuis Nantes, gare Ancenis TER à 10 min). Hébergement local pour missions multi-jours.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Loireauxence, comme partout en France, ou à distance.",
     },
     {
       q: "L'audit sur place {{price:audit-flash|flat}} convient-il aux petites structures ?",

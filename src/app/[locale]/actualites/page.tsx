@@ -18,7 +18,6 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, Rss, Newspaper, ShieldCheck, CalendarClock } from "lucide-react";
 import { routing } from "@/i18n/routing";
-import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
@@ -57,9 +56,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const base = await buildProductMetadata({
     locale,
     path: "/actualites",
-    title: "Actualités IA · Veille opérationnelle · Axion-IA",
+    title: "Actualités IA pour dirigeants : l’essentiel · Axion-IA.com",
     description:
-      "Veille hebdomadaire sur l'IA opérationnelle pour dirigeants de TPE, PME et ETI : Search Console, sorties produits Anthropic/Mistral/OpenAI, retours terrain.",
+      "Les nouveautés de l’IA qui comptent pour un dirigeant de PME ou d’ETI, expliquées sans jargon. Chaque brève cite sa source. Pas d’effet de mode.",
     alternates: { fr: "/actualites", en: "/actualites" },
     // SEO news 2026 — autodiscovery du flux RSS de la section (Feedly/Apple News/
     // navigateurs) via <link rel="alternate" type="application/rss+xml">.
@@ -166,7 +165,7 @@ export default async function ActualitesHub({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     "@id": `${SITE_URL}/fr/actualites#itemlist`,
-    name: "Actualités IA Axion-IA · veille hebdomadaire",
+    name: "Actualités IA Axion-IA.com · veille hebdomadaire",
     itemListElement: items.slice(0, 12).map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -179,14 +178,15 @@ export default async function ActualitesHub({ params }: Props) {
     locale: "fr",
     path: "/actualites",
     id: `${SITE_URL}/fr/actualites#collection`,
-    name: "Actualités IA — Axion-IA",
+    name: "Actualités IA — Axion-IA.com",
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
-    description: "Veille hebdomadaire sur l'IA opérationnelle pour dirigeants de TPE, PME et ETI.",
+    description:
+      "Les nouveautés de l’IA qui comptent pour un dirigeant de PME ou d’ETI, expliquées sans jargon.",
     // Résumé answer-ready (schema.org `abstract`, 40-60 mots) — excerptable par
     // Perplexity / Claude / AI Overviews (parité hub /blog, audit AEO 2026-07-03).
     abstract:
-      "Les Actualités IA d'Axion-IA proposent une veille hebdomadaire sur l'IA opérationnelle : sorties produits, mises à jour Search Console et décisions techniques qui changent les arbitrages des dirigeants de TPE, PME et ETI. Chaque brève cite sa source primaire — pas de hype, uniquement ce qui impacte vos décisions cette semaine.",
+      "Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les décisions d’un dirigeant de TPE, de PME ou d’ETI : nouveaux outils, évolutions des grands acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui compte pour votre entreprise.",
     speakable: true,
     mainEntity: { "@id": `${SITE_URL}/fr/actualites#itemlist` },
     hasPart: items.slice(0, 12).map((item) => ({
@@ -195,11 +195,7 @@ export default async function ActualitesHub({ params }: Props) {
       url: `${SITE_URL}/fr/actualites/${item.slug}`,
       datePublished: item.publishedAt?.toISOString(),
     })),
-    // E-E-A-T : revue éditoriale rattachée au nœud Person canonique du fondateur
-    // (référence `@id`, pas de duplication d'identité). Parité hub /blog.
-    extra: {
-      reviewedBy: { "@id": FOUNDER_PERSON_ID },
-    },
+    // V2-17 : aucune relecture déclarée (`reviewedBy`) : aucune donnée n'atteste une relecture humaine.
   });
 
   // FAQ hub — AEO/GEO (réponses answer-first citables) + parité /blog. FAQPage
@@ -222,7 +218,7 @@ export default async function ActualitesHub({ params }: Props) {
         "Pour les dirigeants de PME et d'ETI : l'angle est toujours l'impact opérationnel concret — ce que l'actualité change pour vos arbitrages —, pas la prouesse technique.",
     },
     {
-      question: "Comment suivre les actualités IA d'Axion-IA ?",
+      question: "Comment suivre les actualités IA d'Axion-IA.com ?",
       answer:
         "Via cette page, mise à jour en continu, ou en vous abonnant au flux RSS de la section (axion-ia.com/fr/actualites/feed.xml) depuis votre lecteur (Feedly, Apple News…).",
     },
@@ -267,9 +263,10 @@ export default async function ActualitesHub({ params }: Props) {
               data-answer
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
-              Veille hebdomadaire sur les sorties produits, mises à jour Search Console et décisions
-              techniques qui impactent l&apos;IA opérationnelle des PME et ETI. Pas de hype —
-              uniquement ce qui change vos arbitrages cette semaine.
+              Ces actualités expliquent, sans jargon, les nouveautés de l’IA qui changent les
+              décisions d’un dirigeant de TPE, de PME ou d’ETI : nouveaux outils, évolutions des
+              grands acteurs. Chaque brève cite sa source. Pas d’effet de mode : seulement ce qui
+              compte pour votre entreprise.
             </p>
 
             {items.length > 0 ? (

@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { ArrowRight, FileText } from "lucide-react";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
+import { auteurJsonLd } from "@/lib/seo/plume-ia";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { ArticleCard } from "@/components/marketing/ArticleCard";
@@ -17,12 +18,7 @@ import {
   resolveTier,
   type BlogServiceType,
 } from "@/content/blog";
-import {
-  buildProductMetadata,
-  buildBreadcrumbJsonLd,
-  buildCollectionPageJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -49,10 +45,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/blog/service/${slug}`,
-    title: isFr ? `${label} · Articles Axion-IA` : `${label} · Axion-IA articles`,
+    title: isFr ? `${label} · Articles Axion-IA.com` : `${label} · Axion-IA.com articles`,
     description: isFr
-      ? `Tous les articles Axion-IA dédiés au service ${label.toLowerCase()}. Méthodologie, cas d'usage, comparatifs, retours d'expérience.`
-      : `All Axion-IA articles dedicated to ${label.toLowerCase()}. Methodology, use cases, comparisons, field feedback.`,
+      ? `Tous les articles Axion-IA.com dédiés au service ${label.toLowerCase()}. Méthodologie, cas d'usage, comparatifs, retours d'expérience.`
+      : `All Axion-IA.com articles dedicated to ${label.toLowerCase()}. Methodology, use cases, comparisons, field feedback.`,
     alternates: { fr: `/blog/service/${slug}`, en: `/blog/service/${slug}` },
   });
 }
@@ -75,8 +71,8 @@ export default async function BlogServicePage({ params }: Props) {
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/blog/service/${slug}`,
-    name: `${label} — ${isFr ? "Articles Axion-IA" : "Axion-IA articles"}`,
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    name: `${label} — ${isFr ? "Articles Axion-IA.com" : "Axion-IA.com articles"}`,
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     about: {
       "@type": "Service",
       name: label,
@@ -88,7 +84,7 @@ export default async function BlogServicePage({ params }: Props) {
       url: `${SITE_URL}/${locale}/blog/${p.slug}`,
       datePublished: p.publishedAt,
       ...(p.updatedAt ? { dateModified: p.updatedAt } : {}),
-      author: { "@type": "Person", name: p.author },
+      author: auteurJsonLd(p.author, SITE_URL),
     })),
   });
 
@@ -104,7 +100,7 @@ export default async function BlogServicePage({ params }: Props) {
       </Container>
       <Section
         titleAs="h1"
-        eyebrow={isFr ? "Service Axion-IA" : "Axion-IA service"}
+        eyebrow={isFr ? "Service Axion-IA.com" : "Axion-IA.com service"}
         title={isFr ? "Articles dédiés à" : "Articles about"}
         titleEm={label}
         description={
@@ -149,16 +145,6 @@ export default async function BlogServicePage({ params }: Props) {
           )}
         </Container>
       </Section>
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: loc,
-          items: [
-            { name: "Blog", href: "/blog" },
-            { name: label, href: `/blog/service/${slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-blog-service"
-      />
       <JsonLd data={collectionJsonLd} />
     </>
   );

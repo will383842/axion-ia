@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PEAGE_DE_ROUSSILLON_COPY: VilleCopy = {
   pitchFr:
-    "Le Péage-de-Roussillon (38), commune du sud-Isère dans la vallée du Rhône, est le point ferroviaire local (gare TER Lyon-Valence) du Pays Roussillonnais. Tissu industriel et logistique rhodanien, TPE artisans BTP, agriculture, commerces. Axion-IA opère pour toutes les structures économiques de la commune du Pays Roussillonnais.",
+    "Le Péage-de-Roussillon (38), commune du sud-Isère dans la vallée du Rhône, est le point ferroviaire local (gare TER Lyon-Valence) du Pays Roussillonnais. Tissu industriel et logistique rhodanien, TPE artisans BTP, agriculture, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune du Pays Roussillonnais.",
   pitchEn:
-    "Le Péage-de-Roussillon (38), commune du sud-Isère dans la vallée du Rhône, est le point ferroviaire local (gare TER Lyon-Valence) du Pays Roussillonnais. Tissu industriel et logistique rhodanien, TPE artisans BTP, agriculture, commerces. Axion-IA opère pour toutes les structures économiques de la commune du Pays Roussillonnais.",
+    "Le Péage-de-Roussillon (38), commune du sud-Isère dans la vallée du Rhône, est le point ferroviaire local (gare TER Lyon-Valence) du Pays Roussillonnais. Tissu industriel et logistique rhodanien, TPE artisans BTP, agriculture, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune du Pays Roussillonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Péage-de-Roussillon (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques rhodaniennes, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises du Pays Roussillonnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Péage-de-Roussillon (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques rhodaniennes, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises du Pays Roussillonnais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Péage-de-Roussillon (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques rhodaniennes, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises du Pays Roussillonnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Péage-de-Roussillon (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques rhodaniennes, TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises du Pays Roussillonnais.",
   seoHook: "industrie sud-isère & logistique axe",
   ecosystemFr:
     "Le Péage-de-Roussillon est positionnée stratégiquement comme point ferroviaire local du sud-Isère (gare TER Lyon-Valence). Proximité immédiate Roussillon et Saint-Maurice-l'Exil — appartient à la Communauté de communes du Pays Roussillonnais. Tissu PME industrielles bassin rhodanien, logistique (A7), agriculture vallée du Rhône, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const LE_PEAGE_DE_ROUSSILLON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Péage-de-Roussillon et Pays Roussillonnais ?",
-      a: "Oui, Axion-IA intervient au Péage-de-Roussillon et toute la Communauté de communes du Pays Roussillonnais (Roussillon, Saint-Maurice-l'Exil, Salaise-sur-Sanne, Sablons). Nos consultants viennent de Lyon (45 min A7) ou Valence (50 min A7).",
+      q: "Axion-IA.com intervient-il au Péage-de-Roussillon et Pays Roussillonnais ?",
+      a: "Oui, Axion-IA.com intervient au Péage-de-Roussillon et toute la Communauté de communes du Pays Roussillonnais (Roussillon, Saint-Maurice-l'Exil, Salaise-sur-Sanne, Sablons). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les industriels du bassin rhodanien ?",
@@ -64,8 +64,8 @@ export const LE_PEAGE_DE_ROUSSILLON_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants au Péage-de-Roussillon, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, classification photos, gestion stocks.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ou Valence ?",
-      a: "Nos consultants viennent de Lyon (45 min A7) ou Valence (50 min A7). Pour les multi-jours, hébergement local possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission au Péage-de-Roussillon ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Péage-de-Roussillon, comme partout en France, ou à distance.",
     },
   ],
 };

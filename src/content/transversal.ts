@@ -15,6 +15,7 @@ import {
 import { slugify } from "@/lib/slug";
 import { FOUNDER } from "@/lib/brand";
 import { DELAI_ACCES_FAIT, DELAI_ACCES_PHRASE } from "@/content/formations/delai-acces";
+import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 
 // Helpers locaux pour dériver les phrases FAQ multilingues à partir du SSOT
 // pricing. Aucun prix hardcodé : si Will modifie un tier, ces phrases se
@@ -55,12 +56,12 @@ export const ABOUT_TIMELINE = [
     id: "2026",
     date: "2026",
     fr: {
-      title: "Création d'Axion-IA",
+      title: "Création d'Axion-IA.com",
       description:
         "Lancement du cabinet IA opérationnel et de la plateforme axion-ia.com — mobile-first, multilingue FR/EN.",
     },
     en: {
-      title: "Axion-IA founded",
+      title: "Axion-IA.com founded",
       description:
         "Operational AI consultancy launched with the axion-ia.com platform — mobile-first, FR/EN multilingual.",
     },
@@ -75,7 +76,7 @@ export const ABOUT_TEAM = [
      *
      * Cette carte affichait « Will · Fondateur · lead consultant » pendant que
      * la fiche d'entité `/fr/equipe/williams` et tout le JSON-LD affirmaient
-     * « Williams Jullin · Fondateur & CEO d'Axion-IA ». Deux fonctions
+     * « Williams Jullin · Fondateur & CEO d'Axion-IA.com ». Deux fonctions
      * publiques pour un seul homme, sur deux pages du même site : c'est
      * exactement la divergence que `lib/brand.ts` a été créé pour supprimer
      * (cf. son commentaire d'en-tête, qui cite ce cas précis), et c'est ce
@@ -85,29 +86,12 @@ export const ABOUT_TEAM = [
     fr: {
       name: FOUNDER.displayName,
       role: FOUNDER.roleLineFr,
-      bio: "10 ans en transformation digitale, opérationnel terrain.",
+      bio: "Plus de trente ans de direction d'entreprises, l'IA appliquée à l'entreprise.",
     },
     en: {
       name: FOUNDER.displayName,
       role: FOUNDER.roleLineEn,
-      bio: "10 years in digital transformation, hands-on field practice.",
-    },
-  },
-  // City Domination 2026-05-18 P1-13 (audit A11 P0) — Manon EN bio.
-  // Persona éditoriale IA d'Axion-IA, transparence AI Act EU art. 50.
-  // Doctrine v2.1 : zéro réseau social, supervision humaine, contenus IA-assistés.
-  // Cf. /equipe/manon (FR) + /team/manon (EN) + AiContentDisclaimer composant.
-  {
-    id: "manon",
-    fr: {
-      name: "Manon",
-      role: "Plume éditoriale IA · supervision humaine",
-      bio: "Persona éditoriale IA d'Axion-IA. Rédige les contenus éditoriaux avec assistance d'IA générative (OpenAI, Anthropic, Perplexity), supervisée par l'équipe Axion-IA avant publication. Transparence AI Act EU art. 50.",
-    },
-    en: {
-      name: "Manon",
-      role: "AI editorial author · human supervision",
-      bio: "Axion-IA's AI editorial persona. Drafts editorial content with generative AI assistance (OpenAI, Anthropic, Perplexity), supervised by the Axion-IA team before publication. EU AI Act art. 50 transparency.",
+      bio: "More than thirty years running companies, AI applied to business.",
     },
   },
 ] as const;
@@ -178,12 +162,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Couvrez-vous toute la France et l'international ?",
       answer:
-        "Oui, toute la France. Nous intervenons sur site dans les 13 régions de France métropolitaine, Corse comprise, et dans les 5 DROM — Guadeloupe, Martinique, Guyane, La Réunion, Mayotte. Nous accompagnons également les entreprises francophones à l'étranger : Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec — sur devis selon la zone et la mission.\n\nAxion-IA ne fonctionne pas en réseau d'agences : ce sont les intervenants qui se déplacent, ou la mission se tient à distance quand c'est plus efficace. Conséquence directe, les tarifs sont les mêmes partout, sans surcoût géographique. Les frais de déplacement, eux, sont facturés en sus et figurent sur une ligne distincte du devis : vous savez ce que vous payez avant de signer.\n\nLes 5 prestations sont accessibles sur tout le territoire — audit IA, formations collectives, coaching 1-to-1, implémentation, sites web & SaaS IA. Le même expert senior vous suit du cadrage à la livraison, quelle que soit votre région, et le devis arrive sous 48 h ouvrées.",
+        "Oui, toute la France. Nous intervenons sur site dans les 13 régions de France métropolitaine, Corse comprise, et dans les 5 DROM — Guadeloupe, Martinique, Guyane, La Réunion, Mayotte. Nous accompagnons également les entreprises francophones à l'étranger : Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec — sur devis selon la zone et la mission.\n\nAxion-IA ne fonctionne pas en réseau d'agences : ce sont les intervenants qui se déplacent, ou la mission se tient à distance quand c'est plus efficace. Conséquence directe, les tarifs sont les mêmes partout, sans surcoût géographique. Vous savez ce que vous payez avant de signer.\n\nLes 5 prestations sont accessibles sur tout le territoire — audit IA, formations collectives, coaching 1-to-1, implémentation, sites web & SaaS IA. Le même expert senior vous suit du cadrage à la livraison, quelle que soit votre région, et le devis arrive sous 48 h ouvrées.",
       keyPoints: [
         "13 régions métropolitaines, Corse comprise, et les 5 DROM",
         "Entreprises francophones à l'étranger, sur devis selon la zone",
         "Sur site ou à distance, selon ce que la mission exige vraiment",
-        "Mêmes conditions tarifaires partout, frais de déplacement facturés en sus",
+        "Mêmes conditions tarifaires partout, sur toute la France",
         "Les 5 prestations disponibles sur l'ensemble du territoire",
       ],
       facts: [
@@ -196,7 +180,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas un réseau d'agences",
           detail:
-            "Il n'y a pas de bureau Axion-IA dans chaque ville. Les intervenants se déplacent chez vous, ou la mission se tient en visio. C'est ce qui permet d'afficher les mêmes tarifs à Lille qu'à Bastia.",
+            "Il n'y a pas de bureau Axion-IA.com dans chaque ville. Les intervenants se déplacent chez vous, ou la mission se tient en visio. C'est ce qui permet d'afficher les mêmes tarifs à Lille qu'à Bastia.",
         },
         {
           title: "Le sur-site n'est pas obligatoire",
@@ -204,9 +188,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "Beaucoup de missions se tiennent très bien à distance, et c'est souvent plus rentable pour une petite structure. Le format se décide au cadrage, pas d'après la géographie.",
         },
         {
-          title: "Les frais de déplacement ne sont pas inclus",
+          title: "Une intervention partout en France",
           detail:
-            "Les tarifs ne varient pas d'une région à l'autre, mais les frais de déplacement s'ajoutent : ils sont chiffrés selon la zone et apparaissent séparément sur le devis.",
+            "Les tarifs ne varient pas d'une région à l'autre : l'intervention a lieu dans vos locaux, partout en France, et le devis indique le total avant tout engagement.",
         },
       ],
     },
@@ -224,11 +208,11 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       question:
         "Intervenez-vous dans les métropoles régionales (Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes…) ?",
       answer:
-        "Oui, dans toutes. Nos intervenants se déplacent à Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Montpellier, Rennes, Nice, Reims, Saint-Étienne, Le Havre, Dijon, Angers — et plus généralement dans toute ville française, métropole ou non.\n\nAucune ville n'est traitée comme une périphérie : les conditions tarifaires sont identiques partout, sans surcoût géographique. Ce qui change d'un déplacement à l'autre, ce sont les frais de trajet, facturés en sus et détaillés sur une ligne distincte du devis. Vous connaissez donc le montant total avant de vous engager.\n\nSur place, l'intervention prend la forme qui sert votre besoin : formation collective en intra, de 4 h à 2 journées, pour un groupe de 2 à 15 participants ; journée de coaching 1-to-1 de 7 à 8 heures sur le poste réel d'une seule personne ; ou phase de terrain d'un audit IA. Le même expert senior mène le cadrage et la livraison. Et si le déplacement n'apporte rien à votre cas, la mission se tient à distance.",
+        "Oui, dans toutes. Nos intervenants se déplacent à Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Montpellier, Rennes, Nice, Reims, Saint-Étienne, Le Havre, Dijon, Angers — et plus généralement dans toute ville française, métropole ou non.\n\nAucune ville n'est traitée comme une périphérie : les conditions tarifaires sont identiques partout, sans surcoût géographique. Vous connaissez le montant total avant de vous engager.\n\nSur place, l'intervention prend la forme qui sert votre besoin : formation collective en intra, de 4 h à 2 journées, pour un groupe de 2 à 15 participants ; journée de coaching 1-to-1 de 7 à 8 heures sur le poste réel d'une seule personne ; ou phase de terrain d'un audit IA. Le même expert senior mène le cadrage et la livraison. Et si le déplacement n'apporte rien à votre cas, la mission se tient à distance.",
       keyPoints: [
         "Toutes les capitales régionales, et plus largement toute ville française",
         "Mêmes conditions tarifaires partout, sans surcoût géographique",
-        "Frais de déplacement en sus, sur une ligne distincte du devis",
+        "Intervention dans vos locaux, partout en France",
         "Formation collective, coaching 1-to-1 ou phase terrain d'audit",
         "Le format à distance reste possible quand le déplacement n'apporte rien",
       ],
@@ -242,12 +226,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas une antenne locale",
           detail:
-            "Il n'y a pas de bureau Axion-IA à Lyon ou à Nantes. Ce sont les intervenants qui viennent chez vous, à la date convenue, avec leur propre équipement.",
+            "Il n'y a pas de bureau Axion-IA.com à Lyon ou à Nantes. Ce sont les intervenants qui viennent chez vous, à la date convenue, avec leur propre équipement.",
         },
         {
           title: "Le prix ne dépend pas de la ville",
           detail:
-            "Les tarifs sont les mêmes de Paris à Perpignan. Seuls les frais de déplacement varient selon la zone, et ils sont chiffrés à part, pas noyés dans le forfait.",
+            "Les tarifs sont les mêmes de Paris à Perpignan. Le devis indique le total avant tout engagement.",
         },
         {
           title: "Les grandes villes ne passent pas devant",
@@ -260,11 +244,8 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       question:
         "Do you work in regional cities (Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes…)?",
       answer:
-        // « Travel costs included » a ete retire le 2026-08-12 : c'etait la SEULE
-        // surface du site a l'affirmer, et elle contredisait la doctrine tenue
-        // partout ailleurs (frais de deplacement factures en sus, sur une ligne
-        // distincte du devis). Ne pas le reintroduire.
-        "Yes. Our consultants travel to every regional capital: Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Montpellier, Rennes, Nice, Reims, Saint-Étienne, Le Havre, Dijon, Angers — and more broadly any French city. Rates are the same everywhere; travel costs are billed separately.",
+        // Aucune mention de frais de deplacement ici : ils ne figurent que dans les CGV.
+        "Yes. Our consultants travel to every regional capital: Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Montpellier, Rennes, Nice, Reims, Saint-Étienne, Le Havre, Dijon, Angers — and more broadly any French city. Rates are the same everywhere.",
     },
   },
   {
@@ -274,12 +255,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Et pour les TPE, PME et artisans en zone rurale ou petites villes ?",
       answer:
-        "Oui, sans réserve. Artisans, commerçants, TPE et PME sont accompagnés partout en France, y compris en zone rurale et dans les petites villes. La taille de votre commune ne change ni l'accès aux prestations, ni les conditions tarifaires : elles sont identiques d'un bout à l'autre du territoire.\n\nPour une petite structure, le format à distance est souvent le plus rentable : aucun frais de déplacement à supporter, aucune journée perdue en trajets, et la même qualité d'accompagnement — même intervenant senior, mêmes livrables, mêmes méthodes. Quand le terrain est indispensable, parce qu'il faut voir un atelier, un poste de production ou réunir toute l'équipe, l'intervention sur site reste évidemment possible.\n\nConcrètement, un artisan ou un commerçant ne démarre pas par un chantier lourd. Une journée de coaching 1-to-1 de 7 à 8 heures sur son propre poste, ou une formation courte à partir de 4 h pour deux ou trois personnes, suffit à débloquer les usages du quotidien : devis, relances, réponses clients, comptes rendus.",
+        "Oui, sans réserve. Artisans, commerçants, TPE et PME sont accompagnés partout en France, y compris en zone rurale et dans les petites villes. La taille de votre commune ne change ni l'accès aux prestations, ni les conditions tarifaires : elles sont identiques d'un bout à l'autre du territoire.\n\nPour une petite structure, le format à distance est souvent le plus rentable : aucune journée perdue en trajets, et la même qualité d'accompagnement — même intervenant senior, mêmes livrables, mêmes méthodes. Quand le terrain est indispensable, parce qu'il faut voir un atelier, un poste de production ou réunir toute l'équipe, l'intervention sur site reste évidemment possible.\n\nConcrètement, un artisan ou un commerçant ne démarre pas par un chantier lourd. Une journée de coaching 1-to-1 de 7 à 8 heures sur son propre poste, ou une formation courte à partir de 4 h pour deux ou trois personnes, suffit à débloquer les usages du quotidien : devis, relances, réponses clients, comptes rendus.",
       keyPoints: [
         "Artisans, commerçants, TPE et PME, partout en France",
         "Zones rurales et petites villes incluses, sans condition de taille",
         "Mêmes conditions tarifaires quelle que soit la commune",
-        "Le distanciel évite les frais de déplacement, à qualité égale",
+        "Le distanciel fait gagner du temps, à qualité égale",
         "Sur site quand le terrain l'exige : atelier, production, équipe entière",
       ],
       facts: [
@@ -297,7 +278,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le distanciel n'est pas un pis-aller",
           detail:
-            "Pour une petite structure, c'est souvent le format le plus rentable : pas de frais de trajet, pas de demi-journée perdue sur la route, et on travaille sur vos vrais dossiers.",
+            "Pour une petite structure, c'est souvent le format le plus rentable : pas de demi-journée perdue sur la route, et on travaille sur vos vrais dossiers.",
         },
         {
           title: "Ce n'est pas réservé aux entreprises déjà équipées",
@@ -319,7 +300,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Pouvez-vous intervenir à distance ou à l'international ?",
       answer:
-        "Oui, les deux sont possibles. À distance, la session se tient en visioconférence sécurisée avec partage d'écran : le contenu, la durée et les ateliers sont identiques à ceux du présentiel, et les accès aux outils sont préparés avec vous en amont si besoin. C'est le format le plus simple quand vos équipes sont réparties sur plusieurs sites.\n\nSur site, nous couvrons les 13 régions de France métropolitaine, Corse comprise, ainsi que les 5 DROM. À l'international, nous intervenons auprès des entreprises francophones — Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec — sur devis selon la zone et la mission ; un déplacement hors métropole se cale sur une mission d'une semaine minimum, le temps de transférer réellement l'autonomie à l'équipe. Les interventions se déroulent en français ou en anglais.\n\nLe format hybride existe aussi : une journée sur place pour lancer la dynamique, puis les sessions de suivi à distance. Quel que soit le lieu, le devis vous parvient sous 48 h ouvrées.",
+        "Oui, les deux sont possibles. À distance, la session se tient en visioconférence sécurisée avec partage d'écran : le contenu, la durée et les ateliers sont identiques à ceux du présentiel, et les accès aux outils sont préparés avec vous en amont si besoin. C'est le format le plus simple quand vos équipes sont réparties sur plusieurs sites.\n\nSur site, nous couvrons les 13 régions de France métropolitaine, Corse comprise, ainsi que les 5 DROM. À l'international, nous intervenons auprès des entreprises francophones — Belgique, Suisse, Luxembourg, Monaco, Maghreb, Afrique francophone, Québec — sur devis selon la zone et la mission ; un déplacement hors métropole se cale sur une mission d'une semaine minimum, le temps de transférer réellement l'autonomie à l'équipe. Les interventions se déroulent en français ou en anglais.\n\nLe format hybride existe aussi (sur place et à distance). Quel que soit le lieu, le devis vous parvient sous 48 h ouvrées.",
       keyPoints: [
         "Distanciel en visioconférence sécurisée : même contenu, même durée, mêmes ateliers",
         "Sur site dans les 13 régions métropolitaines, Corse comprise, et les 5 DROM",
@@ -362,15 +343,15 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     reviewedAt: "2026-08-12",
     related: ["les-3-modules-axion-ia", "comment-commencer", "choisir-cabinet-ia"],
     fr: {
-      question: "Qu'est-ce qu'Axion-IA ?",
+      question: "Qu'est-ce qu'Axion-IA.com ?",
       answer:
-        "Axion-IA est un cabinet IA opérationnel pour entreprises, basé en France. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l'intelligence artificielle.\n\nL'offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA 1-to-1, une journée de 7 à 8 heures avec une seule personne, sur son poste. L'Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. L'Implémentation IA, qui met en production les automatisations retenues. Et les Sites web & SaaS IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.\n\nNous intervenons sur site dans les 13 régions métropolitaines et les 5 DROM, ou à distance. L'échange démarre par un appel de cadrage de 45 minutes, sans engagement, et le devis suit sous 48 heures ouvrées.",
+        "Axion-IA.com est un cabinet IA opérationnel pour entreprises, basé en France. Concrètement : des intervenants seniors qui viennent travailler sur vos outils, vos données et vos dossiers réels, plutôt que de livrer une présentation sur l'intelligence artificielle.\n\nL'offre tient en cinq prestations. Les Formations IA, en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants. Le Coaching IA 1-to-1, une journée de 7 à 8 heures avec une seule personne, sur son poste. L'Audit IA, qui cartographie vos process et chiffre les opportunités, sur quatre niveaux. L'Implémentation IA, qui met en production les automatisations retenues. Et les Sites web & SaaS IA, pour greffer chatbot, recherche sémantique ou agents sur votre plateforme.\n\nNous intervenons sur site dans les 13 régions métropolitaines et les 5 DROM, ou à distance. L'échange démarre par un Diagnostic IA de 45 minutes, sans engagement, et le devis suit sous 48 heures ouvrées.",
       keyPoints: [
         "Cabinet IA opérationnel basé en France, intervenants seniors",
         "Cinq prestations : formations, coaching 1-to-1, audit, implémentation, sites web & SaaS IA",
         "On travaille sur vos outils et vos données réelles, pas sur des cas d'école",
         "13 régions métropolitaines et 5 DROM, sur site ou à distance",
-        "Appel de cadrage de 45 minutes, devis sous 48 h ouvrées",
+        "Diagnostic IA de 45 minutes, devis sous 48 h ouvrées",
       ],
       facts: [
         { figure: "5", label: "prestations au catalogue" },
@@ -382,7 +363,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas un éditeur de logiciel",
           detail:
-            "Axion-IA ne vend aucune licence et n'impose aucun outil. Le choix des modèles est justifié dans chaque devis, et il n'y a aucun lock-in technologique.",
+            "Axion-IA.com ne vend aucune licence et n'impose aucun outil. Le choix des modèles est justifié dans chaque devis, et il n'y a aucun lock-in technologique.",
         },
         {
           title: "Ce n'est pas une prestation de slides",
@@ -397,9 +378,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
     },
     en: {
-      question: "What is Axion-IA?",
+      question: "What is Axion-IA.com?",
       answer:
-        "Axion-IA is an operational AI consultancy for companies, based in France. We work across several modules: on-site interventions, audit, AI implementation, 1-to-1 support, and websites and SaaS augmented with AI.",
+        "Axion-IA.com is an operational AI consultancy for companies, based in France. We work across several modules: on-site interventions, audit, AI implementation, 1-to-1 support, and websites and SaaS augmented with AI.",
     },
   },
   {
@@ -410,21 +391,20 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       // « Quels sont les 3 modules ? » reformulée le 2026-08-13 (décision Will) :
       // le titre affichait « 3 » alors que la réponse explique les 5 prestations.
       // Le SLUG `les-3-modules-axion-ia` reste, lui, INCHANGÉ (URL indexée).
-      question: "Quels sont les modules d'Axion-IA ?",
+      question: "Quels sont les modules d'Axion-IA.com ?",
       answer:
-        "Le découpage historique en trois modules — interventions, audit, implémentation — a été élargi : l'offre Axion-IA compte aujourd'hui cinq prestations, et c'est cette liste qui fait foi.\n\nLes Formations IA se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Le Coaching IA 1-to-1 est une journée de 7 à 8 heures avec une seule personne, sur son poste réel. L'Audit IA cartographie vos process et chiffre les opportunités, sur quatre niveaux selon la taille de l'entreprise et le périmètre. L'Implémentation IA met en production les automatisations retenues, avec 30 jours de support inclus à la livraison. Les Sites web & SaaS IA greffent chatbot, recherche sémantique ou agents sur votre site existant, ou construisent une plateforme IA-native.\n\nCes cinq prestations sont indépendantes : rien n'oblige à les enchaîner dans cet ordre.",
+        "Le découpage historique en trois modules — interventions, audit, implémentation — a été élargi : l'offre Axion-IA.com compte aujourd'hui cinq prestations, et c'est cette liste qui fait foi.\n\nLes Formations IA se déroulent en intra, de 4 heures à 2 journées, pour un groupe de 2 à 15 participants, dans vos locaux ou à distance. Le Coaching IA 1-to-1 est une journée de 7 à 8 heures avec une seule personne, sur son poste réel. L'Audit IA cartographie vos process et chiffre les opportunités, sur quatre niveaux selon la taille de l'entreprise et le périmètre. L'Implémentation IA met en production les automatisations retenues, à la livraison. Les Sites web & SaaS IA greffent chatbot, recherche sémantique ou agents sur votre site existant, ou construisent une plateforme IA-native.\n\nCes cinq prestations sont indépendantes : rien n'oblige à les enchaîner dans cet ordre.",
       keyPoints: [
         "Cinq prestations aujourd'hui, et non plus trois modules",
         "Formations IA : 4 heures à 2 journées, en intra, 2 à 15 participants",
         "Coaching IA 1-to-1 : une journée, une seule personne, sur son poste",
-        "Audit IA sur quatre niveaux ; Implémentation IA avec 30 jours de support",
+        "Audit IA sur quatre niveaux ; Implémentation IA livrée en production",
         "Sites web & SaaS IA : chatbot, recherche sémantique, agents, plateforme sur mesure",
       ],
       facts: [
         { figure: "5", label: "prestations au catalogue" },
         { figure: "4", label: "niveaux d'audit IA" },
         { figure: "2-15", label: "participants par formation" },
-        { figure: "30 j", label: "de support après livraison" },
       ],
       nuances: [
         {
@@ -435,17 +415,17 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce ne sont pas des étapes obligatoires",
           detail:
-            "On peut commencer par une formation, par un audit ou directement par une implémentation. L'appel de cadrage de 45 minutes sert justement à choisir le bon point d'entrée.",
+            "On peut commencer par une formation, par un audit ou directement par une implémentation. Le Diagnostic IA de 45 minutes sert justement à choisir le bon point d'entrée.",
         },
         {
           title: "Le tarif dépend du format",
           detail:
-            "Formation de 4 heures : {{price:intervention-4h|flat}} pour le groupe. Journée de formation : {{price:formation-generale-1j|from}}. Coaching 1-to-1 : {{price:intervention-membre-equipe|flat}} avec un collaborateur, {{price:intervention-dirigeants|flat}} avec le dirigeant. Audit IA : {{price:audit-flash|from}}. Implémentation : sur devis, avec réponse sous 48 h ouvrées.",
+            "Formation de 4 heures : {{price:intervention-4h|flat}} pour le groupe. Journée de formation : {{price:formation-generale-1j|from}}. Coaching 1-to-1 : sur devis. Audit IA : {{price:audit-flash|from}}. Implémentation : sur devis, avec réponse sous 48 h ouvrées.",
         },
       ],
     },
     en: {
-      question: "What are Axion-IA's modules?",
+      question: "What are Axion-IA.com's modules?",
       answer: modulesAnswerEn(),
     },
   },
@@ -460,7 +440,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Mes données sont-elles partagées ?",
       answer:
-        "Non. Vos données ne sont ni revendues, ni partagées à des fins publicitaires, et aucune donnée sensible n'est transmise à un tiers sans votre accord explicite. L'hébergement par défaut des solutions déployées est européen (Hetzner, Francfort), et les services edge privilégient les points de présence situés dans l'Union européenne.\n\nLe cadre est contractuel avant d'être technique. L'engagement de confidentialité couvre toute la durée de la mission et les trois années qui suivent. Lorsque Axion-IA traite des données personnelles pour votre compte, un accord de sous-traitance au sens de l'article 28 du RGPD précise la nature du traitement, les mesures de sécurité et le sort des données en fin de prestation. La liste complète des sous-traitants, avec leur localisation et leur cadre de transfert, est publiée sur la page sous-processeurs, et toute évolution est notifiée trente jours avant.\n\nSelon la sensibilité, la stack peut être open-source et auto-hébergée chez vous plutôt que confiée à un service tiers. C'est un arbitrage posé au cadrage technique, pas une option de dernière minute.",
+        "Non. Vos données ne sont ni revendues, ni partagées à des fins publicitaires, et aucune donnée sensible n'est transmise à un tiers sans votre accord explicite. L'hébergement par défaut des solutions déployées est européen (Hetzner, Francfort), et les services edge privilégient les points de présence situés dans l'Union européenne.\n\nLe cadre est contractuel avant d'être technique. L'engagement de confidentialité couvre toute la durée de la mission et les trois années qui suivent. Lorsque Axion-IA.com traite des données personnelles pour votre compte, un accord de sous-traitance au sens de l'article 28 du RGPD précise la nature du traitement, les mesures de sécurité et le sort des données en fin de prestation. La liste complète des sous-traitants, avec leur localisation et leur cadre de transfert, est publiée sur la page sous-processeurs, et toute évolution est notifiée trente jours avant.\n\nSelon la sensibilité, la stack peut être open-source et auto-hébergée chez vous plutôt que confiée à un service tiers. C'est un arbitrage posé au cadrage technique, pas une option de dernière minute.",
       keyPoints: [
         "Aucune donnée revendue, aucun usage publicitaire",
         "Hébergement par défaut dans l'Union européenne (Hetzner, Francfort)",
@@ -478,7 +458,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas une certification",
           detail:
-            "Axion-IA applique un cadre contractuel et technique documenté, mais n'affiche aucun label de sécurité. Ce que vous obtenez, ce sont des engagements écrits et une liste de sous-traitants vérifiable.",
+            "Axion-IA.com applique un cadre contractuel et technique documenté, mais n'affiche aucun label de sécurité. Ce que vous obtenez, ce sont des engagements écrits et une liste de sous-traitants vérifiable.",
         },
         {
           title: "Hébergement européen ne veut pas dire zéro tiers",
@@ -488,7 +468,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "La conformité de vos traitements reste la vôtre",
           detail:
-            "Sur vos propres données, c'est vous qui êtes responsable de traitement. Axion-IA intervient comme sous-traitant et documente ce qu'il fait, sans se substituer à votre analyse ni à votre conseil.",
+            "Sur vos propres données, c'est vous qui êtes responsable de traitement. Axion-IA.com intervient comme sous-traitant et documente ce qu'il fait, sans se substituer à votre analyse ni à votre conseil.",
         },
       ],
     },
@@ -522,7 +502,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Nous ne revendons aucun outil",
           detail:
-            "Axion-IA n'est le distributeur d'aucun éditeur. Un modèle est retenu parce qu'il convient à votre cas, et le devis explique pourquoi.",
+            "Axion-IA.com n'est le distributeur d'aucun éditeur. Un modèle est retenu parce qu'il convient à votre cas, et le devis explique pourquoi.",
         },
         {
           title: "Le no-code n'est pas la position par défaut",
@@ -549,7 +529,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Utilisez-vous Zapier, Make ou des plateformes no-code ?",
       answer:
-        "Non, pas par défaut. Axion-IA livre du code custom de qualité production — Node.js, Python, TypeScript, infrastructures cloud-native — directement dans VOS systèmes, jamais dans des plateformes tierces qui louent l'accès à vos données.\n\nLes raisons sont simples : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code, les workflows et la documentation), performances 10× supérieures grâce aux appels API directs sans saut d'entrée-sortie entre les étapes, et conformité AI Act native — traçabilité des actions, versioning git, tests automatisés.\n\nMake, Zapier, n8n, Bubble ou Airtable restent possibles sur demande client explicite, typiquement quand votre équipe ops les pilote déjà en production et veut les conserver. Nous y greffons alors les briques IA proprement : garde-fous, gestion des erreurs, quotas surveillés, et logique documentée pour qu'une bascule vers du custom reste faisable. C'est notre différence avec ceux qui assemblent des workflows préfabriqués : nous construisons, nous ne collons pas des briques.",
+        "Non, pas par défaut. Axion-IA.com livre du code custom de qualité production — Node.js, Python, TypeScript, infrastructures cloud-native — directement dans VOS systèmes, jamais dans des plateformes tierces qui louent l'accès à vos données.\n\nLes raisons sont simples : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code, les workflows et la documentation), performances 10× supérieures grâce aux appels API directs sans saut d'entrée-sortie entre les étapes, et conformité AI Act native — traçabilité des actions, versioning git, tests automatisés.\n\nMake, Zapier, n8n, Bubble ou Airtable restent possibles sur demande client explicite, typiquement quand votre équipe ops les pilote déjà en production et veut les conserver. Nous y greffons alors les briques IA proprement : garde-fous, gestion des erreurs, quotas surveillés, et logique documentée pour qu'une bascule vers du custom reste faisable. C'est notre différence avec ceux qui assemblent des workflows préfabriqués : nous construisons, nous ne collons pas des briques.",
       keyPoints: [
         "Par défaut : du code custom livré dans vos systèmes, pas dans une plateforme louée",
         "Vous possédez le code, les workflows et la documentation",
@@ -584,7 +564,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Utilisez-vous Zapier, Make ou des plateformes no-code ?",
       answer:
-        "Non par défaut. Axion-IA livre du code custom de qualité production (Node.js, Python, TypeScript, infrastructures cloud-native) dans VOS systèmes — jamais dans des plateformes tierces qui louent l'accès à vos données. Pourquoi : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code), performances 10× supérieures (appels API directs, pas de saut I/O entre étapes), conformité AI Act native (audit trail, versioning git, tests automatisés). Make, Zapier ou autres plateformes no-code sont disponibles uniquement sur demande client explicite — par exemple si votre équipe ops les utilise déjà en production. C'est notre différence avec les freelances IA qui assemblent des workflows préfabriqués : nous sommes des experts IA seniors qui construisent, nous ne collons pas des briques.",
+        "Non par défaut. Axion-IA.com livre du code custom de qualité production (Node.js, Python, TypeScript, infrastructures cloud-native) dans VOS systèmes — jamais dans des plateformes tierces qui louent l'accès à vos données. Pourquoi : souveraineté RGPD (vos données restent chez vous), zéro lock-in éditeur (vous possédez le code), performances 10× supérieures (appels API directs, pas de saut I/O entre étapes), conformité AI Act native (audit trail, versioning git, tests automatisés). Make, Zapier ou autres plateformes no-code sont disponibles uniquement sur demande client explicite — par exemple si votre équipe ops les utilise déjà en production. C'est notre différence avec les freelances IA qui assemblent des workflows préfabriqués : nous sommes des experts IA seniors qui construisent, nous ne collons pas des briques.",
     },
   },
   {
@@ -594,12 +574,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se passe la facturation ?",
       answer:
-        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans abonnement ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours ; la commande devient ferme à réception de ce devis signé, accompagné le cas échéant de l'acompte convenu. Le règlement s'effectue par virement, à la commande pour les prestations courantes ; au-delà d'un certain montant, un échelonnement — acompte au démarrage, solde à la livraison — peut être convenu et figure alors au devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi sous 48 h ouvrées après l'appel de cadrage. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
+        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans abonnement ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours ; la commande devient ferme à réception de ce devis signé, accompagné le cas échéant de l'acompte convenu. Le règlement s'effectue par virement, à la commande pour les prestations courantes ; au-delà d'un certain montant, un échelonnement — acompte au démarrage, solde à la livraison — peut être convenu et figure alors au devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi sous 48 h ouvrées après notre échange sur votre besoin. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
       keyPoints: [
         "Devis détaillé valable 30 jours : la commande est ferme à la signature",
         "Règlement par virement bancaire, aucun abonnement ni engagement de durée",
         "Devis établis hors taxes — la TVA française à 20 % s'ajoute sur la facture",
-        "Devis personnalisé sous 48 h ouvrées après l'appel de cadrage",
+        "Devis personnalisé sous 48 h ouvrées après le Diagnostic IA",
         "Prestation reportable une fois sans frais en cas d'imprévu",
       ],
       facts: [
@@ -610,9 +590,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
       steps: [
         {
-          title: "Appel de cadrage",
+          title: "Diagnostic IA",
           detail:
-            "Une trentaine de minutes pour cerner le besoin, le format adapté et le périmètre. C'est le seul temps offert du parcours, et il sert surtout à éviter un devis à côté de la plaque.",
+            "45 minutes pour cerner le besoin, le format adapté et le périmètre. C'est le seul temps offert du parcours, et il sert surtout à éviter un devis à côté de la plaque.",
         },
         {
           title: "Devis détaillé sous 48 h ouvrées",
@@ -661,25 +641,25 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Par où commencer avec l'IA dans mon entreprise ?",
       answer:
-        "Par un cas réel, pas par un plan stratégique. La première étape recommandée est une intervention de découverte — une demi-journée ou une journée — qui identifie 3 à 5 process candidats à l'IA dans votre contexte. L'intervenant arrive avec ses modèles, travaille sur vos données et démontre des gains concrets avant tout engagement.\n\nEn amont, un appel de cadrage de 45 minutes suffit à choisir le bon point d'entrée. Si vous voulez faire monter une équipe, ce sera une formation en intra. Si le sujet est votre propre poste, ce sera le coaching 1-to-1. Si vous cherchez une cartographie chiffrée de l'entreprise, ce sera l'audit IA.\n\nAucune compétence technique n'est requise, et aucune installation logicielle n'est demandée de votre côté, ni sur place ni à distance : la visioconférence se fait sur Zoom, depuis le navigateur. Le devis suit sous 48 heures ouvrées, et les équipes formées sont opérationnelles dès le lendemain.",
+        "Par un cas réel, pas par un plan stratégique. La première étape recommandée est une intervention de découverte — une demi-journée ou une journée — qui identifie 3 à 5 process candidats à l'IA dans votre contexte. L'intervenant arrive avec ses modèles, travaille sur vos données et démontre des gains concrets avant tout engagement.\n\nEn amont, un Diagnostic IA de 45 minutes suffit à choisir le bon point d'entrée. Si vous voulez faire monter une équipe, ce sera une formation en intra. Si le sujet est votre propre poste, ce sera le coaching 1-to-1. Si vous cherchez une cartographie chiffrée de l'entreprise, ce sera l'audit IA.\n\nAucune compétence technique n'est requise, et aucune installation logicielle n'est demandée de votre côté, ni sur place ni à distance : la visioconférence se fait sur Zoom, depuis le navigateur. Le devis suit sous 48 heures ouvrées, et les équipes formées sont opérationnelles dès le lendemain.",
       keyPoints: [
         "Commencer par un cas réel, pas par une stratégie IA",
-        "Appel de cadrage de 45 minutes pour choisir le point d'entrée",
+        "Diagnostic IA de 45 minutes pour choisir le point d'entrée",
         "Journée de découverte : 3 à 5 process candidats identifiés sur vos données",
         "Aucune compétence technique requise, rien à installer, ni sur place ni à distance",
         "Devis sous 48 h ouvrées, équipes opérationnelles dès le lendemain",
       ],
       facts: [
-        { figure: "45 min", label: "d'appel de cadrage" },
+        { figure: "45 min", label: "de Diagnostic IA" },
         { figure: "3-5", label: "process identifiés" },
         { figure: "48 h", label: "ouvrées pour le devis" },
         { figure: "J+1", label: "équipes opérationnelles" },
       ],
       steps: [
         {
-          title: "Appel de cadrage",
+          title: "Diagnostic IA",
           detail:
-            "30 minutes pour décrire votre contexte et cerner le format adapté. Sans engagement, et sans qu'aucun chiffrage ne soit encore nécessaire.",
+            "45 minutes pour décrire votre contexte et cerner le format adapté. Sans engagement, et sans qu'aucun chiffrage ne soit encore nécessaire.",
         },
         {
           title: "Journée de découverte",
@@ -694,7 +674,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Mise en pratique",
           detail:
-            "Les équipes appliquent dès le lendemain. Ce qui mérite d'être automatisé passe ensuite en implémentation, avec 30 jours de support inclus à la livraison.",
+            "Les équipes appliquent dès le lendemain. Ce qui mérite d'être automatisé passe ensuite en implémentation.",
         },
       ],
       nuances: [
@@ -718,7 +698,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Where do I start with AI in my company?",
       answer:
-        "The recommended first step is a discovery session (half-day or full day) to identify 3 to 5 AI candidate processes in your real context. Axion-IA arrives on site with its AI models and works on your data to demonstrate concrete gains before any commitment.",
+        "The recommended first step is a discovery session (half-day or full day) to identify 3 to 5 AI candidate processes in your real context. Axion-IA.com arrives on site with its AI models and works on your data to demonstrate concrete gains before any commitment.",
     },
   },
   {
@@ -732,18 +712,17 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quel est le délai pour implémenter l'IA en entreprise ?",
       answer:
-        "Comptez 6 à 8 semaines pour un projet d'implémentation IA complet, à compter de la signature du devis : 1 semaine de cadrage, 2 à 4 semaines de prototype, 1 à 2 semaines de tests et 1 semaine de déploiement. Trente jours de support correctif sont inclus après la mise en production.\n\nLe périmètre fait varier ce délai dans les deux sens. Une automatisation simple — lecture de factures, chatbot branché sur votre site — tourne en environ 2 semaines. À l'inverse, une IA sur mesure profondément intégrée à vos systèmes s'étale sur 4 à 12 semaines. Le devis, lui, part sous 48 heures ouvrées après l'échange de cadrage.\n\nRien n'oblige à attendre la fin pour voir quelque chose : on travaille par sprints courts avec des démos régulières, donc vous validez à chaque étape au lieu de découvrir le résultat au dernier jour. Et si votre besoin est d'abord de faire monter vos équipes, une formation collective les rend opérationnelles dès le lendemain.",
+        "Comptez 6 à 8 semaines pour un projet d'implémentation IA complet, à compter de la signature du devis : 1 semaine de cadrage, 2 à 4 semaines de prototype, 1 à 2 semaines de tests et 1 semaine de déploiement. La mission se termine à la mise en production : aucun suivi n'est prévu après la livraison.\n\nLe périmètre fait varier ce délai dans les deux sens. Une automatisation simple — lecture de factures, chatbot branché sur votre site — tourne en environ 2 semaines. À l'inverse, une IA sur mesure profondément intégrée à vos systèmes s'étale sur 4 à 12 semaines. Le devis, lui, part sous 48 heures ouvrées après l'échange de cadrage.\n\nRien n'oblige à attendre la fin pour voir quelque chose : on travaille par sprints courts avec des démos régulières, donc vous validez à chaque étape au lieu de découvrir le résultat au dernier jour. Et si votre besoin est d'abord de faire monter vos équipes, une formation collective les rend opérationnelles dès le lendemain.",
       keyPoints: [
         "6 à 8 semaines pour un projet complet, à partir de la signature du devis",
         "1 sem. de cadrage, 2 à 4 sem. de prototype, 1 à 2 sem. de tests, 1 sem. de déploiement",
         "Environ 2 semaines pour une automatisation simple et ciblée",
-        "30 jours de support correctif inclus après la mise en production",
+        "Livraison à la mise en production, sans suivi après la livraison",
         "Devis envoyé sous 48 h ouvrées après l'échange de cadrage",
       ],
       facts: [
         { figure: "6-8 sem", label: "pour un projet complet" },
         { figure: "2 sem", label: "pour une automatisation simple" },
-        { figure: "30 j", label: "de support inclus" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       steps: [
@@ -763,9 +742,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "1 à 2 semaines de vérifications et de corrections, avec validation métier avant tout passage en production.",
         },
         {
-          title: "Déploiement et suivi",
+          title: "Déploiement",
           detail:
-            "Une semaine de mise en production sur vos outils, formation des équipes, puis 30 jours de support correctif.",
+            "Une semaine de mise en production sur vos outils, formation des équipes, puis livraison.",
         },
       ],
       nuances: [
@@ -789,7 +768,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How long does it take to implement AI in a company?",
       answer:
-        "An Axion-IA AI implementation project takes 6 to 8 weeks: 1 week scoping, 2 to 4 weeks prototype, 1 to 2 weeks testing, 1 week deployment. 30 days support included. For training alone, teams are operational from the next day.",
+        "An Axion-IA.com AI implementation project takes 6 to 8 weeks: 1 week scoping, 2 to 4 weeks prototype, 1 to 2 weeks testing, 1 week deployment. Delivery ends at go-live, with no follow-up afterwards. For training alone, teams are operational from the next day.",
     },
   },
   {
@@ -799,24 +778,18 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "L'IA va-t-elle remplacer mes salariés ?",
       answer:
-        "Non : l'IA automatise des tâches, pas des métiers. Elle prend en charge le répétitif à faible valeur — saisie, classement, rédaction d'e-mails standards, comptes-rendus de réunion, recherche d'informations — et libère du temps sur les missions à forte valeur ajoutée.\n\nEn pratique, cela donne des équipes qui produisent davantage à effectif constant, une masse salariale qui n'augmente plus au rythme de la croissance, et certains postes qui évoluent vers des missions plus stratégiques. Les gains constatés se situent autour de 1 à 3 heures par jour et par collaborateur, dès la première semaine.\n\nC'est un levier de productivité, et l'arbitrage sur l'organisation reste le vôtre. Axion-IA intervient sur le diagnostic technique et la transformation des process ; nous ne conseillons ni sur l'organisation RH interne, ni sur les décisions d'effectif.",
+        "Non : l'IA automatise des tâches, pas des métiers. Elle prend en charge le répétitif à faible valeur — saisie, classement, rédaction d'e-mails standards, comptes-rendus de réunion, recherche d'informations — et libère du temps sur les missions à forte valeur ajoutée.\n\nEn pratique, cela donne des équipes qui produisent davantage à effectif constant, une masse salariale qui n'augmente plus au rythme de la croissance, et certains postes qui évoluent vers des missions plus stratégiques.\n\nC'est un levier de productivité, et l'arbitrage sur l'organisation reste le vôtre. Axion-IA.com intervient sur le diagnostic technique et la transformation des process ; nous ne conseillons ni sur l'organisation RH interne, ni sur les décisions d'effectif.",
       keyPoints: [
         "L'IA automatise des tâches répétitives, pas des métiers",
         "Saisie, classement, e-mails standards, comptes-rendus, recherche d'informations",
         "Plus de production à effectif constant, certains postes évoluent",
-        "1 à 3 heures libérées par jour et par collaborateur, dès la première semaine",
         "L'organisation RH reste votre décision : nous intervenons sur les process",
-      ],
-      facts: [
-        { figure: "1-3 h", label: "gagnées par jour" },
-        { figure: "5-15 h", label: "libérées par semaine" },
-        { figure: "3-5", label: "automatisations identifiées d'emblée" },
       ],
       nuances: [
         {
           title: "Ce n'est pas un plan de réduction d'effectifs",
           detail:
-            "Axion-IA n'intervient ni sur l'organisation RH, ni sur les décisions d'effectif. Notre périmètre s'arrête au diagnostic technique et à la transformation des process.",
+            "Axion-IA.com n'intervient ni sur l'organisation RH, ni sur les décisions d'effectif. Notre périmètre s'arrête au diagnostic technique et à la transformation des process.",
         },
         {
           title: "Toutes les tâches ne s'automatisent pas",
@@ -843,7 +816,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Faut-il avoir des compétences techniques pour bénéficier d'une intervention IA ?",
       answer:
-        "Non, aucune. Les formations Axion-IA s'adressent à des équipes non techniques : la seule qui suppose une aisance en développement ou en administration système est celle destinée aux profils IT. Partout ailleurs, on part du principe que certains participants n'ont jamais ouvert un outil d'IA, et chaque notion est démontrée en direct avant d'être pratiquée immédiatement.\n\nCôté matériel, rien à installer, ni sur place ni à distance. Sur place, un smartphone ou un ordinateur et une connexion internet suffisent (un ordinateur pour IA pour l'IT et IA pour l'automatisation, qui font construire sur poste ; un ordinateur est recommandé pour les exercices sur tableur). À distance, il faut un ordinateur avec caméra et micro et une connexion internet : la visioconférence se fait sur Zoom, depuis le navigateur, sans rien installer, et se teste avant la session. Les accès aux outils sont préparés avec vous en amont si besoin. Les exercices portent sur vos propres tâches — offres d'emploi et comptes rendus côté RH, propositions et relances côté commercial, rapports et relances côté comptabilité, courriers et synthèses côté direction — et non sur des cas d'école.\n\nCe qui compte n'est donc pas le niveau technique, mais le fait d'arriver avec de vraies tâches à traiter. Les participants qui utilisent déjà l'IA de temps en temps ne perdent rien pour autant : ils y gagnent une méthode et des réflexes de vérification qu'ils n'ont généralement pas.",
+        "Non, aucune. Les formations Axion-IA.com s'adressent à des équipes non techniques : la seule qui suppose une aisance en développement ou en administration système est celle destinée aux profils IT. Partout ailleurs, on part du principe que certains participants n'ont jamais ouvert un outil d'IA, et chaque notion est démontrée en direct avant d'être pratiquée immédiatement.\n\nCôté matériel, rien à installer, ni sur place ni à distance. Sur place, un smartphone ou un ordinateur et une connexion internet suffisent (un ordinateur pour IA pour l'IT et IA pour l'automatisation, qui font construire sur poste ; un ordinateur est recommandé pour les exercices sur tableur). À distance, il faut un ordinateur avec caméra et micro et une connexion internet : la visioconférence se fait sur Zoom, depuis le navigateur, sans rien installer, et se teste avant la session. Les accès aux outils sont préparés avec vous en amont si besoin. Les exercices portent sur vos propres tâches — offres d'emploi et comptes rendus côté RH, propositions et relances côté commercial, rapports et relances côté comptabilité, courriers et synthèses côté direction — et non sur des cas d'école.\n\nCe qui compte n'est donc pas le niveau technique, mais le fait d'arriver avec de vraies tâches à traiter. Les participants qui utilisent déjà l'IA de temps en temps ne perdent rien pour autant : ils y gagnent une méthode et des réflexes de vérification qu'ils n'ont généralement pas.",
       keyPoints: [
         "Aucun prérequis technique : les formations sont conçues pour des équipes non techniques",
         "Seule exception, la formation destinée aux profils IT suppose une aisance en développement",
@@ -878,7 +851,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Do you need technical skills to benefit from an AI session?",
       answer:
-        "No. Axion-IA sessions are designed for non-technical teams. Nothing to install, on site or remotely. On site, participants need a smartphone or a computer and an internet connection (a computer for AI for IT and AI for automation, and recommended for spreadsheet exercises). Remote sessions require a computer with a camera and a microphone and an internet connection: the videoconference runs on Zoom, in the browser, with nothing to install, and is tested before the session. Access to the tools is prepared with you in advance if needed. Examples are adapted to your real business roles (HR, accounting, sales, operations, etc.).",
+        "No. Axion-IA.com sessions are designed for non-technical teams. Nothing to install, on site or remotely. On site, participants need a smartphone or a computer and an internet connection (a computer for AI for IT and AI for automation, and recommended for spreadsheet exercises). Remote sessions require a computer with a camera and a microphone and an internet connection: the videoconference runs on Zoom, in the browser, with nothing to install, and is tested before the session. Access to the tools is prepared with you in advance if needed. Examples are adapted to your real business roles (HR, accounting, sales, operations, etc.).",
     },
   },
   {
@@ -888,7 +861,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment mesurer le ROI d'un projet IA ?",
       answer:
-        "On mesure le ROI d'un projet IA en partant du temps, jamais de l'argent. Axion-IA suit trois dimensions : le temps gagné par collaborateur, observable dès J+3 sur les tâches traitées autrement ; le coût des tâches automatisées, calculé avant et après ; et la qualité des livrables, c'est-à-dire les erreurs évitées et les délais tenus.\n\nLe calcul s'enchaîne toujours dans le même ordre. Vous estimez les heures quotidiennes passées sur les tâches répétitives, vous les multipliez par l'effectif concerné et par une hypothèse d'adoption assumée : notre modèle retient de 40 % d'efficacité pour une adoption prudente à 75 % pour des workflows réellement outillés et pratiqués tous les jours. Vous obtenez des heures rendues, converties en jours libérés puis en équivalents temps plein. La conversion en euros n'arrive qu'en dernier : heures annuelles rendues multipliées par votre coût horaire chargé.\n\nLe simulateur /roi enchaîne ces étapes avant toute intervention et publie chacune de ses hypothèses. Ce sont des ordres de grandeur, pas un engagement de résultat : comptez 4 à 8 semaines de pratique régulière avant un effet stable sur la charge de travail.",
+        "On mesure le ROI d'un projet IA en partant du temps, jamais de l'argent. Axion-IA.com suit trois dimensions : le temps gagné par collaborateur, observable dès J+3 sur les tâches traitées autrement ; le coût des tâches automatisées, calculé avant et après ; et la qualité des livrables, c'est-à-dire les erreurs évitées et les délais tenus.\n\nLe calcul s'enchaîne toujours dans le même ordre. Vous estimez les heures quotidiennes passées sur les tâches répétitives, vous les multipliez par l'effectif concerné et par une hypothèse d'adoption assumée : notre modèle retient de 40 % d'efficacité pour une adoption prudente à 75 % pour des workflows réellement outillés et pratiqués tous les jours. Vous obtenez des heures rendues, converties en jours libérés puis en équivalents temps plein. La conversion en euros n'arrive qu'en dernier : heures annuelles rendues multipliées par votre coût horaire chargé.\n\nLe simulateur /roi enchaîne ces étapes avant toute intervention et publie chacune de ses hypothèses. Ce sont des ordres de grandeur, pas un engagement de résultat : comptez 4 à 8 semaines de pratique régulière avant un effet stable sur la charge de travail.",
       keyPoints: [
         "Trois dimensions : temps gagné, coût des tâches automatisées, qualité des livrables",
         "On part des heures, jamais des euros — la conversion financière vient en dernier",
@@ -945,7 +918,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How do you measure the ROI of an AI project?",
       answer:
-        "Axion-IA measures ROI on 3 dimensions: time saved per employee (observable from day 3), cost of automated tasks (calculated before/after) and deliverable quality (fewer errors, deadlines met). The /roi simulator lets you estimate gains before any session.",
+        "Axion-IA.com measures ROI on 3 dimensions: time saved per employee (observable from day 3), cost of automated tasks (calculated before/after) and deliverable quality (fewer errors, deadlines met). The /roi simulator lets you estimate gains before any session.",
     },
   },
   {
@@ -954,7 +927,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     related: ["rgpd-ia", "ia-droit-auteur-contenu", "risques-ia-entreprise"],
     fr: {
       question: "AI Act : quelles obligations pour les PME qui utilisent l'IA ?",
-      metaTitle: "AI Act et PME : obligations, articles 4 et 50 · Axion-IA",
+      metaTitle: "AI Act et PME : obligations, articles 4 et 50 · Axion-IA.com",
       metaDescription:
         "AI Act pour une PME qui utilise l'IA : maîtrise de l'IA (art. 4), pratiques interdites (art. 5), transparence (art. 50). Haut risque reporté à 2027-2028.",
       answer:
@@ -977,7 +950,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas une prestation juridique",
           detail:
-            "Axion-IA met en place les dispositifs techniques : étiquetage, traçabilité, versionnage. La qualification de vos systèmes et l'analyse de vos obligations relèvent de votre conseil juridique.",
+            "Axion-IA.com met en place les dispositifs techniques : étiquetage, traçabilité, versionnage. La qualification de vos systèmes et l'analyse de vos obligations relèvent de votre conseil juridique.",
         },
         {
           title: "Toutes les obligations ne visent pas tout le monde",
@@ -1004,20 +977,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment l'IA peut-elle aider une PME concrètement ?",
       answer:
-        "Par des gains de temps sur des tâches quotidiennes, obtenus en quelques jours et sans projet informatique. Dans une PME, les usages qui rapportent le plus vite sont toujours les mêmes : la rédaction d'e-mails et de propositions commerciales (−70 % du temps), les comptes-rendus de réunion générés automatiquement, la recherche d'informations et la veille (5× plus rapide), la qualification de prospects par scoring automatisé et la génération de rapports internes.\n\nCe sont des usages transversaux : ils concernent le commercial comme la comptabilité, les RH comme la direction. Une PME n'a donc pas besoin de lancer un chantier data pour en profiter — un assistant bien configuré sur les bons cas suffit à démarrer.\n\nConcrètement, cela représente 1 à 3 heures libérées par jour et par collaborateur, dès la première semaine. Les automatisations plus lourdes, quand elles se justifient, passent ensuite en implémentation.",
+        "Par des gains de temps sur des tâches quotidiennes, obtenus sans projet informatique. Dans une PME, les usages qui rapportent le plus vite sont toujours les mêmes : la rédaction d'e-mails et de propositions commerciales, les comptes-rendus de réunion générés automatiquement, la recherche d'informations et la veille, la qualification de prospects par scoring automatisé et la génération de rapports internes.\n\nCe sont des usages transversaux : ils concernent le commercial comme la comptabilité, les RH comme la direction. Une PME n'a donc pas besoin de lancer un chantier data pour en profiter — un assistant bien configuré sur les bons cas suffit à démarrer.\n\nLes automatisations plus lourdes, quand elles se justifient, passent ensuite en implémentation.",
       keyPoints: [
-        "Rédaction d'e-mails et de propositions commerciales : −70 % du temps",
+        "Rédaction d'e-mails et de propositions commerciales",
         "Comptes-rendus de réunion générés automatiquement",
-        "Recherche d'informations et veille : 5× plus rapide",
+        "Recherche d'informations et veille",
         "Qualification de prospects et rapports internes automatisés",
-        "1 à 3 heures libérées par jour et par collaborateur",
       ],
-      facts: [
-        { figure: "−70 %", label: "sur la rédaction" },
-        { figure: "5×", label: "sur la recherche d'informations" },
-        { figure: "1-3 h", label: "gagnées par jour" },
-        { figure: "5", label: "usages à gain rapide" },
-      ],
+      facts: [{ figure: "5", label: "usages à gain rapide" }],
       nuances: [
         {
           title: "Pas besoin d'un chantier data",
@@ -1039,7 +1006,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How can AI concretely help an SME?",
       answer:
-        "For an SME, the fastest AI gains come from: email and commercial proposal writing (−70% time), meeting notes (automated), information research and monitoring (5× faster), prospect qualification (automated scoring) and internal report generation.",
+        "For an SME, the fastest AI gains come from: email and commercial proposal writing, meeting notes (automated), information research and monitoring, prospect qualification (automated scoring) and internal report generation.",
     },
   },
   {
@@ -1083,7 +1050,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is the difference between ChatGPT and Claude?",
       answer:
-        "ChatGPT (OpenAI) and Claude (Anthropic) are two leading LLM models. Claude stands out for its very long context window (ideal for analysing long documents), enhanced safety approach (Constitutional AI), and excellent writing and analysis performance. The choice depends on the use case: Axion-IA recommends the most suitable model for your context.",
+        "ChatGPT (OpenAI) and Claude (Anthropic) are two leading LLM models. Claude stands out for its very long context window (ideal for analysing long documents), enhanced safety approach (Constitutional AI), and excellent writing and analysis performance. The choice depends on the use case: Axion-IA.com recommends the most suitable model for your context.",
     },
   },
   {
@@ -1093,7 +1060,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'un audit IA d'entreprise ?",
       answer:
-        "Un audit IA d'entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d'automatisation ou d'assistance par l'IA, les score sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d'implémentation priorisé. Un audit Axion-IA identifie typiquement 8 à 15 opportunités.\n\nIl existe quatre niveaux, calibrés sur la taille et le périmètre. L'audit sur place tient en une journée complète dans vos locaux et s'adresse aux TPE. L'audit Ciblé couvre un département sur trois à quatre semaines. Le Stratégique PME couvre deux à quatre services sur cinq à six semaines, avec restitution en COMEX. Le Stratégique ETI est transverse et multi-BU, sur neuf semaines, avec un volet gouvernance et des livrables board-ready.\n\nLe livrable est toujours un document écrit — de 8 à 15 pages pour l'audit sur place, jusqu'à 60 à 80 pages pour l'ETI — accompagné d'une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l'AI Act 2026.",
+        "Un audit IA d'entreprise est un diagnostic qui cartographie vos processus existants, identifie les opportunités d'automatisation ou d'assistance par l'IA, les score sur deux axes — ROI estimé et complexité technique —, chiffre chacune en effort, coût et délai, puis livre un plan d'implémentation priorisé. Un audit Axion-IA.com identifie typiquement 8 à 15 opportunités.\n\nIl existe quatre niveaux, calibrés sur la taille et le périmètre. L'audit sur place tient en une journée complète dans vos locaux et s'adresse aux TPE. L'audit Ciblé couvre un département sur trois à quatre semaines. Le Stratégique PME couvre deux à quatre services sur cinq à six semaines, avec restitution en COMEX. Le Stratégique ETI est transverse et multi-BU, sur neuf semaines, avec un volet gouvernance et des livrables board-ready.\n\nLe livrable est toujours un document écrit — de 8 à 15 pages pour l'audit sur place, jusqu'à 60 à 80 pages pour l'ETI — accompagné d'une restitution orale. Chaque recommandation est cadrée RGPD (où sont les données, qui y accède, sur quelle base juridique) et vérifiée au regard de l'AI Act 2026.",
       keyPoints: [
         "Cartographie des processus, puis scoring ROI et complexité de chaque opportunité",
         "8 à 15 opportunités identifiées, chacune chiffrée en effort, coût et délai",
@@ -1111,7 +1078,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Cadrage du périmètre",
           detail:
-            "Un appel de cadrage fixe le niveau et le périmètre : une TPE entière, un département, plusieurs services ou un groupe multi-BU.",
+            "Un Diagnostic IA fixe le niveau et le périmètre : une TPE entière, un département, plusieurs services ou un groupe multi-BU.",
         },
         {
           title: "Cartographie des processus",
@@ -1150,7 +1117,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is a company AI audit?",
       answer:
-        "An Axion-IA AI audit is a 1 to 5-day diagnostic that maps your existing processes, identifies 8 to 15 AI opportunities scored by ROI/complexity, costs each opportunity (effort + cost + timeline) and delivers a prioritised implementation plan. The deliverable is a 25 to 40-page PDF with a debrief workshop.",
+        "An Axion-IA.com AI audit is a 1 to 5-day diagnostic that maps your existing processes, identifies 8 to 15 AI opportunities scored by ROI/complexity, costs each opportunity (effort + cost + timeline) and delivers a prioritised implementation plan. The deliverable is a 25 to 40-page PDF with a debrief workshop.",
     },
   },
   {
@@ -1161,7 +1128,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       question:
         "En combien de temps les équipes sont-elles opérationnelles après une formation IA ?",
       answer:
-        "Dès le lendemain. Les formations Axion-IA sont construites pour cela : chaque notion fait l'objet d'une démonstration courte, suivie d'une pratique immédiate sur les tâches réelles apportées par les participants. Personne ne repart avec des notes à retranscrire — on repart avec ce qu'on a produit en séance.\n\nÀ l'issue d'une journée, chacun dispose de prompts construits sur ses propres cas, de trames réutilisables et d'une liste de 5 premières actions à mener dans son poste. L'acquisition est vérifiée pendant la session par les exercices, puis en fin de parcours par une grille d'évaluation individuelle, renseignée et commentée en salle ; une attestation individuelle mentionnant les compétences acquises est remise à l'issue du parcours.\n\nLa vitesse d'installation dépend ensuite du format retenu. Une demi-journée de 4 heures lève les blocages et pose les premiers usages ; une journée de 7 heures installe une pratique commune ; les formats de 2 journées vont jusqu'à la construction d'automatisations. Les formations de 2 jours sont scindables en deux journées espacées, ce qui laisse le temps de pratiquer entre les deux.",
+        "Dès le lendemain. Les formations Axion-IA.com sont construites pour cela : chaque notion fait l'objet d'une démonstration courte, suivie d'une pratique immédiate sur les tâches réelles apportées par les participants. Personne ne repart avec des notes à retranscrire — on repart avec ce qu'on a produit en séance.\n\nÀ l'issue d'une journée, chacun dispose de prompts construits sur ses propres cas, de trames réutilisables et d'une liste de 5 premières actions à mener dans son poste. L'acquisition est vérifiée pendant la session par les exercices, puis en fin de parcours par une grille d'évaluation individuelle, renseignée et commentée en salle ; une attestation individuelle mentionnant les compétences acquises est remise à l'issue du parcours.\n\nLa vitesse d'installation dépend ensuite du format retenu. Une demi-journée de 4 heures lève les blocages et pose les premiers usages ; une journée de 7 heures installe une pratique commune ; les formats de 2 journées vont jusqu'à la construction d'automatisations. Les formations de 2 jours sont scindables en deux journées espacées, ce qui laisse le temps de pratiquer entre les deux.",
       keyPoints: [
         "Opérationnel dès le lendemain : la pratique se fait en séance, sur vos vraies tâches",
         "Chacun repart avec ses prompts, des trames réutilisables et 5 premières actions",
@@ -1216,7 +1183,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How quickly are teams operational after AI training?",
       answer:
-        "From the next day. Axion-IA trainings are 100% practical on real company cases. Participants leave with immediately applicable workflows, personalised prompts and a list of 5 first concrete actions for their role.",
+        "From the next day. Axion-IA.com trainings are 100% practical on real company cases. Participants leave with immediately applicable workflows, personalised prompts and a list of 5 first concrete actions for their role.",
     },
   },
   {
@@ -1226,7 +1193,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quels secteurs sont concernés par l'IA générative ?",
       answer:
-        "Tous les secteurs économiques, parce que l'IA générative agit sur des tâches — écrire, chercher, résumer, classer, analyser — qui existent dans n'importe quelle activité. Ce qui change d'un secteur à l'autre, ce sont les cas d'usage prioritaires et les contraintes de confidentialité.\n\nDix secteurs disposent d'une page dédiée sur le site : comptabilité et finance, BTP et immobilier, restauration et hôtellerie, santé et médecine, juridique, commerce et retail, industrie et logistique, artisanat et services, RH et recrutement, collectivités et secteur public. Huit formations sectorielles complètent le catalogue, avec des cas d'usage propres au métier.\n\nLes cinq prestations Axion-IA sont disponibles quel que soit votre secteur. Pour les activités qui manipulent des données sensibles — santé, juridique, finance —, les modèles open-source peuvent être déployés dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l'Union européenne.",
+        "Tous les secteurs économiques, parce que l'IA générative agit sur des tâches — écrire, chercher, résumer, classer, analyser — qui existent dans n'importe quelle activité. Ce qui change d'un secteur à l'autre, ce sont les cas d'usage prioritaires et les contraintes de confidentialité.\n\nDix secteurs disposent d'une page dédiée sur le site : comptabilité et finance, BTP et immobilier, restauration et hôtellerie, santé et médecine, juridique, commerce et retail, industrie et logistique, artisanat et services, RH et recrutement, collectivités et secteur public. Huit formations sectorielles complètent le catalogue, avec des cas d'usage propres au métier.\n\nLes cinq prestations Axion-IA.com sont disponibles quel que soit votre secteur. Pour les activités qui manipulent des données sensibles — santé, juridique, finance —, les modèles open-source peuvent être déployés dans votre propre infrastructure ou sur une infrastructure dédiée hébergée dans l'Union européenne.",
       keyPoints: [
         "L'IA générative agit sur des tâches présentes dans tous les secteurs",
         "10 secteurs disposent d'une page dédiée sur le site",
@@ -1260,7 +1227,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Which sectors are affected by generative AI?",
       answer:
-        "All economic sectors are affected. Axion-IA works in particular in: consulting and professional services (legal, accounting, HR), industry (production, maintenance, quality), healthcare (documentation, analysis), retail (e-commerce, customer relations), construction (quotes, reporting) and education.",
+        "All economic sectors are affected. Axion-IA.com works in particular in: consulting and professional services (legal, accounting, HR), industry (production, maintenance, quality), healthcare (documentation, analysis), retail (e-commerce, customer relations), construction (quotes, reporting) and education.",
     },
   },
   {
@@ -1270,12 +1237,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment choisir un cabinet IA ?",
       answer:
-        "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos vrais dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n'est-il que le revendeur d'un seul outil ? Quatrièmement, prévoit-il un accompagnement après le déploiement, une fois l'effet nouveauté passé ?\n\nAxion-IA répond positivement aux quatre. Trois vérifications supplémentaires font la différence à l'usage. Demandez qui interviendra réellement : chez Axion-IA les intervenants sont tous seniors, et le même expert vous suit du cadrage à la livraison. Demandez le devis : il est détaillé et arrive sous 48 heures ouvrées. Demandez enfin ce qui reste chez vous à la fin — le rapport, les prompts testés et les méthodes doivent vous appartenir. La couverture est nationale : 13 régions et 5 DROM, sur site ou à distance.",
+        "Quatre critères suffisent à trancher. Premièrement, le cabinet intervient-il sur site, avec vos données réelles et vos vrais dossiers, ou se contente-t-il de slides ? Deuxièmement, livre-t-il un ROI chiffré et mesurable, ou des promesses qualitatives ? Troisièmement, maîtrise-t-il plusieurs modèles — ChatGPT, Claude, Gemini, et des modèles ouverts comme Llama ou Mistral déployables chez vous — ou n'est-il que le revendeur d'un seul outil ? Quatrièmement, livre-t-il une solution documentée, que vos équipes peuvent exploiter seules ?\n\nAxion-IA répond positivement aux quatre. Trois vérifications supplémentaires font la différence à l'usage. Demandez qui interviendra réellement : chez Axion-IA.com les intervenants sont tous seniors, et le même expert vous suit du cadrage à la livraison. Demandez le devis : il est détaillé et arrive sous 48 heures ouvrées. Demandez enfin ce qui reste chez vous à la fin — le rapport, les prompts testés et les méthodes doivent vous appartenir. La couverture est nationale : 13 régions et 5 DROM, sur site ou à distance.",
       keyPoints: [
         "Sur site avec vos données réelles, pas une démonstration générique",
         "Un ROI chiffré et mesurable, pas des promesses qualitatives",
         "Plusieurs modèles maîtrisés — pas le revendeur d'un seul outil",
-        "Un accompagnement prévu après le déploiement",
+        "Une solution documentée, exploitable en autonomie par vos équipes",
         "Un devis détaillé sous 48 h ouvrées, sans engagement",
       ],
       facts: [
@@ -1304,7 +1271,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How do you choose an AI consultancy?",
       answer:
-        "4 key criteria: (1) does the consultancy work on site with your real data (not just slides)? (2) does it deliver a costed, measurable ROI? (3) does it master multiple AI models (not a reseller of a single tool)? (4) does it offer post-deployment support? Axion-IA meets all 4 criteria.",
+        "4 key criteria: (1) does the consultancy work on site with your real data (not just slides)? (2) does it deliver a costed, measurable ROI? (3) does it master multiple AI models (not a reseller of a single tool)? (4) does it deliver documented work your teams can run on their own? Axion-IA.com meets all 4 criteria.",
     },
   },
   {
@@ -1349,7 +1316,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Can you use AI without sending your data to the cloud?",
       answer:
-        "Yes. Axion-IA masters the deployment of AI models locally (on-premise) or on dedicated EU-hosted infrastructure. For sensitive cases (medical data, confidential customer data), open-source models (Llama, Mistral) can be hosted in your own infrastructure.",
+        "Yes. Axion-IA.com masters the deployment of AI models locally (on-premise) or on dedicated EU-hosted infrastructure. For sensitive cases (medical data, confidential customer data), open-source models (Llama, Mistral) can be hosted in your own infrastructure.",
     },
   },
   {
@@ -1359,7 +1326,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quelle est la différence entre l'IA et l'automatisation traditionnelle ?",
       answer:
-        "La différence tient en un mot : l'automatisation traditionnelle applique des règles, l'IA générative interprète. Un script ou un robot RPA exécute une suite d'instructions écrites à l'avance ; si le cas ne rentre pas dans la règle, il s'arrête ou se trompe. Un modèle d'IA générative comprend une consigne en langage naturel, s'accommode des variations et produit du texte, une synthèse ou une analyse.\n\nLes deux n'ont donc pas le même terrain. Pour un flux structuré, régulier et sans ambiguïté — recopier des lignes d'un fichier vers un logiciel, déclencher une relance à date fixe — l'automatisation classique reste plus rapide, moins coûteuse et parfaitement prévisible. Dès qu'il faut lire un document mal formaté, trier des demandes clients rédigées à la main ou écrire une réponse, c'est l'IA qui prend le relais.\n\nEn pratique, les chaînes qui tiennent dans la durée combinent les deux : des règles pour le squelette du processus, un modèle d'IA aux endroits précis où il faut comprendre. Axion-IA choisit la brique adaptée à chaque étape plutôt que de tout confier à l'IA parce que c'est le mot du moment.",
+        "La différence tient en un mot : l'automatisation traditionnelle applique des règles, l'IA générative interprète. Un script ou un robot RPA exécute une suite d'instructions écrites à l'avance ; si le cas ne rentre pas dans la règle, il s'arrête ou se trompe. Un modèle d'IA générative comprend une consigne en langage naturel, s'accommode des variations et produit du texte, une synthèse ou une analyse.\n\nLes deux n'ont donc pas le même terrain. Pour un flux structuré, régulier et sans ambiguïté — recopier des lignes d'un fichier vers un logiciel, déclencher une relance à date fixe — l'automatisation classique reste plus rapide, moins coûteuse et parfaitement prévisible. Dès qu'il faut lire un document mal formaté, trier des demandes clients rédigées à la main ou écrire une réponse, c'est l'IA qui prend le relais.\n\nEn pratique, les chaînes qui tiennent dans la durée combinent les deux : des règles pour le squelette du processus, un modèle d'IA aux endroits précis où il faut comprendre. Axion-IA.com choisit la brique adaptée à chaque étape plutôt que de tout confier à l'IA parce que c'est le mot du moment.",
       keyPoints: [
         "L'automatisation applique des règles ; l'IA interprète une consigne",
         "RPA et scripts : rapides, prévisibles, imbattables sur les flux structurés",
@@ -1388,7 +1355,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is the difference between AI and traditional automation?",
       answer:
-        "Traditional automation (RPA, scripts) follows strict predefined rules and doesn't handle exceptions. Generative AI understands natural language, adapts to variations and generates content or analyses. Axion-IA uses both depending on the case: RPA for structured flows, AI for tasks requiring understanding and generation.",
+        "Traditional automation (RPA, scripts) follows strict predefined rules and doesn't handle exceptions. Generative AI understands natural language, adapts to variations and generates content or analyses. Axion-IA.com uses both depending on the case: RPA for structured flows, AI for tasks requiring understanding and generation.",
     },
   },
   {
@@ -1396,15 +1363,15 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     reviewedAt: "2026-09-19",
     related: ["geo-distance-international", "geo-france", "formation-ia-entreprise"],
     fr: {
-      question: "Axion-IA intervient-il à distance ou sur site ?",
+      question: "Axion-IA.com intervient-il à distance ou sur site ?",
       answer:
-        "Les deux, au choix, et avec le même programme. Le format par défaut est le présentiel en intra, dans vos locaux : c'est celui qui permet de travailler directement sur vos outils, vos documents et vos données, et de capter les vraies questions au moment où elles se posent. Le distanciel est possible sur l'ensemble du catalogue, avec le même contenu et le même niveau d'interactivité.\n\nIl s'impose surtout quand l'équipe est répartie sur plusieurs sites, quand les déplacements pèseraient plus lourd que la session elle-même, ou pour une session de suivi après un premier passage sur place. Un format hybride est également possible : une journée dans vos locaux pour lancer la dynamique, puis le suivi à distance.\n\nLe matériel, lui, dépend du format. Sur place, un smartphone ou un ordinateur et une connexion internet suffisent ; un ordinateur pour IA pour l'IT et IA pour l'automatisation, recommandé pour les exercices sur tableur (finance, achats, commerce, équipes). À distance, il faut un ordinateur avec caméra et micro et une connexion internet : un smartphone ne permet pas de suivre la visioconférence et de pratiquer en même temps. La visioconférence se fait sur Zoom, depuis le navigateur, sans rien installer ; on la teste avant la session. Pendant la session, le formateur répond dans la conversation de la visioconférence ; en dehors, contact@axion-ia.com répond sous 1 jour ouvré. Dans les deux formats, les accès aux outils sont préparés avec vous en amont si besoin. Le format ne change pas le prix : il est fixé par groupe et par formation, pas par personne, et il n'y a pas de surcoût géographique en France métropolitaine.",
+        "Les deux, au choix, et avec le même programme. Le format par défaut est le présentiel en intra, dans vos locaux : c'est celui qui permet de travailler directement sur vos outils, vos documents et vos données, et de capter les vraies questions au moment où elles se posent. Le distanciel est possible sur l'ensemble du catalogue, avec le même contenu et le même niveau d'interactivité.\n\nIl s'impose surtout quand l'équipe est répartie sur plusieurs sites, quand les déplacements pèseraient plus lourd que la session elle-même. Un format hybride est également possible (sur place et à distance).\n\nLe matériel, lui, dépend du format. Sur place, un smartphone ou un ordinateur et une connexion internet suffisent ; un ordinateur pour IA pour l'IT et IA pour l'automatisation, recommandé pour les exercices sur tableur (finance, achats, commerce, équipes). À distance, il faut un ordinateur avec caméra et micro et une connexion internet : un smartphone ne permet pas de suivre la visioconférence et de pratiquer en même temps. La visioconférence se fait sur Zoom, depuis le navigateur, sans rien installer ; on la teste avant la session. Pendant la session, le formateur répond dans la conversation de la visioconférence ; en dehors, contact@axion-ia.com répond sous 1 jour ouvré. Dans les deux formats, les accès aux outils sont préparés avec vous en amont si besoin. Le format ne change pas le prix : il est fixé par groupe et par formation, pas par personne, et il n'y a pas de surcoût géographique en France métropolitaine.",
       keyPoints: [
         "Présentiel en intra par défaut, distanciel possible sur tout le catalogue",
         "Même programme, même durée, même niveau d'interactivité dans les deux cas",
-        "Le distanciel convient aux équipes multi-sites et aux sessions de suivi",
+        "Le distanciel convient aux équipes multi-sites",
         "À distance, un ordinateur avec caméra et micro est nécessaire",
-        "Format hybride possible : une journée sur place, puis le suivi à distance",
+        "Format hybride possible : sur place et à distance",
         "Prix fixé par groupe, sans surcoût géographique en France métropolitaine",
       ],
       facts: [
@@ -1432,9 +1399,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
     },
     en: {
-      question: "Does Axion-IA work remotely or on site?",
+      question: "Does Axion-IA.com work remotely or on site?",
       answer:
-        "Both. The preferred format is on site (France and internationally) as it allows working directly on your tools and data. Remote sessions are possible via videoconference for geographically dispersed teams or follow-up training. On site, participants need a smartphone or a computer and an internet connection (a computer for AI for IT and AI for automation, and recommended for spreadsheet exercises). For remote sessions, they need a computer with a camera and a microphone and an internet connection; the videoconference runs on Zoom, in the browser, with nothing to install, and is tested before the session. During the session, the trainer answers in the videoconference chat; outside it, contact@axion-ia.com replies within 1 business day.",
+        "Both. The preferred format is on site (France and internationally) as it allows working directly on your tools and data. Remote sessions are possible via videoconference for geographically dispersed teams. On site, participants need a smartphone or a computer and an internet connection (a computer for AI for IT and AI for automation, and recommended for spreadsheet exercises). For remote sessions, they need a computer with a camera and a microphone and an internet connection; the videoconference runs on Zoom, in the browser, with nothing to install, and is tested before the session. During the session, the trainer answers in the videoconference chat; outside it, contact@axion-ia.com replies within 1 business day.",
     },
   },
   {
@@ -1443,26 +1410,19 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     related: ["pme-ia", "roi-mesurer", "ia-remplace-salaries"],
     fr: {
       question: "Combien d'heures par semaine l'IA peut-elle libérer dans une PME ?",
-      answer:
-        "Entre 5 et 15 heures par collaborateur et par semaine : c'est la moyenne qu'Axion-IA observe après une formation et un déploiement IA. Ramené à la journée, cela représente 1 à 3 heures gagnées, visibles dès la première semaine.\n\nL'écart entre 5 et 15 heures s'explique par le poste occupé. Un commercial récupère du temps sur les propositions et les devis ; les RH sur les offres d'emploi et les comptes-rendus ; la comptabilité sur les rapports et les relances ; la direction sur les synthèses et les analyses. Plus un poste comporte d'écrit et de recherche d'informations, plus le gain est élevé — jusqu'à −70 % du temps de rédaction et une veille 5× plus rapide.\n\nCe gain n'est pas automatique : il vient de la prise en main sur des cas réels, pas de l'abonnement à un outil. C'est la raison pour laquelle les journées se déroulent sur vos propres dossiers.",
+      answer: `Cela dépend du poste : on ne peut pas l'annoncer sans regarder votre entreprise. C'est pourquoi la Journée IA se passe dans vos locaux : nous voyons comment vous travaillez, puis le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.\n\nPlus un poste comporte d'écrit et de recherche d'informations, plus il y a de temps à récupérer. Un commercial sur les propositions et les devis ; les RH sur les offres d'emploi et les comptes-rendus ; la comptabilité sur les rapports et les relances ; la direction sur les synthèses et les analyses.\n\nCe gain n'est pas automatique : il vient de la prise en main sur des cas réels, pas de l'abonnement à un outil. C'est la raison pour laquelle les journées se déroulent sur vos propres dossiers.`,
       keyPoints: [
-        "5 à 15 heures par collaborateur et par semaine, en moyenne observée",
-        "Soit 1 à 3 heures par jour, dès la première semaine",
+        "Le gain dépend du poste, pas d'une moyenne",
+        "Il est chiffré en heures et en euros dans le rapport de la Journée IA",
         "L'écart s'explique par le poste : plus d'écrit, plus de gain",
         "Commercial, RH, comptabilité, direction : les gains ne portent pas sur les mêmes tâches",
         "Le gain vient de la prise en main sur des cas réels, pas de l'outil seul",
       ],
-      facts: [
-        { figure: "5-15 h", label: "libérées par semaine" },
-        { figure: "1-3 h", label: "gagnées par jour" },
-        { figure: "−70 %", label: "sur la rédaction" },
-        { figure: "5×", label: "sur la veille" },
-      ],
       nuances: [
         {
-          title: "Ce n'est pas une garantie",
+          title: "Chaque entreprise est différente",
           detail:
-            "C'est une moyenne observée, pas un engagement contractuel. Le gain réel dépend du poste, des outils déjà en place et de l'usage effectif après la journée.",
+            "Le gain réel dépend du poste, des outils déjà en place et de l'usage effectif après la journée.",
         },
         {
           title: "Le temps libéré n'est pas du temps supprimé",
@@ -1478,8 +1438,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     },
     en: {
       question: "How many hours per week can AI free up in an SME?",
-      answer:
-        "Axion-IA observes an average of 5 to 15 hours freed per employee per week after AI training and deployment. Gains vary by role: sales (proposals, quotes), HR (job ads, meeting notes), accounting (reports, reminders) and management (summaries, analyses).",
+      answer: `It depends on the role. The AI Day looks at how your company actually works, then a report delivered within ${DELAI_RAPPORT_JOURS_OUVRES} working days puts a number on your gains, in hours and in euros. Gains vary by role: sales (proposals, quotes), HR (job ads, meeting notes), accounting (reports, reminders) and management (summaries, analyses).`,
     },
   },
   {
@@ -1524,7 +1483,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Is AI implementation suitable for small businesses?",
       answer:
-        "Yes. Axion-IA offers a range accessible to small businesses: the group training (one day on site) and on-site audit are the entry-level formats. The implementation POC allows testing AI on a targeted process before any large-scale deployment.",
+        "Yes. Axion-IA.com offers a range accessible to small businesses: the group training (one day on site) and on-site audit are the entry-level formats. The implementation POC allows testing AI on a targeted process before any large-scale deployment.",
     },
   },
   {
@@ -1534,7 +1493,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment garantir la confidentialité des données lors d'un projet IA ?",
       answer:
-        "Par un cadre posé avant la première ligne de code, pas après. Un engagement de confidentialité contractuel précède toute intervention : il couvre les informations non publiques échangées et vaut pendant toute la mission et les trois ans qui suivent.\n\nEn pratique, trois règles tiennent l'essentiel. Les démonstrations se font sur des échantillons anonymisés, jamais sur des dossiers nominatifs. Vos données ne quittent pas votre infrastructure sans accord explicite. Et l'hébergement des solutions déployées est européen par défaut (Hetzner, Francfort), avec la possibilité d'une stack open-source auto-hébergée chez vous quand la sensibilité l'exige.\n\nQuand Axion-IA traite des données personnelles pour votre compte, un accord de sous-traitance conforme à l'article 28 du RGPD encadre l'objet, la durée, les mesures de sécurité et le sort des données. En fin de mission, vos données et configurations vous sont restituées dans un format exploitable, et les copies de travail sont supprimées.",
+        "Par un cadre posé avant la première ligne de code, pas après. Un engagement de confidentialité contractuel précède toute intervention : il couvre les informations non publiques échangées et vaut pendant toute la mission et les trois ans qui suivent.\n\nEn pratique, trois règles tiennent l'essentiel. Les démonstrations se font sur des échantillons anonymisés, jamais sur des dossiers nominatifs. Vos données ne quittent pas votre infrastructure sans accord explicite. Et l'hébergement des solutions déployées est européen par défaut (Hetzner, Francfort), avec la possibilité d'une stack open-source auto-hébergée chez vous quand la sensibilité l'exige.\n\nQuand Axion-IA.com traite des données personnelles pour votre compte, un accord de sous-traitance conforme à l'article 28 du RGPD encadre l'objet, la durée, les mesures de sécurité et le sort des données. En fin de mission, vos données et configurations vous sont restituées dans un format exploitable, et les copies de travail sont supprimées.",
       keyPoints: [
         "Engagement de confidentialité signé avant l'intervention, valable 3 ans après",
         "Démonstrations sur échantillons anonymisés, jamais sur dossiers nominatifs",
@@ -1583,14 +1542,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Aucune garantie absolue ne s'achète",
           detail:
-            "Axion-IA s'engage sur des moyens documentés et vérifiables. L'analyse de risque propre à votre activité relève de vous et de votre conseil.",
+            "Axion-IA.com s'engage sur des moyens documentés et vérifiables. L'analyse de risque propre à votre activité relève de vous et de votre conseil.",
         },
       ],
     },
     en: {
       question: "How do you guarantee data confidentiality in an AI project?",
       answer:
-        "Axion-IA signs a contractual confidentiality agreement before any engagement. Client data never leaves your infrastructure without explicit consent. Samples used for demos are systematically anonymised. Models and data hosted exclusively in the EU (Hetzner Frankfurt).",
+        "Axion-IA.com signs a contractual confidentiality agreement before any engagement. Client data never leaves your infrastructure without explicit consent. Samples used for demos are systematically anonymised. Models and data hosted exclusively in the EU (Hetzner Frankfurt).",
     },
   },
   {
@@ -1602,26 +1561,21 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       "integration-ia-entreprise-concrete",
     ],
     fr: {
-      question: "Axion-IA propose-t-il un accompagnement après l'implémentation ?",
+      question: "Axion-IA.com propose-t-il un accompagnement après l'implémentation ?",
       answer:
-        "Oui, et il commence sans rien demander : 30 jours de support correctif accompagnent toute implémentation, à compter de la mise en production. Pendant ce mois, les ajustements et les corrections sont pris en charge, et si une fonctionnalité livrée ne correspond pas au cahier des charges signé, elle est corrigée sans surcoût.\n\nAu-delà, rien n'est imposé. Vous pouvez ne rien prendre : le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Ceux qui préfèrent un filet souscrivent un contrat de maintenance optionnel, un forfait mensuel de 4 heures couvrant corrections, montées de version et optimisations continues. Un besoin nouveau, lui, est chiffré comme une mission complémentaire — pas absorbé dans un abonnement flou.\n\nLe troisième volet est humain : des sessions de suivi forment les nouvelles recrues ou couvrent les fonctionnalités ajoutées depuis la livraison. C'est souvent ce qui fait la différence entre un outil utilisé tous les jours et un outil oublié six mois plus tard.",
+        "Non : Axion-IA.com ne fait aucun suivi après la livraison. L'implémentation s'arrête à la mise en production, avec le code, les workflows et la documentation. Si une fonctionnalité livrée ne correspond pas au cahier des charges signé, elle est corrigée sans surcoût : c'est un écart de livraison, pas un suivi.\n\nRien n'est imposé ensuite. Le code, les workflows et la documentation vous sont livrés, tout continue de tourner sans nous. Un contrat de maintenance optionnel existe sur devis, pour ceux qui le souhaitent. Un besoin nouveau est chiffré comme une mission complémentaire — pas absorbé dans un abonnement flou.",
       keyPoints: [
-        "30 jours de support correctif inclus dans toute implémentation",
+        "Aucun suivi après la livraison : la mission s'arrête à la mise en production",
         "Aucune maintenance mensuelle imposée : le code et la documentation sont à vous",
-        "Contrat de maintenance optionnel, forfait de 4 h par mois",
+        "Contrat de maintenance optionnel, sur devis",
         "Un écart au cahier des charges signé est corrigé sans surcoût",
-        "Sessions de suivi pour les nouvelles recrues et les nouvelles fonctionnalités",
       ],
-      facts: [
-        { figure: "30 j", label: "de support inclus" },
-        { figure: "4 h", label: "par mois en maintenance" },
-        { figure: "0", label: "abonnement obligatoire" },
-      ],
+      facts: [{ figure: "0", label: "abonnement obligatoire" }],
       nuances: [
         {
           title: "Ce n'est pas un abonnement déguisé",
           detail:
-            "Le contrat de maintenance est optionnel et se souscrit après les 30 jours inclus. Si vous ne le prenez pas, rien ne s'arrête : la solution vous appartient et continue de fonctionner.",
+            "Le contrat de maintenance est optionnel et se souscrit sur devis. Si vous ne le prenez pas, rien ne s'arrête : la solution vous appartient et continue de fonctionner.",
         },
         {
           title: "Ce n'est pas de la maintenance d'infrastructure",
@@ -1636,9 +1590,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
     },
     en: {
-      question: "Does Axion-IA offer support after implementation?",
+      question: "Does Axion-IA.com offer support after implementation?",
       answer:
-        "Yes. 30 days of corrective support are included in every implementation project. Beyond that, an optional monthly maintenance contract is available for corrections, version upgrades and continuous optimisation. Axion-IA also offers follow-up training sessions for new hires or new AI features.",
+        "No: Axion-IA.com does no follow-up after delivery. The implementation ends at go-live, with the code, workflows and documentation. An optional maintenance contract is available on quote for those who want one.",
     },
   },
   {
@@ -1676,7 +1630,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le coût du projet n'est pas seulement le devis",
           detail:
-            "Comptez aussi le temps de vos équipes, les abonnements aux outils IA retenus et, éventuellement, la maintenance après la période de support incluse. Tout cela s'anticipe au cadrage.",
+            "Comptez aussi le temps de vos équipes, les abonnements aux outils IA retenus et, éventuellement, une maintenance optionnelle. Tout cela s'anticipe au cadrage.",
         },
       ],
     },
@@ -1684,7 +1638,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       question: "How much does an AI project cost for an SME?",
       answer:
         // R7 (ordre de Williams du 08/11/2026) : aucune indication de montant hors Journée IA.
-        "Every Axion-IA project is priced on a fixed quote, set after a short scoping call, with no surprises. Request a free quote.",
+        "Every Axion-IA.com project is priced on a fixed quote, set after a free 45-minute AI Diagnostic call, with no surprises. Request a free quote.",
     },
   },
   {
@@ -1700,7 +1654,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Base légale, information, droits, durées de conservation, sécurité",
         "Un assistant en ligne est un traitement : hébergeur et transferts à encadrer",
         "RGPD et AI Act sont deux textes distincts, à traiter en parallèle",
-        "Accord de sous-traitance RGPD quand Axion-IA traite pour votre compte",
+        "Accord de sous-traitance RGPD quand Axion-IA.com traite pour votre compte",
       ],
       facts: [
         { figure: "5", label: "obligations de base" },
@@ -1729,7 +1683,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What does GDPR imply for AI projects?",
       answer:
-        "GDPR imposes several obligations for AI projects: legal basis for any personal data processing, information to data subjects, right to erasure, defined retention periods and appropriate security measures. Axion-IA integrates GDPR compliance into its implementations and can recommend a DPO if needed.",
+        "GDPR imposes several obligations for AI projects: legal basis for any personal data processing, information to data subjects, right to erasure, defined retention periods and appropriate security measures. Axion-IA.com integrates GDPR compliance into its implementations and can recommend a DPO if needed.",
     },
   },
   {
@@ -1738,9 +1692,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     related: ["formation-ia-entreprise", "competences-techniques", "equipes-operationnelles"],
     fr: {
       question:
-        "Quelle est la différence entre une formation IA générale et l'intervention Axion-IA ?",
+        "Quelle est la différence entre une formation IA générale et l'intervention Axion-IA.com ?",
       answer:
-        "La différence tient en un mot : la matière travaillée. Une formation IA générale illustre les outils sur des exemples fabriqués pour la salle. Chez Axion-IA, la matière première, ce sont vos propres tâches : les participants arrivent avec de vrais dossiers, de vrais courriers, de vrais comptes rendus, et repartent avec ce qu'ils ont produit dessus.\n\nTrois choix de conception en découlent. Les sessions sont en intra, en groupe de 2 à 15 personnes : pas de session inter-entreprises où l'on n'ose pas sortir ses dossiers. Le catalogue est découpé par métier — RH, marketing, commercial, finance, juridique, achats, relation client, production, IT — et par secteur d'activité, plutôt qu'en un tronc commun unique. Et chaque notion est démontrée en direct puis pratiquée immédiatement, au lieu d'être exposée puis illustrée.\n\nEnfin, on n'apprend pas un outil, on apprend à choisir : les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sont pratiqués côte à côte, et le reste du paysage est situé en panorama pour que chacun sache à quoi sert quoi.",
+        "La différence tient en un mot : la matière travaillée. Une formation IA générale illustre les outils sur des exemples fabriqués pour la salle. Chez Axion-IA.com, la matière première, ce sont vos propres tâches : les participants arrivent avec de vrais dossiers, de vrais courriers, de vrais comptes rendus, et repartent avec ce qu'ils ont produit dessus.\n\nTrois choix de conception en découlent. Les sessions sont en intra, en groupe de 2 à 15 personnes : pas de session inter-entreprises où l'on n'ose pas sortir ses dossiers. Le catalogue est découpé par métier — RH, marketing, commercial, finance, juridique, achats, relation client, production, IT — et par secteur d'activité, plutôt qu'en un tronc commun unique. Et chaque notion est démontrée en direct puis pratiquée immédiatement, au lieu d'être exposée puis illustrée.\n\nEnfin, on n'apprend pas un outil, on apprend à choisir : les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — sont pratiqués côte à côte, et le reste du paysage est situé en panorama pour que chacun sache à quoi sert quoi.",
       keyPoints: [
         "Les exercices portent sur vos vrais dossiers, pas sur des cas fabriqués",
         "Sessions en intra uniquement, en groupe de 2 à 15 personnes",
@@ -1773,9 +1727,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
     },
     en: {
-      question: "What is the difference between a generic AI training and an Axion-IA session?",
+      question: "What is the difference between a generic AI training and an Axion-IA.com session?",
       answer:
-        "Generic AI training presents tools theoretically. An Axion-IA session is 100% practical: the trainer works directly on your emails, documents, data and real processes. You leave with operational workflows for your specific case, not generic concepts.",
+        "Generic AI training presents tools theoretically. An Axion-IA.com session is 100% practical: the trainer works directly on your emails, documents, data and real processes. You leave with operational workflows for your specific case, not generic concepts.",
     },
   },
   {
@@ -1824,7 +1778,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is an AI-augmented website?",
       answer:
-        "An AI-augmented website integrates artificial intelligence features directly into your interface: semantic search, custom business chatbot, automated content generation, product or service recommendations, and visitor behaviour analytics. Axion-IA designs and implements these AI layers on your existing site (WordPress, Next.js, Webflow…) without a complete rebuild.",
+        "An AI-augmented website integrates artificial intelligence features directly into your interface: semantic search, custom business chatbot, automated content generation, product or service recommendations, and visitor behaviour analytics. Axion-IA.com designs and implements these AI layers on your existing site (WordPress, Next.js, Webflow…) without a complete rebuild.",
     },
   },
   {
@@ -1838,7 +1792,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "À quoi sert le coaching 1-to-1 IA pour les dirigeants ?",
       answer:
-        "À prendre de la hauteur sur l'IA sans y passer vos soirées. Le coaching 1-to-1 dirigeant est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur : {{price:intervention-dirigeants|flat}}. Elle ne porte pas sur l'entreprise entière mais sur vous — votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.\n\nLes usages travaillés sont ceux de votre quotidien : préparation de réunions, lecture rapide de dossiers, rédaction stratégique, veille sectorielle automatisée. Sous 7 jours, vous recevez la note de cadrage stratégique — le panorama sourcé et vos leviers priorisés — qui devient une base de discussion utilisable telle quelle avec votre équipe de direction. La journée se tient sur site, à distance ou en hybride, partout en France métropolitaine et dans les DROM.",
+        "À prendre de la hauteur sur l'IA sans y passer vos soirées. Le coaching 1-to-1 dirigeant est une journée de 7 à 8 heures en tête-à-tête avec un intervenant senior, préparée en amont sur votre secteur, sur devis. Elle ne porte pas sur l'entreprise entière mais sur vous — votre temps, vos décisions, votre charge personnelle. On déroule le panorama IA de votre secteur, préparé avant la journée, on hiérarchise 5 à 10 leviers par impact et par urgence, et on regarde ce que cela donne à trois ans.\n\nLes usages travaillés sont ceux de votre quotidien : préparation de réunions, lecture rapide de dossiers, rédaction stratégique, veille sectorielle automatisée. Sous 7 jours, vous recevez la note de cadrage stratégique — le panorama sourcé et vos leviers priorisés — qui devient une base de discussion utilisable telle quelle avec votre équipe de direction. La journée se tient sur site, à distance ou en hybride, partout en France métropolitaine et dans les DROM.",
       keyPoints: [
         "Une journée de 7 à 8 h en tête-à-tête, préparée en amont sur votre secteur",
         "Le périmètre, c'est vous : votre temps, vos décisions, votre charge",
@@ -1888,14 +1842,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le tarif dépend du profil accompagné",
           detail:
-            "Journée avec le dirigeant : {{price:intervention-dirigeants|flat}}. La même journée avec un collaborateur, centrée sur son poste : {{price:intervention-membre-equipe|flat}}.",
+            "Prestation sur devis. Un Diagnostic IA de 45 minutes permet de trancher, et le devis suit sous 48 h ouvrées.",
         },
       ],
     },
     en: {
       question: "What is the 1-to-1 AI coaching for executives?",
       answer:
-        "Axion-IA 1-to-1 coaching is individual support for CEOs, managing directors, HRDs or department heads. In 3 to 5 sessions, you learn to integrate AI into your own daily practice: meeting preparation, data analysis, strategic writing, automated sector monitoring. The goal: save 5 to 10 hours per week and make better decisions faster.",
+        "Axion-IA.com 1-to-1 coaching is individual support for CEOs, managing directors, HRDs or department heads. In 3 to 5 sessions, you learn to integrate AI into your own daily practice: meeting preparation, data analysis, strategic writing, automated sector monitoring. The goal: save 5 to 10 hours per week and make better decisions faster.",
     },
   },
   // ── Batch perfection FAQ 2026-05-31 — extension couverture intentions ──────────
@@ -1904,14 +1858,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     reviewedAt: "2026-08-12",
     related: ["facturation", "cout-projet-ia-pme", "budget-demarrer-ia"],
     fr: {
-      question: "Comment sont fixés les tarifs d'Axion-IA ?",
+      question: "Comment sont fixés les tarifs d'Axion-IA.com ?",
       answer:
-        "Sur devis, prestation par prestation. Coaching 1-to-1, formation collective pour 2 à 15 participants, audit IA, implémentation, plateforme web ou SaaS : le montant dépend de l'effectif, du périmètre et du format, et il est établi après un premier échange. Une seule prestation a un prix fixe affiché : la Journée IA, {{price:journee-ia|flat}}.\n\nUn devis Axion-IA n'est pas un prix opaque : il arrive sous 48 h ouvrées après l'appel de cadrage, avec le périmètre écrit, les livrables, les délais et un prix ferme. Tous les montants sont hors taxes, la TVA s'ajoutant sur la facture, et les formats collectifs se lisent par groupe et non par personne. Le montant validé avant démarrage est celui que vous réglez.",
+        "Sur devis, prestation par prestation. Coaching 1-to-1, formation collective pour 2 à 15 participants, audit IA, implémentation, plateforme web ou SaaS : le montant dépend de l'effectif, du périmètre et du format, et il est établi après un premier échange. Une seule prestation a un prix fixe affiché : la Journée IA, {{price:journee-ia|flat}}.\n\nUn devis Axion-IA.com n'est pas un prix opaque : il arrive sous 48 h ouvrées après le Diagnostic IA, avec le périmètre écrit, les livrables, les délais et un prix ferme. Tous les montants sont hors taxes, la TVA s'ajoutant sur la facture, et les formats collectifs se lisent par groupe et non par personne. Le montant validé avant démarrage est celui que vous réglez.",
       keyPoints: [
         "Chaque prestation chiffrée sur devis, après un premier échange",
         "Formats collectifs facturés par groupe de 2 à 15 participants",
         "Seule la Journée IA a un prix fixe affiché",
-        "Devis détaillé sous 48 h ouvrées après l'appel de cadrage",
+        "Devis détaillé sous 48 h ouvrées après le Diagnostic IA",
         "Montants hors taxes : la TVA s'ajoute sur la facture",
       ],
       facts: [
@@ -1929,7 +1883,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Sur devis n'est pas un prix opaque",
           detail:
-            "Un devis Axion-IA est détaillé et ferme : périmètre écrit, livrables, délais. Il vaut 30 jours et ne bouge pas en cours de mission.",
+            "Un devis Axion-IA.com est détaillé et ferme : périmètre écrit, livrables, délais. Il vaut 30 jours et ne bouge pas en cours de mission.",
         },
         {
           title: "Les montants sont hors taxes",
@@ -1939,7 +1893,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
     },
     en: {
-      question: "How is Axion-IA pricing set?",
+      question: "How is Axion-IA.com pricing set?",
       answer:
         "Each service (audit, session, implementation, coaching) is quoted in detail before any commitment, with no hidden costs; only the AI Day has a fixed published price. You know exactly what you pay and why, with ROI estimated upfront.",
     },
@@ -1951,16 +1905,16 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Existe-t-il des aides ou subventions pour un projet IA ?",
       answer:
-        "Des dispositifs publics existent, mais aucun n'est automatique et aucun n'est porté par Axion-IA. Selon votre taille, votre secteur et votre région, un projet de transformation numérique peut relever d'un programme national ou d'un dispositif régional ; les développements réellement innovants peuvent, eux, entrer dans le champ des crédits d'impôt recherche et innovation. Chacun de ces mécanismes a ses propres critères, révisés régulièrement : l'éligibilité se vérifie auprès de l'organisme qui accorde l'aide, et votre expert-comptable reste le mieux placé pour trancher le volet fiscal.\n\nCe que nous pouvons faire, c'est vous remettre un dossier propre : un périmètre écrit, un devis détaillé, des livrables datés et un chiffrage des gains attendus — exactement les pièces qu'un financeur réclame. En revanche, aucune prestation n'est vendue comme financée ou subventionnée : le devis est un montant net que vous engagez, et une éventuelle prise en charge se règle ensuite entre vous et l'organisme concerné. Si ce point conditionne votre décision, le plus simple est de l'aborder dès l'appel de cadrage, avant même le devis.",
+        "Des dispositifs publics existent, mais aucun n'est automatique et aucun n'est porté par Axion-IA.com. Selon votre taille, votre secteur et votre région, un projet de transformation numérique peut relever d'un programme national ou d'un dispositif régional ; les développements réellement innovants peuvent, eux, entrer dans le champ des crédits d'impôt recherche et innovation. Chacun de ces mécanismes a ses propres critères, révisés régulièrement : l'éligibilité se vérifie auprès de l'organisme qui accorde l'aide, et votre expert-comptable reste le mieux placé pour trancher le volet fiscal.\n\nCe que nous pouvons faire, c'est vous remettre un dossier propre : un périmètre écrit, un devis détaillé, des livrables datés et un chiffrage des gains attendus — exactement les pièces qu'un financeur réclame. En revanche, aucune prestation n'est vendue comme financée ou subventionnée : le devis est un montant net que vous engagez, et un éventuel financement public se règle ensuite entre vous et l'organisme concerné. Si ce point conditionne votre décision, le plus simple est de l'aborder dès le Diagnostic IA, avant même le devis.",
       keyPoints: [
         "Des dispositifs nationaux, régionaux et fiscaux existent — aucun n'est automatique",
         "L'éligibilité dépend de votre taille, de votre secteur et de votre région",
         "Elle se vérifie auprès de l'organisme qui accorde l'aide, pas auprès du prestataire",
-        "Axion-IA ne porte aucun dispositif et ne conditionne aucun devis à une prise en charge",
+        "Axion-IA.com ne porte aucun dispositif et ne conditionne aucun devis à une aide publique",
         "Périmètre écrit, devis détaillé et gains chiffrés : les pièces utiles à un dossier",
       ],
       facts: [
-        { figure: "45 min", label: "d'appel de cadrage" },
+        { figure: "45 min", label: "de Diagnostic IA" },
         { figure: "48 h", label: "ouvrées pour le devis" },
         { figure: "30 j", label: "de validité du devis" },
       ],
@@ -1973,7 +1927,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Une aide ne change pas le prix",
           detail:
-            "Le devis reste un montant net, dû dans les conditions prévues. Une prise en charge éventuelle intervient après coup, entre vous et l'organisme, sans effet rétroactif sur la facture.",
+            "Le devis reste un montant net, dû dans les conditions prévues. Une aide éventuelle intervient après coup, entre vous et l'organisme, sans effet rétroactif sur la facture.",
         },
         {
           title: "Ce n'est pas un conseil fiscal",
@@ -1985,7 +1939,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Are there grants or subsidies for an AI project?",
       answer:
-        "Depending on your project, some AI audits or diagnostics can be partially co-funded in France: the France Num programme and its diagnostics, regional digital-transformation grants, BPI schemes where applicable, and research/innovation tax credits (CIR/CII) for custom development. Eligibility depends on your size, sector and region; we point you to the relevant schemes during the audit.",
+        "Public schemes exist, but none is automatic and none is run by Axion-IA.com. Depending on your size, sector and region, a digital-transformation project may fall under a national or regional programme, and genuinely innovative development may qualify for research and innovation tax credits (CIR/CII). Each scheme has its own criteria: eligibility is checked with the body that grants the aid, and your accountant is best placed to advise on tax. We provide a clean file (written scope, detailed quote, dated deliverables); no service is sold as subsidised, and any public support is settled between you and that body. If this matters for your decision, raise it during the free 45-minute AI Diagnostic call, before the quote.",
     },
   },
   {
@@ -2114,7 +2068,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How long does an AI audit take?",
       answer:
-        "An Axion-IA audit usually runs from a few hours to a few days depending on company size. The on-site or remote phase (process mapping, use-case identification, ROI estimation) often lasts half a day to a day; the report and roadmap are delivered shortly after, within a few business days.",
+        "An Axion-IA.com audit usually runs from a few hours to a few days depending on company size. The on-site or remote phase (process mapping, use-case identification, ROI estimation) often lasts half a day to a day; the report and roadmap are delivered shortly after, within a few business days.",
     },
   },
   {
@@ -2124,7 +2078,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Que contient le rapport d'un audit IA ?",
       answer:
-        "Le rapport d'audit IA Axion-IA contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d'usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l'architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C'est un document fait pour arbitrer, pas un rapport théorique.\n\nSon volume suit le niveau d'audit : 8 à 15 pages pour l'audit sur place d'une TPE, jusqu'à 60 à 80 pages board-ready pour un audit Stratégique ETI. S'y ajoutent des livrables annexes selon le format — la bibliothèque des prompts testés en direct pendant la journée sur site, 3 à 5 quick-wins priorisés, une roadmap stratégique 12-24 mois pour les PME, un cadre de gouvernance IA et 30 jours d'accompagnement post-audit pour les ETI.\n\nTout est remis avec une restitution orale, et tout vous appartient : le plan est écrit pour que vos équipes puissent l'exécuter seules si vous le décidez.",
+        "Le rapport d'audit IA Axion-IA.com contient cinq blocs : la cartographie de vos processus et de leurs points de friction ; une liste priorisée de cas d'usage IA concrets ; pour chacun, une estimation du ROI et du temps gagné ; les outils et l'architecture recommandés, cadrés RGPD et souveraineté ; enfin une feuille de route séquencée. C'est un document fait pour arbitrer, pas un rapport théorique.\n\nSon volume suit le niveau d'audit : 8 à 15 pages pour l'audit sur place d'une TPE, jusqu'à 60 à 80 pages board-ready pour un audit Stratégique ETI. S'y ajoutent des livrables annexes selon le format — la bibliothèque des prompts testés en direct pendant la journée sur site, 3 à 5 quick-wins priorisés, une roadmap stratégique 12-24 mois pour les PME, un cadre de gouvernance IA pour les ETI.\n\nTout est remis avec une restitution orale, et tout vous appartient : le plan est écrit pour que vos équipes puissent l'exécuter seules si vous le décidez.",
       keyPoints: [
         "Cartographie des processus et des points de friction",
         "Cas d'usage priorisés, chacun avec ROI et temps gagné estimés",
@@ -2159,7 +2113,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What does an AI audit report contain?",
       answer:
-        "The Axion-IA audit report contains: a map of your processes and friction points, a prioritised list of concrete AI use cases, an ROI and time-saved estimate for each, recommended tools and architecture (with GDPR and sovereignty constraints), and a sequenced roadmap. It is an actionable document, not a theoretical report.",
+        "The Axion-IA.com audit report contains: a map of your processes and friction points, a prioritised list of concrete AI use cases, an ROI and time-saved estimate for each, recommended tools and architecture (with GDPR and sovereignty constraints), and a sequenced roadmap. It is an actionable document, not a theoretical report.",
     },
   },
   {
@@ -2169,17 +2123,15 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quelles tâches peut-on automatiser avec l'IA en entreprise ?",
       answer:
-        "Les tâches répétitives et prévisibles, celles qui prennent du temps sans en créer. En pratique : tri et réponse aux e-mails, rédaction de devis et de comptes-rendus, classification et extraction de documents, relances clients, génération de contenus, synthèse de réunions, support client de premier niveau, analyse de données et reporting.\n\nLe catalogue Axion-IA les classe par fonction d'entreprise — service client, ventes et prospection, marketing, administratif, ressources humaines, données et pilotage, production, communication interne — parce que le bon point de départ n'est presque jamais « l'IA » en général, mais un irritant précis dans un service précis. Une automatisation utile commence par une tâche que quelqu'un fait tous les jours en soupirant.\n\nL'IA ne remplace pas le métier : elle absorbe le travail répétitif pour libérer du temps sur les tâches à forte valeur ajoutée. Sur les postes concernés, on observe en moyenne 5 à 15 heures libérées par collaborateur et par semaine. Les décisions sensibles, elles, gardent un point de contrôle humain — l'automatisation s'arrête là où le jugement commence.",
+        "Les tâches répétitives et prévisibles, celles qui prennent du temps sans en créer. En pratique : tri et réponse aux e-mails, rédaction de devis et de comptes-rendus, classification et extraction de documents, relances clients, génération de contenus, synthèse de réunions, support client de premier niveau, analyse de données et reporting.\n\nLe catalogue Axion-IA.com les classe par fonction d'entreprise — service client, ventes et prospection, marketing, administratif, ressources humaines, données et pilotage, production, communication interne — parce que le bon point de départ n'est presque jamais « l'IA » en général, mais un irritant précis dans un service précis. Une automatisation utile commence par une tâche que quelqu'un fait tous les jours en soupirant.\n\nL'IA ne remplace pas le métier : elle absorbe le travail répétitif pour libérer du temps sur les tâches à forte valeur ajoutée. Les décisions sensibles, elles, gardent un point de contrôle humain — l'automatisation s'arrête là où le jugement commence.",
       keyPoints: [
         "E-mails, devis, comptes-rendus, relances, extraction de documents, reporting",
         "8 fonctions d'entreprise couvertes, du service client à la production",
-        "5 à 15 heures libérées par collaborateur et par semaine sur les postes concernés",
         "Point de contrôle humain conservé sur les décisions sensibles",
         "On part d'un irritant précis, pas d'un projet « IA » général",
       ],
       facts: [
         { figure: "8", label: "fonctions d'entreprise couvertes" },
-        { figure: "5-15 h", label: "libérées par semaine" },
         { figure: "2 sem", label: "pour une automatisation simple" },
       ],
       nuances: [
@@ -2229,7 +2181,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         { figure: "0", label: "refonte du SI nécessaire" },
         { figure: "5", label: "CRM et ERP couverts" },
         { figure: "6", label: "outils du quotidien connectés" },
-        { figure: "30 j", label: "de support après livraison" },
       ],
       nuances: [
         {
@@ -2252,7 +2203,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How do I integrate AI with my CRM or existing tools?",
       answer:
-        "AI integrates with your existing tools (CRM, ERP, email, document management, spreadsheets) via their APIs or connectors, without replacing everything. Axion-IA favours a gradual approach: we graft AI where it adds the most value, respecting your stack and security constraints. No need to overhaul your information system to benefit from AI.",
+        "AI integrates with your existing tools (CRM, ERP, email, document management, spreadsheets) via their APIs or connectors, without replacing everything. Axion-IA.com favours a gradual approach: we graft AI where it adds the most value, respecting your stack and security constraints. No need to overhaul your information system to benefit from AI.",
     },
   },
   {
@@ -2273,7 +2224,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "4", label: "familles de cas d'usage" },
         { figure: "0", label: "décision sensible sans humain" },
-        { figure: "30 j", label: "de support après livraison" },
       ],
       nuances: [
         {
@@ -2357,7 +2307,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is the difference between an AI agent and a chatbot?",
       answer:
-        "A chatbot answers questions in a conversation. An AI agent acts: it performs concrete tasks (processing an order, qualifying a lead, producing a report) using your tools and data, across several autonomous steps. The chatbot informs; the agent does the work. Axion-IA designs both depending on your real need, keeping a human in the loop for sensitive decisions.",
+        "A chatbot answers questions in a conversation. An AI agent acts: it performs concrete tasks (processing an order, qualifying a lead, producing a report) using your tools and data, across several autonomous steps. The chatbot informs; the agent does the work. Axion-IA.com designs both depending on your real need, keeping a human in the loop for sensitive decisions.",
     },
   },
   {
@@ -2422,7 +2372,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How do I upskill my teams on AI?",
       answer:
-        "Axion-IA hands-on sessions are practical, not theoretical: we start from your real business cases and your teams leave autonomous on tools they will use the next day. On-site or remote, we cover good habits, writing effective prompts, pitfalls to avoid (confidentiality, checking answers) and responsible use. The goal: teams that save time safely, not forgotten slides.",
+        "Axion-IA.com hands-on sessions are practical, not theoretical: we start from your real business cases and your teams leave autonomous on tools they will use the next day. On-site or remote, we cover good habits, writing effective prompts, pitfalls to avoid (confidentiality, checking answers) and responsible use. The goal: teams that save time safely, not forgotten slides.",
     },
   },
   {
@@ -2505,7 +2455,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What are the risks of AI in business and how do you manage them?",
       answer:
-        'The main risks are confidential data leaks, AI errors or "hallucinations", vendor lock-in, and non-compliance (GDPR, AI Act). You manage them with clear rules: choose data-respecting tools, never publish an AI output without human review on sensitive topics, log usage, and favour sovereign solutions when data is critical. Axion-IA frames these safeguards from the audit onward.',
+        'The main risks are confidential data leaks, AI errors or "hallucinations", vendor lock-in, and non-compliance (GDPR, AI Act). You manage them with clear rules: choose data-respecting tools, never publish an AI output without human review on sensitive topics, log usage, and favour sovereign solutions when data is critical. Axion-IA.com frames these safeguards from the audit onward.',
     },
   },
   {
@@ -2515,7 +2465,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment éviter les erreurs et hallucinations de l'IA ?",
       answer:
-        "Une hallucination, c'est une réponse fausse énoncée avec le même aplomb qu'une réponse juste. Le phénomène n'est pas un bug qu'un correctif ferait disparaître : il découle du fonctionnement même des modèles, qui composent la suite la plus plausible au lieu de consulter une base de vérité. Personne, aujourd'hui, ne peut vous promettre un assistant qui ne se trompe jamais.\n\nEn revanche, le risque se réduit fortement, et de façon vérifiable. Quatre leviers font l'essentiel du travail : ancrer l'IA sur vos propres documents validés plutôt que sur sa mémoire générale, exiger systématiquement les sources, maintenir une relecture humaine sur tout ce qui engage — juridique, financier, RH, communication externe — et mesurer la qualité dans le temps au lieu de la supposer acquise.\n\nBien cadrée, l'IA devient fiable pour de la production quotidienne. Livrée sans garde-fous à des équipes qu'on n'a pas formées, elle expose à l'erreur, et cette erreur sort avec votre signature. C'est précisément ce qu'Axion-IA installe : les usages, les contrôles et le réflexe de vérification.",
+        "Une hallucination, c'est une réponse fausse énoncée avec le même aplomb qu'une réponse juste. Le phénomène n'est pas un bug qu'un correctif ferait disparaître : il découle du fonctionnement même des modèles, qui composent la suite la plus plausible au lieu de consulter une base de vérité. Personne, aujourd'hui, ne peut vous promettre un assistant qui ne se trompe jamais.\n\nEn revanche, le risque se réduit fortement, et de façon vérifiable. Quatre leviers font l'essentiel du travail : ancrer l'IA sur vos propres documents validés plutôt que sur sa mémoire générale, exiger systématiquement les sources, maintenir une relecture humaine sur tout ce qui engage — juridique, financier, RH, communication externe — et mesurer la qualité dans le temps au lieu de la supposer acquise.\n\nBien cadrée, l'IA devient fiable pour de la production quotidienne. Livrée sans garde-fous à des équipes qu'on n'a pas formées, elle expose à l'erreur, et cette erreur sort avec votre signature. C'est précisément ce qu'Axion-IA.com installe : les usages, les contrôles et le réflexe de vérification.",
       keyPoints: [
         "Une hallucination est une réponse fausse énoncée avec assurance",
         "Ce n'est pas un bug passager : c'est inhérent au fonctionnement des modèles",
@@ -2566,7 +2516,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How do you avoid AI errors and hallucinations?",
       answer:
-        'A "hallucination" is a false answer presented confidently. You prevent it by grounding AI on your verified data (instead of its general memory), asking for sources, keeping human review on high-stakes topics, and measuring quality over time. Properly framed, AI becomes reliable for production; delivered without safeguards, it exposes you to error. That is exactly what Axion-IA puts in place.',
+        'A "hallucination" is a false answer presented confidently. You prevent it by grounding AI on your verified data (instead of its general memory), asking for sources, keeping human review on high-stakes topics, and measuring quality over time. Properly framed, AI becomes reliable for production; delivered without safeguards, it exposes you to error. That is exactly what Axion-IA.com puts in place.',
     },
   },
   {
@@ -2576,7 +2526,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'une IA souveraine ou européenne ?",
       answer:
-        "Une IA « souveraine » n'est pas un label : c'est une architecture où vous savez où vos données sont hébergées, qui les traite et sous quel cadre juridique. En pratique, cela va d'un service hébergé dans l'Union européenne jusqu'à des modèles open-source comme Llama ou Mistral installés sur vos propres serveurs, sans transfert incontrôlé hors UE.\n\nL'enjeu est de calibrer le niveau, pas de tout verrouiller. Quatre domaines justifient presque toujours le niveau le plus strict : la santé, le juridique, les ressources humaines et la R&D. Pour un compte-rendu de réunion interne, un service européen sérieux suffit ; pour un dossier patient ou un dépôt en cours, l'auto-hébergement se discute réellement.\n\nChez Axion-IA, l'hébergement des solutions déployées est européen par défaut (Hetzner, Francfort), l'arbitrage se pose au cadrage technique, et toute évolution de sous-traitant est notifiée trente jours avant. Le déploiement de modèles ouverts chez vous reste une option assumée quand la sensibilité l'exige.",
+        "Une IA « souveraine » n'est pas un label : c'est une architecture où vous savez où vos données sont hébergées, qui les traite et sous quel cadre juridique. En pratique, cela va d'un service hébergé dans l'Union européenne jusqu'à des modèles open-source comme Llama ou Mistral installés sur vos propres serveurs, sans transfert incontrôlé hors UE.\n\nL'enjeu est de calibrer le niveau, pas de tout verrouiller. Quatre domaines justifient presque toujours le niveau le plus strict : la santé, le juridique, les ressources humaines et la R&D. Pour un compte-rendu de réunion interne, un service européen sérieux suffit ; pour un dossier patient ou un dépôt en cours, l'auto-hébergement se discute réellement.\n\nChez Axion-IA.com, l'hébergement des solutions déployées est européen par défaut (Hetzner, Francfort), l'arbitrage se pose au cadrage technique, et toute évolution de sous-traitant est notifiée trente jours avant. Le déploiement de modèles ouverts chez vous reste une option assumée quand la sensibilité l'exige.",
       keyPoints: [
         "Savoir où sont vos données, qui les traite, sous quel cadre juridique",
         "Du service hébergé en UE jusqu'aux modèles ouverts installés chez vous",
@@ -2610,7 +2560,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "What is sovereign or European AI?",
       answer:
-        '"Sovereign" AI refers to solutions where your data stays hosted and processed within a controlled framework (Europe, or even your own servers), GDPR-compliant, with no uncontrolled transfer outside the EU. This is essential for sensitive data (health, legal, HR, R&D). Axion-IA designs architectures combining performance and sovereignty depending on your sensitivity level, up to on-premise deployments when needed.',
+        '"Sovereign" AI refers to solutions where your data stays hosted and processed within a controlled framework (Europe, or even your own servers), GDPR-compliant, with no uncontrolled transfer outside the EU. This is essential for sensitive data (health, legal, HR, R&D). Axion-IA.com designs architectures combining performance and sovereignty depending on your sensitivity level, up to on-premise deployments when needed.',
     },
   },
   {
@@ -2618,12 +2568,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     reviewedAt: "2026-08-12",
     related: ["comment-commencer", "duree-audit-ia", "livrables-audit-ia"],
     fr: {
-      question: "Comment se déroule une mission avec Axion-IA ?",
+      question: "Comment se déroule une mission avec Axion-IA.com ?",
       answer:
-        "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un appel de cadrage pour cerner le besoin, avec un devis sous 48 heures ouvrées. Viennent ensuite les quatre étapes : identifier, auditer, implémenter, mesurer.\n\nIdentifier, c'est une journée sur site : 3 à 5 process candidats, des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c'est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d'un document de 25 à 40 pages et d'un atelier de restitution. Implémenter, c'est six à huit semaines du cadrage technique à la mise en production, avec trente jours de support inclus. Mesurer, c'est revenir compter les heures et les coûts réellement économisés, sur des indicateurs convenus avant le déploiement.\n\nLa méthode est découplée du contrat long : vous pouvez vous arrêter à la fin de n'importe quelle étape, et le même intervenant senior vous suit du cadrage à la livraison.",
+        "En quatre temps, chacun produisant un livrable et chacun pouvant être le dernier. Tout commence par un Diagnostic IA pour cerner le besoin, avec un devis sous 48 heures ouvrées. Viennent ensuite les quatre étapes : identifier, auditer, implémenter, mesurer.\n\nIdentifier, c'est une journée sur site : 3 à 5 process candidats, des démonstrations sur vos données anonymisées, des quick-wins déployables sous trente jours, et une cartographie terrain en sortie. Auditer, c'est cinq jours pour chiffrer chaque opportunité et remettre un plan priorisé, sous forme d'un document de 25 à 40 pages et d'un atelier de restitution. Implémenter, c'est six à huit semaines du cadrage technique à la mise en production. Mesurer, c'est vous remettre les indicateurs convenus avant le déploiement, pour compter vous-même les heures et les coûts économisés.\n\nLa méthode est découplée du contrat long : vous pouvez vous arrêter à la fin de n'importe quelle étape, et le même intervenant senior vous suit du cadrage à la livraison.",
       keyPoints: [
         "Quatre temps séparés, un livrable concret à chaque étape",
-        "Appel de cadrage puis devis sous 48 h ouvrées",
+        "Diagnostic IA puis devis sous 48 h ouvrées",
         "Journée sur site, audit de 5 jours, mise en production en 6-8 semaines",
         "Chaque étape peut être la dernière : aucun engagement de durée imposé",
         "Le même intervenant senior du cadrage jusqu'à la livraison",
@@ -2632,7 +2582,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         { figure: "1 jour", label: "sur site pour identifier" },
         { figure: "5 j", label: "d'audit" },
         { figure: "6-8 sem.", label: "jusqu'à la production" },
-        { figure: "30 j", label: "de support inclus" },
       ],
       steps: [
         {
@@ -2648,12 +2597,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Implémenter",
           detail:
-            "Six à huit semaines : cadrage technique, prototype itératif, tests utilisateurs, déploiement progressif. Livrable : la solution en production, avec 30 jours de support.",
+            "Six à huit semaines : cadrage technique, prototype itératif, tests utilisateurs, déploiement progressif. Livrable : la solution en production.",
         },
         {
           title: "Mesurer",
           detail:
-            "Retour sur les indicateurs convenus avant le déploiement — heures et coûts économisés, impact qualitatif — et itération si une dérive de qualité apparaît. Livrable : le ROI mesuré.",
+            "Les indicateurs convenus avant le déploiement vous sont remis pour compter vous-même les heures et les coûts économisés, ainsi que l'impact qualitatif. Livrable : les indicateurs de mesure du ROI.",
         },
       ],
       nuances: [
@@ -2670,14 +2619,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le ROI est mesuré, pas promis",
           detail:
-            "Les indicateurs sont fixés avant le déploiement, ce qui rend le constat vérifiable des deux côtés. Axion-IA intervient au titre d'une obligation de moyens : aucune garantie de résultat n'est donnée.",
+            "Les indicateurs sont fixés avant le déploiement, ce qui rend le constat vérifiable des deux côtés. Axion-IA.com intervient au titre d'une obligation de moyens : aucune garantie de résultat n'est donnée.",
         },
       ],
     },
     en: {
-      question: "How does a mission with Axion-IA unfold?",
+      question: "How does a mission with Axion-IA.com unfold?",
       answer:
-        "A mission follows four simple steps: a first conversation to scope your need, an audit identifying high-ROI use cases, delivery (session, intervention or custom implementation), then support to embed usage and measure gains. You stay in control at every step, deliverables are concrete, and the goal remains measurable ROI — not a demo with no follow-up.",
+        "A mission follows four simple steps: a first conversation to scope your need, an audit identifying high-ROI use cases, delivery (session, intervention or custom implementation), then the indicators to measure the gains yourself. You stay in control at every step, deliverables are concrete, and the goal remains measurable ROI — not a demo with no result.",
     },
   },
   // ── Batch perfection FAQ 2026-05-31 #2 — secteurs, cas d'usage, comparatifs ────
@@ -2690,7 +2639,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment l'IA peut-elle aider un commerce ou un retailer ?",
       answer:
-        "Sur trois fronts très concrets, tous ancrés dans le quotidien d'un point de vente. D'abord la relation client : réponses aux questions fréquentes, traitement des avis en ligne, relances et fidélisation. Ensuite le catalogue : rédaction et mise à jour des descriptions produits, cohérence des fiches d'une référence à l'autre. Enfin le pilotage : lecture de vos historiques de vente, saisonnalité, anticipation des ruptures et repérage des références qui dorment en réserve.\n\nL'objectif n'est jamais de remplacer le contact humain, puisque c'est lui qui fait vendre, mais de libérer du temps administratif pour le rendre au conseil en rayon. Axion-IA observe en moyenne 5 à 15 heures libérées par collaborateur et par semaine après une formation et un déploiement.\n\nOn ne déploie pas tout d'un coup : on part d'un cas à fort impact, on le fait tourner sur vos vraies données, puis on étend au reste de l'enseigne.",
+        "Sur trois fronts très concrets, tous ancrés dans le quotidien d'un point de vente. D'abord la relation client : réponses aux questions fréquentes, traitement des avis en ligne, relances et fidélisation. Ensuite le catalogue : rédaction et mise à jour des descriptions produits, cohérence des fiches d'une référence à l'autre. Enfin le pilotage : lecture de vos historiques de vente, saisonnalité, anticipation des ruptures et repérage des références qui dorment en réserve.\n\nL'objectif n'est jamais de remplacer le contact humain, puisque c'est lui qui fait vendre, mais de libérer du temps administratif pour le rendre au conseil en rayon.\n\nOn ne déploie pas tout d'un coup : on part d'un cas à fort impact, on le fait tourner sur vos vraies données, puis on étend au reste de l'enseigne.",
       keyPoints: [
         "Relation client : avis en ligne, questions fréquentes, relances, fidélisation",
         "Catalogue : descriptions produits rédigées et tenues à jour",
@@ -2699,7 +2648,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Un premier cas à fort impact, mesuré, avant toute extension",
       ],
       facts: [
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "2-3", label: "cas d'usage pour démarrer" },
         { figure: "1 j", label: "d'audit IA au maximum" },
         { figure: "48 h", label: "ouvrées pour le devis" },
@@ -2768,7 +2716,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "2-3", label: "tâches ciblées en premier" },
         { figure: "1 j", label: "d'audit IA au maximum" },
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       steps: [
@@ -2857,7 +2804,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Brancher, puis former",
           detail:
-            "L'outillage se greffe sur votre logiciel de devis et votre messagerie existants. Une implémentation se déroule en 6 à 8 semaines, avec 30 jours de support inclus.",
+            "L'outillage se greffe sur votre logiciel de devis et votre messagerie existants. Une implémentation se déroule en 6 à 8 semaines.",
         },
       ],
       nuances: [
@@ -2895,7 +2842,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment l'IA aide-t-elle une agence immobilière ?",
       answer:
-        "Sur l'administratif et la prospection, qui mangent les journées d'un agent. L'IA rédige les annonces à partir des caractéristiques du bien et les décline pour chaque portail, qualifie les demandes entrantes avant qu'elles n'arrivent au téléphone, répond aux questions courantes en dehors des heures d'agence et automatise les relances, côté acquéreurs comme côté vendeurs.\n\nElle prépare aussi les éléments d'une estimation à partir de données de marché, met en forme les comptes-rendus de visite et assemble les pièces d'un dossier. Sur un mandat, ce sont autant d'heures rendues à la relation et à la négociation, c'est-à-dire à la partie du métier qui ne se délègue pas. Axion-IA observe en moyenne 5 à 15 heures libérées par collaborateur et par semaine après une formation et un déploiement.\n\nUn point de vigilance : une annonce et une estimation engagent l'agence. L'IA produit un premier jet, un professionnel valide avant publication.",
+        "Sur l'administratif et la prospection, qui mangent les journées d'un agent. L'IA rédige les annonces à partir des caractéristiques du bien et les décline pour chaque portail, qualifie les demandes entrantes avant qu'elles n'arrivent au téléphone, répond aux questions courantes en dehors des heures d'agence et automatise les relances, côté acquéreurs comme côté vendeurs.\n\nElle prépare aussi les éléments d'une estimation à partir de données de marché, met en forme les comptes-rendus de visite et assemble les pièces d'un dossier. Sur un mandat, ce sont autant d'heures rendues à la relation et à la négociation, c'est-à-dire à la partie du métier qui ne se délègue pas.\n\nUn point de vigilance : une annonce et une estimation engagent l'agence. L'IA produit un premier jet, un professionnel valide avant publication.",
       keyPoints: [
         "Annonces rédigées et déclinées portail par portail",
         "Demandes entrantes qualifiées avant d'arriver au téléphone",
@@ -2904,7 +2851,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Estimations et comptes-rendus de visite préparés, jamais publiés sans relecture",
       ],
       facts: [
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "2-3", label: "cas d'usage pour démarrer" },
         { figure: "1 j", label: "d'audit IA au maximum" },
         { figure: "48 h", label: "ouvrées pour le devis" },
@@ -2971,10 +2917,8 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Confidentialité posée en prérequis de conception, pas en option",
       ],
       facts: [
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "2-3", label: "cas d'usage pour démarrer" },
         { figure: "6-8 sem.", label: "pour une implémentation" },
-        { figure: "30 j", label: "de support après déploiement" },
       ],
       steps: [
         {
@@ -3040,7 +2984,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "3-5", label: "process passés au crible" },
         { figure: "6-8 sem.", label: "pour une implémentation" },
-        { figure: "30 j", label: "de support après déploiement" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       steps: [
@@ -3107,7 +3050,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "2-3", label: "cas d'usage pour démarrer" },
         { figure: "1 j", label: "d'audit IA au maximum" },
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       steps: [
@@ -3179,7 +3121,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         { figure: "5-8 sem", label: "mise en production" },
         { figure: "0", label: "ressaisie des pièces lues" },
         { figure: "2", label: "flux : production et lecture" },
-        { figure: "30 j", label: "de support inclus" },
       ],
       steps: [
         {
@@ -3446,7 +3387,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Trois critères : usages réels, suite bureautique en place, confidentialité",
         "Copilot côté Microsoft, Gemini côté Google, ChatGPT et Claude autonomes",
         "L'intégration à l'existant évite des mois de friction",
-        "Axion-IA est indépendant des éditeurs, sans partenariat commercial",
+        "Axion-IA.com est indépendant des éditeurs, sans partenariat commercial",
       ],
       facts: [
         { figure: "3", label: "critères qui décident" },
@@ -3496,7 +3437,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "ChatGPT, Copilot, Gemini, Claude : lequel choisir pour mon entreprise ?",
       answer:
-        "Il n'y a pas de « meilleur » outil dans l'absolu : le bon choix dépend de vos usages, de vos outils existants et de vos contraintes de confidentialité. Copilot s'intègre à l'écosystème Microsoft, Gemini à Google, Claude et ChatGPT excellent sur le raisonnement et la rédaction. Axion-IA est indépendant des éditeurs : on recommande l'outil adapté à VOTRE contexte, pas celui d'un partenariat.",
+        "Il n'y a pas de « meilleur » outil dans l'absolu : le bon choix dépend de vos usages, de vos outils existants et de vos contraintes de confidentialité. Copilot s'intègre à l'écosystème Microsoft, Gemini à Google, Claude et ChatGPT excellent sur le raisonnement et la rédaction. Axion-IA.com est indépendant des éditeurs : on recommande l'outil adapté à VOTRE contexte, pas celui d'un partenariat.",
     },
   },
   {
@@ -3593,7 +3534,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "L'IA est-elle objective ou peut-elle être biaisée ?",
       answer:
-        "Non, l'IA n'est pas objective, et mieux vaut le savoir avant de s'en servir. Un modèle reflète les données sur lesquelles il a été entraîné : il en reprend les angles morts, les stéréotypes et les déséquilibres, sans jamais signaler qu'il le fait. Il ne fabrique pas ses biais, il les hérite — puis les reformule dans une prose fluide et assurée, ce qui les rend d'autant plus difficiles à repérer.\n\nPour un usage professionnel, cela impose des garde-fous simples. Vérifier les sorties sur les sujets sensibles : recrutement, évaluation, juridique, crédit, tarification. Ne jamais déléguer une décision qui affecte une personne — l'IA prépare, l'humain tranche et assume. Documenter les usages, pour pouvoir expliquer plus tard comment une décision a été prise. Sur l'évaluation des personnes, le cadre réglementaire européen se durcit d'ailleurs nettement.\n\nBien encadrée, l'IA est un excellent assistant d'analyse et de rédaction. Elle ne doit jamais devenir un juge automatique. Axion-IA pose ces règles avec vos équipes au moment de la mise en place, pas après le premier incident.",
+        "Non, l'IA n'est pas objective, et mieux vaut le savoir avant de s'en servir. Un modèle reflète les données sur lesquelles il a été entraîné : il en reprend les angles morts, les stéréotypes et les déséquilibres, sans jamais signaler qu'il le fait. Il ne fabrique pas ses biais, il les hérite — puis les reformule dans une prose fluide et assurée, ce qui les rend d'autant plus difficiles à repérer.\n\nPour un usage professionnel, cela impose des garde-fous simples. Vérifier les sorties sur les sujets sensibles : recrutement, évaluation, juridique, crédit, tarification. Ne jamais déléguer une décision qui affecte une personne — l'IA prépare, l'humain tranche et assume. Documenter les usages, pour pouvoir expliquer plus tard comment une décision a été prise. Sur l'évaluation des personnes, le cadre réglementaire européen se durcit d'ailleurs nettement.\n\nBien encadrée, l'IA est un excellent assistant d'analyse et de rédaction. Elle ne doit jamais devenir un juge automatique. Axion-IA.com pose ces règles avec vos équipes au moment de la mise en place, pas après le premier incident.",
       keyPoints: [
         "Un modèle hérite des biais présents dans ses données d'entraînement",
         "Le style assuré rend ces biais nettement plus difficiles à repérer",
@@ -3632,7 +3573,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Mes données servent-elles à entraîner l'IA ?",
       answer:
-        "Cela dépend entièrement de l'offre utilisée, et c'est le premier réglage à vérifier. Sur les formules grand public gratuites, les conversations peuvent être réutilisées pour améliorer les modèles, parfois par défaut. Sur les offres professionnelles et les accès par API, les conditions prévoient généralement l'inverse — mais elles varient d'un éditeur à l'autre et changent au fil des versions : elles se lisent au moment du déploiement, pas une fois pour toutes.\n\nLa vérification tient en trois temps. Identifier précisément l'offre et le compte réellement utilisés. Ouvrir les paramètres de confidentialité pour désactiver ce qui doit l'être. Puis inscrire la règle retenue dans le cadre du projet. Lorsque Axion-IA traite des données personnelles pour votre compte, un accord de sous-traitance au titre de l'article 28 du RGPD précise ce qui est fait des données.\n\nC'est un point passé en revue systématiquement au cadrage : le choix de l'outil se fait aussi sur ce critère, et l'hébergement des solutions déployées reste européen par défaut.",
+        "Cela dépend entièrement de l'offre utilisée, et c'est le premier réglage à vérifier. Sur les formules grand public gratuites, les conversations peuvent être réutilisées pour améliorer les modèles, parfois par défaut. Sur les offres professionnelles et les accès par API, les conditions prévoient généralement l'inverse — mais elles varient d'un éditeur à l'autre et changent au fil des versions : elles se lisent au moment du déploiement, pas une fois pour toutes.\n\nLa vérification tient en trois temps. Identifier précisément l'offre et le compte réellement utilisés. Ouvrir les paramètres de confidentialité pour désactiver ce qui doit l'être. Puis inscrire la règle retenue dans le cadre du projet. Lorsque Axion-IA.com traite des données personnelles pour votre compte, un accord de sous-traitance au titre de l'article 28 du RGPD précise ce qui est fait des données.\n\nC'est un point passé en revue systématiquement au cadrage : le choix de l'outil se fait aussi sur ce critère, et l'hébergement des solutions déployées reste européen par défaut.",
       keyPoints: [
         "Tout dépend de l'offre : grand public gratuite, professionnelle ou API",
         "Les conditions varient selon l'éditeur et changent au fil des versions",
@@ -3669,9 +3610,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "Une offre professionnelle mal configurée reste mal configurée. Le réglage se constate sur le compte, pas sur la facture.",
         },
         {
-          title: "Ce n'est pas un engagement d'Axion-IA sur des outils tiers",
+          title: "Ce n'est pas un engagement d'Axion-IA.com sur des outils tiers",
           detail:
-            "Les conditions des éditeurs leur appartiennent et évoluent. Ce qu'Axion-IA apporte, c'est de les vérifier au cadrage et de vous dire précisément ce qu'elles prévoient.",
+            "Les conditions des éditeurs leur appartiennent et évoluent. Ce qu'Axion-IA.com apporte, c'est de les vérifier au cadrage et de vous dire précisément ce qu'elles prévoient.",
         },
         {
           title: "Entraînement et confidentialité ne se confondent pas",
@@ -3683,7 +3624,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Mes données servent-elles à entraîner l'IA ?",
       answer:
-        "Cela dépend de l'outil et de la formule. Avec les offres grand public gratuites, vos échanges peuvent parfois être réutilisés ; avec les offres professionnelles et API, les principaux fournisseurs s'engagent à ne pas entraîner leurs modèles sur vos données. C'est un point que nous vérifions systématiquement chez Axion-IA : on choisit des configurations où vos données restent les vôtres.",
+        "Cela dépend de l'outil et de la formule. Avec les offres grand public gratuites, vos échanges peuvent parfois être réutilisés ; avec les offres professionnelles et API, les principaux fournisseurs s'engagent à ne pas entraîner leurs modèles sur vos données. C'est un point que nous vérifions systématiquement chez Axion-IA.com : on choisit des configurations où vos données restent les vôtres.",
     },
   },
   {
@@ -3807,13 +3748,13 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quel audit IA pour une TPE ou une PME ?",
       answer:
-        "Cela dépend surtout de votre effectif. Une TPE (moins de 10 salariés) ou une petite entreprise jusqu'à 19 salariés — artisan, commerçant, profession libérale, indépendant — relève de l'audit sur place : une journée complète dans vos locaux, de 9 h à 17 h. On cartographie toute l'activité, on teste l'IA en direct sur deux ou trois de vos vrais cas, et le rapport de synthèse suit sous 48 heures ouvrées.\n\nUne PME s'oriente vers l'audit Ciblé quand un seul département est concerné — marketing, RH, opérations, finance, juridique ou support — sur trois à quatre semaines. Quand plusieurs services le sont, c'est l'audit Stratégique PME : deux à quatre services cartographiés sur cinq à six semaines, avec une roadmap 12-24 mois et une restitution en COMEX.\n\nDans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur — pas un rapport théorique. Un appel de cadrage permet de choisir le bon niveau avant tout devis : c'est le point de départ le plus sûr pour démarrer l'IA sans se disperser.",
+        "Cela dépend surtout de votre effectif. Une TPE (moins de 10 salariés) ou une petite entreprise jusqu'à 19 salariés — artisan, commerçant, profession libérale, indépendant — relève de l'audit sur place : une journée complète dans vos locaux, de 9 h à 17 h. On cartographie toute l'activité, on teste l'IA en direct sur deux ou trois de vos vrais cas, et le rapport de synthèse suit sous 48 heures ouvrées.\n\nUne PME s'oriente vers l'audit Ciblé quand un seul département est concerné — marketing, RH, opérations, finance, juridique ou support — sur trois à quatre semaines. Quand plusieurs services le sont, c'est l'audit Stratégique PME : deux à quatre services cartographiés sur cinq à six semaines, avec une roadmap 12-24 mois et une restitution en COMEX.\n\nDans tous les cas, vous repartez avec une feuille de route priorisée et chiffrée, calibrée sur votre taille et votre secteur — pas un rapport théorique. Un Diagnostic IA permet de choisir le bon niveau avant tout devis : c'est le point de départ le plus sûr pour démarrer l'IA sans se disperser.",
       keyPoints: [
         "TPE et petites entreprises jusqu'à 19 salariés : audit sur place, 1 journée complète dans vos locaux",
         "PME, un seul département concerné : audit Ciblé, 3 à 4 semaines",
         "PME, plusieurs services : Stratégique PME, 5 à 6 semaines et roadmap 12-24 mois",
         "Rapport de synthèse sous 48 h ouvrées pour l'audit sur place",
-        "Un appel de cadrage fixe le bon niveau avant tout devis",
+        "Un Diagnostic IA fixe le bon niveau avant tout devis",
       ],
       facts: [
         { figure: "1-19", label: "salariés pour l'audit TPE" },
@@ -3823,7 +3764,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
       steps: [
         {
-          title: "L'appel de cadrage",
+          title: "Le Diagnostic IA",
           detail:
             "Un échange court pour décrire votre contexte et votre périmètre prioritaire. C'est là que se choisit le niveau d'audit adapté à votre taille.",
         },
@@ -3859,7 +3800,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Quel audit IA pour une TPE ou une PME ?",
       answer:
-        "L'audit IA Axion-IA s'adapte aux TPE et PME : en une demi-journée à une journée, on cartographie vos processus, on identifie les cas d'usage IA les plus rentables pour votre taille et votre secteur, et on chiffre le ROI. Vous repartez avec une feuille de route concrète et priorisée — pas un rapport théorique. C'est le point de départ idéal pour démarrer l'IA sans se disperser.",
+        "L'audit IA Axion-IA.com s'adapte aux TPE et PME : en une demi-journée à une journée, on cartographie vos processus, on identifie les cas d'usage IA les plus rentables pour votre taille et votre secteur, et on chiffre le ROI. Vous repartez avec une feuille de route concrète et priorisée — pas un rapport théorique. C'est le point de départ idéal pour démarrer l'IA sans se disperser.",
     },
   },
   {
@@ -3869,13 +3810,13 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'un audit de maturité IA d'entreprise ?",
       answer:
-        "C'est l'évaluation de votre point de départ, avant toute décision d'investissement. Un audit de maturité IA regarde cinq choses : les outils d'IA déjà utilisés dans l'entreprise, y compris les usages informels que personne n'a déclarés ; le niveau réel des équipes ; la qualité et l'accessibilité de vos données ; les processus automatisables ; et votre conformité, RGPD comme AI Act 2026.\n\nIl en sort une photographie objective de votre situation et les prochaines étapes prioritaires. L'intérêt est d'éviter deux erreurs symétriques : investir dans des outils que personne n'utilisera parce que le niveau des équipes n'y est pas, ou lancer une automatisation sur des données trop dispersées pour être exploitables.\n\nChez Axion-IA, cette évaluation n'est pas une prestation séparée : elle constitue la première phase de l'audit IA, quel que soit le niveau retenu. Les entretiens terrain et la collecte documentaire servent d'abord à situer votre maturité, avant de scorer les opportunités par ROI estimé et complexité technique. Un appel de cadrage permet de dimensionner le périmètre à couvrir.",
+        "C'est l'évaluation de votre point de départ, avant toute décision d'investissement. Un audit de maturité IA regarde cinq choses : les outils d'IA déjà utilisés dans l'entreprise, y compris les usages informels que personne n'a déclarés ; le niveau réel des équipes ; la qualité et l'accessibilité de vos données ; les processus automatisables ; et votre conformité, RGPD comme AI Act 2026.\n\nIl en sort une photographie objective de votre situation et les prochaines étapes prioritaires. L'intérêt est d'éviter deux erreurs symétriques : investir dans des outils que personne n'utilisera parce que le niveau des équipes n'y est pas, ou lancer une automatisation sur des données trop dispersées pour être exploitables.\n\nChez Axion-IA.com, cette évaluation n'est pas une prestation séparée : elle constitue la première phase de l'audit IA, quel que soit le niveau retenu. Les entretiens terrain et la collecte documentaire servent d'abord à situer votre maturité, avant de scorer les opportunités par ROI estimé et complexité technique. Un Diagnostic IA permet de dimensionner le périmètre à couvrir.",
       keyPoints: [
         "Cinq dimensions : outils en place, niveau des équipes, données, processus, conformité",
         "Les usages informels comptent autant que les outils officiels",
         "Une photographie objective de votre point de départ, pas un classement",
         "Évite d'investir dans des outils que personne n'utilisera",
-        "Première phase de l'audit IA Axion-IA, pas une prestation séparée",
+        "Première phase de l'audit IA Axion-IA.com, pas une prestation séparée",
       ],
       facts: [
         { figure: "5", label: "dimensions évaluées" },
@@ -3896,7 +3837,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Ce n'est pas une prestation distincte",
           detail:
-            "L'évaluation de maturité est intégrée à la première phase de chaque audit IA Axion-IA. Il n'y a pas de format « maturité » à commander séparément.",
+            "L'évaluation de maturité est intégrée à la première phase de chaque audit IA Axion-IA.com. Il n'y a pas de format « maturité » à commander séparément.",
         },
       ],
     },
@@ -3913,7 +3854,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Combien coûte un audit IA pour une entreprise ?",
       answer:
-        "Les audits sont chiffrés sur devis, selon la taille et le périmètre, sans prix caché. Quatre formats existent : l'audit sur place pour une TPE, une journée complète dans vos locaux ; l'audit Ciblé sur un département ; les audits Stratégiques, PME comme ETI.\n\nCe qui fait varier le montant, ce n'est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d'entretiens terrain, la profondeur des livrables, et la présence ou non d'un volet gouvernance. Un département simple traité à distance et un groupe multi-BU ne mobilisent pas le même travail.\n\nLe devis détaillé arrive sous 48 heures ouvrées après l'appel de cadrage, et il est ferme : vous savez exactement ce que vous payez, et pourquoi, avant tout engagement. Pour les groupes très grands, une phase de cadrage précède le devis afin de figer le périmètre.",
+        "Les audits sont chiffrés sur devis, selon la taille et le périmètre, sans prix caché. Quatre formats existent : l'audit sur place pour une TPE, une journée complète dans vos locaux ; l'audit Ciblé sur un département ; les audits Stratégiques, PME comme ETI.\n\nCe qui fait varier le montant, ce n'est pas votre effectif en soi mais le périmètre réel : le nombre de services cartographiés, le nombre d'entretiens terrain, la profondeur des livrables, et la présence ou non d'un volet gouvernance. Un département simple traité à distance et un groupe multi-BU ne mobilisent pas le même travail.\n\nLe devis détaillé arrive sous 48 heures ouvrées après le Diagnostic IA, et il est ferme : vous savez exactement ce que vous payez, et pourquoi, avant tout engagement. Pour les groupes très grands, une phase de cadrage précède le devis afin de figer le périmètre.",
       keyPoints: [
         "Les audits sont chiffrés sur devis, selon la taille et le périmètre",
         "Audit sur place pour une TPE : une journée dans vos locaux",
@@ -3947,7 +3888,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Combien coûte un audit IA pour une entreprise ?",
       answer:
-        "Axion-IA chiffre l'audit IA sur devis, selon le format (audit flash sur site ou audit approfondi) et le périmètre, avec un devis détaillé sous 48 h ouvrées. L'investissement reste modeste face au temps gagné identifié, et certains diagnostics peuvent être partiellement co-financés (France Num, BPI, subventions régionales) selon votre profil.",
+        "Axion-IA.com chiffre l'audit IA sur devis, selon le format (audit flash sur site ou audit approfondi) et le périmètre, avec un devis détaillé sous 48 h ouvrées. L'investissement reste modeste face au temps gagné identifié, et certains diagnostics peuvent être partiellement co-financés (France Num, BPI, subventions régionales) selon votre profil.",
     },
   },
   {
@@ -3957,22 +3898,22 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se passe un premier diagnostic IA ?",
       answer:
-        "Tout commence par un appel de cadrage, court et sans engagement : vous décrivez votre activité, vos irritants et vos objectifs, et on détermine ensemble le niveau adapté. Le diagnostic lui-même, c'est l'audit IA — une prestation à part entière, avec livrable écrit.\n\nIl se déroule ensuite en trois temps. On observe vos processus et vos outils tels qu'ils fonctionnent réellement, en entretiens terrain ou sur une journée complète dans vos locaux pour une TPE. On repère les tâches chronophages automatisables et on teste l'IA en direct sur deux ou trois de vos vrais cas, jamais sur une démonstration générique. On identifie enfin les cas d'usage à fort impact pour démarrer vite, chacun scoré par ROI estimé et complexité technique.\n\nVous ressortez avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions : ce qui s'active tout de suite, ce qui peut attendre, ce qu'il vaut mieux abandonner. Le plan est rédigé pour que vos équipes puissent l'exécuter seules.",
+        "Tout commence par un Diagnostic IA, court et sans engagement : vous décrivez votre activité, vos irritants et vos objectifs, et on détermine ensemble le niveau adapté. L'analyse elle-même, c'est l'audit IA — une prestation à part entière, avec livrable écrit.\n\nIl se déroule ensuite en trois temps. On observe vos processus et vos outils tels qu'ils fonctionnent réellement, en entretiens terrain ou sur une journée complète dans vos locaux pour une TPE. On repère les tâches chronophages automatisables et on teste l'IA en direct sur deux ou trois de vos vrais cas, jamais sur une démonstration générique. On identifie enfin les cas d'usage à fort impact pour démarrer vite, chacun scoré par ROI estimé et complexité technique.\n\nVous ressortez avec des actions concrètes et un ordre de priorité clair, pas une liste de bonnes intentions : ce qui s'active tout de suite, ce qui peut attendre, ce qu'il vaut mieux abandonner. Le plan est rédigé pour que vos équipes puissent l'exécuter seules.",
       keyPoints: [
-        "Un appel de cadrage d'abord, pour caler le périmètre et le niveau",
-        "Le diagnostic lui-même, c'est l'audit IA — une prestation à part entière",
+        "Un Diagnostic IA d'abord, pour caler le périmètre et le niveau",
+        "L'analyse elle-même, c'est l'audit IA — une prestation à part entière",
         "Observation des processus réels, y compris les procédures orales",
         "2 à 3 cas d'usage à fort impact testés en direct sur vos vrais dossiers",
         "En sortie : des actions classées par priorité, ROI et complexité",
       ],
       facts: [
-        { figure: "3", label: "temps du diagnostic" },
+        { figure: "3", label: "temps de l'audit" },
         { figure: "2-3", label: "cas d'usage prioritaires" },
         { figure: "1 j", label: "sur site pour une TPE" },
       ],
       steps: [
         {
-          title: "L'appel de cadrage",
+          title: "Le Diagnostic IA",
           detail:
             "Vous décrivez votre activité, vos irritants et vos objectifs. On en déduit le périmètre prioritaire et le niveau d'audit adapté à votre taille.",
         },
@@ -3994,9 +3935,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
       nuances: [
         {
-          title: "L'appel de cadrage n'est pas le diagnostic",
+          title: "Le Diagnostic IA n'est pas l'audit",
           detail:
-            "L'appel sert à caler le périmètre et le bon niveau. Le diagnostic lui-même, c'est l'audit IA : une intervention sur le terrain avec un livrable écrit.",
+            "Ce rendez-vous de 45 minutes sert à caler le périmètre et le bon niveau. L'analyse elle-même, c'est l'audit IA : une intervention sur le terrain avec un livrable écrit.",
         },
         {
           title: "Ce n'est pas un questionnaire à remplir",
@@ -4078,7 +4019,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Comment se passe une formation IA en entreprise ?",
       answer:
-        "La formation IA Axion-IA est 100 % pratique et adaptée à vos métiers : on part de vos cas réels, pas de théorie. Sur site ou à distance, vos équipes manipulent les outils, apprennent à rédiger des prompts efficaces, à vérifier les réponses et à travailler en sécurité (confidentialité des données). Elles repartent autonomes et opérationnelles dès le lendemain, avec des gains de temps mesurables sur leurs tâches quotidiennes.",
+        "La formation IA Axion-IA.com est 100 % pratique et adaptée à vos métiers : on part de vos cas réels, pas de théorie. Sur site ou à distance, vos équipes manipulent les outils, apprennent à rédiger des prompts efficaces, à vérifier les réponses et à travailler en sécurité (confidentialité des données). Elles repartent autonomes et opérationnelles dès le lendemain, avec des gains de temps mesurables sur leurs tâches quotidiennes.",
     },
   },
   {
@@ -4088,7 +4029,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Proposez-vous une formation ChatGPT ou Claude pour les entreprises ?",
       answer:
-        "Oui, et sans se limiter à un seul éditeur. Les formations Axion-IA font pratiquer côte à côte les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — pour que chacun sache lequel choisir selon le besoin, plutôt que d'apprendre par cœur les menus d'un produit. Le reste du paysage (Microsoft Copilot, Mistral, Perplexity, Midjourney, Sora, HeyGen) est situé en panorama, pour savoir à quoi sert quoi, sans être manipulé en séance.\n\nLe contenu va au-delà de la prise en main : formuler une demande structurée avec la méthode AXION, construire des prompts réutilisables sur ses tâches récurrentes, créer ses propres assistants, vérifier une production avant de la diffuser, et savoir quelles données ne se soumettent jamais.\n\nCe parti pris d'indépendance a une raison simple : les modèles changent vite. Une compétence attachée à un seul produit se périme avec lui ; une méthode de formulation et de vérification, non. Les sessions se tiennent en intra, en groupe de 2 à 15 personnes, sur site ou à distance, de la demi-journée de 4 heures aux parcours de 2 journées.",
+        "Oui, et sans se limiter à un seul éditeur. Les formations Axion-IA.com font pratiquer côte à côte les trois assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — pour que chacun sache lequel choisir selon le besoin, plutôt que d'apprendre par cœur les menus d'un produit. Le reste du paysage (Microsoft Copilot, Mistral, Perplexity, Midjourney, Sora, HeyGen) est situé en panorama, pour savoir à quoi sert quoi, sans être manipulé en séance.\n\nLe contenu va au-delà de la prise en main : formuler une demande structurée avec la méthode AXION, construire des prompts réutilisables sur ses tâches récurrentes, créer ses propres assistants, vérifier une production avant de la diffuser, et savoir quelles données ne se soumettent jamais.\n\nCe parti pris d'indépendance a une raison simple : les modèles changent vite. Une compétence attachée à un seul produit se périme avec lui ; une méthode de formulation et de vérification, non. Les sessions se tiennent en intra, en groupe de 2 à 15 personnes, sur site ou à distance, de la demi-journée de 4 heures aux parcours de 2 journées.",
       keyPoints: [
         "ChatGPT, Claude et Gemini pratiqués côte à côte, sur vos propres cas",
         "Copilot, Mistral, Perplexity et les outils d'image ou de vidéo situés en panorama",
@@ -4123,7 +4064,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Proposez-vous une formation ChatGPT ou Claude pour les entreprises ?",
       answer:
-        "Oui. Axion-IA forme vos équipes à l'usage professionnel des IA génératives (ChatGPT, Claude, Copilot, Gemini) selon vos outils et vos besoins. On va au-delà des bases : prompts métier efficaces, automatisations concrètes, bonnes pratiques de confidentialité et vérification des réponses. La formation est indépendante des éditeurs : on vous apprend à utiliser l'outil le plus adapté à votre contexte, pas à dépendre d'un seul.",
+        "Oui. Axion-IA.com forme vos équipes à l'usage professionnel des IA génératives (ChatGPT, Claude, Copilot, Gemini) selon vos outils et vos besoins. On va au-delà des bases : prompts métier efficaces, automatisations concrètes, bonnes pratiques de confidentialité et vérification des réponses. La formation est indépendante des éditeurs : on vous apprend à utiliser l'outil le plus adapté à votre contexte, pas à dépendre d'un seul.",
     },
   },
   {
@@ -4227,14 +4168,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le tarif du 1-to-1 dépend du profil accompagné",
           detail:
-            "Journée avec le dirigeant : {{price:intervention-dirigeants|flat}}. Journée avec un collaborateur : {{price:intervention-membre-equipe|flat}}. Le devis suit sous 48 h ouvrées.",
+            "Prestation sur devis. Un Diagnostic IA de 45 minutes permet de trancher, et le devis suit sous 48 h ouvrées.",
         },
       ],
     },
     en: {
       question: "Existe-t-il une formation IA pour dirigeants et managers ?",
       answer:
-        "Oui. Axion-IA propose des formations et un accompagnement IA dédiés aux dirigeants, DG, DRH et managers : comment intégrer l'IA dans son quotidien (préparation de réunions, analyse, rédaction stratégique, veille), comment cadrer une démarche IA dans son entreprise, et comment piloter sans être expert technique. L'objectif est double : gagner du temps personnellement et savoir conduire la transformation IA de ses équipes.",
+        "Oui. Axion-IA.com propose des formations et un accompagnement IA dédiés aux dirigeants, DG, DRH et managers : comment intégrer l'IA dans son quotidien (préparation de réunions, analyse, rédaction stratégique, veille), comment cadrer une démarche IA dans son entreprise, et comment piloter sans être expert technique. L'objectif est double : gagner du temps personnellement et savoir conduire la transformation IA de ses équipes.",
     },
   },
   {
@@ -4248,7 +4189,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Qu'est-ce qu'une implémentation IA sur mesure ?",
       answer:
-        "C'est la conception et le déploiement d'une solution IA calée sur vos processus, et non sur ceux d'un logiciel du marché : automatisation d'un workflow, agent métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes de sécurité et de RGPD.\n\nLe déroulé est toujours le même : cadrage technique et ateliers métier, développement par sprints courts avec des démos régulières, recette puis mise en production dans vos outils, enfin une phase de suivi. Comptez six à huit semaines pour la majorité des cas, avec trente jours de support correctif inclus à la livraison. Pas d'effet tunnel : vous voyez la solution prendre forme à chaque sprint.\n\nÀ la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Aucun abonnement n'est imposé et la maintenance reste optionnelle. C'est le même intervenant senior qui cadre le besoin et qui livre la solution, sans passage de relais entre un avant-vente et une équipe de production.",
+        "C'est la conception et le déploiement d'une solution IA calée sur vos processus, et non sur ceux d'un logiciel du marché : automatisation d'un workflow, agent métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes de sécurité et de RGPD.\n\nLe déroulé est toujours le même : cadrage technique et ateliers métier, développement par sprints courts avec des démos régulières, recette puis mise en production dans vos outils, enfin la livraison. Comptez six à huit semaines pour la majorité des cas. Pas d'effet tunnel : vous voyez la solution prendre forme à chaque sprint.\n\nÀ la fin, le code et la documentation vous sont livrés, et vos équipes sont formées pour rester autonomes. Aucun abonnement n'est imposé et la maintenance reste optionnelle. C'est le même intervenant senior qui cadre le besoin et qui livre la solution, sans passage de relais entre un avant-vente et une équipe de production.",
       keyPoints: [
         "Une solution calée sur vos processus, pas un outil générique adapté",
         "Sprints courts, démos régulières, validation métier à chaque étape",
@@ -4260,7 +4201,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         { figure: "6-8 sem", label: "du cadrage à la production" },
         { figure: "1 sem", label: "de cadrage technique" },
         { figure: "3-5", label: "opérationnels en phase de test" },
-        { figure: "30 j", label: "de support inclus" },
       ],
       steps: [
         {
@@ -4279,9 +4219,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
             "Tests utilisateurs par trois à cinq opérationnels, corrections, puis passage en production dans vos outils. Le code et la documentation vous sont remis.",
         },
         {
-          title: "Suivi et évolution",
+          title: "Évolution",
           detail:
-            "Trente jours de support correctif sont inclus pour les ajustements. Ensuite, vous faites évoluer à la demande, sans maintenance imposée.",
+            "Le code et la documentation vous sont livrés. Ensuite, vous faites évoluer à la demande, sans maintenance imposée.",
         },
       ],
       nuances: [
@@ -4305,7 +4245,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Qu'est-ce qu'une implémentation IA sur mesure ?",
       answer:
-        "L'implémentation IA sur mesure consiste à concevoir et déployer une solution IA adaptée à VOS processus : automatisation d'un workflow, agent IA métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes (sécurité, RGPD). Axion-IA livre une solution opérationnelle, testée et documentée, avec un accompagnement pour l'ancrer durablement.",
+        "L'implémentation IA sur mesure consiste à concevoir et déployer une solution IA adaptée à VOS processus : automatisation d'un workflow, agent IA métier, traitement documentaire, assistant interne, intégration à vos outils existants. Contrairement à un outil générique, elle épouse votre façon de travailler et vos contraintes (sécurité, RGPD). Axion-IA.com livre une solution opérationnelle, testée et documentée, avec une documentation pour que vos équipes l'exploitent.",
     },
   },
   {
@@ -4348,7 +4288,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Mesurer",
           detail:
-            "On revient compter ce que ça a rapporté, sur les indicateurs convenus au départ : heures et coûts économisés, impact qualitatif. Itération si une dérive apparaît.",
+            "Les indicateurs convenus au départ vous sont remis pour compter vous-même ce que ça rapporte : heures et coûts économisés, impact qualitatif.",
         },
       ],
       nuances: [
@@ -4382,7 +4322,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Peut-on créer un chatbot ou un assistant IA pour mon entreprise ?",
       answer:
-        "Oui, et branché sur vos propres contenus. Axion-IA conçoit des assistants et chatbots IA sur mesure : réponse aux clients hors horaires, support interne pour vos équipes, assistant commercial ou documentaire. Contrairement à un chatbot générique, il répond à partir de vos informations réelles — procédures, fiches produits, base d'articles — et cite le document d'où vient sa réponse.\n\nC'est ce qui règle la question des réponses inventées : l'assistant puise uniquement dans votre base de connaissances indexée. Quand l'information n'y figure pas, il le dit et bascule vers un humain selon des règles d'escalade fixées au cadrage. Les échanges et les documents indexés sont hébergés dans l'UE par défaut, et le modèle retenu peut être contraint pour exclure toute réutilisation de vos conversations à des fins d'entraînement.\n\nLa connaissance vit dans vos documents, pas dans le code : vous mettez à jour une procédure, l'assistant en tient compte après ré-indexation, sans nous solliciter. Un même moteur alimente tous les canaux — site, Slack, Teams, messagerie — donc vous ne maintenez qu'une seule base.",
+        "Oui, et branché sur vos propres contenus. Axion-IA.com conçoit des assistants et chatbots IA sur mesure : réponse aux clients hors horaires, support interne pour vos équipes, assistant commercial ou documentaire. Contrairement à un chatbot générique, il répond à partir de vos informations réelles — procédures, fiches produits, base d'articles — et cite le document d'où vient sa réponse.\n\nC'est ce qui règle la question des réponses inventées : l'assistant puise uniquement dans votre base de connaissances indexée. Quand l'information n'y figure pas, il le dit et bascule vers un humain selon des règles d'escalade fixées au cadrage. Les échanges et les documents indexés sont hébergés dans l'UE par défaut, et le modèle retenu peut être contraint pour exclure toute réutilisation de vos conversations à des fins d'entraînement.\n\nLa connaissance vit dans vos documents, pas dans le code : vous mettez à jour une procédure, l'assistant en tient compte après ré-indexation, sans nous solliciter. Un même moteur alimente tous les canaux — site, Slack, Teams, messagerie — donc vous ne maintenez qu'une seule base.",
       keyPoints: [
         "Répond sur vos documents et cite l'origine de chaque réponse",
         "Dit qu'il ne sait pas et passe la main plutôt que d'inventer",
@@ -4438,7 +4378,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Peut-on créer un chatbot ou un assistant IA pour mon entreprise ?",
       answer:
-        "Oui. Axion-IA conçoit des assistants et chatbots IA sur mesure, branchés sur VOS contenus et vos données : réponse aux clients 24/7, support interne pour vos équipes, assistant commercial ou documentaire. Contrairement à un chatbot générique, il répond à partir de vos informations réelles, avec un cadre de confidentialité maîtrisé. On garde l'humain dans la boucle pour les cas sensibles.",
+        "Oui. Axion-IA.com conçoit des assistants et chatbots IA sur mesure, branchés sur VOS contenus et vos données : réponse aux clients 24/7, support interne pour vos équipes, assistant commercial ou documentaire. Contrairement à un chatbot générique, il répond à partir de vos informations réelles, avec un cadre de confidentialité maîtrisé. On garde l'humain dans la boucle pour les cas sensibles.",
     },
   },
   {
@@ -4516,7 +4456,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       "integration-ia-site-existant",
     ],
     fr: {
-      question: "Axion-IA crée-t-il des sites web augmentés à l'IA ?",
+      question: "Axion-IA.com crée-t-il des sites web augmentés à l'IA ?",
       answer:
         "Oui : les sites web et plateformes SaaS augmentés à l'IA font partie des cinq prestations du catalogue. On conçoit des sites où l'IA est intégrée dès la conception plutôt qu'ajoutée en fin de projet : assistant conversationnel ancré sur vos contenus, recherche sémantique, génération et personnalisation éditoriale, qualification automatique des visiteurs, agents capables de déclencher des actions dans vos outils. La stack suit vos objectifs — Next.js, Nuxt, Laravel, Symfony, Django, Rails ou le CMS que vous utilisez déjà — et jamais l'inverse.\n\nUne plateforme complète sur mesure avec IA intégrée se construit en 6 à 12 semaines, en forfait fixe : pas de régie, pas de dépassement. Ordre de grandeur publié pour le développement web : {{price:codage-web|full}} ; au-delà, le chiffrage se fait au périmètre après cadrage. Toute la chaîne est hébergée en Union européenne et conforme au RGPD. Enfin, vous restez propriétaire de l'ensemble — code source, bases de données, modèles, configurations, livrés dans votre infrastructure : si vous nous quittez, la plateforme continue de fonctionner.",
       keyPoints: [
@@ -4529,14 +4469,13 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "6-12", label: "semaines pour une plateforme" },
         { figure: "2-3", label: "semaines pour un chatbot" },
-        { figure: "30 j", label: "de support inclus" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       steps: [
         {
           title: "Cadrage et arbitrage",
           detail:
-            "Une trentaine de minutes pour trancher la vraie question : construire une base neuve ou augmenter l'existant. Le devis détaillé suit sous 48 h ouvrées.",
+            "45 minutes pour trancher la vraie question : construire une base neuve ou augmenter l'existant. Le devis détaillé suit sous 48 h ouvrées.",
         },
         {
           title: "Conception et choix de stack",
@@ -4550,8 +4489,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         },
         {
           title: "Mise en production et suite",
-          detail:
-            "Livraison dans votre infrastructure, avec 30 jours de support inclus. Au-delà, un contrat de maintenance reste optionnel.",
+          detail: "Livraison dans votre infrastructure. Un contrat de maintenance reste optionnel.",
         },
       ],
       nuances: [
@@ -4573,9 +4511,9 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       ],
     },
     en: {
-      question: "Axion-IA crée-t-il des sites web augmentés à l'IA ?",
+      question: "Axion-IA.com crée-t-il des sites web augmentés à l'IA ?",
       answer:
-        "Oui. Axion-IA conçoit des sites web et plateformes augmentés à l'intelligence artificielle : assistant de navigation, recherche intelligente, génération et personnalisation de contenu, qualification automatique des visiteurs, chatbot intégré. L'IA n'est pas un gadget posé par-dessus : elle est pensée pour convertir et faire gagner du temps. On part de vos objectifs business et on construit un site rapide, moderne et réellement utile.",
+        "Oui. Axion-IA.com conçoit des sites web et plateformes augmentés à l'intelligence artificielle : assistant de navigation, recherche intelligente, génération et personnalisation de contenu, qualification automatique des visiteurs, chatbot intégré. L'IA n'est pas un gadget posé par-dessus : elle est pensée pour convertir et faire gagner du temps. On part de vos objectifs business et on construit un site rapide, moderne et réellement utile.",
     },
   },
   {
@@ -4589,17 +4527,16 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Développez-vous des applications ou SaaS augmentés à l'IA sur mesure ?",
       answer:
-        "Oui, avec l'IA au cœur du produit et non greffée à la fin : agents autonomes capables d'agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n'est d'ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l'augmenter va plus vite et coûte moins cher. Si elle a plus de cinq ans, résiste aux évolutions ou n'expose aucune API, repartir sur une base IA-native est souvent plus rentable à dix-huit mois. On tranche avec vous dès le premier appel, quitte à vous dire que le projet neuf n'est pas justifié.\n\nLe développement se fait en forfait fixe sur un périmètre écrit — pas de régie. Comptez 6 à 12 semaines pour une plateforme complète, puis 30 jours de support inclus après la mise en production ; au-delà, la maintenance est optionnelle : {{price:maintenance-standard|full}}. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
+        "Oui, avec l'IA au cœur du produit et non greffée à la fin : agents autonomes capables d'agir, automatisation des processus métier répétitifs, recherche sémantique, analyse de données, génération de contenu. La question préalable n'est d'ailleurs pas technique mais économique. Si votre plateforme actuelle fonctionne et expose une API, l'augmenter va plus vite et coûte moins cher. Si elle a plus de cinq ans, résiste aux évolutions ou n'expose aucune API, repartir sur une base IA-native est souvent plus rentable à dix-huit mois. On tranche avec vous dès le premier appel, quitte à vous dire que le projet neuf n'est pas justifié.\n\nLe développement se fait en forfait fixe sur un périmètre écrit — pas de régie. Comptez 6 à 12 semaines pour une plateforme complète, puis la livraison à la mise en production ; une maintenance optionnelle existe : {{price:maintenance-standard|full}}. Sécurité, RGPD et souveraineté des données sont traités comme des contraintes de conception : hébergement en Union européenne, et code, bases et modèles livrés dans votre infrastructure.",
       keyPoints: [
         "IA-native : agents, automatisations et recherche sémantique intégrés dès la conception",
         "Arbitrage honnête entre augmenter l'existant et repartir d'une base neuve",
         "6 à 12 semaines en forfait fixe, sur un périmètre écrit",
-        "30 jours de support inclus, maintenance ensuite optionnelle",
+        "Livraison à la mise en production, maintenance optionnelle sur devis",
         "Hébergement UE, code et données livrés chez vous",
       ],
       facts: [
         { figure: "6-12", label: "semaines de développement" },
-        { figure: "30 j", label: "de support inclus" },
         { figure: "4 h", label: "par mois de maintenance" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
@@ -4622,12 +4559,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Mise en production et transfert",
           detail:
-            "Déploiement dans votre infrastructure, transfert de compétences à vos équipes, 30 jours de support inclus. La maintenance reste ensuite un choix.",
+            "Déploiement dans votre infrastructure, transfert de compétences à vos équipes. La maintenance reste un choix.",
         },
       ],
       nuances: [
         {
-          title: "Ce n'est pas un logiciel Axion-IA loué",
+          title: "Ce n'est pas un logiciel Axion-IA.com loué",
           detail:
             "Vous ne payez pas un abonnement pour accéder à votre propre outil. Code, bases et modèles sont livrés chez vous, et la plateforme continue de fonctionner sans nous.",
         },
@@ -4646,7 +4583,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Développez-vous des applications ou SaaS augmentés à l'IA sur mesure ?",
       answer:
-        "Oui. Axion-IA développe des applications et plateformes SaaS sur mesure intégrant l'IA au cœur du produit : automatisations métier, analyse de données, génération de contenu, agents intelligents. On conçoit la solution autour de votre besoin réel et de vos contraintes (sécurité, RGPD, souveraineté des données), avec une attention forte à la performance et à l'expérience utilisateur. De l'idée au produit en ligne, avec un accompagnement continu.",
+        "Oui. Axion-IA.com développe des applications et plateformes SaaS sur mesure intégrant l'IA au cœur du produit : automatisations métier, analyse de données, génération de contenu, agents intelligents. On conçoit la solution autour de votre besoin réel et de vos contraintes (sécurité, RGPD, souveraineté des données), avec une attention forte à la performance et à l'expérience utilisateur. De l'idée au produit en ligne.",
     },
   },
   {
@@ -4719,7 +4656,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "2-3", label: "semaines pour un assistant" },
         { figure: "1-2", label: "semaines pour la recherche" },
-        { figure: "30 j", label: "de support inclus" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       steps: [
@@ -4741,7 +4677,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Mesure puis extension",
           detail:
-            "On regarde les questions réellement posées et ce qu'elles évitent comme travail manuel, avec 30 jours de support inclus, avant d'ajouter une brique.",
+            "On regarde les questions réellement posées et ce qu'elles évitent comme travail manuel, avant d'ajouter une brique.",
         },
       ],
       nuances: [
@@ -4765,7 +4701,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Peut-on intégrer l'IA à mon site ou ma plateforme existante ?",
       answer:
-        "Oui. Pas besoin de tout refaire : Axion-IA greffe des fonctions IA sur votre site ou plateforme actuelle — chatbot, recherche intelligente, génération de contenu, automatisation des formulaires et des leads. On s'adapte à votre technologie existante via ses API ou des connecteurs. Vous bénéficiez de l'IA rapidement, sans refonte coûteuse, et on peut faire évoluer le périmètre ensuite selon les résultats.",
+        "Oui. Pas besoin de tout refaire : Axion-IA.com greffe des fonctions IA sur votre site ou plateforme actuelle — chatbot, recherche intelligente, génération de contenu, automatisation des formulaires et des leads. On s'adapte à votre technologie existante via ses API ou des connecteurs. Vous bénéficiez de l'IA rapidement, sans refonte coûteuse, et on peut faire évoluer le périmètre ensuite selon les résultats.",
     },
   },
   {
@@ -4779,7 +4715,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Proposez-vous un accompagnement IA individuel pour dirigeant ?",
       answer:
-        "Oui, et il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant ({{price:intervention-dirigeants|flat}}), déclinable sur deux jours quand le périmètre le justifie. Elle se tient dans vos locaux, à distance ou en hybride, sur les 13 régions et les 5 DROM ; à l'international, nous intervenons dans les structures francophones sur des missions d'une semaine minimum.\n\nLa confidentialité fait partie du cadre : on travaille sur vos vrais dossiers, vos vrais comptes et vos vrais chiffres, et rien n'est conservé après la journée. C'est aussi le même expert du premier échange à la remise du livrable — vous n'expliquez jamais deux fois votre contexte, et personne ne repart avec la moitié de l'histoire. Concrètement, un appel de cadrage d'une trentaine de minutes suffit à choisir le format et à caler la date ; le devis suit sous 48 h ouvrées, et la note de cadrage écrite arrive sous 7 jours après la journée.",
+        "Oui, et il est strictement individuel : une personne, un intervenant senior, aucune salle de formation. Le format de référence est la journée de 7 à 8 heures avec le dirigeant, déclinable sur deux jours quand le périmètre le justifie. Elle se tient dans vos locaux, à distance ou en hybride, sur les 13 régions et les 5 DROM ; à l'international, nous intervenons dans les structures francophones sur des missions d'une semaine minimum.\n\nLa confidentialité fait partie du cadre : on travaille sur vos vrais dossiers, vos vrais comptes et vos vrais chiffres, et rien n'est conservé après la journée. C'est aussi le même expert du premier échange à la remise du livrable — vous n'expliquez jamais deux fois votre contexte, et personne ne repart avec la moitié de l'histoire. Concrètement, un Diagnostic IA de 45 minutes suffit à choisir le format et à caler la date ; le devis suit sous 48 h ouvrées, et la note de cadrage écrite arrive sous 7 jours après la journée.",
       keyPoints: [
         "Une seule personne accompagnée, par un intervenant senior",
         "Journée de 7 à 8 h, déclinable sur deux jours selon le périmètre",
@@ -4814,7 +4750,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "Proposez-vous un accompagnement IA individuel pour dirigeant ?",
       answer:
-        "Oui. Le coaching IA 1-to-1 Axion-IA est un accompagnement individuel et confidentiel pour dirigeants : en quelques séances, vous apprenez à intégrer l'IA dans votre propre pratique (préparation de réunions, analyse, rédaction stratégique, veille sectorielle). Le rythme et les cas travaillés sont les vôtres. L'objectif : gagner plusieurs heures par semaine et prendre de meilleures décisions, plus vite, avec l'IA comme copilote personnel.",
+        "Oui. Le coaching IA 1-to-1 Axion-IA.com est un accompagnement individuel et confidentiel pour dirigeants : en quelques séances, vous apprenez à intégrer l'IA dans votre propre pratique (préparation de réunions, analyse, rédaction stratégique, veille sectorielle). Le rythme et les cas travaillés sont les vôtres. L'objectif : gagner plusieurs heures par semaine et prendre de meilleures décisions, plus vite, avec l'IA comme copilote personnel.",
     },
   },
   {
@@ -4876,18 +4812,17 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Le coaching IA est-il adapté aux cadres et aux managers ?",
       answer:
-        "Oui, et c'est souvent le profil sur lequel le retour est le plus visible. La journée 1-to-1 s'adresse à n'importe quel poste — responsable administratif, comptabilité, achats, RH, marketing, encadrement d'équipe — et se tient au tarif collaborateur : {{price:intervention-membre-equipe|flat}}. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.\n\nLa particularité d'un manager, c'est le double bénéfice : ce qu'il gagne pour lui, et ce qu'il devient capable de transmettre à son équipe. Vous repartez de la journée avec 3 à 5 méthodes pratiquées, utilisables dès le lendemain, puis votre cahier de prompts et un plan d'action sous 7 jours, avec un point de suivi à 30 jours. Quand plusieurs managers sont concernés, une journée collective en groupe de 2 à 15 participants est souvent plus efficace qu'un 1-to-1 répété : {{price:formation-generale-1j|flat}} pour le groupe.",
+        "Oui, et c'est souvent le profil sur lequel le retour est le plus visible. La journée 1-to-1 s'adresse à n'importe quel poste — responsable administratif, comptabilité, achats, RH, marketing, encadrement d'équipe — et se tient sur devis. On part de vos tâches réelles : reporting hebdomadaire, comptes-rendus de réunion, tri des mails, notes internes, réponses récurrentes, tableaux de suivi. On les allège une par une, sur vos propres dossiers et vos propres outils.\n\nLa particularité d'un manager, c'est le double bénéfice : ce qu'il gagne pour lui, et ce qu'il devient capable de transmettre à son équipe. Vous repartez de la journée avec 3 à 5 méthodes pratiquées, utilisables dès le lendemain, puis votre cahier de prompts et un plan d'action sous 7 jours. Quand plusieurs managers sont concernés, une journée collective en groupe de 2 à 15 participants est souvent plus efficace qu'un 1-to-1 répété : {{price:formation-generale-1j|flat}} pour le groupe.",
       keyPoints: [
         "Ouvert à tous les postes d'encadrement, au tarif collaborateur",
         "On part des tâches réelles : reporting, comptes-rendus, mails, notes internes",
         "3 à 5 méthodes pratiquées, utilisables dès le lendemain",
-        "Cahier de prompts et plan d'action sous 7 jours, suivi à 30 jours",
+        "Cahier de prompts et plan d'action sous 7 jours",
         "Plusieurs managers concernés : la journée collective est souvent plus adaptée",
       ],
       facts: [
         { figure: "3-5", label: "méthodes maîtrisées" },
         { figure: "7 j", label: "pour le livrable écrit" },
-        { figure: "30 j", label: "avant le point de suivi" },
         { figure: "2-15", label: "participants en collectif" },
       ],
       nuances: [
@@ -4935,13 +4870,13 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Un coaching IA pour prendre en main les outils, c'est possible ?",
       answer:
-        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit sous 7 jours, avec un point de suivi à 30 jours. La journée se tient sur site, à distance ou en hybride.",
+        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit sous 7 jours. La journée se tient sur site, à distance ou en hybride.",
       keyPoints: [
         "Une journée de 7 à 8 h, une seule personne — jamais un groupe",
         "Sur votre poste réel, vos comptes et vos vrais documents",
         "ChatGPT, Claude et Gemini, extensions, transcripteurs, puis vos propres assistants",
         "3 à 5 méthodes maîtrisées et un cahier de prompts qui reste le vôtre",
-        "Livrable écrit sous 7 jours, point de suivi à 30 jours",
+        "Livrable écrit sous 7 jours",
       ],
       facts: [
         { figure: "7-8 h", label: "en tête-à-tête" },
@@ -4985,14 +4920,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         {
           title: "Le tarif dépend du profil accompagné",
           detail:
-            "Journée avec un collaborateur : {{price:intervention-membre-equipe|flat}}. Journée avec le dirigeant : {{price:intervention-dirigeants|flat}}. Un échange préalable de 45 minutes permet de trancher, et le devis suit sous 48 h ouvrées.",
+            "Prestation sur devis. Un Diagnostic IA de 45 minutes permet de trancher, et le devis suit sous 48 h ouvrées.",
         },
       ],
     },
     en: {
       question: "Un coaching IA pour prendre en main les outils, c'est possible ?",
       answer:
-        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit sous 7 jours, avec un point de suivi à 30 jours. La journée se tient sur site, à distance ou en hybride.",
+        "Oui, et c'est le format le plus rapide pour devenir autonome. Le Coaching IA 1-to-1 se déroule sur une journée de 7 à 8 heures, en tête-à-tête avec un intervenant senior, sur votre poste de travail réel et vos propres dossiers. On prend en main les assistants les plus utilisés en entreprise — ChatGPT, Claude et Gemini — ainsi que les extensions de navigateur et les transcripteurs de réunion, puis on crée vos assistants IA personnels. Rien n'est générique : on travaille sur vos documents, vos données, votre quotidien. Vous repartez avec 3 à 5 méthodes maîtrisées, un cahier de prompts qui reste le vôtre et un plan d'action chiffré ; le livrable écrit suit sous 7 jours. La journée se tient sur site, à distance ou en hybride.",
     },
   },
 ];
@@ -5030,28 +4965,28 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     fr: {
       title: "Comment préparer une intervention IA ?",
       excerpt:
-        "Comment préparer une intervention IA Axion-IA : les 3-5 process à cibler, les participants à mobiliser, les données à réunir et la journée à bloquer.",
-      body: "Une intervention Axion-IA réussie repose sur 4 préparatifs : (1) lister 3-5 process candidats à l'IA, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, emails, comptes-rendus) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise — l'intervenant arrive avec son équipement et ses modèles IA.",
+        "Comment préparer une intervention IA Axion-IA.com : les 3-5 process à cibler, les participants à mobiliser, les données à réunir et la journée à bloquer.",
+      body: "Une intervention Axion-IA.com réussie repose sur 4 préparatifs : (1) lister 3-5 process candidats à l'IA, (2) inviter 1 décideur + 2-3 opérationnels concernés, (3) préparer un échantillon de données anonymisées (factures, emails, comptes-rendus) pour démos, (4) bloquer 1 journée complète sans réunions parallèles. Aucune installation logicielle n'est requise — l'intervenant arrive avec son équipement et ses modèles IA.",
     },
     en: {
       title: "How to prepare an AI session?",
       excerpt: "List the data, participants and objectives to clarify before the day.",
-      body: "A successful Axion-IA session relies on 4 preparations: (1) list 3-5 candidate processes for AI, (2) invite 1 decision-maker + 2-3 operational staff, (3) prepare an anonymised data sample (invoices, emails, meeting notes) for demos, (4) block a full day with no parallel meetings. No software installation is required — the consultant arrives with their own equipment and AI models.",
+      body: "A successful Axion-IA.com session relies on 4 preparations: (1) list 3-5 candidate processes for AI, (2) invite 1 decision-maker + 2-3 operational staff, (3) prepare an anonymised data sample (invoices, emails, meeting notes) for demos, (4) block a full day with no parallel meetings. No software installation is required — the consultant arrives with their own equipment and AI models.",
     },
   },
   {
     slug: "perimetre-audit-ia",
     category: "Comprendre un audit IA",
     fr: {
-      title: "Quel est le périmètre d'un audit IA Axion-IA ?",
+      title: "Quel est le périmètre d'un audit IA Axion-IA.com ?",
       excerpt:
-        "Le périmètre d'un audit IA Axion-IA : cartographie des process, 8-15 opportunités IA scorées et chiffrées, plan d'implémentation priorisé sur 5 jours.",
-      body: "L'audit IA Axion-IA couvre 5 jours d'analyse : (1) cartographie de vos process actuels via interviews ; (2) identification de 8-15 opportunités IA scorées ROI/complexité ; (3) chiffrage individuel chaque opportunité (effort + coût + délai) ; (4) plan d'implémentation priorisé ; (5) recommandations gouvernance données + sourcing modèles. Livrable : document PDF 25-40 pages + atelier de restitution 2 h.",
+        "Le périmètre d'un audit IA Axion-IA.com : cartographie des process, 8-15 opportunités IA scorées et chiffrées, plan d'implémentation priorisé sur 5 jours.",
+      body: "L'audit IA Axion-IA.com couvre 5 jours d'analyse : (1) cartographie de vos process actuels via interviews ; (2) identification de 8-15 opportunités IA scorées ROI/complexité ; (3) chiffrage individuel chaque opportunité (effort + coût + délai) ; (4) plan d'implémentation priorisé ; (5) recommandations gouvernance données + sourcing modèles. Livrable : document PDF 25-40 pages + atelier de restitution 2 h.",
     },
     en: {
-      title: "What is the scope of an Axion-IA AI audit?",
+      title: "What is the scope of an Axion-IA.com AI audit?",
       excerpt: "Complete mapping, per-opportunity costing, prioritised implementation plan.",
-      body: "The Axion-IA AI audit covers 5 days of analysis: (1) mapping your current processes via interviews; (2) identifying 8-15 AI opportunities scored ROI/complexity; (3) individual costing of each opportunity (effort + cost + timeline); (4) prioritised implementation plan; (5) data governance + model sourcing recommendations. Deliverable: 25-40 page PDF + 2h debrief workshop.",
+      body: "The Axion-IA.com AI audit covers 5 days of analysis: (1) mapping your current processes via interviews; (2) identifying 8-15 AI opportunities scored ROI/complexity; (3) individual costing of each opportunity (effort + cost + timeline); (4) prioritised implementation plan; (5) data governance + model sourcing recommendations. Deliverable: 25-40 page PDF + 2h debrief workshop.",
     },
   },
   {
@@ -5059,13 +4994,13 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     category: "Implémentation IA",
     fr: {
       title: "Quelles sont les phases d'un projet d'implémentation ?",
-      excerpt: "5 phases clés : cadrage, prototype, tests, déploiement, support.",
-      body: "Un projet d'implémentation IA Axion-IA suit 5 phases : (1) cadrage technique 1 semaine — choix du modèle, architecture, données ; (2) prototype 2-4 semaines — version fonctionnelle sur jeu de données réel ; (3) tests utilisateurs 1-2 semaines — validation par 3-5 opérationnels ; (4) déploiement production 1 semaine — mise en service progressive ; (5) support 30 jours inclus. Total 6-8 semaines pour la majorité des cas.",
+      excerpt: "4 phases clés : cadrage, prototype, tests, déploiement.",
+      body: "Un projet d'implémentation IA Axion-IA.com suit 4 phases : (1) cadrage technique 1 semaine — choix du modèle, architecture, données ; (2) prototype 2-4 semaines — version fonctionnelle sur jeu de données réel ; (3) tests utilisateurs 1-2 semaines — validation par 3-5 opérationnels ; (4) déploiement production 1 semaine — mise en service progressive. Total 6-8 semaines pour la majorité des cas.",
     },
     en: {
       title: "What are the phases of an implementation project?",
-      excerpt: "5 key phases: scoping, prototype, testing, deployment, support.",
-      body: "An Axion-IA AI implementation project follows 5 phases: (1) technical scoping 1 week — model choice, architecture, data; (2) prototype 2-4 weeks — functional version on real data; (3) user testing 1-2 weeks — validation by 3-5 operational staff; (4) production deployment 1 week — progressive go-live; (5) 30-day support included. Total 6-8 weeks for most cases.",
+      excerpt: "4 key phases: scoping, prototype, testing, deployment.",
+      body: "An Axion-IA.com AI implementation project follows 4 phases: (1) technical scoping 1 week — model choice, architecture, data; (2) prototype 2-4 weeks — functional version on real data; (3) user testing 1-2 weeks — validation by 3-5 operational staff; (4) production deployment 1 week — progressive go-live. Total 6-8 weeks for most cases.",
     },
   },
   {
@@ -5074,40 +5009,40 @@ export const HELP_ARTICLES: ReadonlyArray<HelpArticle> = [
     fr: {
       title: "Comment fonctionne la facturation et la TVA ?",
       excerpt: "Virement bancaire, TVA française 20 %, devis fixe.",
-      body: "Axion-IA est une SAS française et applique la TVA française. Pour les clients professionnels de l'UE disposant d'un n° de TVA intracommunautaire valide : autoliquidation, facture sans TVA (art. 196 directive 2006/112/CE). Pour les clients français et les clients UE sans n° de TVA : TVA française à 20 %. Pour les clients hors UE : facture sans TVA (hors-champ). Paiement par virement, devis fixe, aucune mensualité. La facture est livrée en PDF signé sous 48 h après prestation.",
+      body: "Axion-IA.com est une SAS française et applique la TVA française. Pour les clients professionnels de l'UE disposant d'un n° de TVA intracommunautaire valide : autoliquidation, facture sans TVA (art. 196 directive 2006/112/CE). Pour les clients français et les clients UE sans n° de TVA : TVA française à 20 %. Pour les clients hors UE : facture sans TVA (hors-champ). Paiement par virement, devis fixe, aucune mensualité. La facture est livrée en PDF signé sous 48 h après prestation.",
     },
     en: {
       title: "How does billing and VAT work?",
       excerpt: "Bank transfer, French 20% VAT, fixed quote.",
-      body: "Axion-IA is a French company (SAS) and applies French VAT. For EU business clients with a valid intra-community VAT number: reverse charge, invoice without VAT. For French clients and EU clients without a VAT number: French VAT at 20%. For non-EU clients: invoice without VAT (out of scope). Payment by bank transfer, fixed quote, no subscriptions. Signed PDF invoice delivered within 48h of service.",
+      body: "Axion-IA.com is a French company (SAS) and applies French VAT. For EU business clients with a valid intra-community VAT number: reverse charge, invoice without VAT. For French clients and EU clients without a VAT number: French VAT at 20%. For non-EU clients: invoice without VAT (out of scope). Payment by bank transfer, fixed quote, no subscriptions. Signed PDF invoice delivered within 48h of service.",
     },
   },
   {
     slug: "securite-donnees",
     category: "Sécurité & données",
     fr: {
-      title: "Comment Axion-IA sécurise mes données ?",
+      title: "Comment Axion-IA.com sécurise mes données ?",
       excerpt: "Hébergement UE Hetzner Frankfurt, RGPD strict, pas de partage tiers.",
       body: "Toutes les données client sont hébergées sur Hetzner CPX32 à Frankfurt (UE). Aucun partage avec des tiers sans consentement explicite. Les modèles IA peuvent être hébergés chez vous (on-prem) ou sur infrastructure dédiée si requis. Politique RGPD complète, exercice des droits sous 30 jours, DPO joignable à contact@axion-ia.com. Anonymisation systématique des échantillons utilisés pour démos.",
     },
     en: {
-      title: "How does Axion-IA secure my data?",
+      title: "How does Axion-IA.com secure my data?",
       excerpt: "EU hosting Hetzner Frankfurt, strict GDPR, no third-party sharing.",
       body: "All client data is hosted on Hetzner CPX32 in Frankfurt (EU). No sharing with third parties without explicit consent. AI models can be hosted with you (on-prem) or on dedicated infrastructure if required. Complete GDPR policy, rights exercise within 30 days, DPO reachable at contact@axion-ia.com. Systematic anonymisation of samples used for demos.",
     },
   },
   {
     slug: "support-post-livraison",
-    category: "Support post-livraison",
+    category: "Livraison",
     fr: {
-      title: "Quel support après livraison ?",
-      excerpt: "30 jours de maintenance corrective inclus, escalade chaude.",
-      body: `Tout projet Axion-IA inclut 30 jours de support post-livraison : maintenance corrective sur les bugs identifiés, escalade chaude par email/téléphone (réponse sous 4 h ouvrées), 1 itération de fine-tuning si dérive de qualité observée. Au-delà, contrat de maintenance optionnel ${PRIX_PUBLICS_AFFICHES ? `à ${formatPrice(maintenanceStandard, "fr")}` : "sur devis"} (4 h/mois forfait). Aucun support n'est facturé pendant les 30 jours initiaux.`,
+      title: "Y a-t-il un support après livraison ?",
+      excerpt: "Aucun support inclus après la livraison ; maintenance optionnelle sur devis.",
+      body: `Aucun support n'est inclus après la livraison : la mission s'arrête à la mise en production, avec le code et la documentation. Un contrat de maintenance optionnel est disponible ${PRIX_PUBLICS_AFFICHES ? `à ${formatPrice(maintenanceStandard, "fr")}` : "sur devis"} (4 h/mois forfait).`,
     },
     en: {
-      title: "What post-delivery support?",
-      excerpt: "30 days of corrective maintenance included, warm escalation.",
-      body: `Every Axion-IA project includes 30 days of post-delivery support: corrective maintenance on identified bugs, warm escalation by email/phone (response within 4 business hours), 1 fine-tuning iteration if quality drift observed. Beyond that, optional maintenance contract ${PRIX_PUBLICS_AFFICHES ? `at ${formatPrice(maintenanceStandard, "en")}` : "on request"} (4h/month flat fee). No support is billed during the initial 30 days.`,
+      title: "Is there support after delivery?",
+      excerpt: "No support included after delivery; optional maintenance on quote.",
+      body: `No support is included after delivery: the project ends at go-live, with the code and documentation. An optional maintenance contract is available ${PRIX_PUBLICS_AFFICHES ? `at ${formatPrice(maintenanceStandard, "en")}` : "on request"} (4h/month flat fee).`,
     },
   },
 ];

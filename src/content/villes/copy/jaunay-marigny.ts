@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JAUNAY_MARIGNY_COPY: VilleCopy = {
   pitchFr:
-    "Jaunay-Marigny (86), commune nouvelle de la Vienne née de la fusion de Jaunay-Clan et Marigny-Brizay (2019), accueille le Futuroscope et sa technopole. Tissu PME tech/numérique (technopole Futuroscope), tourisme, hôtellerie-restauration, TPE artisans, commerces et services. Axion-IA y travaille avec les organisations du territoire du pôle Futuroscope.",
+    "Jaunay-Marigny (86), commune nouvelle de la Vienne née de la fusion de Jaunay-Clan et Marigny-Brizay (2019), accueille le Futuroscope et sa technopole. Tissu PME tech/numérique (technopole Futuroscope), tourisme, hôtellerie-restauration, TPE artisans, commerces et services. Axion-IA.com y travaille avec les organisations du territoire du pôle Futuroscope.",
   pitchEn:
-    "Jaunay-Marigny (86), commune nouvelle de la Vienne née de la fusion de Jaunay-Clan et Marigny-Brizay (2019), accueille le Futuroscope et sa technopole. Tissu PME tech/numérique (technopole Futuroscope), tourisme, hôtellerie-restauration, TPE artisans, commerces et services. Axion-IA y travaille avec les organisations du territoire du pôle Futuroscope.",
+    "Jaunay-Marigny (86), commune nouvelle de la Vienne née de la fusion de Jaunay-Clan et Marigny-Brizay (2019), accueille le Futuroscope et sa technopole. Tissu PME tech/numérique (technopole Futuroscope), tourisme, hôtellerie-restauration, TPE artisans, commerces et services. Axion-IA.com y travaille avec les organisations du territoire du pôle Futuroscope.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jaunay-Marigny (86). Nous accompagnons tous types d'activités : PME tech/numérique de la technopole du Futuroscope, acteurs tourisme et hôtellerie-restauration, TPE artisans, commerçants, professions libérales et services aux entreprises du Grand Poitiers nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jaunay-Marigny (86). Nous accompagnons tous types d'activités : PME tech/numérique de la technopole du Futuroscope, acteurs tourisme et hôtellerie-restauration, TPE artisans, commerçants, professions libérales et services aux entreprises du Grand Poitiers nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jaunay-Marigny (86). Nous accompagnons tous types d'activités : PME tech/numérique de la technopole du Futuroscope, acteurs tourisme et hôtellerie-restauration, TPE artisans, commerçants, professions libérales et services aux entreprises du Grand Poitiers nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jaunay-Marigny (86). Nous accompagnons tous types d'activités : PME tech/numérique de la technopole du Futuroscope, acteurs tourisme et hôtellerie-restauration, TPE artisans, commerçants, professions libérales et services aux entreprises du Grand Poitiers nord.",
   seoHook: "tech numérique & tourisme loisirs",
   ecosystemFr:
     "Jaunay-Marigny est la commune d'accueil du Futuroscope (parc d'attractions sciences & technologies, ~2 millions de visiteurs/an) et de sa technopole (200+ entreprises, numérique, image, formation). Commune nouvelle (Jaunay-Clan + Marigny-Brizay, 2019). Tissu économique mixte : PME tech, tourisme, hôtellerie-restauration, TPE artisans, commerces et agriculture résiduelle.",
@@ -48,8 +48,8 @@ export const JAUNAY_MARIGNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Jaunay-Marigny et technopole Futuroscope ?",
-      a: "Oui, Axion-IA intervient à Jaunay-Marigny et toute la zone Futuroscope / Grand Poitiers nord (Chasseneuil-du-Poitou, Buxerolles, Poitiers). TGV Paris direct gare Futuroscope (1h30). Nos consultants couvrent tout le pôle.",
+      q: "Axion-IA.com intervient-il à Jaunay-Marigny et technopole Futuroscope ?",
+      a: "Oui, Axion-IA.com intervient à Jaunay-Marigny et toute la zone Futuroscope / Grand Poitiers nord (Chasseneuil-du-Poitou, Buxerolles, Poitiers). Nos consultants couvrent tout le pôle.",
     },
     {
       q: "Travaillez-vous avec les PME tech de la technopole Futuroscope ?",
@@ -64,8 +64,8 @@ export const JAUNAY_MARIGNY_COPY: VilleCopy = {
       a: "Pour les TPE artisans et commerçants à Jaunay-Marigny, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, gestion stocks, agents IA prise de RDV, marketing digital.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ?",
-      a: "Nos consultants viennent de Paris en TGV direct gare Futuroscope (1h30, sortie au pied de la technopole). Pour les multi-jours, hébergement hôtels du Futuroscope.",
+      q: "Comment se déroule une mission Axion-IA.com à Jaunay-Marigny ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

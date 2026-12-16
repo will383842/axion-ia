@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JORIOZ_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jorioz (74), commune de la rive ouest du lac d'Annecy en Haute-Savoie, allie cadre résidentiel prisé et tourisme lacustre. Plage de Saint-Jorioz, réserve naturelle du Bout du Lac, piste cyclable. Tissu TPE artisans, commerces, hébergeurs, PME services, professions libérales. Axion-IA collabore avec toutes les structures locales.",
+    "Saint-Jorioz (74), commune de la rive ouest du lac d'Annecy en Haute-Savoie, allie cadre résidentiel prisé et tourisme lacustre. Plage de Saint-Jorioz, réserve naturelle du Bout du Lac, piste cyclable. Tissu TPE artisans, commerces, hébergeurs, PME services, professions libérales. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Saint-Jorioz (74), commune de la rive ouest du lac d'Annecy en Haute-Savoie, allie cadre résidentiel prisé et tourisme lacustre. Plage de Saint-Jorioz, réserve naturelle du Bout du Lac, piste cyclable. Tissu TPE artisans, commerces, hébergeurs, PME services, professions libérales. Axion-IA collabore avec toutes les structures locales.",
+    "Saint-Jorioz (74), commune de la rive ouest du lac d'Annecy en Haute-Savoie, allie cadre résidentiel prisé et tourisme lacustre. Plage de Saint-Jorioz, réserve naturelle du Bout du Lac, piste cyclable. Tissu TPE artisans, commerces, hébergeurs, PME services, professions libérales. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jorioz (74). Nous accompagnons TPE et PME : hébergeurs et restaurateurs du lac d'Annecy, commerces de proximité, artisans BTP, professions libérales, PME services et acteurs du tourisme lacustre rive ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jorioz (74). Nous accompagnons TPE et PME : hébergeurs et restaurateurs du lac d'Annecy, commerces de proximité, artisans BTP, professions libérales, PME services et acteurs du tourisme lacustre rive ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jorioz (74). Nous accompagnons TPE et PME : hébergeurs et restaurateurs du lac d'Annecy, commerces de proximité, artisans BTP, professions libérales, PME services et acteurs du tourisme lacustre rive ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jorioz (74). Nous accompagnons TPE et PME : hébergeurs et restaurateurs du lac d'Annecy, commerces de proximité, artisans BTP, professions libérales, PME services et acteurs du tourisme lacustre rive ouest.",
   seoHook: "tourisme lacustre & professions libérales",
   ecosystemFr:
     "Saint-Jorioz est une commune résidentielle prisée de la rive ouest du lac d'Annecy. La plage municipale, la réserve naturelle du Bout du Lac et la voie verte (piste cyclable Annecy-Albertville) attirent un tourisme estival fort. Proximité immédiate d'Annecy (15 min). Économie locale dominée par les hébergements touristiques, la restauration, les commerces de proximité, l'artisanat BTP et les professions libérales.",
@@ -48,8 +48,8 @@ export const SAINT_JORIOZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jorioz et rive ouest du lac d'Annecy ?",
-      a: "Oui, Axion-IA intervient à Saint-Jorioz et toute la rive ouest du lac d'Annecy : Duingt, Sevrier, Leschaux, Entrevernes. Couverture également Annecy ville et bassin annécien.",
+      q: "Axion-IA.com intervient-il à Saint-Jorioz et rive ouest du lac d'Annecy ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Jorioz et toute la rive ouest du lac d'Annecy : Duingt, Sevrier, Leschaux, Entrevernes. Couverture également Annecy ville et bassin annécien.",
     },
     {
       q: "Accompagnez-vous les hébergeurs et restaurateurs du lac d'Annecy ?",
@@ -65,7 +65,7 @@ export const SAINT_JORIOZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Jorioz ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local bord de lac possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Jorioz, comme partout en France, ou à distance.",
     },
   ],
 };

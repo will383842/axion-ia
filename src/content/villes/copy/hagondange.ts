@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HAGONDANGE_COPY: VilleCopy = {
   pitchFr:
-    "Hagondange (57), commune du pays Orne-Fensch dans la vallée de l'Orne mosellane, marquée par un héritage sidérurgique reconverti en pôle tertiaire et logistique. Tissu TPE/PME services, commerce, BTP, logistique, professions libérales et artisanat. Axion-IA y intervient pour tous types d'activités.",
+    "Hagondange (57), commune du pays Orne-Fensch dans la vallée de l'Orne mosellane, marquée par un héritage sidérurgique reconverti en pôle tertiaire et logistique. Tissu TPE/PME services, commerce, BTP, logistique, professions libérales et artisanat. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Hagondange (57), commune du pays Orne-Fensch dans la vallée de l'Orne mosellane, marquée par un héritage sidérurgique reconverti en pôle tertiaire et logistique. Tissu TPE/PME services, commerce, BTP, logistique, professions libérales et artisanat. Axion-IA y intervient pour tous types d'activités.",
+    "Hagondange (57), commune du pays Orne-Fensch dans la vallée de l'Orne mosellane, marquée par un héritage sidérurgique reconverti en pôle tertiaire et logistique. Tissu TPE/PME services, commerce, BTP, logistique, professions libérales et artisanat. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hagondange (57). Nous accompagnons tous types d'activités : TPE/PME services et commerce, artisans BTP, logisticiens, professions libérales et acteurs de la reconversion industrielle de la vallée de l'Orne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hagondange (57). Nous accompagnons tous types d'activités : TPE/PME services et commerce, artisans BTP, logisticiens, professions libérales et acteurs de la reconversion industrielle de la vallée de l'Orne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hagondange (57). Nous accompagnons tous types d'activités : TPE/PME services et commerce, artisans BTP, logisticiens, professions libérales et acteurs de la reconversion industrielle de la vallée de l'Orne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hagondange (57). Nous accompagnons tous types d'activités : TPE/PME services et commerce, artisans BTP, logisticiens, professions libérales et acteurs de la reconversion industrielle de la vallée de l'Orne.",
   ecosystemFr:
     "Hagondange est une commune de la vallée de l'Orne mosellane entre Metz et Thionville, héritière de la sidérurgie lorraine reconvertie en pôle tertiaire et logistique. Tissu TPE/PME services, commerce, BTP, logistique, professions libérales et artisanat. Zone d'activités Sainte-Agathe et proximité Amnéville.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const HAGONDANGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Hagondange ?",
-      a: "Oui, Axion-IA intervient à Hagondange et dans toute la vallée de l'Orne (Amnéville, Rombas, Moyeuvre-Grande, Gandrange). Gare SNCF Hagondange sur ligne Metz-Luxembourg, autoroute A31 sortie directe.",
+      q: "Axion-IA.com intervient-il à Hagondange ?",
+      a: "Oui, Axion-IA.com intervient à Hagondange et dans toute la vallée de l'Orne (Amnéville, Rombas, Moyeuvre-Grande, Gandrange).",
     },
     {
       q: "Travaillez-vous avec les entreprises issues de la reconversion industrielle ?",
@@ -65,7 +65,7 @@ export const HAGONDANGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Hagondange ?",
-      a: "Nos consultants arrivent via gare SNCF Hagondange ou autoroute A31. Metz à 20 min, Thionville à 15 min, Luxembourg à 55 min.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

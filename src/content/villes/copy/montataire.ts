@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTATAIRE_COPY: VilleCopy = {
   pitchFr:
-    "Montataire (60), commune industrielle de l'agglomération creilloise dans l'Oise, héritière de la métallurgie lourde reconvertie vers les services, la logistique et le BTP. Tissu TPE/PME industrie, sous-traitance, commerce, artisanat et économie sociale. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Montataire (60), commune industrielle de l'agglomération creilloise dans l'Oise, héritière de la métallurgie lourde reconvertie vers les services, la logistique et le BTP. Tissu TPE/PME industrie, sous-traitance, commerce, artisanat et économie sociale. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Montataire (60), commune industrielle de l'agglomération creilloise dans l'Oise, héritière de la métallurgie lourde reconvertie vers les services, la logistique et le BTP. Tissu TPE/PME industrie, sous-traitance, commerce, artisanat et économie sociale. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Montataire (60), commune industrielle de l'agglomération creilloise dans l'Oise, héritière de la métallurgie lourde reconvertie vers les services, la logistique et le BTP. Tissu TPE/PME industrie, sous-traitance, commerce, artisanat et économie sociale. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montataire (60). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance reconvertie, artisans BTP, commerces de proximité, acteurs de la logistique et services aux entreprises du bassin creillois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montataire (60). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance reconvertie, artisans BTP, commerces de proximité, acteurs de la logistique et services aux entreprises du bassin creillois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montataire (60). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance reconvertie, artisans BTP, commerces de proximité, acteurs de la logistique et services aux entreprises du bassin creillois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montataire (60). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance reconvertie, artisans BTP, commerces de proximité, acteurs de la logistique et services aux entreprises du bassin creillois. Audit sur place sur mesure.",
   ecosystemFr:
     "Montataire est une commune du bassin creillois, marquée par l'héritage de la métallurgie lourde (ancienne sidérurgie) reconvertie vers l'industrie légère, la sous-traitance, le BTP et la logistique. Tissu TPE/PME diversifié, commerces, artisanat, économie sociale et solidaire. Proximité Creil, Nogent-sur-Oise et Senlis.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MONTATAIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montataire ?",
-      a: "Oui, Axion-IA intervient à Montataire et dans tout le bassin creillois (Creil, Nogent-sur-Oise, Senlis, Chantilly). Consultants via gare SNCF Creil ou autoroute A1.",
+      q: "Axion-IA.com intervient-il à Montataire ?",
+      a: "Oui, Axion-IA.com intervient à Montataire et dans tout le bassin creillois (Creil, Nogent-sur-Oise, Senlis, Chantilly).",
     },
     {
       q: "Quels tarifs pour un audit IA à Montataire ?",
@@ -61,10 +61,10 @@ export const MONTATAIRE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention IA à Montataire ?",
-      a: "Nous intervenons généralement sous 5 jours ouvrés à Montataire. Creil à 5 min, Paris-Gare du Nord à 40 min via TER.",
+      a: "Nous intervenons généralement sous 5 jours ouvrés à Montataire.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Montataire ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Montataire ?",
       a: "Toutes nos solutions IA respectent le RGPD. Audit de conformité inclus dans chaque mission, protection des données personnelles garantie pour les entreprises montatairienness.",
     },
   ],

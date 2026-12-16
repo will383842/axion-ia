@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EMBRUN_COPY: VilleCopy = {
   pitchFr:
-    "Embrun (05), sous-préfecture des Hautes-Alpes, surplombe le lac de Serre-Ponçon (plus grand lac artificiel de France métropolitaine). Tissu TPE artisans, PME tourisme/sports nautiques/nature, commerçants, agriculteurs montagne et services. Axion-IA répond aux besoins de toutes les entreprises de l'Embrunais.",
+    "Embrun (05), sous-préfecture des Hautes-Alpes, surplombe le lac de Serre-Ponçon (plus grand lac artificiel de France métropolitaine). Tissu TPE artisans, PME tourisme/sports nautiques/nature, commerçants, agriculteurs montagne et services. Axion-IA.com répond aux besoins de toutes les entreprises de l'Embrunais.",
   pitchEn:
-    "Embrun (05), sous-préfecture des Hautes-Alpes, surplombe le lac de Serre-Ponçon (plus grand lac artificiel de France métropolitaine). Tissu TPE artisans, PME tourisme/sports nautiques/nature, commerçants, agriculteurs montagne et services. Axion-IA répond aux besoins de toutes les entreprises de l'Embrunais.",
+    "Embrun (05), sous-préfecture des Hautes-Alpes, surplombe le lac de Serre-Ponçon (plus grand lac artificiel de France métropolitaine). Tissu TPE artisans, PME tourisme/sports nautiques/nature, commerçants, agriculteurs montagne et services. Axion-IA.com répond aux besoins de toutes les entreprises de l'Embrunais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Embrun (05). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et sports nature (lac Serre-Ponçon, bases nautiques), commerçants, hébergeurs, agriculteurs montagne, indépendants et services aux entreprises de l'Embrunais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Embrun (05). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et sports nature (lac Serre-Ponçon, bases nautiques), commerçants, hébergeurs, agriculteurs montagne, indépendants et services aux entreprises de l'Embrunais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Embrun (05). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et sports nature (lac Serre-Ponçon, bases nautiques), commerçants, hébergeurs, agriculteurs montagne, indépendants et services aux entreprises de l'Embrunais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Embrun (05). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et sports nature (lac Serre-Ponçon, bases nautiques), commerçants, hébergeurs, agriculteurs montagne, indépendants et services aux entreprises de l'Embrunais.",
   seoHook: "tourisme sports & hôtellerie, camping",
   ecosystemFr:
     "Embrun est sous-préfecture des Hautes-Alpes (~6 400 hab), perchée au-dessus du lac de Serre-Ponçon (2 800 ha, plus grand lac artificiel de France métropolitaine). Tourisme été (voile, kayak, VTT, randonnée) et hiver (ski aux Orres, Réallon). PME hébergement/camping/restauration, TPE artisans BTP, commerces, agriculture montagne (vergers, élevage) et services sous-préfectoraux.",
@@ -48,8 +48,8 @@ export const EMBRUN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Embrun et autour du lac Serre-Ponçon ?",
-      a: "Oui, Axion-IA intervient à Embrun et autour du lac de Serre-Ponçon (Chorges, Savines-le-Lac, Les Orres, Réallon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Embrun et autour du lac Serre-Ponçon ?",
+      a: "Oui, Axion-IA.com intervient à Embrun et autour du lac de Serre-Ponçon (Chorges, Savines-le-Lac, Les Orres, Réallon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme nautique ?",
@@ -61,11 +61,11 @@ export const EMBRUN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Embrun  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, hébergeurs et PME embrunaises. Tarifs publics transparents, sans frais cachés.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, hébergeurs et PME embrunaises. Tarifs publics transparents, sans frais cachés.",
     },
     {
       q: "Comment se passe une mission à Embrun ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HEILLECOURT_COPY: VilleCopy = {
   pitchFr:
-    "Heillecourt (54), commune périurbaine résidentielle au sud de Nancy en Meurthe-et-Moselle, accueille des zones d'activités tertiaires et un tissu commercial dynamique. Tissu TPE/PME services aux entreprises, commerces, artisans, professions libérales, sous-traitants. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Heillecourt (54), commune périurbaine résidentielle au sud de Nancy en Meurthe-et-Moselle, accueille des zones d'activités tertiaires et un tissu commercial dynamique. Tissu TPE/PME services aux entreprises, commerces, artisans, professions libérales, sous-traitants. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Heillecourt (54), commune périurbaine résidentielle au sud de Nancy en Meurthe-et-Moselle, accueille des zones d'activités tertiaires et un tissu commercial dynamique. Tissu TPE/PME services aux entreprises, commerces, artisans, professions libérales, sous-traitants. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Heillecourt (54), commune périurbaine résidentielle au sud de Nancy en Meurthe-et-Moselle, accueille des zones d'activités tertiaires et un tissu commercial dynamique. Tissu TPE/PME services aux entreprises, commerces, artisans, professions libérales, sous-traitants. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Heillecourt (54). Nous accompagnons tous types d'activités : TPE/PME des zones d'activités sud-Nancy, services aux entreprises, commerces, artisans, professions libérales et sous-traitants heillecourtois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Heillecourt (54). Nous accompagnons tous types d'activités : TPE/PME des zones d'activités sud-Nancy, services aux entreprises, commerces, artisans, professions libérales et sous-traitants heillecourtois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Heillecourt (54). Nous accompagnons tous types d'activités : TPE/PME des zones d'activités sud-Nancy, services aux entreprises, commerces, artisans, professions libérales et sous-traitants heillecourtois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Heillecourt (54). Nous accompagnons tous types d'activités : TPE/PME des zones d'activités sud-Nancy, services aux entreprises, commerces, artisans, professions libérales et sous-traitants heillecourtois.",
   ecosystemFr:
     "Heillecourt est une commune périurbaine résidentielle au sud immédiat de Nancy, avec des zones d'activités tertiaires et commerciales. Tissu TPE/PME services aux entreprises, sous-traitance, commerces de proximité, artisanat, professions libérales, dynamique résidentielle familiale.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const HEILLECOURT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Heillecourt ?",
-      a: "Oui, Axion-IA intervient à Heillecourt et dans les communes du sud nancéien (Vandœuvre-lès-Nancy, Houdemont, Fléville-devant-Nancy, Ludres). Consultants via autoroute A330 ou gare SNCF Nancy.",
+      q: "Axion-IA.com intervient-il à Heillecourt ?",
+      a: "Oui, Axion-IA.com intervient à Heillecourt et dans les communes du sud nancéien (Vandœuvre-lès-Nancy, Houdemont, Fléville-devant-Nancy, Ludres).",
     },
     {
       q: "Travaillez-vous avec les PME services aux entreprises ?",
@@ -65,7 +65,7 @@ export const HEILLECOURT_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Heillecourt ?",
-      a: "Nos consultants se déplacent via autoroute A330 ou gare SNCF Nancy (10 min). Position stratégique au sud immédiat de Nancy.",
+      a: "Axion IA intervient partout en France, sur site ou à distance. Position stratégique au sud immédiat de Nancy.",
     },
   ],
 };

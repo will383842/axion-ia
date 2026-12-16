@@ -47,6 +47,7 @@ import {
   CHAMPS,
 } from "@/server/calendly/formulaire-reservation";
 import { soumettreLaReservation } from "./actions";
+import { provenanceAccepteeDuVisiteur, suiviSelonAccord } from "@/lib/arrivee-accord";
 import { signalerRepliPermanent } from "@/server/calendly/alertes-reservation";
 import {
   avecUtmContent,
@@ -76,7 +77,7 @@ import { identiteDuJetonReservation } from "@/server/qualiopi/formateurs-indepen
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Confirmer votre rendez-vous · Axion-IA" },
+  title: { absolute: "Confirmer votre rendez-vous · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 
@@ -297,7 +298,10 @@ export default async function ReserverPage({ params, searchParams }: Props) {
                       },
                     }
                   : {})}
-            replidUrl={avecUtmContent(resolu.url, suivi)}
+            replidUrl={avecUtmContent(
+              resolu.url,
+              suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi)),
+            )}
             action={soumettreLaReservation}
             // Les formats DE CE TYPE — le même jugement que l'action
             // (`formatsProposes`), jamais une liste recopiée ici.
@@ -310,7 +314,7 @@ export default async function ReserverPage({ params, searchParams }: Props) {
             champsCaches={{
               ...(choixExplicite ? { [CHAMP_RDV]: choixExplicite } : {}),
               ...(depuis ? { [CHAMP_DEPUIS]: depuis } : {}),
-              ...suivi,
+              ...suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi)),
             }}
           />
         </div>

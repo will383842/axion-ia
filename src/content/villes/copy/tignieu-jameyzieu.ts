@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TIGNIEU_JAMEYZIEU_COPY: VilleCopy = {
   pitchFr:
-    "Tignieu-Jameyzieu (38), une des trois villes-centres de l'unité urbaine de Charvieu-Chavagneux, est dans l'aire d'attraction est de Lyon. Tissu PME industrielles, logistique (axe vallée du Rhône), TPE artisans BTP, commerces et services. Axion-IA couvre les activités professionnelles du bassin du Nord-Isère limitrophe du Rhône.",
+    "Tignieu-Jameyzieu (38), une des trois villes-centres de l'unité urbaine de Charvieu-Chavagneux, est dans l'aire d'attraction est de Lyon. Tissu PME industrielles, logistique (axe vallée du Rhône), TPE artisans BTP, commerces et services. Axion-IA.com couvre les activités professionnelles du bassin du Nord-Isère limitrophe du Rhône.",
   pitchEn:
-    "Tignieu-Jameyzieu (38), une des trois villes-centres de l'unité urbaine de Charvieu-Chavagneux, est dans l'aire d'attraction est de Lyon. Tissu PME industrielles, logistique (axe vallée du Rhône), TPE artisans BTP, commerces et services. Axion-IA couvre les activités professionnelles du bassin du Nord-Isère limitrophe du Rhône.",
+    "Tignieu-Jameyzieu (38), une des trois villes-centres de l'unité urbaine de Charvieu-Chavagneux, est dans l'aire d'attraction est de Lyon. Tissu PME industrielles, logistique (axe vallée du Rhône), TPE artisans BTP, commerces et services. Axion-IA.com couvre les activités professionnelles du bassin du Nord-Isère limitrophe du Rhône.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tignieu-Jameyzieu (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques Nord-Isère, TPE artisans BTP, commerçants, indépendants, agriculteurs périphériques, professions libérales et services aux entreprises de l'aire lyonnaise est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tignieu-Jameyzieu (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques Nord-Isère, TPE artisans BTP, commerçants, indépendants, agriculteurs périphériques, professions libérales et services aux entreprises de l'aire lyonnaise est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tignieu-Jameyzieu (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques Nord-Isère, TPE artisans BTP, commerçants, indépendants, agriculteurs périphériques, professions libérales et services aux entreprises de l'aire lyonnaise est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tignieu-Jameyzieu (38). Nous accompagnons tous types d'activités : PME industrielles et logistiques Nord-Isère, TPE artisans BTP, commerçants, indépendants, agriculteurs périphériques, professions libérales et services aux entreprises de l'aire lyonnaise est.",
   seoHook: "vallée du",
   ecosystemFr:
     "Tignieu-Jameyzieu est une des trois villes-centres de l'unité urbaine de Charvieu-Chavagneux, en partie orientale de l'aire d'attraction de Lyon. Tissu industriel et logistique périphérique au couloir rhodanien (Lyon-Saint-Exupéry à 25 min), PME tertiaires et services aux entreprises, TPE artisanat BTP, commerces, activité agricole résiduelle. Communauté de communes Lyon Saint-Exupéry en Dauphiné.",
@@ -48,8 +48,8 @@ export const TIGNIEU_JAMEYZIEU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tignieu-Jameyzieu et aire lyonnaise est ?",
-      a: "Oui, Axion-IA intervient à Tignieu-Jameyzieu et toute l'aire lyonnaise est (Charvieu-Chavagneux, Pont-de-Chéruy, Crémieu, Villette-d'Anthon, Janneyrias). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Tignieu-Jameyzieu et aire lyonnaise est ?",
+      a: "Oui, Axion-IA.com intervient à Tignieu-Jameyzieu et toute l'aire lyonnaise est (Charvieu-Chavagneux, Pont-de-Chéruy, Crémieu, Villette-d'Anthon, Janneyrias). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles Nord-Isère ?",
@@ -57,7 +57,7 @@ export const TIGNIEU_JAMEYZIEU_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les logisticiens rhodaniens ?",
-      a: "Oui, nous accompagnons les opérateurs logistiques du bassin rhodanien (proximité Lyon-Saint-Exupéry à 25 min) sur leurs cas IA : optimisation tournées, automatisation préparation commandes, prédiction demande, agents IA service client B2B. ROI chiffré contractuel avant mission.",
+      a: "Oui, nous accompagnons les opérateurs logistiques du bassin rhodanien sur leurs cas IA : optimisation tournées, automatisation préparation commandes, prédiction demande, agents IA service client B2B. ROI chiffré contractuel avant mission.",
     },
     {
       q: "Quels services pour les TPE artisans et commerçants ?",
@@ -65,7 +65,7 @@ export const TIGNIEU_JAMEYZIEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin. Pour les missions multi-jours, hébergement local possible (hôtels Bourgoin-Jallieu ou Lyon-Saint-Exupéry).",
+      a: "Sur place ou à distance, selon votre besoin.",
     },
   ],
 };

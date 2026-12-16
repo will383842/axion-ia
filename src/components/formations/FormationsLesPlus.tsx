@@ -1,4 +1,4 @@
-// Section « Les plus Axion-IA » — version LÉGÈRE (dé-boxée) : 3 avantages compacts
+// Section « Les plus Axion-IA.com » — version LÉGÈRE (dé-boxée) : 3 avantages compacts
 // (icône + titre + ligne) côté texte, infographie visibilité côté visuel. Server
 // Component. Remplace les 3 gros bandeaux image empilés (trop « blocosse »).
 //
@@ -44,11 +44,11 @@ export function FormationsLesPlus({
       icon: Wallet,
       accent: "bg-sage-soft text-sage",
       title: isFr
-        ? "Prise en charge OPCO, en partie ou à 100 %"
-        : "OPCO funding, in part or in full",
+        ? "Financement : solutions indiquées au premier échange"
+        : "Funding: options explained at the first call",
       body: isFr
-        ? "Certifiés Qualiopi : selon votre situation, votre OPCO peut couvrir une partie — voire la totalité — du coût. On monte le dossier avec vous."
-        : "Qualiopi-certified: depending on your situation, your OPCO can cover part — or all — of the cost. We build the file with you.",
+        ? "Selon votre situation, nous vous indiquons les solutions de financement possibles lors du premier échange."
+        : "Depending on your situation, we explain the possible funding options at the first call.",
       on: ofPublic,
     },
     {
@@ -66,7 +66,7 @@ export function FormationsLesPlus({
 
   return (
     <Section
-      eyebrow={isFr ? "Les plus Axion-IA" : "The Axion-IA edge"}
+      eyebrow={isFr ? "Les plus Axion-IA.com" : "The Axion-IA.com edge"}
       title={isFr ? "Ce que" : "What"}
       titleEm={isFr ? "personne n'offre" : "no one else offers"}
       description={
@@ -104,8 +104,8 @@ export function FormationsLesPlus({
             src={VISIBILITE_SRC}
             alt={
               isFr
-                ? "Infographie « La visibilité de votre entreprise, en bonus » — Axion-IA : podcast dirigeant ou collaborateur, interviews des participants, page dédiée sur axion-ia.com, lien dofollow et relais LinkedIn."
-                : "Infographic “Your company's visibility, as a bonus” — Axion-IA: executive or employee podcast, participant interviews, dedicated page on axion-ia.com, dofollow link and LinkedIn share."
+                ? "Infographie « La visibilité de votre entreprise, en bonus » — Axion-IA.com : podcast dirigeant ou collaborateur, interviews des participants, page dédiée sur axion-ia.com, lien dofollow et relais LinkedIn."
+                : "Infographic “Your company's visibility, as a bonus” — Axion-IA.com: executive or employee podcast, participant interviews, dedicated page on axion-ia.com, dofollow link and LinkedIn share."
             }
             width={1254}
             height={1254}

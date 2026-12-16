@@ -267,13 +267,13 @@ describe("creerOuDedup", () => {
       titre: "Titre",
       message: "Message",
       cibleType: "Enrollment",
-      cibleId: "enr-002",
+      cibleId: "aaaaaaaa-0000-4000-8000-000000000002",
     });
     expect(mp.alerteSysteme.create).toHaveBeenCalledOnce();
     // Vérifie que la recherche de doublon utilise le cibleId
     expect(mp.alerteSysteme.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: expect.objectContaining({ cibleId: "enr-002" }),
+        where: expect.objectContaining({ cibleId: "aaaaaaaa-0000-4000-8000-000000000002" }),
       }),
     );
   });
@@ -285,11 +285,11 @@ describe("creerOuDedup", () => {
       titre: "Titre",
       message: "Msg",
       cibleType: "Enrollment",
-      cibleId: "enr-001",
+      cibleId: "aaaaaaaa-0000-4000-8000-000000000001",
     });
     const createCall = mp.alerteSysteme.create.mock.calls[0]?.[0];
     expect(createCall?.data?.cibleType).toBe("Enrollment");
-    expect(createCall?.data?.cibleId).toBe("enr-001");
+    expect(createCall?.data?.cibleId).toBe("aaaaaaaa-0000-4000-8000-000000000001");
   });
 
   /**

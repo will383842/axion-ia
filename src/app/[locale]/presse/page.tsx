@@ -19,8 +19,15 @@ import { MediaCoverage } from "@/components/sections/MediaCoverage";
 import { PressContact } from "@/components/sections/PressContact";
 import { PressWhatsReallyHappening } from "@/components/sections/PressWhatsReallyHappening";
 import { PressSpokesperson } from "@/components/sections/PressSpokesperson";
+import { PressKitMedia } from "@/components/sections/PressKitMedia";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
-import { PRESS_PITCH, PRESS_FACTS, PRESS_FAQ, PRESS_SPOKESPERSONS } from "@/content/press";
+import {
+  PRESS_PITCH,
+  PRESS_FACTS,
+  PRESS_FAQ,
+  PRESS_KIT_MEDIA,
+  PRESS_SPOKESPERSONS,
+} from "@/content/press";
 // Salle de presse 2026-06-22 — communiqués + kit média lus depuis la DB
 // (fallback fixtures si DB vide / build stub). Édités via la console admin.
 import {
@@ -159,7 +166,7 @@ export default async function PressePage({ params, searchParams }: Props) {
     ...legalFacts,
   ];
 
-  // Porte-parole interview-ready — fondateur Axion-IA. Bio + citation attribuée
+  // Porte-parole interview-ready — fondateur Axion-IA.com. Bio + citation attribuée
   // copy-paste (cf. PressSpokesperson). Photo réelle dans /public.
   const founder = PRESS_SPOKESPERSONS[0]!;
   const spokesperson = {
@@ -238,37 +245,8 @@ export default async function PressePage({ params, searchParams }: Props) {
     speakable: buildSpeakableSpecification({
       selectors: ["#press-pitch"],
     }),
-    about: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
-      legalName: legal.legalName,
-      url: SITE_URL,
-      address: {
-        "@type": "PostalAddress",
-        // Pays seulement (décision Williams 2026-11-08, n°19) : l'adresse du siège
-        // reste dans les mentions légales, pas dans les données structurées.
-        addressCountry: "FR",
-      },
-      contactPoint: [
-        {
-          "@type": "ContactPoint",
-          contactType: "customer service",
-          email: "contact@axion-ia.com",
-          availableLanguage: ["French", "English"],
-        },
-        {
-          "@type": "ContactPoint",
-          contactType: "media inquiry",
-          email: t("contactEmail"),
-          availableLanguage: ["French", "English"],
-        },
-      ],
-      sameAs: [
-        "https://www.linkedin.com/company/axion-ia-france",
-        "https://www.facebook.com/axioniacom",
-      ],
-    },
+    // Une seule fiche Organization (V1-11) : référence `@id`, la définition complète est dans le layout.
+    about: { "@id": `${SITE_URL}/#organization` },
   };
 
   const releasesItemList =
@@ -315,8 +293,8 @@ export default async function PressePage({ params, searchParams }: Props) {
   const faqJsonLd = buildFaqSpeakableJsonLd({ items: faqItems });
 
   // Person (porte-parole) — expose le fondateur comme source interviewable pour
-  // Google / AI Overviews sur « interview fondateur cabinet IA », « porte-parole
-  // Axion-IA ». Rattaché à l'Organization via worksFor @id.
+  // Google / AI Overviews sur « interview fondateur start-up IA », « porte-parole
+  // Axion-IA.com ». Rattaché à l'Organization via worksFor @id.
   // Audit GEO 2026-11-11 : même entité que le reste du site — `@id` canonique
   // (`FOUNDER_PERSON_ID`, …/fr/equipe/williams#person) et nom complet, au lieu d'un
   // `…/#founder` « Williams » qui fabriquait une seconde personne aux yeux des moteurs.
@@ -341,7 +319,7 @@ export default async function PressePage({ params, searchParams }: Props) {
 
   // ImageObject @graph — Sprint AEO Phase 4 2026-05-28 (Will). Photo
   // équipe + portrait fondateur pour exposition Google Images + AI Overviews
-  // sur requêtes « presse Axion-IA », « interview fondateur cabinet IA »,
+  // sur requêtes « presse Axion-IA.com », « interview fondateur start-up IA »,
   // « press kit IA opérationnelle France ».
   const pressImagesJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/presse" });
 
@@ -470,14 +448,15 @@ export default async function PressePage({ params, searchParams }: Props) {
           photo={{
             src: "/illustrations/home-founder-william.avif",
             alt: isFr
-              ? "Portrait de Williams, fondateur d'Axion-IA, disponible pour interviews presse FR + EN."
-              : "Portrait of Williams, Axion-IA founder, available for FR + EN press interviews.",
+              ? "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan"
+              : "Portrait of Williams Jullin, Axion-IA.com founder, available for FR + EN press interviews.",
             width: 800,
             height: 1000,
           }}
           photoDownloadUrl="/images/axion-ia-fondateur-williams-jullin-portrait-professionnel.jpg"
           labels={{
-            quoteLabel: isFr ? "Citation à citer" : "Quote to cite",
+            bioLabel: isFr ? "Biographie courte" : "Short biography",
+            quoteLabel: isFr ? "Citation proposée" : "Suggested quote",
             copyQuote: isFr ? "Copier la citation" : "Copy quote",
             copied: isFr ? "Copié !" : "Copied!",
             languagesLabel: isFr ? "Langues d'interview" : "Interview languages",
@@ -489,6 +468,7 @@ export default async function PressePage({ params, searchParams }: Props) {
               : "High-resolution portrait — free for editorial press use.",
           }}
         />
+        {isFr ? <PressKitMedia textes={PRESS_KIT_MEDIA} /> : null}
       </Section>
 
       {/* QUE SE PASSE-T-IL VRAIMENT — section pont (ton sobre), ancres internes */}
@@ -503,19 +483,19 @@ export default async function PressePage({ params, searchParams }: Props) {
         <PressWhatsReallyHappening intro={t("whatsReallyIntro")} links={whatsReallyLinks} />
       </Section>
 
-      {/* STATISTIQUES IA — étude indépendante Axion-IA. Honnête : aucun chiffre
+      {/* STATISTIQUES IA — étude indépendante Axion-IA.com. Honnête : aucun chiffre
           fabriqué (ni « 30 secteurs / 13 régions » présentés comme des
           résultats). On n'affiche des KPI que si l'enquête a un échantillon
           réel ; sinon, cadrage sobre + lien vers l'étude. (Will 2026-06-23) */}
       <Section
         id="observatoire"
         tone="sand"
-        eyebrow={isFr ? "Étude indépendante" : "Independent study"}
+        eyebrow={isFr ? "Étude Axion-IA.com" : "Axion-IA.com study"}
         title={tObs("press.sectionTitle")}
         description={
           isFr
-            ? "Axion-IA mène l'Observatoire de l'IA dans les entreprises françaises, une étude indépendante en données ouvertes (CC BY 4.0) sur la maturité, les usages, les budgets et les freins à l'IA. Les résultats chiffrés sont publiés au fil de l'enquête, une fois l'échantillon significatif."
-            : "Axion-IA runs the AI in French Companies Observatory, an independent open-data study (CC BY 4.0) on AI maturity, use cases, budgets and barriers. Figures are released as the survey progresses, once the sample is significant."
+            ? "Axion-IA.com mène l'Observatoire de l'IA dans les entreprises françaises, une étude indépendante en données ouvertes (CC BY 4.0) sur la maturité, les usages, les budgets et les freins à l'IA. Les résultats chiffrés sont publiés au fil de l'enquête, une fois l'échantillon significatif."
+            : "Axion-IA.com runs the AI in French Companies Observatory, an independent open-data study (CC BY 4.0) on AI maturity, use cases, budgets and barriers. Figures are released as the survey progresses, once the sample is significant."
         }
       >
         {obsHasData ? (
@@ -633,7 +613,7 @@ export default async function PressePage({ params, searchParams }: Props) {
       <Section
         id="presse-form"
         tone="paper"
-        eyebrow={isFr ? "Contactez la rédaction Axion-IA" : "Contact Axion-IA newsroom"}
+        eyebrow={isFr ? "Contactez la rédaction Axion-IA.com" : "Contact Axion-IA.com newsroom"}
         title={isFr ? "Envoyer une" : "Send a"}
         titleEm={isFr ? "demande presse" : "press request"}
         description={
@@ -741,8 +721,8 @@ export default async function PressePage({ params, searchParams }: Props) {
                   previewUrl:
                     "/images/axion-ia-equipe-ia-service-humain-12-personnes-photo-groupe.webp",
                   previewAlt: isFr
-                    ? "Équipe Axion-IA — cabinet IA opérationnel France"
-                    : "Axion-IA team — operational AI consultancy France",
+                    ? "Illustration Axion-IA.com — start-up française d'IA appliquée à l'entreprise"
+                    : "Axion-IA.com illustration — French applied AI start-up",
                 },
                 {
                   id: "cas-concrets",

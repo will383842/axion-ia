@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAMPAGNE_SUR_OISE_COPY: VilleCopy = {
   pitchFr:
-    "Champagne-sur-Oise (95), commune résidentielle du nord du Val-d'Oise en bord d'Oise, allie cadre naturel préservé et proximité de L'Isle-Adam. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP. Axion-IA collabore avec toutes les structures locales.",
+    "Champagne-sur-Oise (95), commune résidentielle du nord du Val-d'Oise en bord d'Oise, allie cadre naturel préservé et proximité de L'Isle-Adam. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Champagne-sur-Oise (95), commune résidentielle du nord du Val-d'Oise en bord d'Oise, allie cadre naturel préservé et proximité de L'Isle-Adam. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP. Axion-IA collabore avec toutes les structures locales.",
+    "Champagne-sur-Oise (95), commune résidentielle du nord du Val-d'Oise en bord d'Oise, allie cadre naturel préservé et proximité de L'Isle-Adam. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagne-sur-Oise (95). Nous accompagnons TPE et PME : commerçants et artisans bords d'Oise, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP nord Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagne-sur-Oise (95). Nous accompagnons TPE et PME : commerçants et artisans bords d'Oise, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP nord Val-d'Oise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagne-sur-Oise (95). Nous accompagnons TPE et PME : commerçants et artisans bords d'Oise, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP nord Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagne-sur-Oise (95). Nous accompagnons TPE et PME : commerçants et artisans bords d'Oise, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP nord Val-d'Oise. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Champagne-sur-Oise est une commune résidentielle du nord du Val-d'Oise, en bord d'Oise à proximité immédiate de L'Isle-Adam. Tissu TPE commerces de proximité et artisanat, PME services, professions libérales, restauration, prestataires BTP.",
@@ -48,8 +48,8 @@ export const CHAMPAGNE_SUR_OISE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Champagne-sur-Oise et nord Val-d'Oise ?",
-      a: "Oui, Axion-IA intervient à Champagne-sur-Oise et tout le nord Val-d'Oise (L'Isle-Adam à 3 min, Persan-Beaumont à 5 min, Cergy-Pontoise à 25 min, Paris à 45 min). Gare Transilien H.",
+      q: "Axion-IA.com intervient-il à Champagne-sur-Oise et nord Val-d'Oise ?",
+      a: "Oui, Axion-IA.com intervient à Champagne-sur-Oise et dans tout le nord du Val-d'Oise (L'Isle-Adam, Persan-Beaumont, Cergy-Pontoise).",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Champagne-sur-Oise ?",
@@ -65,7 +65,7 @@ export const CHAMPAGNE_SUR_OISE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Champagne-sur-Oise ?",
-      a: "L'Isle-Adam (3 min). Persan-Beaumont (5 min). Cergy-Pontoise (25 min). Paris Gare du Nord (45 min). CDG (35 min).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Champagne-sur-Oise, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHASSIEU_COPY: VilleCopy = {
   pitchFr:
-    "Chassieu (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Abrite Eurexpo (parc des expositions de Lyon, l'un des plus grands de France) et des zones d'activités majeures. Tissu PME événementielles et logistiques, TPE artisans BTP, commerces. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Chassieu (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Abrite Eurexpo (parc des expositions de Lyon, l'un des plus grands de France) et des zones d'activités majeures. Tissu PME événementielles et logistiques, TPE artisans BTP, commerces. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Chassieu (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Abrite Eurexpo (parc des expositions de Lyon, l'un des plus grands de France) et des zones d'activités majeures. Tissu PME événementielles et logistiques, TPE artisans BTP, commerces. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Chassieu (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Abrite Eurexpo (parc des expositions de Lyon, l'un des plus grands de France) et des zones d'activités majeures. Tissu PME événementielles et logistiques, TPE artisans BTP, commerces. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chassieu (69). Nous accompagnons tous types d'activités : acteurs événementiels Eurexpo, PME logistiques et tertiaires zones d'activités, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chassieu (69). Nous accompagnons tous types d'activités : acteurs événementiels Eurexpo, PME logistiques et tertiaires zones d'activités, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chassieu (69). Nous accompagnons tous types d'activités : acteurs événementiels Eurexpo, PME logistiques et tertiaires zones d'activités, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chassieu (69). Nous accompagnons tous types d'activités : acteurs événementiels Eurexpo, PME logistiques et tertiaires zones d'activités, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "événementiel & logistiques zones",
   ecosystemFr:
     "Chassieu est intégrée à la Métropole de Lyon, en banlieue est immédiate (axe vers aéroport Saint-Exupéry). Position stratégique : Eurexpo (parc des expositions de Lyon — l'un des plus grands de France, accueille salons majeurs Pollutec, Sirha, etc.) et zones d'activités majeures. Tissu PME événementielles, logistiques, tertiaires, TPE artisanat BTP.",
@@ -48,8 +48,8 @@ export const CHASSIEU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chassieu et Eurexpo ?",
-      a: "Oui, Axion-IA intervient à Chassieu et toute la zone Eurexpo/est lyonnais (Genas limitrophe, Bron, aéroport Saint-Exupéry à 10 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Chassieu et Eurexpo ?",
+      a: "Oui, Axion-IA.com intervient à Chassieu et dans toute la zone Eurexpo et l'est lyonnais (Genas, Bron). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs événementiels Eurexpo ?",
@@ -65,7 +65,7 @@ export const CHASSIEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chassieu ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chassieu, comme partout en France, ou à distance.",
     },
   ],
 };

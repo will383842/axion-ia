@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AIRE_SUR_L_ADOUR_COPY: VilleCopy = {
   pitchFr:
-    "Aire-sur-l'Adour (40), sous-préfecture des Landes sur les bords de l'Adour, est une commune historique (résidence royale wisigothe, époque romaine) entre Bordeaux et Pau. Agriculture (foie gras, maïs, élevage), agroalimentaire, TPE artisans, commerces de bourg, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Aire-sur-l'Adour (40), sous-préfecture des Landes sur les bords de l'Adour, est une commune historique (résidence royale wisigothe, époque romaine) entre Bordeaux et Pau. Agriculture (foie gras, maïs, élevage), agroalimentaire, TPE artisans, commerces de bourg, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Aire-sur-l'Adour (40), sous-préfecture des Landes sur les bords de l'Adour, est une commune historique (résidence royale wisigothe, époque romaine) entre Bordeaux et Pau. Agriculture (foie gras, maïs, élevage), agroalimentaire, TPE artisans, commerces de bourg, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Aire-sur-l'Adour (40), sous-préfecture des Landes sur les bords de l'Adour, est une commune historique (résidence royale wisigothe, époque romaine) entre Bordeaux et Pau. Agriculture (foie gras, maïs, élevage), agroalimentaire, TPE artisans, commerces de bourg, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aire-sur-l'Adour (40). Nous accompagnons TPE et PME de l'agroalimentaire (foie gras, volaille), agriculteurs, commerçants du bourg, artisans BTP, professions libérales et services publics de cette sous-préfecture landaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aire-sur-l'Adour (40). Nous accompagnons TPE et PME de l'agroalimentaire (foie gras, volaille), agriculteurs, commerçants du bourg, artisans BTP, professions libérales et services publics de cette sous-préfecture landaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aire-sur-l'Adour (40). Nous accompagnons TPE et PME de l'agroalimentaire (foie gras, volaille), agriculteurs, commerçants du bourg, artisans BTP, professions libérales et services publics de cette sous-préfecture landaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aire-sur-l'Adour (40). Nous accompagnons TPE et PME de l'agroalimentaire (foie gras, volaille), agriculteurs, commerçants du bourg, artisans BTP, professions libérales et services publics de cette sous-préfecture landaise.",
   seoHook: "agroalimentaire, foie gras & sous-préfecture",
   ecosystemFr:
     "Aire-sur-l'Adour est une sous-préfecture des Landes, cité historique remontant à l'époque romaine puis résidence royale du royaume wisigoth. Reliée à l'autoroute A65 (Langon-Pau). L'économie repose sur l'agriculture (maïs, élevage canard et volaille, foie gras), l'agroalimentaire, les services publics (sous-préfecture), le commerce de bourg, les artisans BTP et les professions libérales.",
@@ -48,8 +48,8 @@ export const AIRE_SUR_L_ADOUR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aire-sur-l'Adour et l'est des Landes ?",
-      a: "Oui, Axion-IA intervient à Aire-sur-l'Adour et les communes voisines de l'est landais (Eugénie-les-Bains, Geaune, Barcelonne-du-Gers, Riscle). Couverture complète du bassin agroalimentaire Adour-Tursan.",
+      q: "Axion-IA.com intervient-il à Aire-sur-l'Adour et l'est des Landes ?",
+      a: "Oui, Axion-IA.com intervient à Aire-sur-l'Adour et les communes voisines de l'est landais (Eugénie-les-Bains, Geaune, Barcelonne-du-Gers, Riscle). Couverture complète du bassin agroalimentaire Adour-Tursan.",
     },
     {
       q: "Proposez-vous des audits IA pour les entreprises du foie gras ?",
@@ -65,7 +65,7 @@ export const AIRE_SUR_L_ADOUR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Aire-sur-l'Adour ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Sortie autoroute A65 directe. Mission sur site dans votre établissement.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans votre établissement.",
     },
   ],
 };

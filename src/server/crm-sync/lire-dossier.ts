@@ -148,11 +148,18 @@ async function lireFicheComplete(
     proteger(() =>
       prisma.clientTache.count({ where: { ...ouvertes, echeanceLe: { lt: aujourdhui } } }),
     ),
-    proteger(() => prisma.emailOutbox.count({ where: { clientId, statut: "envoye" } })),
+    proteger(() =>
+      prisma.emailOutbox.count({ where: { clientId, statut: "envoye", effaceLe: null } }),
+    ),
     proteger(() => prisma.clientNote.count({ where: { clientId } })),
     proteger(() =>
       prisma.emailOutbox.findFirst({
-        where: { clientId, statut: "envoye", envoyeAt: { not: null, lte: maintenant } },
+        where: {
+          clientId,
+          statut: "envoye",
+          effaceLe: null,
+          envoyeAt: { not: null, lte: maintenant },
+        },
         orderBy: { envoyeAt: "desc" },
         select: { envoyeAt: true },
       }),
@@ -262,10 +269,16 @@ async function factureHorsConsole(clientIds: readonly string[]): Promise<boolean
   return lignes[0]?.ok === true;
 }
 
-/** Lit un client et en fait l'entrée de la photo. `null` : à ne pas synchroniser. */
+/**
+ * Lit un client et en fait l'entrée de la photo. `null` : à ne pas synchroniser.
+ *
+ * `commeEntreprise` (aperçu « Passer en entreprise », lecture seule) : lit une fiche particulier
+ * comme si elle était déjà une entreprise. Défaut `false` : la synchro garde sa sortie.
+ */
 export async function lireEntreeDossier(
   clientId: string,
   maintenant: Date,
+  options: { readonly commeEntreprise?: boolean } = {},
 ): Promise<{ entree: EntreeInstantaneCrm; dernierChangement: Date } | null> {
   const client = await prisma.client.findUnique({
     where: { id: clientId },
@@ -297,6 +310,10 @@ export async function lireEntreeDossier(
           partiLe: true,
           updatedAt: true,
           adresses: {
+            // Plan 39-4 : une adresse neutralisée (`erased:<empreinte>@erased.local`) ne part
+            // JAMAIS au CRM (ni l'e-mail pseudonyme, ni l'empreinte), ne choisit pas d'adresse
+            // et ne sert pas à l'opposition.
+            where: { effaceLe: null },
             select: { email: true, nature: true, ajouteeLe: true },
             orderBy: { ajouteeLe: "asc" },
           },
@@ -304,7 +321,8 @@ export async function lireEntreeDossier(
       },
     },
   });
-  if (client === null || client.type !== "entreprise") return null;
+  if (client === null) return null;
+  if (client.type !== "entreprise" && options.commeEntreprise !== true) return null;
   // Une fiche absorbée est un doublon fusionné : elle ne part pas comme dossier à part.
   if (client.fusionsAbsorbee.length > 0) return null;
   // Factures, case hors console et questionnaires : la fiche ET ses fiches absorbées.

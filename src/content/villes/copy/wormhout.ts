@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const WORMHOUT_COPY: VilleCopy = {
   pitchFr:
-    "Wormhout (59), bourg flamand de Flandre intérieure dans le Nord, est un pôle rural dynamique au patrimoine flamand affirmé (moulin Deschodt, musée Jeanne-Devos). Tissu TPE artisans, PME agricoles et agroalimentaires, commerces, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Wormhout (59), bourg flamand de Flandre intérieure dans le Nord, est un pôle rural dynamique au patrimoine flamand affirmé (moulin Deschodt, musée Jeanne-Devos). Tissu TPE artisans, PME agricoles et agroalimentaires, commerces, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Wormhout (59), bourg flamand de Flandre intérieure dans le Nord, est un pôle rural dynamique au patrimoine flamand affirmé (moulin Deschodt, musée Jeanne-Devos). Tissu TPE artisans, PME agricoles et agroalimentaires, commerces, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Wormhout (59), bourg flamand de Flandre intérieure dans le Nord, est un pôle rural dynamique au patrimoine flamand affirmé (moulin Deschodt, musée Jeanne-Devos). Tissu TPE artisans, PME agricoles et agroalimentaires, commerces, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wormhout (59). Nous accompagnons TPE artisans, PME agricoles et agroalimentaires, commerçants, indépendants et professions libérales de ce bourg flamand de Flandre intérieure. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wormhout (59). Nous accompagnons TPE artisans, PME agricoles et agroalimentaires, commerçants, indépendants et professions libérales de ce bourg flamand de Flandre intérieure. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wormhout (59). Nous accompagnons TPE artisans, PME agricoles et agroalimentaires, commerçants, indépendants et professions libérales de ce bourg flamand de Flandre intérieure. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wormhout (59). Nous accompagnons TPE artisans, PME agricoles et agroalimentaires, commerçants, indépendants et professions libérales de ce bourg flamand de Flandre intérieure. Audit sur place sur mesure, intervention sur site ou en visio.",
   ecosystemFr:
     "Wormhout est un bourg flamand de Flandre intérieure entre Dunkerque et Cassel. Patrimoine flamand riche (moulin Deschodt classé, musée Jeanne-Devos des arts et traditions populaires flamands). Économie agricole (grandes cultures, élevage), agroalimentaire, TPE artisans et commerces de proximité au service du bassin rural Flandre intérieure.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const WORMHOUT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Wormhout et en Flandre intérieure ?",
-      a: "Oui, Axion-IA intervient à Wormhout et dans toute la Flandre intérieure (Cassel, Esquelbecq, Herzeele, Bergues). Déplacement sur site ou sessions en visio selon vos besoins.",
+      q: "Axion-IA.com intervient-il à Wormhout et en Flandre intérieure ?",
+      a: "Oui, Axion-IA.com intervient à Wormhout et dans toute la Flandre intérieure (Cassel, Esquelbecq, Herzeele, Bergues). Déplacement sur site ou sessions en visio selon vos besoins.",
     },
     {
       q: "Combien coûte un audit IA à Wormhout  ?",
@@ -61,7 +61,7 @@ export const WORMHOUT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Wormhout ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Wormhout, comme partout en France, ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Wormhout ?",

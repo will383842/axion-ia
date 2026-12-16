@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MILHAUD_COPY: VilleCopy = {
   pitchFr:
-    "Milhaud (30), commune résidentielle de l'agglomération nîmoise sud. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et agriculture. Axion-IA y conduit ses missions auprès des entreprises locales de l'agglomération nîmoise sud.",
+    "Milhaud (30), commune résidentielle de l'agglomération nîmoise sud. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et agriculture. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'agglomération nîmoise sud.",
   pitchEn:
-    "Milhaud (30), commune résidentielle de l'agglomération nîmoise sud. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et agriculture. Axion-IA y conduit ses missions auprès des entreprises locales de l'agglomération nîmoise sud.",
+    "Milhaud (30), commune résidentielle de l'agglomération nîmoise sud. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et agriculture. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'agglomération nîmoise sud.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Milhaud (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et agriculteurs de l'agglomération nîmoise sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Milhaud (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et agriculteurs de l'agglomération nîmoise sud. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Milhaud (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et agriculteurs de l'agglomération nîmoise sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Milhaud (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et agriculteurs de l'agglomération nîmoise sud. Audit sur place sur mesure.",
   seoHook: "artisanat & agriculture méditerranéenne",
   ecosystemFr:
     "Milhaud (~6 300 hab) est une commune résidentielle de l'agglomération nîmoise sud, en croissance démographique. Services aux entreprises, commerces, artisanat BTP, professions libérales et agriculture méditerranéenne. Accès facile à Nîmes (10 min) et zones d'activité sud.",
@@ -48,8 +48,8 @@ export const MILHAUD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Milhaud et agglo Nîmes sud ?",
-      a: "Oui, Axion-IA intervient à Milhaud et dans toute l'agglo nîmoise sud (Bouillargues, Garons, Bernis, Langlade). Nos consultants sont à 10 min de Nîmes centre.",
+      q: "Axion-IA.com intervient-il à Milhaud et agglo Nîmes sud ?",
+      a: "Oui, Axion-IA.com intervient à Milhaud et dans toute l'agglo nîmoise sud (Bouillargues, Garons, Bernis, Langlade).",
     },
     {
       q: "Combien coûte un audit IA à Milhaud  ?",

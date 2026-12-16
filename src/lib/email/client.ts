@@ -1,7 +1,7 @@
 // Nodemailer wrapper (Sprint 15 / M8).
 //
 // Architecture transport — état relevé DANS Coolify le 2026-08-16 :
-//   dev   : Nodemailer → SMTP localhost:2525 → Mailhog UI 8025
+//   dev   : Nodemailer → SMTP localhost:2525 → Mailpit UI 8025
 //   prod  : Nodemailer → SMTP **ZeptoMail** (`smtp.zeptomail.eu:587`, STARTTLS,
 //           utilisateur littéral `emailapikey` + jeton « Send Mail »), via
 //           `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS`.
@@ -130,7 +130,7 @@ function getTransport(): Transporter {
     //  - SMTP authentifié (Zoho, SES, Brevo…) : TLS + auth. Port 465 = SMTPS
     //    implicite ; 587/25 = STARTTLS (requireTLS). NÉCESSAIRE pour un relais
     //    externe (sinon connexion rejetée / non chiffrée).
-    //  - Relais local sans auth (Mailhog sur localhost) : ni TLS ni auth —
+    //  - Relais local sans auth (Mailpit sur localhost) : ni TLS ni auth —
     //    comportement legacy conservé quand SMTP_USER/PASS absents.
     secure: port === 465,
     ...(hasAuth
@@ -212,6 +212,16 @@ export interface SendEmailParams {
    */
   replyTo?: string;
   /**
+   * Lot L4f — en-têtes de fil, TOUS facultatifs : transmis à nodemailer seulement s'ils sont
+   * fournis (absents = envoi strictement identique à avant). `messageId` avec chevrons.
+   * À vérifier : le relais (ZeptoMail) doit garder ce `Message-ID` (sonde L4e).
+   */
+  messageId?: string;
+  inReplyTo?: string;
+  references?: string;
+  /** Nom d'expéditeur propre à cet envoi (assaini par `enveloppeExpedition`). */
+  fromName?: string;
+  /**
    * P0 RGPD-3 fix audit final 2026-05-09 — token unsubscribe RFC 8058.
    * Si fourni, on ajoute les headers `List-Unsubscribe` + `List-Unsubscribe-Post`
    * exigés par Gmail/Yahoo Sender Requirements 2024 + Apple Mail / Outlook.
@@ -251,6 +261,7 @@ export async function sendEmail(params: SendEmailParams): Promise<{ messageId: s
   const enveloppe = enveloppeExpedition({
     ...(params.marketing !== undefined ? { marketing: params.marketing } : {}),
     ...(params.replyTo !== undefined ? { replyTo: params.replyTo } : {}),
+    ...(params.fromName !== undefined ? { fromName: params.fromName } : {}),
   });
 
   const info = await t.sendMail({
@@ -263,6 +274,9 @@ export async function sendEmail(params: SendEmailParams): Promise<{ messageId: s
     // Un appelant peut surcharger ; personne ne peut plus l'oublier.
     replyTo: enveloppe.replyTo,
     ...(Object.keys(headers).length > 0 ? { headers } : {}),
+    ...(params.messageId !== undefined ? { messageId: params.messageId } : {}),
+    ...(params.inReplyTo !== undefined ? { inReplyTo: params.inReplyTo } : {}),
+    ...(params.references !== undefined ? { references: params.references } : {}),
     // Pièces jointes (envoi manuel devis/facture) — copie mutable pour nodemailer.
     ...(params.attachments && params.attachments.length > 0
       ? {

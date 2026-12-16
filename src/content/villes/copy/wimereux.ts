@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const WIMEREUX_COPY: VilleCopy = {
   pitchFr:
-    "Wimereux (62), station balneaire de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 6 260 habitants. Situee entre Boulogne-sur-Mer et Ambleteuse, son economie associe TPE tourisme et hotellerie, PME de services, commerces saisonniers, professions de sante et artisanat. Axion-IA y intervient pour tous types d'activites.",
+    "Wimereux (62), station balneaire de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 6 260 habitants. Situee entre Boulogne-sur-Mer et Ambleteuse, son economie associe TPE tourisme et hotellerie, PME de services, commerces saisonniers, professions de sante et artisanat. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Wimereux (62), station balneaire de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 6 260 habitants. Situee entre Boulogne-sur-Mer et Ambleteuse, son economie associe TPE tourisme et hotellerie, PME de services, commerces saisonniers, professions de sante et artisanat. Axion-IA y intervient pour tous types d'activites.",
+    "Wimereux (62), station balneaire de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 6 260 habitants. Situee entre Boulogne-sur-Mer et Ambleteuse, son economie associe TPE tourisme et hotellerie, PME de services, commerces saisonniers, professions de sante et artisanat. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "Cote Opale, tourisme & services",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Wimereux (62). Nous accompagnons les TPE, PME et ETI de la Cote d'Opale : hoteliers, restaurateurs, commercants saisonniers, professions de sante et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Wimereux (62). Nous accompagnons les TPE, PME et ETI de la Cote d'Opale : hoteliers, restaurateurs, commercants saisonniers, professions de sante et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Wimereux (62). Nous accompagnons les TPE, PME et ETI de la Cote d'Opale : hoteliers, restaurateurs, commercants saisonniers, professions de sante et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Wimereux (62). Nous accompagnons les TPE, PME et ETI de la Cote d'Opale : hoteliers, restaurateurs, commercants saisonniers, professions de sante et artisans. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Wimereux est une station balneaire de la Cote d'Opale entre Boulogne-sur-Mer (5 km) et le cap Gris-Nez. Tissu economique saisonnier : TPE hotellerie-restauration, commerces touristiques, PME de services, professions liberales de sante et artisanat. Economie dopee par le tourisme littoral.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const WIMEREUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Wimereux et sur la Cote d'Opale ?",
-      a: "Oui, Axion-IA intervient a Wimereux et sur toute la Cote d'Opale (Boulogne-sur-Mer, Le Portel, Hardelot). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Wimereux et sur la Cote d'Opale ?",
+      a: "Oui, Axion-IA.com intervient a Wimereux et sur toute la Cote d'Opale (Boulogne-sur-Mer, Le Portel, Hardelot). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les hoteliers de Wimereux ?",

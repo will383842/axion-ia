@@ -18,12 +18,13 @@
  * (`buildImplantationsSitemap` filtre sur `getIndexableVilles`). Règle inchangée.
  */
 
+import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { THEME_GENERIQUE_VILLES } from "@/server/videos/encarts";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowRight, ArrowUpRight, MapPin, Building2 } from "lucide-react";
 
 import { routing, type Locale } from "@/i18n/routing";
@@ -31,10 +32,12 @@ import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
 import { Cta } from "@/components/marketing/Cta";
+import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { ArticleCard } from "@/components/marketing/ArticleCard";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Illustration } from "@/components/visual/Illustration";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { Link } from "@/i18n/navigation";
 import { getBlogArticlesByVille } from "@/server/content-gen/blog/get-articles-by-ville";
 import { hasVilleHeroImage } from "@/content/villes/hero-images-map";
@@ -55,6 +58,7 @@ import {
   enRegion,
   faqVille,
   h1Ville,
+  paragrapheHeroVille,
   libelleDepartement,
   lienRendezVous,
   secteursLisibles,
@@ -67,7 +71,12 @@ import { buildJourneeIaVilleJsonLd } from "@/lib/seo/ville-service-jsonld";
 import type { VilleContext } from "@/components/services/types";
 import { VilleCommunesProches } from "@/components/ville/VilleCommunesProches";
 import { VilleFaqGeolocalisee } from "@/components/ville/VilleFaqGeolocalisee";
+import { VilleFicheLocale } from "@/components/ville/VilleFicheLocale";
+import { LienImageVille } from "@/components/galerie/LienImageVille";
+import { ficheLocale } from "@/content/villes/fiches-locales";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { porteeVille } from "@/lib/reviews/portees";
 interface Props {
   params: Promise<{ locale: string; region: string; ville: string }>;
 }
@@ -132,6 +141,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       fr: `/implantations/${region.slug}/${ville.slug}`,
       en: `/locations/${region.slug}/${ville.slug}`,
     },
+    // Carte de partage propre à la ville (module d'images, rôle « ville »), 1200 × 675.
+    ogImage: `/api/og/ville/${ville.slug}`,
+    ogImageWidth: 1200,
+    ogImageHeight: 675,
+    ogImageAlt: `Axion-IA.com à ${ville.nameFr} : carte de France aux couleurs de la charte.`,
   });
   // Phasing indexation (Will 2026-05-28) — inchangé : une ville n'est `index:true` que si
   // elle a un contenu rédigé ET qu'elle est dans la cohorte indexable du jour. Sinon
@@ -146,6 +160,11 @@ export default async function VillePage({ params }: Props) {
   const { locale, region: regionSlug, ville: villeSlug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const ville = await resolveVilleWithCopy(villeSlug);
+  // S1 (404) : ville connue mais dans une autre région (ancien découpage, lien mal tapé) →
+  // 308 vers la bonne adresse plutôt qu'un 404. Ville inconnue : 404 inchangé.
+  if (ville && ville.region !== regionSlug && getRegion(ville.region)) {
+    permanentRedirect(`/${locale}/implantations/${ville.region}/${ville.slug}`);
+  }
   if (!ville || ville.region !== regionSlug) notFound();
   const region = getRegion(regionSlug);
   if (!region) notFound();
@@ -168,7 +187,9 @@ export default async function VillePage({ params }: Props) {
   const description = descriptionVille(ville);
   const secteurs = secteursDeLaVille(ville);
   const enBref = enBrefVille(ville, region, secteurs);
-  const faq = faqVille(ville);
+  // Fiche locale sourcée (lot 1 : dix villes) : chaque bloc n'apparaît que si la fiche existe.
+  const fiche = ficheLocale(ville.slug);
+  const faq = [...faqVille(ville), ...(fiche ? fiche.faqLocale : [])];
   const [ancre1, ancre2] = ancresJourneeIa(ville.slug);
 
   const villeContext: VilleContext = {
@@ -246,7 +267,7 @@ export default async function VillePage({ params }: Props) {
                 {h1Ville(ville)}
               </h1>
               <p className="text-fg-soft mt-6 text-lg leading-relaxed sm:text-xl">
-                {`Une journée chez vous, ${aVille(ville.nameFr)}, comme partout en France : le matin, nous chiffrons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs propres dossiers.`}
+                {paragrapheHeroVille(ville)}
               </p>
               <div className="text-fg-muted mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                 <span className="inline-flex items-center gap-2">
@@ -267,7 +288,7 @@ export default async function VillePage({ params }: Props) {
                   track="ville_cta_diagnostic"
                   data-source-ville={ville.slug}
                 >
-                  Réserver le diagnostic gratuit
+                  Réserver le Diagnostic IA
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Cta>
                 <Cta
@@ -337,6 +358,9 @@ export default async function VillePage({ params }: Props) {
         </Container>
       </section>
 
+      {/* ── Contenu propre à la ville : chiffres sourcés, écosystème public, zone, sources ── */}
+      {fiche ? <VilleFicheLocale fiche={fiche} /> : null}
+
       {/* ── Le déroulé ── */}
       <Section
         eyebrow="Le déroulé"
@@ -350,7 +374,7 @@ export default async function VillePage({ params }: Props) {
             {
               titre: "Le matin : l’audit",
               texte:
-                "2 à 4 h d’audit dans vos locaux : nous cartographions l’entreprise service par service, faisons le point avec vous sur vos priorités et chiffrons vos plus gros gains, en heures et en euros.",
+                "Audit dans vos locaux (de 2 à 4 h selon la structuration de l’entreprise) : nous cartographions l’entreprise service par service, faisons le point avec vous sur vos priorités et repérons vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros.",
             },
             {
               titre: "L’après-midi : la formation",
@@ -359,8 +383,7 @@ export default async function VillePage({ params }: Props) {
             },
             {
               titre: "Ensuite : le rapport",
-              texte:
-                "Rapport chiffré sous 3 jours ouvrés : vos gains, les tâches à automatiser classées par rentabilité et votre plan d’action sur 90 jours.",
+              texte: `Rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés : vos gains, les tâches à automatiser classées par rentabilité et votre plan d’action sur 90 jours.`,
             },
           ].map((etape, i) => (
             <li
@@ -402,8 +425,13 @@ export default async function VillePage({ params }: Props) {
       {/* ── FAQ courte, cohérente avec le texte visible (FAQPage en ligne) ── */}
       <VilleFaqGeolocalisee villeContext={villeContext} faqs={faq} isFr />
 
-      {/* ── Communes voisines (liens vers des pages indexables seulement) ── */}
+      {/* ── Communes voisines (liens vers des pages indexées seulement : `villes-indexees.ts`) ── */}
       <VilleCommunesProches ville={ville} isFr />
+
+      {/* G3 : fiche galerie de l'image de cette ville, seulement si la ville est indexée et la fiche indexable. */}
+      {ville.copy && isVilleIndexable(ville.slug) ? (
+        <LienImageVille villeSlug={ville.slug} villeNom={ville.nameFr} />
+      ) : null}
 
       {/* Encart « En vidéo » (ADR 0070) : lecture mise en cache par processus (jamais une requête
           par page), rien tant qu'aucune vidéo n'est publiée. */}
@@ -430,6 +458,16 @@ export default async function VillePage({ params }: Props) {
         </Section>
       ) : null}
 
+      <InfographiesDeLaPage
+        chemin={`/fr/implantations/${region.slug}/${ville.slug}`}
+        locale={loc}
+      />
+
+      {/* L-REG : collaborateurs de la ville, pages indexées seulement (éteint par défaut : `equipe.bloc_regions`). */}
+      {ville.copy && isVilleIndexable(ville.slug) ? (
+        <CollaborateursProches regionSlug={region.slug} citySlug={ville.slug} />
+      ) : null}
+
       {/* ── CTA final ── */}
       <section
         aria-labelledby="ville-cta-final"
@@ -445,8 +483,8 @@ export default async function VillePage({ params }: Props) {
               {`Votre Journée IA ${aVille(ville.nameFr)} commence par 45 minutes gratuites`}
             </h2>
             <p className="text-paper/85 text-base leading-relaxed sm:text-lg">
-              Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone : une première tâche
-              chiffrée, et la date de votre journée fixée ensemble.
+              Diagnostic IA de 45 minutes, gratuit et facultatif, en visio ou par téléphone : une
+              première tâche chiffrée, et la date de votre journée fixée ensemble.
             </p>
             <Link
               href={lienRendezVous(depuisVille(ville.slug, "bas")) as never}
@@ -454,12 +492,14 @@ export default async function VillePage({ params }: Props) {
               data-source-ville={ville.slug}
               className="bg-paper text-terracotta cta-lift focus-visible:ring-paper inline-flex h-14 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              Réserver le diagnostic gratuit
+              Réserver le Diagnostic IA
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </Container>
       </section>
+
+      <BlocAvis portee={porteeVille(ville.slug, ville.departement)} />
     </>
   );
 }
@@ -479,7 +519,7 @@ function VilleStub({ ville, region, breadcrumbItems }: VilleStubProps) {
       titleAs="h1"
       eyebrow={`Implantations · ${region.nameFr}`}
       title={h1Ville(ville)}
-      description={`Nous menons la Journée IA dans les locaux de votre entreprise ${aVille(ville.nameFr)} (${libelleDepartement(ville)}), comme partout en France : audit le matin, formation de vos équipes l’après-midi, rapport chiffré sous 3 jours ouvrés.`}
+      description={`Nous menons la Journée IA dans les locaux de votre entreprise ${aVille(ville.nameFr)} (${libelleDepartement(ville)}), comme partout en France : le matin, nous repérons vos gains ; l’après-midi, nous formons vos équipes ; rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`}
     >
       <div className="mb-8">
         <Breadcrumbs items={breadcrumbItems} />
@@ -493,7 +533,7 @@ function VilleStub({ ville, region, breadcrumbItems }: VilleStubProps) {
           track="ville_stub_diagnostic"
           data-source-ville={ville.slug}
         >
-          Réserver le diagnostic gratuit
+          Réserver le Diagnostic IA
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Cta>
         <Cta

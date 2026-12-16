@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VERSAILLES_COPY: VilleCopy = {
   pitchFr:
-    "À Versailles (78), cité royale classée UNESCO et destination touristique mondiale, Axion-IA accompagne les TPE et PME du tertiaire de prestige. Hôtellerie haut de gamme, agences évènementielles et réceptives, professions libérales, commerces et galeries d'art, services aux entreprises gravitant autour du château et du pôle de Saint-Quentin-en-Yvelines : nous concevons des usages IA concrets, sobres et rentables pour des structures à forte exigence d'image.",
+    "À Versailles (78), cité royale classée UNESCO et destination touristique mondiale, Axion-IA.com accompagne les TPE et PME du tertiaire de prestige. Hôtellerie haut de gamme, agences évènementielles et réceptives, professions libérales, commerces et galeries d'art, services aux entreprises gravitant autour du château et du pôle de Saint-Quentin-en-Yvelines : nous concevons des usages IA concrets, sobres et rentables pour des structures à forte exigence d'image.",
   pitchEn:
-    "À Versailles (78), cité royale classée UNESCO et destination touristique mondiale, Axion-IA accompagne les TPE et PME du tertiaire de prestige. Hôtellerie haut de gamme, agences évènementielles et réceptives, professions libérales, commerces et galeries d'art, services aux entreprises gravitant autour du château et du pôle de Saint-Quentin-en-Yvelines : nous concevons des usages IA concrets, sobres et rentables pour des structures à forte exigence d'image.",
+    "À Versailles (78), cité royale classée UNESCO et destination touristique mondiale, Axion-IA.com accompagne les TPE et PME du tertiaire de prestige. Hôtellerie haut de gamme, agences évènementielles et réceptives, professions libérales, commerces et galeries d'art, services aux entreprises gravitant autour du château et du pôle de Saint-Quentin-en-Yvelines : nous concevons des usages IA concrets, sobres et rentables pour des structures à forte exigence d'image.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Versailles (Yvelines) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons l'hôtellerie de prestige, les agences évènementielles, les professions libérales, les commerces et les services aux entreprises proches du château et de Saint-Quentin-en-Yvelines. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Versailles (Yvelines) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons l'hôtellerie de prestige, les agences évènementielles, les professions libérales, les commerces et les services aux entreprises proches du château et de Saint-Quentin-en-Yvelines. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Versailles (Yvelines) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons l'hôtellerie de prestige, les agences évènementielles, les professions libérales, les commerces et les services aux entreprises proches du château et de Saint-Quentin-en-Yvelines. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Versailles (Yvelines) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons l'hôtellerie de prestige, les agences évènementielles, les professions libérales, les commerces et les services aux entreprises proches du château et de Saint-Quentin-en-Yvelines. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "tourisme prestige & tertiaire",
   ecosystemFr:
     "Versailles structure son économie autour de trois moteurs : le tourisme international porté par le château et le domaine classés UNESCO, un tertiaire de prestige (cabinets, conseil, services aux entreprises) et un pôle d'enseignement supérieur dense, de l'UVSQ aux grandes écoles. La proximité immédiate de Saint-Quentin-en-Yvelines apporte un tissu de PME technologiques et industrielles. Cet environnement à forte valeur ajoutée et exigeant sur l'image se prête aux usages IA mesurés que privilégient les TPE et PME locales.",
@@ -53,7 +53,7 @@ export const VERSAILLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Versailles concentre une économie à deux visages que peu de villes cumulent : un tourisme patrimonial mondial — 8,4 millions de visiteurs au Château en 2024, dont près de 80 % d'étrangers, avec hôtellerie de prestige, agences évènementielles et réceptives autour du domaine — et, à Satory-Ouest, un pôle défense, automobile et véhicule autonome de premier plan (Nexter/KNDS, Arquus, Citroën Racing, l'institut VEDECOM et son siège mobiLAB). Axion-IA conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : du site multilingue haut de gamme pour le tertiaire touristique aux applications techniques sous contrainte de souveraineté pour les acteurs de la mobilité-défense, en passant par les services aux entreprises proches de l'UVSQ et de Saint-Quentin-en-Yvelines.",
+        hero: "Versailles concentre une économie à deux visages que peu de villes cumulent : un tourisme patrimonial mondial — 8,4 millions de visiteurs au Château en 2024, dont près de 80 % d'étrangers, avec hôtellerie de prestige, agences évènementielles et réceptives autour du domaine — et, à Satory-Ouest, un pôle défense, automobile et véhicule autonome de premier plan (Nexter/KNDS, Arquus, Citroën Racing, l'institut VEDECOM et son siège mobiLAB). Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : du site multilingue haut de gamme pour le tertiaire touristique aux applications techniques sous contrainte de souveraineté pour les acteurs de la mobilité-défense, en passant par les services aux entreprises proches de l'UVSQ et de Saint-Quentin-en-Yvelines.",
         whyHere: [
           "Tourisme patrimonial international (8,4 M de visiteurs, ~80 % étrangers) : nous construisons des sites multilingues, des moteurs de réservation et des assistants conversationnels pour l'hôtellerie de prestige, les agences réceptives et les organisateurs d'événements corporate dans les espaces du Château, des Trianon et des jardins.",
           "Pôle Satory-Ouest (Nexter/KNDS, Arquus, Citroën Racing, ~1 630 emplois) et cluster mobilités VEDECOM/mobiLAB : nous développons des plateformes SaaS et portails techniques pour la défense, l'automobile et le véhicule autonome, avec hébergement souverain et cloisonnement adapté aux données sensibles.",
@@ -139,7 +139,7 @@ export const VERSAILLES_COPY: VilleCopy = {
           "Tarification transparente, devis à partir de 24-48 h selon la complexité. Hébergement dans l'Union européenne par défaut, conformité RGPD, DPO sur demande. UX/UI, version mobile, e-commerce multi-CMS et brique IA inclus dans notre périmètre. Aucun verrou éditeur : le code, les contenus et les accès vous appartiennent, votre plateforme reste maintenable en interne ou par tout prestataire des Yvelines. Pour les acteurs de Satory soumis à des contraintes de souveraineté, modèles et infrastructures sont choisis en conséquence dès la conception.",
       },
       en: {
-        hero: "Versailles combines two economies few cities hold at once: world-class heritage tourism — 8.4 million visitors to the Palace in 2024, nearly 80% international, with luxury hospitality, events and incoming agencies around the estate — and, at Satory-Ouest, a leading defense, automotive and autonomous-vehicle cluster (Nexter/KNDS, Arquus, Citroën Racing, the VEDECOM institute and its mobiLAB headquarters). Axion-IA designs AI-augmented websites and SaaS platforms for this fabric: from high-end multilingual sites for the tourism sector to technical applications under sovereignty constraints for mobility-defense players, and business tools for companies near UVSQ and Saint-Quentin-en-Yvelines.",
+        hero: "Versailles combines two economies few cities hold at once: world-class heritage tourism — 8.4 million visitors to the Palace in 2024, nearly 80% international, with luxury hospitality, events and incoming agencies around the estate — and, at Satory-Ouest, a leading defense, automotive and autonomous-vehicle cluster (Nexter/KNDS, Arquus, Citroën Racing, the VEDECOM institute and its mobiLAB headquarters). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: from high-end multilingual sites for the tourism sector to technical applications under sovereignty constraints for mobility-defense players, and business tools for companies near UVSQ and Saint-Quentin-en-Yvelines.",
         whyHere: [
           "International heritage tourism (8.4M visitors, ~80% foreign): we build multilingual sites, booking engines and conversational assistants for luxury hospitality, incoming agencies and organizers of corporate events in the Palace, Trianon and gardens.",
           "Satory-Ouest cluster (Nexter/KNDS, Arquus, Citroën Racing, ~1,630 jobs) and the VEDECOM/mobiLAB mobility cluster: we develop SaaS platforms and technical portals for defense, automotive and autonomous vehicles, with sovereign hosting and segmentation suited to sensitive data.",
@@ -229,8 +229,8 @@ export const VERSAILLES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Versailles et dans les Yvelines ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Versailles et du secteur de Saint-Quentin-en-Yvelines. Nous intervenons partout en France, sur place ou à distance, selon vos besoins.",
+      q: "Axion-IA.com intervient-il à Versailles et dans les Yvelines ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Versailles et du secteur de Saint-Quentin-en-Yvelines. Nous intervenons partout en France, sur place ou à distance, selon vos besoins.",
     },
     {
       q: "Travaillez-vous avec l'hôtellerie et le tourisme de prestige versaillais ?",
@@ -246,7 +246,7 @@ export const VERSAILLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Versailles ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Versailles est desservie par le RER C, à 10 minutes de Saint-Quentin-en-Yvelines et 30 minutes d'Orly.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Versailles, comme partout en France, ou à distance.",
     },
   ],
 };

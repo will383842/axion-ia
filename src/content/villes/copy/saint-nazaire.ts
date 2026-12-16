@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_NAZAIRE_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Nazaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, commerces et services de l'estuaire. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Nazaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, commerces et services de l'estuaire. On déploie des automatisations utiles, pas des effets d'annonce.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Saint-Nazaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, commerces et services de l'estuaire. On déploie des automatisations utiles, pas des effets d'annonce.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Saint-Nazaire : sous-traitants des Chantiers de l'Atlantique et d'Airbus, PME de la filière naval-aéronautique, commerces et services de l'estuaire. On déploie des automatisations utiles, pas des effets d'annonce.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Nazaire, en Loire-Atlantique, pour les TPE et PME de la ville-usine : sous-traitants des Chantiers de l'Atlantique (paquebots géants) et d'Airbus (assemblage des ailes et tronçons A320), PME de la filière naval-aéronautique et des énergies marines, commerces et services du port industriel de l'estuaire de la Loire. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, reporting qualité, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Nazaire, en Loire-Atlantique, pour les TPE et PME de la ville-usine : sous-traitants des Chantiers de l'Atlantique (paquebots géants) et d'Airbus (assemblage des ailes et tronçons A320), PME de la filière naval-aéronautique et des énergies marines, commerces et services du port industriel de l'estuaire de la Loire. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, reporting qualité, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Nazaire, en Loire-Atlantique, pour les TPE et PME de la ville-usine : sous-traitants des Chantiers de l'Atlantique (paquebots géants) et d'Airbus (assemblage des ailes et tronçons A320), PME de la filière naval-aéronautique et des énergies marines, commerces et services du port industriel de l'estuaire de la Loire. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, reporting qualité, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Saint-Nazaire, en Loire-Atlantique, pour les TPE et PME de la ville-usine : sous-traitants des Chantiers de l'Atlantique (paquebots géants) et d'Airbus (assemblage des ailes et tronçons A320), PME de la filière naval-aéronautique et des énergies marines, commerces et services du port industriel de l'estuaire de la Loire. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives (devis, ordres de fabrication, reporting qualité, relances), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "naval, aéronautique & sous-traitance",
   ecosystemFr:
     "Saint-Nazaire est l'une des grandes villes industrielles de France, portée par les Chantiers de l'Atlantique, qui y construisent les plus grands paquebots du monde, et par Airbus, qui y assemble des ailes et tronçons de fuselage pour la famille A320. Autour de ces donneurs d'ordre gravite un réseau dense de sous-traitants et de PME de la filière naval-aéronautique, complété par les énergies marines, le port industriel de l'estuaire et un tissu de commerces et services. Ces petites structures, soumises aux exigences qualité de la filière, gagnent beaucoup à automatiser leur administratif avec l'IA.",
@@ -84,7 +84,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et transfert",
             detail:
-              "Tests sur vos vrais contenus, mise en production avec hébergement en Union européenne, formation de vos équipes et remise de la documentation. Vous gardez la main : code, accès et données restent chez vous, sans verrou éditeur ni dépendance Axion-IA.",
+              "Tests sur vos vrais contenus, mise en production avec hébergement en Union européenne, formation de vos équipes et remise de la documentation. Vous gardez la main : code, accès et données restent chez vous, sans verrou éditeur ni dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -170,7 +170,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Testing on your real content, go-live with EU hosting, team training and documentation handover. You stay in control: code, access and data remain with you, with no vendor lock-in or Axion-IA dependency.",
+              "Testing on your real content, go-live with EU hosting, team training and documentation handover. You stay in control: code, access and data remain with you, with no vendor lock-in or Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -233,8 +233,8 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
       a: "Oui. Les sous-traitants et PME de la filière naval-aéronautique de Saint-Nazaire figurent parmi nos cibles prioritaires. Nous automatisons leurs flux administratifs et reporting qualité, sans intervenir sur leurs procédés industriels ni leurs systèmes critiques.",
     },
     {
-      q: "Axion-IA se déplace-t-il sur site à Saint-Nazaire ?",
-      a: "Oui, nos experts IA viennent dans vos locaux, des zones d'activités proches des Chantiers de l'Atlantique et d'Airbus aux PME de la presqu'île. L'observation terrain est le meilleur point de départ pour cibler des automatisations vraiment utiles.",
+      q: "Intervenez-vous sur site à Saint-Nazaire ?",
+      a: "Oui. Nous intervenons dans vos locaux, des zones d'activités proches des Chantiers de l'Atlantique et d'Airbus aux PME de la presqu'île. L'observation terrain est le meilleur point de départ pour cibler des automatisations vraiment utiles.",
     },
     {
       q: "Quelles entreprises accompagnez-vous en priorité ici ?",
@@ -242,7 +242,7 @@ export const SAINT_NAZAIRE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission à Saint-Nazaire ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. La desserte TGV et l'axe Nantes nous permettent d'intervenir rapidement sur toute la presqu'île et l'agglomération.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Saint-Nazaire ?",

@@ -10,7 +10,7 @@
  * `detecterInterditsSurface` (`src/lib/contenu/interdits-publication.ts`, source
  * unique). Seul ajout propre à la base de connaissance : la cible. La doctrine
  * générale n'a pas de code « ETI » (le filtre de sujets `sujet-cible.ts` est
- * un autre mécanisme, sur des mots-clés), or Axion-IA parle aux dirigeants de PME.
+ * un autre mécanisme, sur des mots-clés), or Axion-IA.com parle aux dirigeants de PME.
  *
  * Module PUR (ni Prisma ni Next) : utilisable par le seed, les server actions et
  * les scripts.
@@ -22,13 +22,12 @@
 
 import {
   detecterInterditsSurface,
-  normaliserPourControle,
   raisonInterdit,
   type CodeInterdit,
 } from "../contenu/interdits-publication";
 
-/** Codes de violation d'une fiche : ceux de la doctrine + la cible « ETI ». */
-export type CodeViolationFiche = CodeInterdit | "eti-hors-cible";
+/** Codes de violation d'une fiche : ceux de la doctrine. */
+export type CodeViolationFiche = CodeInterdit;
 
 export interface ViolationFiche {
   readonly champ: string;
@@ -36,12 +35,6 @@ export interface ViolationFiche {
   readonly extrait: string;
   readonly raison: string;
 }
-
-export const RAISON_ETI =
-  "Cible ETI / grands groupes : Axion-IA s'adresse aux dirigeants de PME. Reformuler pour une PME.";
-
-// Texte normalisé (minuscules, sans accents) : bornes de mot explicites.
-const ETI_RE = /(?<![a-z0-9])(?:etis?|entreprises? de taille intermediaire)(?![a-z0-9])/;
 
 /**
  * Contrôle les champs d'une fiche. `financementPublicAutorise: false` : par défaut
@@ -63,34 +56,8 @@ export function verifierDoctrineFiche(
     raison: raisonInterdit(d.code),
   }));
 
-  // La cible « ETI » n'est PAS un blocage : la règle n'est pas une doctrine écrite et
-  // elle refusait des titres de sources réels (« Dirigeants de PME et ETI »).
-  // Voir `avertissementsCible` (informatif).
-  return out;
-}
-
-/**
- * Avertissements NON bloquants : champs qui mentionnent la cible ETI. Jamais utilisé
- * pour refuser une fiche ; à l'usage de l'éditeur qui veut relire.
- */
-export function avertissementsCible(
-  champs: Readonly<Record<string, string | null | undefined>>,
-): ReadonlyArray<ViolationFiche> {
-  const out: ViolationFiche[] = [];
-  for (const [champ, valeur] of Object.entries(champs)) {
-    if (!valeur) continue;
-    const n = normaliserPourControle(valeur);
-    const m = ETI_RE.exec(n);
-    if (m) {
-      const de = Math.max(0, m.index - 25);
-      out.push({
-        champ,
-        code: "eti-hors-cible",
-        extrait: n.slice(de, m.index + m[0].length + 25).trim(),
-        raison: RAISON_ETI,
-      });
-    }
-  }
+  // Le public est toutes les organisations : ETI, grands groupes et secteur public ne
+  // sont ni bloqués ni signalés.
   return out;
 }
 
@@ -131,8 +98,8 @@ export interface BannedWordCheck {
 /**
  * Retire l'étiquette bibliographique « Source : … » que le seed ajoute au corps
  * d'un fait (`<p><em>Source : …</em></p>` en HTML, ` Source : …` en fin de texte).
- * C'est un renvoi, pas une affirmation : « Source : Axion-IA — Catalogue 2026 »
- * déclencherait sinon le motif « statistique attribuée à Axion-IA ». La même règle
+ * C'est un renvoi, pas une affirmation : « Source : Axion-IA.com — Catalogue 2026 »
+ * déclencherait sinon le motif « statistique attribuée à Axion-IA.com ». La même règle
  * vaut au seed ET en console, pour qu'une fiche acceptée par l'un ne soit pas
  * refusée par l'autre.
  */
@@ -184,7 +151,7 @@ export function verifierDoctrineTraduction(input: TraductionAControler): BannedW
       metaDescription: input.metaDescription,
     }),
     // L'étiquette reste affichée en public : seules la « statistique attribuée à
-    // Axion-IA » et l'étiquette « TPE-PME » et France Travail / OPCO cité comme organisme source (titres de sources réels, ex. « Baromètre
+    // Axion-IA.com » et l'étiquette « TPE-PME » et France Travail / OPCO cité comme organisme source (titres de sources réels, ex. « Baromètre
     // numérique des TPE-PME ») lui sont pardonnées, pas le reste.
     ...verifierDoctrineFiche({
       body: (corps?.etiquettes ?? []).join(" "),

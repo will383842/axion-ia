@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHARBONNIERES_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Charbonnières-les-Bains (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Station thermale historique, abrite un casino notable (Le Lyon Vert). Tissu PME tertiaires, tourisme thermal, TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Charbonnières-les-Bains (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Station thermale historique, abrite un casino notable (Le Lyon Vert). Tissu PME tertiaires, tourisme thermal, TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Charbonnières-les-Bains (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Station thermale historique, abrite un casino notable (Le Lyon Vert). Tissu PME tertiaires, tourisme thermal, TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Charbonnières-les-Bains (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Station thermale historique, abrite un casino notable (Le Lyon Vert). Tissu PME tertiaires, tourisme thermal, TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charbonnières-les-Bains (69). Nous accompagnons tous types d'activités : acteurs tourisme thermal et casino Le Lyon Vert, PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charbonnières-les-Bains (69). Nous accompagnons tous types d'activités : acteurs tourisme thermal et casino Le Lyon Vert, PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charbonnières-les-Bains (69). Nous accompagnons tous types d'activités : acteurs tourisme thermal et casino Le Lyon Vert, PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Charbonnières-les-Bains (69). Nous accompagnons tous types d'activités : acteurs tourisme thermal et casino Le Lyon Vert, PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tourisme thermal & tertiaires ouest",
   ecosystemFr:
     "Charbonnières-les-Bains est intégrée à la Métropole de Lyon, en banlieue ouest. Station thermale historique notable. Abrite le casino Le Lyon Vert (l'un des casinos majeurs de l'agglomération lyonnaise). Tissu PME tertiaires, tourisme thermal/casino, professions libérales, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const CHARBONNIERES_LES_BAINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Charbonnières-les-Bains et ouest lyonnais ?",
-      a: "Oui, Axion-IA intervient à Charbonnières-les-Bains et tout l'ouest lyonnais (Écully à 5 min, Dardilly, Tassin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Charbonnières-les-Bains et ouest lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Charbonnières-les-Bains et dans tout l'ouest lyonnais (Écully, Dardilly, Tassin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme thermal et casino ?",
@@ -65,7 +65,7 @@ export const CHARBONNIERES_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Charbonnières-les-Bains ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Charbonnières-les-Bains, comme partout en France, ou à distance.",
     },
   ],
 };

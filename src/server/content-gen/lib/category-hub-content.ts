@@ -67,14 +67,14 @@ const CATALOG: Catalog = {
         "Schéma : « Formations IA » au centre, entouré des 8 dimensions de la montée en compétences.",
       faq: [
         {
-          question: "À qui s'adressent les formations IA Axion-IA ?",
+          question: "À qui s'adressent les formations IA Axion-IA.com ?",
           answer:
-            "Les formations IA Axion-IA s'adressent aux dirigeants, équipes et indépendants de TPE et PME, sans aucun prérequis technique. L'objectif est de passer de la théorie à un usage concret de l'IA dans votre métier, en partant directement de vos cas d'usage réels.",
+            "Les formations IA Axion-IA.com s'adressent aux dirigeants, équipes et indépendants de TPE et PME, sans aucun prérequis technique. L'objectif est de passer de la théorie à un usage concret de l'IA dans votre métier, en partant directement de vos cas d'usage réels.",
         },
         {
           question: "Les formations IA sont-elles finançables ?",
           answer:
-            "Oui, les formations IA Axion-IA sont finançables car Axion-IA est un organisme de formation déclaré. Selon votre situation, le parcours peut être pris en charge par votre OPCO ou via le plan de développement des compétences de l'entreprise.",
+            "Oui, les formations IA Axion-IA.com sont finançables car Axion-IA.com est un organisme de formation déclaré. Selon votre situation, le parcours peut être pris en charge par votre OPCO ou via le plan de développement des compétences de l'entreprise.",
         },
         {
           question: "Combien de temps pour être autonome sur l'IA ?",
@@ -84,7 +84,7 @@ const CATALOG: Catalog = {
         {
           question: "Les formations IA sont-elles en présentiel ou à distance ?",
           answer:
-            "Les formations IA Axion-IA se déroulent en présentiel, à distance ou en format hybride, selon vos contraintes d'organisation. Quel que soit le format choisi, le contenu reste centré sur vos cas d'usage métier réels plutôt que sur de la théorie générique.",
+            "Les formations IA Axion-IA.com se déroulent en présentiel, à distance ou en format hybride, selon vos contraintes d'organisation. Quel que soit le format choisi, le contenu reste centré sur vos cas d'usage métier réels plutôt que sur de la théorie générique.",
         },
         {
           question: "Quels outils IA apprend-on concrètement ?",
@@ -109,14 +109,14 @@ const CATALOG: Catalog = {
         "Diagram: “AI training” at the center, surrounded by the 8 dimensions of upskilling.",
       faq: [
         {
-          question: "Who are Axion-IA's AI trainings for?",
+          question: "Who are Axion-IA.com's AI trainings for?",
           answer:
-            "Axion-IA's AI trainings are for leaders, teams and freelancers in small and mid-sized companies, with no technical prerequisite. The goal is to move from theory to concrete AI use in your work, starting directly from your own real-world use cases.",
+            "Axion-IA.com's AI trainings are for leaders, teams and freelancers in small and mid-sized companies, with no technical prerequisite. The goal is to move from theory to concrete AI use in your work, starting directly from your own real-world use cases.",
         },
         {
           question: "Can the AI trainings be funded?",
           answer:
-            "Yes, the AI trainings can be funded because Axion-IA is a registered training provider. Depending on your situation, the program may be covered through your training fund or the company's skills development plan, easing the financial side of upskilling.",
+            "Yes, the AI trainings can be funded because Axion-IA.com is a registered training provider. Depending on your situation, the program may be covered through your training fund or the company's skills development plan, easing the financial side of upskilling.",
         },
         {
           question: "How long until I'm autonomous with AI?",
@@ -126,7 +126,7 @@ const CATALOG: Catalog = {
         {
           question: "Are the trainings in person or remote?",
           answer:
-            "Axion-IA's AI trainings run in person, remotely or in a hybrid format, depending on your organizational constraints. Whichever format you choose, the content stays focused on your real business use cases rather than generic theory, so it applies directly to your work.",
+            "Axion-IA.com's AI trainings run in person, remotely or in a hybrid format, depending on your organizational constraints. Whichever format you choose, the content stays focused on your real business use cases rather than generic theory, so it applies directly to your work.",
         },
         {
           question: "Which AI tools do we actually learn?",
@@ -251,9 +251,9 @@ const CATALOG: Catalog = {
         "Schéma : « Audit IA » au centre, entouré des 8 dimensions de l'audit d'opportunités IA.",
       faq: [
         {
-          question: "Qu'est-ce qu'un audit IA Axion-IA ?",
+          question: "Qu'est-ce qu'un audit IA Axion-IA.com ?",
           answer:
-            "Un audit IA Axion-IA est un état des lieux de vos processus, données et outils visant à identifier les cas d'usage IA à plus fort ROI. Il aboutit à une feuille de route priorisée, qui distingue les quick-wins immédiats des chantiers de fond à planifier.",
+            "Un audit IA Axion-IA.com est un état des lieux de vos processus, données et outils visant à identifier les cas d'usage IA à plus fort ROI. Il aboutit à une feuille de route priorisée, qui distingue les quick-wins immédiats des chantiers de fond à planifier.",
         },
         {
           question: "Combien de temps dure un audit IA ?",
@@ -273,7 +273,7 @@ const CATALOG: Catalog = {
         {
           question: "Combien coûte un audit IA ?",
           answer:
-            "Le coût d'un audit IA dépend du périmètre à étudier et de vos objectifs. Un appel de cadrage gratuit permet de définir le bon format puis d'obtenir un devis clair, sans engagement, adapté à la taille et à la maturité de votre organisation.",
+            "Le coût d'un audit IA dépend du périmètre à étudier et de vos objectifs. Un Diagnostic IA gratuit permet de définir le bon format puis d'obtenir un devis clair, sans engagement, adapté à la taille et à la maturité de votre organisation.",
         },
       ],
     },
@@ -293,9 +293,9 @@ const CATALOG: Catalog = {
         "Diagram: “AI audit” at the center, surrounded by the 8 dimensions of an AI opportunity audit.",
       faq: [
         {
-          question: "What is an Axion-IA AI audit?",
+          question: "What is an Axion-IA.com AI audit?",
           answer:
-            "An Axion-IA AI audit is a review of your processes, data and tools to identify the highest-ROI AI use cases. It results in a prioritized roadmap that separates immediate quick wins from the deeper projects you should plan for later.",
+            "An Axion-IA.com AI audit is a review of your processes, data and tools to identify the highest-ROI AI use cases. It results in a prioritized roadmap that separates immediate quick wins from the deeper projects you should plan for later.",
         },
         {
           question: "How long does an AI audit take?",
@@ -656,9 +656,9 @@ export function getBlogHubFaq(locale: Locale): ReadonlyArray<CategoryFaqItem> {
   if (locale === "fr") {
     return [
       {
-        question: "Comment le blog Axion-IA est-il organisé ?",
+        question: "Comment le blog Axion-IA.com est-il organisé ?",
         answer:
-          "Le blog Axion-IA est organisé en 5 thématiques : Formations IA, Coaching 1-to-1, Audits IA, Implémentation & automatisation, et Sites web augmentés. Chaque thématique regroupe de la méthodologie et des cas d'usage concrets issus de missions réelles.",
+          "Le blog Axion-IA.com est organisé en 5 thématiques : Formations IA, Coaching 1-to-1, Audits IA, Implémentation & automatisation, et Sites web augmentés. Chaque thématique regroupe de la méthodologie et des cas d'usage concrets issus de missions réelles.",
       },
       {
         question: "Par où commencer si je débute avec l'IA ?",
@@ -668,25 +668,25 @@ export function getBlogHubFaq(locale: Locale): ReadonlyArray<CategoryFaqItem> {
       {
         question: "Les articles sont-ils mis à jour ?",
         answer:
-          "Oui, les articles du blog Axion-IA sont mis à jour régulièrement. Les contenus existants sont revus pour rester exacts et alignés sur les meilleures pratiques IA du moment, l'IA évoluant trop vite pour se contenter de textes figés.",
+          "Oui, les articles du blog Axion-IA.com sont mis à jour régulièrement. Les contenus existants sont revus pour rester exacts et alignés sur les meilleures pratiques IA du moment, l'IA évoluant trop vite pour se contenter de textes figés.",
       },
       {
-        question: "À qui s'adresse le blog Axion-IA ?",
+        question: "À qui s'adresse le blog Axion-IA.com ?",
         answer:
-          "Le blog Axion-IA s'adresse aux dirigeants, équipes et indépendants de TPE et PME qui cherchent des usages concrets de l'IA, sans jargon. Chaque thématique part de cas réels testés en mission, pour offrir des repères directement applicables à votre activité.",
+          "Le blog Axion-IA.com s'adresse aux dirigeants, équipes et indépendants de TPE et PME qui cherchent des usages concrets de l'IA, sans jargon. Chaque thématique part de cas réels testés en mission, pour offrir des repères directement applicables à votre activité.",
       },
       {
-        question: "Le blog Axion-IA est-il gratuit ?",
+        question: "Le blog Axion-IA.com est-il gratuit ?",
         answer:
-          "Oui, le blog Axion-IA est entièrement gratuit : tous les articles sont en accès libre, sans inscription. Vous pouvez ensuite passer à l'action quand vous le souhaitez, via un audit, une formation ou un coaching individuel.",
+          "Oui, le blog Axion-IA.com est entièrement gratuit : tous les articles sont en accès libre, sans inscription. Vous pouvez ensuite passer à l'action quand vous le souhaitez, via un audit, une formation ou un coaching individuel.",
       },
     ];
   }
   return [
     {
-      question: "How is the Axion-IA blog organized?",
+      question: "How is the Axion-IA.com blog organized?",
       answer:
-        "The Axion-IA blog is organized into 5 topics: AI training, 1-to-1 coaching, AI audits, Implementation & automation, and AI-augmented websites. Each topic gathers methodology and concrete use cases drawn from real client engagements.",
+        "The Axion-IA.com blog is organized into 5 topics: AI training, 1-to-1 coaching, AI audits, Implementation & automation, and AI-augmented websites. Each topic gathers methodology and concrete use cases drawn from real client engagements.",
     },
     {
       question: "Where should I start if I'm new to AI?",
@@ -696,17 +696,17 @@ export function getBlogHubFaq(locale: Locale): ReadonlyArray<CategoryFaqItem> {
     {
       question: "Are the articles kept up to date?",
       answer:
-        "Yes, the Axion-IA blog articles are kept up to date. Existing content is reviewed regularly to stay accurate and aligned with current AI best practices, since AI evolves too fast to rely on fixed, never-updated articles.",
+        "Yes, the Axion-IA.com blog articles are kept up to date. Existing content is reviewed regularly to stay accurate and aligned with current AI best practices, since AI evolves too fast to rely on fixed, never-updated articles.",
     },
     {
-      question: "Who is the Axion-IA blog for?",
+      question: "Who is the Axion-IA.com blog for?",
       answer:
-        "The Axion-IA blog is for leaders, teams and freelancers in small and mid-sized companies who want concrete AI usage, with no jargon. Each topic starts from real, field-tested cases, giving you guidance you can apply directly to your business.",
+        "The Axion-IA.com blog is for leaders, teams and freelancers in small and mid-sized companies who want concrete AI usage, with no jargon. Each topic starts from real, field-tested cases, giving you guidance you can apply directly to your business.",
     },
     {
-      question: "Is the Axion-IA blog free?",
+      question: "Is the Axion-IA.com blog free?",
       answer:
-        "Yes, the Axion-IA blog is completely free: every article is freely accessible, with no signup required. You can then move to action whenever you want, through an audit, a training program or individual coaching.",
+        "Yes, the Axion-IA.com blog is completely free: every article is freely accessible, with no signup required. You can then move to action whenever you want, through an audit, a training program or individual coaching.",
     },
   ];
 }
@@ -716,14 +716,14 @@ export function getBlogHomeFaq(locale: Locale): ReadonlyArray<CategoryFaqItem> {
   if (locale === "fr") {
     return [
       {
-        question: "Qui écrit les articles du blog Axion-IA ?",
+        question: "Qui écrit les articles du blog Axion-IA.com ?",
         answer:
-          "Les articles du blog Axion-IA sont rédigés avec l'assistance d'une IA générative (plume « Manon »), sous la direction de Williams Jullin, à partir de missions réelles. La méthodologie partagée est testée sur le terrain, plutôt que tirée d'une théorie générique éloignée du quotidien des entreprises.",
+          "Les articles du blog Axion-IA.com sont rédigés avec l'assistance d'une IA générative (plume « Manon »), sous la direction de Williams Jullin, à partir de missions réelles. La méthodologie partagée est testée sur le terrain, plutôt que tirée d'une théorie générique éloignée du quotidien des entreprises.",
       },
       {
         question: "À quelle fréquence publiez-vous ?",
         answer:
-          "Nous publions régulièrement de nouveaux articles sur le blog Axion-IA. Nous mettons aussi à jour les contenus existants pour qu'ils restent exacts et alignés sur les meilleures pratiques IA du moment, l'objectif étant la justesse autant que la fraîcheur.",
+          "Nous publions régulièrement de nouveaux articles sur le blog Axion-IA.com. Nous mettons aussi à jour les contenus existants pour qu'ils restent exacts et alignés sur les meilleures pratiques IA du moment, l'objectif étant la justesse autant que la fraîcheur.",
       },
       {
         question: "Comment passer de la lecture à l'action ?",
@@ -734,14 +734,14 @@ export function getBlogHomeFaq(locale: Locale): ReadonlyArray<CategoryFaqItem> {
   }
   return [
     {
-      question: "Who writes the Axion-IA blog?",
+      question: "Who writes the Axion-IA.com blog?",
       answer:
-        "The Axion-IA blog is written and reviewed by the Axion-IA team, including Manon and Williams, based on real client engagements. The methodology shared is field-tested rather than drawn from generic theory disconnected from everyday business reality.",
+        "The Axion-IA.com blog is written and reviewed by the Axion-IA.com team, including Manon and Williams, based on real client engagements. The methodology shared is field-tested rather than drawn from generic theory disconnected from everyday business reality.",
     },
     {
       question: "How often do you publish?",
       answer:
-        "We publish new articles on the Axion-IA blog regularly. We also update existing content so it stays accurate and aligned with current AI best practices, because we care as much about correctness as about freshness.",
+        "We publish new articles on the Axion-IA.com blog regularly. We also update existing content so it stays accurate and aligned with current AI best practices, because we care as much about correctness as about freshness.",
     },
     {
       question: "How do I move from reading to action?",

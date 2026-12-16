@@ -25,6 +25,7 @@ import {
 import { listFaqs, listFaqsByCategory, type FaqItem } from "@/lib/knowledge/readers";
 import { getFaqCategory, getAllFaqCategorySlugs, FAQ_CATEGORIES } from "@/content/faq-categories";
 import { FAQ_CATEGORY_ICONS, FAQ_CATEGORY_ICON_FALLBACK } from "@/content/faq-category-icons";
+import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 
 interface Props {
@@ -71,9 +72,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: `/faq/par-thematique/${categorie}`,
     title: isFr
-      ? `FAQ ${cat.labelFr} · Questions fréquentes · Axion-IA`
-      : `${cat.labelEn} FAQ · Frequently asked questions · Axion-IA`,
-    description: isFr ? cat.descFr : cat.descEn,
+      ? (cat.titreMeta ?? `FAQ ${cat.labelFr} · Questions fréquentes · Axion-IA.com`)
+      : `${cat.labelEn} FAQ · Frequently asked questions · Axion-IA.com`,
+    description: isFr ? (cat.descriptionMeta ?? cat.descFr) : cat.descEn,
   });
   const items = visibleCategoryFaqs(await listFaqsByCategory(categorie));
   if (items.length < MIN_INDEXABLE_ITEMS) {
@@ -99,7 +100,9 @@ export default async function FaqCategoryPage({ params }: Props) {
   // Audit Qualiopi du 16/10/2026 — certaines FAQ EN BASE (extraites des articles)
   // nient ou affirment la certification : neutralisées au rendu selon
   // l'interrupteur, cf. `affirmations-en-base.ts`.
-  const faqs = neutraliserSelonInterrupteur(faqsBrutes);
+  // Les réponses peuvent porter un jeton `{{price:…}}` : résolu ici (SSOT
+  // pricing.ts), sinon il sortirait en clair dans le HTML et le JSON-LD.
+  const faqs = resolvePriceTokensDeep(neutraliserSelonInterrupteur(faqsBrutes), loc);
   const visible = visibleCategoryFaqs(faqs);
   const items = visible.map((entry) => ({
     id: entry.slug,
@@ -130,7 +133,7 @@ export default async function FaqCategoryPage({ params }: Props) {
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: `/faq/par-thematique/${categorie}`,
-    name: isFr ? `FAQ ${cat.labelFr} — Axion-IA` : `${cat.labelEn} FAQ — Axion-IA`,
+    name: isFr ? `FAQ ${cat.labelFr} — Axion-IA.com` : `${cat.labelEn} FAQ — Axion-IA.com`,
     items: items.slice(0, SCHEMA_MAX).map((it, i) => ({
       url: `${SITE_URL}/${locale}/faq/${it.id}`,
       name: it.question,
@@ -146,7 +149,7 @@ export default async function FaqCategoryPage({ params }: Props) {
   const collectionPageJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/faq/par-thematique/${categorie}`,
-    name: isFr ? `FAQ ${cat.labelFr} — Axion-IA` : `${cat.labelEn} FAQ — Axion-IA`,
+    name: isFr ? `FAQ ${cat.labelFr} — Axion-IA.com` : `${cat.labelEn} FAQ — Axion-IA.com`,
     description: catDesc,
     speakable: true,
     extra: {
@@ -178,8 +181,8 @@ export default async function FaqCategoryPage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow={isFr ? "FAQ · Thématique" : "FAQ · Topic"}
-        title={catLabel}
-        description={catDesc}
+        title={isFr ? (cat.h1 ?? catLabel) : catLabel}
+        description={isFr ? (cat.reponseDirecte ?? catDesc) : catDesc}
         media={<FaqHeroImage slot={categorie} isFr={isFr} priority />}
       >
         <div className="flex flex-col gap-6">
@@ -305,7 +308,7 @@ export default async function FaqCategoryPage({ params }: Props) {
         titleEm={isFr ? "votre cas" : "your case"}
         description={
           isFr
-            ? "Écrivez-nous à contact@axion-ia.com ou réservez un rendez-vous gratuit de 45 minutes : nous répondons précisément à votre contexte, sans engagement."
+            ? "Écrivez-nous à contact@axion-ia.com ou réservez un échange gratuit et sans engagement : nous répondons précisément à votre contexte."
             : "Email us at contact@axion-ia.com or book a free 45-minute meeting: we answer your exact context, no strings attached."
         }
         cta={

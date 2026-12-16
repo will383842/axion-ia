@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ANSE_COPY: VilleCopy = {
   pitchFr:
-    "Anse (69), commune du val de Saône dans le Rhône, est positionnée à l'entrée sud du vignoble du Beaujolais. Tissu viticole périphérique, PME tertiaires, TPE artisans BTP, commerces, agriculture vallée Saône. Axion-IA y travaille avec les organisations du territoire du Beaujolais méridional.",
+    "Anse (69), commune du val de Saône dans le Rhône, est positionnée à l'entrée sud du vignoble du Beaujolais. Tissu viticole périphérique, PME tertiaires, TPE artisans BTP, commerces, agriculture vallée Saône. Axion-IA.com y travaille avec les organisations du territoire du Beaujolais méridional.",
   pitchEn:
-    "Anse (69), commune du val de Saône dans le Rhône, est positionnée à l'entrée sud du vignoble du Beaujolais. Tissu viticole périphérique, PME tertiaires, TPE artisans BTP, commerces, agriculture vallée Saône. Axion-IA y travaille avec les organisations du territoire du Beaujolais méridional.",
+    "Anse (69), commune du val de Saône dans le Rhône, est positionnée à l'entrée sud du vignoble du Beaujolais. Tissu viticole périphérique, PME tertiaires, TPE artisans BTP, commerces, agriculture vallée Saône. Axion-IA.com y travaille avec les organisations du territoire du Beaujolais méridional.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anse (69). Nous accompagnons tous types d'activités : viticulteurs Beaujolais méridional, PME tertiaires, TPE artisans BTP, commerçants, agriculteurs val de Saône, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anse (69). Nous accompagnons tous types d'activités : viticulteurs Beaujolais méridional, PME tertiaires, TPE artisans BTP, commerçants, agriculteurs val de Saône, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anse (69). Nous accompagnons tous types d'activités : viticulteurs Beaujolais méridional, PME tertiaires, TPE artisans BTP, commerçants, agriculteurs val de Saône, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anse (69). Nous accompagnons tous types d'activités : viticulteurs Beaujolais méridional, PME tertiaires, TPE artisans BTP, commerçants, agriculteurs val de Saône, indépendants et services aux entreprises.",
   seoHook: "viticulture beaujolais & tertiaires val",
   ecosystemFr:
     "Anse est positionnée dans le val de Saône (Rhône), à l'entrée sud du vignoble du Beaujolais (Beaujolais-Villages, Beaujolais). Tissu viticole (domaines, caves), PME tertiaires, agriculture vallée Saône, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const ANSE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Anse et Beaujolais méridional ?",
-      a: "Oui, Axion-IA intervient à Anse et tout le Beaujolais méridional (Villefranche-sur-Saône à 10 min, Limas, Gleizé, Belleville à 20 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Anse et Beaujolais méridional ?",
+      a: "Oui. Axion-IA.com intervient à Anse et dans tout le Beaujolais méridional : Villefranche-sur-Saône, Limas, Gleizé et Belleville. Nous intervenons sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Beaujolais ?",
@@ -65,7 +65,7 @@ export const ANSE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Anse ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Anse, comme partout en France, ou à distance.",
     },
   ],
 };

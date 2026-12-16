@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLOUMAGOAR_COPY: VilleCopy = {
   pitchFr:
-    "Ploumagoar (22), commune résidentielle de l'agglomération de Guingamp dans les Côtes-d'Armor, bénéficie du dynamisme économique du bassin guingampais et de la proximité du stade du Roudourou. TPE artisans, PME de services, commerces de proximité, professions libérales et exploitants agricoles composent son économie. Axion-IA opère pour toutes les structures économiques de la commune du bassin guingampais.",
+    "Ploumagoar (22), commune résidentielle de l'agglomération de Guingamp dans les Côtes-d'Armor, bénéficie du dynamisme économique du bassin guingampais et de la proximité du stade du Roudourou. TPE artisans, PME de services, commerces de proximité, professions libérales et exploitants agricoles composent son économie. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin guingampais.",
   pitchEn:
-    "Ploumagoar (22), commune résidentielle de l'agglomération de Guingamp dans les Côtes-d'Armor, bénéficie du dynamisme économique du bassin guingampais et de la proximité du stade du Roudourou. TPE artisans, PME de services, commerces de proximité, professions libérales et exploitants agricoles composent son économie. Axion-IA opère pour toutes les structures économiques de la commune du bassin guingampais.",
+    "Ploumagoar (22), commune résidentielle de l'agglomération de Guingamp dans les Côtes-d'Armor, bénéficie du dynamisme économique du bassin guingampais et de la proximité du stade du Roudourou. TPE artisans, PME de services, commerces de proximité, professions libérales et exploitants agricoles composent son économie. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin guingampais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploumagoar (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services et agroalimentaires du bassin guingampais, commerces de proximité, professions libérales, indépendants et exploitants agricoles du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploumagoar (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services et agroalimentaires du bassin guingampais, commerces de proximité, professions libérales, indépendants et exploitants agricoles du secteur.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploumagoar (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services et agroalimentaires du bassin guingampais, commerces de proximité, professions libérales, indépendants et exploitants agricoles du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploumagoar (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services et agroalimentaires du bassin guingampais, commerces de proximité, professions libérales, indépendants et exploitants agricoles du secteur.",
   seoHook: "services aux & agroalimentaire industries",
   ecosystemFr:
     "Ploumagoar est une commune résidentielle limitrophe de Guingamp, à l'ouest des Côtes-d'Armor. L'économie locale s'appuie sur les services aux habitants, l'artisanat BTP, le commerce de proximité, les professions libérales et l'agriculture. Le bassin guingampais est aussi un pôle agroalimentaire breton avec des PME de transformation à proximité.",
@@ -48,8 +48,8 @@ export const PLOUMAGOAR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ploumagoar et dans le bassin de Guingamp ?",
-      a: "Oui, Axion-IA intervient à Ploumagoar et dans tout le bassin guingampais (Guingamp, Pabu, Grâces, Saint-Agathon, Bourbriac). Gare TGV de Guingamp à 5 min, Saint-Brieuc à 30 min, Lannion à 35 min.",
+      q: "Axion-IA.com intervient-il à Ploumagoar et dans le bassin de Guingamp ?",
+      a: "Oui, Axion-IA.com intervient à Ploumagoar et dans tout le bassin guingampais (Guingamp, Pabu, Grâces, Saint-Agathon, Bourbriac).",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du bassin guingampais ?",
@@ -65,7 +65,7 @@ export const PLOUMAGOAR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ploumagoar ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Ploumagoar est à 5 min de la gare TGV de Guingamp (ligne Paris-Brest), 30 min de Saint-Brieuc et 35 min de Lannion.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

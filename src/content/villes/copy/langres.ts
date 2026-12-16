@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LANGRES_COPY: VilleCopy = {
   pitchFr:
-    "Langres (52), sous-préfecture de la Haute-Marne, est une cité fortifiée historique sur un éperon dominant le plateau de Langres. Berceau de Diderot, coutellerie centenaire, patrimoine fortifié, TPE artisans, PME agroalimentaires et tourisme culturel. Axion-IA couvre les activités professionnelles du bassin du Sud-Haute-Marne.",
+    "Langres (52), sous-préfecture de la Haute-Marne, est une cité fortifiée historique sur un éperon dominant le plateau de Langres. Berceau de Diderot, coutellerie centenaire, patrimoine fortifié, TPE artisans, PME agroalimentaires et tourisme culturel. Axion-IA.com couvre les activités professionnelles du bassin du Sud-Haute-Marne.",
   pitchEn:
-    "Langres (52), sous-préfecture de la Haute-Marne, est une cité fortifiée historique sur un éperon dominant le plateau de Langres. Berceau de Diderot, coutellerie centenaire, patrimoine fortifié, TPE artisans, PME agroalimentaires et tourisme culturel. Axion-IA couvre les activités professionnelles du bassin du Sud-Haute-Marne.",
+    "Langres (52), sous-préfecture de la Haute-Marne, est une cité fortifiée historique sur un éperon dominant le plateau de Langres. Berceau de Diderot, coutellerie centenaire, patrimoine fortifié, TPE artisans, PME agroalimentaires et tourisme culturel. Axion-IA.com couvre les activités professionnelles du bassin du Sud-Haute-Marne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langres (52). Nous accompagnons tous types d'activités : TPE artisans couteliers, PME agroalimentaires, acteurs du tourisme patrimonial, commerçants centre fortifié, professions libérales et services publics sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langres (52). Nous accompagnons tous types d'activités : TPE artisans couteliers, PME agroalimentaires, acteurs du tourisme patrimonial, commerçants centre fortifié, professions libérales et services publics sous-préfecture.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langres (52). Nous accompagnons tous types d'activités : TPE artisans couteliers, PME agroalimentaires, acteurs du tourisme patrimonial, commerçants centre fortifié, professions libérales et services publics sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langres (52). Nous accompagnons tous types d'activités : TPE artisans couteliers, PME agroalimentaires, acteurs du tourisme patrimonial, commerçants centre fortifié, professions libérales et services publics sous-préfecture.",
   seoHook: "artisanat coutellerie & agroalimentaires",
   ecosystemFr:
     "Langres est une cité fortifiée historique, sous-préfecture de la Haute-Marne sur le plateau de Langres. Berceau de Diderot. Coutellerie centenaire, PME agroalimentaires, TPE artisanat, tourisme patrimonial, commerces et services publics.",
@@ -48,8 +48,8 @@ export const LANGRES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Langres et Haute-Marne ?",
-      a: "Oui, Axion-IA intervient à Langres et tout le Sud-Haute-Marne (Chaumont à 35 min, Saint-Dizier, Bourbonne-les-Bains). Consultants depuis Dijon (1h10) ou Paris (3h TGV via Chaumont).",
+      q: "Axion-IA.com intervient-il à Langres et Haute-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Langres et dans tout le Sud-Haute-Marne (Chaumont, Saint-Dizier, Bourbonne-les-Bains).",
     },
     {
       q: "Travaillez-vous avec les artisans couteliers de Langres ?",
@@ -64,8 +64,8 @@ export const LANGRES_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1, implémentation IA sur mesure.",
     },
     {
-      q: "Comment se passe une mission à Langres depuis Dijon ou Paris ?",
-      a: "Nos consultants viennent de Dijon (1h10) ou Paris (3h TGV via Chaumont).",
+      q: "Comment se déroule une mission Axion-IA.com à Langres ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

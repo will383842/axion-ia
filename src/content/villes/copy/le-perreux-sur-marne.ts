@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PERREUX_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Le Perreux-sur-Marne, surnommée la « Perle de l'Est parisien », est une commune résidentielle du Val-de-Marne (35 260 habitants en 2023) située à 2 km du Bois de Vincennes. Axion-IA y accompagne les TPE et PME — environ 350 commerçants répartis en quatre zones commerciales, professions libérales, cabinets juridiques et indépendants — dans la mise en place d'automatisations IA codées maison : devis, relances clients, prises de rendez-vous, reporting. Approche artisanale, code livré au client, sans plateforme no-code propriétaire.",
+    "Le Perreux-sur-Marne, surnommée la « Perle de l'Est parisien », est une commune résidentielle du Val-de-Marne (35 260 habitants en 2023) située à 2 km du Bois de Vincennes. Axion-IA.com y accompagne les TPE et PME — environ 350 commerçants répartis en quatre zones commerciales, professions libérales, cabinets juridiques et indépendants — dans la mise en place d'automatisations IA codées maison : devis, relances clients, prises de rendez-vous, reporting. Approche artisanale, code livré au client, sans plateforme no-code propriétaire.",
   pitchEn:
-    "Le Perreux-sur-Marne, surnommée la « Perle de l'Est parisien », est une commune résidentielle du Val-de-Marne (35 260 habitants en 2023) située à 2 km du Bois de Vincennes. Axion-IA y accompagne les TPE et PME — environ 350 commerçants répartis en quatre zones commerciales, professions libérales, cabinets juridiques et indépendants — dans la mise en place d'automatisations IA codées maison : devis, relances clients, prises de rendez-vous, reporting. Approche artisanale, code livré au client, sans plateforme no-code propriétaire.",
+    "Le Perreux-sur-Marne, surnommée la « Perle de l'Est parisien », est une commune résidentielle du Val-de-Marne (35 260 habitants en 2023) située à 2 km du Bois de Vincennes. Axion-IA.com y accompagne les TPE et PME — environ 350 commerçants répartis en quatre zones commerciales, professions libérales, cabinets juridiques et indépendants — dans la mise en place d'automatisations IA codées maison : devis, relances clients, prises de rendez-vous, reporting. Approche artisanale, code livré au client, sans plateforme no-code propriétaire.",
   directAnswerFr:
-    "Axion-IA intervient au Perreux-sur-Marne (Val-de-Marne, Île-de-France) auprès des TPE et PME, et plus marginalement des ETI, de cette commune résidentielle aisée de l'Est parisien. Williams se déplace sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées sur l'automatisation des devis, relances et prises de rendez-vous, et des accompagnements 1-à-1. Le tissu local — 350 commerçants, marchés tri-hebdomadaires, professions libérales — est particulièrement adapté à des projets IA sobres, codés maison et hébergés en France.",
+    "Axion-IA.com intervient au Perreux-sur-Marne (Val-de-Marne, Île-de-France) auprès des TPE et PME, et plus marginalement des ETI, de cette commune résidentielle aisée de l'Est parisien. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées sur l'automatisation des devis, relances et prises de rendez-vous, et des accompagnements 1-à-1. Le tissu local — 350 commerçants, marchés tri-hebdomadaires, professions libérales — est particulièrement adapté à des projets IA sobres, codés maison et hébergés en France.",
   directAnswerEn:
-    "Axion-IA intervient au Perreux-sur-Marne (Val-de-Marne, Île-de-France) auprès des TPE et PME, et plus marginalement des ETI, de cette commune résidentielle aisée de l'Est parisien. Williams se déplace sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées sur l'automatisation des devis, relances et prises de rendez-vous, et des accompagnements 1-à-1. Le tissu local — 350 commerçants, marchés tri-hebdomadaires, professions libérales — est particulièrement adapté à des projets IA sobres, codés maison et hébergés en France.",
+    "Axion-IA.com intervient au Perreux-sur-Marne (Val-de-Marne, Île-de-France) auprès des TPE et PME, et plus marginalement des ETI, de cette commune résidentielle aisée de l'Est parisien. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées sur l'automatisation des devis, relances et prises de rendez-vous, et des accompagnements 1-à-1. Le tissu local — 350 commerçants, marchés tri-hebdomadaires, professions libérales — est particulièrement adapté à des projets IA sobres, codés maison et hébergés en France.",
   seoHook: "commerces de proximité & professions libérales",
   ecosystemFr:
     "Le Perreux-sur-Marne compte environ 350 commerçants concentrés sur quatre zones commerciales et un marché les mercredis, vendredis et dimanches. La commune figurait en 2016 parmi les 2 % françaises au revenu médian le plus élevé. Le tissu est dominé par les commerces de proximité, les professions libérales, les cabinets juridiques et les services aux particuliers, complétés par les communes voisines Nogent-sur-Marne, Bry-sur-Marne, Fontenay-sous-Bois, Neuilly-Plaisance et Champigny-sur-Marne.",
@@ -51,7 +51,7 @@ export const LE_PERREUX_SUR_MARNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Le Perreux-sur-Marne — la « Perle de l'Est parisien » — n'a pas de grands sièges industriels mais un tissu rare : environ 350 commerçants structurés en quatre quartiers commerçants (centre-ville, pont de Mulhouse, pont de Bry, Joncs-Marins/Maltournée), une densité forte de professions libérales et de cadres, et une offre de santé de proximité (clinique privée, centre municipal de santé, généralistes). Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces commerces, cabinets et praticiens : vitrines convertissantes, prise de rendez-vous en ligne, e-commerce de proximité, assistants conversationnels — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Le Perreux-sur-Marne — la « Perle de l'Est parisien » — n'a pas de grands sièges industriels mais un tissu rare : environ 350 commerçants structurés en quatre quartiers commerçants (centre-ville, pont de Mulhouse, pont de Bry, Joncs-Marins/Maltournée), une densité forte de professions libérales et de cadres, et une offre de santé de proximité (clinique privée, centre municipal de santé, généralistes). Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces commerces, cabinets et praticiens : vitrines convertissantes, prise de rendez-vous en ligne, e-commerce de proximité, assistants conversationnels — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Les quatre quartiers commerçants du Perreux (centre-ville, pont de Mulhouse, pont de Bry, Joncs-Marins/Maltournée) et leurs associations de commerçants ont besoin de vitrines digitales et de click-and-collect ancrés sur leur clientèle résidentielle aisée, pas de sites templates génériques.",
           "La forte présence de professions libérales et de cabinets (juridique, conseil, santé) appelle des plateformes sobres : prise de rendez-vous en ligne, espace client sécurisé, pré-qualification par assistant IA, le tout conforme RGPD et hébergé en UE.",
@@ -121,7 +121,7 @@ export const LE_PERREUX_SUR_MARNE_COPY: VilleCopy = {
             a: "Oui. Que vous soyez en centre-ville, au pont de Mulhouse, au pont de Bry ou aux Joncs-Marins, nous construisons des vitrines convertissantes et des boutiques en ligne (e-commerce multi-CMS) pensées pour la clientèle résidentielle locale et le marché du centre-ville (mercredi, vendredi, dimanche). On peut relier le site à votre caisse et à votre fichier clients.",
           },
           {
-            q: "En quoi un site Axion-IA est-il différent d'un site fait sur une plateforme no-code ?",
+            q: "En quoi un site Axion-IA.com est-il différent d'un site fait sur une plateforme no-code ?",
             a: "Le code vous appartient et reste hébergé en UE. Pas d'abonnement par exécution ni de dépendance à un éditeur tiers qui peut fermer ou augmenter ses tarifs. Vous restez libre de faire évoluer ou reprendre votre site/SaaS avec n'importe quel prestataire de l'Est parisien.",
           },
           {
@@ -130,14 +130,14 @@ export const LE_PERREUX_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Couvrez-vous aussi les communes autour du Perreux-sur-Marne ?",
-            a: "Oui : Nogent-sur-Marne, Bry-sur-Marne, Fontenay-sous-Bois, Neuilly-Plaisance et Champigny-sur-Marne, et plus largement l'Est parisien. La gare RER E de Nogent – Le Perreux et la future gare Ligne 15 Est du Grand Paris Express facilitent nos interventions sur site.",
+            a: "Oui : Nogent-sur-Marne, Bry-sur-Marne, Fontenay-sous-Bois, Neuilly-Plaisance et Champigny-sur-Marne, et plus largement l'Est parisien. Axion IA intervient partout en France, sur site ou à distance.",
           },
         ],
         guarantees:
           "Devis à partir de 24 à 48 h selon la complexité, tarifs au scope sans coût caché. Code et accès vous appartiennent, hébergement en UE et conformité RGPD par défaut (mentions, cookies, traitement des données clients et patients). Aucun verrou no-code : votre site ou plateforme SaaS reste lisible, modifiable et transférable à tout prestataire de l'Est parisien ou repris en interne. On revendique l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA — pas de sous-traitance opaque.",
       },
       en: {
-        hero: 'Le Perreux-sur-Marne — the "Pearl of eastern Paris" — has no large industrial headquarters but a rare fabric: around 350 retailers organised across four commercial districts (town centre, pont de Mulhouse, pont de Bry, Joncs-Marins/Maltournée), a high density of independent professionals and executives, and strong local healthcare (a private clinic, a municipal health centre, GPs). Axion-IA designs AI-augmented websites and SaaS platforms for these shops, practices and practitioners: high-converting storefronts, online booking, neighbourhood e-commerce, conversational assistants — custom code, EU/GDPR hosting, zero vendor lock-in.',
+        hero: 'Le Perreux-sur-Marne — the "Pearl of eastern Paris" — has no large industrial headquarters but a rare fabric: around 350 retailers organised across four commercial districts (town centre, pont de Mulhouse, pont de Bry, Joncs-Marins/Maltournée), a high density of independent professionals and executives, and strong local healthcare (a private clinic, a municipal health centre, GPs). Axion-IA.com designs AI-augmented websites and SaaS platforms for these shops, practices and practitioners: high-converting storefronts, online booking, neighbourhood e-commerce, conversational assistants — custom code, EU/GDPR hosting, zero vendor lock-in.',
         whyHere: [
           "Le Perreux's four commercial districts (town centre, pont de Mulhouse, pont de Bry, Joncs-Marins/Maltournée) and their merchant associations need digital storefronts and click-and-collect anchored on their affluent residential clientele, not generic template sites.",
           "The strong presence of independent professionals and practices (legal, advisory, health) calls for lean platforms: online booking, secure client area, AI assistant pre-qualification, all GDPR-compliant and EU-hosted.",
@@ -207,7 +207,7 @@ export const LE_PERREUX_SUR_MARNE_COPY: VilleCopy = {
             a: "Yes. Whether you're in the town centre, pont de Mulhouse, pont de Bry or Joncs-Marins, we build high-converting storefronts and online shops (multi-CMS e-commerce) designed for the local residential clientele and the town-centre market (Wednesday, Friday, Sunday). We can connect the site to your till and client file.",
           },
           {
-            q: "How is an Axion-IA site different from one built on a no-code platform?",
+            q: "How is an Axion-IA.com site different from one built on a no-code platform?",
             a: "The code belongs to you and stays EU-hosted. No per-execution subscription or dependency on a third-party vendor that can shut down or raise prices. You stay free to evolve or take back your site/SaaS with any eastern-Paris provider.",
           },
           {
@@ -231,15 +231,15 @@ export const LE_PERREUX_SUR_MARNE_COPY: VilleCopy = {
       a: "L'Audit sur place au Perreux-sur-Marne démarre à {{price:audit-flash|flat}} pour 4 heures sur site, livrable PDF inclus. Les interventions ciblées et accompagnements 1-à-1 démarrent également à {{price:intervention-4h|flat}}. Tarifs publics, sans devis caché.",
     },
     {
-      q: "Quels délais pour une intervention Axion-IA au Perreux-sur-Marne ?",
-      a: "Williams se déplace au Perreux-sur-Marne sous 5 à 10 jours ouvrés après validation. La proximité du RER E (gare de Nogent – Le Perreux) facilite des interventions express depuis Paris.",
+      q: "Quels délais pour une intervention Axion-IA.com au Perreux-sur-Marne ?",
+      a: "L'intervention a lieu sous 5 à 10 jours ouvrés après validation.",
     },
     {
       q: "Intervenez-vous dans les communes proches du Perreux-sur-Marne ?",
       a: "Oui, nous intervenons aussi à Nogent-sur-Marne, Bry-sur-Marne, Fontenay-sous-Bois, Neuilly-Plaisance et Champigny-sur-Marne, ainsi que dans l'ensemble de l'Est parisien.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD au Perreux-sur-Marne ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD au Perreux-sur-Marne ?",
       a: "Toutes nos solutions sont codées maison et hébergées en France ou en UE. Les données clients ne transitent jamais par des plateformes no-code propriétaires. Registre de traitement et DPA fournis sur demande.",
     },
     {
@@ -247,7 +247,7 @@ export const LE_PERREUX_SUR_MARNE_COPY: VilleCopy = {
       a: "Principalement les TPE et PME des commerces de proximité (350 commerçants), des professions libérales, des cabinets juridiques et des services aux particuliers. Plus marginalement, quelques ETI locales.",
     },
     {
-      q: "Pourquoi Axion-IA refuse les outils no-code au Perreux-sur-Marne ?",
+      q: "Pourquoi Axion-IA.com refuse les outils no-code au Perreux-sur-Marne ?",
       a: "Le no-code crée une dépendance à un éditeur tiers, des coûts par exécution et des limites techniques. Notre code maison appartient au client, reste lisible, modifiable, et survit à la disparition d'un fournisseur SaaS.",
     },
   ],

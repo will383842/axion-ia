@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LABRUGUIERE_COPY: VilleCopy = {
   pitchFr:
-    "Labruguière (81), commune de l'agglomération de Castres dans le Tarn, plus de 6 500 habitants. Tissu TPE artisans, PME industrie et services, commerces de proximité, professions libérales. Axion-IA collabore avec toutes les structures locales du bassin castrais sud.",
+    "Labruguière (81), commune de l'agglomération de Castres dans le Tarn, plus de 6 500 habitants. Tissu TPE artisans, PME industrie et services, commerces de proximité, professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin castrais sud.",
   pitchEn:
-    "Labruguière (81), commune de l'agglomération de Castres dans le Tarn, plus de 6 500 habitants. Tissu TPE artisans, PME industrie et services, commerces de proximité, professions libérales. Axion-IA collabore avec toutes les structures locales du bassin castrais sud.",
+    "Labruguière (81), commune de l'agglomération de Castres dans le Tarn, plus de 6 500 habitants. Tissu TPE artisans, PME industrie et services, commerces de proximité, professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin castrais sud.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labruguière (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération de Castres. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labruguière (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération de Castres. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labruguière (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération de Castres. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labruguière (81). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération de Castres. Audit sur place sur mesure.",
   seoHook: "artisanat bâtiment & industrie services",
   ecosystemFr:
     "Labruguière (6 584 hab) est une commune résidentielle et industrielle de l'agglomération de Castres, en entrée sud. Zones d'activités avec PME industrie, services et artisanat. Proximité immédiate Castres (10 min). Tissu TPE artisans BTP, commerces de bourg, professions libérales, agriculture. Cadre de vie attractif entre ville et campagne tarnaise.",
@@ -48,8 +48,8 @@ export const LABRUGUIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Labruguière ?",
-      a: "Oui, Axion-IA intervient à Labruguière et dans toute l'agglomération de Castres (Castres, Mazamet, Aussillon, Saïx). Nos consultants couvrent l'ensemble du bassin castrais sud.",
+      q: "Axion-IA.com intervient-il à Labruguière ?",
+      a: "Oui, Axion-IA.com intervient à Labruguière et dans toute l'agglomération de Castres (Castres, Mazamet, Aussillon, Saïx). Nos consultants couvrent l'ensemble du bassin castrais sud.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un artisan à Labruguière ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FILLIERE_COPY: VilleCopy = {
   pitchFr:
-    "Fillière (74), commune nouvelle de Haute-Savoie née de la fusion de 2019, est située au nord d'Annecy sur le plateau des Bornes avec accès au plateau des Glières. Tissu agriculture plateau des Bornes, TPE artisanat BTP, commerce rural, PME tertiaires, tourisme nature Glières. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Fillière (74), commune nouvelle de Haute-Savoie née de la fusion de 2019, est située au nord d'Annecy sur le plateau des Bornes avec accès au plateau des Glières. Tissu agriculture plateau des Bornes, TPE artisanat BTP, commerce rural, PME tertiaires, tourisme nature Glières. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Fillière (74), commune nouvelle de Haute-Savoie née de la fusion de 2019, est située au nord d'Annecy sur le plateau des Bornes avec accès au plateau des Glières. Tissu agriculture plateau des Bornes, TPE artisanat BTP, commerce rural, PME tertiaires, tourisme nature Glières. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Fillière (74), commune nouvelle de Haute-Savoie née de la fusion de 2019, est située au nord d'Annecy sur le plateau des Bornes avec accès au plateau des Glières. Tissu agriculture plateau des Bornes, TPE artisanat BTP, commerce rural, PME tertiaires, tourisme nature Glières. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fillière (74). Nous accompagnons TPE et PME : exploitants agricoles du plateau des Bornes, artisans BTP, commerçants ruraux, PME tertiaires, acteurs tourisme nature plateau des Glières.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fillière (74). Nous accompagnons TPE et PME : exploitants agricoles du plateau des Bornes, artisans BTP, commerçants ruraux, PME tertiaires, acteurs tourisme nature plateau des Glières.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fillière (74). Nous accompagnons TPE et PME : exploitants agricoles du plateau des Bornes, artisans BTP, commerçants ruraux, PME tertiaires, acteurs tourisme nature plateau des Glières.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fillière (74). Nous accompagnons TPE et PME : exploitants agricoles du plateau des Bornes, artisans BTP, commerçants ruraux, PME tertiaires, acteurs tourisme nature plateau des Glières.",
   seoHook: "agriculture plateau & commerce rural",
   ecosystemFr:
     "Fillière est une commune nouvelle issue de la fusion de 2019, au nord d'Annecy sur le plateau des Bornes. Tissu agricole (élevage, reblochon, filières courtes), TPE artisanat BTP, commerces ruraux, PME tertiaires bassin annécien, tourisme nature plateau des Glières (mémorial Résistance, randonnée, ski de fond).",
@@ -48,8 +48,8 @@ export const FILLIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fillière et nord Annecy ?",
-      a: "Oui, Axion-IA intervient à Fillière et tout le nord du bassin annécien (La Roche-sur-Foron à 10 min, Annecy à 15 min). Déplacement sur site.",
+      q: "Axion-IA.com intervient-il à Fillière et nord Annecy ?",
+      a: "Oui. Nous intervenons à Fillière et dans tout le nord du bassin annécien (La Roche-sur-Foron, Annecy), sur site.",
     },
     {
       q: "Combien coûte un audit IA à Fillière  ?",

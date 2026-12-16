@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CONTES_COPY: VilleCopy = {
   pitchFr:
-    "Contes (06), village provençal de la vallée du Paillon dans le moyen-pays niçois, est un bourg résidentiel et commercial dynamique entre mer et montagne. Tissu TPE/PME artisanat BTP, commerces de proximité, professions libérales, services et agriculture (oléiculture). Axion-IA accompagne tout le tissu professionnel local.",
+    "Contes (06), village provençal de la vallée du Paillon dans le moyen-pays niçois, est un bourg résidentiel et commercial dynamique entre mer et montagne. Tissu TPE/PME artisanat BTP, commerces de proximité, professions libérales, services et agriculture (oléiculture). Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Contes (06), village provençal de la vallée du Paillon dans le moyen-pays niçois, est un bourg résidentiel et commercial dynamique entre mer et montagne. Tissu TPE/PME artisanat BTP, commerces de proximité, professions libérales, services et agriculture (oléiculture). Axion-IA accompagne tout le tissu professionnel local.",
+    "Contes (06), village provençal de la vallée du Paillon dans le moyen-pays niçois, est un bourg résidentiel et commercial dynamique entre mer et montagne. Tissu TPE/PME artisanat BTP, commerces de proximité, professions libérales, services et agriculture (oléiculture). Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Contes (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, oléiculteurs, PME services et entreprises de la vallée du Paillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Contes (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, oléiculteurs, PME services et entreprises de la vallée du Paillon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Contes (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, oléiculteurs, PME services et entreprises de la vallée du Paillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Contes (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, oléiculteurs, PME services et entreprises de la vallée du Paillon.",
   seoHook: "agriculture oléiculture & services aux",
   ecosystemFr:
     "Contes est un bourg-centre de la vallée du Paillon, à 20 km de Nice dans le moyen-pays. La commune regroupe commerces de proximité, artisanat BTP, professions libérales et quelques exploitations oléicoles. Le moulin à huile de Contes perpétue la tradition provençale. Position de carrefour entre littoral niçois et arrière-pays montagneux (Lucéram, L'Escarène).",
@@ -48,8 +48,8 @@ export const CONTES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Contes et vallée du Paillon ?",
-      a: "Oui, Axion-IA intervient à Contes et dans toute la vallée du Paillon (La Trinité, Drap, L'Escarène, Peillon, Lucéram). Couverture moyen-pays niçois et accès par la D2204.",
+      q: "Axion-IA.com intervient-il à Contes et vallée du Paillon ?",
+      a: "Oui, Axion-IA.com intervient à Contes et dans toute la vallée du Paillon (La Trinité, Drap, L'Escarène, Peillon, Lucéram).",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP de Contes ?",

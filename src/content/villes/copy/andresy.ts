@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ANDRESY_COPY: VilleCopy = {
   pitchFr:
-    "Andrésy (78), commune des Yvelines à la confluence de la Seine et de l'Oise, à 20 km de Paris, allie patrimoine fluvial et vie économique locale dynamique. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, activités nautiques et tourisme fluvial. Axion-IA y travaille avec les organisations du territoire.",
+    "Andrésy (78), commune des Yvelines à la confluence de la Seine et de l'Oise, à 20 km de Paris, allie patrimoine fluvial et vie économique locale dynamique. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, activités nautiques et tourisme fluvial. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Andrésy (78), commune des Yvelines à la confluence de la Seine et de l'Oise, à 20 km de Paris, allie patrimoine fluvial et vie économique locale dynamique. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, activités nautiques et tourisme fluvial. Axion-IA y travaille avec les organisations du territoire.",
+    "Andrésy (78), commune des Yvelines à la confluence de la Seine et de l'Oise, à 20 km de Paris, allie patrimoine fluvial et vie économique locale dynamique. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, activités nautiques et tourisme fluvial. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andrésy (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services confluence Seine-Oise, professions libérales, restaurateurs, prestataires nautiques et tourisme fluvial. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andrésy (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services confluence Seine-Oise, professions libérales, restaurateurs, prestataires nautiques et tourisme fluvial. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andrésy (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services confluence Seine-Oise, professions libérales, restaurateurs, prestataires nautiques et tourisme fluvial. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andrésy (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services confluence Seine-Oise, professions libérales, restaurateurs, prestataires nautiques et tourisme fluvial. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Andrésy est une commune des Yvelines située à la confluence de la Seine et de l'Oise, à 20 km de Paris, appréciée pour son cadre fluvial et sa proximité avec Conflans-Sainte-Honorine et Maurecourt. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, activités nautiques.",
@@ -48,8 +48,8 @@ export const ANDRESY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Andrésy et à la confluence Seine-Oise ?",
-      a: "Oui, Axion-IA intervient à Andrésy et tout le secteur confluence (Conflans-Sainte-Honorine à 5 min, Poissy à 10 min, Paris La Défense à 25 min, Paris Saint-Lazare à 35 min transilien J).",
+      q: "Axion-IA.com intervient-il à Andrésy et à la confluence Seine-Oise ?",
+      a: "Oui. Axion-IA.com intervient à Andrésy et sur tout le secteur de la confluence : Conflans-Sainte-Honorine, Poissy et Paris La Défense.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans d'Andrésy ?",
@@ -65,7 +65,7 @@ export const ANDRESY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Andrésy ?",
-      a: "Conflans-Sainte-Honorine (5 min). Poissy (10 min). Paris La Défense (25 min). Paris Saint-Lazare (35 min transilien J).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Andrésy, comme partout en France, ou à distance.",
     },
   ],
 };

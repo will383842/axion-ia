@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PEGOMAS_COPY: VilleCopy = {
   pitchFr:
-    "Pégomas (06), dans la vallée de la Siagne entre Cannes et Grasse, est réputée pour sa culture du mimosa (fête du Mimosa) et son cadre provençal verdoyant. Tissu TPE/PME horticulture, artisanat BTP, commerces de proximité, services et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Pégomas (06), dans la vallée de la Siagne entre Cannes et Grasse, est réputée pour sa culture du mimosa (fête du Mimosa) et son cadre provençal verdoyant. Tissu TPE/PME horticulture, artisanat BTP, commerces de proximité, services et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Pégomas (06), dans la vallée de la Siagne entre Cannes et Grasse, est réputée pour sa culture du mimosa (fête du Mimosa) et son cadre provençal verdoyant. Tissu TPE/PME horticulture, artisanat BTP, commerces de proximité, services et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Pégomas (06), dans la vallée de la Siagne entre Cannes et Grasse, est réputée pour sa culture du mimosa (fête du Mimosa) et son cadre provençal verdoyant. Tissu TPE/PME horticulture, artisanat BTP, commerces de proximité, services et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pégomas (06). Nous accompagnons tous types d'activités : TPE horticulteurs et pépiniéristes, artisans BTP, commerçants, professions libérales, PME services et entreprises de la vallée de la Siagne entre Cannes et Grasse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pégomas (06). Nous accompagnons tous types d'activités : TPE horticulteurs et pépiniéristes, artisans BTP, commerçants, professions libérales, PME services et entreprises de la vallée de la Siagne entre Cannes et Grasse.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pégomas (06). Nous accompagnons tous types d'activités : TPE horticulteurs et pépiniéristes, artisans BTP, commerçants, professions libérales, PME services et entreprises de la vallée de la Siagne entre Cannes et Grasse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pégomas (06). Nous accompagnons tous types d'activités : TPE horticulteurs et pépiniéristes, artisans BTP, commerçants, professions libérales, PME services et entreprises de la vallée de la Siagne entre Cannes et Grasse.",
   seoHook: "horticulture mimosa & services personne",
   ecosystemFr:
     "Pégomas s'étend dans la vallée de la Siagne, entre Cannes (15 min) et Grasse (15 min). La commune est réputée pour sa production de mimosa et sa Fête du Mimosa (février). Économie locale : horticulture (mimosa, plantes à parfum), artisanat BTP, commerces de proximité, services. Cadre verdoyant et résidentiel prisé du bassin cannois.",
@@ -48,8 +48,8 @@ export const PEGOMAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pégomas et vallée de la Siagne ?",
-      a: "Oui, Axion-IA intervient à Pégomas et dans toute la vallée de la Siagne (La Roquette-sur-Siagne, Mouans-Sartoux, Auribeau-sur-Siagne). Couverture bassin Cannes-Grasse. Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pégomas et vallée de la Siagne ?",
+      a: "Oui, Axion-IA.com intervient à Pégomas et dans toute la vallée de la Siagne (La Roquette-sur-Siagne, Mouans-Sartoux, Auribeau-sur-Siagne). Couverture bassin Cannes-Grasse. Nous intervenons sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les horticulteurs et pépiniéristes ?",
@@ -65,7 +65,7 @@ export const PEGOMAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pégomas ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines. Déplacement vallée de la Siagne inclus dans le forfait.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],
 };

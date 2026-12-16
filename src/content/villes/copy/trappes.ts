@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TRAPPES_COPY: VilleCopy = {
   pitchFr:
-    "Trappes, ville des Yvelines (78) au cœur de Saint-Quentin-en-Yvelines, concentre industries automobiles (proximité Renault Technocentre), logistique, PME tertiaires et tissu artisanal. Axion-IA y intervient pour les industriels du bassin SQY et entreprises de l'agglomération Versailles Grand Parc.",
+    "Trappes, ville des Yvelines (78) au cœur de Saint-Quentin-en-Yvelines, concentre industries automobiles (proximité Renault Technocentre), logistique, PME tertiaires et tissu artisanal. Axion-IA.com y intervient pour les industriels du bassin SQY et entreprises de l'agglomération Versailles Grand Parc.",
   pitchEn:
-    "Trappes, ville des Yvelines (78) au cœur de Saint-Quentin-en-Yvelines, concentre industries automobiles (proximité Renault Technocentre), logistique, PME tertiaires et tissu artisanal. Axion-IA y intervient pour les industriels du bassin SQY et entreprises de l'agglomération Versailles Grand Parc.",
+    "Trappes, ville des Yvelines (78) au cœur de Saint-Quentin-en-Yvelines, concentre industries automobiles (proximité Renault Technocentre), logistique, PME tertiaires et tissu artisanal. Axion-IA.com y intervient pour les industriels du bassin SQY et entreprises de l'agglomération Versailles Grand Parc.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trappes (78) et tout le bassin Saint-Quentin-en-Yvelines. Nous accompagnons les industriels automobiles et sous-traitants, opérateurs logistiques, PME tertiaires et entreprises de services sur leurs cas IA opérationnels — diagnostic chiffré, démos sur données réelles, plan d'action.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trappes (78) et tout le bassin Saint-Quentin-en-Yvelines. Nous accompagnons les industriels automobiles et sous-traitants, opérateurs logistiques, PME tertiaires et entreprises de services sur leurs cas IA opérationnels — diagnostic chiffré, démos sur données réelles, plan d'action.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trappes (78) et tout le bassin Saint-Quentin-en-Yvelines. Nous accompagnons les industriels automobiles et sous-traitants, opérateurs logistiques, PME tertiaires et entreprises de services sur leurs cas IA opérationnels — diagnostic chiffré, démos sur données réelles, plan d'action.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trappes (78) et tout le bassin Saint-Quentin-en-Yvelines. Nous accompagnons les industriels automobiles et sous-traitants, opérateurs logistiques, PME tertiaires et entreprises de services sur leurs cas IA opérationnels — diagnostic chiffré, démos sur données réelles, plan d'action.",
   seoHook: "industrie automobile & logistique transport",
   ecosystemFr:
     "Trappes s'insère dans le tissu industriel et tertiaire de Saint-Quentin-en-Yvelines, agglomération de 200 000 habitants. Proximité immédiate du Technocentre Renault (Guyancourt), des sièges Bouygues Construction, Nexter, et tissu sous-traitants automobile/défense. Hub logistique nord-Yvelines.",
@@ -49,7 +49,7 @@ export const TRAPPES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Trappes des sites web, applications et plateformes SaaS avec l'IA intégrée, pour l'écosystème très particulier de la ZI de Trappes-Élancourt : industriels et équipementiers (KONE, Comau, Volvo Construction Equipment, Suzuki, FEV, ERAMET Ideas), opérateurs logistiques (entrepôt HQE Auchan, GXO, Geodis, Iron Mountain) et laboratoires d'essais (LNE). UX/UI sur mesure, chatbot RAG ancré sur vos référentiels qualité, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Trappes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Trappes des sites web, applications et plateformes SaaS avec l'IA intégrée, pour l'écosystème très particulier de la ZI de Trappes-Élancourt : industriels et équipementiers (KONE, Comau, Volvo Construction Equipment, Suzuki, FEV, ERAMET Ideas), opérateurs logistiques (entrepôt HQE Auchan, GXO, Geodis, Iron Mountain) et laboratoires d'essais (LNE). UX/UI sur mesure, chatbot RAG ancré sur vos référentiels qualité, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Trappes, itérations à distance.",
         whyHere: [
           "Bassin double — industrie et logistique : nous adressons à la fois les équipementiers et robotique de la ZI de Trappes-Élancourt (KONE, Comau, Volvo CE, Suzuki, FEV, ERAMET Ideas) et les opérateurs d'entrepôts (Auchan Retail Logistique HQE, GXO, Geodis, Iron Mountain) — portails clients, suivi de flux, search documentaire.",
           "Culture de la mesure et de l'essai : avec le LNE (métrologie et essais, av. Roger Hennequin) et les centres d'ingénierie comme FEV, Trappes manipule des données d'essais et des rapports techniques que l'IA RAG sait indexer, comparer et restituer sans réinventer vos référentiels.",
@@ -106,7 +106,7 @@ export const TRAPPES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour groupes et sièges du bassin SQY : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour groupes et sièges du bassin SQY : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const TRAPPES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, avec intégration à votre SI (ERP, WMS, CRM, outils d'essais). Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire des Yvelines ou repris en interne.",
       },
       en: {
-        hero: "In Trappes, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI, for the very specific ecosystem of the Trappes-Élancourt industrial zone: manufacturers and equipment makers (KONE, Comau, Volvo Construction Equipment, Suzuki, FEV, ERAMET Ideas), logistics operators (Auchan HQE warehouse, GXO, Geodis, Iron Mountain) and testing laboratories (LNE). Bespoke UX/UI, RAG chatbot grounded in your quality references, semantic search, agents and automations. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Trappes kick-off, remote iterations.",
+        hero: "In Trappes, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI, for the very specific ecosystem of the Trappes-Élancourt industrial zone: manufacturers and equipment makers (KONE, Comau, Volvo Construction Equipment, Suzuki, FEV, ERAMET Ideas), logistics operators (Auchan HQE warehouse, GXO, Geodis, Iron Mountain) and testing laboratories (LNE). Bespoke UX/UI, RAG chatbot grounded in your quality references, semantic search, agents and automations. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Trappes kick-off, remote iterations.",
         whyHere: [
           "A twofold base — industry and logistics: we serve both the equipment and robotics makers of the Trappes-Élancourt zone (KONE, Comau, Volvo CE, Suzuki, FEV, ERAMET Ideas) and the warehouse operators (Auchan Retail Logistique HQE, GXO, Geodis, Iron Mountain) — client portals, flow tracking, document search.",
           "A culture of measurement and testing: with the LNE (metrology and testing, av. Roger Hennequin) and engineering centres like FEV, Trappes handles test data and technical reports that RAG-based AI can index, compare and surface without reinventing your references.",
@@ -192,7 +192,7 @@ export const TRAPPES_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for groups and HQs of the SQY area: platform overhauls, enterprise design system, dedicated Axion-IA team in product mode.",
+              "Multi-year programmes for groups and HQs of the SQY area: platform overhauls, enterprise design system, dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const TRAPPES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trappes et Saint-Quentin-en-Yvelines ?",
-      a: "Oui, Axion-IA intervient à Trappes et tout le bassin Saint-Quentin-en-Yvelines (Guyancourt, Voisins-le-Bretonneux, Montigny-le-Bretonneux, Élancourt, Magny-les-Hameaux). Couverture également Versailles et l'ouest yvelinois.",
+      q: "Axion-IA.com intervient-il à Trappes et Saint-Quentin-en-Yvelines ?",
+      a: "Oui, Axion-IA.com intervient à Trappes et tout le bassin Saint-Quentin-en-Yvelines (Guyancourt, Voisins-le-Bretonneux, Montigny-le-Bretonneux, Élancourt, Magny-les-Hameaux). Couverture également Versailles et l'ouest yvelinois.",
     },
     {
       q: "Travaillez-vous avec les industriels automobile de la région ?",
@@ -234,7 +234,7 @@ export const TRAPPES_COPY: VilleCopy = {
     },
     {
       q: "Quels formats d'intervention proposez-vous à Trappes ?",
-      a: "À Trappes, nous proposons les 5 formats Axion-IA : audit IA, interventions sur site (atelier production ou bureaux tertiaires), implémentation IA, coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Formats demi-journée à plusieurs semaines selon les besoins.",
+      a: "À Trappes, nous proposons les 5 formats Axion-IA.com : audit IA, interventions sur site (atelier production ou bureaux tertiaires), implémentation IA, coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Formats demi-journée à plusieurs semaines selon les besoins.",
     },
     {
       q: "Accompagnez-vous les sous-traitants défense ?",
@@ -242,7 +242,7 @@ export const TRAPPES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Trappes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les interventions multi-jours, repas et hébergement local possibles selon vos préférences.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Trappes, comme partout en France, ou à distance.",
     },
   ],
 };

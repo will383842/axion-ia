@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FROUARD_COPY: VilleCopy = {
   pitchFr:
-    "Frouard (54), commune de la périphérie nord de Nancy en Meurthe-et-Moselle, est un pôle logistique majeur de Lorraine grâce à son port fluvial sur la Moselle et ses zones d'activités. Tissu de TPE/PME logistique, transport, industrie, commerce et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Frouard (54), commune de la périphérie nord de Nancy en Meurthe-et-Moselle, est un pôle logistique majeur de Lorraine grâce à son port fluvial sur la Moselle et ses zones d'activités. Tissu de TPE/PME logistique, transport, industrie, commerce et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Frouard (54), commune de la périphérie nord de Nancy en Meurthe-et-Moselle, est un pôle logistique majeur de Lorraine grâce à son port fluvial sur la Moselle et ses zones d'activités. Tissu de TPE/PME logistique, transport, industrie, commerce et services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Frouard (54), commune de la périphérie nord de Nancy en Meurthe-et-Moselle, est un pôle logistique majeur de Lorraine grâce à son port fluvial sur la Moselle et ses zones d'activités. Tissu de TPE/PME logistique, transport, industrie, commerce et services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Frouard (54). Nous accompagnons TPE et PME : logisticiens, transporteurs, industriels, commerçants et prestataires de services de la périphérie nord de Nancy et du port fluvial. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Frouard (54). Nous accompagnons TPE et PME : logisticiens, transporteurs, industriels, commerçants et prestataires de services de la périphérie nord de Nancy et du port fluvial. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Frouard (54). Nous accompagnons TPE et PME : logisticiens, transporteurs, industriels, commerçants et prestataires de services de la périphérie nord de Nancy et du port fluvial. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Frouard (54). Nous accompagnons TPE et PME : logisticiens, transporteurs, industriels, commerçants et prestataires de services de la périphérie nord de Nancy et du port fluvial. Audit sur place sur mesure.",
   seoHook: "agglomération nancy",
   ecosystemFr:
     "Frouard est situé en première couronne nord de Nancy, au confluent de la Moselle et de la Meurthe. La ville accueille le port fluvial de Nancy-Frouard, l'un des premiers ports intérieurs de France, et de vastes zones logistiques (Plate-forme Nancy-Frouard, Saint-Jacques). L'économie locale repose sur la logistique multimodale (fluvial-rail-route), le transport, l'industrie, l'artisanat BTP et les services. Intégration à la Métropole du Grand Nancy.",
@@ -48,8 +48,8 @@ export const FROUARD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Frouard et autour de Nancy ?",
-      a: "Oui, Axion-IA intervient à Frouard et sur toute la Métropole du Grand Nancy (Nancy, Champigneulles, Pompey, Maxéville, Laxou). Accès direct via A31 et TER, Paris à 1h30 en TGV depuis la gare Lorraine.",
+      q: "Axion-IA.com intervient-il à Frouard et autour de Nancy ?",
+      a: "Oui, Axion-IA.com intervient à Frouard et sur toute la Métropole du Grand Nancy (Nancy, Champigneulles, Pompey, Maxéville, Laxou).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Frouard  ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PAIMPOL_COPY: VilleCopy = {
   pitchFr:
-    "Paimpol (22), port de pêche et de plaisance emblématique de la Côte du Goëlo en Côtes-d'Armor, vit du tourisme maritime, de la conchyliculture, de la pêche et d'un tissu TPE/PME commerçants et artisans. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Paimpol (22), port de pêche et de plaisance emblématique de la Côte du Goëlo en Côtes-d'Armor, vit du tourisme maritime, de la conchyliculture, de la pêche et d'un tissu TPE/PME commerçants et artisans. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Paimpol (22), port de pêche et de plaisance emblématique de la Côte du Goëlo en Côtes-d'Armor, vit du tourisme maritime, de la conchyliculture, de la pêche et d'un tissu TPE/PME commerçants et artisans. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Paimpol (22), port de pêche et de plaisance emblématique de la Côte du Goëlo en Côtes-d'Armor, vit du tourisme maritime, de la conchyliculture, de la pêche et d'un tissu TPE/PME commerçants et artisans. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Paimpol (22). Nous accompagnons TPE et PME : professionnels du tourisme maritime, conchyliculteurs, pêcheurs, commerçants du port, artisans, restaurateurs et hébergeurs de la Côte du Goëlo. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Paimpol (22). Nous accompagnons TPE et PME : professionnels du tourisme maritime, conchyliculteurs, pêcheurs, commerçants du port, artisans, restaurateurs et hébergeurs de la Côte du Goëlo. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Paimpol (22). Nous accompagnons TPE et PME : professionnels du tourisme maritime, conchyliculteurs, pêcheurs, commerçants du port, artisans, restaurateurs et hébergeurs de la Côte du Goëlo. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Paimpol (22). Nous accompagnons TPE et PME : professionnels du tourisme maritime, conchyliculteurs, pêcheurs, commerçants du port, artisans, restaurateurs et hébergeurs de la Côte du Goëlo. Audit sur place sur mesure.",
   seoHook: "tourisme maritime & conchyliculture pêche",
   ecosystemFr:
     "Paimpol est un port de pêche et de plaisance historique sur la Côte du Goëlo (Côtes-d'Armor). Économie tournée vers le tourisme maritime (île de Bréhat), la conchyliculture (huîtres de Paimpol), la pêche artisanale, les commerces du port, l'artisanat et la restauration/hôtellerie saisonnière.",
@@ -48,8 +48,8 @@ export const PAIMPOL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Paimpol et Côte du Goëlo ?",
-      a: "Oui, Axion-IA intervient à Paimpol et toute la Côte du Goëlo (Ploubazlanec, Plouézec, Lanloup, Bréhat). Nos consultants arrivent via TGV Guingamp (3h30 Paris) puis TER Paimpol (30 min).",
+      q: "Axion-IA.com intervient-il à Paimpol et Côte du Goëlo ?",
+      a: "Oui, Axion-IA.com intervient à Paimpol et toute la Côte du Goëlo (Ploubazlanec, Plouézec, Lanloup, Bréhat). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les conchyliculteurs et pêcheurs ?",
@@ -65,7 +65,7 @@ export const PAIMPOL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Paimpol ?",
-      a: "TGV Paris-Guingamp (3h30) puis TER Guingamp-Paimpol (30 min). Saint-Brieuc à 45 min. Hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Paimpol, comme partout en France, ou à distance.",
     },
   ],
 };

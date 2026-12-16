@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BARLIN_COPY: VilleCopy = {
   pitchFr:
-    "Barlin (62), commune du bassin minier du Pas-de-Calais entre Béthune et Bruay-la-Buissière, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA accompagne tout le tissu professionnel local du bassin minier.",
+    "Barlin (62), commune du bassin minier du Pas-de-Calais entre Béthune et Bruay-la-Buissière, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du bassin minier.",
   pitchEn:
-    "Barlin (62), commune du bassin minier du Pas-de-Calais entre Béthune et Bruay-la-Buissière, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA accompagne tout le tissu professionnel local du bassin minier.",
+    "Barlin (62), commune du bassin minier du Pas-de-Calais entre Béthune et Bruay-la-Buissière, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du bassin minier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barlin (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthunois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barlin (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthunois. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barlin (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthunois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barlin (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthunois. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Barlin est une commune résidentielle du bassin minier entre Béthune et Bruay-la-Buissière. Tissu économique de TPE artisanales BTP, commerces de proximité, professions libérales et PME de services. Économie post-minière orientée vers les activités résidentielles et l'artisanat.",
@@ -48,12 +48,12 @@ export const BARLIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Barlin ?",
-      a: "Oui, Axion-IA intervient à Barlin et dans le bassin minier béthunois (Béthune, Bruay-la-Buissière, Auchel, Nœux-les-Mines). Déplacements sur site ou visio.",
+      q: "Axion-IA.com intervient-il à Barlin ?",
+      a: "Oui, Axion-IA.com intervient à Barlin et dans le bassin minier béthunois (Béthune, Bruay-la-Buissière, Auchel, Nœux-les-Mines). Déplacements sur site ou visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Barlin  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans de Barlin ?",
@@ -65,7 +65,7 @@ export const BARLIN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Barlin ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Gare de Béthune à 10 min, Lille à 45 min. Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
     },
   ],
 };

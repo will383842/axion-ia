@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CHERON_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Chéron (91), commune résidentielle de la vallée de l'Orge supérieure en Essonne, bénéficie du RER C pour un accès direct à Paris. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, prestataires BTP. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-Chéron (91), commune résidentielle de la vallée de l'Orge supérieure en Essonne, bénéficie du RER C pour un accès direct à Paris. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, prestataires BTP. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Saint-Chéron (91), commune résidentielle de la vallée de l'Orge supérieure en Essonne, bénéficie du RER C pour un accès direct à Paris. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, prestataires BTP. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-Chéron (91), commune résidentielle de la vallée de l'Orge supérieure en Essonne, bénéficie du RER C pour un accès direct à Paris. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, prestataires BTP. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Chéron (91). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP vallée de l'Orge. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Chéron (91). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP vallée de l'Orge. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Chéron (91). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP vallée de l'Orge. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Chéron (91). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services aux entreprises, professions libérales, restaurateurs, prestataires BTP vallée de l'Orge. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Saint-Chéron est une commune résidentielle de la vallée de l'Orge supérieure, desservie par le RER C. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, prestataires BTP.",
@@ -48,8 +48,8 @@ export const SAINT_CHERON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Chéron et vallée de l'Orge ?",
-      a: "Oui, Axion-IA intervient à Saint-Chéron et toute la vallée de l'Orge (Dourdan à 10 min, Arpajon à 15 min, Évry-Courcouronnes à 25 min). Gare RER C Saint-Chéron.",
+      q: "Axion-IA.com intervient-il à Saint-Chéron et vallée de l'Orge ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Chéron et dans toute la vallée de l'Orge (Dourdan, Arpajon, Évry-Courcouronnes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans de Saint-Chéron ?",
@@ -65,7 +65,7 @@ export const SAINT_CHERON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Chéron ?",
-      a: "Dourdan (10 min). Arpajon (15 min). Évry-Courcouronnes (25 min). Paris centre (50 min RER C). Orly (30 min). Coûts de déplacement à part, tarification transparente.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Chéron, comme partout en France, ou à distance.",
     },
   ],
 };

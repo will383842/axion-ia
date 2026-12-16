@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const EPONE_COPY: VilleCopy = {
   pitchFr:
-    "Épône (78), commune des bords de Seine rive gauche à 45 km à l'ouest de Paris dans les Yvelines, accueille TPE artisans, PME industrielles et logistiques, commerces de proximité et exploitants agricoles. Axion-IA accompagne entreprises et indépendants de la vallée de Seine yvelinoise.",
+    "Épône (78), commune des bords de Seine rive gauche à 45 km à l'ouest de Paris dans les Yvelines, accueille TPE artisans, PME industrielles et logistiques, commerces de proximité et exploitants agricoles. Axion-IA.com accompagne entreprises et indépendants de la vallée de Seine yvelinoise.",
   pitchEn:
-    "Épône (78), commune des bords de Seine rive gauche à 45 km à l'ouest de Paris dans les Yvelines, accueille TPE artisans, PME industrielles et logistiques, commerces de proximité et exploitants agricoles. Axion-IA accompagne entreprises et indépendants de la vallée de Seine yvelinoise.",
+    "Épône (78), commune des bords de Seine rive gauche à 45 km à l'ouest de Paris dans les Yvelines, accueille TPE artisans, PME industrielles et logistiques, commerces de proximité et exploitants agricoles. Axion-IA.com accompagne entreprises et indépendants de la vallée de Seine yvelinoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épône (78). Nous accompagnons TPE et PME : artisans locaux, PME industrielles et logistiques de la vallée de Seine, commerçants et professions libérales de cette commune dynamique entre Mantes-la-Jolie et Les Mureaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épône (78). Nous accompagnons TPE et PME : artisans locaux, PME industrielles et logistiques de la vallée de Seine, commerçants et professions libérales de cette commune dynamique entre Mantes-la-Jolie et Les Mureaux.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épône (78). Nous accompagnons TPE et PME : artisans locaux, PME industrielles et logistiques de la vallée de Seine, commerçants et professions libérales de cette commune dynamique entre Mantes-la-Jolie et Les Mureaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épône (78). Nous accompagnons TPE et PME : artisans locaux, PME industrielles et logistiques de la vallée de Seine, commerçants et professions libérales de cette commune dynamique entre Mantes-la-Jolie et Les Mureaux.",
   seoHook: "industrie logistique & artisanat bâtiment",
   ecosystemFr:
-    "Épône est une commune de la rive gauche de Seine dans les Yvelines, à mi-chemin entre Mantes-la-Jolie et Les Mureaux. Zones d'activités industrielles et logistiques le long de l'axe Seine. Tissu économique : PME industrie et logistique, TPE artisanat bâtiment, commerces de centre-bourg, professions libérales, exploitations agricoles (plaine de Versailles). Proximité immédiate de l'A13 et gare Transilien.",
+    "Épône est une commune de la rive gauche de Seine dans les Yvelines, à mi-chemin entre Mantes-la-Jolie et Les Mureaux. Zones d'activités industrielles et logistiques le long de l'axe Seine. Tissu économique : PME industrie et logistique, TPE artisanat bâtiment, commerces de centre-bourg, professions libérales, exploitations agricoles (plaine de Versailles).",
   ecosystemEn:
-    "Épône est une commune de la rive gauche de Seine dans les Yvelines, à mi-chemin entre Mantes-la-Jolie et Les Mureaux. Zones d'activités industrielles et logistiques le long de l'axe Seine. Tissu économique : PME industrie et logistique, TPE artisanat bâtiment, commerces de centre-bourg, professions libérales, exploitations agricoles (plaine de Versailles). Proximité immédiate de l'A13 et gare Transilien.",
+    "Épône est une commune de la rive gauche de Seine dans les Yvelines, à mi-chemin entre Mantes-la-Jolie et Les Mureaux. Zones d'activités industrielles et logistiques le long de l'axe Seine. Tissu économique : PME industrie et logistique, TPE artisanat bâtiment, commerces de centre-bourg, professions libérales, exploitations agricoles (plaine de Versailles).",
   distancesFr:
     "Mantes-la-Jolie à 10 min, Les Mureaux à 10 min, Gare d'Épône — Mézières (Transilien J Paris Saint-Lazare ~50 min). A13 accès rapide, Poissy à 20 min, Paris La Défense à 40 min. Versailles à 30 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const EPONE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Épône et dans la vallée de Seine ?",
-      a: "Oui, Axion-IA intervient à Épône et dans toute la vallée de Seine yvelinoise (Mantes-la-Jolie à 10 min, Les Mureaux à 10 min, Aubergenville, Mézières-sur-Seine). Nos consultants se déplacent via A13 ou Transilien J.",
+      q: "Axion-IA.com intervient-il à Épône et dans la vallée de Seine ?",
+      a: "Oui, Axion-IA.com intervient à Épône et dans toute la vallée de Seine yvelinoise (Mantes-la-Jolie, Les Mureaux, Aubergenville, Mézières-sur-Seine).",
     },
     {
       q: "Accompagnez-vous les PME logistiques de l'axe Seine ?",
@@ -57,7 +57,7 @@ export const EPONE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Épône  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée de Seine, il identifie les cas d'usage IA à fort ROI pour votre activité (industrie, logistique, artisanat, commerce). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée de Seine, il identifie les cas d'usage IA à fort ROI pour votre activité (industrie, logistique, artisanat, commerce). Tarifs publics.",
     },
     {
       q: "Intervenez-vous auprès des artisans et commerçants d'Épône ?",
@@ -65,7 +65,7 @@ export const EPONE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Épône ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Épône, comme partout en France, ou à distance.",
     },
   ],
 };

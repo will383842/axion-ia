@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ITTEVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Itteville (91), commune résidentielle rurale de l'Essonne à 38 km au sud de Paris, s'inscrit dans un cadre verdoyant entre La Ferté-Alais et Mennecy. Tissu TPE artisans, commerces de proximité, PME services, exploitants agricoles. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Itteville (91), commune résidentielle rurale de l'Essonne à 38 km au sud de Paris, s'inscrit dans un cadre verdoyant entre La Ferté-Alais et Mennecy. Tissu TPE artisans, commerces de proximité, PME services, exploitants agricoles. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Itteville (91), commune résidentielle rurale de l'Essonne à 38 km au sud de Paris, s'inscrit dans un cadre verdoyant entre La Ferté-Alais et Mennecy. Tissu TPE artisans, commerces de proximité, PME services, exploitants agricoles. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Itteville (91), commune résidentielle rurale de l'Essonne à 38 km au sud de Paris, s'inscrit dans un cadre verdoyant entre La Ferté-Alais et Mennecy. Tissu TPE artisans, commerces de proximité, PME services, exploitants agricoles. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Itteville (91). Nous accompagnons TPE et PME : artisans BTP, commerces ruraux, professions libérales, PME services, exploitants agricoles du sud Essonne entre Mennecy et La Ferté-Alais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Itteville (91). Nous accompagnons TPE et PME : artisans BTP, commerces ruraux, professions libérales, PME services, exploitants agricoles du sud Essonne entre Mennecy et La Ferté-Alais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Itteville (91). Nous accompagnons TPE et PME : artisans BTP, commerces ruraux, professions libérales, PME services, exploitants agricoles du sud Essonne entre Mennecy et La Ferté-Alais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Itteville (91). Nous accompagnons TPE et PME : artisans BTP, commerces ruraux, professions libérales, PME services, exploitants agricoles du sud Essonne entre Mennecy et La Ferté-Alais. Audit sur place sur mesure.",
   seoHook: "artisanat second & commerce rural",
   ecosystemFr:
     "Itteville est une commune résidentielle rurale du sud de l'Essonne, entre Mennecy et La Ferté-Alais. Cadre verdoyant à 38 km de Paris. Tissu économique local : TPE artisans BTP, commerces de proximité, professions libérales, PME services aux particuliers, exploitations agricoles céréalières.",
@@ -48,8 +48,8 @@ export const ITTEVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Itteville et dans le sud Essonne ?",
-      a: "Oui, Axion-IA intervient à Itteville et dans tout le sud Essonne : Mennecy à 5 min, La Ferté-Alais à 10 min, Corbeil-Essonnes à 15 min, Évry-Courcouronnes à 20 min.",
+      q: "Axion-IA.com intervient-il à Itteville et dans le sud Essonne ?",
+      a: "Oui, Axion-IA.com intervient à Itteville et dans tout le sud Essonne : Mennecy, La Ferté-Alais, Corbeil-Essonnes, Évry-Courcouronnes.",
     },
     {
       q: "Accompagnez-vous les artisans BTP en zone rurale ?",
@@ -64,8 +64,8 @@ export const ITTEVILLE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : gestion stocks, fidélisation client, agents IA commande, marketing local.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Évry ?",
-      a: "Évry-Courcouronnes (20 min). Corbeil-Essonnes (15 min). Paris centre (45 min par N104/A6). Coûts de déplacement à part, tarification transparente.",
+      q: "Comment se déroule une mission Axion-IA.com à Itteville ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

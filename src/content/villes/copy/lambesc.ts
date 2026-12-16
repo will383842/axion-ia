@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LAMBESC_COPY: VilleCopy = {
   pitchFr:
-    "Lambesc (13), commune provençale du pays d'Aix au pied du massif des Costes, mêle patrimoine historique (chapelle, fontaines, vieille ville) et dynamique résidentielle. Tissu de TPE artisans, commerçants, professions libérales, PME tertiaires, viticulteurs et exploitations oléicoles. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Lambesc (13), commune provençale du pays d'Aix au pied du massif des Costes, mêle patrimoine historique (chapelle, fontaines, vieille ville) et dynamique résidentielle. Tissu de TPE artisans, commerçants, professions libérales, PME tertiaires, viticulteurs et exploitations oléicoles. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Lambesc (13), commune provençale du pays d'Aix au pied du massif des Costes, mêle patrimoine historique (chapelle, fontaines, vieille ville) et dynamique résidentielle. Tissu de TPE artisans, commerçants, professions libérales, PME tertiaires, viticulteurs et exploitations oléicoles. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Lambesc (13), commune provençale du pays d'Aix au pied du massif des Costes, mêle patrimoine historique (chapelle, fontaines, vieille ville) et dynamique résidentielle. Tissu de TPE artisans, commerçants, professions libérales, PME tertiaires, viticulteurs et exploitations oléicoles. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lambesc (13). Nous accompagnons TPE artisans, professions libérales, viticulteurs, oléiculteurs, commerçants et PME tertiaires du pays d'Aix. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lambesc (13). Nous accompagnons TPE artisans, professions libérales, viticulteurs, oléiculteurs, commerçants et PME tertiaires du pays d'Aix. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lambesc (13). Nous accompagnons TPE artisans, professions libérales, viticulteurs, oléiculteurs, commerçants et PME tertiaires du pays d'Aix. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lambesc (13). Nous accompagnons TPE artisans, professions libérales, viticulteurs, oléiculteurs, commerçants et PME tertiaires du pays d'Aix. Audit sur place sur mesure.",
   seoHook: "massif des",
   ecosystemFr:
     "Lambesc est une commune patrimoniale du pays d'Aix sur la D7n entre Aix-en-Provence et Salon-de-Provence. Vignobles AOC Coteaux d'Aix, oliveraies, agriculture, artisanat d'art et tourisme patrimonial. Cadres et professions libérales travaillant à Aix, Marseille ou sur le technopôle de l'Arbois.",
@@ -48,8 +48,8 @@ export const LAMBESC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lambesc et dans le pays d'Aix ?",
-      a: "Oui, Axion-IA intervient à Lambesc et dans tout le pays d'Aix (Saint-Cannat, Rognes, Le Puy-Sainte-Réparade, La Roque-d'Anthéron, Pélissanne). Proximité gare TGV Aix et technopôle Arbois.",
+      q: "Axion-IA.com intervient-il à Lambesc et dans le pays d'Aix ?",
+      a: "Oui, Axion-IA.com intervient à Lambesc et dans tout le pays d'Aix (Saint-Cannat, Rognes, Le Puy-Sainte-Réparade, La Roque-d'Anthéron, Pélissanne).",
     },
     {
       q: "Combien coûte un audit IA à Lambesc  ?",
@@ -64,8 +64,8 @@ export const LAMBESC_COPY: VilleCopy = {
       a: "Oui, nos interventions et coaching 1-to-1 sont disponibles en présentiel (vos locaux à Lambesc) ou en visio. Format flexible adapté aux cadres et professions libérales.",
     },
     {
-      q: "Comment se déplace Axion-IA à Lambesc ?",
-      a: "Lambesc est à 20 min d'Aix et 15 min de Salon via D7n. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à Lambesc ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Lambesc, comme partout en France, ou à distance.",
     },
   ],
 };

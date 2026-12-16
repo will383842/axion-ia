@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DOUCHY_LES_MINES_COPY: VilleCopy = {
   pitchFr:
-    "Douchy-les-Mines (59), commune du Nord en agglomération Valenciennes, est issue du bassin minier reconverti. Tissu mixte : TPE artisans BTP, PME industrielles reconverties, commerces de proximité, professions libérales, services péri-urbains. Axion-IA collabore avec toutes les structures locales.",
+    "Douchy-les-Mines (59), commune du Nord en agglomération Valenciennes, est issue du bassin minier reconverti. Tissu mixte : TPE artisans BTP, PME industrielles reconverties, commerces de proximité, professions libérales, services péri-urbains. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Douchy-les-Mines (59), commune du Nord en agglomération Valenciennes, est issue du bassin minier reconverti. Tissu mixte : TPE artisans BTP, PME industrielles reconverties, commerces de proximité, professions libérales, services péri-urbains. Axion-IA collabore avec toutes les structures locales.",
+    "Douchy-les-Mines (59), commune du Nord en agglomération Valenciennes, est issue du bassin minier reconverti. Tissu mixte : TPE artisans BTP, PME industrielles reconverties, commerces de proximité, professions libérales, services péri-urbains. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Douchy-les-Mines (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles reconverties, commerçants de proximité, professions libérales, indépendants et services aux entreprises du Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Douchy-les-Mines (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles reconverties, commerçants de proximité, professions libérales, indépendants et services aux entreprises du Valenciennois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Douchy-les-Mines (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles reconverties, commerçants de proximité, professions libérales, indépendants et services aux entreprises du Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Douchy-les-Mines (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles reconverties, commerçants de proximité, professions libérales, indépendants et services aux entreprises du Valenciennois.",
   seoHook: "agglomération valenciennes",
   ecosystemFr:
     "Douchy-les-Mines est intégrée à l'agglomération de Valenciennes, dans l'ancien bassin minier reconverti. Tissu péri-urbain : TPE artisanat BTP, PME industrielles reconverties (sous-traitance auto, métallurgie légère, plasturgie), commerces de proximité, professions libérales, logistique.",
@@ -48,8 +48,8 @@ export const DOUCHY_LES_MINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Douchy-les-Mines et Valenciennois ?",
-      a: "Oui, Axion-IA intervient à Douchy-les-Mines et tout le Valenciennois (Denain limitrophe, Valenciennes, Anzin, Lourches). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Douchy-les-Mines et Valenciennois ?",
+      a: "Oui, Axion-IA.com intervient à Douchy-les-Mines et tout le Valenciennois (Denain limitrophe, Valenciennes, Anzin, Lourches). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP douchynois ?",
@@ -65,7 +65,7 @@ export const DOUCHY_LES_MINES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Douchy-les-Mines ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Douchy-les-Mines, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const SENE_COPY: VilleCopy = {
   pitchFr:
-    "Séné (56), commune littorale aux portes du Golfe du Morbihan et de sa réserve naturelle, fait partie de l'agglomération de Vannes. TPE maritimes, PME de services, artisans, commerces de proximité, professions libérales et acteurs de l'écotourisme composent son tissu économique. Axion-IA collabore avec toutes les structures locales de l'agglomération vannetaise.",
+    "Séné (56), commune littorale aux portes du Golfe du Morbihan et de sa réserve naturelle, fait partie de l'agglomération de Vannes. TPE maritimes, PME de services, artisans, commerces de proximité, professions libérales et acteurs de l'écotourisme composent son tissu économique. Axion-IA.com collabore avec toutes les structures locales de l'agglomération vannetaise.",
   pitchEn:
-    "Séné (56), commune littorale aux portes du Golfe du Morbihan et de sa réserve naturelle, fait partie de l'agglomération de Vannes. TPE maritimes, PME de services, artisans, commerces de proximité, professions libérales et acteurs de l'écotourisme composent son tissu économique. Axion-IA collabore avec toutes les structures locales de l'agglomération vannetaise.",
+    "Séné (56), commune littorale aux portes du Golfe du Morbihan et de sa réserve naturelle, fait partie de l'agglomération de Vannes. TPE maritimes, PME de services, artisans, commerces de proximité, professions libérales et acteurs de l'écotourisme composent son tissu économique. Axion-IA.com collabore avec toutes les structures locales de l'agglomération vannetaise.",
   seoHook: "écotourisme, maritime & services",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Séné (56). Nous accompagnons tous types d'activités : TPE maritimes, PME de services, artisans, commerçants, professions libérales et acteurs de l'écotourisme du Golfe du Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Séné (56). Nous accompagnons tous types d'activités : TPE maritimes, PME de services, artisans, commerçants, professions libérales et acteurs de l'écotourisme du Golfe du Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Séné (56). Nous accompagnons tous types d'activités : TPE maritimes, PME de services, artisans, commerçants, professions libérales et acteurs de l'écotourisme du Golfe du Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Séné (56). Nous accompagnons tous types d'activités : TPE maritimes, PME de services, artisans, commerçants, professions libérales et acteurs de l'écotourisme du Golfe du Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Séné est une commune littorale de l'agglomération de Vannes, porte d'entrée de la réserve naturelle du Golfe du Morbihan. L'économie locale s'appuie sur les activités maritimes (ostréiculture, pêche, nautisme), l'écotourisme, les services aux entreprises du bassin vannetais, l'artisanat et les professions libérales. La proximité immédiate de Vannes offre un accès aux services urbains.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SENE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Séné et dans le Golfe du Morbihan ?",
-      a: "Oui, Axion-IA intervient à Séné et dans tout le bassin du Golfe du Morbihan (Vannes, Arradon, Baden, Île-aux-Moines, Theix-Noyalo). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Séné et dans le Golfe du Morbihan ?",
+      a: "Oui, Axion-IA.com intervient à Séné et dans tout le bassin du Golfe du Morbihan (Vannes, Arradon, Baden, Île-aux-Moines, Theix-Noyalo). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les entreprises maritimes et ostréicoles à Séné ?",
@@ -57,15 +57,15 @@ export const SENE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Séné  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sénéennes, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sénéennes, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Quels services IA pour les acteurs du tourisme à Séné ?",
       a: "Pour les acteurs de l'écotourisme et du nautisme, nous proposons : Audit sur place {{price:audit-flash|flat}}, intervention formation 1 journée, coaching 1-to-1. Cas typiques : chatbot accueil multilingue, yield management, réservation automatisée et marketing local augmenté.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Séné ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Séné ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      q: "Comment se déroule une mission Axion-IA.com à Séné ?",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Séné ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_RHEU_COPY: VilleCopy = {
   pitchFr:
-    "Le Rheu (35), commune résidentielle à l'ouest de Rennes en Ille-et-Vilaine, intégrée à Rennes Métropole. Tissu de TPE/PME tertiaires, services aux entreprises, artisans BTP portés par le développement pavillonnaire, commerces de proximité et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations de l'ouest rennais.",
+    "Le Rheu (35), commune résidentielle à l'ouest de Rennes en Ille-et-Vilaine, intégrée à Rennes Métropole. Tissu de TPE/PME tertiaires, services aux entreprises, artisans BTP portés par le développement pavillonnaire, commerces de proximité et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations de l'ouest rennais.",
   pitchEn:
-    "Le Rheu (35), commune résidentielle à l'ouest de Rennes en Ille-et-Vilaine, intégrée à Rennes Métropole. Tissu de TPE/PME tertiaires, services aux entreprises, artisans BTP portés par le développement pavillonnaire, commerces de proximité et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations de l'ouest rennais.",
+    "Le Rheu (35), commune résidentielle à l'ouest de Rennes en Ille-et-Vilaine, intégrée à Rennes Métropole. Tissu de TPE/PME tertiaires, services aux entreprises, artisans BTP portés par le développement pavillonnaire, commerces de proximité et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations de l'ouest rennais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Rheu (35). Nous accompagnons TPE et PME : entreprises tertiaires de l'ouest rennais, artisans BTP, commerçants, professions libérales, services aux entreprises et indépendants de Rennes Métropole ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Rheu (35). Nous accompagnons TPE et PME : entreprises tertiaires de l'ouest rennais, artisans BTP, commerçants, professions libérales, services aux entreprises et indépendants de Rennes Métropole ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Rheu (35). Nous accompagnons TPE et PME : entreprises tertiaires de l'ouest rennais, artisans BTP, commerçants, professions libérales, services aux entreprises et indépendants de Rennes Métropole ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Rheu (35). Nous accompagnons TPE et PME : entreprises tertiaires de l'ouest rennais, artisans BTP, commerçants, professions libérales, services aux entreprises et indépendants de Rennes Métropole ouest.",
   seoHook: "tertiaires services & artisanat construction",
   ecosystemFr:
     "Le Rheu est une commune résidentielle à l'ouest immédiat de Rennes, intégrée à Rennes Métropole. En forte croissance démographique, elle accueille un tissu de PME tertiaires et services, TPE artisanat BTP dynamiques (construction pavillonnaire), commerces de proximité, professions libérales et agriculture résiduelle. Accès rocade ouest, proximité campus universitaire de Villejean et centre INRAE de Rennes.",
@@ -48,8 +48,8 @@ export const LE_RHEU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Rheu ?",
-      a: "Oui, Axion-IA intervient au Rheu et dans tout l'ouest de Rennes Métropole (Mordelles, L'Hermitage, Vezin-le-Coquet, Pacé). Nos consultants accèdent via rocade ouest (15 min depuis Rennes centre).",
+      q: "Axion-IA.com intervient-il au Rheu ?",
+      a: "Oui, Axion-IA.com intervient au Rheu et dans tout l'ouest de Rennes Métropole (Mordelles, L'Hermitage, Vezin-le-Coquet, Pacé). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires du Rheu ?",
@@ -57,7 +57,7 @@ export const LE_RHEU_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA au Rheu ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest rennais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, BTP, commerce, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest rennais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, BTP, commerce, professions libérales). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP du Rheu ?",
@@ -65,7 +65,7 @@ export const LE_RHEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Rheu ?",
-      a: "Nos consultants interviennent au Rheu depuis Rennes (15 min via rocade ouest). Intervention sur site dans vos bureaux, atelier ou cabinet.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos bureaux, atelier ou cabinet.",
     },
   ],
 };

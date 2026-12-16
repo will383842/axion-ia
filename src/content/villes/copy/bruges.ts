@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRUGES_COPY: VilleCopy = {
   pitchFr:
-    "Bruges, ville de Gironde (33) en banlieue nord immédiate de Bordeaux, accueille un tissu économique diversifié : zone d'activités tertiaires Bordeaux Lac, industries périphériques, artisanat BTP, commerces, professions libérales. Axion-IA y mène ses missions auprès des organisations locales du bassin nord-bordelais : TPE, indépendants, PME industrielles et tertiaires.",
+    "Bruges, ville de Gironde (33) en banlieue nord immédiate de Bordeaux, accueille un tissu économique diversifié : zone d'activités tertiaires Bordeaux Lac, industries périphériques, artisanat BTP, commerces, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales du bassin nord-bordelais : TPE, indépendants, PME industrielles et tertiaires.",
   pitchEn:
-    "Bruges, ville de Gironde (33) en banlieue nord immédiate de Bordeaux, accueille un tissu économique diversifié : zone d'activités tertiaires Bordeaux Lac, industries périphériques, artisanat BTP, commerces, professions libérales. Axion-IA y mène ses missions auprès des organisations locales du bassin nord-bordelais : TPE, indépendants, PME industrielles et tertiaires.",
+    "Bruges, ville de Gironde (33) en banlieue nord immédiate de Bordeaux, accueille un tissu économique diversifié : zone d'activités tertiaires Bordeaux Lac, industries périphériques, artisanat BTP, commerces, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales du bassin nord-bordelais : TPE, indépendants, PME industrielles et tertiaires.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruges (33). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires brugeaises (zone Bordeaux Lac), industriels et sous-traitants périphériques bordelais, professions libérales (santé, juridique) et indépendants du bassin nord Métropole Bordeaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruges (33). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires brugeaises (zone Bordeaux Lac), industriels et sous-traitants périphériques bordelais, professions libérales (santé, juridique) et indépendants du bassin nord Métropole Bordeaux.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruges (33). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires brugeaises (zone Bordeaux Lac), industriels et sous-traitants périphériques bordelais, professions libérales (santé, juridique) et indépendants du bassin nord Métropole Bordeaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruges (33). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, PME tertiaires brugeaises (zone Bordeaux Lac), industriels et sous-traitants périphériques bordelais, professions libérales (santé, juridique) et indépendants du bassin nord Métropole Bordeaux.",
   seoHook: "tertiaires zone & industrie périphérique",
   ecosystemFr:
     "Bruges s'intègre au tissu économique nord de Bordeaux Métropole (770 000 hab) : zone d'activités tertiaires Bordeaux Lac (sièges entreprises régionaux, hôtels, congrès), industries périphériques (mécanique, métallerie, transformation), proximité immédiate aéroport Bordeaux-Mérignac (15 min). Tissu TPE artisanat BTP dense, professions libérales et commerces de proximité.",
@@ -49,7 +49,7 @@ export const BRUGES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Bruges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de banlieue nord immédiate de Bordeaux (33), soudée au tissu tertiaire de Bordeaux Lac et de son palais des congrès, aux industries périphériques de la rocade A630 et à un artisanat BTP dense, à deux pas de la réserve naturelle des marais de Bruges. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Bruges, à une quinzaine de minutes de tramway C du centre bordelais, puis itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA.com conçoit et augmente à Bruges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de banlieue nord immédiate de Bordeaux (33), soudée au tissu tertiaire de Bordeaux Lac et de son palais des congrès, aux industries périphériques et à un artisanat BTP dense, à deux pas de la réserve naturelle des marais de Bruges. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Nous intervenons dans vos locaux à Bruges, comme partout en France, puis itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Le quartier d'affaires de Bordeaux Lac, aux portes de Bruges, concentre sièges régionaux, grand pôle e-commerce girondin, hôtellerie et le parc / palais des congrès : ces acteurs cherchent portails clients, outils internes augmentés et boutiques performantes — terrain idéal pour des plateformes SaaS métier et des sites e-commerce branchés sur le CRM, l'ERP et les outils de réservation.",
           "Les industries périphériques de la rocade A630 (mécanique, métallerie, transformation, sous-traitance bordelaise) et leurs ateliers cherchent à fluidifier leurs flux : on greffe agents, recherche sémantique dans la documentation technique et automatisation des devis sur l'existant, sans imposer une refonte lourde de l'outillage ni de la GMAO en place.",
@@ -106,7 +106,7 @@ export const BRUGES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la métropole et les sièges régionaux de Bordeaux Lac : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA en mode produit, gouvernance data et conformité AI Act.",
+              "Programmes pluriannuels pour les grands employeurs de la métropole et les sièges régionaux de Bordeaux Lac : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA.com en mode produit, gouvernance data et conformité AI Act.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const BRUGES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne et migration sans downtime quand on augmente un site ou une boutique déjà en activité à Bruges ou Bordeaux Lac. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Projet documenté et transférable à tout prestataire de la métropole bordelaise ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Bruges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de banlieue nord immédiate de Bordeaux (33), soudée au tissu tertiaire de Bordeaux Lac et de son palais des congrès, aux industries périphériques de la rocade A630 et à un artisanat BTP dense, à deux pas de la réserve naturelle des marais de Bruges. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Bruges, à une quinzaine de minutes de tramway C du centre bordelais, puis itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA.com conçoit et augmente à Bruges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de banlieue nord immédiate de Bordeaux (33), soudée au tissu tertiaire de Bordeaux Lac et de son palais des congrès, aux industries périphériques et à un artisanat BTP dense, à deux pas de la réserve naturelle des marais de Bruges. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Nous intervenons dans vos locaux à Bruges, comme partout en France, puis itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Le quartier d'affaires de Bordeaux Lac, aux portes de Bruges, concentre sièges régionaux, grand pôle e-commerce girondin, hôtellerie et le parc / palais des congrès : ces acteurs cherchent portails clients, outils internes augmentés et boutiques performantes — terrain idéal pour des plateformes SaaS métier et des sites e-commerce branchés sur le CRM, l'ERP et les outils de réservation.",
           "Les industries périphériques de la rocade A630 (mécanique, métallerie, transformation, sous-traitance bordelaise) et leurs ateliers cherchent à fluidifier leurs flux : on greffe agents, recherche sémantique dans la documentation technique et automatisation des devis sur l'existant, sans imposer une refonte lourde de l'outillage ni de la GMAO en place.",
@@ -192,7 +192,7 @@ export const BRUGES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la métropole et les sièges régionaux de Bordeaux Lac : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA en mode produit, gouvernance data et conformité AI Act.",
+              "Programmes pluriannuels pour les grands employeurs de la métropole et les sièges régionaux de Bordeaux Lac : refonte de plateformes, design system mutualisé, équipe dédiée Axion-IA.com en mode produit, gouvernance data et conformité AI Act.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const BRUGES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bruges et nord Métropole Bordeaux ?",
-      a: "Oui, Axion-IA intervient à Bruges et toute la Métropole Bordeaux (Bordeaux, Le Bouscat, Eysines, Bordeaux Lac, Mérignac, Pessac, Talence). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bruges et nord Métropole Bordeaux ?",
+      a: "Oui, Axion-IA.com intervient à Bruges et toute la Métropole Bordeaux (Bordeaux, Le Bouscat, Eysines, Bordeaux Lac, Mérignac, Pessac, Talence). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME de Bordeaux Lac ?",
@@ -242,7 +242,7 @@ export const BRUGES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bruges ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible (hôtels Bordeaux Lac à proximité).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bruges, comme partout en France, ou à distance.",
     },
   ],
 };

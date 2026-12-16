@@ -9,7 +9,7 @@
  * Module sans `"use server"` : ce n'est pas un point d'entrée HTTP.
  */
 
-import * as Sentry from "@sentry/nextjs";
+import { capturerMessage } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import type { DocumentType } from "../../../../prisma/generated/client";
 import {
@@ -80,14 +80,11 @@ async function signalerEcritureVerrouCoupe(sessionId: string): Promise<void> {
   try {
     const lu = await chargerEtatVerrou(sessionId);
     if (lu === null || lu.etat.etat !== "clos") return;
-    Sentry.captureMessage(
-      "qualiopi : écriture sur un dossier CLOS, verrou coupé par l'interrupteur",
-      {
-        level: "warning",
-        tags: { etape: "verrou_dossier_coupe" },
-        extra: { sessionId },
-      },
-    );
+    capturerMessage("qualiopi : écriture sur un dossier CLOS, verrou coupé par l'interrupteur", {
+      level: "warning",
+      tags: { etape: "verrou_dossier_coupe" },
+      extra: { sessionId },
+    });
   } catch {
     // Le signalement ne doit jamais faire échouer l'écriture autorisée.
   }

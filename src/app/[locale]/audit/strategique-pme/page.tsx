@@ -12,6 +12,8 @@ import {
   buildPrimaryImageOfPage,
   buildWebPageJsonLd,
 } from "@/lib/seo";
+import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
+import { termesPourOffre } from "@/content/maillage-glossaire";
 
 // Sprint 14.10.8 (Will 2026-05-12) — wrapper Audit Stratégique PME via template.
 
@@ -34,9 +36,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/audit/strategique-pme" : "/audit/strategic-pme",
     title: isFr
-      ? `Audit Stratégique PME · sur devis · Axion-IA`
-      : `SME Strategic AI audit · on request · Axion-IA`,
-    description: isFr ? c.promiseFr : c.promiseEn,
+      ? `Audit stratégique IA : décidez sur chiffres · Axion-IA.com`
+      : `SME Strategic AI audit · on request · Axion-IA.com`,
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/strategique-pme", en: "/audit/strategic-pme" },
   });
 }
@@ -61,8 +63,10 @@ export default async function AuditStrategiquePmePage({ params }: Props) {
   const webPageJsonLd = buildWebPageJsonLd({
     locale: loc,
     path,
-    name: isFr ? "Audit Stratégique PME · Axion-IA" : "SME Strategic AI audit · Axion-IA",
-    description: isFr ? c.promiseFr : c.promiseEn,
+    name: isFr
+      ? "Audit stratégique IA PME : décidez sur chiffres"
+      : "SME Strategic AI audit · Axion-IA.com",
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,
     ...(buildPrimaryImageOfPage("/audit/strategique-pme")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/audit/strategique-pme") } }
@@ -72,6 +76,7 @@ export default async function AuditStrategiquePmePage({ params }: Props) {
   return (
     <>
       <AuditDetailPage tier={TIER} locale={loc} />
+      <TermesGlossaireLies locale={locale} termes={termesPourOffre("audit", "strategique-pme")} />
       <JsonLd data={webPageJsonLd} />
       {imagesJsonLd ? <JsonLd data={imagesJsonLd} /> : null}
     </>

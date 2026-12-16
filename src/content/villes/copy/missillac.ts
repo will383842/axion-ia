@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MISSILLAC_COPY: VilleCopy = {
   pitchFr:
-    "Missillac (44), commune rurale de la Brière en Loire-Atlantique, connue pour le domaine de la Bretesche (golf, château). Tissu TPE artisans et commerçants, PME tourisme et hôtellerie, exploitations agricoles, services de proximité, professions libérales. Axion-IA y mène ses missions auprès des organisations locales du secteur Brière-Redon.",
+    "Missillac (44), commune rurale de la Brière en Loire-Atlantique, connue pour le domaine de la Bretesche (golf, château). Tissu TPE artisans et commerçants, PME tourisme et hôtellerie, exploitations agricoles, services de proximité, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales du secteur Brière-Redon.",
   pitchEn:
-    "Missillac (44), commune rurale de la Brière en Loire-Atlantique, connue pour le domaine de la Bretesche (golf, château). Tissu TPE artisans et commerçants, PME tourisme et hôtellerie, exploitations agricoles, services de proximité, professions libérales. Axion-IA y mène ses missions auprès des organisations locales du secteur Brière-Redon.",
+    "Missillac (44), commune rurale de la Brière en Loire-Atlantique, connue pour le domaine de la Bretesche (golf, château). Tissu TPE artisans et commerçants, PME tourisme et hôtellerie, exploitations agricoles, services de proximité, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales du secteur Brière-Redon.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Missillac (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme et hôtellerie, exploitations agricoles, services de proximité et professions libérales du secteur Brière-Redon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Missillac (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme et hôtellerie, exploitations agricoles, services de proximité et professions libérales du secteur Brière-Redon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Missillac (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme et hôtellerie, exploitations agricoles, services de proximité et professions libérales du secteur Brière-Redon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Missillac (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme et hôtellerie, exploitations agricoles, services de proximité et professions libérales du secteur Brière-Redon.",
   seoHook: "TPE & PME Loire-Atlantique",
   ecosystemFr:
     "Missillac est une commune rurale entre Brière et Redon. Domaine de la Bretesche (golf 18 trous, château classé, hôtellerie haut de gamme). Agriculture, artisanat, commerces de proximité. Tissu TPE artisans, exploitations agricoles, PME tourisme et professions libérales.",
@@ -48,8 +48,8 @@ export const MISSILLAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Missillac et secteur Brière-Redon ?",
-      a: "Oui, Axion-IA intervient à Missillac et tout le secteur Brière-Redon (Pontchâteau, Herbignac, Saint-Gildas-des-Bois, Redon). Consultants depuis Saint-Nazaire (30 min) ou Nantes (1h). Couverture complète nord-est Brière.",
+      q: "Axion-IA.com intervient-il à Missillac et secteur Brière-Redon ?",
+      a: "Oui, Axion-IA.com intervient à Missillac et tout le secteur Brière-Redon (Pontchâteau, Herbignac, Saint-Gildas-des-Bois, Redon). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord-est Brière.",
     },
     {
       q: "Accompagnez-vous les hôtels et établissements touristiques ?",
@@ -65,7 +65,7 @@ export const MISSILLAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission en zone rurale ?",
-      a: "Nos consultants se déplacent directement dans votre hôtel, exploitation ou bureau à Missillac. Depuis Saint-Nazaire (30 min) ou Nantes (1h). Formats demi-journée ou journée complète.",
+      a: "Nos consultants interviennent directement dans votre hôtel, exploitation ou bureau à Missillac. Formats demi-journée ou journée complète.",
     },
   ],
 };

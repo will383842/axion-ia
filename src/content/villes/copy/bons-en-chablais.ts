@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BONS_EN_CHABLAIS_COPY: VilleCopy = {
   pitchFr:
-    "Bons-en-Chablais (74), commune du Chablais haut-savoyard entre Thonon-les-Bains et Annemasse, fait partie de Thonon Agglomération. Carrefour routier D903/D35, ZAC commerciale, tissu TPE artisans, commerces, PME services, professions libérales, agriculture. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Bons-en-Chablais (74), commune du Chablais haut-savoyard entre Thonon-les-Bains et Annemasse, fait partie de Thonon Agglomération. Carrefour routier D903/D35, ZAC commerciale, tissu TPE artisans, commerces, PME services, professions libérales, agriculture. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Bons-en-Chablais (74), commune du Chablais haut-savoyard entre Thonon-les-Bains et Annemasse, fait partie de Thonon Agglomération. Carrefour routier D903/D35, ZAC commerciale, tissu TPE artisans, commerces, PME services, professions libérales, agriculture. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Bons-en-Chablais (74), commune du Chablais haut-savoyard entre Thonon-les-Bains et Annemasse, fait partie de Thonon Agglomération. Carrefour routier D903/D35, ZAC commerciale, tissu TPE artisans, commerces, PME services, professions libérales, agriculture. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bons-en-Chablais (74). Nous accompagnons TPE et PME : commerces de la ZAC, artisans BTP, PME services, professions libérales, exploitants agricoles et acteurs du bassin Thonon-Annemasse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bons-en-Chablais (74). Nous accompagnons TPE et PME : commerces de la ZAC, artisans BTP, PME services, professions libérales, exploitants agricoles et acteurs du bassin Thonon-Annemasse.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bons-en-Chablais (74). Nous accompagnons TPE et PME : commerces de la ZAC, artisans BTP, PME services, professions libérales, exploitants agricoles et acteurs du bassin Thonon-Annemasse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bons-en-Chablais (74). Nous accompagnons TPE et PME : commerces de la ZAC, artisans BTP, PME services, professions libérales, exploitants agricoles et acteurs du bassin Thonon-Annemasse.",
   seoHook: "commerce proximité & agriculture élevage",
   ecosystemFr:
     "Bons-en-Chablais est une commune en croissance du Chablais, positionnée au carrefour entre Thonon-les-Bains (15 min) et Annemasse (20 min). La ZAC commerciale concentre enseignes et services. L'agriculture (élevage laitier, maraîchage) reste présente. Commune résidentielle attractrice de frontaliers suisses. TPE artisans, commerces, PME services, professions libérales, exploitants agricoles.",
@@ -48,8 +48,8 @@ export const BONS_EN_CHABLAIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bons-en-Chablais et dans le Chablais ?",
-      a: "Oui, Axion-IA intervient à Bons-en-Chablais et tout le Chablais : Thonon-les-Bains, Annemasse, Douvaine, Sciez, Lully, Draillant. Couverture bassin Thonon-Annemasse et communes rurales environnantes.",
+      q: "Axion-IA.com intervient-il à Bons-en-Chablais et dans le Chablais ?",
+      a: "Oui, Axion-IA.com intervient à Bons-en-Chablais et tout le Chablais : Thonon-les-Bains, Annemasse, Douvaine, Sciez, Lully, Draillant. Couverture bassin Thonon-Annemasse et communes rurales environnantes.",
     },
     {
       q: "Accompagnez-vous les commerces de la ZAC de Bons-en-Chablais ?",
@@ -65,7 +65,7 @@ export const BONS_EN_CHABLAIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Bons-en-Chablais ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Genève à 30 min via A40. Multi-jours : hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Bons-en-Chablais, comme partout en France, ou à distance.",
     },
   ],
 };

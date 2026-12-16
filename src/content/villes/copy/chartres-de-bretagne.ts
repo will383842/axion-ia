@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHARTRES_DE_BRETAGNE_COPY: VilleCopy = {
   pitchFr:
-    "Chartres-de-Bretagne (35), commune du sud de Rennes Métropole, est un pôle économique dynamique grâce à ses zones d'activités (ZA de la Janais, pôle tertiaire). Tissu PME industrielles et tertiaires, TPE artisans BTP, sous-traitance automobile, commerces, professions libérales. Axion-IA couvre les activités professionnelles du bassin du sud de Rennes Métropole.",
+    "Chartres-de-Bretagne (35), commune du sud de Rennes Métropole, est un pôle économique dynamique grâce à ses zones d'activités (ZA de la Janais, pôle tertiaire). Tissu PME industrielles et tertiaires, TPE artisans BTP, sous-traitance automobile, commerces, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin du sud de Rennes Métropole.",
   pitchEn:
-    "Chartres-de-Bretagne (35), commune du sud de Rennes Métropole, est un pôle économique dynamique grâce à ses zones d'activités (ZA de la Janais, pôle tertiaire). Tissu PME industrielles et tertiaires, TPE artisans BTP, sous-traitance automobile, commerces, professions libérales. Axion-IA couvre les activités professionnelles du bassin du sud de Rennes Métropole.",
+    "Chartres-de-Bretagne (35), commune du sud de Rennes Métropole, est un pôle économique dynamique grâce à ses zones d'activités (ZA de la Janais, pôle tertiaire). Tissu PME industrielles et tertiaires, TPE artisans BTP, sous-traitance automobile, commerces, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin du sud de Rennes Métropole.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chartres-de-Bretagne (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles et tertiaires des zones d'activités, sous-traitants automobile, professions libérales, indépendants et services aux entreprises du sud de Rennes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chartres-de-Bretagne (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles et tertiaires des zones d'activités, sous-traitants automobile, professions libérales, indépendants et services aux entreprises du sud de Rennes Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chartres-de-Bretagne (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles et tertiaires des zones d'activités, sous-traitants automobile, professions libérales, indépendants et services aux entreprises du sud de Rennes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chartres-de-Bretagne (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles et tertiaires des zones d'activités, sous-traitants automobile, professions libérales, indépendants et services aux entreprises du sud de Rennes Métropole.",
   seoHook: "proche rennes",
   ecosystemFr:
     "Chartres-de-Bretagne est un pôle économique du sud de Rennes Métropole avec plusieurs zones d'activités dont la ZA de la Janais (historiquement liée à l'automobile). PME industrielles, sous-traitance, tertiaire, TPE artisans BTP, commerces et services. La commune accueille de nombreuses entreprises grâce à sa desserte (rocade sud, gare TER) et ses surfaces disponibles.",
@@ -48,8 +48,8 @@ export const CHARTRES_DE_BRETAGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chartres-de-Bretagne et sud Rennes ?",
-      a: "Oui, Axion-IA intervient à Chartres-de-Bretagne et dans tout le sud de Rennes Métropole (Bruz, Pont-Péan, Vern-sur-Seiche, Noyal-Châtillon-sur-Seiche). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Chartres-de-Bretagne et sud Rennes ?",
+      a: "Oui, Axion-IA.com intervient à Chartres-de-Bretagne et dans tout le sud de Rennes Métropole (Bruz, Pont-Péan, Vern-sur-Seiche, Noyal-Châtillon-sur-Seiche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles des zones d'activités ?",
@@ -65,7 +65,7 @@ export const CHARTRES_DE_BRETAGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Chartres-de-Bretagne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare TER de Chartres-de-Bretagne sur la commune. Interventions directement dans vos locaux zone d'activités.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Interventions directement dans vos locaux zone d'activités.",
     },
   ],
 };

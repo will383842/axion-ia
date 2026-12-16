@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const VITRY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Vitry-sur-Seine concentre des acteurs industriels et scientifiques de premier plan — dont le Centre de recherche Sanofi et l'IUT de Vitry-sur-Seine. Axion-IA intervient sur site pour aider les entreprises vitriotes à déployer l'IA dans leurs opérations, sans détour par des généralités.",
+    "Vitry-sur-Seine concentre des acteurs industriels et scientifiques de premier plan — dont le Centre de recherche Sanofi et l'IUT de Vitry-sur-Seine. Axion-IA.com intervient sur site pour aider les entreprises vitriotes à déployer l'IA dans leurs opérations, sans détour par des généralités.",
   pitchEn:
-    "Vitry-sur-Seine concentre des acteurs industriels et scientifiques de premier plan — dont le Centre de recherche Sanofi et l'IUT de Vitry-sur-Seine. Axion-IA intervient sur site pour aider les entreprises vitriotes à déployer l'IA dans leurs opérations, sans détour par des généralités.",
+    "Vitry-sur-Seine concentre des acteurs industriels et scientifiques de premier plan — dont le Centre de recherche Sanofi et l'IUT de Vitry-sur-Seine. Axion-IA.com intervient sur site pour aider les entreprises vitriotes à déployer l'IA dans leurs opérations, sans détour par des généralités.",
   directAnswerFr:
-    "Vitry-sur-Seine abrite le Centre de recherche Sanofi Vitry et des établissements liés aux pôles Medicen Paris Region et Systematic Paris-Region. Les 5 500 établissements actifs de la ville couvrent l'industrie chimique, la R&D scientifique et la construction. Axion-IA se déplace à Vitry-sur-Seine pour auditer les processus, former les équipes et implémenter des outils IA opérationnels — sans intermédiaire, sans jargon.",
+    "Vitry-sur-Seine abrite le Centre de recherche Sanofi Vitry et des établissements liés aux pôles Medicen Paris Region et Systematic Paris-Region. Les 5 500 établissements actifs de la ville couvrent l'industrie chimique, la R&D scientifique et la construction. Axion-IA.com se déplace à Vitry-sur-Seine pour auditer les processus, former les équipes et implémenter des outils IA opérationnels — sans intermédiaire, sans jargon.",
   directAnswerEn:
-    "Vitry-sur-Seine abrite le Centre de recherche Sanofi Vitry et des établissements liés aux pôles Medicen Paris Region et Systematic Paris-Region. Les 5 500 établissements actifs de la ville couvrent l'industrie chimique, la R&D scientifique et la construction. Axion-IA se déplace à Vitry-sur-Seine pour auditer les processus, former les équipes et implémenter des outils IA opérationnels — sans intermédiaire, sans jargon.",
+    "Vitry-sur-Seine abrite le Centre de recherche Sanofi Vitry et des établissements liés aux pôles Medicen Paris Region et Systematic Paris-Region. Les 5 500 établissements actifs de la ville couvrent l'industrie chimique, la R&D scientifique et la construction. Axion-IA.com se déplace à Vitry-sur-Seine pour auditer les processus, former les équipes et implémenter des outils IA opérationnels — sans intermédiaire, sans jargon.",
   seoHook: "TPE & PME · IA opérationnelle",
   ecosystemFr:
     "L'économie vitriote s'articule autour de l'industrie pharmaceutique — avec le Centre de recherche Sanofi Vitry — et du numérique via le pôle Systematic Paris-Region. Les ZAC du Port à l'Anglais et Rouget de Lisle accueillent également des activités de construction et de commerce structurant le tissu local.",
@@ -36,8 +36,8 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
       en: "Audit IA à Vitry-sur-Seine : nous cartographions vos processus métier — notamment dans les secteurs R&D et santé présents sur la ville — pour identifier 3 chantiers IA prioritaires chiffrés. Détail complet sur la sous-page /audits.",
     },
     interventions: {
-      fr: "Intervention collective à Vitry-sur-Seine : Williams se déplace sur site pour former vos équipes aux outils IA adaptés à votre secteur — industrie, construction ou services. Formats demi-journée à deux jours. Détail sur /interventions.",
-      en: "Intervention collective à Vitry-sur-Seine : Williams se déplace sur site pour former vos équipes aux outils IA adaptés à votre secteur — industrie, construction ou services. Formats demi-journée à deux jours. Détail sur /interventions.",
+      fr: "Intervention collective à Vitry-sur-Seine : Williams intervient sur site pour former vos équipes aux outils IA adaptés à votre secteur — industrie, construction ou services. Formats demi-journée à deux jours. Détail sur /interventions.",
+      en: "Intervention collective à Vitry-sur-Seine : Williams intervient sur site pour former vos équipes aux outils IA adaptés à votre secteur — industrie, construction ou services. Formats demi-journée à deux jours. Détail sur /interventions.",
     },
     implementation: {
       fr: "Implémentation IA à Vitry-sur-Seine : déploiement d'outils RAG (Retrieval-Augmented Generation), automatisation de workflows et intégration dans votre SI existant — sans dépendance à un éditeur unique. Détail sur /implementations.",
@@ -51,7 +51,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
   services: {
     interventions: {
       fr: {
-        hero: "Les formations IA en entreprise d'Axion-IA à Vitry-sur-Seine se déroulent sur site, dans vos locaux des Ardoines, du Port-à-l'Anglais ou du centre-ville. Vos collaborateurs ne repartent pas avec un support de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — veille documentaire en R&D, traitement d'emails, rédaction de fiches techniques, suivi qualité. Williams se déplace pour calibrer chaque session sur votre secteur dominant — industrie chimique et pharmaceutique, recherche scientifique, construction ou commerce — avec des démos construites sur vos propres documents anonymisés. Formats de la demi-journée à deux jours, de la TPE vitriote au comité de direction.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Vitry-sur-Seine se déroulent sur site, dans vos locaux des Ardoines, du Port-à-l'Anglais ou du centre-ville. Vos collaborateurs ne repartent pas avec un support de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — veille documentaire en R&D, traitement d'emails, rédaction de fiches techniques, suivi qualité. Williams calibre chaque session sur votre secteur dominant — industrie chimique et pharmaceutique, recherche scientifique, construction ou commerce — avec des démos construites sur vos propres documents anonymisés. Formats de la demi-journée à deux jours, de la TPE vitriote au comité de direction.",
         whyHere: [
           "Vitry-sur-Seine concentre des profils techniques et scientifiques exigeants — autour du Centre de recherche Sanofi Vitry et des pôles Medicen Paris Region et Systematic Paris-Region — qui réclament des sessions IA calibrées par métier, pas des ateliers génériques.",
           "Toute la commune est couverte en présentiel : ZAC Les Ardoines, Port à l'Anglais, ZAC Rouget de Lisle et centre-ville près du MAC VAL. Williams arrive sur site.",
@@ -117,7 +117,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une formation IA Axion-IA à Vitry-sur-Seine ?",
+            q: "Combien de temps dure une formation IA Axion-IA.com à Vitry-sur-Seine ?",
             a: "Cela dépend du format. La Formation 4 heures tient sur une demi-journée, les formations générale, par métier et par secteur sur une journée ou sur deux journées consécutives. La Conférence et le format Dirigeant se déroulent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -126,7 +126,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la formation ?",
-            a: "Oui. Ce sont des comptes individuels — gratuits ou avec abonnement employé — sur des outils comme ChatGPT, Claude, Mistral, Perplexity ou Notion AI selon le profil. Aucun verrou Axion-IA : vous gardez la main sur vos comptes, vos configurations et vos données, et tout reste opérationnel après notre départ. Vos équipes peuvent faire évoluer leurs prompts en autonomie.",
+            a: "Oui. Ce sont des comptes individuels — gratuits ou avec abonnement employé — sur des outils comme ChatGPT, Claude, Mistral, Perplexity ou Notion AI selon le profil. Aucun verrou Axion-IA.com : vous gardez la main sur vos comptes, vos configurations et vos données, et tout reste opérationnel après notre départ. Vos équipes peuvent faire évoluer leurs prompts en autonomie.",
           },
           {
             q: "Pouvez-vous adapter la formation à un secteur pharma ou R&D régulé ?",
@@ -134,7 +134,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Vos formations sont-elles éligibles aux fonds de formation ?",
-            a: "Nos formations sont facturées en direct sur devis HT et s'intègrent dans votre plan de développement des compétences. Votre service RH ou comptable peut les traiter comme une prestation de montée en compétences. Le devis détaille le format, le nombre de participants et les objectifs. Aucun surcoût n'est appliqué pour le déplacement à Vitry-sur-Seine.",
+            a: "Nos formations sont facturées en direct sur devis HT et s'intègrent dans votre plan de développement des compétences. Votre service RH ou comptable peut les traiter comme une prestation de montée en compétences. Le devis détaille le format, le nombre de participants et les objectifs.",
           },
           {
             q: "Comment traitez-vous la conformité RGPD pendant la formation ?",
@@ -142,10 +142,10 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, la session est reportée et compensée. L'objectif est l'autonomie : si vos collaborateurs ne sont pas à l'aise le lendemain matin sur les outils installés, une séance de remédiation est prévue. Vocabulaire et démos ajustés à votre secteur vitriot — industrie chimique, R&D, construction, commerce ou santé — sans session générique recyclée. Aucun surcoût de déplacement à Vitry-sur-Seine, hébergement des données en UE et prise en compte du RGPD intégrés à chaque recommandation.",
+          "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, la session est reportée et compensée. L'objectif est l'autonomie : si vos collaborateurs ne sont pas à l'aise le lendemain matin sur les outils installés, une séance de remédiation est prévue. Vocabulaire et démos ajustés à votre secteur vitriot — industrie chimique, R&D, construction, commerce ou santé — sans session générique recyclée. Hébergement des données en UE et prise en compte du RGPD intégrés à chaque recommandation.",
       },
       en: {
-        hero: "Les formations IA en entreprise d'Axion-IA à Vitry-sur-Seine se déroulent sur site, dans vos locaux des Ardoines, du Port-à-l'Anglais ou du centre-ville. Vos collaborateurs ne repartent pas avec un support de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — veille documentaire en R&D, traitement d'emails, rédaction de fiches techniques, suivi qualité. Williams se déplace pour calibrer chaque session sur votre secteur dominant — industrie chimique et pharmaceutique, recherche scientifique, construction ou commerce — avec des démos construites sur vos propres documents anonymisés. Formats de la demi-journée à deux jours, de la TPE vitriote au comité de direction.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Vitry-sur-Seine se déroulent sur site, dans vos locaux des Ardoines, du Port-à-l'Anglais ou du centre-ville. Vos collaborateurs ne repartent pas avec un support de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — veille documentaire en R&D, traitement d'emails, rédaction de fiches techniques, suivi qualité. Williams calibre chaque session sur votre secteur dominant — industrie chimique et pharmaceutique, recherche scientifique, construction ou commerce — avec des démos construites sur vos propres documents anonymisés. Formats de la demi-journée à deux jours, de la TPE vitriote au comité de direction.",
         whyHere: [
           "Vitry-sur-Seine concentre des profils techniques et scientifiques exigeants — autour du Centre de recherche Sanofi Vitry et des pôles Medicen Paris Region et Systematic Paris-Region — qui réclament des sessions IA calibrées par métier, pas des ateliers génériques.",
           "Toute la commune est couverte en présentiel : ZAC Les Ardoines, Port à l'Anglais, ZAC Rouget de Lisle et centre-ville près du MAC VAL. Williams arrive sur site.",
@@ -211,7 +211,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une formation IA Axion-IA à Vitry-sur-Seine ?",
+            q: "Combien de temps dure une formation IA Axion-IA.com à Vitry-sur-Seine ?",
             a: "Cela dépend du format. La Formation 4 heures tient sur une demi-journée, les formations générale, par métier et par secteur sur une journée ou sur deux journées consécutives. La Conférence et le format Dirigeant se déroulent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -220,7 +220,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la formation ?",
-            a: "Oui. Ce sont des comptes individuels — gratuits ou avec abonnement employé — sur des outils comme ChatGPT, Claude, Mistral, Perplexity ou Notion AI selon le profil. Aucun verrou Axion-IA : vous gardez la main sur vos comptes, vos configurations et vos données, et tout reste opérationnel après notre départ. Vos équipes peuvent faire évoluer leurs prompts en autonomie.",
+            a: "Oui. Ce sont des comptes individuels — gratuits ou avec abonnement employé — sur des outils comme ChatGPT, Claude, Mistral, Perplexity ou Notion AI selon le profil. Aucun verrou Axion-IA.com : vous gardez la main sur vos comptes, vos configurations et vos données, et tout reste opérationnel après notre départ. Vos équipes peuvent faire évoluer leurs prompts en autonomie.",
           },
           {
             q: "Pouvez-vous adapter la formation à un secteur pharma ou R&D régulé ?",
@@ -228,7 +228,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Vos formations sont-elles éligibles aux fonds de formation ?",
-            a: "Nos formations sont facturées en direct sur devis HT et s'intègrent dans votre plan de développement des compétences. Votre service RH ou comptable peut les traiter comme une prestation de montée en compétences. Le devis détaille le format, le nombre de participants et les objectifs. Aucun surcoût n'est appliqué pour le déplacement à Vitry-sur-Seine.",
+            a: "Nos formations sont facturées en direct sur devis HT et s'intègrent dans votre plan de développement des compétences. Votre service RH ou comptable peut les traiter comme une prestation de montée en compétences. Le devis détaille le format, le nombre de participants et les objectifs.",
           },
           {
             q: "Comment traitez-vous la conformité RGPD pendant la formation ?",
@@ -236,12 +236,12 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, la session est reportée et compensée. L'objectif est l'autonomie : si vos collaborateurs ne sont pas à l'aise le lendemain matin sur les outils installés, une séance de remédiation est prévue. Vocabulaire et démos ajustés à votre secteur vitriot — industrie chimique, R&D, construction, commerce ou santé — sans session générique recyclée. Aucun surcoût de déplacement à Vitry-sur-Seine, hébergement des données en UE et prise en compte du RGPD intégrés à chaque recommandation.",
+          "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, la session est reportée et compensée. L'objectif est l'autonomie : si vos collaborateurs ne sont pas à l'aise le lendemain matin sur les outils installés, une séance de remédiation est prévue. Vocabulaire et démos ajustés à votre secteur vitriot — industrie chimique, R&D, construction, commerce ou santé — sans session générique recyclée. Hébergement des données en UE et prise en compte du RGPD intégrés à chaque recommandation.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit à Vitry-sur-Seine des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique singulier : la plateforme R&D et bioproduction Sanofi héritée des usines Poulenc du Port-à-l'Anglais, les industriels et logisticiens qui se réimplantent dans les ZAC Les Ardoines (Gare Ardoines et Seine Gare Vitry, terrain à 90 % inondable), et l'écosystème culturel-créatif fédéré autour du MAC VAL et de la scène street art vitriote. Nous livrons du code custom — portails métier, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE, sans dépendance à un éditeur unique.",
+        hero: "Axion-IA.com conçoit à Vitry-sur-Seine des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique singulier : la plateforme R&D et bioproduction Sanofi héritée des usines Poulenc du Port-à-l'Anglais, les industriels et logisticiens qui se réimplantent dans les ZAC Les Ardoines (Gare Ardoines et Seine Gare Vitry, terrain à 90 % inondable), et l'écosystème culturel-créatif fédéré autour du MAC VAL et de la scène street art vitriote. Nous livrons du code custom — portails métier, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE, sans dépendance à un éditeur unique.",
         whyHere: [
           "Vitry est un territoire de bioproduction et de chimie régulée : la plateforme Sanofi (immunologie, atelier anticorps 40 000 L) et son voisinage Air Liquide imposent aux outils numériques une exigence documentaire et de traçabilité que nos plateformes RAG adressent sans transfert de données hors UE.",
           "Les ZAC Les Ardoines réimplantent industrie productive, hôtel logistique et locaux d'activité à 3 km de Paris : ces PME productives et logisticiens ont besoin de portails clients, de configurateurs et d'e-commerce B2B taillés pour des catalogues techniques, pas de vitrines génériques.",
@@ -272,7 +272,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Mise en production & autonomie",
             detail:
-              "Déploiement, monitoring Core Web Vitals, formation de vos équipes à l'administration et runbook remis. Vous gardez la main : code, contenus et modèles restent chez vous, repris en interne ou par tout prestataire de Seine-Amont, sans verrou Axion-IA.",
+              "Déploiement, monitoring Core Web Vitals, formation de vos équipes à l'administration et runbook remis. Vous gardez la main : code, contenus et modèles restent chez vous, repris en interne ou par tout prestataire de Seine-Amont, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -308,7 +308,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Je suis une PME productive qui s'installe aux Ardoines : quel type de site web me conseillez-vous ?",
-            a: "Les ZAC Les Ardoines (Gare Ardoines et Seine Gare Vitry) accueillent à nouveau de l'industrie productive, de la logistique et des locaux d'activité à 3 km de Paris. Pour ces profils, nous concevons des portails clients et de l'e-commerce B2B avec configurateur de catalogue technique, recherche sémantique sur vos fiches et documentation, et intégration à votre ERP — pas une vitrine générique.",
+            a: "Les ZAC Les Ardoines (Gare Ardoines et Seine Gare Vitry) accueillent à nouveau de l'industrie productive, de la logistique et des locaux d'activité. Pour ces profils, nous concevons des portails clients et de l'e-commerce B2B avec configurateur de catalogue technique, recherche sémantique sur vos fiches et documentation, et intégration à votre ERP — pas une vitrine générique.",
           },
           {
             q: "Travaillez-vous avec les acteurs culturels du quartier MAC VAL ?",
@@ -320,14 +320,14 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Quels délais et quelle autonomie après la livraison ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. À la livraison, le code, les contenus et les modèles restent chez vous : vos équipes administrent le site en autonomie après formation, et tout prestataire de Seine-Amont peut reprendre la maintenance. Aucun verrou éditeur, aucune dépendance contractuelle imposée par Axion-IA.",
+            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. À la livraison, le code, les contenus et les modèles restent chez vous : vos équipes administrent le site en autonomie après formation, et tout prestataire de Seine-Amont peut reprendre la maintenance. Aucun verrou éditeur, aucune dépendance contractuelle imposée par Axion-IA.com.",
           },
         ],
         guarantees:
           "Hébergement en Union européenne par défaut, conformité RGPD et prise en compte de l'AI Act intégrées dès la conception — un impératif pour les acteurs de bioproduction et de R&D régulée de Vitry-sur-Seine. Aucun verrou éditeur : code custom, e-commerce multi-CMS et modèles IA restent votre propriété, repris en interne ou par tout intégrateur de Seine-Amont. Performance Web Vitals contractualisée et accessibilité visées dès le design. Devis à partir de 24-48 h selon la complexité.",
       },
       en: {
-        hero: "In Vitry-sur-Seine, Axion-IA builds AI-augmented websites and SaaS platforms for a singular economy: Sanofi's R&D and bioproduction platform, heir to the Poulenc chemical works on the Port-à-l'Anglais quay; the industrial firms and logistics operators returning to the Les Ardoines districts (Gare Ardoines and Seine Gare Vitry, a 90%-floodplain site); and the cultural-creative ecosystem clustered around the MAC VAL museum and Vitry's street-art scene. We deliver custom code — business portals, multi-CMS e-commerce, RAG chatbots, semantic search — hosted in the EU, with no single-vendor lock-in.",
+        hero: "In Vitry-sur-Seine, Axion-IA.com builds AI-augmented websites and SaaS platforms for a singular economy: Sanofi's R&D and bioproduction platform, heir to the Poulenc chemical works on the Port-à-l'Anglais quay; the industrial firms and logistics operators returning to the Les Ardoines districts (Gare Ardoines and Seine Gare Vitry, a 90%-floodplain site); and the cultural-creative ecosystem clustered around the MAC VAL museum and Vitry's street-art scene. We deliver custom code — business portals, multi-CMS e-commerce, RAG chatbots, semantic search — hosted in the EU, with no single-vendor lock-in.",
         whyHere: [
           "Vitry is a regulated bioproduction and chemistry territory: the Sanofi platform (immunology research, a 40,000-litre antibody workshop) and its Air Liquide neighbour demand documentary rigour and traceability from digital tools — needs our RAG platforms address with no data transfer outside the EU.",
           "The Les Ardoines districts are bringing productive industry, a logistics hotel and activity premises back 3 km from Paris: these productive SMEs and logisticians need client portals, configurators and B2B e-commerce built for technical catalogues, not generic showcase sites.",
@@ -358,7 +358,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Go-live & autonomy",
             detail:
-              "Deployment, Core Web Vitals monitoring, training of your teams on administration and a runbook handed over. You stay in control: code, content and models remain yours, taken back in-house or by any Seine-Amont provider, with no Axion-IA lock-in.",
+              "Deployment, Core Web Vitals monitoring, training of your teams on administration and a runbook handed over. You stay in control: code, content and models remain yours, taken back in-house or by any Seine-Amont provider, with no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -406,7 +406,7 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "What turnaround and what autonomy after delivery?",
-            a: "The quote is provided from 24-48 h depending on project complexity. On delivery, the code, content and models stay with you: your teams administer the site autonomously after training, and any Seine-Amont provider can take over maintenance. No vendor lock-in, no contractual dependency imposed by Axion-IA.",
+            a: "The quote is provided from 24-48 h depending on project complexity. On delivery, the code, content and models stay with you: your teams administer the site autonomously after training, and any Seine-Amont provider can take over maintenance. No vendor lock-in, no contractual dependency imposed by Axion-IA.com.",
           },
         ],
         guarantees:
@@ -418,27 +418,27 @@ export const VITRY_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs d'une intervention IA à Vitry-sur-Seine ?",
-      a: "Les tarifs Axion-IA sont publics : Audit sur place (4h) à partir de {{price:audit-flash|flat}}, intervention collective à partir de {{price:intervention-4h|flat}}, implémentation à partir de {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}. Aucun surcoût lié au déplacement à Vitry-sur-Seine n'est appliqué — consultez la grille complète sur le site.",
+      a: "Les tarifs Axion-IA.com sont publics : Audit sur place (4h) à partir de {{price:audit-flash|flat}}, intervention collective à partir de {{price:intervention-4h|flat}}, implémentation à partir de {{price:intervention-dirigeants|flat}}, accompagnement 1-to-1 dirigeant à partir de {{price:intervention-dirigeants|flat}}.",
     },
     {
-      q: "Axion-IA se déplace-t-il réellement sur site à Vitry-sur-Seine ?",
-      a: "Oui. Axion-IA est un cabinet national qui intervient sur site chez le client. Williams et l'équipe se déplacent à Vitry-sur-Seine pour les audits, interventions et implémentations.",
+      q: "Intervenez-vous à Vitry-sur-Seine ?",
+      a: "Oui. Nous intervenons sur place à Vitry-sur-Seine, comme partout en France, ou à distance.",
     },
     {
       q: "Une PME vitriote sans DSI peut-elle bénéficier d'une implémentation IA clés en main ?",
-      a: "C'est précisément le profil que nous accompagnons le plus souvent. L'implémentation Axion-IA est conçue pour des structures sans équipe technique interne : nous cadrons le besoin, choisissons les outils, les intégrons et formons les utilisateurs. Tarif à partir de {{price:impl-poc|entry}}, détail sur /implementations.",
+      a: "C'est précisément le profil que nous accompagnons le plus souvent. L'implémentation Axion-IA.com est conçue pour des structures sans équipe technique interne : nous cadrons le besoin, choisissons les outils, les intégrons et formons les utilisateurs. Tarif à partir de {{price:impl-poc|entry}}, détail sur /implementations.",
     },
     {
       q: "Les entreprises du secteur pharmaceutique à Vitry-sur-Seine ont-elles des besoins IA spécifiques ?",
       a: "Les structures liées à la R&D scientifique — secteur dominant à Vitry-sur-Seine — mobilisent souvent l'IA pour la veille documentaire, la synthèse de rapports et l'automatisation de processus qualité. Nous auditons ces usages sans présupposer de solution, en partant de vos contraintes réglementaires réelles.",
     },
     {
-      q: "Comment Axion-IA traite-t-il la conformité RGPD lors d'une intervention à Vitry-sur-Seine ?",
+      q: "Comment Axion-IA.com traite-t-il la conformité RGPD lors d'une intervention à Vitry-sur-Seine ?",
       a: "Nos recommandations intègrent systématiquement les contraintes RGPD : hébergement des données en France ou UE, choix d'outils sans transfert hors UE si requis, documentation des traitements. Pour les ETI et grandes entreprises, nous incluons un volet conformité AI Act dans l'audit. Aucun outil n'est déployé sans validation de ces points.",
     },
     {
       q: "Quel format d'intervention est adapté à un artisan ou une TPE de Vitry-sur-Seine ?",
-      a: "Pour une TPE ou un artisan, l'Audit sur place (4h, à partir de {{price:audit-flash|flat}}) permet d'identifier rapidement un premier outil IA rentable — relance client, devis automatisé, gestion administrative. Le format collectif (1 journée) (à partir de {{price:intervention-4h|flat}}) assure ensuite la prise en main opérationnelle sur site à Vitry-sur-Seine.",
+      a: "Pour une TPE ou un artisan, l'Audit sur place (4h, à partir de {{price:audit-flash|flat}}) permet d'identifier rapidement un premier outil IA rentable — relance client, devis automatisé, gestion administrative. Le format collectif (1 journée) assure ensuite la prise en main opérationnelle sur site à Vitry-sur-Seine.",
     },
   ],
 };

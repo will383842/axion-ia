@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_CLAYES_SOUS_BOIS_COPY: VilleCopy = {
   pitchFr:
-    "Les Clayes-sous-Bois (78), commune résidentielle de l'ouest francilien, conjugue commerces dynamiques, tissu de TPE/PME et proximité des pôles économiques de Saint-Quentin-en-Yvelines et Versailles. Axion-IA y déploie son expertise pour toutes les organisations des Yvelines ouest.",
+    "Les Clayes-sous-Bois (78), commune résidentielle de l'ouest francilien, conjugue commerces dynamiques, tissu de TPE/PME et proximité des pôles économiques de Saint-Quentin-en-Yvelines et Versailles. Axion-IA.com y déploie son expertise pour toutes les organisations des Yvelines ouest.",
   pitchEn:
-    "Les Clayes-sous-Bois (78), commune résidentielle de l'ouest francilien, conjugue commerces dynamiques, tissu de TPE/PME et proximité des pôles économiques de Saint-Quentin-en-Yvelines et Versailles. Axion-IA y déploie son expertise pour toutes les organisations des Yvelines ouest.",
+    "Les Clayes-sous-Bois (78), commune résidentielle de l'ouest francilien, conjugue commerces dynamiques, tissu de TPE/PME et proximité des pôles économiques de Saint-Quentin-en-Yvelines et Versailles. Axion-IA.com y déploie son expertise pour toutes les organisations des Yvelines ouest.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Clayes-sous-Bois (78). Nous accompagnons tous types d'activités : TPE commerçants et artisans, PME de services et tertiaires, professions libérales, indépendants, prestataires locaux et structures liées aux pôles de Saint-Quentin-en-Yvelines.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Clayes-sous-Bois (78). Nous accompagnons tous types d'activités : TPE commerçants et artisans, PME de services et tertiaires, professions libérales, indépendants, prestataires locaux et structures liées aux pôles de Saint-Quentin-en-Yvelines.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Clayes-sous-Bois (78). Nous accompagnons tous types d'activités : TPE commerçants et artisans, PME de services et tertiaires, professions libérales, indépendants, prestataires locaux et structures liées aux pôles de Saint-Quentin-en-Yvelines.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Clayes-sous-Bois (78). Nous accompagnons tous types d'activités : TPE commerçants et artisans, PME de services et tertiaires, professions libérales, indépendants, prestataires locaux et structures liées aux pôles de Saint-Quentin-en-Yvelines.",
   seoHook: "commerce distribution & services aux",
   ecosystemFr:
     "Les Clayes-sous-Bois est une commune résidentielle et commerçante de l'ouest francilien, à mi-chemin entre Versailles et Saint-Quentin-en-Yvelines. Tissu économique diversifié : commerces de centre-ville et zones commerciales, TPE artisanat et services, professions libérales, PME tertiaires. Proximité du Technocentre Renault (Guyancourt) et du pôle d'activités de Saint-Quentin-en-Yvelines (SQY).",
@@ -48,8 +48,8 @@ export const LES_CLAYES_SOUS_BOIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Clayes-sous-Bois et dans les Yvelines ouest ?",
-      a: "Oui, Axion-IA intervient aux Clayes-sous-Bois et dans tout l'ouest yvelinois (Plaisir, Villepreux, Élancourt, Trappes, Saint-Quentin-en-Yvelines). Nos consultants sont à 35 min de Paris-Montparnasse via Transilien N.",
+      q: "Axion-IA.com intervient-il aux Clayes-sous-Bois et dans les Yvelines ouest ?",
+      a: "Oui, Axion-IA.com intervient aux Clayes-sous-Bois et dans tout l'ouest yvelinois (Plaisir, Villepreux, Élancourt, Trappes, Saint-Quentin-en-Yvelines).",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un commerce aux Clayes-sous-Bois ?",
@@ -61,7 +61,7 @@ export const LES_CLAYES_SOUS_BOIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA sur site aux Clayes-sous-Bois ?",
-      a: "Nos consultants viennent sur site aux Clayes-sous-Bois (gare Villepreux-Les Clayes, Transilien N depuis Paris-Montparnasse, 35 min). Format journée ou demi-journée adapté.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Format journée ou demi-journée adapté.",
     },
     {
       q: "Quels services IA pour les commerçants des Clayes-sous-Bois ?",

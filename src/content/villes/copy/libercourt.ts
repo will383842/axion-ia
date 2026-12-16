@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LIBERCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Libercourt (62), commune du bassin minier du Pas-de-Calais sur l'axe A1, combine logistique, TPE artisanales, commerces et PME de services. Axion-IA y déploie son expertise pour toutes les organisations du bassin minier.",
+    "Libercourt (62), commune du bassin minier du Pas-de-Calais sur l'axe A1, combine logistique, TPE artisanales, commerces et PME de services. Axion-IA.com y déploie son expertise pour toutes les organisations du bassin minier.",
   pitchEn:
-    "Libercourt (62), commune du bassin minier du Pas-de-Calais sur l'axe A1, combine logistique, TPE artisanales, commerces et PME de services. Axion-IA y déploie son expertise pour toutes les organisations du bassin minier.",
+    "Libercourt (62), commune du bassin minier du Pas-de-Calais sur l'axe A1, combine logistique, TPE artisanales, commerces et PME de services. Axion-IA.com y déploie son expertise pour toutes les organisations du bassin minier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Libercourt (62). Nous accompagnons TPE artisanales, PME logistiques et de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Libercourt (62). Nous accompagnons TPE artisanales, PME logistiques et de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Libercourt (62). Nous accompagnons TPE artisanales, PME logistiques et de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Libercourt (62). Nous accompagnons TPE artisanales, PME logistiques et de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "logistique transports & commerce détail",
   ecosystemFr:
     "Libercourt est une commune du bassin minier sur l'axe autoroutier A1, entre Lens et Douai. Position stratégique pour la logistique (proximité plateforme Delta 3 Dourges). Tissu de TPE artisanales, commerces, PME de services et professions libérales. Gare TER desservant Lille et Douai.",
@@ -48,12 +48,12 @@ export const LIBERCOURT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Libercourt ?",
-      a: "Oui, Axion-IA intervient à Libercourt et dans le bassin minier (Oignies, Carvin, Dourges, Hénin-Beaumont). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Libercourt ?",
+      a: "Oui, Axion-IA.com intervient à Libercourt et dans le bassin minier (Oignies, Carvin, Dourges, Hénin-Beaumont). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Libercourt  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les entreprises logistiques à Libercourt ?",
@@ -65,7 +65,7 @@ export const LIBERCOURT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Libercourt ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Gare de Libercourt (TER Lille), A1 directe. Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
     },
   ],
 };

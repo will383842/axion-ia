@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINTE_SIGOLENE_COPY: VilleCopy = {
   pitchFr:
-    "Sainte-Sigolène (43), commune du nord de la Haute-Loire, est réputée comme l'une des capitales françaises de la plasturgie (industrie du plastique, savoir-faire local concentré). Tissu PME industrielles plasturgie, agriculture montagne, TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Sainte-Sigolène (43), commune du nord de la Haute-Loire, est réputée comme l'une des capitales françaises de la plasturgie (industrie du plastique, savoir-faire local concentré). Tissu PME industrielles plasturgie, agriculture montagne, TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Sainte-Sigolène (43), commune du nord de la Haute-Loire, est réputée comme l'une des capitales françaises de la plasturgie (industrie du plastique, savoir-faire local concentré). Tissu PME industrielles plasturgie, agriculture montagne, TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Sainte-Sigolène (43), commune du nord de la Haute-Loire, est réputée comme l'une des capitales françaises de la plasturgie (industrie du plastique, savoir-faire local concentré). Tissu PME industrielles plasturgie, agriculture montagne, TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Sigolène (43). Nous accompagnons tous types d'activités : PME industrielles plasturgie (capitale du plastique), agriculteurs montagne, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Sigolène (43). Nous accompagnons tous types d'activités : PME industrielles plasturgie (capitale du plastique), agriculteurs montagne, TPE artisans BTP, commerçants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Sigolène (43). Nous accompagnons tous types d'activités : PME industrielles plasturgie (capitale du plastique), agriculteurs montagne, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Sigolène (43). Nous accompagnons tous types d'activités : PME industrielles plasturgie (capitale du plastique), agriculteurs montagne, TPE artisans BTP, commerçants et services aux entreprises.",
   seoHook: "plasturgie & industrielles",
   ecosystemFr:
     "Sainte-Sigolène est l'une des capitales françaises de la plasturgie (concentration PME industrie plastique, savoir-faire local). Agriculture montagne, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const SAINTE_SIGOLENE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sainte-Sigolène et capitale plasturgie ?",
-      a: "Oui, Axion-IA intervient à Sainte-Sigolène et tout le bassin plasturgie nord Haute-Loire (Monistrol à 10 min, Yssingeaux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sainte-Sigolène et capitale plasturgie ?",
+      a: "Oui. Nous intervenons à Sainte-Sigolène et dans tout le bassin plasturgie du nord de la Haute-Loire : Monistrol et Yssingeaux, comme partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME plasturgie ?",
@@ -65,7 +65,7 @@ export const SAINTE_SIGOLENE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sainte-Sigolène ?",
-      a: "Saint-Étienne (40 min).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sainte-Sigolène, comme partout en France, ou à distance.",
     },
   ],
 };

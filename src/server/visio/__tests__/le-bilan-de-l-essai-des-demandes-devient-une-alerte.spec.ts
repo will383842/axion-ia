@@ -6,6 +6,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 
+import { cibleIdAlerteDepuisTexte } from "@/lib/alertes/cible-id";
 import { dossierEnMemoire } from "@/features/dossier-client/__tests__/_dossier-en-memoire";
 import type { BilanFichesDemande } from "@/features/dossier-client/fiche-demande";
 
@@ -60,7 +61,7 @@ describe("le bilan de l'essai des demandes devient une alerte", () => {
       "Essai à blanc des fiches des demandes : créerait 3, lierait 2, douterait 1, planterait 0 ; " +
         "colonne absente oui ; date d'activation manquante non",
     );
-    expect(a["cibleId"]).toBe("2026-10-08");
+    expect(a["cibleId"]).toBe(cibleIdAlerteDepuisTexte("jour:2026-10-08"));
   });
 
   it("essai sans rien à dire : pas d'alerte", async () => {

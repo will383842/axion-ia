@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_XANDRE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Xandre (17), commune résidentielle de l'agglomération de La Rochelle en Charente-Maritime, cadre périurbain dynamique. Tissu de TPE artisans, PME tertiaires, commerces de proximité, services à la personne et professions libérales. Axion-IA couvre les activités professionnelles du bassin de l'agglomération rochelaise.",
+    "Saint-Xandre (17), commune résidentielle de l'agglomération de La Rochelle en Charente-Maritime, cadre périurbain dynamique. Tissu de TPE artisans, PME tertiaires, commerces de proximité, services à la personne et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin de l'agglomération rochelaise.",
   pitchEn:
-    "Saint-Xandre (17), commune résidentielle de l'agglomération de La Rochelle en Charente-Maritime, cadre périurbain dynamique. Tissu de TPE artisans, PME tertiaires, commerces de proximité, services à la personne et professions libérales. Axion-IA couvre les activités professionnelles du bassin de l'agglomération rochelaise.",
+    "Saint-Xandre (17), commune résidentielle de l'agglomération de La Rochelle en Charente-Maritime, cadre périurbain dynamique. Tissu de TPE artisans, PME tertiaires, commerces de proximité, services à la personne et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin de l'agglomération rochelaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Xandre (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants et indépendants de cette commune résidentielle de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Xandre (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants et indépendants de cette commune résidentielle de l'agglomération de La Rochelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Xandre (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants et indépendants de cette commune résidentielle de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Xandre (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, prestataires de services, commerçants et indépendants de cette commune résidentielle de l'agglomération de La Rochelle.",
   seoHook: "services aux & professions libérales",
   ecosystemFr:
     "Saint-Xandre est une commune résidentielle dynamique de l'agglomération de La Rochelle, en croissance démographique. PME tertiaires, TPE artisans BTP, commerces de proximité, professions libérales, services à la personne. Cadre périurbain entre La Rochelle centre et le nord de l'agglomération.",
@@ -48,8 +48,8 @@ export const SAINT_XANDRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Xandre ?",
-      a: "Oui, Axion-IA intervient à Saint-Xandre et toute l'agglomération de La Rochelle (Lagord, Puilboreau, Nieul-sur-Mer, Dompierre-sur-Mer). La gare TGV de La Rochelle est à 15 min.",
+      q: "Axion-IA.com intervient-il à Saint-Xandre ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Xandre et toute l'agglomération de La Rochelle (Lagord, Puilboreau, Nieul-sur-Mer, Dompierre-sur-Mer).",
     },
     {
       q: "Quels services IA pour les PME à Saint-Xandre ?",
@@ -65,7 +65,7 @@ export const SAINT_XANDRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Saint-Xandre ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, cabinet ou commerce à Saint-Xandre, commune à 15 min de la gare TGV de La Rochelle.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, cabinet ou commerce à Saint-Xandre.",
     },
   ],
 };

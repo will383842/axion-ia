@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AMBILLY_COPY: VilleCopy = {
   pitchFr:
-    "Ambilly (74), commune frontalière de l'agglomération Grand Genève en Haute-Savoie, jouxte directement Annemasse et la frontière suisse. Économie transfrontalière dynamique, commerces, TPE services, PME tertiaires, professions libérales, logistique douanière. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Ambilly (74), commune frontalière de l'agglomération Grand Genève en Haute-Savoie, jouxte directement Annemasse et la frontière suisse. Économie transfrontalière dynamique, commerces, TPE services, PME tertiaires, professions libérales, logistique douanière. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Ambilly (74), commune frontalière de l'agglomération Grand Genève en Haute-Savoie, jouxte directement Annemasse et la frontière suisse. Économie transfrontalière dynamique, commerces, TPE services, PME tertiaires, professions libérales, logistique douanière. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Ambilly (74), commune frontalière de l'agglomération Grand Genève en Haute-Savoie, jouxte directement Annemasse et la frontière suisse. Économie transfrontalière dynamique, commerces, TPE services, PME tertiaires, professions libérales, logistique douanière. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambilly (74). Nous accompagnons TPE et PME : commerces frontaliers, PME tertiaires du Grand Genève, artisans BTP, professions libérales, prestataires logistique douanière et services aux entreprises de l'agglomération annemassienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambilly (74). Nous accompagnons TPE et PME : commerces frontaliers, PME tertiaires du Grand Genève, artisans BTP, professions libérales, prestataires logistique douanière et services aux entreprises de l'agglomération annemassienne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambilly (74). Nous accompagnons TPE et PME : commerces frontaliers, PME tertiaires du Grand Genève, artisans BTP, professions libérales, prestataires logistique douanière et services aux entreprises de l'agglomération annemassienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambilly (74). Nous accompagnons TPE et PME : commerces frontaliers, PME tertiaires du Grand Genève, artisans BTP, professions libérales, prestataires logistique douanière et services aux entreprises de l'agglomération annemassienne.",
   seoHook: "commerce proximité & tertiaires services",
   ecosystemFr:
     "Ambilly est une commune résidentielle et commerciale de l'agglomération Annemasse-Les Voirons, intégrée au Grand Genève (projet transfrontalier franco-suisse, 1M habitants). La proximité immédiate de la douane suisse (Genève-Thônex) génère un fort flux commercial et une économie de services frontaliers. Commerces de proximité, PME tertiaires, TPE artisans, professions libérales, prestataires logistique douanière.",
@@ -48,8 +48,8 @@ export const AMBILLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ambilly et dans le Grand Genève ?",
-      a: "Oui, Axion-IA intervient à Ambilly et toute l'agglomération du Grand Genève côté français : Annemasse, Gaillard, Ville-la-Grand, Vétraz-Monthoux, Cranves-Sales. Couverture également Genève et bassin lémanique.",
+      q: "Axion-IA.com intervient-il à Ambilly et dans le Grand Genève ?",
+      a: "Oui, Axion-IA.com intervient à Ambilly et toute l'agglomération du Grand Genève côté français : Annemasse, Gaillard, Ville-la-Grand, Vétraz-Monthoux, Cranves-Sales. Couverture également Genève et bassin lémanique.",
     },
     {
       q: "Accompagnez-vous les entreprises sur la gestion transfrontalière ?",
@@ -65,7 +65,7 @@ export const AMBILLY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ambilly ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Ambilly, comme partout en France, ou à distance.",
     },
   ],
 };

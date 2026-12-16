@@ -1,20 +1,34 @@
 // Les déclarations de l'apporteur (siennes seulement), avec leur état. Composant SERVEUR.
 
 import type { EtatPrestation } from "@/features/apporteurs-reseau/prestation-presentation";
-import {
-  LIBELLE_ETAT_DECLARATION,
-  type EtatDeclaration,
-} from "@/features/apporteurs-reseau/declaration-regles";
+import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 
-import { TEXTES_DECLARATION as T } from "./textes-declaration";
+import {
+  SEUIL_PASTILLE_ORANGE_JOURS,
+  TEXTES_DECLARATION as T,
+  texteEtatAvecReste,
+} from "./textes-declaration";
 
 const STYLE: Record<EtatDeclaration, string> = {
   a_l_etude: "bg-sand text-fg",
   sans_reponse: "bg-sand text-fg",
   reservee: "bg-sage-soft text-sage",
+  confirmee: "bg-sage-soft text-sage",
   non_disponible: "bg-terracotta-soft text-terracotta-deep",
+  en_attente: "bg-sand text-fg",
   expiree: "bg-sand text-fg-soft",
+  terminee: "bg-sand text-fg-soft",
+  validee: "bg-sage-soft text-sage",
 };
+
+/** Réservée à 10 jours ou moins de son terme : pastille orange (jetons de la charte). */
+function pastille(etat: EtatDeclaration, joursRestants: number | null | undefined): string {
+  return etat === "reservee" &&
+    joursRestants != null &&
+    joursRestants <= SEUIL_PASTILLE_ORANGE_JOURS
+    ? "bg-terracotta-soft text-terracotta-deep"
+    : STYLE[etat];
+}
 
 /** « 05/04/2027 », heure de Paris. */
 const dateCourte = (d: Date) =>
@@ -35,7 +49,14 @@ const date = (d: Date) =>
 
 export function ListeDeclarations({
   declarations,
+  contratDepuis2_8 = false,
 }: {
+  /**
+   * Contrat signé en 2.8 ou après, où la commission ne dépend
+   * plus de la réalisation de la prestation (art. 4.2) : aucune ligne « réalisée / en attente ».
+   * Les apporteurs restés en 2.6 gardent leurs lignes d'origine.
+   */
+  contratDepuis2_8?: boolean;
   declarations: ReadonlyArray<{
     id: string;
     denomination: string;
@@ -43,6 +64,8 @@ export function ListeDeclarations({
     etat: EtatDeclaration;
     /** Fin de la réservation (réservée ou expirée). */
     jusquAu: Date | null;
+    /** Jours de Paris restant pour un rendez-vous (0 = dernier jour), calculé côté serveur. */
+    joursRestants?: number | null;
     /** La prestation commandée : en attente de réalisation, réalisée, ou rien encore. */
     prestation: EtatPrestation;
     /** A1.7 : commission en attente de qualification « hors grille ». */
@@ -61,12 +84,12 @@ export function ListeDeclarations({
           {declarations.map((d) => (
             <li
               key={d.id}
-              className="bg-paper border-border flex items-start justify-between gap-3 rounded-2xl border p-4"
+              className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
             >
               <div className="min-w-0">
-                <p className="truncate text-[17px] font-bold">{d.denomination}</p>
+                <p className="text-[17px] font-bold break-words">{d.denomination}</p>
                 <p className="text-fg-soft text-[15px]">{date(d.recueAt)}</p>
-                {d.prestation ? (
+                {d.prestation && !contratDepuis2_8 ? (
                   <p className="text-fg-soft text-[15px]">
                     {d.prestation.etat === "realisee"
                       ? T.prestationRealisee(date(d.prestation.le))
@@ -76,10 +99,9 @@ export function ListeDeclarations({
                 {d.horsGrille ? <p className="text-fg-soft text-[15px]">{T.horsGrille}</p> : null}
               </div>
               <span
-                className={`${STYLE[d.etat]} shrink-0 rounded-full px-3 py-1 text-[14px] font-bold`}
+                className={`${pastille(d.etat, d.joursRestants)} rounded-full px-3 py-1 text-[18px] font-bold`}
               >
-                {LIBELLE_ETAT_DECLARATION[d.etat]}
-                {d.jusquAu ? ` ${T.jusquAu(dateCourte(d.jusquAu))}` : ""}
+                {texteEtatAvecReste(d.etat, d.jusquAu, d.joursRestants, dateCourte)}
               </span>
             </li>
           ))}

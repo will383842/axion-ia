@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LUISANT_COPY: VilleCopy = {
   pitchFr:
-    "Luisant (28), commune résidentielle de l'agglomération de Chartres en Eure-et-Loir, accueille un tissu de TPE/PME services, professions libérales, artisans et commerces de proximité au sud de la préfecture. Axion-IA y travaille avec les organisations du territoire.",
+    "Luisant (28), commune résidentielle de l'agglomération de Chartres en Eure-et-Loir, accueille un tissu de TPE/PME services, professions libérales, artisans et commerces de proximité au sud de la préfecture. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Luisant (28), commune résidentielle de l'agglomération de Chartres en Eure-et-Loir, accueille un tissu de TPE/PME services, professions libérales, artisans et commerces de proximité au sud de la préfecture. Axion-IA y travaille avec les organisations du territoire.",
+    "Luisant (28), commune résidentielle de l'agglomération de Chartres en Eure-et-Loir, accueille un tissu de TPE/PME services, professions libérales, artisans et commerces de proximité au sud de la préfecture. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luisant (28). Nous accompagnons tous types d'activités : TPE/PME services, professions libérales, artisans BTP, commerçants de proximité, indépendants et consultants de l'agglomération chartraine sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luisant (28). Nous accompagnons tous types d'activités : TPE/PME services, professions libérales, artisans BTP, commerçants de proximité, indépendants et consultants de l'agglomération chartraine sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luisant (28). Nous accompagnons tous types d'activités : TPE/PME services, professions libérales, artisans BTP, commerçants de proximité, indépendants et consultants de l'agglomération chartraine sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luisant (28). Nous accompagnons tous types d'activités : TPE/PME services, professions libérales, artisans BTP, commerçants de proximité, indépendants et consultants de l'agglomération chartraine sud.",
   seoHook: "professions libérales & conseil indépendants",
   ecosystemFr:
     "Luisant est une commune résidentielle prisée au sud de Chartres (Chartres Métropole), avec un cadre de vie attractif (parc de Mainvilliers-Luisant, forêt domaniale). L'économie locale repose sur les TPE/PME de services, professions libérales (santé, juridique, comptable), artisans BTP, commerces de proximité et indépendants.",
@@ -48,8 +48,8 @@ export const LUISANT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Luisant et dans l'agglomération de Chartres ?",
-      a: "Oui, Axion-IA intervient à Luisant et toute l'agglomération de Chartres (Mainvilliers, Lucé, Lèves, Champhol). Consultants depuis Paris (1h20 A11) ou gare de Chartres (TER 1h10).",
+      q: "Axion-IA.com intervient-il à Luisant et dans l'agglomération de Chartres ?",
+      a: "Oui, Axion-IA.com intervient à Luisant et toute l'agglomération de Chartres (Mainvilliers, Lucé, Lèves, Champhol). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professions libérales de Luisant ?",
@@ -65,7 +65,7 @@ export const LUISANT_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Luisant ?",
-      a: "Nos consultants se déplacent depuis Paris (1h20 via A11) ou arrivent en gare de Chartres (TER 1h10 Paris-Montparnasse, puis 5 min Luisant).",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

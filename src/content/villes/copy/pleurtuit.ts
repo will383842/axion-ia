@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLEURTUIT_COPY: VilleCopy = {
   pitchFr:
-    "Pleurtuit (35), commune de la Côte d'Émeraude en Ille-et-Vilaine, accueille l'aéroport Dinard-Bretagne et se situe entre Saint-Malo et Dinan. Tissu TPE artisans, PME tourisme et hôtellerie, commerces, services et entreprises de la zone aéroportuaire. Axion-IA opère sur l'ensemble des activités professionnelles locales de la Côte d'Émeraude.",
+    "Pleurtuit (35), commune de la Côte d'Émeraude en Ille-et-Vilaine, accueille l'aéroport Dinard-Bretagne et se situe entre Saint-Malo et Dinan. Tissu TPE artisans, PME tourisme et hôtellerie, commerces, services et entreprises de la zone aéroportuaire. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la Côte d'Émeraude.",
   pitchEn:
-    "Pleurtuit (35), commune de la Côte d'Émeraude en Ille-et-Vilaine, accueille l'aéroport Dinard-Bretagne et se situe entre Saint-Malo et Dinan. Tissu TPE artisans, PME tourisme et hôtellerie, commerces, services et entreprises de la zone aéroportuaire. Axion-IA opère sur l'ensemble des activités professionnelles locales de la Côte d'Émeraude.",
+    "Pleurtuit (35), commune de la Côte d'Émeraude en Ille-et-Vilaine, accueille l'aéroport Dinard-Bretagne et se situe entre Saint-Malo et Dinan. Tissu TPE artisans, PME tourisme et hôtellerie, commerces, services et entreprises de la zone aéroportuaire. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la Côte d'Émeraude.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pleurtuit (35). Nous accompagnons TPE artisans, PME tourisme et hôtellerie, commerçants et entreprises de la Côte d'Émeraude, proche Saint-Malo et Dinard. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pleurtuit (35). Nous accompagnons TPE artisans, PME tourisme et hôtellerie, commerçants et entreprises de la Côte d'Émeraude, proche Saint-Malo et Dinard. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pleurtuit (35). Nous accompagnons TPE artisans, PME tourisme et hôtellerie, commerçants et entreprises de la Côte d'Émeraude, proche Saint-Malo et Dinard. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pleurtuit (35). Nous accompagnons TPE artisans, PME tourisme et hôtellerie, commerçants et entreprises de la Côte d'Émeraude, proche Saint-Malo et Dinard. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "tourisme hôtellerie-restauration & artisanat",
   ecosystemFr:
     "Pleurtuit bénéficie de sa position stratégique sur la Côte d'Émeraude entre Saint-Malo (10 min) et Dinan (15 min), avec l'aéroport Dinard-Bretagne sur son territoire. Économie tournée vers le tourisme, l'hôtellerie-restauration, le commerce, l'artisanat BTP, les services aéroportuaires et les activités nautiques. Tissu TPE/PME dynamique porté par l'attractivité balnéaire.",
@@ -48,8 +48,8 @@ export const PLEURTUIT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pleurtuit et sur la Côte d'Émeraude ?",
-      a: "Oui, Axion-IA intervient à Pleurtuit et sur toute la Côte d'Émeraude (Saint-Malo, Dinard, Dinan, Cancale, Saint-Lunaire). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pleurtuit et sur la Côte d'Émeraude ?",
+      a: "Oui, Axion-IA.com intervient à Pleurtuit et sur toute la Côte d'Émeraude (Saint-Malo, Dinard, Dinan, Cancale, Saint-Lunaire). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Pleurtuit  : quel budget prévoir ?",
@@ -64,8 +64,8 @@ export const PLEURTUIT_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants de Pleurtuit, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, gestion planning chantiers.",
     },
     {
-      q: "L'aéroport Dinard-Bretagne facilite-t-il vos déplacements ?",
-      a: "L'aéroport Dinard-Bretagne est sur la commune de Pleurtuit, mais nous intervenons partout en France, sur place ou à distance.",
+      q: "Quel délai pour recevoir un devis à Pleurtuit ?",
+      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
     },
   ],
 };

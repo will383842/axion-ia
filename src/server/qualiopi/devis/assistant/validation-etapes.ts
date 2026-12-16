@@ -23,6 +23,10 @@ import {
   type LigneSaisie,
   type SaisieFormules,
 } from "@/components/admin/qualiopi/devis-formules/saisie";
+import {
+  ligneEstUnFraisDeDeplacement,
+  MSG_JOURNEE_IA_SANS_DEPLACEMENT,
+} from "@/server/qualiopi/devis/journee-ia-sans-deplacement";
 import { CENTS_MAX } from "@/server/qualiopi/devis/offre-devis";
 import { computeTotauxFacture, TAUX_TVA_STANDARD } from "@/server/qualiopi/legal/tva";
 import { normaliserEuros, type EtapeAssistant, type PayloadAssistantV1 } from "./payload";
@@ -81,6 +85,8 @@ function validerLignes(p: PayloadAssistantV1, ctx: ContexteValidation, e: Erreur
     const base = `lignesClassiques.${i}`;
     if (l.designation.trim() === "")
       err(e, `${base}.designation`, "Désignation de la ligne requise.");
+    else if (p.journeeIa === true && ligneEstUnFraisDeDeplacement(l.designation))
+      err(e, `${base}.designation`, MSG_JOURNEE_IA_SANS_DEPLACEMENT);
     const quantite = lireQuantite(l.quantite);
     if (quantite === null) {
       toutesLisibles = false;
@@ -315,12 +321,6 @@ function validerFormules(p: PayloadAssistantV1, ctx: ContexteValidation, e: Erre
         e,
         "formules.abonnement.mensuelCatalogueEur",
         "Le mensuel de l'abonnement doit être supérieur à 0 €.",
-      );
-    if (s.abonnement.indemniteTauxPct.trim() === "")
-      err(
-        e,
-        "formules.abonnement.indemniteTauxPct",
-        "Indiquez l'indemnité de sortie (0 pour aucune indemnité).",
       );
   }
   const avant = e.length;

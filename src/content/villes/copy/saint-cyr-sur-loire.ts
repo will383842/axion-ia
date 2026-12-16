@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CYR_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Cyr-sur-Loire (37), commune de l'agglomération de Tours au nord sur les bords de Loire, accueille d'importantes zones commerciales et tertiaires (La Petite Arche, Les Atlantes). Tissu PME tertiaires, commerces, TPE artisans, professions libérales, services aux entreprises. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Cyr-sur-Loire (37), commune de l'agglomération de Tours au nord sur les bords de Loire, accueille d'importantes zones commerciales et tertiaires (La Petite Arche, Les Atlantes). Tissu PME tertiaires, commerces, TPE artisans, professions libérales, services aux entreprises. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Saint-Cyr-sur-Loire (37), commune de l'agglomération de Tours au nord sur les bords de Loire, accueille d'importantes zones commerciales et tertiaires (La Petite Arche, Les Atlantes). Tissu PME tertiaires, commerces, TPE artisans, professions libérales, services aux entreprises. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Cyr-sur-Loire (37), commune de l'agglomération de Tours au nord sur les bords de Loire, accueille d'importantes zones commerciales et tertiaires (La Petite Arche, Les Atlantes). Tissu PME tertiaires, commerces, TPE artisans, professions libérales, services aux entreprises. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyr-sur-Loire (37). Nous accompagnons tous types d'activités : PME tertiaires zones commerciales (La Petite Arche, Les Atlantes), TPE artisans, professions libérales, commerces, prestataires services aux entreprises de Tours Métropole nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyr-sur-Loire (37). Nous accompagnons tous types d'activités : PME tertiaires zones commerciales (La Petite Arche, Les Atlantes), TPE artisans, professions libérales, commerces, prestataires services aux entreprises de Tours Métropole nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyr-sur-Loire (37). Nous accompagnons tous types d'activités : PME tertiaires zones commerciales (La Petite Arche, Les Atlantes), TPE artisans, professions libérales, commerces, prestataires services aux entreprises de Tours Métropole nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyr-sur-Loire (37). Nous accompagnons tous types d'activités : PME tertiaires zones commerciales (La Petite Arche, Les Atlantes), TPE artisans, professions libérales, commerces, prestataires services aux entreprises de Tours Métropole nord.",
   seoHook: "commerce zones & professions libérales",
   ecosystemFr:
     "Saint-Cyr-sur-Loire est une commune résidentielle et commerciale au nord de Tours, en bords de Loire. Zones commerciales majeures (La Petite Arche, Les Atlantes), pôles tertiaires. Tissu PME services, TPE artisans, professions libérales, commerces, restauration.",
@@ -48,8 +48,8 @@ export const SAINT_CYR_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Cyr-sur-Loire et Tours nord ?",
-      a: "Oui, Axion-IA intervient à Saint-Cyr-sur-Loire et tout le nord de Tours Métropole (Fondettes, La Membrolle-sur-Choisille, Mettray). Tours centre à 10 min.",
+      q: "Axion-IA.com intervient-il à Saint-Cyr-sur-Loire et Tours nord ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Cyr-sur-Loire et tout le nord de Tours Métropole (Fondettes, La Membrolle-sur-Choisille, Mettray).",
     },
     {
       q: "Travaillez-vous avec les commerces des zones Atlantes et Petite Arche ?",
@@ -64,8 +64,8 @@ export const SAINT_CYR_SUR_LOIRE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, coaching 1-to-1 {{price:intervention-membre-equipe|flat}}. Gestion rendez-vous, automatisation administratif, classification documents.",
     },
     {
-      q: "Comment accéder à Saint-Cyr-sur-Loire ?",
-      a: "Paris à 1h15 TGV (gare Saint-Pierre-des-Corps), puis 20 min. Consultants sur site Tours Métropole. Frais de déplacement en sus.",
+      q: "Comment se déroule une mission à Saint-Cyr-sur-Loire ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Cyr-sur-Loire, comme partout en France, ou à distance.",
     },
   ],
 };

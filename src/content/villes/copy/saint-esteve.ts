@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ESTEVE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Estève (66), commune résidentielle en périphérie nord de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces de proximité, zones d'activités périurbaines. Axion-IA couvre les activités professionnelles du bassin de l'agglomération perpignanaise.",
+    "Saint-Estève (66), commune résidentielle en périphérie nord de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces de proximité, zones d'activités périurbaines. Axion-IA.com couvre les activités professionnelles du bassin de l'agglomération perpignanaise.",
   pitchEn:
-    "Saint-Estève (66), commune résidentielle en périphérie nord de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces de proximité, zones d'activités périurbaines. Axion-IA couvre les activités professionnelles du bassin de l'agglomération perpignanaise.",
+    "Saint-Estève (66), commune résidentielle en périphérie nord de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces de proximité, zones d'activités périurbaines. Axion-IA.com couvre les activités professionnelles du bassin de l'agglomération perpignanaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Estève (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération perpignanaise nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Estève (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération perpignanaise nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Estève (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération perpignanaise nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Estève (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération perpignanaise nord.",
   seoHook: "proche perpignan",
   ecosystemFr:
     "Saint-Estève est une commune résidentielle dynamique au nord de Perpignan, intégrée à Perpignan Méditerranée Métropole. Zones d'activités périurbaines, PME tertiaires, TPE artisanat BTP, commerces et services. Position stratégique sur l'axe Perpignan-Rivesaltes.",
@@ -48,8 +48,8 @@ export const SAINT_ESTEVE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Estève et dans l'agglo Perpignan ?",
-      a: "Oui, Axion-IA intervient à Saint-Estève et toute Perpignan Méditerranée Métropole (Perpignan à 8 min, Rivesaltes à 5 min, Pia, Bompas). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Estève et dans l'agglo Perpignan ?",
+      a: "Oui. Nous intervenons à Saint-Estève et dans toute Perpignan Méditerranée Métropole (Perpignan, Rivesaltes, Pia, Bompas), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires périurbaines ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLOUAY_COPY: VilleCopy = {
   pitchFr:
-    "Plouay (56), commune du centre Morbihan, est reconnue internationalement pour le cyclisme (vélodrome Raymond Poulidor, championnats du monde sur route). Tissu TPE artisans BTP, PME agroalimentaires, commerces, exploitations agricoles, tourisme sportif et vert (forêt de Pontcallec). Axion-IA répond aux besoins de toutes les entreprises.",
+    "Plouay (56), commune du centre Morbihan, est reconnue internationalement pour le cyclisme (vélodrome Raymond Poulidor, championnats du monde sur route). Tissu TPE artisans BTP, PME agroalimentaires, commerces, exploitations agricoles, tourisme sportif et vert (forêt de Pontcallec). Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Plouay (56), commune du centre Morbihan, est reconnue internationalement pour le cyclisme (vélodrome Raymond Poulidor, championnats du monde sur route). Tissu TPE artisans BTP, PME agroalimentaires, commerces, exploitations agricoles, tourisme sportif et vert (forêt de Pontcallec). Axion-IA répond aux besoins de toutes les entreprises.",
+    "Plouay (56), commune du centre Morbihan, est reconnue internationalement pour le cyclisme (vélodrome Raymond Poulidor, championnats du monde sur route). Tissu TPE artisans BTP, PME agroalimentaires, commerces, exploitations agricoles, tourisme sportif et vert (forêt de Pontcallec). Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouay (56). Nous accompagnons tous types d'activités : acteurs du cyclisme et tourisme sportif (vélodrome Raymond Poulidor), TPE artisans BTP, PME agroalimentaires, exploitants agricoles, commerçants, indépendants et services aux entreprises du centre Morbihan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouay (56). Nous accompagnons tous types d'activités : acteurs du cyclisme et tourisme sportif (vélodrome Raymond Poulidor), TPE artisans BTP, PME agroalimentaires, exploitants agricoles, commerçants, indépendants et services aux entreprises du centre Morbihan.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouay (56). Nous accompagnons tous types d'activités : acteurs du cyclisme et tourisme sportif (vélodrome Raymond Poulidor), TPE artisans BTP, PME agroalimentaires, exploitants agricoles, commerçants, indépendants et services aux entreprises du centre Morbihan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouay (56). Nous accompagnons tous types d'activités : acteurs du cyclisme et tourisme sportif (vélodrome Raymond Poulidor), TPE artisans BTP, PME agroalimentaires, exploitants agricoles, commerçants, indépendants et services aux entreprises du centre Morbihan.",
   ecosystemFr:
     "Plouay est une commune du centre Morbihan mondialement connue pour le cyclisme : le vélodrome Raymond Poulidor a accueilli les championnats du monde sur route UCI. La commune s'appuie sur un tissu agricole (élevage, polyculture), des PME agroalimentaires, des TPE artisans BTP et un tourisme sportif et vert (forêt de Pontcallec, vallée du Scorff). Bassin de vie entre Lorient (25 min) et Pontivy (35 min).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PLOUAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Plouay et dans le centre Morbihan ?",
-      a: "Oui, Axion-IA intervient à Plouay et tout le centre Morbihan (Hennebont, Inzinzac-Lochrist, Bubry, Inguiniel, Lanvaudan). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Plouay et dans le centre Morbihan ?",
+      a: "Oui, Axion-IA.com intervient à Plouay et tout le centre Morbihan (Hennebont, Inzinzac-Lochrist, Bubry, Inguiniel, Lanvaudan). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du cyclisme et du vélodrome de Plouay ?",
@@ -65,7 +65,7 @@ export const PLOUAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Plouay ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible (gîtes centre Morbihan).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Plouay, comme partout en France, ou à distance.",
     },
   ],
 };

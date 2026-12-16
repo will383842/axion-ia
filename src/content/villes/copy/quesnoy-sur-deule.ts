@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const QUESNOY_SUR_DEULE_COPY: VilleCopy = {
   pitchFr:
-    "Quesnoy-sur-Deûle (59), commune du département du Nord (région Hauts-de-France) dans la métropole européenne de Lille, sur les bords de la Deûle. Tissu TPE artisanat et services de proximité, PME transport et logistique fluviale, commerces, professions libérales et activités liées au bassin d'emploi lillois. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Quesnoy-sur-Deûle (59), commune du département du Nord (région Hauts-de-France) dans la métropole européenne de Lille, sur les bords de la Deûle. Tissu TPE artisanat et services de proximité, PME transport et logistique fluviale, commerces, professions libérales et activités liées au bassin d'emploi lillois. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Quesnoy-sur-Deûle (59), commune du département du Nord (région Hauts-de-France) dans la métropole européenne de Lille, sur les bords de la Deûle. Tissu TPE artisanat et services de proximité, PME transport et logistique fluviale, commerces, professions libérales et activités liées au bassin d'emploi lillois. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Quesnoy-sur-Deûle (59), commune du département du Nord (région Hauts-de-France) dans la métropole européenne de Lille, sur les bords de la Deûle. Tissu TPE artisanat et services de proximité, PME transport et logistique fluviale, commerces, professions libérales et activités liées au bassin d'emploi lillois. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quesnoy-sur-Deûle (59). Nous accompagnons tous types d'activités : TPE artisans et services de proximité, PME transport et logistique, commerçants, professions libérales et entreprises du bassin d'emploi de la métropole lilloise nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quesnoy-sur-Deûle (59). Nous accompagnons tous types d'activités : TPE artisans et services de proximité, PME transport et logistique, commerçants, professions libérales et entreprises du bassin d'emploi de la métropole lilloise nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quesnoy-sur-Deûle (59). Nous accompagnons tous types d'activités : TPE artisans et services de proximité, PME transport et logistique, commerçants, professions libérales et entreprises du bassin d'emploi de la métropole lilloise nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quesnoy-sur-Deûle (59). Nous accompagnons tous types d'activités : TPE artisans et services de proximité, PME transport et logistique, commerçants, professions libérales et entreprises du bassin d'emploi de la métropole lilloise nord.",
   ecosystemFr:
     "Quesnoy-sur-Deûle est une commune résidentielle et commerçante du nord de la métropole lilloise, traversée par la Deûle. Tissu TPE/PME artisanat, services, transport fluvial et logistique, commerces de centre-bourg, professions libérales. Proximité immédiate de Lille, Wambrechies et Marquette-lez-Lille. Accès A25 et A22, bassin d'emploi métropolitain lillois.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const QUESNOY_SUR_DEULE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Quesnoy-sur-Deûle ?",
-      a: "Oui, Axion-IA intervient à Quesnoy-sur-Deûle et dans tout le nord de la métropole lilloise (Wambrechies, Marquette-lez-Lille, Deûlémont, Verlinghem). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Quesnoy-sur-Deûle ?",
+      a: "Oui, Axion-IA.com intervient à Quesnoy-sur-Deûle et dans tout le nord de la métropole lilloise (Wambrechies, Marquette-lez-Lille, Deûlémont, Verlinghem). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels tarifs pour un audit IA à Quesnoy-sur-Deûle ?",
@@ -65,7 +65,7 @@ export const QUESNOY_SUR_DEULE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Quesnoy-sur-Deûle ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare Lille Flandres à 15 min, gare TGV Lille Europe à 18 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Quesnoy-sur-Deûle, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COUZEIX_COPY: VilleCopy = {
   pitchFr:
-    "Couzeix (87), commune résidentielle et dynamique du nord-ouest de l'agglomération de Limoges, est intégrée à Limoges Métropole. Tissu TPE artisans BTP, PME tertiaires, commerces, professions libérales, agriculture et services aux entreprises. Axion-IA accompagne entreprises et indépendants de l'agglo limougeaude nord-ouest.",
+    "Couzeix (87), commune résidentielle et dynamique du nord-ouest de l'agglomération de Limoges, est intégrée à Limoges Métropole. Tissu TPE artisans BTP, PME tertiaires, commerces, professions libérales, agriculture et services aux entreprises. Axion-IA.com accompagne entreprises et indépendants de l'agglo limougeaude nord-ouest.",
   pitchEn:
-    "Couzeix (87), commune résidentielle et dynamique du nord-ouest de l'agglomération de Limoges, est intégrée à Limoges Métropole. Tissu TPE artisans BTP, PME tertiaires, commerces, professions libérales, agriculture et services aux entreprises. Axion-IA accompagne entreprises et indépendants de l'agglo limougeaude nord-ouest.",
+    "Couzeix (87), commune résidentielle et dynamique du nord-ouest de l'agglomération de Limoges, est intégrée à Limoges Métropole. Tissu TPE artisans BTP, PME tertiaires, commerces, professions libérales, agriculture et services aux entreprises. Axion-IA.com accompagne entreprises et indépendants de l'agglo limougeaude nord-ouest.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Couzeix (87). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, commerçants, professions libérales, agriculteurs, indépendants et services aux entreprises de l'agglomération de Limoges nord-ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Couzeix (87). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, commerçants, professions libérales, agriculteurs, indépendants et services aux entreprises de l'agglomération de Limoges nord-ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Couzeix (87). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, commerçants, professions libérales, agriculteurs, indépendants et services aux entreprises de l'agglomération de Limoges nord-ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Couzeix (87). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, commerçants, professions libérales, agriculteurs, indépendants et services aux entreprises de l'agglomération de Limoges nord-ouest.",
   seoHook: "artisanat construction & tertiaires services",
   ecosystemFr:
     "Couzeix (10 195 hab) est une des communes les plus peuplées de Haute-Vienne, résidentielle et attractive au nord-ouest de Limoges. Proximité immédiate du centre-ville Limoges (10 min) et de la zone d'activités nord. Tissu PME tertiaires, TPE artisans BTP, commerces de proximité, professions libérales, agriculture périurbaine.",
@@ -48,8 +48,8 @@ export const COUZEIX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Couzeix et agglo Limoges nord ?",
-      a: "Oui, Axion-IA intervient à Couzeix et toute l'agglomération de Limoges nord-ouest (Rilhac-Rancon, Chaptelat, Verneuil-sur-Vienne, Nieul). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Couzeix et agglo Limoges nord ?",
+      a: "Oui, Axion-IA.com intervient à Couzeix et toute l'agglomération de Limoges nord-ouest (Rilhac-Rancon, Chaptelat, Verneuil-sur-Vienne, Nieul). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Couzeix ?",
@@ -65,7 +65,7 @@ export const COUZEIX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Couzeix ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Couzeix est desservie par le réseau STLC. Visio également possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Visio également possible.",
     },
   ],
 };

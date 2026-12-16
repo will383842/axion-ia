@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LARDY_COPY: VilleCopy = {
   pitchFr:
-    "Lardy (91), commune de l'Essonne dans la vallée de la Juine, à 38 km au sud-ouest de Paris. Cadre résidentiel rural, tissu TPE artisanales, commerces de proximité, PME tertiaires, agriculteurs, indépendants. Axion-IA couvre les activités professionnelles du bassin de la vallée de la Juine.",
+    "Lardy (91), commune de l'Essonne dans la vallée de la Juine, à 38 km au sud-ouest de Paris. Cadre résidentiel rural, tissu TPE artisanales, commerces de proximité, PME tertiaires, agriculteurs, indépendants. Axion-IA.com couvre les activités professionnelles du bassin de la vallée de la Juine.",
   pitchEn:
-    "Lardy (91), commune de l'Essonne dans la vallée de la Juine, à 38 km au sud-ouest de Paris. Cadre résidentiel rural, tissu TPE artisanales, commerces de proximité, PME tertiaires, agriculteurs, indépendants. Axion-IA couvre les activités professionnelles du bassin de la vallée de la Juine.",
+    "Lardy (91), commune de l'Essonne dans la vallée de la Juine, à 38 km au sud-ouest de Paris. Cadre résidentiel rural, tissu TPE artisanales, commerces de proximité, PME tertiaires, agriculteurs, indépendants. Axion-IA.com couvre les activités professionnelles du bassin de la vallée de la Juine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lardy (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, agriculteurs, indépendants et professions libérales de la vallée de la Juine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lardy (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, agriculteurs, indépendants et professions libérales de la vallée de la Juine.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lardy (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, agriculteurs, indépendants et professions libérales de la vallée de la Juine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lardy (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, agriculteurs, indépendants et professions libérales de la vallée de la Juine.",
   seoHook: "artisanat commerce & agriculture vallée",
   ecosystemFr:
     "Lardy est une commune résidentielle rurale dans la vallée de la Juine (Essonne), à 38 km au sud-ouest de Paris. Tissu TPE artisanales, commerces de proximité, exploitations agricoles, PME tertiaires, indépendants. Bassin d'emploi élargi vers Arpajon, Étampes et Brétigny-sur-Orge.",
@@ -48,8 +48,8 @@ export const LARDY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lardy et vallée de la Juine ?",
-      a: "Oui, Axion-IA intervient à Lardy et toute la vallée de la Juine (Arpajon, Étampes, Bouray-sur-Juine, Janville-sur-Juine). Consultants depuis Paris (45 min RER C).",
+      q: "Axion-IA.com intervient-il à Lardy et vallée de la Juine ?",
+      a: "Oui, Axion-IA.com intervient à Lardy et toute la vallée de la Juine (Arpajon, Étampes, Bouray-sur-Juine, Janville-sur-Juine). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE et artisans lardycois ?",
@@ -64,8 +64,8 @@ export const LARDY_COPY: VilleCopy = {
       a: "Oui, implémentation IA pour PME tertiaires du sud-Essonne depuis Lardy : CRM augmentés, classification documents, automatisations workflow. Tarifs publics, ROI chiffré contractuel.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ?",
-      a: "Nos consultants viennent de Paris en RER C (45 min Gare d'Austerlitz, gare de Lardy) ou en voiture par N20/A6 (50 min).",
+      q: "Comment se déroule une mission Axion-IA.com à Lardy ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

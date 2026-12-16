@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHARTRES_COPY: VilleCopy = {
   pitchFr:
-    "Chartres (28), préfecture d'Eure-et-Loir et ville de la cathédrale classée UNESCO, est la capitale de la Cosmetic Valley, premier pôle mondial de la parfumerie et de la cosmétique (Guerlain, Paco Rabanne, sous-traitants). Au cœur de la Beauce agricole, son tissu mêle PME industrielles, agroalimentaire et TPE de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME chartraines pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Chartres (28), préfecture d'Eure-et-Loir et ville de la cathédrale classée UNESCO, est la capitale de la Cosmetic Valley, premier pôle mondial de la parfumerie et de la cosmétique (Guerlain, Paco Rabanne, sous-traitants). Au cœur de la Beauce agricole, son tissu mêle PME industrielles, agroalimentaire et TPE de services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME chartraines pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   pitchEn:
-    "Chartres (28), préfecture d'Eure-et-Loir et ville de la cathédrale classée UNESCO, est la capitale de la Cosmetic Valley, premier pôle mondial de la parfumerie et de la cosmétique (Guerlain, Paco Rabanne, sous-traitants). Au cœur de la Beauce agricole, son tissu mêle PME industrielles, agroalimentaire et TPE de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME chartraines pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Chartres (28), préfecture d'Eure-et-Loir et ville de la cathédrale classée UNESCO, est la capitale de la Cosmetic Valley, premier pôle mondial de la parfumerie et de la cosmétique (Guerlain, Paco Rabanne, sous-traitants). Au cœur de la Beauce agricole, son tissu mêle PME industrielles, agroalimentaire et TPE de services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME chartraines pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chartres (28, Eure-et-Loir). Nous accompagnons en priorité les TPE, puis les PME du territoire : sous-traitants et façonniers de la Cosmetic Valley (parfum, cosmétique, packaging), agroalimentaire de la Beauce, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chartres (28, Eure-et-Loir). Nous accompagnons en priorité les TPE, puis les PME du territoire : sous-traitants et façonniers de la Cosmetic Valley (parfum, cosmétique, packaging), agroalimentaire de la Beauce, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chartres (28, Eure-et-Loir). Nous accompagnons en priorité les TPE, puis les PME du territoire : sous-traitants et façonniers de la Cosmetic Valley (parfum, cosmétique, packaging), agroalimentaire de la Beauce, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chartres (28, Eure-et-Loir). Nous accompagnons en priorité les TPE, puis les PME du territoire : sous-traitants et façonniers de la Cosmetic Valley (parfum, cosmétique, packaging), agroalimentaire de la Beauce, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "Cosmetic Valley & agro Beauce",
   ecosystemFr:
     "Chartres est le berceau de la Cosmetic Valley, premier cluster mondial de la parfumerie et de la cosmétique, qui fédère grands noms, façonniers, sous-traitants de packaging et laboratoires. Au cœur de la Beauce, la ville s'appuie aussi sur un puissant secteur agricole et agroalimentaire (céréales, transformation), un commerce de centre patrimonial dopé par le tourisme cathédrale, et un réseau dense de TPE et PME de services. La proximité parisienne renforce l'attractivité économique du bassin chartrain.",
@@ -53,7 +53,7 @@ export const CHARTRES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Chartres, le web et le SaaS ne s'adressent pas à un marché générique : ils servent un territoire à double polarité industrielle, où le siège mondial de la Cosmetic Valley est implanté sur le site même de la cathédrale et où Polepharma, premier cluster pharmaceutique d'Europe, a son siège rue de Loigny-la-Bataille. Façonniers et sous-traitants packaging gravitant autour de Parfums Christian Dior (2e site français, avenue Nicolas), Guerlain, Puig ou Reckitt Benckiser, sites pharma dans le sillage de l'investissement Novo Nordisk de 2,1 Md€, négoce agricole de la Beauce et commerces du centre patrimonial : Axion-IA conçoit pour eux des sites et plateformes SaaS augmentés par l'IA — UX/UI sur mesure, mobile, e-commerce multi-CMS et automatisations métier — avec code propriétaire, hébergement en Union européenne et conformité RGPD.",
+        hero: "À Chartres, le web et le SaaS ne s'adressent pas à un marché générique : ils servent un territoire à double polarité industrielle, où le siège mondial de la Cosmetic Valley est implanté sur le site même de la cathédrale et où Polepharma, premier cluster pharmaceutique d'Europe, a son siège rue de Loigny-la-Bataille. Façonniers et sous-traitants packaging gravitant autour de Parfums Christian Dior (2e site français, avenue Nicolas), Guerlain, Puig ou Reckitt Benckiser, sites pharma dans le sillage de l'investissement Novo Nordisk de 2,1 Md€, négoce agricole de la Beauce et commerces du centre patrimonial : Axion-IA.com conçoit pour eux des sites et plateformes SaaS augmentés par l'IA — UX/UI sur mesure, mobile, e-commerce multi-CMS et automatisations métier — avec code propriétaire, hébergement en Union européenne et conformité RGPD.",
         whyHere: [
           "La filière parfum-cosmétique structure la demande locale : façonniers et sous-traitants packaging de la Cosmetic Valley (Parfums Christian Dior avenue Nicolas, Guerlain, Puig/Paco Rabanne, Coty/Lancaster, Reckitt Benckiser) ont besoin de portails fournisseurs, de configurateurs de flacons et de fiches produit multilingues — pas d'une vitrine standard.",
           "La pharma chartraine impose des exigences propres : avec Polepharma (siège à Chartres, 53% de la production pharmaceutique française) et la montée en charge de Novo Nordisk, les sites et SaaS doivent gérer documentation réglementaire, traçabilité de lots et environnements à accès contrôlé.",
@@ -84,7 +84,7 @@ export const CHARTRES_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos équipes à l'administration du site ou de la plateforme, documentation remise, et passation complète. Vous gardez la propriété du code et des données : aucune dépendance durable à Axion-IA.",
+              "Formation de vos équipes à l'administration du site ou de la plateforme, documentation remise, et passation complète. Vous gardez la propriété du code et des données : aucune dépendance durable à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -136,10 +136,10 @@ export const CHARTRES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Vous gardez la propriété pleine du code et des données : hébergement en Union européenne par défaut, conformité RGPD, aucun verrou éditeur ni dépendance durable à Axion-IA. Nous concevons des sites et plateformes performants (chargement rapide, mobile-first) et formons vos équipes à les administrer en autonomie, que vous soyez façonnier de la Cosmetic Valley, site pharma du bassin chartrain, négociant de la Beauce ou commerce du centre patrimonial.",
+          "Devis remis à partir de 24 à 48 h selon la complexité. Vous gardez la propriété pleine du code et des données : hébergement en Union européenne par défaut, conformité RGPD, aucun verrou éditeur ni dépendance durable à Axion-IA.com. Nous concevons des sites et plateformes performants (chargement rapide, mobile-first) et formons vos équipes à les administrer en autonomie, que vous soyez façonnier de la Cosmetic Valley, site pharma du bassin chartrain, négociant de la Beauce ou commerce du centre patrimonial.",
       },
       en: {
-        hero: "In Chartres, web and SaaS work doesn't serve a generic market: it serves a dual industrial territory, where the global headquarters of Cosmetic Valley sits on the cathedral site itself and where Polepharma, Europe's leading pharmaceutical cluster, is headquartered on rue de Loigny-la-Bataille. For contract manufacturers and packaging subcontractors orbiting Parfums Christian Dior (its second French site, avenue Nicolas), Guerlain, Puig and Reckitt Benckiser, pharma sites in the wake of Novo Nordisk's €2.1bn investment, Beauce grain trading and the heritage town-centre retailers, Axion-IA builds AI-augmented sites and SaaS platforms — bespoke UX/UI, mobile, multi-CMS e-commerce and business automations — with proprietary code, European Union hosting and GDPR compliance.",
+        hero: "In Chartres, web and SaaS work doesn't serve a generic market: it serves a dual industrial territory, where the global headquarters of Cosmetic Valley sits on the cathedral site itself and where Polepharma, Europe's leading pharmaceutical cluster, is headquartered on rue de Loigny-la-Bataille. For contract manufacturers and packaging subcontractors orbiting Parfums Christian Dior (its second French site, avenue Nicolas), Guerlain, Puig and Reckitt Benckiser, pharma sites in the wake of Novo Nordisk's €2.1bn investment, Beauce grain trading and the heritage town-centre retailers, Axion-IA.com builds AI-augmented sites and SaaS platforms — bespoke UX/UI, mobile, multi-CMS e-commerce and business automations — with proprietary code, European Union hosting and GDPR compliance.",
         whyHere: [
           "The perfume-cosmetics sector shapes local demand: Cosmetic Valley contract manufacturers and packaging subcontractors (Parfums Christian Dior on avenue Nicolas, Guerlain, Puig/Paco Rabanne, Coty/Lancaster, Reckitt Benckiser) need supplier portals, bottle configurators and multilingual product sheets — not a stock showcase.",
           "Chartres pharma brings its own requirements: with Polepharma (headquartered in Chartres, 53% of French pharmaceutical output) and Novo Nordisk's ramp-up, sites and SaaS must handle regulatory documentation, batch traceability and access-controlled environments.",
@@ -170,7 +170,7 @@ export const CHARTRES_COPY: VilleCopy = {
           {
             step: "Handover and autonomy",
             detail:
-              "Training your teams to administer the site or platform, documentation delivered, and full handover. You keep ownership of the code and data: no lasting dependency on Axion-IA.",
+              "Training your teams to administer the site or platform, documentation delivered, and full handover. You keep ownership of the code and data: no lasting dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -222,15 +222,15 @@ export const CHARTRES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote provided from 24 to 48 hours depending on complexity. You keep full ownership of the code and data: European Union hosting by default, GDPR compliance, no vendor lock-in and no lasting dependency on Axion-IA. We build high-performance sites and platforms (fast loading, mobile-first) and train your teams to administer them autonomously, whether you are a Cosmetic Valley contract manufacturer, a pharma site in the Chartres basin, a Beauce trader or a heritage town-centre shop.",
+          "Quote provided from 24 to 48 hours depending on complexity. You keep full ownership of the code and data: European Union hosting by default, GDPR compliance, no vendor lock-in and no lasting dependency on Axion-IA.com. We build high-performance sites and platforms (fast loading, mobile-first) and train your teams to administer them autonomously, whether you are a Cosmetic Valley contract manufacturer, a pharma site in the Chartres basin, a Beauce trader or a heritage town-centre shop.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chartres et en Eure-et-Loir ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Chartres et des communes voisines : Lucé, Mainvilliers, Lèves, Le Coudray. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      q: "Axion-IA.com intervient-il à Chartres et en Eure-et-Loir ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Chartres et des communes voisines : Lucé, Mainvilliers, Lèves, Le Coudray. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les acteurs de la Cosmetic Valley ?",
@@ -246,7 +246,7 @@ export const CHARTRES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Chartres ?",
-      a: "Chartres est à environ 1h de Paris-Montparnasse en TER direct. Nous nous déplaçons sur site.",
+      a: "Nous intervenons sur place à Chartres, comme partout en France, ou à distance selon les phases de la mission.",
     },
     {
       q: "Proposez-vous un accompagnement individuel pour les dirigeants ?",

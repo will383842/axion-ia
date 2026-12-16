@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const BOURG_SAINT_ANDEOL_COPY: VilleCopy = {
   pitchFr:
-    "Bourg-Saint-Andéol (07, Ardèche) compte 7 661 habitants (recensement 2023) sur la rive droite du Rhône, face à Pierrelatte. La commune appartient à la Communauté de communes Du Rhône aux Gorges de l'Ardèche. Son tissu économique repose sur la viticulture (côtes-du-rhône), la production d'huile d'olive, le tourisme patrimonial (église romane Saint-Andéol, sarcophage paléochrétien, réplique grotte Chauvet à proximité) et un réseau dense de TPE artisans BTP, commerçants et services aux entreprises. Axion-IA accompagne les dirigeants bourguésans dans le déploiement d'IA opérationnelle pragmatique.",
+    "Bourg-Saint-Andéol (07, Ardèche) compte 7 661 habitants (recensement 2023) sur la rive droite du Rhône, face à Pierrelatte. La commune appartient à la Communauté de communes Du Rhône aux Gorges de l'Ardèche. Son tissu économique repose sur la viticulture (côtes-du-rhône), la production d'huile d'olive, le tourisme patrimonial (église romane Saint-Andéol, sarcophage paléochrétien, réplique grotte Chauvet à proximité) et un réseau dense de TPE artisans BTP, commerçants et services aux entreprises. Axion-IA.com accompagne les dirigeants bourguésans dans le déploiement d'IA opérationnelle pragmatique.",
   pitchEn:
-    "Bourg-Saint-Andéol (07, Ardèche) compte 7 661 habitants (recensement 2023) sur la rive droite du Rhône, face à Pierrelatte. La commune appartient à la Communauté de communes Du Rhône aux Gorges de l'Ardèche. Son tissu économique repose sur la viticulture (côtes-du-rhône), la production d'huile d'olive, le tourisme patrimonial (église romane Saint-Andéol, sarcophage paléochrétien, réplique grotte Chauvet à proximité) et un réseau dense de TPE artisans BTP, commerçants et services aux entreprises. Axion-IA accompagne les dirigeants bourguésans dans le déploiement d'IA opérationnelle pragmatique.",
+    "Bourg-Saint-Andéol (07, Ardèche) compte 7 661 habitants (recensement 2023) sur la rive droite du Rhône, face à Pierrelatte. La commune appartient à la Communauté de communes Du Rhône aux Gorges de l'Ardèche. Son tissu économique repose sur la viticulture (côtes-du-rhône), la production d'huile d'olive, le tourisme patrimonial (église romane Saint-Andéol, sarcophage paléochrétien, réplique grotte Chauvet à proximité) et un réseau dense de TPE artisans BTP, commerçants et services aux entreprises. Axion-IA.com accompagne les dirigeants bourguésans dans le déploiement d'IA opérationnelle pragmatique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle basé en France qui intervient à Bourg-Saint-Andéol (07) et dans tout le sud-Ardèche. Nous accompagnons en priorité les TPE et PME locales (viticulteurs côtes-du-rhône, oléiculteurs, artisans BTP, hôteliers, commerçants, acteurs du tourisme patrimonial) avec du code custom — sans no-code — adapté à leur réalité de terrain. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site ou visio, conformité RGPD systématique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle basé en France qui intervient à Bourg-Saint-Andéol (07) et dans tout le sud-Ardèche. Nous accompagnons en priorité les TPE et PME locales (viticulteurs côtes-du-rhône, oléiculteurs, artisans BTP, hôteliers, commerçants, acteurs du tourisme patrimonial) avec du code custom — sans no-code — adapté à leur réalité de terrain. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site ou visio, conformité RGPD systématique.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle basé en France qui intervient à Bourg-Saint-Andéol (07) et dans tout le sud-Ardèche. Nous accompagnons en priorité les TPE et PME locales (viticulteurs côtes-du-rhône, oléiculteurs, artisans BTP, hôteliers, commerçants, acteurs du tourisme patrimonial) avec du code custom — sans no-code — adapté à leur réalité de terrain. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site ou visio, conformité RGPD systématique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle basé en France qui intervient à Bourg-Saint-Andéol (07) et dans tout le sud-Ardèche. Nous accompagnons en priorité les TPE et PME locales (viticulteurs côtes-du-rhône, oléiculteurs, artisans BTP, hôteliers, commerçants, acteurs du tourisme patrimonial) avec du code custom — sans no-code — adapté à leur réalité de terrain. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site ou visio, conformité RGPD systématique.",
   seoHook: "viticulture, oléiculture & tourisme roman sud-ardèche",
   ecosystemFr:
-    "Bourg-Saint-Andéol s'inscrit dans la vallée du Rhône sud-Ardèche, à 43,74 km² et 2 600 h/an d'ensoleillement. L'économie locale combine viticulture côtes-du-rhône, oléiculture méditerranéenne, tourisme patrimonial (église romane XIIe, La Cascade pôle national arts du cirque) et un réseau de TPE artisanat BTP, commerces de proximité et services. Les communes limitrophes Pierrelatte, Saint-Marcel-d'Ardèche, Donzère, Gras, Bidon et Saint-Montan forment un bassin d'environ 30 000 habitants où Axion-IA peut intervenir.",
+    "Bourg-Saint-Andéol s'inscrit dans la vallée du Rhône sud-Ardèche, à 43,74 km² et 2 600 h/an d'ensoleillement. L'économie locale combine viticulture côtes-du-rhône, oléiculture méditerranéenne, tourisme patrimonial (église romane XIIe, La Cascade pôle national arts du cirque) et un réseau de TPE artisanat BTP, commerces de proximité et services. Les communes limitrophes Pierrelatte, Saint-Marcel-d'Ardèche, Donzère, Gras, Bidon et Saint-Montan forment un bassin d'environ 30 000 habitants où Axion-IA.com peut intervenir.",
   ecosystemEn:
-    "Bourg-Saint-Andéol s'inscrit dans la vallée du Rhône sud-Ardèche, à 43,74 km² et 2 600 h/an d'ensoleillement. L'économie locale combine viticulture côtes-du-rhône, oléiculture méditerranéenne, tourisme patrimonial (église romane XIIe, La Cascade pôle national arts du cirque) et un réseau de TPE artisanat BTP, commerces de proximité et services. Les communes limitrophes Pierrelatte, Saint-Marcel-d'Ardèche, Donzère, Gras, Bidon et Saint-Montan forment un bassin d'environ 30 000 habitants où Axion-IA peut intervenir.",
+    "Bourg-Saint-Andéol s'inscrit dans la vallée du Rhône sud-Ardèche, à 43,74 km² et 2 600 h/an d'ensoleillement. L'économie locale combine viticulture côtes-du-rhône, oléiculture méditerranéenne, tourisme patrimonial (église romane XIIe, La Cascade pôle national arts du cirque) et un réseau de TPE artisanat BTP, commerces de proximité et services. Les communes limitrophes Pierrelatte, Saint-Marcel-d'Ardèche, Donzère, Gras, Bidon et Saint-Montan forment un bassin d'environ 30 000 habitants où Axion-IA.com peut intervenir.",
   distancesFr: "Pierrelatte 15 min, Montélimar 30 min, Avignon 1h, Valence 1h, Lyon 2h.",
   distancesEn: "Pierrelatte 15 min, Montélimar 30 min, Avignon 1h, Valence 1h, Lyon 2h.",
   topSectorsNaf: [
@@ -49,19 +49,19 @@ export const BOURG_SAINT_ANDEOL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Bourg-Saint-Andéol ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Bourg-Saint-Andéol ?",
       a: "Le format collectif (1 journée) débute à {{price:intervention-4h|flat}} et l'Audit sur place à {{price:audit-flash|flat}}. Tarifs publics détaillés sur notre site.",
     },
     {
-      q: "Sous quel délai Axion-IA peut-il intervenir à Bourg-Saint-Andéol ?",
+      q: "Sous quel délai Axion-IA.com peut-il intervenir à Bourg-Saint-Andéol ?",
       a: "Nous intervenons généralement sous 5 à 10 jours ouvrés après signature du devis, selon la disponibilité de votre exploitation, chantier ou commerce. Visio possible sous 48-72h pour démarrer l'audit.",
     },
     {
       q: "Couvrez-vous les communes proches comme Pierrelatte, Saint-Marcel-d'Ardèche ou Donzère ?",
-      a: "Oui. Axion-IA couvre tout le sud-Ardèche et la rive gauche du Rhône : Pierrelatte (15 min), Saint-Marcel-d'Ardèche (10 min), Donzère (15 min), Gras, Bidon, Saint-Montan, ainsi que Viviers et Saint-Paul-Trois-Châteaux.",
+      a: "Oui. Axion-IA.com couvre tout le sud-Ardèche et la rive gauche du Rhône : Pierrelatte, Saint-Marcel-d'Ardèche, Donzère, Gras, Bidon, Saint-Montan, ainsi que Viviers et Saint-Paul-Trois-Châteaux.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Bourg-Saint-Andéol ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Bourg-Saint-Andéol ?",
       a: "Toutes nos implémentations IA respectent le RGPD : hébergement UE, traçabilité des traitements, minimisation des données, registre des traitements fourni. Nous évitons les outils no-code SaaS hors-UE non maîtrisables.",
     },
     {

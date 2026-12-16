@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const L_ILE_SAINT_DENIS_COPY: VilleCopy = {
   pitchFr:
-    "L'Île-Saint-Denis (93), seule commune-île de Seine-Saint-Denis posée sur la Seine entre Saint-Denis et Saint-Ouen, est engagée dans une mutation urbaine majeure avec son éco-quartier fluvial. Tissu de TPE créatives, artisans, PME de services et acteurs de l'économie circulaire. Axion-IA y mène ses missions auprès des organisations locales.",
+    "L'Île-Saint-Denis (93), seule commune-île de Seine-Saint-Denis posée sur la Seine entre Saint-Denis et Saint-Ouen, est engagée dans une mutation urbaine majeure avec son éco-quartier fluvial. Tissu de TPE créatives, artisans, PME de services et acteurs de l'économie circulaire. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "L'Île-Saint-Denis (93), seule commune-île de Seine-Saint-Denis posée sur la Seine entre Saint-Denis et Saint-Ouen, est engagée dans une mutation urbaine majeure avec son éco-quartier fluvial. Tissu de TPE créatives, artisans, PME de services et acteurs de l'économie circulaire. Axion-IA y mène ses missions auprès des organisations locales.",
+    "L'Île-Saint-Denis (93), seule commune-île de Seine-Saint-Denis posée sur la Seine entre Saint-Denis et Saint-Ouen, est engagée dans une mutation urbaine majeure avec son éco-quartier fluvial. Tissu de TPE créatives, artisans, PME de services et acteurs de l'économie circulaire. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Île-Saint-Denis (93). Nous accompagnons tous types d'activités : TPE créatives et artisanales, PME de services et économie circulaire, commerçants de proximité, professions libérales, acteurs culturels et associatifs de cette île fluviale en pleine transformation urbaine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Île-Saint-Denis (93). Nous accompagnons tous types d'activités : TPE créatives et artisanales, PME de services et économie circulaire, commerçants de proximité, professions libérales, acteurs culturels et associatifs de cette île fluviale en pleine transformation urbaine.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Île-Saint-Denis (93). Nous accompagnons tous types d'activités : TPE créatives et artisanales, PME de services et économie circulaire, commerçants de proximité, professions libérales, acteurs culturels et associatifs de cette île fluviale en pleine transformation urbaine.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Île-Saint-Denis (93). Nous accompagnons tous types d'activités : TPE créatives et artisanales, PME de services et économie circulaire, commerçants de proximité, professions libérales, acteurs culturels et associatifs de cette île fluviale en pleine transformation urbaine.",
   seoHook: "économie créative & économie circulaire",
   ecosystemFr:
     "L'Île-Saint-Denis, commune insulaire sur la Seine, connaît une transformation majeure avec l'éco-quartier fluvial et les aménagements liés aux grands événements sportifs. Tissu économique de TPE créatives (ateliers d'artistes, artisans), PME de services, acteurs de l'économie circulaire et du réemploi. Territoire Plaine Commune, dynamique Grand Paris.",
@@ -48,8 +48,8 @@ export const L_ILE_SAINT_DENIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à L'Île-Saint-Denis et Plaine Commune ?",
-      a: "Oui, Axion-IA intervient à L'Île-Saint-Denis et dans tout le territoire Plaine Commune (Saint-Denis, Saint-Ouen-sur-Seine, Épinay-sur-Seine, Villetaneuse). Nos consultants se déplacent depuis Paris (Gare du Nord à 20 min en RER D).",
+      q: "Axion-IA.com intervient-il à L'Île-Saint-Denis et Plaine Commune ?",
+      a: "Oui, Axion-IA.com intervient à L'Île-Saint-Denis et dans tout le territoire Plaine Commune (Saint-Denis, Saint-Ouen-sur-Seine, Épinay-sur-Seine, Villetaneuse). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs de l'économie circulaire sur l'île ?",
@@ -64,8 +64,8 @@ export const L_ILE_SAINT_DENIS_COPY: VilleCopy = {
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour une session de 4 heures sur site. Pour les audits approfondis (Audit Stratégique), comptez entre {{price:audit-cible-solo|num}} et {{price:audit-cible-avance}} selon le périmètre. Tarifs publics et transparents.",
     },
     {
-      q: "Comment accéder à L'Île-Saint-Denis pour une mission ?",
-      a: "Nos consultants accèdent à L'Île-Saint-Denis via le pont de l'Île-Saint-Denis depuis Saint-Denis (RER D, 10 min) ou Saint-Ouen (métro 14, 10 min). Intervention dans vos locaux, atelier pratique avec vos équipes. Sessions en visio également possibles.",
+      q: "Quel délai pour recevoir un devis à L'Île-Saint-Denis ?",
+      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JULIEN_LES_VILLAS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Julien-les-Villas (10), commune de l'Aube intégrée à l'agglomération troyenne, est une ville résidentielle dotée d'un tissu commercial et tertiaire dynamique. TPE/PME tertiaires, commerces de zone et de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saint-Julien-les-Villas (10), commune de l'Aube intégrée à l'agglomération troyenne, est une ville résidentielle dotée d'un tissu commercial et tertiaire dynamique. TPE/PME tertiaires, commerces de zone et de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Saint-Julien-les-Villas (10), commune de l'Aube intégrée à l'agglomération troyenne, est une ville résidentielle dotée d'un tissu commercial et tertiaire dynamique. TPE/PME tertiaires, commerces de zone et de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saint-Julien-les-Villas (10), commune de l'Aube intégrée à l'agglomération troyenne, est une ville résidentielle dotée d'un tissu commercial et tertiaire dynamique. TPE/PME tertiaires, commerces de zone et de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Julien-les-Villas (10). Nous accompagnons TPE et PME : sociétés tertiaires agglo Troyes, commerçants de zone, artisans BTP, services aux entreprises, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Julien-les-Villas (10). Nous accompagnons TPE et PME : sociétés tertiaires agglo Troyes, commerçants de zone, artisans BTP, services aux entreprises, professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Julien-les-Villas (10). Nous accompagnons TPE et PME : sociétés tertiaires agglo Troyes, commerçants de zone, artisans BTP, services aux entreprises, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Julien-les-Villas (10). Nous accompagnons TPE et PME : sociétés tertiaires agglo Troyes, commerçants de zone, artisans BTP, services aux entreprises, professions libérales. Audit sur place sur mesure.",
   seoHook: "tertiaires & commerce zone",
   ecosystemFr:
     "Saint-Julien-les-Villas est une commune résidentielle de l'agglomération Troyes Champagne Métropole (Aube). Tissu TPE/PME tertiaires, commerces de zone et de proximité, services aux entreprises, artisanat BTP, professions libérales adossés au bassin économique troyen.",
@@ -48,8 +48,8 @@ export const SAINT_JULIEN_LES_VILLAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Julien-les-Villas et agglo Troyes ?",
-      a: "Oui, Axion-IA intervient à Saint-Julien-les-Villas et toute l'agglomération Troyes Champagne Métropole. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Julien-les-Villas et agglo Troyes ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Julien-les-Villas et toute l'agglomération Troyes Champagne Métropole. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Saint-Julien-les-Villas  ?",
@@ -64,8 +64,8 @@ export const SAINT_JULIEN_LES_VILLAS_COPY: VilleCopy = {
       a: "Oui, devis intelligents, planning chantiers, automatisation administrative, gestion documentaire cabinets, facturation augmentée pour artisans et professionnels libéraux.",
     },
     {
-      q: "Comment accéder à Saint-Julien-les-Villas ?",
-      a: "Paris-Est à 1 h 30 (TER + TGV via Troyes). Autoroute A5 accessible en 5 min. Reims à 1 h 20.",
+      q: "Comment se déroule une mission à Saint-Julien-les-Villas ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Julien-les-Villas, comme partout en France, ou à distance.",
     },
   ],
 };

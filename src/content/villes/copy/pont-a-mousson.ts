@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONT_A_MOUSSON_COPY: VilleCopy = {
   pitchFr:
-    "Pont-à-Mousson (54), ville industrielle historique au bord de la Moselle en Meurthe-et-Moselle, est marquée par l'héritage de Saint-Gobain PAM (canalisations fonte) et l'abbaye des Prémontrés. Tissu TPE/PME industrie, métallurgie, sous-traitance, services, commerces de centre-ville. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Pont-à-Mousson (54), ville industrielle historique au bord de la Moselle en Meurthe-et-Moselle, est marquée par l'héritage de Saint-Gobain PAM (canalisations fonte) et l'abbaye des Prémontrés. Tissu TPE/PME industrie, métallurgie, sous-traitance, services, commerces de centre-ville. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Pont-à-Mousson (54), ville industrielle historique au bord de la Moselle en Meurthe-et-Moselle, est marquée par l'héritage de Saint-Gobain PAM (canalisations fonte) et l'abbaye des Prémontrés. Tissu TPE/PME industrie, métallurgie, sous-traitance, services, commerces de centre-ville. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Pont-à-Mousson (54), ville industrielle historique au bord de la Moselle en Meurthe-et-Moselle, est marquée par l'héritage de Saint-Gobain PAM (canalisations fonte) et l'abbaye des Prémontrés. Tissu TPE/PME industrie, métallurgie, sous-traitance, services, commerces de centre-ville. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-à-Mousson (54). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans métallurgie, commerces du centre-ville, professions de services et acteurs du tourisme patrimonial mussipontain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-à-Mousson (54). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans métallurgie, commerces du centre-ville, professions de services et acteurs du tourisme patrimonial mussipontain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-à-Mousson (54). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans métallurgie, commerces du centre-ville, professions de services et acteurs du tourisme patrimonial mussipontain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-à-Mousson (54). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans métallurgie, commerces du centre-ville, professions de services et acteurs du tourisme patrimonial mussipontain.",
   ecosystemFr:
     "Pont-à-Mousson est une ville industrielle historique sur la Moselle, entre Nancy et Metz, marquée par la fonderie Saint-Gobain PAM. Tissu TPE/PME industrie, métallurgie, sous-traitance, commerces centre-ville, artisanat, tourisme patrimonial (abbaye des Prémontrés).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PONT_A_MOUSSON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pont-à-Mousson ?",
-      a: "Oui, Axion-IA intervient à Pont-à-Mousson et dans le bassin entre Nancy et Metz (Dieulouard, Blénod-lès-Pont-à-Mousson, Atton). Consultants via gare SNCF Pont-à-Mousson ou A31.",
+      q: "Axion-IA.com intervient-il à Pont-à-Mousson ?",
+      a: "Oui, Axion-IA.com intervient à Pont-à-Mousson et dans le bassin entre Nancy et Metz (Dieulouard, Blénod-lès-Pont-à-Mousson, Atton).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitants ?",
@@ -65,7 +65,7 @@ export const PONT_A_MOUSSON_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Pont-à-Mousson ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pont-à-Mousson est desservie par sa gare SNCF (ligne Nancy–Metz) et l'autoroute A31, entre Nancy (30 min) et Metz (25 min).",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

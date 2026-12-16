@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JARNY_COPY: VilleCopy = {
   pitchFr:
-    "Jarny (54), commune du Pays Haut en Meurthe-et-Moselle, est un pôle de l'ancien bassin sidérurgique reconverti vers la logistique, l'industrie diversifiée et le commerce. Tissu TPE/PME industrie & sous-traitance, logistique, BTP, commerce, services. Axion-IA y intervient pour tous types d'activités.",
+    "Jarny (54), commune du Pays Haut en Meurthe-et-Moselle, est un pôle de l'ancien bassin sidérurgique reconverti vers la logistique, l'industrie diversifiée et le commerce. Tissu TPE/PME industrie & sous-traitance, logistique, BTP, commerce, services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Jarny (54), commune du Pays Haut en Meurthe-et-Moselle, est un pôle de l'ancien bassin sidérurgique reconverti vers la logistique, l'industrie diversifiée et le commerce. Tissu TPE/PME industrie & sous-traitance, logistique, BTP, commerce, services. Axion-IA y intervient pour tous types d'activités.",
+    "Jarny (54), commune du Pays Haut en Meurthe-et-Moselle, est un pôle de l'ancien bassin sidérurgique reconverti vers la logistique, l'industrie diversifiée et le commerce. Tissu TPE/PME industrie & sous-traitance, logistique, BTP, commerce, services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jarny (54). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique, sous-traitants, artisans BTP, commerçants et services du Pays Haut.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jarny (54). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique, sous-traitants, artisans BTP, commerçants et services du Pays Haut.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jarny (54). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique, sous-traitants, artisans BTP, commerçants et services du Pays Haut.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jarny (54). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique, sous-traitants, artisans BTP, commerçants et services du Pays Haut.",
   ecosystemFr:
     "Jarny est une commune du Pays Haut nord-meurthe-et-mosellan, ancien bassin sidérurgique reconverti vers la logistique, l'industrie diversifiée et le commerce. Son tissu économique mêle PME industrielles, plateformes logistiques, sous-traitance, BTP, commerce de proximité et services. Gare TER, axe Metz-Verdun, A4 et A30 à proximité.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const JARNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Jarny et au Pays Haut ?",
-      a: "Oui, Axion-IA intervient à Jarny et tout le Pays Haut (Val de Briey, Conflans-en-Jarnisy, Homécourt, Joeuf, Auboué). Consultants depuis Metz (30 min) et Nancy (45 min).",
+      q: "Axion-IA.com intervient-il à Jarny et au Pays Haut ?",
+      a: "Oui, Axion-IA.com intervient à Jarny et tout le Pays Haut (Val de Briey, Conflans-en-Jarnisy, Homécourt, Joeuf, Auboué). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrie et plateformes logistiques de Jarny ?",
@@ -65,7 +65,7 @@ export const JARNY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Jarny ?",
-      a: "Nos consultants interviennent depuis Metz (30 min) ou Nancy (45 min). Missions sur site dans vos ateliers, entrepôts logistiques, chantiers ou commerces.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans vos ateliers, entrepôts logistiques, chantiers ou commerces.",
     },
   ],
 };

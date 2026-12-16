@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COURTHEZON_COPY: VilleCopy = {
   pitchFr:
-    "Courthézon (84), commune viticole du Vaucluse rhodanien aux portes de Châteauneuf-du-Pape, conjugue viticulture prestigieuse AOC Châteauneuf-du-Pape et Côtes du Rhône, tissu artisanal rural et fonction périurbaine d'Orange. TPE artisans, vignerons AOC, PME tourisme oenologique, commerces et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Courthézon (84), commune viticole du Vaucluse rhodanien aux portes de Châteauneuf-du-Pape, conjugue viticulture prestigieuse AOC Châteauneuf-du-Pape et Côtes du Rhône, tissu artisanal rural et fonction périurbaine d'Orange. TPE artisans, vignerons AOC, PME tourisme oenologique, commerces et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Courthézon (84), commune viticole du Vaucluse rhodanien aux portes de Châteauneuf-du-Pape, conjugue viticulture prestigieuse AOC Châteauneuf-du-Pape et Côtes du Rhône, tissu artisanal rural et fonction périurbaine d'Orange. TPE artisans, vignerons AOC, PME tourisme oenologique, commerces et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Courthézon (84), commune viticole du Vaucluse rhodanien aux portes de Châteauneuf-du-Pape, conjugue viticulture prestigieuse AOC Châteauneuf-du-Pape et Côtes du Rhône, tissu artisanal rural et fonction périurbaine d'Orange. TPE artisans, vignerons AOC, PME tourisme oenologique, commerces et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courthézon (84). Nous accompagnons TPE artisans, vignerons AOC Châteauneuf-du-Pape et Côtes du Rhône, PME tourisme oenologique, commerces et professions libérales du Vaucluse rhodanien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courthézon (84). Nous accompagnons TPE artisans, vignerons AOC Châteauneuf-du-Pape et Côtes du Rhône, PME tourisme oenologique, commerces et professions libérales du Vaucluse rhodanien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courthézon (84). Nous accompagnons TPE artisans, vignerons AOC Châteauneuf-du-Pape et Côtes du Rhône, PME tourisme oenologique, commerces et professions libérales du Vaucluse rhodanien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courthézon (84). Nous accompagnons TPE artisans, vignerons AOC Châteauneuf-du-Pape et Côtes du Rhône, PME tourisme oenologique, commerces et professions libérales du Vaucluse rhodanien. Audit sur place sur mesure.",
   seoHook: "aoc châteauneuf-du-",
   ecosystemFr:
     "Courthézon est positionnée dans le Vaucluse rhodanien, aux portes de Châteauneuf-du-Pape, entre Orange et Avignon. Son économie repose principalement sur la viticulture prestigieuse (AOC Châteauneuf-du-Pape, Côtes du Rhône, Côtes du Rhône Villages), les TPE artisans (BTP, métiers d'art viticole), les PME oenotouristiques et hôtellerie-restauration, les commerces de centre-bourg et professions libérales.",
@@ -48,8 +48,8 @@ export const COURTHEZON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Courthézon et autour de Châteauneuf-du-Pape ?",
-      a: "Oui, Axion-IA intervient à Courthézon et autour de Châteauneuf-du-Pape (Bédarrides, Sorgues, Orange, Avignon). Proximité immédiate du bassin rhodanien via A7 et D907.",
+      q: "Axion-IA.com intervient-il à Courthézon et autour de Châteauneuf-du-Pape ?",
+      a: "Oui, Axion-IA.com intervient à Courthézon et autour de Châteauneuf-du-Pape (Bédarrides, Sorgues, Orange, Avignon). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Tarifs audit IA à Courthézon  : quel budget prévoir ?",
@@ -64,8 +64,8 @@ export const COURTHEZON_COPY: VilleCopy = {
       a: "Oui, nous intervenons en oenotourisme sur gestion des réservations, agents conversationnels multilingues, content marketing terroir, e-réputation, optimisation Google Business et création d'expériences oenotouristiques.",
     },
     {
-      q: "Comment se déplace Axion-IA à Courthézon ?",
-      a: "Courthézon est à 10 min d'Orange et 25 min d'Avignon via A7 et D907. Nos consultants se déplacent dans vos domaines et locaux.",
+      q: "Comment se déroule une mission à Courthézon ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Courthézon, comme partout en France, ou à distance.",
     },
   ],
 };

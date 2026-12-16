@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FEYTIAT_COPY: VilleCopy = {
   pitchFr:
-    "Feytiat (87), commune dynamique du sud de l'agglomération de Limoges, est intégrée à Limoges Métropole. Zone d'activités Ester Technopole à proximité, tissu TPE artisans, PME tertiaires et technologiques, commerces, professions libérales et services. Axion-IA y intervient pour tous types d'activités de l'agglo limougeaude sud.",
+    "Feytiat (87), commune dynamique du sud de l'agglomération de Limoges, est intégrée à Limoges Métropole. Zone d'activités Ester Technopole à proximité, tissu TPE artisans, PME tertiaires et technologiques, commerces, professions libérales et services. Axion-IA.com y intervient pour tous types d'activités de l'agglo limougeaude sud.",
   pitchEn:
-    "Feytiat (87), commune dynamique du sud de l'agglomération de Limoges, est intégrée à Limoges Métropole. Zone d'activités Ester Technopole à proximité, tissu TPE artisans, PME tertiaires et technologiques, commerces, professions libérales et services. Axion-IA y intervient pour tous types d'activités de l'agglo limougeaude sud.",
+    "Feytiat (87), commune dynamique du sud de l'agglomération de Limoges, est intégrée à Limoges Métropole. Zone d'activités Ester Technopole à proximité, tissu TPE artisans, PME tertiaires et technologiques, commerces, professions libérales et services. Axion-IA.com y intervient pour tous types d'activités de l'agglo limougeaude sud.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Feytiat (87). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires et technologiques, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération de Limoges sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Feytiat (87). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires et technologiques, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération de Limoges sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Feytiat (87). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires et technologiques, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération de Limoges sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Feytiat (87). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires et technologiques, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération de Limoges sud.",
   seoHook: "technologiques r&d & tertiaires services",
   ecosystemFr:
     "Feytiat (6 176 hab) est une commune résidentielle et économique au sud de Limoges, intégrée à Limoges Métropole. Proximité d'Ester Technopole (pôle tech/recherche), zones d'activités sud. Tissu PME tertiaires et tech, TPE artisans, commerces de proximité, professions libérales. Cadre périurbain attractif entre ville et campagne limousine.",
@@ -48,8 +48,8 @@ export const FEYTIAT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Feytiat et agglo Limoges sud ?",
-      a: "Oui, Axion-IA intervient à Feytiat et toute l'agglomération de Limoges sud (Condat-sur-Vienne, Solignac, Eyjeaux, Le Vigen). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Feytiat et agglo Limoges sud ?",
+      a: "Oui, Axion-IA.com intervient à Feytiat et toute l'agglomération de Limoges sud (Condat-sur-Vienne, Solignac, Eyjeaux, Le Vigen). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Feytiat ?",
@@ -65,7 +65,7 @@ export const FEYTIAT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Feytiat ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Feytiat est desservie par le réseau STLC. Visio également possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Visio également possible.",
     },
   ],
 };

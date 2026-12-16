@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ONNAING_COPY: VilleCopy = {
   pitchFr:
-    "Onnaing (59), commune de l'agglomération de Valenciennes abritant l'usine Toyota et le pôle automobile du Hainaut-Cambrésis. Tissu économique : TPE et PME de la sous-traitance automobile, équipementiers, logistique industrielle, services aux entreprises, commerce et artisanat local. Axion-IA couvre les activités professionnelles du bassin du pôle industriel valenciennois et automobile.",
+    "Onnaing (59), commune de l'agglomération de Valenciennes abritant l'usine Toyota et le pôle automobile du Hainaut-Cambrésis. Tissu économique : TPE et PME de la sous-traitance automobile, équipementiers, logistique industrielle, services aux entreprises, commerce et artisanat local. Axion-IA.com couvre les activités professionnelles du bassin du pôle industriel valenciennois et automobile.",
   pitchEn:
-    "Onnaing (59), commune de l'agglomération de Valenciennes abritant l'usine Toyota et le pôle automobile du Hainaut-Cambrésis. Tissu économique : TPE et PME de la sous-traitance automobile, équipementiers, logistique industrielle, services aux entreprises, commerce et artisanat local. Axion-IA couvre les activités professionnelles du bassin du pôle industriel valenciennois et automobile.",
+    "Onnaing (59), commune de l'agglomération de Valenciennes abritant l'usine Toyota et le pôle automobile du Hainaut-Cambrésis. Tissu économique : TPE et PME de la sous-traitance automobile, équipementiers, logistique industrielle, services aux entreprises, commerce et artisanat local. Axion-IA.com couvre les activités professionnelles du bassin du pôle industriel valenciennois et automobile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Onnaing (59). Nous accompagnons TPE et PME : sous-traitants automobile et équipementiers du pôle Toyota, logisticiens industriels, prestataires de services aux entreprises, commerçants et artisans de l'agglo valenciennoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Onnaing (59). Nous accompagnons TPE et PME : sous-traitants automobile et équipementiers du pôle Toyota, logisticiens industriels, prestataires de services aux entreprises, commerçants et artisans de l'agglo valenciennoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Onnaing (59). Nous accompagnons TPE et PME : sous-traitants automobile et équipementiers du pôle Toyota, logisticiens industriels, prestataires de services aux entreprises, commerçants et artisans de l'agglo valenciennoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Onnaing (59). Nous accompagnons TPE et PME : sous-traitants automobile et équipementiers du pôle Toyota, logisticiens industriels, prestataires de services aux entreprises, commerçants et artisans de l'agglo valenciennoise.",
   seoHook: "frontalier belge",
   ecosystemFr:
     "Onnaing est une commune de l'agglomération de Valenciennes, connue pour abriter l'usine Toyota (Yaris) et un écosystème de sous-traitance automobile du Hainaut. L'économie locale gravite autour de la sous-traitance auto et des équipementiers, de la logistique industrielle (plateformes d'approvisionnement just-in-time), des services aux entreprises du pôle industriel, du commerce local et de l'artisanat. Territoire industriel dynamique avec fort tissu de TPE et PME fournisseurs de la filière automobile.",
@@ -48,8 +48,8 @@ export const ONNAING_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Onnaing et dans l'agglo valenciennoise ?",
-      a: "Oui, Axion-IA intervient à Onnaing et dans toute l'agglomération de Valenciennes (Petite-Forêt, Bruay-sur-l'Escaut, Anzin, Saint-Amand-les-Eaux, Denain), incluant les zones industrielles automobiles et la frontière belge (Quiévrain, 10 min). Nos consultants couvrent l'ensemble du bassin valenciennois.",
+      q: "Axion-IA.com intervient-il à Onnaing et dans l'agglo valenciennoise ?",
+      a: "Oui, Axion-IA.com intervient à Onnaing et dans toute l'agglomération de Valenciennes (Petite-Forêt, Bruay-sur-l'Escaut, Anzin, Saint-Amand-les-Eaux, Denain), incluant les zones industrielles automobiles et la frontière belge. Nos consultants couvrent l'ensemble du bassin valenciennois.",
     },
     {
       q: "Accompagnez-vous les sous-traitants automobile à Onnaing ?",
@@ -57,7 +57,7 @@ export const ONNAING_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Onnaing  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pôle automobile valenciennois, il identifie les cas d'usage IA à fort ROI pour votre activité (sous-traitance auto, équipement, logistique, services industriels). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pôle automobile valenciennois, il identifie les cas d'usage IA à fort ROI pour votre activité (sous-traitance auto, équipement, logistique, services industriels). Tarifs publics, sans engagement.",
     },
     {
       q: "L'IA est-elle utile pour la logistique industrielle just-in-time ?",
@@ -65,7 +65,7 @@ export const ONNAING_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Onnaing ?",
-      a: "Nos consultants interviennent à Onnaing depuis Valenciennes (10 min) ou Lille (50 min A23). Intervention sur site dans votre usine, atelier, entrepôt logistique ou en visio. Proximité A2 Paris-Bruxelles et pôle Toyota.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre usine, atelier, entrepôt logistique ou en visio, y compris auprès des sous-traitants du pôle Toyota.",
     },
   ],
 };

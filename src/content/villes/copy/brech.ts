@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const BRECH_COPY: VilleCopy = {
   pitchFr:
-    "Brech (56), commune du pays d'Auray aux portes du sanctuaire de Sainte-Anne-d'Auray, s'appuie sur un tissu économique mêlant tourisme religieux, artisanat, agriculture et services de proximité. TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales composent son économie. Axion-IA accompagne tout le tissu professionnel local du pays d'Auray.",
+    "Brech (56), commune du pays d'Auray aux portes du sanctuaire de Sainte-Anne-d'Auray, s'appuie sur un tissu économique mêlant tourisme religieux, artisanat, agriculture et services de proximité. TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales composent son économie. Axion-IA.com accompagne tout le tissu professionnel local du pays d'Auray.",
   pitchEn:
-    "Brech (56), commune du pays d'Auray aux portes du sanctuaire de Sainte-Anne-d'Auray, s'appuie sur un tissu économique mêlant tourisme religieux, artisanat, agriculture et services de proximité. TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales composent son économie. Axion-IA accompagne tout le tissu professionnel local du pays d'Auray.",
+    "Brech (56), commune du pays d'Auray aux portes du sanctuaire de Sainte-Anne-d'Auray, s'appuie sur un tissu économique mêlant tourisme religieux, artisanat, agriculture et services de proximité. TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales composent son économie. Axion-IA.com accompagne tout le tissu professionnel local du pays d'Auray.",
   seoHook: "tourisme, artisanat & agriculture",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brech (56). Nous accompagnons tous types d'activités : TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales du pays d'Auray. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brech (56). Nous accompagnons tous types d'activités : TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales du pays d'Auray. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brech (56). Nous accompagnons tous types d'activités : TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales du pays d'Auray. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brech (56). Nous accompagnons tous types d'activités : TPE artisanales, PME touristiques, commerces, exploitants agricoles et professions libérales du pays d'Auray. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Brech est une commune résidentielle et rurale du pays d'Auray, connue pour sa proximité avec le pèlerinage de Sainte-Anne-d'Auray, premier lieu de pèlerinage breton. L'économie locale repose sur le tourisme religieux et culturel, l'agriculture (élevage, maraîchage), l'artisanat BTP, les services aux particuliers et le commerce. La proximité d'Auray et du golfe du Morbihan renforce l'attractivité économique du secteur.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BRECH_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Brech et dans le pays d'Auray ?",
-      a: "Oui, Axion-IA intervient à Brech et dans tout le pays d'Auray (Auray, Sainte-Anne-d'Auray, Pluneret, Ploemel, Carnac). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Brech et dans le pays d'Auray ?",
+      a: "Oui, Axion-IA.com intervient à Brech et dans tout le pays d'Auray (Auray, Sainte-Anne-d'Auray, Pluneret, Ploemel, Carnac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les TPE et PME touristiques de Brech ?",
@@ -57,15 +57,15 @@ export const BRECH_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Brech  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME brécharoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME brécharoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles autour de Brech ?",
       a: "Oui, nous accompagnons les exploitants agricoles du pays d'Auray sur leurs cas IA : suivi parcellaire, prévision météo-récolte, gestion troupeau augmentée, automatisation commandes fournisseurs et traçabilité produits. Adapté aux exploitations de toutes tailles.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Brech ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Brech ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      q: "Comment se déroule une mission Axion-IA.com à Brech ?",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Brech ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

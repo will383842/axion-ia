@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MORANGIS_COPY: VilleCopy = {
   pitchFr:
-    "Morangis (91), commune de l'Essonne proche de l'aéroport Paris-Orly, dispose de zones d'activités économiques dynamiques. Tissu logistique et transport aérien, PME industrielles, TPE artisanat BTP, commerces, services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Morangis (91), commune de l'Essonne proche de l'aéroport Paris-Orly, dispose de zones d'activités économiques dynamiques. Tissu logistique et transport aérien, PME industrielles, TPE artisanat BTP, commerces, services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Morangis (91), commune de l'Essonne proche de l'aéroport Paris-Orly, dispose de zones d'activités économiques dynamiques. Tissu logistique et transport aérien, PME industrielles, TPE artisanat BTP, commerces, services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Morangis (91), commune de l'Essonne proche de l'aéroport Paris-Orly, dispose de zones d'activités économiques dynamiques. Tissu logistique et transport aérien, PME industrielles, TPE artisanat BTP, commerces, services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morangis (91). Nous accompagnons TPE et PME : entreprises logistique et transport zone Orly, PME industrielles, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morangis (91). Nous accompagnons TPE et PME : entreprises logistique et transport zone Orly, PME industrielles, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morangis (91). Nous accompagnons TPE et PME : entreprises logistique et transport zone Orly, PME industrielles, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morangis (91). Nous accompagnons TPE et PME : entreprises logistique et transport zone Orly, PME industrielles, artisans BTP, commerçants de proximité, prestataires services aux entreprises. Audit sur place sur mesure.",
   seoHook: "logistique transport & industrielles",
   ecosystemFr:
     "Morangis est une commune de l'Essonne proche d'Orly, avec des zones d'activités orientées logistique, transport et industrie. Tissu logistique aéroportuaire, PME industrielles, TPE artisanat BTP, commerces de proximité, services aux entreprises.",
@@ -48,8 +48,8 @@ export const MORANGIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Morangis et zone Orly ?",
-      a: "Oui, Axion-IA intervient à Morangis et toute la zone Orly (aéroport à 5 min, Chilly-Mazarin à 5 min, Massy TGV à 15 min, Paris centre à 25 min).",
+      q: "Axion-IA.com intervient-il à Morangis et zone Orly ?",
+      a: "Oui. Nous intervenons à Morangis et dans toute la zone Orly (Orly, Chilly-Mazarin, Massy).",
     },
     {
       q: "Travaillez-vous avec les entreprises de logistique aéroportuaire ?",
@@ -64,8 +64,8 @@ export const MORANGIS_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Massy ?",
-      a: "Aéroport Paris-Orly (5 min). Massy TGV (15 min). Paris centre (25 min). Coûts de déplacement à part, tarification transparente.",
+      q: "Comment se déroule une mission Axion-IA.com à Morangis ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

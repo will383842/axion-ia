@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SEICHAMPS_COPY: VilleCopy = {
   pitchFr:
-    "Seichamps (54), commune périurbaine résidentielle à l'est de Nancy en Meurthe-et-Moselle, combine habitat pavillonnaire, tissu commercial de proximité et services. Tissu TPE/PME commerces, artisans, services aux particuliers, professions libérales, BTP. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Seichamps (54), commune périurbaine résidentielle à l'est de Nancy en Meurthe-et-Moselle, combine habitat pavillonnaire, tissu commercial de proximité et services. Tissu TPE/PME commerces, artisans, services aux particuliers, professions libérales, BTP. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Seichamps (54), commune périurbaine résidentielle à l'est de Nancy en Meurthe-et-Moselle, combine habitat pavillonnaire, tissu commercial de proximité et services. Tissu TPE/PME commerces, artisans, services aux particuliers, professions libérales, BTP. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Seichamps (54), commune périurbaine résidentielle à l'est de Nancy en Meurthe-et-Moselle, combine habitat pavillonnaire, tissu commercial de proximité et services. Tissu TPE/PME commerces, artisans, services aux particuliers, professions libérales, BTP. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Seichamps (54). Nous accompagnons tous types d'activités : TPE/PME commerces de proximité, artisans, services aux particuliers, professions libérales et acteurs du BTP seichampois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Seichamps (54). Nous accompagnons tous types d'activités : TPE/PME commerces de proximité, artisans, services aux particuliers, professions libérales et acteurs du BTP seichampois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Seichamps (54). Nous accompagnons tous types d'activités : TPE/PME commerces de proximité, artisans, services aux particuliers, professions libérales et acteurs du BTP seichampois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Seichamps (54). Nous accompagnons tous types d'activités : TPE/PME commerces de proximité, artisans, services aux particuliers, professions libérales et acteurs du BTP seichampois.",
   ecosystemFr:
     "Seichamps est une commune périurbaine résidentielle à l'est immédiat de Nancy, à dominante pavillonnaire. Tissu TPE/PME commerces de proximité, artisans, services aux particuliers, professions libérales, santé, BTP, dynamique familiale.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SEICHAMPS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Seichamps ?",
-      a: "Oui, Axion-IA intervient à Seichamps et dans les communes de l'est nancéien (Saulxures-lès-Nancy, Pulnoy, Essey-lès-Nancy, Tomblaine). Consultants via autoroute A33 ou gare SNCF Nancy.",
+      q: "Axion-IA.com intervient-il à Seichamps ?",
+      a: "Oui, Axion-IA.com intervient à Seichamps et dans les communes de l'est nancéien (Saulxures-lès-Nancy, Pulnoy, Essey-lès-Nancy, Tomblaine).",
     },
     {
       q: "Travaillez-vous avec les commerces et artisans seichampois ?",
@@ -65,7 +65,7 @@ export const SEICHAMPS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Seichamps ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Seichamps, à l'est immédiat de Nancy, est desservie par l'autoroute A33 et à 10 min de la gare SNCF de Nancy.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

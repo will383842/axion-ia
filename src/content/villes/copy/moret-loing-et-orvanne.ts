@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MORET_LOING_ET_ORVANNE_COPY: VilleCopy = {
   pitchFr:
-    "Moret-Loing-et-Orvanne (77), commune nouvelle creee en 2017, reunit la cite medievale de Moret-sur-Loing (ville des impressionnistes, Sisley) et les bourgs d'Ecuelles, Episy et Orvanne. Tissu TPE/PME tourisme patrimonial, artisanat d'art, commerce, agriculture, services. Axion-IA y intervient pour tous types d'activites.",
+    "Moret-Loing-et-Orvanne (77), commune nouvelle creee en 2017, reunit la cite medievale de Moret-sur-Loing (ville des impressionnistes, Sisley) et les bourgs d'Ecuelles, Episy et Orvanne. Tissu TPE/PME tourisme patrimonial, artisanat d'art, commerce, agriculture, services. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Moret-Loing-et-Orvanne (77), commune nouvelle creee en 2017, reunit la cite medievale de Moret-sur-Loing (ville des impressionnistes, Sisley) et les bourgs d'Ecuelles, Episy et Orvanne. Tissu TPE/PME tourisme patrimonial, artisanat d'art, commerce, agriculture, services. Axion-IA y intervient pour tous types d'activites.",
+    "Moret-Loing-et-Orvanne (77), commune nouvelle creee en 2017, reunit la cite medievale de Moret-sur-Loing (ville des impressionnistes, Sisley) et les bourgs d'Ecuelles, Episy et Orvanne. Tissu TPE/PME tourisme patrimonial, artisanat d'art, commerce, agriculture, services. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Moret-Loing-et-Orvanne (77). Nous accompagnons TPE et PME : acteurs du tourisme patrimonial et culturel (cite medievale, impressionnistes), artisans d'art, commercants, agriculteurs et prestataires de services du sud Seine-et-Marne. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Moret-Loing-et-Orvanne (77). Nous accompagnons TPE et PME : acteurs du tourisme patrimonial et culturel (cite medievale, impressionnistes), artisans d'art, commercants, agriculteurs et prestataires de services du sud Seine-et-Marne. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Moret-Loing-et-Orvanne (77). Nous accompagnons TPE et PME : acteurs du tourisme patrimonial et culturel (cite medievale, impressionnistes), artisans d'art, commercants, agriculteurs et prestataires de services du sud Seine-et-Marne. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Moret-Loing-et-Orvanne (77). Nous accompagnons TPE et PME : acteurs du tourisme patrimonial et culturel (cite medievale, impressionnistes), artisans d'art, commercants, agriculteurs et prestataires de services du sud Seine-et-Marne. Audit sur place des {{price:audit-flash|flat}}.",
   seoHook: "tourisme patrimonial & artisanat d'art",
   ecosystemFr:
     "Moret-Loing-et-Orvanne est une commune nouvelle (2017) du sud Seine-et-Marne, dont le coeur historique est la cite medievale de Moret-sur-Loing, celebre pour les peintres impressionnistes (Alfred Sisley). Tourisme patrimonial, artisanat d'art (sucre d'orge de Moret), commerce de proximite, agriculture et services composent le tissu economique local.",
@@ -48,8 +48,8 @@ export const MORET_LOING_ET_ORVANNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Moret-Loing-et-Orvanne et ses environs ?",
-      a: "Oui, Axion-IA intervient a Moret-Loing-et-Orvanne et dans tout le sud Seine-et-Marne (Fontainebleau a 10 min, Nemours a 10 min, Montereau a 15 min). Paris a 1h10, gare Transilien R a Moret-Veneux-les-Sablons.",
+      q: "Axion-IA.com intervient-il a Moret-Loing-et-Orvanne et ses environs ?",
+      a: "Oui, Axion-IA.com intervient a Moret-Loing-et-Orvanne et dans tout le sud Seine-et-Marne.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial et culturel ?",

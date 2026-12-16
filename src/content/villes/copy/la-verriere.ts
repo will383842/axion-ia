@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_VERRIERE_COPY: VilleCopy = {
   pitchFr:
-    "La Verrière (78), commune résidentielle de la communauté d'agglomération de Saint-Quentin-en-Yvelines, au cœur des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et prestataires liés au bassin d'emploi SQY. Axion-IA opère sur l'ensemble des activités professionnelles locales du sud des Yvelines.",
+    "La Verrière (78), commune résidentielle de la communauté d'agglomération de Saint-Quentin-en-Yvelines, au cœur des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et prestataires liés au bassin d'emploi SQY. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du sud des Yvelines.",
   pitchEn:
-    "La Verrière (78), commune résidentielle de la communauté d'agglomération de Saint-Quentin-en-Yvelines, au cœur des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et prestataires liés au bassin d'emploi SQY. Axion-IA opère sur l'ensemble des activités professionnelles locales du sud des Yvelines.",
+    "La Verrière (78), commune résidentielle de la communauté d'agglomération de Saint-Quentin-en-Yvelines, au cœur des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et prestataires liés au bassin d'emploi SQY. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du sud des Yvelines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verrière (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle intégrée au pôle économique de Saint-Quentin-en-Yvelines. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verrière (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle intégrée au pôle économique de Saint-Quentin-en-Yvelines. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verrière (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle intégrée au pôle économique de Saint-Quentin-en-Yvelines. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verrière (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle intégrée au pôle économique de Saint-Quentin-en-Yvelines. Audit sur place sur mesure.",
   seoHook: "services aux & commerce proximité",
   ecosystemFr:
     "La Verrière est une commune résidentielle de Saint-Quentin-en-Yvelines, bénéficiant de la dynamique économique de ce pôle majeur francilien. Tissu local : TPE artisans bâtiment, commerces de proximité, PME de services, professions libérales, prestataires tertiaires. Communes voisines : Trappes, Élancourt, Coignières, Le Mesnil-Saint-Denis, Maurepas.",
@@ -48,8 +48,8 @@ export const LA_VERRIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Verrière ?",
-      a: "Oui, Axion-IA intervient à La Verrière et dans tout le bassin de Saint-Quentin-en-Yvelines (Trappes, Élancourt, Maurepas, Coignières, Le Mesnil-Saint-Denis). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à La Verrière ?",
+      a: "Oui, Axion-IA.com intervient à La Verrière et dans tout le bassin de Saint-Quentin-en-Yvelines (Trappes, Élancourt, Maurepas, Coignières, Le Mesnil-Saint-Denis). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à La Verrière  ?",
@@ -65,7 +65,7 @@ export const LA_VERRIERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à La Verrière ?",
-      a: "Nos consultants rejoignent La Verrière via le Transilien N ou U (gare de La Verrière, 40 min Paris-Montparnasse) ou par l'A12/N10.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

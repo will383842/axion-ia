@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_LYPHARD_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Lyphard (44), commune au cœur du parc naturel régional de Brière en Loire-Atlantique, entre La Baule et Saint-Nazaire. Tissu de TPE touristiques (gîtes, barques, artisanat), commerçants, exploitants agricoles et maraîchers, PME de services. Axion-IA y intervient pour tous types d'activités du pays de Brière.",
+    "Saint-Lyphard (44), commune au cœur du parc naturel régional de Brière en Loire-Atlantique, entre La Baule et Saint-Nazaire. Tissu de TPE touristiques (gîtes, barques, artisanat), commerçants, exploitants agricoles et maraîchers, PME de services. Axion-IA.com y intervient pour tous types d'activités du pays de Brière.",
   pitchEn:
-    "Saint-Lyphard (44), commune au cœur du parc naturel régional de Brière en Loire-Atlantique, entre La Baule et Saint-Nazaire. Tissu de TPE touristiques (gîtes, barques, artisanat), commerçants, exploitants agricoles et maraîchers, PME de services. Axion-IA y intervient pour tous types d'activités du pays de Brière.",
+    "Saint-Lyphard (44), commune au cœur du parc naturel régional de Brière en Loire-Atlantique, entre La Baule et Saint-Nazaire. Tissu de TPE touristiques (gîtes, barques, artisanat), commerçants, exploitants agricoles et maraîchers, PME de services. Axion-IA.com y intervient pour tous types d'activités du pays de Brière.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Lyphard (44). Nous accompagnons tous types d'activités : TPE touristiques et gîtes de Brière, artisans et commerçants, exploitations agricoles et maraîchères, PME de services, professions libérales et entreprises du bassin Saint-Nazaire–La Baule. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Lyphard (44). Nous accompagnons tous types d'activités : TPE touristiques et gîtes de Brière, artisans et commerçants, exploitations agricoles et maraîchères, PME de services, professions libérales et entreprises du bassin Saint-Nazaire–La Baule. Audit sur place accessible.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Lyphard (44). Nous accompagnons tous types d'activités : TPE touristiques et gîtes de Brière, artisans et commerçants, exploitations agricoles et maraîchères, PME de services, professions libérales et entreprises du bassin Saint-Nazaire–La Baule. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Lyphard (44). Nous accompagnons tous types d'activités : TPE touristiques et gîtes de Brière, artisans et commerçants, exploitations agricoles et maraîchères, PME de services, professions libérales et entreprises du bassin Saint-Nazaire–La Baule. Audit sur place accessible.",
   seoHook: "tourisme vert & artisanat chaume",
   ecosystemFr:
     "Saint-Lyphard est une commune de plus de 5 300 habitants au cœur du parc naturel régional de Brière, deuxième plus grande zone humide de France. L'économie locale repose sur le tourisme vert (clocher panoramique, balades en chaland dans les marais), l'artisanat du chaume, l'agriculture et l'élevage, les commerces saisonniers et les services liés au bassin Saint-Nazaire–La Baule.",
@@ -48,8 +48,8 @@ export const SAINT_LYPHARD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Lyphard et en Brière ?",
-      a: "Oui, Axion-IA intervient à Saint-Lyphard et dans tout le parc naturel régional de Brière (Herbignac, Crossac, Saint-Joachim, Saint-Malo-de-Guersac). Couverture également La Baule et Saint-Nazaire à proximité immédiate.",
+      q: "Axion-IA.com intervient-il à Saint-Lyphard et en Brière ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Lyphard et dans tout le parc naturel régional de Brière (Herbignac, Crossac, Saint-Joachim, Saint-Malo-de-Guersac). Couverture également La Baule et Saint-Nazaire à proximité immédiate.",
     },
     {
       q: "L'IA est-elle utile pour les gîtes et hébergements touristiques de Brière ?",
@@ -65,7 +65,7 @@ export const SAINT_LYPHARD_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Saint-Lyphard ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Hébergement local possible pour missions multi-jours.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

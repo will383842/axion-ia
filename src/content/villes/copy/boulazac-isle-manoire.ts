@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOULAZAC_ISLE_MANOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Boulazac Isle Manoire (24), commune nouvelle de l'agglomération de Périgueux en Dordogne. Pôle commercial, zones d'activités, artisanat et services. Tissu TPE/PME commerce, logistique, BTP, agroalimentaire périgourdin et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Boulazac Isle Manoire (24), commune nouvelle de l'agglomération de Périgueux en Dordogne. Pôle commercial, zones d'activités, artisanat et services. Tissu TPE/PME commerce, logistique, BTP, agroalimentaire périgourdin et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Boulazac Isle Manoire (24), commune nouvelle de l'agglomération de Périgueux en Dordogne. Pôle commercial, zones d'activités, artisanat et services. Tissu TPE/PME commerce, logistique, BTP, agroalimentaire périgourdin et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Boulazac Isle Manoire (24), commune nouvelle de l'agglomération de Périgueux en Dordogne. Pôle commercial, zones d'activités, artisanat et services. Tissu TPE/PME commerce, logistique, BTP, agroalimentaire périgourdin et professions libérales. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boulazac Isle Manoire (24). Nous accompagnons TPE/PME du commerce, de la logistique, du BTP, de l'agroalimentaire périgourdin et des services de l'agglo Périgueux. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boulazac Isle Manoire (24). Nous accompagnons TPE/PME du commerce, de la logistique, du BTP, de l'agroalimentaire périgourdin et des services de l'agglo Périgueux. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boulazac Isle Manoire (24). Nous accompagnons TPE/PME du commerce, de la logistique, du BTP, de l'agroalimentaire périgourdin et des services de l'agglo Périgueux. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Boulazac Isle Manoire (24). Nous accompagnons TPE/PME du commerce, de la logistique, du BTP, de l'agroalimentaire périgourdin et des services de l'agglo Périgueux. Audit sur place sur mesure.",
   ecosystemFr:
     "Boulazac Isle Manoire est une commune nouvelle issue de la fusion de Boulazac et Atur, dans l'agglomération de Périgueux. Zones commerciales et d'activités dynamiques, artisanat BTP, logistique, agroalimentaire périgourdin (foie gras, noix, fraises) et professions libérales. Salle de spectacles Le Palio (basket, culture).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BOULAZAC_ISLE_MANOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Boulazac Isle Manoire ?",
-      a: "Oui, Axion-IA intervient à Boulazac Isle Manoire et dans toute l'agglomération de Périgueux (Trélissac, Coulounieix-Chamiers, Marsac). Gare SNCF Périgueux à 10 min.",
+      q: "Axion-IA.com intervient-il à Boulazac Isle Manoire ?",
+      a: "Oui, Axion-IA.com intervient à Boulazac Isle Manoire et dans toute l'agglomération de Périgueux (Trélissac, Coulounieix-Chamiers, Marsac).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Boulazac Isle Manoire  ?",
@@ -61,7 +61,7 @@ export const BOULAZAC_ISLE_MANOIRE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Boulazac Isle Manoire ?",
-      a: "Intervention sous 5 jours ouvrés. Périgueux à 5 min, Bordeaux à 1h30 A89. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Intervention sous 5 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
       q: "Proposez-vous du coaching IA individuel dans l'agglo Périgueux ?",

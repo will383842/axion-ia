@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ROMORANTIN_LANTHENAY_COPY: VilleCopy = {
   pitchFr:
-    "Romorantin-Lanthenay (41), sous-préfecture du Loir-et-Cher au cœur de la Sologne, est historiquement liée à l'industrie automobile (Matra, aujourd'hui reconversion industrielle). Musée Matra, rivière Sauldre, patrimoine Renaissance. Tissu PME industrielles, TPE artisans, commerces, services et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Romorantin-Lanthenay (41), sous-préfecture du Loir-et-Cher au cœur de la Sologne, est historiquement liée à l'industrie automobile (Matra, aujourd'hui reconversion industrielle). Musée Matra, rivière Sauldre, patrimoine Renaissance. Tissu PME industrielles, TPE artisans, commerces, services et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Romorantin-Lanthenay (41), sous-préfecture du Loir-et-Cher au cœur de la Sologne, est historiquement liée à l'industrie automobile (Matra, aujourd'hui reconversion industrielle). Musée Matra, rivière Sauldre, patrimoine Renaissance. Tissu PME industrielles, TPE artisans, commerces, services et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Romorantin-Lanthenay (41), sous-préfecture du Loir-et-Cher au cœur de la Sologne, est historiquement liée à l'industrie automobile (Matra, aujourd'hui reconversion industrielle). Musée Matra, rivière Sauldre, patrimoine Renaissance. Tissu PME industrielles, TPE artisans, commerces, services et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romorantin-Lanthenay (41). Nous accompagnons tous types d'activités : PME industrielles en reconversion, TPE artisans BTP, commerçants centre-ville, acteurs du tourisme solognot, professions libérales, indépendants et services aux entreprises de la sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romorantin-Lanthenay (41). Nous accompagnons tous types d'activités : PME industrielles en reconversion, TPE artisans BTP, commerçants centre-ville, acteurs du tourisme solognot, professions libérales, indépendants et services aux entreprises de la sous-préfecture.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romorantin-Lanthenay (41). Nous accompagnons tous types d'activités : PME industrielles en reconversion, TPE artisans BTP, commerçants centre-ville, acteurs du tourisme solognot, professions libérales, indépendants et services aux entreprises de la sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Romorantin-Lanthenay (41). Nous accompagnons tous types d'activités : PME industrielles en reconversion, TPE artisans BTP, commerçants centre-ville, acteurs du tourisme solognot, professions libérales, indépendants et services aux entreprises de la sous-préfecture.",
   seoHook: "TPE & PME Loir-et-Cher",
   ecosystemFr:
     "Romorantin-Lanthenay est la sous-préfecture du Loir-et-Cher (18 373 habitants), capitale historique de la Sologne. La ville a été marquée par l'industrie automobile Matra (Espace, Murena — usine fermée 2003, reconversion en cours). Musée Matra. Tissu PME industrielles en reconversion, agroalimentaire solognot, TPE artisans BTP, commerces, tourisme chasse/nature, professions libérales. Patrimoine Renaissance (château de François Ier).",
@@ -48,8 +48,8 @@ export const ROMORANTIN_LANTHENAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Romorantin-Lanthenay et en Sologne ?",
-      a: "Oui, Axion-IA intervient à Romorantin-Lanthenay et toute la Sologne (Salbris, Lamotte-Beuvron, Neung-sur-Beuvron, Mennetou-sur-Cher). Couverture sous-préfecture et bassin solognot complet.",
+      q: "Axion-IA.com intervient-il à Romorantin-Lanthenay et en Sologne ?",
+      a: "Oui, Axion-IA.com intervient à Romorantin-Lanthenay et toute la Sologne (Salbris, Lamotte-Beuvron, Neung-sur-Beuvron, Mennetou-sur-Cher). Couverture sous-préfecture et bassin solognot complet.",
     },
     {
       q: "Accompagnez-vous les PME industrielles en reconversion ?",
@@ -65,7 +65,7 @@ export const ROMORANTIN_LANTHENAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Romorantin-Lanthenay ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, y compris à Romorantin-Lanthenay. Pour les multi-jours, hébergement local en Sologne.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Romorantin-Lanthenay, comme partout en France, ou à distance.",
     },
   ],
 };

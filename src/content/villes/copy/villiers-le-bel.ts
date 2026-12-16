@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLIERS_LE_BEL_COPY: VilleCopy = {
   pitchFr:
-    "Villiers-le-Bel (95), 30 053 habitants, commune du Val-d'Oise située à 14 km au nord de Paris, membre de la Communauté d'agglomération Roissy Pays de France et de l'arrondissement de Sarcelles. Voisine de Sarcelles, Arnouville, Gonesse, Écouen et Bouqueval, à proximité immédiate de Roissy-CDG, elle accueille un tissu TPE commerces, artisans BTP et PME services qu'Axion-IA accompagne.",
+    "Villiers-le-Bel (95), 30 053 habitants, commune du Val-d'Oise située à 14 km au nord de Paris, membre de la Communauté d'agglomération Roissy Pays de France et de l'arrondissement de Sarcelles. Voisine de Sarcelles, Arnouville, Gonesse, Écouen et Bouqueval, à proximité immédiate de Roissy-CDG, elle accueille un tissu TPE commerces, artisans BTP et PME services qu'Axion-IA.com accompagne.",
   pitchEn:
-    "Villiers-le-Bel (95), 30 053 habitants, commune du Val-d'Oise située à 14 km au nord de Paris, membre de la Communauté d'agglomération Roissy Pays de France et de l'arrondissement de Sarcelles. Voisine de Sarcelles, Arnouville, Gonesse, Écouen et Bouqueval, à proximité immédiate de Roissy-CDG, elle accueille un tissu TPE commerces, artisans BTP et PME services qu'Axion-IA accompagne.",
+    "Villiers-le-Bel (95), 30 053 habitants, commune du Val-d'Oise située à 14 km au nord de Paris, membre de la Communauté d'agglomération Roissy Pays de France et de l'arrondissement de Sarcelles. Voisine de Sarcelles, Arnouville, Gonesse, Écouen et Bouqueval, à proximité immédiate de Roissy-CDG, elle accueille un tissu TPE commerces, artisans BTP et PME services qu'Axion-IA.com accompagne.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Villiers-le-Bel (95) auprès des TPE/PME de la Communauté d'agglomération Roissy Pays de France. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME services / logistique installés à Villiers-le-Bel, Sarcelles, Arnouville, Gonesse et Écouen, en lien direct avec la plateforme aéroportuaire Roissy-CDG. Audits, interventions et coaching 1-to-1 sur site via le RER D.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Villiers-le-Bel (95) auprès des TPE/PME de la Communauté d'agglomération Roissy Pays de France. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME services / logistique installés à Villiers-le-Bel, Sarcelles, Arnouville, Gonesse et Écouen, en lien direct avec la plateforme aéroportuaire Roissy-CDG. Audits, interventions et coaching 1-to-1 sur site via le RER D.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Villiers-le-Bel (95) auprès des TPE/PME de la Communauté d'agglomération Roissy Pays de France. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME services / logistique installés à Villiers-le-Bel, Sarcelles, Arnouville, Gonesse et Écouen, en lien direct avec la plateforme aéroportuaire Roissy-CDG. Audits, interventions et coaching 1-to-1 sur site via le RER D.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Villiers-le-Bel (95) auprès des TPE/PME de la Communauté d'agglomération Roissy Pays de France. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME services / logistique installés à Villiers-le-Bel, Sarcelles, Arnouville, Gonesse et Écouen, en lien direct avec la plateforme aéroportuaire Roissy-CDG. Audits, interventions et coaching 1-to-1 sur site via le RER D.",
   seoHook: "TPE commerce, artisans BTP & PME services Roissy Pays de France",
   ecosystemFr:
     "Villiers-le-Bel appartient à la Communauté d'agglomération Roissy Pays de France et au bassin économique nord-francilien. Le tissu local rassemble des TPE commerce de détail, artisans BTP, restaurateurs et PME services aux entreprises, avec une forte exposition à la plateforme Roissy-CDG voisine et aux pôles logistiques de Gonesse et Goussainville.",
@@ -50,7 +50,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Villiers-le-Bel (95400, 30 053 habitants, Roissy Pays de France) concentre un tissu de très petites entreprises — commerce de gros, transport et logistique en prise directe avec Roissy-CDG, artisans et services de proximité — réparti entre le Parc d'activités Technopolitain Val de France (20,26 ha, ~254 entreprises, en Zone Franche Urbaine) et la ZAC des Tissonvilliers III aménagée par Grand Paris Aménagement. Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces structures, du e-commerce d'un grossiste du Technopolitain au portail logistique d'un transporteur de l'Avenue des Entrepreneurs.",
+        hero: "Villiers-le-Bel (95400, 30 053 habitants, Roissy Pays de France) concentre un tissu de très petites entreprises — commerce de gros, transport et logistique en prise directe avec Roissy-CDG, artisans et services de proximité — réparti entre le Parc d'activités Technopolitain Val de France (20,26 ha, ~254 entreprises, en Zone Franche Urbaine) et la ZAC des Tissonvilliers III aménagée par Grand Paris Aménagement. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces structures, du e-commerce d'un grossiste du Technopolitain au portail logistique d'un transporteur de l'Avenue des Entrepreneurs.",
         whyHere: [
           "Le Parc d'activités Technopolitain Val de France réunit ~254 entreprises sous label « Site Technopolitain » et statut ZFU : grossistes (M.B. Bazar, Sodibel), distributeurs (ANNERIC, boissons), ascensoristes (KYO), imprimeurs (R. RAS) — autant d'acteurs qui ont besoin d'un site vitrine ou catalogue B2B indexable, pas d'un dépliant papier.",
           "Villiers-le-Bel compte ~401 établissements en transport et entreposage, tirés par la proximité de Roissy-CDG et des pôles logistiques de Gonesse et Goussainville : pour eux nous construisons des portails de suivi, espaces clients et SaaS d'affrètement, avec assistants IA de qualification de demandes et de génération de devis.",
@@ -129,14 +129,14 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
           {
             q: "Mes données et mon site restent-ils conformes RGPD et hébergés en Europe ?",
-            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD et AI Act dès la conception, DPA contractuel. Le code, les contenus et les accès restent votre propriété : vous pouvez les reprendre en interne ou les confier à un autre prestataire à tout moment, sans dépendance à Axion-IA.",
+            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD et AI Act dès la conception, DPA contractuel. Le code, les contenus et les accès restent votre propriété : vous pouvez les reprendre en interne ou les confier à un autre prestataire à tout moment, sans dépendance à Axion-IA.com.",
           },
         ],
         guarantees:
           "Nous concevons des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile-first, e-commerce multi-CMS — pour les entreprises de Villiers-le-Bel et de Roissy Pays de France. Devis à partir de 24-48 h selon la complexité. Hébergement en Union européenne, conformité RGPD et AI Act, DPA contractuel. Code, contenus et accès vous appartiennent : aucun verrou éditeur, reprise possible en interne ou par tout prestataire.",
       },
       en: {
-        hero: "Villiers-le-Bel (95400, 30,053 residents, Roissy Pays de France) concentrates a fabric of very small businesses — wholesale trade, transport and logistics directly tied to Roissy-CDG, plus local trades and services — spread between the Technopolitain Val de France business park (20.26 ha, ~254 companies, in an Urban Free Zone) and the ZAC des Tissonvilliers III developed by Grand Paris Aménagement. Axion-IA designs AI-augmented websites and SaaS platforms for them, from a Technopolitain wholesaler's e-commerce to a carrier's logistics portal on Avenue des Entrepreneurs.",
+        hero: "Villiers-le-Bel (95400, 30,053 residents, Roissy Pays de France) concentrates a fabric of very small businesses — wholesale trade, transport and logistics directly tied to Roissy-CDG, plus local trades and services — spread between the Technopolitain Val de France business park (20.26 ha, ~254 companies, in an Urban Free Zone) and the ZAC des Tissonvilliers III developed by Grand Paris Aménagement. Axion-IA.com designs AI-augmented websites and SaaS platforms for them, from a Technopolitain wholesaler's e-commerce to a carrier's logistics portal on Avenue des Entrepreneurs.",
         whyHere: [
           'The Technopolitain Val de France business park gathers ~254 companies under the "Site Technopolitain" label and Urban Free Zone status: wholesalers (M.B. Bazar, Sodibel), distributors (ANNERIC, beverages), elevator firms (KYO), printers (R. RAS) — businesses that need an indexable showcase or B2B catalogue site, not a paper flyer.',
           "Villiers-le-Bel has ~401 transport and warehousing establishments, driven by proximity to Roissy-CDG and the Gonesse and Goussainville logistics hubs: for them we build tracking portals, client areas and freight SaaS, with AI assistants for request qualification and quote generation.",
@@ -215,7 +215,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
           {
             q: "Do my data and my site stay GDPR-compliant and hosted in Europe?",
-            a: "Yes. European Union hosting by default, GDPR and AI Act compliance by design, contractual DPA. The code, content and access remain your property: you can take them in-house or hand them to another provider at any time, with no Axion-IA dependency.",
+            a: "Yes. European Union hosting by default, GDPR and AI Act compliance by design, contractual DPA. The code, content and access remain your property: you can take them in-house or hand them to another provider at any time, with no Axion-IA.com dependency.",
           },
         ],
         guarantees:
@@ -226,8 +226,8 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villiers-le-Bel et dans Roissy Pays de France ?",
-      a: "Oui, nous intervenons à Villiers-le-Bel et dans les communes voisines de Sarcelles, Arnouville, Gonesse, Écouen, Bouqueval et Le Plessis-Gassot. Accès rapide via RER D ou voiture.",
+      q: "Axion-IA.com intervient-il à Villiers-le-Bel et dans Roissy Pays de France ?",
+      a: "Oui, nous intervenons à Villiers-le-Bel et dans les communes voisines de Sarcelles, Arnouville, Gonesse, Écouen, Bouqueval et Le Plessis-Gassot.",
     },
     {
       q: "Quels sont vos tarifs pour une intervention IA à Villiers-le-Bel ?",
@@ -239,10 +239,10 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention sur site à Villiers-le-Bel ?",
-      a: "Délai standard : 5 jours ouvrés après cadrage. Intervention rapide possible sous 48-72h en Val-d'Oise selon la disponibilité consultant Paris (RER D ~25 min).",
+      a: "Délai standard : 5 jours ouvrés après cadrage. Intervention rapide possible sous 48-72h en Val-d'Oise selon la disponibilité de nos consultants.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Villiers-le-Bel ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Villiers-le-Bel ?",
       a: "Hébergement UE, DPA contractuel, minimisation et anonymisation des données, revue conformité RGPD/AI Act à chaque livrable auprès des TPE/PME villierboises et de Roissy Pays de France.",
     },
     {

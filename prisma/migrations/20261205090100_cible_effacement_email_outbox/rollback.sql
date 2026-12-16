@@ -1,0 +1,6 @@
+-- Retour arrière de 20261205090100_cible_effacement_email_outbox : AUCUNE instruction SQL.
+-- Retirer une valeur d'énumération imposerait de recréer le type (interdit : DROP/RENAME).
+-- La valeur reste en base, inerte tant que rien ne l'écrit. Revenir en arrière = retirer le code
+-- de 39-3 (écrivain et rejeu) ; ne PAS lancer `prisma migrate resolve --rolled-back`.
+-- Une ligne de journal ne se supprime jamais (journal en ajout seul).
+-- Contrôle : SELECT count(*) FROM effacements_journal WHERE table_cible::text = 'email_outbox';

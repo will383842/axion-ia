@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOULINS_LES_METZ_COPY: VilleCopy = {
   pitchFr:
-    "Moulins-lès-Metz (57), commune mosellane de l''agglomération messine ouest le long des bords de la Moselle. Tissu TPE/PME services, tertiaire, professions libérales, commerces de proximité, artisanat, BTP et restauration. Position résidentielle privilégiée à 10 min du centre de Metz. Axion-IA y intervient pour tous types d''activités.",
+    "Moulins-lès-Metz (57), commune mosellane de l''agglomération messine ouest le long des bords de la Moselle. Tissu TPE/PME services, tertiaire, professions libérales, commerces de proximité, artisanat, BTP et restauration. Position résidentielle privilégiée à 10 min du centre de Metz. Axion-IA.com y intervient pour tous types d''activités.",
   pitchEn:
-    "Moulins-lès-Metz (57), commune mosellane de l''agglomération messine ouest le long des bords de la Moselle. Tissu TPE/PME services, tertiaire, professions libérales, commerces de proximité, artisanat, BTP et restauration. Position résidentielle privilégiée à 10 min du centre de Metz. Axion-IA y intervient pour tous types d''activités.",
+    "Moulins-lès-Metz (57), commune mosellane de l''agglomération messine ouest le long des bords de la Moselle. Tissu TPE/PME services, tertiaire, professions libérales, commerces de proximité, artisanat, BTP et restauration. Position résidentielle privilégiée à 10 min du centre de Metz. Axion-IA.com y intervient pour tous types d''activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Moulins-lès-Metz (57). Nous accompagnons tous types d''activités : TPE/PME services et tertiaire, professions libérales, artisans BTP, commerces de proximité, restaurateurs et entrepreneurs de l''agglomération Metz Métropole.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Moulins-lès-Metz (57). Nous accompagnons tous types d''activités : TPE/PME services et tertiaire, professions libérales, artisans BTP, commerces de proximité, restaurateurs et entrepreneurs de l''agglomération Metz Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d''experts IA seniors qui intervient à Moulins-lès-Metz (57). Nous accompagnons tous types d''activités : TPE/PME services et tertiaire, professions libérales, artisans BTP, commerces de proximité, restaurateurs et entrepreneurs de l''agglomération Metz Métropole.",
+    "Axion-IA.com est un cabinet d''experts IA seniors qui intervient à Moulins-lès-Metz (57). Nous accompagnons tous types d''activités : TPE/PME services et tertiaire, professions libérales, artisans BTP, commerces de proximité, restaurateurs et entrepreneurs de l''agglomération Metz Métropole.",
   ecosystemFr:
     "Moulins-lès-Metz est une commune mosellane résidentielle et tertiaire de l''agglomération Metz Ouest, sur les bords de Moselle. Tissu TPE/PME services, professions libérales, artisanat, BTP, commerces de proximité et restauration. Proximité immédiate avec le bassin économique messin et les axes routiers majeurs Grand Est.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MOULINS_LES_METZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Moulins-lès-Metz ?",
-      a: "Oui, Axion-IA intervient à Moulins-lès-Metz et dans toute l''agglomération Metz Métropole (Metz, Montigny-lès-Metz, Longeville-lès-Metz, Le Ban-Saint-Martin, Scy-Chazelles). Consultants via gare TGV Metz-Ville ou autoroutes A31/A4.",
+      q: "Axion-IA.com intervient-il à Moulins-lès-Metz ?",
+      a: "Oui, Axion-IA.com intervient à Moulins-lès-Metz et dans toute l''agglomération Metz Métropole (Metz, Montigny-lès-Metz, Longeville-lès-Metz, Le Ban-Saint-Martin, Scy-Chazelles).",
     },
     {
       q: "Travaillez-vous avec les professions libérales et le tertiaire ?",
@@ -65,7 +65,7 @@ export const MOULINS_LES_METZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Moulins-lès-Metz ?",
-      a: "Nos consultants se déplacent via gare TGV Metz-Ville (15 min), autoroute A31 ou A4. Centre Metz à 10 min, Thionville à 35 min, Luxembourg à 55 min, Nancy à 55 min.",
+      a: "Nous intervenons sur place à Moulins-lès-Metz, comme partout en France, ou à distance.",
     },
   ],
 };

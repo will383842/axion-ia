@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GIRONS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Girons (09), sous-préfecture de l'Ariège et capitale du Couserans, est un bourg-centre pyrénéen au confluent du Salat et du Lez. Tissu TPE artisans, PME agroalimentaire et fromages, commerces, tourisme montagne et thermalisme, agriculture élevage. Axion-IA opère sur l'ensemble des activités professionnelles locales du Couserans.",
+    "Saint-Girons (09), sous-préfecture de l'Ariège et capitale du Couserans, est un bourg-centre pyrénéen au confluent du Salat et du Lez. Tissu TPE artisans, PME agroalimentaire et fromages, commerces, tourisme montagne et thermalisme, agriculture élevage. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Couserans.",
   pitchEn:
-    "Saint-Girons (09), sous-préfecture de l'Ariège et capitale du Couserans, est un bourg-centre pyrénéen au confluent du Salat et du Lez. Tissu TPE artisans, PME agroalimentaire et fromages, commerces, tourisme montagne et thermalisme, agriculture élevage. Axion-IA opère sur l'ensemble des activités professionnelles locales du Couserans.",
+    "Saint-Girons (09), sous-préfecture de l'Ariège et capitale du Couserans, est un bourg-centre pyrénéen au confluent du Salat et du Lez. Tissu TPE artisans, PME agroalimentaire et fromages, commerces, tourisme montagne et thermalisme, agriculture élevage. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Couserans.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Girons (09), capitale du Couserans en Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et fromageries, commerçants, acteurs tourisme montagne et professions libérales du piémont pyrénéen. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Girons (09), capitale du Couserans en Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et fromageries, commerçants, acteurs tourisme montagne et professions libérales du piémont pyrénéen. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Girons (09), capitale du Couserans en Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et fromageries, commerçants, acteurs tourisme montagne et professions libérales du piémont pyrénéen. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Girons (09), capitale du Couserans en Ariège. Nous accompagnons TPE artisans, PME agroalimentaire et fromageries, commerçants, acteurs tourisme montagne et professions libérales du piémont pyrénéen. Audit sur place sur mesure.",
   seoHook: "agroalimentaire fromages & tourisme montagne",
   ecosystemFr:
     "Saint-Girons est la capitale du Couserans, sous-préfecture de l'Ariège, au confluent du Salat et du Lez. Économie locale portée par l'agroalimentaire (fromages de montagne AOP Bethmale, produits fermiers), le tourisme montagne et thermalisme (Aulus-les-Bains), l'artisanat BTP, le commerce bourg-centre et l'élevage bovin/ovin de montagne. Marché au gras réputé.",
@@ -48,8 +48,8 @@ export const SAINT_GIRONS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Girons et dans le Couserans ?",
-      a: "Oui, Axion-IA intervient à Saint-Girons et dans tout le Couserans (Castillon-en-Couserans, Oust, Seix, Aulus-les-Bains, Massat). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Girons et dans le Couserans ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Girons et dans tout le Couserans (Castillon-en-Couserans, Oust, Seix, Aulus-les-Bains, Massat). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les fromageries et l'agroalimentaire de montagne ?",
@@ -64,8 +64,8 @@ export const SAINT_GIRONS_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les acteurs du tourisme montagne et thermalisme du Couserans (Aulus-les-Bains, gîtes, refuges, hébergements) : agents conversationnels multilingues, automatisation réservations, gestion saisonnalité, classification avis.",
     },
     {
-      q: "Saint-Girons est-il accessible pour une mission sur site ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, y compris en vallées de montagne. Saint-Girons est accessible en voiture par l'A64 et la D117 ; pas de gare directe, mais des bus régionaux.",
+      q: "Quel délai pour recevoir un devis à Saint-Girons ?",
+      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
     },
   ],
 };

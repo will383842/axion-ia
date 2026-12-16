@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_PENNE_SUR_HUVEAUNE_COPY: VilleCopy = {
   pitchFr:
-    "La Penne-sur-Huveaune (13), commune de la vallée de l'Huveaune à l'est de Marseille, bénéficie d'une position stratégique entre Marseille, Aubagne et le massif de Saint-Cyr. Tissu de TPE artisans, commerçants, PME tertiaires et services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "La Penne-sur-Huveaune (13), commune de la vallée de l'Huveaune à l'est de Marseille, bénéficie d'une position stratégique entre Marseille, Aubagne et le massif de Saint-Cyr. Tissu de TPE artisans, commerçants, PME tertiaires et services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "La Penne-sur-Huveaune (13), commune de la vallée de l'Huveaune à l'est de Marseille, bénéficie d'une position stratégique entre Marseille, Aubagne et le massif de Saint-Cyr. Tissu de TPE artisans, commerçants, PME tertiaires et services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "La Penne-sur-Huveaune (13), commune de la vallée de l'Huveaune à l'est de Marseille, bénéficie d'une position stratégique entre Marseille, Aubagne et le massif de Saint-Cyr. Tissu de TPE artisans, commerçants, PME tertiaires et services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Penne-sur-Huveaune (13). Nous accompagnons TPE artisans, commerçants, PME tertiaires et entreprises de la vallée de l'Huveaune. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Penne-sur-Huveaune (13). Nous accompagnons TPE artisans, commerçants, PME tertiaires et entreprises de la vallée de l'Huveaune. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Penne-sur-Huveaune (13). Nous accompagnons TPE artisans, commerçants, PME tertiaires et entreprises de la vallée de l'Huveaune. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Penne-sur-Huveaune (13). Nous accompagnons TPE artisans, commerçants, PME tertiaires et entreprises de la vallée de l'Huveaune. Audit sur place sur mesure.",
   seoHook: "commerce distribution & artisanat services",
   ecosystemFr:
     "La Penne-sur-Huveaune est une petite commune de la vallée de l'Huveaune, entre les 11e-12e arrondissements de Marseille et Aubagne. Zone commerciale active (centre commercial La Valentine à proximité), TPE artisans et services, PME tertiaires et résidentiel de cadres travaillant à Marseille ou Aubagne.",
@@ -48,8 +48,8 @@ export const LA_PENNE_SUR_HUVEAUNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Penne-sur-Huveaune ?",
-      a: "Oui, Axion-IA intervient à La Penne-sur-Huveaune et dans toute la vallée de l'Huveaune (Aubagne, Roquevaire, Gémenos, est Marseille). Accès rapide A50 depuis Marseille centre.",
+      q: "Axion-IA.com intervient-il à La Penne-sur-Huveaune ?",
+      a: "Oui, Axion-IA.com intervient à La Penne-sur-Huveaune et dans toute la vallée de l'Huveaune (Aubagne, Roquevaire, Gémenos, est Marseille).",
     },
     {
       q: "Quel est le tarif d'un audit IA à La Penne-sur-Huveaune  ?",
@@ -60,12 +60,12 @@ export const LA_PENNE_SUR_HUVEAUNE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les commerces et enseignes de la zone La Valentine et alentours sur des cas IA : automatisation gestion stocks, agents IA service client, personnalisation marketing, optimisation planning équipes.",
     },
     {
-      q: "Proposez-vous des sessions en visio depuis La Penne ?",
+      q: "Proposez-vous des sessions en visio à La Penne-sur-Huveaune ?",
       a: "Oui, nos interventions et coaching 1-to-1 sont disponibles en présentiel (vos locaux) ou en visio. Format flexible adapté aux cadres et indépendants de la vallée de l'Huveaune.",
     },
     {
-      q: "Comment se déplace Axion-IA à La Penne-sur-Huveaune ?",
-      a: "La Penne est à 20 min de Marseille par A50 et 10 min d'Aubagne. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à La Penne-sur-Huveaune ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à La Penne-sur-Huveaune, comme partout en France, ou à distance.",
     },
   ],
 };

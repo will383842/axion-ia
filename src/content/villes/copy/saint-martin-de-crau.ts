@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARTIN_DE_CRAU_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Martin-de-Crau (13), commune agricole de la plaine de la Crau dans les Bouches-du-Rhône, est renommée pour son foin de Crau AOC et ses activités logistiques. TPE exploitants agricoles, PME agroalimentaire et logistique, commerces de bourg. Axion-IA y déploie son expertise pour toutes les organisations du bassin craurais.",
+    "Saint-Martin-de-Crau (13), commune agricole de la plaine de la Crau dans les Bouches-du-Rhône, est renommée pour son foin de Crau AOC et ses activités logistiques. TPE exploitants agricoles, PME agroalimentaire et logistique, commerces de bourg. Axion-IA.com y déploie son expertise pour toutes les organisations du bassin craurais.",
   pitchEn:
-    "Saint-Martin-de-Crau (13), commune agricole de la plaine de la Crau dans les Bouches-du-Rhône, est renommée pour son foin de Crau AOC et ses activités logistiques. TPE exploitants agricoles, PME agroalimentaire et logistique, commerces de bourg. Axion-IA y déploie son expertise pour toutes les organisations du bassin craurais.",
+    "Saint-Martin-de-Crau (13), commune agricole de la plaine de la Crau dans les Bouches-du-Rhône, est renommée pour son foin de Crau AOC et ses activités logistiques. TPE exploitants agricoles, PME agroalimentaire et logistique, commerces de bourg. Axion-IA.com y déploie son expertise pour toutes les organisations du bassin craurais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-de-Crau (13). Nous accompagnons TPE exploitants agricoles, PME agroalimentaire et logistique de la plaine de la Crau, commerces de proximité et entreprises de la zone. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-de-Crau (13). Nous accompagnons TPE exploitants agricoles, PME agroalimentaire et logistique de la plaine de la Crau, commerces de proximité et entreprises de la zone. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-de-Crau (13). Nous accompagnons TPE exploitants agricoles, PME agroalimentaire et logistique de la plaine de la Crau, commerces de proximité et entreprises de la zone. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-de-Crau (13). Nous accompagnons TPE exploitants agricoles, PME agroalimentaire et logistique de la plaine de la Crau, commerces de proximité et entreprises de la zone. Audit sur place sur mesure, sans engagement.",
   seoHook: "agriculture, foin AOC & logistique",
   ecosystemFr:
     "Saint-Martin-de-Crau est le coeur de la plaine de la Crau, territoire agricole unique (foin de Crau AOC, élevage ovin). Développement récent de zones logistiques (entrepôts, transport). TPE exploitants agricoles, PME agroalimentaire, prestataires logistiques et commerces de bourg. Proximité Arles et Salon-de-Provence.",
@@ -48,8 +48,8 @@ export const SAINT_MARTIN_DE_CRAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Martin-de-Crau ?",
-      a: "Oui, Axion-IA intervient à Saint-Martin-de-Crau et dans toute la plaine de la Crau (Arles à 15 min, Istres à 15 min, Salon-de-Provence à 25 min). Couverture complète Bouches-du-Rhône ouest.",
+      q: "Axion-IA.com intervient-il à Saint-Martin-de-Crau ?",
+      a: "Axion IA intervient partout en France, sur site ou à distance. Couverture complète Bouches-du-Rhône ouest.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Saint-Martin-de-Crau ?",

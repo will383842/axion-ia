@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CLOYES_LES_TROIS_RIVIERES_COPY: VilleCopy = {
   pitchFr:
-    "Cloyes-les-Trois-Rivières (28), commune nouvelle d'Eure-et-Loir aux portes de la Beauce et du Perche, est traversée par le Loir et ses affluents. TPE artisans, PME agricoles et agroalimentaires, commerçants, professions libérales, indépendants et acteurs du tourisme vert composent son tissu économique rural dynamique. Axion-IA y conduit ses missions auprès des entreprises locales de la vallée du Loir.",
+    "Cloyes-les-Trois-Rivières (28), commune nouvelle d'Eure-et-Loir aux portes de la Beauce et du Perche, est traversée par le Loir et ses affluents. TPE artisans, PME agricoles et agroalimentaires, commerçants, professions libérales, indépendants et acteurs du tourisme vert composent son tissu économique rural dynamique. Axion-IA.com y conduit ses missions auprès des entreprises locales de la vallée du Loir.",
   pitchEn:
-    "Cloyes-les-Trois-Rivières (28), commune nouvelle d'Eure-et-Loir aux portes de la Beauce et du Perche, est traversée par le Loir et ses affluents. TPE artisans, PME agricoles et agroalimentaires, commerçants, professions libérales, indépendants et acteurs du tourisme vert composent son tissu économique rural dynamique. Axion-IA y conduit ses missions auprès des entreprises locales de la vallée du Loir.",
+    "Cloyes-les-Trois-Rivières (28), commune nouvelle d'Eure-et-Loir aux portes de la Beauce et du Perche, est traversée par le Loir et ses affluents. TPE artisans, PME agricoles et agroalimentaires, commerçants, professions libérales, indépendants et acteurs du tourisme vert composent son tissu économique rural dynamique. Axion-IA.com y conduit ses missions auprès des entreprises locales de la vallée du Loir.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cloyes-les-Trois-Rivières (28), commune nouvelle d'Eure-et-Loir. Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et agroalimentaires, commerçants, acteurs du tourisme vert, professions libérales et indépendants de la vallée du Loir.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cloyes-les-Trois-Rivières (28), commune nouvelle d'Eure-et-Loir. Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et agroalimentaires, commerçants, acteurs du tourisme vert, professions libérales et indépendants de la vallée du Loir.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cloyes-les-Trois-Rivières (28), commune nouvelle d'Eure-et-Loir. Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et agroalimentaires, commerçants, acteurs du tourisme vert, professions libérales et indépendants de la vallée du Loir.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cloyes-les-Trois-Rivières (28), commune nouvelle d'Eure-et-Loir. Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et agroalimentaires, commerçants, acteurs du tourisme vert, professions libérales et indépendants de la vallée du Loir.",
   seoHook: "agriculture céréalière & artisanat services",
   ecosystemFr:
     "Cloyes-les-Trois-Rivières est une commune nouvelle née de la fusion de Cloyes-sur-le-Loir et communes voisines, aux confins de la Beauce et du Perche. L'économie locale repose sur l'agriculture céréalière (grande culture Beauce), l'agroalimentaire, l'artisanat BTP, le commerce rural, les services aux particuliers et le tourisme vert le long du Loir (randonnée, pêche, patrimoine).",
@@ -48,8 +48,8 @@ export const CLOYES_LES_TROIS_RIVIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cloyes-les-Trois-Rivières et dans la vallée du Loir ?",
-      a: "Oui, Axion-IA intervient à Cloyes-les-Trois-Rivières et dans toute la vallée du Loir eurélienne (Châteaudun, Bonneval, Saint-Denis-les-Ponts). Couverture également Vendôme à 30 min, Chartres à 50 min et Tours à 1h15.",
+      q: "Axion-IA.com intervient-il à Cloyes-les-Trois-Rivières et dans la vallée du Loir ?",
+      a: "Oui, Axion-IA.com intervient à Cloyes-les-Trois-Rivières et dans toute la vallée du Loir eurélienne (Châteaudun, Bonneval, Saint-Denis-les-Ponts).",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles et PME agroalimentaires de Beauce ?",

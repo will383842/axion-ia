@@ -20,7 +20,9 @@ import {
   GARANTIE,
   GARANTIE_PHRASE,
   remplacerJetons,
+  seuilGarantieEur,
 } from "@/content/journee-ia-commun";
+import { formatAmount } from "@/content/pricing";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { META_DESCRIPTION_MAX, SITE_URL } from "@/lib/seo";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
@@ -119,16 +121,15 @@ describe("accueil : le JSON-LD", () => {
     expect(page).not.toHaveProperty("mainEntity");
     expect(page["name"]).toBe(TITRE);
     expect(page["description"]).toBe(remplacerJetons(DESCRIPTION_META));
-    expect(page["dateModified"]).toBe("2026-11-09");
+    expect(page["dateModified"]).toBe("2026-12-13");
   });
 
-  it("l'image principale est la carte d'aperçu : eyebrow, 1200 × 675, @id /fr#primaryimage", () => {
+  it("l'image principale est la carte d'aperçu du rôle, 1200 × 675, @id /fr#primaryimage", () => {
     const page = noeuds[0] as Record<string, unknown>;
     const image = page["primaryImageOfPage"] as Record<string, unknown>;
     expect(image["@type"]).toBe("ImageObject");
     expect(image["@id"]).toBe(`${SITE_URL}/fr#primaryimage`);
-    expect(String(image["url"])).toContain("/api/og?title=");
-    expect(String(image["url"])).toContain("eyebrow=");
+    expect(String(image["url"])).toContain("/api/og/carte/");
     expect(image["width"]).toBe(1200);
     expect(image["height"]).toBe(675);
     // Le héros n'est plus « représentatif » : sinon deux images principales se disputeraient.
@@ -144,7 +145,7 @@ describe("accueil : le JSON-LD", () => {
   it("le FAQPage est signé du fondateur, sans speakable propre", () => {
     const faq = noeuds[2] as { author: { "@id": string }; dateModified: string };
     expect(faq.author["@id"]).toBe(FOUNDER_PERSON_ID);
-    expect(faq.dateModified).toBe("2026-11-09");
+    expect(faq.dateModified).toBe("2026-12-13");
     expect(faq).not.toHaveProperty("speakable");
   });
 
@@ -203,8 +204,10 @@ describe("accueil : la meta description", () => {
 describe("accueil : la garantie et le titre", () => {
   const journee = CONTENU.deuxFacons.blocJournee;
 
-  it("affiche « Garantie écrite « 3 fois le prix ». », la phrase du socle puis la condition", () => {
-    expect(journee.garantieTitre).toBe("Garantie écrite « 3 fois le prix ».");
+  it("affiche le titre du remboursement écrit, la phrase du socle puis la condition", () => {
+    expect(journee.garantieTitre).toBe(
+      `Remboursement écrit : moins de ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés par an.`,
+    );
     expect(`${journee.garantieDebut}${journee.garantieEngagement}`).toBe(GARANTIE_PHRASE);
     expect(journee.condition).toBe(CONDITION_GARANTIE);
     // La phrase du socle est bien la fin de la garantie complète de la landing.
@@ -285,6 +288,6 @@ describe("accueil : le vocabulaire proscrit", () => {
   });
 
   it("annonce « 2 à 4 h » d'audit le matin", () => {
-    expect(TEXTE_RESOLU).toMatch(/2 à 4 h d’audit/);
+    expect(TEXTE_RESOLU).toMatch(/2 à 4\s?h selon la structuration de l’entreprise/);
   });
 });

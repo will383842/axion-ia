@@ -35,7 +35,7 @@ export const MODULE_LABELS_FR: Record<Module, string> = {
   graphique: "Graphique & Dataviz",
   logo: "Logo Axion-IA",
   proposition: "Proposition de valeur",
-  ville: "Présence locale",
+  ville: "Images de villes",
 };
 
 export const MODULE_LABELS_EN: Record<Module, string> = {

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LISSES_COPY: VilleCopy = {
   pitchFr:
-    "Lisses (91), commune de l'agglomération d'Évry-Courcouronnes dotée de zones d'activités économiques dynamiques, est un pôle PME et TPE du sud francilien. Logistique, commerce de gros, industrie légère, services aux entreprises et artisanat. Axion-IA accompagne tout le tissu professionnel local du bassin Évry / Grand Paris Sud.",
+    "Lisses (91), commune de l'agglomération d'Évry-Courcouronnes dotée de zones d'activités économiques dynamiques, est un pôle PME et TPE du sud francilien. Logistique, commerce de gros, industrie légère, services aux entreprises et artisanat. Axion-IA.com accompagne tout le tissu professionnel local du bassin Évry / Grand Paris Sud.",
   pitchEn:
-    "Lisses (91), commune de l'agglomération d'Évry-Courcouronnes dotée de zones d'activités économiques dynamiques, est un pôle PME et TPE du sud francilien. Logistique, commerce de gros, industrie légère, services aux entreprises et artisanat. Axion-IA accompagne tout le tissu professionnel local du bassin Évry / Grand Paris Sud.",
+    "Lisses (91), commune de l'agglomération d'Évry-Courcouronnes dotée de zones d'activités économiques dynamiques, est un pôle PME et TPE du sud francilien. Logistique, commerce de gros, industrie légère, services aux entreprises et artisanat. Axion-IA.com accompagne tout le tissu professionnel local du bassin Évry / Grand Paris Sud.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lisses (91). Nous accompagnons tous types d'activités : PME logistiques et commerce de gros des zones d'activités, TPE artisans BTP, industriels légers, services aux entreprises, commerçants et indépendants du bassin Évry / Grand Paris Sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lisses (91). Nous accompagnons tous types d'activités : PME logistiques et commerce de gros des zones d'activités, TPE artisans BTP, industriels légers, services aux entreprises, commerçants et indépendants du bassin Évry / Grand Paris Sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lisses (91). Nous accompagnons tous types d'activités : PME logistiques et commerce de gros des zones d'activités, TPE artisans BTP, industriels légers, services aux entreprises, commerçants et indépendants du bassin Évry / Grand Paris Sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lisses (91). Nous accompagnons tous types d'activités : PME logistiques et commerce de gros des zones d'activités, TPE artisans BTP, industriels légers, services aux entreprises, commerçants et indépendants du bassin Évry / Grand Paris Sud.",
   seoHook: "logistique commerce & industrie légère",
   ecosystemFr:
     "Lisses (7 373 hab) est intégrée à la communauté d'agglomération Grand Paris Sud, en continuité directe avec Évry-Courcouronnes. Ses zones d'activités économiques (ZAE du Bois Chaland, Léonard de Vinci) concentrent un tissu dense de PME logistiques, commerces de gros, industrie légère et services aux entreprises. TPE artisanat et commerces de proximité complètent le tissu.",
@@ -48,8 +48,8 @@ export const LISSES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lisses et Grand Paris Sud ?",
-      a: "Oui, Axion-IA intervient à Lisses et toute la communauté d'agglomération Grand Paris Sud (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Bondoufle, Courcouronnes). Nos consultants se déplacent depuis Paris (40 min) ou Évry (10 min).",
+      q: "Axion-IA.com intervient-il à Lisses et Grand Paris Sud ?",
+      a: "Oui, Axion-IA.com intervient à Lisses et toute la communauté d'agglomération Grand Paris Sud (Évry-Courcouronnes, Corbeil-Essonnes, Ris-Orangis, Bondoufle, Courcouronnes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Lisses  ?",
@@ -64,8 +64,8 @@ export const LISSES_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans BTP et commerçants de Lisses. Cas typiques : automatisation devis chantier, agents IA prise de RDV, classification photos, gestion planning. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Évry ?",
-      a: "Nos consultants viennent de Paris (40 min A6/N104) ou Évry-Courcouronnes (10 min). Accès direct aux ZAE de Lisses.",
+      q: "Comment se déroule une mission à Lisses ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Lisses, comme partout en France, ou à distance.",
     },
   ],
 };

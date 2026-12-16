@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RUMILLY_COPY: VilleCopy = {
   pitchFr:
-    "Rumilly (74), capitale de l'Albanais en Haute-Savoie, est un pôle agroalimentaire laitier et fromager majeur, entre Annecy et Aix-les-Bains. PME industrielles, TPE artisanat, commerces de bourg et agriculture Albanais composent un tissu économique diversifié. Axion-IA y travaille avec les organisations du territoire de l'Albanais.",
+    "Rumilly (74), capitale de l'Albanais en Haute-Savoie, est un pôle agroalimentaire laitier et fromager majeur, entre Annecy et Aix-les-Bains. PME industrielles, TPE artisanat, commerces de bourg et agriculture Albanais composent un tissu économique diversifié. Axion-IA.com y travaille avec les organisations du territoire de l'Albanais.",
   pitchEn:
-    "Rumilly (74), capitale de l'Albanais en Haute-Savoie, est un pôle agroalimentaire laitier et fromager majeur, entre Annecy et Aix-les-Bains. PME industrielles, TPE artisanat, commerces de bourg et agriculture Albanais composent un tissu économique diversifié. Axion-IA y travaille avec les organisations du territoire de l'Albanais.",
+    "Rumilly (74), capitale de l'Albanais en Haute-Savoie, est un pôle agroalimentaire laitier et fromager majeur, entre Annecy et Aix-les-Bains. PME industrielles, TPE artisanat, commerces de bourg et agriculture Albanais composent un tissu économique diversifié. Axion-IA.com y travaille avec les organisations du territoire de l'Albanais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rumilly (74). Nous accompagnons TPE et PME : industriels agroalimentaires laitiers et fromagers, PME manufacturières, artisans, commerçants du bourg, agriculteurs de l'Albanais et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rumilly (74). Nous accompagnons TPE et PME : industriels agroalimentaires laitiers et fromagers, PME manufacturières, artisans, commerçants du bourg, agriculteurs de l'Albanais et prestataires de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rumilly (74). Nous accompagnons TPE et PME : industriels agroalimentaires laitiers et fromagers, PME manufacturières, artisans, commerçants du bourg, agriculteurs de l'Albanais et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rumilly (74). Nous accompagnons TPE et PME : industriels agroalimentaires laitiers et fromagers, PME manufacturières, artisans, commerçants du bourg, agriculteurs de l'Albanais et prestataires de services. Audit sur place sur mesure.",
   seoHook: "TPE & PME Hte-Savoie",
   ecosystemFr:
     "Rumilly est la capitale économique de l'Albanais, territoire entre Annecy (20 min) et Aix-les-Bains (20 min). L'industrie agroalimentaire laitière et fromagère y est historiquement forte (coopératives, laiteries, transformation). PME industrielles diversifiées, tissu TPE artisanat et commerces de bourg, agriculture (élevage laitier, polyculture). Bassin d'emploi dynamique (~50 000 hab zone Albanais).",
@@ -48,8 +48,8 @@ export const RUMILLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rumilly et dans l'Albanais ?",
-      a: "Oui, Axion-IA intervient à Rumilly et dans tout l'Albanais (Alby-sur-Chéran, Marcellaz-Albanais, Sales, Bloye, Vallières-sur-Fier). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rumilly et dans l'Albanais ?",
+      a: "Oui, Axion-IA.com intervient à Rumilly et dans tout l'Albanais (Alby-sur-Chéran, Marcellaz-Albanais, Sales, Bloye, Vallières-sur-Fier). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires de Rumilly ?",
@@ -65,7 +65,7 @@ export const RUMILLY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Rumilly ?",
-      a: "Nos consultants interviennent sur site dans votre usine, exploitation ou commerce à Rumilly, ou en visio. Nous intervenons partout en France, sur place ou à distance. Hébergement local possible pour missions multi-jours.",
+      a: "Nos consultants interviennent sur site dans votre usine, exploitation ou commerce à Rumilly, ou en visio. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

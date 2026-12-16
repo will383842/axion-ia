@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
   pitchFr:
-    "Les Sables-d'Olonne (85), station balnéaire emblématique de Vendée, est mondialement connue comme ville de départ du Vendée Globe, le tour du monde à la voile en solitaire. Pêche, nautisme, tourisme et thermalisme y structurent une économie très saisonnière, portée par un dense tissu de TPE — hôtels, restaurants, commerces, services nautiques, loueurs — et de PME du tourisme et des loisirs. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME sablaises, l'ETI restant marginale.",
+    "Les Sables-d'Olonne (85), station balnéaire emblématique de Vendée, est mondialement connue comme ville de départ du Vendée Globe, le tour du monde à la voile en solitaire. Pêche, nautisme, tourisme et thermalisme y structurent une économie très saisonnière, portée par un dense tissu de TPE — hôtels, restaurants, commerces, services nautiques, loueurs — et de PME du tourisme et des loisirs. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME sablaises, l'ETI restant marginale.",
   pitchEn:
-    "Les Sables-d'Olonne (85), station balnéaire emblématique de Vendée, est mondialement connue comme ville de départ du Vendée Globe, le tour du monde à la voile en solitaire. Pêche, nautisme, tourisme et thermalisme y structurent une économie très saisonnière, portée par un dense tissu de TPE — hôtels, restaurants, commerces, services nautiques, loueurs — et de PME du tourisme et des loisirs. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME sablaises, l'ETI restant marginale.",
+    "Les Sables-d'Olonne (85), station balnéaire emblématique de Vendée, est mondialement connue comme ville de départ du Vendée Globe, le tour du monde à la voile en solitaire. Pêche, nautisme, tourisme et thermalisme y structurent une économie très saisonnière, portée par un dense tissu de TPE — hôtels, restaurants, commerces, services nautiques, loueurs — et de PME du tourisme et des loisirs. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME sablaises, l'ETI restant marginale.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Sables-d'Olonne (85). Nous accompagnons en priorité les TPE — hôtels, restaurants, commerces, services nautiques, loueurs, indépendants — puis les PME du tourisme, de la pêche et des loisirs, et plus marginalement les ETI. Nos consultants se déplacent sur site pour auditer vos processus, former vos équipes et déployer des automatisations utiles (réservations, relation client, devis, reporting saisonnier). Tarifs publics, frais de déplacement transparents.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Sables-d'Olonne (85). Nous accompagnons en priorité les TPE — hôtels, restaurants, commerces, services nautiques, loueurs, indépendants — puis les PME du tourisme, de la pêche et des loisirs, et plus marginalement les ETI. Nos consultants se déplacent sur site pour auditer vos processus, former vos équipes et déployer des automatisations utiles (réservations, relation client, devis, reporting saisonnier). Tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Sables-d'Olonne (85). Nous accompagnons en priorité les TPE — hôtels, restaurants, commerces, services nautiques, loueurs, indépendants — puis les PME du tourisme, de la pêche et des loisirs, et plus marginalement les ETI. Nos consultants se déplacent sur site pour auditer vos processus, former vos équipes et déployer des automatisations utiles (réservations, relation client, devis, reporting saisonnier). Tarifs publics, frais de déplacement transparents.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Sables-d'Olonne (85). Nous accompagnons en priorité les TPE — hôtels, restaurants, commerces, services nautiques, loueurs, indépendants — puis les PME du tourisme, de la pêche et des loisirs, et plus marginalement les ETI. Nos consultants se déplacent sur site pour auditer vos processus, former vos équipes et déployer des automatisations utiles (réservations, relation client, devis, reporting saisonnier). Tarifs publics.",
   seoHook: "Vendée Globe, nautisme & tourisme",
   ecosystemFr:
-    "L'économie des Sables-d'Olonne tourne autour de la mer : la ville accueille le départ du Vendée Globe, course au large mondiale qui rythme sa notoriété, ainsi qu'un port de pêche actif, une filière nautique (chantiers, services, plaisance) et une saison touristique intense l'été. Le tissu local est dominé par les TPE — hôtellerie, restauration, commerces, loueurs, services nautiques — et des PME du tourisme et des loisirs, soumises à de forts pics d'activité estivaux. L'IA aide à absorber ces pics. Axion-IA y privilégie les TPE et PME, pour qui automatiser la relation client et l'administratif libère un temps décisif en haute saison.",
+    "L'économie des Sables-d'Olonne tourne autour de la mer : la ville accueille le départ du Vendée Globe, course au large mondiale qui rythme sa notoriété, ainsi qu'un port de pêche actif, une filière nautique (chantiers, services, plaisance) et une saison touristique intense l'été. Le tissu local est dominé par les TPE — hôtellerie, restauration, commerces, loueurs, services nautiques — et des PME du tourisme et des loisirs, soumises à de forts pics d'activité estivaux. L'IA aide à absorber ces pics. Axion-IA.com y privilégie les TPE et PME, pour qui automatiser la relation client et l'administratif libère un temps décisif en haute saison.",
   ecosystemEn:
-    "L'économie des Sables-d'Olonne tourne autour de la mer : la ville accueille le départ du Vendée Globe, course au large mondiale qui rythme sa notoriété, ainsi qu'un port de pêche actif, une filière nautique (chantiers, services, plaisance) et une saison touristique intense l'été. Le tissu local est dominé par les TPE — hôtellerie, restauration, commerces, loueurs, services nautiques — et des PME du tourisme et des loisirs, soumises à de forts pics d'activité estivaux. L'IA aide à absorber ces pics. Axion-IA y privilégie les TPE et PME, pour qui automatiser la relation client et l'administratif libère un temps décisif en haute saison.",
+    "L'économie des Sables-d'Olonne tourne autour de la mer : la ville accueille le départ du Vendée Globe, course au large mondiale qui rythme sa notoriété, ainsi qu'un port de pêche actif, une filière nautique (chantiers, services, plaisance) et une saison touristique intense l'été. Le tissu local est dominé par les TPE — hôtellerie, restauration, commerces, loueurs, services nautiques — et des PME du tourisme et des loisirs, soumises à de forts pics d'activité estivaux. L'IA aide à absorber ces pics. Axion-IA.com y privilégie les TPE et PME, pour qui automatiser la relation client et l'administratif libère un temps décisif en haute saison.",
   distancesFr:
     "Gare des Sables-d'Olonne reliée à Nantes et au TGV via La Roche-sur-Yon (à 38 km). Aéroport de Nantes Atlantique à ~107 km, La Roche-sur-Yon à 38 km, Nantes à 100 km. Nos consultants se déplacent sur site dans toute l'agglomération sablaise.",
   distancesEn:
@@ -53,7 +53,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Aux Sables-d'Olonne, l'économie tient sur deux quais : celui de la mer — port de pêche 3e de France en valeur, Port Olona et son quai de départ du Vendée Globe, chantiers navals OCEA (navires aluminium jusqu'à 85 m, La Cabaude) et Privilège Marine (catamarans de luxe) — et celui du numérique, avec le technopôle NUMERIMER, son data center Etix Olona, l'école d'ingénieurs ESAIP et une pépinière de startups (Zelok, Aïoli Digital, Innlog). Axion-IA conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : moteurs de réservation touristique multilingues, portails de devis nautiques, espaces clients pour la criée et la filière mer, hébergés en Europe et conformes RGPD.",
+        hero: "Aux Sables-d'Olonne, l'économie tient sur deux quais : celui de la mer — port de pêche 3e de France en valeur, Port Olona et son quai de départ du Vendée Globe, chantiers navals OCEA (navires aluminium jusqu'à 85 m, La Cabaude) et Privilège Marine (catamarans de luxe) — et celui du numérique, avec le technopôle NUMERIMER, son data center Etix Olona, l'école d'ingénieurs ESAIP et une pépinière de startups (Zelok, Aïoli Digital, Innlog). Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA : moteurs de réservation touristique multilingues, portails de devis nautiques, espaces clients pour la criée et la filière mer, hébergés en Europe et conformes RGPD.",
         whyHere: [
           "Le port de pêche sablais (85 bateaux, 255 marins, 3e de France en valeur) et sa criée appellent des plateformes de vente directe et de traçabilité produits de la mer, là où un site vitrine générique ne suffit pas.",
           "La filière nautique structurée autour de Port Olona — OCEA, Privilège Marine, la vingtaine d'entreprises de Cabaude Navale Développement — a besoin de configurateurs de devis, d'espaces de suivi de chantier et de portails plaisanciers, pas d'un simple catalogue.",
@@ -84,7 +84,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Mise en production, formation de vos équipes à l'édition des contenus et au pilotage des automatisations, documentation remise. Vous gardez la main sur la stack, sans verrou éditeur ni dépendance Axion-IA.",
+              "Mise en production, formation de vos équipes à l'édition des contenus et au pilotage des automatisations, documentation remise. Vous gardez la main sur la stack, sans verrou éditeur ni dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis et qui garde la main sur le site ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité, après un premier échange. Vous restez propriétaire de la stack : code, contenus et accès vous appartiennent, le site est éditable par vos équipes ou par tout prestataire de la région, sans verrou éditeur ni dépendance à Axion-IA.",
+            a: "Le devis est remis à partir de 24-48 h selon la complexité, après un premier échange. Vous restez propriétaire de la stack : code, contenus et accès vous appartiennent, le site est éditable en interne ou chez tout prestataire de la région, sans verrou éditeur ni dépendance à Axion-IA.com.",
           },
         ],
         guarantees:
-          "Sites web et plateformes SaaS développés sur des standards ouverts (multi-CMS ou code custom), hébergés en Europe et conformes RGPD, avec analyse des données clients (réservations, paiements, contacts criée et chantiers) dès la conception. Vous restez propriétaire de l'ensemble — code, contenus, accès — repris en interne ou par tout intégrateur de l'agglomération sablaise, sans verrou éditeur. Devis remis à partir de 24-48 h selon la complexité, frais de déplacement transparents distincts du forfait.",
+          "Sites web et plateformes SaaS développés sur des standards ouverts (multi-CMS ou code custom), hébergés en Europe et conformes RGPD, avec analyse des données clients (réservations, paiements, contacts criée et chantiers) dès la conception. Vous restez propriétaire de l'ensemble — code, contenus, accès — repris en interne ou par tout intégrateur de l'agglomération sablaise, sans verrou éditeur. Devis remis à partir de 24-48 h selon la complexité.",
       },
       en: {
-        hero: "In Les Sables-d'Olonne, the economy rests on two quays: the sea — France's 3rd fishing port by value, Port Olona and its Vendée Globe start quay, the OCEA shipyard (aluminium vessels up to 85 m, La Cabaude) and Privilège Marine (luxury catamarans) — and the digital one, with the NUMERIMER technology park, its Etix Olona data centre, the ESAIP engineering school and a startup incubator (Zelok, Aïoli Digital, Innlog). Axion-IA designs AI-augmented websites and SaaS platforms for this fabric: multilingual tourism booking engines, nautical quote portals, customer spaces for the fish market and the maritime sector, hosted in Europe and GDPR-compliant.",
+        hero: "In Les Sables-d'Olonne, the economy rests on two quays: the sea — France's 3rd fishing port by value, Port Olona and its Vendée Globe start quay, the OCEA shipyard (aluminium vessels up to 85 m, La Cabaude) and Privilège Marine (luxury catamarans) — and the digital one, with the NUMERIMER technology park, its Etix Olona data centre, the ESAIP engineering school and a startup incubator (Zelok, Aïoli Digital, Innlog). Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: multilingual tourism booking engines, nautical quote portals, customer spaces for the fish market and the maritime sector, hosted in Europe and GDPR-compliant.",
         whyHere: [
           "The Sables fishing port (85 boats, 255 sailors, 3rd in France by value) and its auction (criée) call for direct-sales and seafood traceability platforms, where a generic showcase site falls short.",
           "The nautical sector around Port Olona — OCEA, Privilège Marine, the twenty-odd Cabaude Navale Développement firms — needs quote configurators, build-tracking spaces and boater portals, not a simple catalogue.",
@@ -170,7 +170,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           {
             step: "Go-live and autonomy",
             detail:
-              "Production release, training your teams to edit content and run the automations, documentation handed over. You keep control of the stack, with no vendor lock-in and no Axion-IA dependency.",
+              "Production release, training your teams to edit content and run the automations, documentation handed over. You keep control of the stack, with no vendor lock-in and no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
           },
           {
             q: "What's the lead time for a quote and who keeps control of the site?",
-            a: "The quote is issued from 24-48 h depending on complexity, after an initial discussion. You stay owner of the stack: code, content and access are yours, the site is editable by your teams or any regional provider, with no vendor lock-in and no Axion-IA dependency.",
+            a: "The quote is issued from 24-48 h depending on complexity, after an initial discussion. You stay owner of the stack: code, content and access are yours, the site is editable by your teams or any regional provider, with no vendor lock-in and no Axion-IA.com dependency.",
           },
         ],
         guarantees:
@@ -229,7 +229,7 @@ export const LES_SABLES_D_OLONNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Sables-d'Olonne et en Vendée ?",
+      q: "Axion-IA.com intervient-il aux Sables-d'Olonne et en Vendée ?",
       a: "Oui. Nos consultants se déplacent sur site aux Sables-d'Olonne et dans les communes voisines (Olonne-sur-Mer, Château-d'Olonne, Talmont-Saint-Hilaire), ainsi que vers La Roche-sur-Yon.",
     },
     {

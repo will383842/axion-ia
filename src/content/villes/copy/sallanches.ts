@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SALLANCHES_COPY: VilleCopy = {
   pitchFr:
-    "Sallanches (74), ville-étape de la vallée de l'Arve face au Mont-Blanc en Haute-Savoie, concentre commerces, hôtellerie, services et TPE artisanat BTP au service du tourisme montagnard et du bassin de vie local. Axion-IA y intervient pour tous types d'activités du Pays du Mont-Blanc.",
+    "Sallanches (74), ville-étape de la vallée de l'Arve face au Mont-Blanc en Haute-Savoie, concentre commerces, hôtellerie, services et TPE artisanat BTP au service du tourisme montagnard et du bassin de vie local. Axion-IA.com y intervient pour tous types d'activités du Pays du Mont-Blanc.",
   pitchEn:
-    "Sallanches (74), ville-étape de la vallée de l'Arve face au Mont-Blanc en Haute-Savoie, concentre commerces, hôtellerie, services et TPE artisanat BTP au service du tourisme montagnard et du bassin de vie local. Axion-IA y intervient pour tous types d'activités du Pays du Mont-Blanc.",
+    "Sallanches (74), ville-étape de la vallée de l'Arve face au Mont-Blanc en Haute-Savoie, concentre commerces, hôtellerie, services et TPE artisanat BTP au service du tourisme montagnard et du bassin de vie local. Axion-IA.com y intervient pour tous types d'activités du Pays du Mont-Blanc.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sallanches (74). Nous accompagnons TPE et PME : hôteliers et acteurs du tourisme montagne, commerçants zone commerciale, artisans BTP, prestataires de services et professions libérales du Pays du Mont-Blanc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sallanches (74). Nous accompagnons TPE et PME : hôteliers et acteurs du tourisme montagne, commerçants zone commerciale, artisans BTP, prestataires de services et professions libérales du Pays du Mont-Blanc. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sallanches (74). Nous accompagnons TPE et PME : hôteliers et acteurs du tourisme montagne, commerçants zone commerciale, artisans BTP, prestataires de services et professions libérales du Pays du Mont-Blanc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sallanches (74). Nous accompagnons TPE et PME : hôteliers et acteurs du tourisme montagne, commerçants zone commerciale, artisans BTP, prestataires de services et professions libérales du Pays du Mont-Blanc. Audit sur place sur mesure.",
   seoHook: "tourisme montagne & commerce zone",
   ecosystemFr:
     "Sallanches est la ville-centre du Pays du Mont-Blanc, face au massif. Pôle de commerces et services pour le bassin de vie (zone commerciale Sallanches-Passy), tissu hôtelier et touristique important (étape vers Chamonix, Megève, Saint-Gervais), TPE artisanat BTP (rénovation montagne), professions libérales. Proximité Cluses (20 min) et Chamonix (25 min).",
@@ -48,8 +48,8 @@ export const SALLANCHES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sallanches et Pays du Mont-Blanc ?",
-      a: "Oui, Axion-IA intervient à Sallanches et dans tout le Pays du Mont-Blanc (Passy, Chamonix, Saint-Gervais, Megève, Combloux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sallanches et Pays du Mont-Blanc ?",
+      a: "Oui, Axion-IA.com intervient à Sallanches et dans tout le Pays du Mont-Blanc (Passy, Chamonix, Saint-Gervais, Megève, Combloux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les hôteliers et acteurs du tourisme montagne ?",
@@ -65,7 +65,7 @@ export const SALLANCHES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sallanches ?",
-      a: "Nos consultants interviennent sur site dans vos locaux à Sallanches ou en visio. Nous intervenons partout en France, sur place ou à distance. Hébergement local possible pour missions multi-jours en saison.",
+      a: "Nos consultants interviennent sur site dans vos locaux à Sallanches ou en visio. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

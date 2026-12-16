@@ -143,7 +143,7 @@ export function buildClaimReviewJsonLd(input: ClaimReviewInput) {
     url: input.url,
     ...(input.datePublished ? { datePublished: input.datePublished } : {}),
     claimReviewed: input.claimReviewed,
-    author: { "@type": "Organization", name: "Axion-IA", url: SITE_URL },
+    author: { "@id": `${SITE_URL}/#organization` },
     reviewRating: {
       "@type": "Rating",
       ratingValue: input.reviewRating,
@@ -178,7 +178,7 @@ export function buildSiteNavigationJsonLd(items: ReadonlyArray<SiteNavigationIte
     "@context": "https://schema.org",
     "@type": "SiteNavigationElement",
     "@id": `${SITE_URL}/#site-navigation`,
-    name: "Navigation principale Axion-IA",
+    name: "Navigation principale Axion-IA.com",
     hasPart: items.map((item) => ({
       "@type": "SiteNavigationElement",
       name: item.name,

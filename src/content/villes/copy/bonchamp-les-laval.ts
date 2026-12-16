@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BONCHAMP_LES_LAVAL_COPY: VilleCopy = {
   pitchFr:
-    "Bonchamp-lès-Laval (53), commune de l'agglomération lavalloise à l'est de Laval en Mayenne, accueille des zones d'activités industrielles et commerciales qui concentrent TPE artisans, PME industrielles, commerces, professions libérales et prestataires de services. Axion-IA y intervient pour tous types d'activités.",
+    "Bonchamp-lès-Laval (53), commune de l'agglomération lavalloise à l'est de Laval en Mayenne, accueille des zones d'activités industrielles et commerciales qui concentrent TPE artisans, PME industrielles, commerces, professions libérales et prestataires de services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Bonchamp-lès-Laval (53), commune de l'agglomération lavalloise à l'est de Laval en Mayenne, accueille des zones d'activités industrielles et commerciales qui concentrent TPE artisans, PME industrielles, commerces, professions libérales et prestataires de services. Axion-IA y intervient pour tous types d'activités.",
+    "Bonchamp-lès-Laval (53), commune de l'agglomération lavalloise à l'est de Laval en Mayenne, accueille des zones d'activités industrielles et commerciales qui concentrent TPE artisans, PME industrielles, commerces, professions libérales et prestataires de services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bonchamp-lès-Laval (53). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, prestataires B2B et entreprises des zones d'activités de l'est de l'agglomération lavalloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bonchamp-lès-Laval (53). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, prestataires B2B et entreprises des zones d'activités de l'est de l'agglomération lavalloise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bonchamp-lès-Laval (53). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, prestataires B2B et entreprises des zones d'activités de l'est de l'agglomération lavalloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bonchamp-lès-Laval (53). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, prestataires B2B et entreprises des zones d'activités de l'est de l'agglomération lavalloise.",
   seoHook: "industrie fabrication & agroalimentaire",
   ecosystemFr:
     "Bonchamp-lès-Laval est une commune résidentielle et économique de l'est de Laval Agglomération. Zones d'activités industrielles et commerciales le long de l'A81. Tissu PME : industrie, agroalimentaire, services aux entreprises, BTP, logistique. Accès direct autoroute A81 Rennes-Le Mans.",
@@ -48,8 +48,8 @@ export const BONCHAMP_LES_LAVAL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bonchamp-lès-Laval ?",
-      a: "Oui, Axion-IA intervient à Bonchamp-lès-Laval et dans toute l'agglomération lavalloise est (Laval, Saint-Berthevin, Changé, Louverné). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bonchamp-lès-Laval ?",
+      a: "Oui, Axion-IA.com intervient à Bonchamp-lès-Laval et dans toute l'agglomération lavalloise est (Laval, Saint-Berthevin, Changé, Louverné). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et agroalimentaires ?",
@@ -65,7 +65,7 @@ export const BONCHAMP_LES_LAVAL_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission IA à Bonchamp-lès-Laval ?",
-      a: "Nos consultants interviennent directement dans vos locaux. Gare TGV Laval à 5 km, sortie A81 directe. Format mixte sur site + visio.",
+      a: "Nos consultants interviennent directement dans vos locaux. Format mixte sur site + visio.",
     },
   ],
 };

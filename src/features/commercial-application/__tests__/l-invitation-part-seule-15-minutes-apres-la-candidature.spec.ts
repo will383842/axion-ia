@@ -116,10 +116,11 @@ describe("ficheEligible — le périmètre", () => {
 });
 
 describe("passerInvitationsAuto", () => {
-  it("ne cherche que ce qui a été reçu il y a 15 minutes ou plus, et depuis la mise en service", async () => {
+  it("ne cherche que ce qui a été reçu il y a 24 heures ou plus (l'accusé propose déjà de réserver), et depuis la mise en service", async () => {
     await passerInvitationsAuto(MAINTENANT);
     const where = d.subFindMany.mock.calls[0]?.[0]?.where;
-    expect(where.submittedAt.lte.getTime()).toBe(MAINTENANT.getTime() - DELAI_INVITATION_AUTO_MS);
+    expect(DELAI_INVITATION_AUTO_MS).toBe(24 * 3600_000);
+    expect(where.submittedAt.lte.getTime()).toBe(MAINTENANT.getTime() - 24 * 3600_000);
     expect(where.submittedAt.gte.getTime()).toBeGreaterThanOrEqual(DEBUT_INVITATION_AUTO.getTime());
     expect(where.status).toEqual({ in: ["new", "in_progress"] });
     // 26/10 : les candidatures aux offres d'emploi ne sont plus lues du tout.

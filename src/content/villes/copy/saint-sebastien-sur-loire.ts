@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Sébastien-sur-Loire, ville de Loire-Atlantique (44) en banlieue sud de Nantes, mêle tissu résidentiel familial et TPE/PME locales (artisanat, commerces, services). Axion-IA y intervient pour les TPE, indépendants et PME tertiaires du bassin nantais sud Loire.",
+    "Saint-Sébastien-sur-Loire, ville de Loire-Atlantique (44) en banlieue sud de Nantes, mêle tissu résidentiel familial et TPE/PME locales (artisanat, commerces, services). Axion-IA.com y intervient pour les TPE, indépendants et PME tertiaires du bassin nantais sud Loire.",
   pitchEn:
-    "Saint-Sébastien-sur-Loire, ville de Loire-Atlantique (44) en banlieue sud de Nantes, mêle tissu résidentiel familial et TPE/PME locales (artisanat, commerces, services). Axion-IA y intervient pour les TPE, indépendants et PME tertiaires du bassin nantais sud Loire.",
+    "Saint-Sébastien-sur-Loire, ville de Loire-Atlantique (44) en banlieue sud de Nantes, mêle tissu résidentiel familial et TPE/PME locales (artisanat, commerces, services). Axion-IA.com y intervient pour les TPE, indépendants et PME tertiaires du bassin nantais sud Loire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Sébastien-sur-Loire (44). Nous accompagnons les TPE artisanales, indépendants, PME tertiaires sébastiennaises (cabinets, commerces, services aux entreprises) et structures du bassin sud Nantes sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Sébastien-sur-Loire (44). Nous accompagnons les TPE artisanales, indépendants, PME tertiaires sébastiennaises (cabinets, commerces, services aux entreprises) et structures du bassin sud Nantes sur leurs cas IA opérationnels.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Sébastien-sur-Loire (44). Nous accompagnons les TPE artisanales, indépendants, PME tertiaires sébastiennaises (cabinets, commerces, services aux entreprises) et structures du bassin sud Nantes sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Sébastien-sur-Loire (44). Nous accompagnons les TPE artisanales, indépendants, PME tertiaires sébastiennaises (cabinets, commerces, services aux entreprises) et structures du bassin sud Nantes sur leurs cas IA opérationnels.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
-    "Saint-Sébastien-sur-Loire s'intègre au sud de Nantes Métropole (650 000 habitants), un des écosystèmes économiques les plus dynamiques de l'ouest. Tissu TPE artisanales, PME tertiaires familiales, commerces de proximité, professions libérales. Proximité Nantes centre (10 min), aéroport Nantes-Atlantique (15 min).",
+    "Saint-Sébastien-sur-Loire s'intègre au sud de Nantes Métropole (650 000 habitants), un des écosystèmes économiques les plus dynamiques de l'ouest. Tissu TPE artisanales, PME tertiaires familiales, commerces de proximité, professions libérales. Axion-IA.com y intervient dans vos locaux, comme partout en France.",
   ecosystemEn:
-    "Saint-Sébastien-sur-Loire s'intègre au sud de Nantes Métropole (650 000 habitants), un des écosystèmes économiques les plus dynamiques de l'ouest. Tissu TPE artisanales, PME tertiaires familiales, commerces de proximité, professions libérales. Proximité Nantes centre (10 min), aéroport Nantes-Atlantique (15 min).",
+    "Saint-Sébastien-sur-Loire s'intègre au sud de Nantes Métropole (650 000 habitants), un des écosystèmes économiques les plus dynamiques de l'ouest. Tissu TPE artisanales, PME tertiaires familiales, commerces de proximité, professions libérales. Axion-IA.com y intervient dans vos locaux, comme partout en France.",
   distancesFr:
     "Tramway ligne 3 vers Nantes centre (15 min). Aéroport Nantes-Atlantique 15 min. Gare Nantes (TGV Paris 2h) à 10 min. Axe N249 vers Cholet et A83 vers Vendée.",
   distancesEn:
@@ -49,7 +49,7 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Saint-Sébastien-sur-Loire (44), 3e ville de Nantes Métropole au sud de la Loire. Le tissu local est avant tout fait de TPE et de petites PME : commerces de la Zone Commerciale La Jaunaie (autour de l'hypermarché Auchan, avec Darty, Norauto, Action, Go Sport, Sephora, Micromania, Courir), services tertiaires de la Z.A. des Gripôts (intérim, ressources humaines, comptabilité, études acoustiques, immobilier, informatique) et acteurs numériques comme l'éditeur Code Lutin avenue Jules Verne. Nous y livrons des sites vitrines rapides, des boutiques e-commerce multi-CMS et des applications métier sur mesure, avec recherche sémantique, chatbot RAG et agents conversationnels — code propre, UX/UI et mobile soignés, hébergement en Union européenne, conformité RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Saint-Sébastien-sur-Loire (44), 3e ville de Nantes Métropole au sud de la Loire. Le tissu local est avant tout fait de TPE et de petites PME : commerces de la Zone Commerciale La Jaunaie (autour de l'hypermarché Auchan, avec Darty, Norauto, Action, Go Sport, Sephora, Micromania, Courir), services tertiaires de la Z.A. des Gripôts (intérim, ressources humaines, comptabilité, études acoustiques, immobilier, informatique) et acteurs numériques comme l'éditeur Code Lutin avenue Jules Verne. Nous y livrons des sites vitrines rapides, des boutiques e-commerce multi-CMS et des applications métier sur mesure, avec recherche sémantique, chatbot RAG et agents conversationnels — code propre, UX/UI et mobile soignés, hébergement en Union européenne, conformité RGPD, sans verrou éditeur.",
         whyHere: [
           "Le commerce de détail domine localement : la Zone Commerciale La Jaunaie (17 ha, environ 89 enseignes autour de l'hypermarché Auchan de la rue Pierre-Mendès-France) et les 5 pôles commerciaux de proximité ont besoin de sites e-commerce et de click-and-collect connectés à leur stock — nous travaillons sur Shopify, WooCommerce, PrestaShop ou en headless selon l'enseigne.",
           "Les services tertiaires de la Z.A. des Gripôts (agences d'intérim, cabinets RH et comptables, immobilier, études acoustiques, prestataires informatiques) sont des candidats directs aux portails clients, à l'automatisation devis/dossiers et aux agents conversationnels — exactement le type de plateformes SaaS que nous concevons.",
@@ -135,7 +135,7 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
           "Devis établi à partir de 24 à 48 h selon la complexité, sur scope précis et sans facturation horaire cachée. Sites et plateformes en UE, conformité RGPD, sauvegardes et plan de reprise documentés. UX/UI et mobile soignés, performances et référencement local Saint-Sébastien / Nantes Métropole vérifiés à la recette. Code, contenus et documentation vous appartiennent et sont transférables à vos équipes ou à votre prestataire informatique local : aucun verrou éditeur, maintenance optionnelle.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Saint-Sébastien-sur-Loire (44), the third-largest town in Nantes Métropole on the south bank of the Loire. The local fabric is mostly micro-businesses and small SMEs: retailers in the La Jaunaie commercial zone (built around the Auchan hypermarket, with Darty, Norauto, Action, Go Sport, Sephora, Micromania, Courir), tertiary services in the Z.A. des Gripôts business park (staffing agencies, HR, accounting, acoustic studies, real estate, IT) and digital players such as the software house Code Lutin on avenue Jules Verne. We deliver fast showcase sites, multi-CMS e-commerce stores and bespoke business apps, with semantic search, RAG chatbots and conversational agents — clean code, careful UX/UI and mobile, EU hosting, GDPR compliance, no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Saint-Sébastien-sur-Loire (44), the third-largest town in Nantes Métropole on the south bank of the Loire. The local fabric is mostly micro-businesses and small SMEs: retailers in the La Jaunaie commercial zone (built around the Auchan hypermarket, with Darty, Norauto, Action, Go Sport, Sephora, Micromania, Courir), tertiary services in the Z.A. des Gripôts business park (staffing agencies, HR, accounting, acoustic studies, real estate, IT) and digital players such as the software house Code Lutin on avenue Jules Verne. We deliver fast showcase sites, multi-CMS e-commerce stores and bespoke business apps, with semantic search, RAG chatbots and conversational agents — clean code, careful UX/UI and mobile, EU hosting, GDPR compliance, no vendor lock-in.",
         whyHere: [
           "Retail dominates locally: the La Jaunaie commercial zone (17 ha, around 89 brands centred on the Auchan hypermarket on rue Pierre-Mendès-France) and the 5 neighbourhood retail hubs need e-commerce and click-and-collect connected to their stock — we work on Shopify, WooCommerce, PrestaShop or headless depending on the retailer.",
           "The tertiary services of the Z.A. des Gripôts (staffing agencies, HR and accounting firms, real estate, acoustic studies, IT providers) are direct candidates for client portals, quote/case automation and conversational agents — exactly the kind of SaaS platforms we build.",
@@ -225,8 +225,8 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Sébastien-sur-Loire ?",
-      a: "Oui, Axion-IA intervient à Saint-Sébastien-sur-Loire et toute Nantes Métropole (Nantes, Rezé, Vertou, Basse-Goulaine, Orvault, Saint-Herblain). Couverture complète Loire-Atlantique et accès TGV Paris (2h).",
+      q: "Axion-IA.com intervient-il à Saint-Sébastien-sur-Loire ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Sébastien-sur-Loire et toute Nantes Métropole (Nantes, Rezé, Vertou, Basse-Goulaine, Orvault, Saint-Herblain).",
     },
     {
       q: "Accompagnez-vous les TPE et artisans sébastiennaises ?",
@@ -234,7 +234,7 @@ export const SAINT_SEBASTIEN_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME nantaises ?",
-      a: "Pour les PME tertiaires de Nantes Métropole, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Tarifs publics, pas de devis opaque.",
+      a: "Pour les PME tertiaires de Nantes Métropole, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure. Tarifs publics, pas de devis opaque.",
     },
     {
       q: "Comment se déroule une mission à Saint-Sébastien-sur-Loire ?",

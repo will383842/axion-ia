@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBIGNY_LES_CLOUZEAUX_COPY: VilleCopy = {
   pitchFr:
-    "Aubigny-Les Clouzeaux (85), commune nouvelle de l'agglomération de La Roche-sur-Yon en Vendée, compte plus de 7 100 habitants. Zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles, commerces et exploitations agricoles du bocage. Axion-IA y intervient pour tous types d'activités.",
+    "Aubigny-Les Clouzeaux (85), commune nouvelle de l'agglomération de La Roche-sur-Yon en Vendée, compte plus de 7 100 habitants. Zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles, commerces et exploitations agricoles du bocage. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Aubigny-Les Clouzeaux (85), commune nouvelle de l'agglomération de La Roche-sur-Yon en Vendée, compte plus de 7 100 habitants. Zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles, commerces et exploitations agricoles du bocage. Axion-IA y intervient pour tous types d'activités.",
+    "Aubigny-Les Clouzeaux (85), commune nouvelle de l'agglomération de La Roche-sur-Yon en Vendée, compte plus de 7 100 habitants. Zones d'activités dynamiques, tissu de TPE artisanales, PME industrielles, commerces et exploitations agricoles du bocage. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubigny-Les Clouzeaux (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles agglo La Roche-sur-Yon, exploitations agricoles, professions libérales et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubigny-Les Clouzeaux (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles agglo La Roche-sur-Yon, exploitations agricoles, professions libérales et services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubigny-Les Clouzeaux (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles agglo La Roche-sur-Yon, exploitations agricoles, professions libérales et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubigny-Les Clouzeaux (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles agglo La Roche-sur-Yon, exploitations agricoles, professions libérales et services.",
   seoHook: "industrielles zones & artisanat construction",
   ecosystemFr:
     "Aubigny-Les Clouzeaux est une commune nouvelle de l'agglomération yonnaise (Vendée), née de la fusion d'Aubigny et Les Clouzeaux. Zones d'activités industrielles et artisanales, agriculture bocagère, commerces de proximité. La Roche-sur-Yon centre à 10 min, Nantes à 50 min.",
@@ -48,8 +48,8 @@ export const AUBIGNY_LES_CLOUZEAUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aubigny-Les Clouzeaux et dans l'agglo yonnaise ?",
-      a: "Oui, Axion-IA intervient à Aubigny-Les Clouzeaux et dans toute l'agglomération de La Roche-sur-Yon. Centre-ville à 10 min. Déplacements sur site couvrent l'agglo yonnaise.",
+      q: "Axion-IA.com intervient-il à Aubigny-Les Clouzeaux et dans l'agglo yonnaise ?",
+      a: "Oui, Axion-IA.com intervient à Aubigny-Les Clouzeaux et dans toute l'agglomération de La Roche-sur-Yon. Déplacements sur site couvrent l'agglo yonnaise.",
     },
     {
       q: "Quels services IA pour les PME industrielles d'Aubigny-Les Clouzeaux ?",

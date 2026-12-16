@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DARDILLY_COPY: VilleCopy = {
   pitchFr:
-    "Dardilly (69), commune en banlieue nord-ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position stratégique : accès au technopôle Techlid (pôle tertiaire et technologique ouest lyonnais). Tissu PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA accompagne entreprises et indépendants.",
+    "Dardilly (69), commune en banlieue nord-ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position stratégique : accès au technopôle Techlid (pôle tertiaire et technologique ouest lyonnais). Tissu PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Dardilly (69), commune en banlieue nord-ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position stratégique : accès au technopôle Techlid (pôle tertiaire et technologique ouest lyonnais). Tissu PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA accompagne entreprises et indépendants.",
+    "Dardilly (69), commune en banlieue nord-ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position stratégique : accès au technopôle Techlid (pôle tertiaire et technologique ouest lyonnais). Tissu PME tertiaires et technologiques, TPE artisans BTP, commerces. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dardilly (69). Nous accompagnons tous types d'activités : PME tertiaires et technologiques Techlid, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon NO.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dardilly (69). Nous accompagnons tous types d'activités : PME tertiaires et technologiques Techlid, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon NO.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dardilly (69). Nous accompagnons tous types d'activités : PME tertiaires et technologiques Techlid, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon NO.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dardilly (69). Nous accompagnons tous types d'activités : PME tertiaires et technologiques Techlid, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon NO.",
   seoHook: "technologiques techlid & tertiaires sièges",
   ecosystemFr:
     "Dardilly est intégrée à la Métropole de Lyon, en banlieue NO (accès A6 péage nord Lyon). Position stratégique : proximité du technopôle Techlid (pôle tertiaire et technologique majeur ouest lyonnais, sièges sociaux et centres R&D). Tissu PME tertiaires et technologiques, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const DARDILLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Dardilly et Techlid ?",
-      a: "Oui, Axion-IA intervient à Dardilly et tout le technopôle Techlid / NO lyonnais (Écully à 5 min, Limonest, Charbonnières-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Dardilly et Techlid ?",
+      a: "Oui. Nous intervenons à Dardilly et dans tout le technopôle Techlid / Nord-Ouest lyonnais (Écully, Limonest, Charbonnières-les-Bains), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME technologiques Techlid ?",
@@ -65,7 +65,7 @@ export const DARDILLY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Dardilly ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Dardilly, comme partout en France, ou à distance.",
     },
   ],
 };

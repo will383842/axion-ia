@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FOURMIES_COPY: VilleCopy = {
   pitchFr:
-    "Fourmies (59), ville de l'Avesnois au sud du département du Nord, héritière d'une longue tradition textile (laine peignée) et industrielle. Tissu TPE/PME industrie reconvertie, plasturgie, agroalimentaire, commerces et services de proximité, artisanat. Axion-IA couvre les activités professionnelles du bassin.",
+    "Fourmies (59), ville de l'Avesnois au sud du département du Nord, héritière d'une longue tradition textile (laine peignée) et industrielle. Tissu TPE/PME industrie reconvertie, plasturgie, agroalimentaire, commerces et services de proximité, artisanat. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Fourmies (59), ville de l'Avesnois au sud du département du Nord, héritière d'une longue tradition textile (laine peignée) et industrielle. Tissu TPE/PME industrie reconvertie, plasturgie, agroalimentaire, commerces et services de proximité, artisanat. Axion-IA couvre les activités professionnelles du bassin.",
+    "Fourmies (59), ville de l'Avesnois au sud du département du Nord, héritière d'une longue tradition textile (laine peignée) et industrielle. Tissu TPE/PME industrie reconvertie, plasturgie, agroalimentaire, commerces et services de proximité, artisanat. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fourmies (59). Nous accompagnons TPE et PME de l'Avesnois : industrie reconvertie textile-plasturgie, agroalimentaire, BTP, commerces de proximité, artisans et professions libérales du sud du Nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fourmies (59). Nous accompagnons TPE et PME de l'Avesnois : industrie reconvertie textile-plasturgie, agroalimentaire, BTP, commerces de proximité, artisans et professions libérales du sud du Nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fourmies (59). Nous accompagnons TPE et PME de l'Avesnois : industrie reconvertie textile-plasturgie, agroalimentaire, BTP, commerces de proximité, artisans et professions libérales du sud du Nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fourmies (59). Nous accompagnons TPE et PME de l'Avesnois : industrie reconvertie textile-plasturgie, agroalimentaire, BTP, commerces de proximité, artisans et professions libérales du sud du Nord.",
   ecosystemFr:
     "Fourmies est une ville de l'Avesnois (sud du Nord), héritière de la tradition textile de la laine peignée qui en fit l'un des centres industriels majeurs du XIXe siècle. L'économie locale s'est reconvertie vers la plasturgie, l'agroalimentaire, le BTP et les services. Tissu TPE/PME, commerces de proximité, artisanat. Proximité de la frontière belge (Chimay, Couvin).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FOURMIES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fourmies et dans l'Avesnois ?",
-      a: "Oui, Axion-IA intervient à Fourmies et dans tout l'Avesnois (Avesnes-sur-Helpe, Trélon, Wignehies, Anor). Nos consultants se déplacent via la RN2 ou le TER Fourmies–Aulnoye-Aymeries et couvrent le sud du département du Nord.",
+      q: "Axion-IA.com intervient-il à Fourmies et dans l'Avesnois ?",
+      a: "Oui, Axion-IA.com intervient à Fourmies et dans tout l'Avesnois (Avesnes-sur-Helpe, Trélon, Wignehies, Anor) et couvre le sud du département du Nord.",
     },
     {
       q: "Accompagnez-vous les TPE et PME industrielles de Fourmies ?",
@@ -57,7 +57,7 @@ export const FOURMIES_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Fourmies  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'Avesnois, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'Avesnois, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour la plasturgie à Fourmies ?",
@@ -65,7 +65,7 @@ export const FOURMIES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Fourmies ?",
-      a: "Nos consultants se déplacent à Fourmies via la RN2 ou le TER (Aulnoye-Aymeries). Maubeuge à 30 min, Avesnes-sur-Helpe à 15 min. Intervention sur site ou en visio.",
+      a: "Intervention sur site ou en visio.",
     },
   ],
 };

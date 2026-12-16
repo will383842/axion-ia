@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ESSEY_LES_NANCY_COPY: VilleCopy = {
   pitchFr:
-    "Essey-lès-Nancy (54), commune de Meurthe-et-Moselle à l'est de Nancy, est intégrée à la Métropole du Grand Nancy avec un pôle commercial structurant (zone Saint-Sébastien) et un tissu tertiaire dynamique. TPE et PME tertiaires, commerces de zone et de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Essey-lès-Nancy (54), commune de Meurthe-et-Moselle à l'est de Nancy, est intégrée à la Métropole du Grand Nancy avec un pôle commercial structurant (zone Saint-Sébastien) et un tissu tertiaire dynamique. TPE et PME tertiaires, commerces de zone et de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Essey-lès-Nancy (54), commune de Meurthe-et-Moselle à l'est de Nancy, est intégrée à la Métropole du Grand Nancy avec un pôle commercial structurant (zone Saint-Sébastien) et un tissu tertiaire dynamique. TPE et PME tertiaires, commerces de zone et de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Essey-lès-Nancy (54), commune de Meurthe-et-Moselle à l'est de Nancy, est intégrée à la Métropole du Grand Nancy avec un pôle commercial structurant (zone Saint-Sébastien) et un tissu tertiaire dynamique. TPE et PME tertiaires, commerces de zone et de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Essey-lès-Nancy (54). Nous accompagnons TPE et PME : commerçants de la zone Saint-Sébastien, sociétés tertiaires de l'est nancéien, artisans BTP, services aux entreprises, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Essey-lès-Nancy (54). Nous accompagnons TPE et PME : commerçants de la zone Saint-Sébastien, sociétés tertiaires de l'est nancéien, artisans BTP, services aux entreprises, professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Essey-lès-Nancy (54). Nous accompagnons TPE et PME : commerçants de la zone Saint-Sébastien, sociétés tertiaires de l'est nancéien, artisans BTP, services aux entreprises, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Essey-lès-Nancy (54). Nous accompagnons TPE et PME : commerçants de la zone Saint-Sébastien, sociétés tertiaires de l'est nancéien, artisans BTP, services aux entreprises, professions libérales. Audit sur place sur mesure.",
   seoHook: "commerce zone & tertiaires",
   ecosystemFr:
     "Essey-lès-Nancy est une commune de la Métropole du Grand Nancy (Meurthe-et-Moselle) structurée autour de la zone commerciale Saint-Sébastien. Tissu TPE/PME commerce de zone et de proximité, sociétés tertiaires, services aux entreprises, artisanat BTP, professions libérales adossés au bassin nancéien.",
@@ -48,8 +48,8 @@ export const ESSEY_LES_NANCY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Essey-lès-Nancy et zone Saint-Sébastien ?",
-      a: "Oui, Axion-IA intervient à Essey-lès-Nancy et toute la Métropole du Grand Nancy, y compris la zone commerciale Saint-Sébastien. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Essey-lès-Nancy et zone Saint-Sébastien ?",
+      a: "Oui, Axion-IA.com intervient à Essey-lès-Nancy et toute la Métropole du Grand Nancy, y compris la zone commerciale Saint-Sébastien. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Essey-lès-Nancy  ?",
@@ -64,8 +64,8 @@ export const ESSEY_LES_NANCY_COPY: VilleCopy = {
       a: "Oui, automatisation workflow, CRM augmenté, classification documents, devis intelligents, planning chantiers, gestion administrative pour TPE tertiaires et artisans BTP de l'est nancéien.",
     },
     {
-      q: "Comment accéder à Essey-lès-Nancy depuis Paris ?",
-      a: "Paris-Est à 1 h 30 (TGV via Nancy + 10 min). Autoroute A33 accessible en 5 min. Nancy centre à 10 min.",
+      q: "Comment se déroule une mission à Essey-lès-Nancy ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Essey-lès-Nancy, comme partout en France, ou à distance.",
     },
   ],
 };

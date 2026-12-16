@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_REMY_DE_PROVENCE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Rémy-de-Provence (13), cité historique des Alpilles, terre de Van Gogh et Nostradamus, conjugue tourisme patrimonial international, art de vivre provençal et art contemporain. Tissu de TPE artisans d'art, hôtellerie-restauration, professions libérales, galeries, oléiculteurs, viticulteurs et PME tertiaires. Axion-IA accompagne tout le tissu professionnel local.",
+    "Saint-Rémy-de-Provence (13), cité historique des Alpilles, terre de Van Gogh et Nostradamus, conjugue tourisme patrimonial international, art de vivre provençal et art contemporain. Tissu de TPE artisans d'art, hôtellerie-restauration, professions libérales, galeries, oléiculteurs, viticulteurs et PME tertiaires. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Saint-Rémy-de-Provence (13), cité historique des Alpilles, terre de Van Gogh et Nostradamus, conjugue tourisme patrimonial international, art de vivre provençal et art contemporain. Tissu de TPE artisans d'art, hôtellerie-restauration, professions libérales, galeries, oléiculteurs, viticulteurs et PME tertiaires. Axion-IA accompagne tout le tissu professionnel local.",
+    "Saint-Rémy-de-Provence (13), cité historique des Alpilles, terre de Van Gogh et Nostradamus, conjugue tourisme patrimonial international, art de vivre provençal et art contemporain. Tissu de TPE artisans d'art, hôtellerie-restauration, professions libérales, galeries, oléiculteurs, viticulteurs et PME tertiaires. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy-de-Provence (13). Nous accompagnons TPE artisans d'art, hôteliers, restaurateurs, professions libérales, oléiculteurs, viticulteurs et PME tertiaires des Alpilles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy-de-Provence (13). Nous accompagnons TPE artisans d'art, hôteliers, restaurateurs, professions libérales, oléiculteurs, viticulteurs et PME tertiaires des Alpilles. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy-de-Provence (13). Nous accompagnons TPE artisans d'art, hôteliers, restaurateurs, professions libérales, oléiculteurs, viticulteurs et PME tertiaires des Alpilles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rémy-de-Provence (13). Nous accompagnons TPE artisans d'art, hôteliers, restaurateurs, professions libérales, oléiculteurs, viticulteurs et PME tertiaires des Alpilles. Audit sur place sur mesure.",
   seoHook: "vallée des",
   ecosystemFr:
     "Saint-Rémy-de-Provence est la cité de référence des Alpilles, célèbre pour Van Gogh (asile Saint-Paul-de-Mausole), Nostradamus et le site antique de Glanum. Tourisme international haut de gamme, hôtellerie de charme, restaurants gastronomiques, galeries d'art, oléiculture AOP Vallée des Baux et viticulture. Tissu dense de TPE artisanat d'art et professions libérales.",
@@ -48,8 +48,8 @@ export const SAINT_REMY_DE_PROVENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Rémy-de-Provence et dans les Alpilles ?",
-      a: "Oui, Axion-IA intervient à Saint-Rémy-de-Provence et dans tout le massif des Alpilles (Les Baux-de-Provence, Maussane, Eygalières, Mouriès, Mausanne, Tarascon). Proximité gare TGV Avignon.",
+      q: "Axion-IA.com intervient-il à Saint-Rémy-de-Provence et dans les Alpilles ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Rémy-de-Provence et dans tout le massif des Alpilles (Les Baux-de-Provence, Maussane, Eygalières, Mouriès, Mausanne, Tarascon).",
     },
     {
       q: "Combien coûte un audit IA à Saint-Rémy-de-Provence  ?",
@@ -65,7 +65,7 @@ export const SAINT_REMY_DE_PROVENCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Saint-Rémy-de-Provence ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Saint-Rémy-de-Provence est à 25 min d'Avignon et d'Arles via D5/D99.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

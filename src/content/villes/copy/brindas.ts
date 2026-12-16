@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRINDAS_COPY: VilleCopy = {
   pitchFr:
-    "Brindas (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales, agriculture résiduelle. Axion-IA couvre les activités professionnelles du bassin de l'ouest lyonnais.",
+    "Brindas (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales, agriculture résiduelle. Axion-IA.com couvre les activités professionnelles du bassin de l'ouest lyonnais.",
   pitchEn:
-    "Brindas (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales, agriculture résiduelle. Axion-IA couvre les activités professionnelles du bassin de l'ouest lyonnais.",
+    "Brindas (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales, agriculture résiduelle. Axion-IA.com couvre les activités professionnelles du bassin de l'ouest lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brindas (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants, agriculteurs monts du Lyonnais et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brindas (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants, agriculteurs monts du Lyonnais et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brindas (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants, agriculteurs monts du Lyonnais et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brindas (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants, agriculteurs monts du Lyonnais et services aux entreprises.",
   seoHook: "tertiaires ouest & agriculture monts",
   ecosystemFr:
     "Brindas est positionnée en banlieue ouest de Lyon, aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, professions libérales, TPE artisanat BTP, commerces, agriculture résiduelle monts du Lyonnais.",
@@ -48,8 +48,8 @@ export const BRINDAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Brindas et ouest lyonnais ?",
-      a: "Oui, Axion-IA intervient à Brindas et tout l'ouest lyonnais (Craponne à 5 min, Vaugneray, Francheville, monts du Lyonnais). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Brindas et ouest lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Brindas et dans tout l'ouest lyonnais (Craponne, Vaugneray, Francheville, monts du Lyonnais). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales brindassiens ?",
@@ -65,7 +65,7 @@ export const BRINDAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Brindas ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Brindas, comme partout en France, ou à distance.",
     },
   ],
 };

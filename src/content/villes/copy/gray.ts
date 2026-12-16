@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GRAY_COPY: VilleCopy = {
   pitchFr:
-    "Gray (70), sous-préfecture de Haute-Saône en bords de Saône, compte environ 5 400 habitants. Pôle de services du sud Haute-Saône, tissu de TPE/PME artisanat, commerces, services publics, tourisme fluvial et agriculture. Axion-IA y intervient pour tous types d'activités du Pays de Gray et val de Saône.",
+    "Gray (70), sous-préfecture de Haute-Saône en bords de Saône, compte environ 5 400 habitants. Pôle de services du sud Haute-Saône, tissu de TPE/PME artisanat, commerces, services publics, tourisme fluvial et agriculture. Axion-IA.com y intervient pour tous types d'activités du Pays de Gray et val de Saône.",
   pitchEn:
-    "Gray (70), sous-préfecture de Haute-Saône en bords de Saône, compte environ 5 400 habitants. Pôle de services du sud Haute-Saône, tissu de TPE/PME artisanat, commerces, services publics, tourisme fluvial et agriculture. Axion-IA y intervient pour tous types d'activités du Pays de Gray et val de Saône.",
+    "Gray (70), sous-préfecture de Haute-Saône en bords de Saône, compte environ 5 400 habitants. Pôle de services du sud Haute-Saône, tissu de TPE/PME artisanat, commerces, services publics, tourisme fluvial et agriculture. Axion-IA.com y intervient pour tous types d'activités du Pays de Gray et val de Saône.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gray (70), sous-préfecture de Haute-Saône. Nous accompagnons TPE et PME : commerçants, artisans, professions libérales, agriculteurs, prestataires tourisme fluvial et services aux entreprises du Pays de Gray et val de Saône.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gray (70), sous-préfecture de Haute-Saône. Nous accompagnons TPE et PME : commerçants, artisans, professions libérales, agriculteurs, prestataires tourisme fluvial et services aux entreprises du Pays de Gray et val de Saône.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gray (70), sous-préfecture de Haute-Saône. Nous accompagnons TPE et PME : commerçants, artisans, professions libérales, agriculteurs, prestataires tourisme fluvial et services aux entreprises du Pays de Gray et val de Saône.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gray (70), sous-préfecture de Haute-Saône. Nous accompagnons TPE et PME : commerçants, artisans, professions libérales, agriculteurs, prestataires tourisme fluvial et services aux entreprises du Pays de Gray et val de Saône.",
   seoHook: "commerce proximité & artisanat second",
   ecosystemFr:
     "Gray est la sous-préfecture du sud Haute-Saône, pôle de services et de commerces pour le Pays de Gray (~20 000 hab bassin de vie) en bords de Saône. Tissu de TPE/PME artisanat, commerces, services publics (hôpital, tribunaux, sous-préfecture), agriculture céréalière, tourisme fluvial et patrimoine (musée Baron Martin). Axe Dijon-Besançon, carrefour rural.",
@@ -48,8 +48,8 @@ export const GRAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gray et dans le sud Haute-Saône ?",
-      a: "Oui, Axion-IA intervient à Gray et sur tout le sud Haute-Saône et val de Saône (Gy, Pesmes, Dampierre-sur-Salon, Arc-les-Gray). Nos consultants se déplacent depuis Dijon (45 min) ou Besançon (50 min).",
+      q: "Axion-IA.com intervient-il à Gray et dans le sud Haute-Saône ?",
+      a: "Oui, Axion-IA.com intervient à Gray et sur tout le sud Haute-Saône et val de Saône (Gy, Pesmes, Dampierre-sur-Salon, Arc-les-Gray). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Gray  ?",
@@ -65,7 +65,7 @@ export const GRAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Gray ?",
-      a: "Nos consultants se déplacent à Gray depuis Dijon (45 min) ou Besançon (50 min). Interventions sur site (commerce, atelier, bureau). Formats journée ou demi-journée.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Interventions sur site (commerce, atelier, bureau). Formats journée ou demi-journée.",
     },
   ],
 };

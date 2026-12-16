@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JORY_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jory (31), commune des bords de Garonne au nord de Toulouse, plus de 8 600 habitants. Tissu TPE artisans, PME de services et logistique, commerces de proximité, professions libérales. Axion-IA opère pour entreprises et indépendants du secteur de la couronne nord de Toulouse.",
+    "Saint-Jory (31), commune des bords de Garonne au nord de Toulouse, plus de 8 600 habitants. Tissu TPE artisans, PME de services et logistique, commerces de proximité, professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur de la couronne nord de Toulouse.",
   pitchEn:
-    "Saint-Jory (31), commune des bords de Garonne au nord de Toulouse, plus de 8 600 habitants. Tissu TPE artisans, PME de services et logistique, commerces de proximité, professions libérales. Axion-IA opère pour entreprises et indépendants du secteur de la couronne nord de Toulouse.",
+    "Saint-Jory (31), commune des bords de Garonne au nord de Toulouse, plus de 8 600 habitants. Tissu TPE artisans, PME de services et logistique, commerces de proximité, professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur de la couronne nord de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jory (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jory (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jory (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jory (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   seoHook: "logistique transport & artisanat",
   ecosystemFr:
-    "Saint-Jory est une commune des bords de Garonne au nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces de centre-bourg, professions libérales. Proximité Castelnau-d'Estrétefonds et de l'axe A62.",
+    "Saint-Jory est une commune des bords de Garonne au nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces de centre-bourg, professions libérales. Axion-IA.com y intervient dans vos locaux, comme partout en France.",
   ecosystemEn:
-    "Saint-Jory est une commune des bords de Garonne au nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces de centre-bourg, professions libérales. Proximité Castelnau-d'Estrétefonds et de l'axe A62.",
+    "Saint-Jory est une commune des bords de Garonne au nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces de centre-bourg, professions libérales. Axion-IA.com y intervient dans vos locaux, comme partout en France.",
   distancesFr:
     "Toulouse centre à 20 min (D4/A62). Gare Matabiau à 25 min. Aéroport Toulouse-Blagnac à 25 min. Castelnau-d'Estrétefonds à 8 min. Bruguières à 5 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const SAINT_JORY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jory ?",
-      a: "Oui, Axion-IA intervient à Saint-Jory et dans tout le nord de Toulouse (Bruguières, Castelnau-d'Estrétefonds, Grenade). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Jory ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Jory et dans tout le nord de Toulouse (Bruguières, Castelnau-d'Estrétefonds, Grenade). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Jory ?",

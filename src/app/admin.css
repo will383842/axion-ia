@@ -2959,6 +2959,22 @@ a.admin-card-inline {
   box-shadow: var(--shadow-admin-3);
 }
 
+/* Centrage explicite : le reset (`* { margin: 0 }`, dans `@layer base`) supprime le `margin: auto`
+   natif d'un <dialog> modal, qui se collait alors en haut à gauche de l'écran.
+   Dans une COUCHE (déclarée après `base`) : le cliquet des règles hors couche ne monte pas, et
+   aucune règle hors couche ne pose position, inset, marge ni hauteur sur ces boîtes. */
+@layer admin-actions {
+  .admin-confirm-modal:modal,
+  .admin-conflict-modal:modal,
+  .admin-session-expiry-modal:modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-height: calc(100dvh - var(--space-admin-7));
+    overflow-y: auto;
+  }
+}
+
 /* Le voile : sans lui, la page reste pleinement lisible derrière la boîte et
    rien ne dit qu'une décision est attendue. */
 .admin-confirm-modal::backdrop,
@@ -3416,6 +3432,43 @@ a.admin-card-inline {
     margin-left: auto;
     text-decoration: underline;
   }
+  .admin-lecteur-email-pieces {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .admin-lecteur-email-ouvrir,
+  .admin-lecteur-email-liens a,
+  .admin-lecteur-email-plein-ecran {
+    text-decoration: underline;
+  }
+  .admin-lecteur-email-ouvrir:focus-visible,
+  .admin-lecteur-email-liens a:focus-visible,
+  .admin-lecteur-email-plein-ecran:focus-visible {
+    outline: 3px solid var(--color-admin-ring);
+    outline-offset: 2px;
+  }
+  .admin-lecteur-email-liens {
+    padding: 8px 16px 16px;
+    font-size: 13px;
+    border-top: 1px solid var(--color-admin-border-strong);
+  }
+  .admin-lecteur-email-liens h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .admin-lecteur-email-liens ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .admin-lecteur-email-liens li {
+    overflow-wrap: anywhere;
+    padding: 2px 0;
+  }
+  .admin-lecteur-email-lien-note {
+    color: var(--color-admin-text-muted, inherit);
+  }
   .admin-lecteur-email-scene {
     padding: 16px;
     background-color: var(--color-admin-surface-sunken);
@@ -3453,5 +3506,41 @@ a.admin-card-inline {
   }
   .admin-lecteur-email:has(input[value="texte"]:checked) .admin-lecteur-email-texte {
     display: block;
+  }
+}
+
+/* =============================================================
+ * « PEAU APPORTEURS » — `.admin-ton-apporteurs` (refonte console des apporteurs, lot 0)
+ *
+ * Posée avec `admin-ton-dossier` par le layout de /apporteurs. Elle ne fait QUE retirer
+ * le bleu de la peau dossier : la couleur de la marque est le terracotta, jamais le bleu.
+ * La peau des clients n'est pas touchée (aucune règle ne la cible).
+ * Doit rester EN FIN DE FICHIER : même spécificité que `.admin-ton-dossier`, elle gagne
+ * par l'ordre.
+ * =============================================================*/
+@layer admin-tokens {
+  .admin-ton-apporteurs {
+    --color-admin-ring: var(--color-admin-accent);
+    --color-admin-info: var(--color-admin-solid-neutral);
+    --color-admin-info-soft: var(--color-admin-neutral-soft);
+    /* Les cartes de chiffres de la peau dossier lisent ces trois jetons « bloc bleu » :
+       on les remet en terracotta ici, plutôt que de réécrire la règle (hors couche). */
+    --color-admin-bloc-bleu-bg: var(--color-admin-bloc-terracotta-bg);
+    --color-admin-bloc-bleu-border: var(--color-admin-bloc-terracotta-border);
+    --color-admin-bloc-bleu-accent: var(--color-admin-bloc-terracotta-accent);
+    --color-admin-bloc-bleu-title: var(--color-admin-bloc-terracotta-title);
+  }
+}
+
+/* Liste de définitions étroite : sous 480 px, libellé au-dessus de la valeur
+   (la colonne `max-content` élargissait la carte au-delà de l'écran). */
+@media (max-width: 480px) {
+  .admin-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 0;
+  }
+  .admin-dd {
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
   }
 }

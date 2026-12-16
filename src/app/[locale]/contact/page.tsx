@@ -6,9 +6,10 @@ import { Mail, CalendarClock, ArrowUpRight } from "lucide-react";
 import { env } from "@/env";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
+import { ContactFormDepuis } from "@/components/forms/ContactFormDepuis";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildFaqJsonLd, buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
@@ -23,13 +24,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/contact",
-    // Le titre DOIT finir par « · Axion-IA » (sinon le template layout ré-appose
-    // la marque → « … · Axion-IA · Axion-IA », bug audit 2026-07-06).
-    title: locale === "fr" ? "Contact · Axion-IA" : "Contact · Axion-IA",
+    // Le titre DOIT finir par « · Axion-IA.com » (sinon le template layout ré-appose
+    // la marque → « … · Axion-IA.com · Axion-IA.com », bug audit 2026-07-06).
+    title:
+      locale === "fr"
+        ? "Nous contacter : devis, projet, question · Axion-IA.com"
+        : "Contact · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Contactez Axion-IA — un formulaire unique pour devis, audit, implémentation, formation, 1-à-1, partenariat."
-        : "Contact Axion-IA — a single form for quote, audit, implementation, training, 1-on-1, partnership.",
+        ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Réservez un Diagnostic IA gratuit."
+        : "Contact Axion-IA.com — a single form for quote, audit, implementation, training, 1-on-1, partnership.",
   });
 }
 
@@ -72,8 +76,9 @@ export default async function Contact({ params }: Props) {
     ? {
         kicker: "Nous écrire",
         titleLead: "Parlons de ",
-        titleEm: "vous",
-        subtitle: "Audit, intégration, formation, coaching ou partenariat : un seul formulaire.",
+        titleEm: "votre projet IA",
+        subtitle:
+          "Un seul formulaire pour un devis, un audit, une formation, une mise en place de l’IA ou un partenariat : un humain d’Axion-IA.com lit votre message et vous répond. Vous préférez parler tout de suite ? Réservez un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone.",
         altLead: "Vous préférez un autre canal ?",
         emailLabel: "Nous écrire",
         callLabel: "Réserver un appel",
@@ -81,17 +86,17 @@ export default async function Contact({ params }: Props) {
         linksTitle: "Aussi utile",
         links: [
           { href: "/appel", label: "Réserver un appel" },
-          { href: "/journee-ia", label: "La Journée IA (audit et formation)" },
+          { href: "/journee-ia", label: "La Journée IA, dans vos locaux" },
           { href: "/tarifs", label: "Tarifs" },
           { href: "/formations", label: "Formations IA" },
           { href: "/audit", label: "Audit IA" },
-          { href: "/implementation", label: "Automatisation et agents IA" },
+          { href: "/implementation", label: "Automatisation de vos tâches" },
           { href: "/faq", label: "Questions fréquentes" },
           { href: "/mentions-legales", label: "Mentions légales" },
         ],
         faq: [
           {
-            question: "Qui lit les messages envoyés à Axion-IA ?",
+            question: "Qui lit les messages envoyés à Axion-IA.com ?",
             answer:
               "Chaque message est lu par un consultant senior — jamais par un robot, jamais par un standard externalisé.",
           },
@@ -136,7 +141,7 @@ export default async function Contact({ params }: Props) {
         ],
         faq: [
           {
-            question: "Who reads the messages sent to Axion-IA?",
+            question: "Who reads the messages sent to Axion-IA.com?",
             answer:
               "Every message is read by a senior consultant — never a bot, never an outsourced call centre.",
           },
@@ -169,10 +174,10 @@ export default async function Contact({ params }: Props) {
     url: `${SITE_URL}/${loc}/contact`,
     inLanguage: loc,
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
-    name: "Contact Axion-IA",
+    name: "Contact Axion-IA.com",
     description: isFr
-      ? "Formulaire de contact Axion-IA — sans engagement, données stockées en UE."
-      : "Axion-IA contact form — no commitment, data stored in the EU.",
+      ? "Formulaire de contact Axion-IA.com — sans engagement, données stockées en UE."
+      : "Axion-IA.com contact form — no commitment, data stored in the EU.",
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
@@ -220,9 +225,9 @@ export default async function Contact({ params }: Props) {
 
   // Masque le Footer global (rendu dans [locale]/layout.tsx) uniquement sur
   // /contact, via le pattern `:has()` du shell admin (cf. layout admin).
-  // bg-mocha-rich = classe racine unique du Footer public.
+  // data-chrome="pied-public" = attribut stable du Footer public (la classe de couleur a changé).
   const hideFooterCss = `
-    body:has(.contact-minimal) footer.bg-mocha-rich { display: none !important; }
+    body:has(.contact-minimal) footer[data-chrome="pied-public"] { display: none !important; }
   `.trim();
 
   return (
@@ -258,7 +263,7 @@ export default async function Contact({ params }: Props) {
 
           {/* ---- Le formulaire, immédiatement ---- */}
           <div className="border-border bg-paper shadow-card relative mt-5 overflow-hidden rounded-3xl border p-4 sm:mt-8 sm:p-7">
-            {/* Liseré des 5 accents Axion-IA — signe la carte et fait écho aux
+            {/* Liseré des 5 accents Axion-IA.com — signe la carte et fait écho aux
                 5 couleurs d'intention des pastilles juste en dessous. */}
             <div aria-hidden="true" className="absolute inset-x-0 top-0 flex h-1.5">
               <span className="bg-primary flex-1" />
@@ -268,7 +273,7 @@ export default async function Contact({ params }: Props) {
               <span className="bg-plum flex-1" />
             </div>
             <div className="pt-2">
-              <UnifiedContactForm source="/contact" />
+              <ContactFormDepuis />
             </div>
           </div>
 
@@ -287,6 +292,7 @@ export default async function Contact({ params }: Props) {
                 <span className="text-fg-muted font-normal">contact@axion-ia.com</span>
               </a>
               <Link
+                prefetch={false}
                 href="/appel"
                 className="group text-fg hover:text-terracotta-deep inline-flex items-center gap-2 text-[14.5px] font-semibold transition-colors"
               >
@@ -343,6 +349,7 @@ export default async function Contact({ params }: Props) {
                 <li key={link.href}>
                   <Link
                     href={link.href as never}
+                    prefetch={prefetchPourHref(link.href)}
                     className="text-fg-soft hover:text-terracotta-deep text-[13.5px] underline-offset-4 transition-colors hover:underline"
                   >
                     {link.label}

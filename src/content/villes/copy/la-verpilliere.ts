@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_VERPILLIERE_COPY: VilleCopy = {
   pitchFr:
-    "La Verpillière (38), commune de l'unité urbaine de Villefontaine en Isère, est dans la partie orientale de l'aire urbaine de Lyon. Membre de la Communauté d'agglomération Porte de l'Isère (CAPI). Tissu PME logistiques (proximité Saint-Exupéry), industries, TPE artisans, commerces. Axion-IA collabore avec toutes les structures locales du Nord-Isère.",
+    "La Verpillière (38), commune de l'unité urbaine de Villefontaine en Isère, est dans la partie orientale de l'aire urbaine de Lyon. Membre de la Communauté d'agglomération Porte de l'Isère (CAPI). Tissu PME logistiques (proximité Saint-Exupéry), industries, TPE artisans, commerces. Axion-IA.com collabore avec toutes les structures locales du Nord-Isère.",
   pitchEn:
-    "La Verpillière (38), commune de l'unité urbaine de Villefontaine en Isère, est dans la partie orientale de l'aire urbaine de Lyon. Membre de la Communauté d'agglomération Porte de l'Isère (CAPI). Tissu PME logistiques (proximité Saint-Exupéry), industries, TPE artisans, commerces. Axion-IA collabore avec toutes les structures locales du Nord-Isère.",
+    "La Verpillière (38), commune de l'unité urbaine de Villefontaine en Isère, est dans la partie orientale de l'aire urbaine de Lyon. Membre de la Communauté d'agglomération Porte de l'Isère (CAPI). Tissu PME logistiques (proximité Saint-Exupéry), industries, TPE artisans, commerces. Axion-IA.com collabore avec toutes les structures locales du Nord-Isère.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verpillière (38). Nous accompagnons tous types d'activités : opérateurs logistiques aéroportuaires Saint-Exupéry, PME industrielles Nord-Isère, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la CAPI.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verpillière (38). Nous accompagnons tous types d'activités : opérateurs logistiques aéroportuaires Saint-Exupéry, PME industrielles Nord-Isère, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la CAPI.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verpillière (38). Nous accompagnons tous types d'activités : opérateurs logistiques aéroportuaires Saint-Exupéry, PME industrielles Nord-Isère, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la CAPI.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Verpillière (38). Nous accompagnons tous types d'activités : opérateurs logistiques aéroportuaires Saint-Exupéry, PME industrielles Nord-Isère, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la CAPI.",
   seoHook: "agglomération porte",
   ecosystemFr:
     "La Verpillière appartient à la Communauté d'agglomération Porte de l'Isère (CAPI), dont le siège est à L'Isle-d'Abeau. Position géographique stratégique au cœur de l'unité urbaine Villefontaine et de l'aire d'attraction est de Lyon. Tissu logistique majeur (proximité immédiate Lyon-Saint-Exupéry à 10 min), PME industrielles, TPE artisanat BTP, commerces, services aux entreprises.",
@@ -48,8 +48,8 @@ export const LA_VERPILLIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Verpillière et CAPI ?",
-      a: "Oui, Axion-IA intervient à La Verpillière et toute la Communauté d'agglomération Porte de l'Isère (Villefontaine, L'Isle-d'Abeau, Bourgoin-Jallieu, Vaulx-Milieu, Saint-Quentin-Fallavier). Couverture également aéroport Lyon-Saint-Exupéry (10 min).",
+      q: "Axion-IA.com intervient-il à La Verpillière et CAPI ?",
+      a: "Oui, Axion-IA.com intervient à La Verpillière et toute la Communauté d'agglomération Porte de l'Isère (Villefontaine, L'Isle-d'Abeau, Bourgoin-Jallieu, Vaulx-Milieu, Saint-Quentin-Fallavier).",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques Saint-Exupéry ?",
@@ -61,11 +61,11 @@ export const LA_VERPILLIERE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME industrielles CAPI ?",
-      a: "Pour les PME industrielles et manufacturières de la CAPI, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (prédiction maintenance, automatisations production), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME industrielles et manufacturières de la CAPI, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (prédiction maintenance, automatisations production), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement local possible (hôtels Lyon-Saint-Exupéry à 10 min).",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

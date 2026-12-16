@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JUVISY_SUR_ORGE_COPY: VilleCopy = {
   pitchFr:
-    "Juvisy-sur-Orge (91), carrefour ferroviaire majeur d'Île-de-France (RER C et RER D), se situe au confluent de la Seine et de l'Orge. PME tertiaires et services, commerces de gare et centre-ville, TPE artisanat BTP, professions libérales, restauration. Axion-IA y travaille avec les organisations du territoire.",
+    "Juvisy-sur-Orge (91), carrefour ferroviaire majeur d'Île-de-France (RER C et RER D), se situe au confluent de la Seine et de l'Orge. PME tertiaires et services, commerces de gare et centre-ville, TPE artisanat BTP, professions libérales, restauration. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Juvisy-sur-Orge (91), carrefour ferroviaire majeur d'Île-de-France (RER C et RER D), se situe au confluent de la Seine et de l'Orge. PME tertiaires et services, commerces de gare et centre-ville, TPE artisanat BTP, professions libérales, restauration. Axion-IA y travaille avec les organisations du territoire.",
+    "Juvisy-sur-Orge (91), carrefour ferroviaire majeur d'Île-de-France (RER C et RER D), se situe au confluent de la Seine et de l'Orge. PME tertiaires et services, commerces de gare et centre-ville, TPE artisanat BTP, professions libérales, restauration. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Juvisy-sur-Orge (91). Nous accompagnons TPE et PME : PME tertiaires et services, commerçants de gare et centre-ville, artisans BTP, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Juvisy-sur-Orge (91). Nous accompagnons TPE et PME : PME tertiaires et services, commerçants de gare et centre-ville, artisans BTP, professions libérales, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Juvisy-sur-Orge (91). Nous accompagnons TPE et PME : PME tertiaires et services, commerçants de gare et centre-ville, artisans BTP, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Juvisy-sur-Orge (91). Nous accompagnons TPE et PME : PME tertiaires et services, commerçants de gare et centre-ville, artisans BTP, professions libérales, restaurateurs. Audit sur place sur mesure.",
   seoHook: "tertiaires & commerce gare",
   ecosystemFr:
     "Juvisy-sur-Orge est un carrefour ferroviaire majeur (gare RER C/D, 2e gare RER d'Île-de-France en trafic), au confluent Seine-Orge. Tissu PME tertiaires et services, commerces de gare et centre-ville, TPE artisanat BTP, professions libérales, restauration.",
@@ -48,8 +48,8 @@ export const JUVISY_SUR_ORGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Juvisy-sur-Orge et nord Essonne ?",
-      a: "Oui, Axion-IA intervient à Juvisy-sur-Orge et tout le nord Essonne (Athis-Mons à 5 min, Orly à 10 min, Paris-Austerlitz à 20 min via RER C, Paris-Gare de Lyon à 25 min via RER D).",
+      q: "Axion-IA.com intervient-il à Juvisy-sur-Orge et nord Essonne ?",
+      a: "Oui, Axion-IA.com intervient à Juvisy-sur-Orge et dans tout le nord Essonne (Athis-Mons, Orly).",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires de Juvisy-sur-Orge ?",
@@ -64,8 +64,8 @@ export const JUVISY_SUR_ORGE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1, implémentation outils IA métier.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ?",
-      a: "Paris-Austerlitz (20 min RER C) ou Paris-Gare de Lyon (25 min RER D), gare de Juvisy sur place. Aéroport Orly à 10 min. Tarifs publics.",
+      q: "Comment se déroule une mission Axion-IA.com à Juvisy-sur-Orge ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

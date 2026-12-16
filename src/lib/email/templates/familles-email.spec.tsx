@@ -30,6 +30,7 @@
  * reste verte en ne regardant rien.
  */
 
+import { SITE_URL } from "@/lib/site-url";
 import { describe, it, expect } from "vitest";
 import { renderEmailTemplate, EMAIL_TEMPLATE_NAMES, familleDuHtml } from "./index";
 import { REGIME_FAMILLE, type FamilleEmail } from "./_layout";
@@ -52,6 +53,14 @@ import {
 const TITRE_LONG = "Intelligence artificielle appliquée aux PME et ETI";
 
 const PAYLOAD: Record<string, unknown> = {
+  // E-mail 1 de changement de compte : exige https, l'hôte du site et le chemin de demande.
+  lienConfirmer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-a`,
+  lienBloquer: `https://${new URL(SITE_URL).host}/apporteur/dossier/compte/demande/signature-b`,
+  // Changement d'adresse e-mail (plan 2026-12-12) : liens signés d'un chemin propre, et la boîte qui reçoit.
+  lienConfirmerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-a`,
+  lienOpposerEmail: `https://${new URL(SITE_URL).host}/apporteur/dossier/email/demande/signature-b`,
+  pourAdresse: "ancienne",
+  nouveauMasque: "n***@exemple.invalid",
   contactName: "Jean Dupont",
   stagiairePrenomNom: "Marie Leroy",
   destinataireNom: "Sophie Martin",
@@ -229,12 +238,32 @@ function liensDistincts(html: string): Set<string> {
  * gabarit ajouté, la tentation sera d'y glisser le nouveau nom plutôt que de
  * raccourcir l'objet.
  */
+const MOTIF_COMPTE =
+  "Objet validé mot pour mot par le dirigeant (plan changement de compte bancaire, " +
+  "section 12.3) : e-mail de sécurité dont l'objet doit dire clairement la situation. " +
+  "Le début (« Votre demande de changement de compte… ») reste lisible une fois tronqué.";
 const OBJETS_HORS_BORNE: Record<string, string> = {
+  "apporteur-page-refusee":
+    "objet imposé par Will (« Votre page : elle n'a pas été retenue en l'état », 47 caractères)",
+  "apporteur-compte-demande-bloquee": MOTIF_COMPTE,
+  "apporteur-compte-refuse": MOTIF_COMPTE,
+  "apporteur-compte-expire": MOTIF_COMPTE,
+  "apporteur-page-invitation":
+    "Objets validés mot pour mot (pages des collaborateurs, e-mails #1, #2 et #5) : ils disent " +
+    "« Votre page sur le site » dès le début, lisible une fois tronqué sur mobile.",
   "vivier-information":
     "Notice juridique dont le texte est validé (doctrine CNIL « CVthèque ») : " +
     "sa reformulation fabriquerait un second texte non validé, sur lequel " +
     "reposerait la licéité d'un traitement. Tronqué sur mobile, l'objet reste " +
     "compréhensible (« Votre candidature chez Axion-IA — conservatio… »).",
+  "equipe-questionnaire-invitation":
+    "Objet repris mot pour mot de l'envoi direct existant (« Votre page sur " +
+    "Axion-IA.com : quelques questions », 48 caractères), avec « Axion-IA.com » exigé " +
+    "partout dans ce chantier : le début (« Votre page sur Axion-IA.com ») reste lisible tronqué.",
+  "apporteur-apres-echange":
+    "Objets validés mot pour mot par le dirigeant (plan e-mail « après notre échange », 08/12/2026, " +
+    "premier envoi et rappels J+3 / J+5) : chacun dit tout de suite de quoi il s'agit, et le début " +
+    "(« Merci pour notre échange », « Rappel : votre contrat », « Dernier rappel ») reste lisible tronqué.",
   "candidature-commercial-recap":
     "E-mail INTERNE à l'équipe. Le préfixe « [CANDIDATURE COMMERCIAL] » est une " +
     "étiquette de filtrage de boîte, pas une accroche : il doit rester entier.",
@@ -500,6 +529,8 @@ const GABARITS_RESEAU_SANS_RANGEE_SOCIALE = [
   "candidature-commercial-confirmee",
   "apporteur-invitation-appel",
   "apporteur-invitation-relance",
+  // 2026-12-08 — « après notre échange » et ses rappels J+3 / J+5.
+  "apporteur-apres-echange",
   // 2026-09-28 — l'issue de l'échange (absent, retenu, non retenu).
   "apporteur-issue-absent",
   "apporteur-issue-retenu",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTMORILLON_COPY: VilleCopy = {
   pitchFr:
-    "Montmorillon (86), cité de l'Écrit et des métiers du livre sur les bords de la Gartempe, est un pôle culturel et économique du sud-est de la Vienne. Tissu TPE artisans (métiers du livre, BTP), PME agroalimentaires, tourisme culturel, commerces, administration et professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du Montmorillonnais.",
+    "Montmorillon (86), cité de l'Écrit et des métiers du livre sur les bords de la Gartempe, est un pôle culturel et économique du sud-est de la Vienne. Tissu TPE artisans (métiers du livre, BTP), PME agroalimentaires, tourisme culturel, commerces, administration et professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du Montmorillonnais.",
   pitchEn:
-    "Montmorillon (86), cité de l'Écrit et des métiers du livre sur les bords de la Gartempe, est un pôle culturel et économique du sud-est de la Vienne. Tissu TPE artisans (métiers du livre, BTP), PME agroalimentaires, tourisme culturel, commerces, administration et professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du Montmorillonnais.",
+    "Montmorillon (86), cité de l'Écrit et des métiers du livre sur les bords de la Gartempe, est un pôle culturel et économique du sud-est de la Vienne. Tissu TPE artisans (métiers du livre, BTP), PME agroalimentaires, tourisme culturel, commerces, administration et professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du Montmorillonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorillon (86). Nous accompagnons tous types d'activités : TPE artisans métiers du livre et BTP, PME agroalimentaires, acteurs tourisme culturel (Cité de l'Écrit), commerçants, professions libérales et services aux entreprises du sud-est Vienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorillon (86). Nous accompagnons tous types d'activités : TPE artisans métiers du livre et BTP, PME agroalimentaires, acteurs tourisme culturel (Cité de l'Écrit), commerçants, professions libérales et services aux entreprises du sud-est Vienne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorillon (86). Nous accompagnons tous types d'activités : TPE artisans métiers du livre et BTP, PME agroalimentaires, acteurs tourisme culturel (Cité de l'Écrit), commerçants, professions libérales et services aux entreprises du sud-est Vienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montmorillon (86). Nous accompagnons tous types d'activités : TPE artisans métiers du livre et BTP, PME agroalimentaires, acteurs tourisme culturel (Cité de l'Écrit), commerçants, professions libérales et services aux entreprises du sud-est Vienne.",
   seoHook: "vallée gartempe",
   ecosystemFr:
     "Montmorillon est connue comme la Cité de l'Écrit et des métiers du livre (librairies, relieurs, calligraphes, enlumineurs), labellisée Ville d'Art et d'Histoire. Positionnée sur les bords de la Gartempe, la ville concentre un tissu culturel et artisanal unique, complété par des PME agroalimentaires, TPE artisans BTP, commerces, professions libérales et services de proximité.",
@@ -48,8 +48,8 @@ export const MONTMORILLON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montmorillon et sud-est Vienne ?",
-      a: "Oui, Axion-IA intervient à Montmorillon et tout le Montmorillonnais / sud-est Vienne (Lussac-les-Châteaux, Saint-Savin-sur-Gartempe, Chauvigny à 40 min). Consultants depuis Poitiers (50 min) ou Paris (TGV Poitiers 1h40 + 50 min).",
+      q: "Axion-IA.com intervient-il à Montmorillon et sud-est Vienne ?",
+      a: "Oui. Nous intervenons à Montmorillon et dans tout le Montmorillonnais / sud-est Vienne (Lussac-les-Châteaux, Saint-Savin-sur-Gartempe, Chauvigny).",
     },
     {
       q: "Travaillez-vous avec les artisans métiers du livre ?",
@@ -64,8 +64,8 @@ export const MONTMORILLON_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Montmorillon, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, gestion stocks, agents IA prise de RDV, marketing digital.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ?",
-      a: "Nos consultants viennent de Paris en TGV gare Poitiers (1h40) puis 50 min route vers Montmorillon. Alternative : Limoges (1h15 route). Pour les multi-jours, hébergement local.",
+      q: "Comment se déroule une mission à Montmorillon ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Montmorillon, comme partout en France, ou à distance.",
     },
   ],
 };

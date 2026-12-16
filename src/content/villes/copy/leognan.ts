@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LEOGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Léognan (33), commune viticole prestigieuse au sud de Bordeaux, abrite l'AOC Pessac-Léognan (grands crus classés) et un tissu économique diversifié : exploitations viticoles, PME agroalimentaires, artisanat, commerces et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales du sud bordelais.",
+    "Léognan (33), commune viticole prestigieuse au sud de Bordeaux, abrite l'AOC Pessac-Léognan (grands crus classés) et un tissu économique diversifié : exploitations viticoles, PME agroalimentaires, artisanat, commerces et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales du sud bordelais.",
   pitchEn:
-    "Léognan (33), commune viticole prestigieuse au sud de Bordeaux, abrite l'AOC Pessac-Léognan (grands crus classés) et un tissu économique diversifié : exploitations viticoles, PME agroalimentaires, artisanat, commerces et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales du sud bordelais.",
+    "Léognan (33), commune viticole prestigieuse au sud de Bordeaux, abrite l'AOC Pessac-Léognan (grands crus classés) et un tissu économique diversifié : exploitations viticoles, PME agroalimentaires, artisanat, commerces et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales du sud bordelais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Léognan (33). Nous accompagnons TPE et PME du vignoble Pessac-Léognan : domaines viticoles grands crus, PME agroalimentaires, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Léognan (33). Nous accompagnons TPE et PME du vignoble Pessac-Léognan : domaines viticoles grands crus, PME agroalimentaires, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Léognan (33). Nous accompagnons TPE et PME du vignoble Pessac-Léognan : domaines viticoles grands crus, PME agroalimentaires, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Léognan (33). Nous accompagnons TPE et PME du vignoble Pessac-Léognan : domaines viticoles grands crus, PME agroalimentaires, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "aoc pessac-",
   ecosystemFr:
     "Léognan est au coeur de l'AOC Pessac-Léognan, l'une des appellations les plus prestigieuses de Bordeaux. Grands crus classés (Domaine de Chevalier, Château Carbonnieux, etc.), oenotourisme, PME agroalimentaires, tissu résidentiel et commercial en croissance. Accès A62 et sud Bordeaux.",
@@ -48,8 +48,8 @@ export const LEOGNAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Léognan et en Pessac-Léognan ?",
-      a: "Oui, Axion-IA intervient à Léognan et dans toute l'appellation Pessac-Léognan (Pessac, Cadaujac, Martillac, Villenave-d'Ornon). Nos consultants se déplacent depuis Bordeaux (20 min) ou Paris (TGV 2h).",
+      q: "Axion-IA.com intervient-il à Léognan et en Pessac-Léognan ?",
+      a: "Oui, Axion-IA.com intervient à Léognan et dans toute l'appellation Pessac-Léognan (Pessac, Cadaujac, Martillac, Villenave-d'Ornon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un domaine viticole à Léognan ?",
@@ -65,7 +65,7 @@ export const LEOGNAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Léognan ?",
-      a: "Nos consultants interviennent dans votre chai ou domaine à Léognan ou en visio. Depuis Bordeaux centre (20 min). Missions adaptées aux rythmes viticoles.",
+      a: "Nos consultants interviennent dans votre chai ou domaine à Léognan ou en visio. Missions adaptées aux rythmes viticoles.",
     },
   ],
 };

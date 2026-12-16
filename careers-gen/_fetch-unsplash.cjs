@@ -10,7 +10,6 @@ if (!KEY) {
 }
 
 const KW = {
-  "business-developer-ia": "business meeting handshake office",
   "formateur-ia-itinerant": "workshop training presentation audience",
   "redacteur-web-ia": "writing laptop notebook desk",
   "charge-rd-ia": "artificial intelligence research lab",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUDUN_LE_TICHE_COPY: VilleCopy = {
   pitchFr:
-    "Audun-le-Tiche (57), commune frontalière du Luxembourg au nord-ouest de Thionville, ancienne cité minière reconvertie en bassin résidentiel et tertiaire transfrontalier. Tissu TPE/PME services, commerce, BTP, professions libérales, artisanat et immobilier. Axion-IA y intervient pour tous types d'activités.",
+    "Audun-le-Tiche (57), commune frontalière du Luxembourg au nord-ouest de Thionville, ancienne cité minière reconvertie en bassin résidentiel et tertiaire transfrontalier. Tissu TPE/PME services, commerce, BTP, professions libérales, artisanat et immobilier. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Audun-le-Tiche (57), commune frontalière du Luxembourg au nord-ouest de Thionville, ancienne cité minière reconvertie en bassin résidentiel et tertiaire transfrontalier. Tissu TPE/PME services, commerce, BTP, professions libérales, artisanat et immobilier. Axion-IA y intervient pour tous types d'activités.",
+    "Audun-le-Tiche (57), commune frontalière du Luxembourg au nord-ouest de Thionville, ancienne cité minière reconvertie en bassin résidentiel et tertiaire transfrontalier. Tissu TPE/PME services, commerce, BTP, professions libérales, artisanat et immobilier. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audun-le-Tiche (57). Nous accompagnons tous types d'activités : TPE/PME services et immobilier, commerces, artisans BTP, professions libérales et acteurs de l'économie transfrontalière du Pays-Haut.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audun-le-Tiche (57). Nous accompagnons tous types d'activités : TPE/PME services et immobilier, commerces, artisans BTP, professions libérales et acteurs de l'économie transfrontalière du Pays-Haut.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audun-le-Tiche (57). Nous accompagnons tous types d'activités : TPE/PME services et immobilier, commerces, artisans BTP, professions libérales et acteurs de l'économie transfrontalière du Pays-Haut.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audun-le-Tiche (57). Nous accompagnons tous types d'activités : TPE/PME services et immobilier, commerces, artisans BTP, professions libérales et acteurs de l'économie transfrontalière du Pays-Haut.",
   ecosystemFr:
     "Audun-le-Tiche est une commune frontalière du Luxembourg dans le Pays-Haut mosellan, ancienne cité minière (mine de fer) reconvertie en bassin résidentiel pour frontaliers luxembourgeois. Tissu TPE/PME services, commerce, BTP, professions libérales, artisanat et immobilier. Dynamisme transfrontalier fort.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const AUDUN_LE_TICHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Audun-le-Tiche ?",
-      a: "Oui, Axion-IA intervient à Audun-le-Tiche et dans tout le Pays-Haut (Villerupt, Russange, Aumetz, Hettange-Grande). Gare SNCF Audun-le-Tiche sur ligne Thionville-Longwy, Esch-sur-Alzette à 5 min.",
+      q: "Axion-IA.com intervient-il à Audun-le-Tiche ?",
+      a: "Oui, Axion-IA.com intervient à Audun-le-Tiche et dans tout le Pays-Haut (Villerupt, Russange, Aumetz, Hettange-Grande).",
     },
     {
       q: "Travaillez-vous avec les entreprises liées à l'économie transfrontalière ?",
@@ -65,7 +65,7 @@ export const AUDUN_LE_TICHE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Audun-le-Tiche ?",
-      a: "Nos consultants arrivent via gare SNCF Audun-le-Tiche ou autoroute A30. Luxembourg à 20 min, Thionville à 25 min, Metz à 50 min.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

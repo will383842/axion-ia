@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TAIN_L_HERMITAGE_COPY: VilleCopy = {
   pitchFr:
-    "Tain-l'Hermitage (26), commune de la vallée du Rhône drômoise face à Tournon-sur-Rhône, est mondialement réputée pour la viticulture (AOC Hermitage, Crozes-Hermitage et Saint-Joseph en rive opposée). Tissu viticole haut de gamme, oenotourisme, TPE artisans, commerces. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Tain-l'Hermitage (26), commune de la vallée du Rhône drômoise face à Tournon-sur-Rhône, est mondialement réputée pour la viticulture (AOC Hermitage, Crozes-Hermitage et Saint-Joseph en rive opposée). Tissu viticole haut de gamme, oenotourisme, TPE artisans, commerces. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Tain-l'Hermitage (26), commune de la vallée du Rhône drômoise face à Tournon-sur-Rhône, est mondialement réputée pour la viticulture (AOC Hermitage, Crozes-Hermitage et Saint-Joseph en rive opposée). Tissu viticole haut de gamme, oenotourisme, TPE artisans, commerces. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Tain-l'Hermitage (26), commune de la vallée du Rhône drômoise face à Tournon-sur-Rhône, est mondialement réputée pour la viticulture (AOC Hermitage, Crozes-Hermitage et Saint-Joseph en rive opposée). Tissu viticole haut de gamme, oenotourisme, TPE artisans, commerces. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tain-l'Hermitage (26). Nous accompagnons tous types d'activités : viticulteurs AOC Hermitage / Crozes-Hermitage / Saint-Joseph, négociants en vins, acteurs oenotourisme, PME agroalimentaires (chocolat Valrhona, etc.), TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tain-l'Hermitage (26). Nous accompagnons tous types d'activités : viticulteurs AOC Hermitage / Crozes-Hermitage / Saint-Joseph, négociants en vins, acteurs oenotourisme, PME agroalimentaires (chocolat Valrhona, etc.), TPE artisans BTP, commerçants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tain-l'Hermitage (26). Nous accompagnons tous types d'activités : viticulteurs AOC Hermitage / Crozes-Hermitage / Saint-Joseph, négociants en vins, acteurs oenotourisme, PME agroalimentaires (chocolat Valrhona, etc.), TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tain-l'Hermitage (26). Nous accompagnons tous types d'activités : viticulteurs AOC Hermitage / Crozes-Hermitage / Saint-Joseph, négociants en vins, acteurs oenotourisme, PME agroalimentaires (chocolat Valrhona, etc.), TPE artisans BTP, commerçants et services aux entreprises.",
   seoHook: "viticulture hermitage & négoce vins",
   ecosystemFr:
     "Tain-l'Hermitage est positionnée dans la vallée du Rhône drômoise, face à Tournon-sur-Rhône (Ardèche). Capitale historique des grands crus septentrionaux du Rhône : AOC Hermitage (cru emblématique), Crozes-Hermitage, et Saint-Joseph en rive opposée. Tissu viticole haut de gamme, oenotourisme prestige, PME agroalimentaires (filière chocolat notamment), TPE artisanat BTP.",
@@ -48,8 +48,8 @@ export const TAIN_L_HERMITAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tain-l'Hermitage et vallée du Rhône ?",
-      a: "Oui, Axion-IA intervient à Tain-l'Hermitage et toute la vallée du Rhône septentrionale (Tournon-sur-Rhône rive opposée Ardèche, Mercurol-Veaunes, Erôme). Couverture grands crus AOC. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Tain-l'Hermitage et vallée du Rhône ?",
+      a: "Oui, Axion-IA.com intervient à Tain-l'Hermitage et toute la vallée du Rhône septentrionale (Tournon-sur-Rhône rive opposée Ardèche, Mercurol-Veaunes, Erôme). Couverture grands crus AOC. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs AOC Hermitage / Crozes-Hermitage ?",
@@ -65,7 +65,7 @@ export const TAIN_L_HERMITAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Tain-l'Hermitage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible (gîtes domaines).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Tain-l'Hermitage, comme partout en France, ou à distance.",
     },
   ],
 };

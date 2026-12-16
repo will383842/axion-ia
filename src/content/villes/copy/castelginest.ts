@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CASTELGINEST_COPY: VilleCopy = {
   pitchFr:
-    "Castelginest (31), commune du nord toulousain avec plus de 11 000 habitants. Tissu TPE artisans, PME de services et logistique, commerces de proximité, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de la couronne nord de Toulouse.",
+    "Castelginest (31), commune du nord toulousain avec plus de 11 000 habitants. Tissu TPE artisans, PME de services et logistique, commerces de proximité, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la couronne nord de Toulouse.",
   pitchEn:
-    "Castelginest (31), commune du nord toulousain avec plus de 11 000 habitants. Tissu TPE artisans, PME de services et logistique, commerces de proximité, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de la couronne nord de Toulouse.",
+    "Castelginest (31), commune du nord toulousain avec plus de 11 000 habitants. Tissu TPE artisans, PME de services et logistique, commerces de proximité, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la couronne nord de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Castelginest (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord de Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Castelginest (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord de Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Castelginest (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord de Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Castelginest (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord de Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & logistique transport",
   ecosystemFr:
-    "Castelginest est une commune résidentielle et économique du nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces centre-bourg, professions libérales. Proximité de l'axe A62 et des zones d'emploi nord toulousaines.",
+    "Castelginest est une commune résidentielle et économique du nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces centre-bourg, professions libérales, avec les zones d'emploi nord toulousaines.",
   ecosystemEn:
-    "Castelginest est une commune résidentielle et économique du nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces centre-bourg, professions libérales. Proximité de l'axe A62 et des zones d'emploi nord toulousaines.",
+    "Castelginest est une commune résidentielle et économique du nord de Toulouse. Tissu TPE artisans, PME de services et logistique, commerces centre-bourg, professions libérales, avec les zones d'emploi nord toulousaines.",
   distancesFr:
     "Toulouse centre à 15 min (D4). Gare Matabiau à 20 min. Aéroport Toulouse-Blagnac à 25 min. Aucamville à 3 min. Launaguet à 5 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const CASTELGINEST_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Castelginest ?",
-      a: "Oui, Axion-IA intervient à Castelginest et dans tout le nord de Toulouse (Aucamville, Launaguet, Saint-Jory). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Castelginest ?",
+      a: "Oui, Axion-IA.com intervient à Castelginest et dans tout le nord de Toulouse (Aucamville, Launaguet, Saint-Jory). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Castelginest ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_CONTROIS_EN_SOLOGNE_COPY: VilleCopy = {
   pitchFr:
-    "Le Controis-en-Sologne (41), commune nouvelle en Loir-et-Cher aux portes de la Sologne et en bords de Cher, fédère un tissu de TPE et PME entre viticulture AOC Touraine, agriculture céréalière, artisanat, tourisme vert et commerces. Axion-IA y mène ses missions auprès des organisations locales du sud blésois.",
+    "Le Controis-en-Sologne (41), commune nouvelle en Loir-et-Cher aux portes de la Sologne et en bords de Cher, fédère un tissu de TPE et PME entre viticulture AOC Touraine, agriculture céréalière, artisanat, tourisme vert et commerces. Axion-IA.com y mène ses missions auprès des organisations locales du sud blésois.",
   pitchEn:
-    "Le Controis-en-Sologne (41), commune nouvelle en Loir-et-Cher aux portes de la Sologne et en bords de Cher, fédère un tissu de TPE et PME entre viticulture AOC Touraine, agriculture céréalière, artisanat, tourisme vert et commerces. Axion-IA y mène ses missions auprès des organisations locales du sud blésois.",
+    "Le Controis-en-Sologne (41), commune nouvelle en Loir-et-Cher aux portes de la Sologne et en bords de Cher, fédère un tissu de TPE et PME entre viticulture AOC Touraine, agriculture céréalière, artisanat, tourisme vert et commerces. Axion-IA.com y mène ses missions auprès des organisations locales du sud blésois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Controis-en-Sologne (41). Nous accompagnons TPE viticoles, PME agricoles, artisans, hébergeurs tourisme vert et commerçants. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Controis-en-Sologne (41). Nous accompagnons TPE viticoles, PME agricoles, artisans, hébergeurs tourisme vert et commerçants. Audit sur place sur mesure, démarrage sous 10 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Controis-en-Sologne (41). Nous accompagnons TPE viticoles, PME agricoles, artisans, hébergeurs tourisme vert et commerçants. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Controis-en-Sologne (41). Nous accompagnons TPE viticoles, PME agricoles, artisans, hébergeurs tourisme vert et commerçants. Audit sur place sur mesure, démarrage sous 10 jours.",
   seoHook: "viticulture touraine & agriculture céréalière",
   ecosystemFr:
     "Le Controis-en-Sologne est une commune nouvelle née de la fusion de plusieurs bourgs en Sologne viticole. Viticulture AOC Touraine, agriculture céréalière, tourisme vert (châteaux de la Loire proches), artisanat BTP et commerces de proximité.",
@@ -48,8 +48,8 @@ export const LE_CONTROIS_EN_SOLOGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Controis-en-Sologne ?",
-      a: "Oui, Axion-IA intervient au Controis-en-Sologne et dans tout le sud blésois. Consultants sur site depuis Blois (25 min).",
+      q: "Axion-IA.com intervient-il au Controis-en-Sologne ?",
+      a: "Oui, Axion-IA.com intervient au Controis-en-Sologne et dans tout le sud blésois. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Controis-en-Sologne ?",
@@ -65,7 +65,7 @@ export const LE_CONTROIS_EN_SOLOGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission IA dans une commune rurale ?",
-      a: "Déplacement sur site inclus. Formats adaptés : demi-journée pour TPE, journée complète pour PME. Visio complémentaire possible.",
+      a: "Formats adaptés : demi-journée pour TPE, journée complète pour PME. Visio complémentaire possible.",
     },
   ],
 };

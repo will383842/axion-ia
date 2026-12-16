@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MIONS_COPY: VilleCopy = {
   pitchFr:
-    "Mions (69), commune en banlieue sud-est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine entre Lyon et aéroport Saint-Exupéry. Tissu PME tertiaires et logistiques, TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune du sud-est lyonnais.",
+    "Mions (69), commune en banlieue sud-est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine entre Lyon et aéroport Saint-Exupéry. Tissu PME tertiaires et logistiques, TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune du sud-est lyonnais.",
   pitchEn:
-    "Mions (69), commune en banlieue sud-est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine entre Lyon et aéroport Saint-Exupéry. Tissu PME tertiaires et logistiques, TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune du sud-est lyonnais.",
+    "Mions (69), commune en banlieue sud-est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine entre Lyon et aéroport Saint-Exupéry. Tissu PME tertiaires et logistiques, TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune du sud-est lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mions (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques sud-est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mions (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques sud-est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mions (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques sud-est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mions (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques sud-est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires métropole & logistique aire",
   ecosystemFr:
     "Mions est intégrée à la Métropole de Lyon, en banlieue sud-est (entre Lyon et aéroport Lyon-Saint-Exupéry). Tissu péri-urbain : PME tertiaires et logistiques (proximité aéroport), TPE artisanat BTP, commerces de proximité, professions libérales, agriculture résiduelle.",
@@ -48,8 +48,8 @@ export const MIONS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mions et SE lyonnais ?",
-      a: "Oui, Axion-IA intervient à Mions et tout le SE lyonnais (Corbas limitrophe, Saint-Priest, Vénissieux, Chassieu). Couverture Métropole de Lyon. Consultants depuis Lyon (20 min).",
+      q: "Axion-IA.com intervient-il à Mions et SE lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Mions et tout le SE lyonnais (Corbas limitrophe, Saint-Priest, Vénissieux, Chassieu). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques ?",
@@ -64,8 +64,8 @@ export const MIONS_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Mions, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (20 min). Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à Mions ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Mions, comme partout en France, ou à distance.",
     },
   ],
 };

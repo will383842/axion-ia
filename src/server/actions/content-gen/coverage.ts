@@ -27,6 +27,7 @@ import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { BANNED_FROM_EDITORIAL_MIX } from "@/server/content-gen/shared/editorial-mix-rules";
 import { requireAdmin } from "./_auth";
+import { refusEditeur } from "./_roles";
 import {
   ACTIVE_CAMPAIGN_STATUSES,
   TERMINAL_CAMPAIGN_STATUSES,
@@ -56,7 +57,7 @@ const ServiceSectorSchema = z.enum([
   "un_a_un",
   "sites_web_augmentes",
 ]);
-const CoverageScopeSchema = z.enum(["national", "region", "departement", "ville"]);
+const CoverageScopeSchema = z.enum(["national", "region", "departement", "ville", "multi"]);
 const SlugStringSchema = z.string().min(1).max(120);
 const DepartmentCodeSchema = z.string().min(2).max(5);
 const PercentRecordSchema = z.record(z.string(), z.number().min(0).max(100));
@@ -1021,8 +1022,12 @@ export async function unarchiveCampaign(id: string): Promise<void> {
  * FK ContentGenJob.campaignId (onDelete par défaut = Restrict) : plus aucun job
  * ne référence la campagne au moment du delete. Transaction atomique.
  */
-export async function deleteCampaignPermanently(id: string): Promise<{ detachedJobs: number }> {
+export async function deleteCampaignPermanently(
+  id: string,
+): Promise<{ ok: true; detachedJobs: number } | { ok: false; message: string }> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   CoverageCampaignIdSchema.parse(id);
   const campaign = await prisma.coverageCampaign.findUnique({
     where: { id },
@@ -1054,5 +1059,5 @@ export async function deleteCampaignPermanently(id: string): Promise<{ detachedJ
     targetId: id,
     changes: { detachedJobs: detach.count, soc2: "CAMPAIGN_HARD_DELETE" },
   });
-  return { detachedJobs: detach.count };
+  return { ok: true, detachedJobs: detach.count };
 }

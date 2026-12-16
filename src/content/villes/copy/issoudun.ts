@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ISSOUDUN_COPY: VilleCopy = {
   pitchFr:
-    "Issoudun (36), sous-préfecture de l'Indre au coeur du Berry, est une ville historique marquée par sa tour Blanche et l'oeuvre de Balzac. TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, indépendants et acteurs des services publics composent son tissu économique. Axion-IA accompagne entreprises et indépendants du bassin issoldunois.",
+    "Issoudun (36), sous-préfecture de l'Indre au coeur du Berry, est une ville historique marquée par sa tour Blanche et l'oeuvre de Balzac. TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, indépendants et acteurs des services publics composent son tissu économique. Axion-IA.com accompagne entreprises et indépendants du bassin issoldunois.",
   pitchEn:
-    "Issoudun (36), sous-préfecture de l'Indre au coeur du Berry, est une ville historique marquée par sa tour Blanche et l'oeuvre de Balzac. TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, indépendants et acteurs des services publics composent son tissu économique. Axion-IA accompagne entreprises et indépendants du bassin issoldunois.",
+    "Issoudun (36), sous-préfecture de l'Indre au coeur du Berry, est une ville historique marquée par sa tour Blanche et l'oeuvre de Balzac. TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, indépendants et acteurs des services publics composent son tissu économique. Axion-IA.com accompagne entreprises et indépendants du bassin issoldunois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Issoudun (36), sous-préfecture de l'Indre. Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, indépendants et services publics du Berry.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Issoudun (36), sous-préfecture de l'Indre. Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, indépendants et services publics du Berry.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Issoudun (36), sous-préfecture de l'Indre. Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, indépendants et services publics du Berry.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Issoudun (36), sous-préfecture de l'Indre. Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et agroalimentaires, commerçants, professions libérales, indépendants et services publics du Berry.",
   seoHook: "industrie mécanique, & artisanat services",
   ecosystemFr:
     "Issoudun, sous-préfecture de l'Indre, est un pôle industriel et de services au coeur du Berry. L'économie locale repose sur l'industrie (métallurgie, mécanique, aéronautique avec le site Safran), l'agroalimentaire, l'artisanat BTP, le commerce de centre-ville, les services publics et de santé, et un patrimoine culturel notable (musée de l'Hospice Saint-Roch, tour Blanche médiévale).",
@@ -48,8 +48,8 @@ export const ISSOUDUN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Issoudun et dans le Berry ?",
-      a: "Oui, Axion-IA intervient à Issoudun et dans tout le Berry (Châteauroux, Bourges, Vierzon, Le Blanc, La Châtre). Couverture également Tours à 1h30, Limoges à 2h et Paris à 2h30.",
+      q: "Axion-IA.com intervient-il à Issoudun et dans le Berry ?",
+      a: "Oui, Axion-IA.com intervient à Issoudun et dans tout le Berry (Châteauroux, Bourges, Vierzon, Le Blanc, La Châtre).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et aéronautiques d'Issoudun ?",
@@ -65,7 +65,7 @@ export const ISSOUDUN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Issoudun ?",
-      a: "Nos consultants se déplacent via la gare TER d'Issoudun (ligne Vierzon-Châteauroux) ou par l'A20 depuis Paris (2h30) ou Limoges (2h).",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

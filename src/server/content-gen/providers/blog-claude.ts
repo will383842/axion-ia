@@ -17,8 +17,8 @@ import { redis } from "@/lib/redis";
 import { ProviderError, type GenerationRequest, type GenerationResponse } from "./IProvider";
 import { anthropicProvider, computeCost } from "./anthropic";
 import { alerterBlogClaude } from "./anthropic-credit-alert";
+import { BLOG_TYPES, typeClaudeAutorise } from "./types-claude";
 import {
-  BLOG_TYPES,
   BORNE_DURE_JOUR_USD,
   BORNE_DURE_MOIS_USD,
   BlogClaudeRefusError,
@@ -29,12 +29,22 @@ import {
 
 export { BLOG_TYPES, BlogClaudeRefusError };
 
-export type RoleBlogClaude = "ecriture" | "relecture";
+/**
+ * Rôles de la chaîne éditoriale (lot L1) : DEUX clés de modèle, une par famille. Nouvelles clés,
+ * distinctes de `ecriture`, `relecture` et `court` : seule `relecture` compte dans `jugeMaxJour`,
+ * donc un appel Opus de la chaîne ne l'incrémente jamais.
+ */
+export type RoleChaineBlogClaude = "chaine_sonnet" | "chaine_opus";
+
+export type RoleBlogClaude = "ecriture" | "relecture" | "court" | RoleChaineBlogClaude;
 
 /** Seuls modèles admis sur ce chemin (jamais Haiku 5.5, jamais de `temperature`). */
 export const MODELES: Readonly<Record<RoleBlogClaude, string>> = {
   ecriture: "claude-sonnet-5-5",
   relecture: "claude-opus-5-5",
+  court: "claude-sonnet-5-5",
+  chaine_sonnet: "claude-sonnet-5-5",
+  chaine_opus: "claude-opus-5-5",
 };
 
 /** Clé `ContentGenConfig` du drapeau de suspension (levée par le fondateur seulement). */
@@ -110,10 +120,10 @@ async function lirePlafonds(role: RoleBlogClaude): Promise<PlafondsValides> {
     throw refuser("Plafond mensuel global invalide", "config_invalide");
   }
   if (!nombrePositif(jourUsd) || jourUsd > BORNE_DURE_JOUR_USD) {
-    throw refuser("Plafond du jour du blog absent ou invalide", "config_invalide");
+    throw refuser("Plafond du jour du contenu via Claude absent ou invalide", "config_invalide");
   }
   if (!nombrePositif(moisBlogUsd) || moisBlogUsd > BORNE_DURE_MOIS_USD) {
-    throw refuser("Plafond du mois du blog absent ou invalide", "config_invalide");
+    throw refuser("Plafond du mois du contenu via Claude absent ou invalide", "config_invalide");
   }
   if (!nombreNonNegatif(reserve)) {
     throw refuser("Réserve Qualiopi absente ou invalide", "config_invalide");
@@ -182,9 +192,20 @@ export async function assertPlafondsClaude(
   req: GenerationRequest,
   role: RoleBlogClaude,
   maintenant: Date = new Date(),
+  /** Frais fixes ajoutés au coût maximal réservé (ex. recherches web payées à l'usage). */
+  fraisFixesUsd = 0,
+  /** Rôle inscrit dans `CostLedger.role` (chaîne éditoriale : « strateg », « redacteur »…). */
+  roleLedger?: string,
 ): Promise<AccordBlogClaude> {
+  if (!(
+    typeof fraisFixesUsd === "number" &&
+    Number.isFinite(fraisFixesUsd) &&
+    fraisFixesUsd >= 0
+  )) {
+    throw refuser("Frais fixes invalides", "config_invalide");
+  }
   if (!interrupteurBlogClaude()) {
-    throw refuser("Texte du blog via Claude : interrupteur éteint", "eteint");
+    throw refuser("Texte via Claude : interrupteur éteint", "eteint");
   }
   const model = MODELES[role];
   if (
@@ -198,6 +219,12 @@ export async function assertPlafondsClaude(
   }
   if (req.role !== "text") {
     throw refuser("Seul le rôle texte est admis sur ce chemin", "config_invalide");
+  }
+  if (!typeClaudeAutorise(req.contentType)) {
+    throw refuser(
+      `Type de contenu « ${req.contentType} » non autorisé via Claude (CONTENT_GEN_CLAUDE_TYPES)`,
+      "config_invalide",
+    );
   }
 
   const plafonds = await lirePlafonds(role);
@@ -213,13 +240,9 @@ export async function assertPlafondsClaude(
   // Coût maximal : entrée estimée × 1,5 au prix d'écriture du cache + max_tokens en sortie.
   const caracteres = req.systemPrompt.length + req.userPrompt.length;
   const entreeEstimee = Math.ceil(caracteres / 3);
-  const coutMaxUsd = computeCost(
-    model,
-    0,
-    req.maxTokens ?? DEFAULT_MAX_TOKENS,
-    0,
-    Math.ceil(entreeEstimee * 1.5),
-  );
+  const coutMaxUsd =
+    computeCost(model, 0, req.maxTokens ?? DEFAULT_MAX_TOKENS, 0, Math.ceil(entreeEstimee * 1.5)) +
+    fraisFixesUsd;
 
   try {
     const reservation = await reserverCout({
@@ -232,6 +255,7 @@ export async function assertPlafondsClaude(
       plafondMoisGlobalUsd: plafonds.moisGlobalUsd,
       reserveQualiopiUsd: plafonds.reserveQualiopiUsd,
       maintenant,
+      ...(roleLedger !== undefined ? { role: roleLedger } : {}),
     });
     if (
       reservation.cumulJourUsd >= 0.8 * plafonds.jourUsd ||
@@ -293,10 +317,10 @@ async function enregistrerRefusCredit(
  */
 export async function genererTexteBlogClaude(
   req: GenerationRequest,
-  role: RoleBlogClaude,
+  role: Exclude<RoleBlogClaude, RoleChaineBlogClaude>,
 ): Promise<GenerationResponse> {
   if (!interrupteurBlogClaude()) {
-    throw refuser("Texte du blog via Claude : interrupteur éteint", "eteint");
+    throw refuser("Texte via Claude : interrupteur éteint", "eteint");
   }
   const { model, reservation } = await assertPlafondsClaude(req, role);
 
@@ -320,17 +344,23 @@ export async function genererTexteBlogClaude(
   } catch (err) {
     // Échec : la réservation reste au maximum (ou soldée par le fournisseur).
     if (err instanceof ProviderError && err.provider === "anthropic") {
+      // Rotation des clés : `toutesEpuisees` est posé par le fournisseur. Un refus de
+      // crédit ou d'authentification d'UNE clé sur plusieurs (la rotation a pris la
+      // suivante, ou l'erreur est arrivée en cours de flux) ne compte JAMAIS : il ne doit
+      // ni alerter « crédit refusé » ni approcher la suspension du générateur. Avec une
+      // seule clé configurée le fournisseur pose `true` : comportement d'avant.
+      const toutesEpuisees = (err as { toutesEpuisees?: unknown }).toutesEpuisees === true;
       if (err.code === "quota_exhausted") {
-        await enregistrerRefusCredit();
+        if (toutesEpuisees) await enregistrerRefusCredit();
         throw refuser(err.message, "credit_refuse");
       }
       // 401/403 répétés (clé révoquée, mauvaise organisation) : même compteur, même
       // suspension — sinon les jobs échoueraient sans fin tant que la clé est mauvaise.
       // Seuls les VRAIS refus HTTP comptent (statut 401/403 copié par mapAnthropicError) :
       // « fournisseur désactivé » ou « clé absente » sont aussi `auth_failed` sans statut,
-      // et ne doivent pas suspendre le blog.
+      // et ne doivent pas suspendre le blog. Et seulement si TOUTES les clés sont refusées.
       const statut = (err as { status?: unknown }).status;
-      if (err.code === "auth_failed" && (statut === 401 || statut === 403)) {
+      if (err.code === "auth_failed" && (statut === 401 || statut === 403) && toutesEpuisees) {
         await enregistrerRefusCredit(false, "auth_refusee_repetee");
       }
     }

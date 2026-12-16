@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTIVILLIERS_COPY: VilleCopy = {
   pitchFr:
-    "Montivilliers (76), commune de l'agglomération du Havre en Seine-Maritime, est connue pour son abbaye fondée au VIIe siècle. Tissu TPE artisans, PME tertiaires et logistiques (proximité port du Havre), commerces, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'agglo havraise.",
+    "Montivilliers (76), commune de l'agglomération du Havre en Seine-Maritime, est connue pour son abbaye fondée au VIIe siècle. Tissu TPE artisans, PME tertiaires et logistiques (proximité port du Havre), commerces, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'agglo havraise.",
   pitchEn:
-    "Montivilliers (76), commune de l'agglomération du Havre en Seine-Maritime, est connue pour son abbaye fondée au VIIe siècle. Tissu TPE artisans, PME tertiaires et logistiques (proximité port du Havre), commerces, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'agglo havraise.",
+    "Montivilliers (76), commune de l'agglomération du Havre en Seine-Maritime, est connue pour son abbaye fondée au VIIe siècle. Tissu TPE artisans, PME tertiaires et logistiques (proximité port du Havre), commerces, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'agglo havraise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montivilliers (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et logistiques de l'agglo havraise, professions libérales, services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montivilliers (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et logistiques de l'agglo havraise, professions libérales, services aux entreprises. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montivilliers (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et logistiques de l'agglo havraise, professions libérales, services aux entreprises. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montivilliers (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et logistiques de l'agglo havraise, professions libérales, services aux entreprises. Audit sur place sur mesure.",
   seoHook: "agglo Le Havre, logistique & tertiaire",
   ecosystemFr:
     "Montivilliers appartient à la communauté urbaine Le Havre Seine Métropole. Tissu PME tertiaires et logistiques (proximité grand port maritime du Havre), TPE artisans BTP, commerces de centre-ville, professions libérales. Ville résidentielle dynamique de l'agglo havraise.",
@@ -48,8 +48,8 @@ export const MONTIVILLIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montivilliers et agglo du Havre ?",
-      a: "Oui, Axion-IA intervient à Montivilliers et toute l'agglomération du Havre (Le Havre à 10 min, Harfleur, Octeville-sur-Mer, Gonfreville-l'Orcher). Nos consultants viennent de Paris (TGV Le Havre 2h15).",
+      q: "Axion-IA.com intervient-il à Montivilliers et agglo du Havre ?",
+      a: "Oui. Nous intervenons à Montivilliers et dans toute l'agglomération du Havre (Le Havre, Harfleur, Octeville-sur-Mer, Gonfreville-l'Orcher).",
     },
     {
       q: "Travaillez-vous avec les PME logistiques du port du Havre ?",
@@ -64,8 +64,8 @@ export const MONTIVILLIERS_COPY: VilleCopy = {
       a: "L'audit sur place propose un tarif d'entrée accessible pour les TPE. Pour les PME logistiques et tertiaires, l'audit stratégique complet est adapté au périmètre. Tarifs publics, pas de devis opaque.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ?",
-      a: "Nos consultants viennent de Paris via TGV Le Havre (2h15) puis Montivilliers à 10 min du centre-ville.",
+      q: "Comment se déroule une mission Axion-IA.com à Montivilliers ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

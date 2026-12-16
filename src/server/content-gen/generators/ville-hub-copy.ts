@@ -24,6 +24,9 @@ import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeSlugInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
+import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
+import { avecConsigneConviction } from "../brand/guide-conviction";
+import { consigneJourneeIAForcee } from "../knowledge/journee-ia-fiche";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { checkHubVsVerticalesDuplicate } from "./anti-duplicate-check";
 import { prisma } from "@/lib/prisma";
@@ -230,6 +233,13 @@ const BANNED_PHRASES = [
   "nos bureaux",
   "à proximité",
   "proximité géographique",
+  // Règle Will : aucun frais ni prix de déplacement sur les pages (CGV seulement).
+  "déplacement inclus",
+  "déplacement compris",
+  "surcoût géographique",
+  "supplément géographique",
+  "au même tarif",
+  "hébergement local",
   // Anti-doctrine tarifs publics
   "contactez-nous pour plus de détails",
   "contactez-nous pour un devis",
@@ -409,7 +419,7 @@ function computeQualityScore(output: VilleHubCopyOutput): {
 // ===========================================================================
 
 /**
- * 2 personas audience Axion-IA, TPE et PME (visibles dans la section "Toutes les tailles, une seule exigence")
+ * Personas audience Axion-IA : TPE, PME, ETI, grand groupe, administration (visibles dans la section "Toutes les tailles, une seule exigence")
  * — le LLM doit écrire COMME SI il parlait directement à un de ces décideurs.
  * People-first content (HCU 2024 Google) : pas écrire POUR le SEO, écrire POUR le prospect.
  */
@@ -419,9 +429,15 @@ const AUDIENCE_PERSONAS = `## Personas cibles — écris COMME SI tu leur parles
 
 2. **PME** (10-250 salariés) — DG ou Dir.Opérations. Pain point : processus métier manuels coûteux, équipes saturées, pas de DSI. Veut : audit clair, 3 chantiers prioritaires chiffrés, implémentation clés en main, ROI mesurable trimestre.
 
+3. **ETI** (250-5 000 salariés) — Direction générale, direction des opérations ou direction du numérique. Pain point : usages d'IA dispersés entre les services, pas de cadre commun, des équipes à former à grande échelle. Veut : une cartographie des usages, des priorités claires, des équipes formées par métier.
+
+4. **Grand groupe** — Direction d'une filiale, d'une business unit ou d'une fonction support. Pain point : décider vite dans un cadre de gouvernance exigeant, sans repartir de zéro à chaque service. Veut : des cas d'usage priorisés, un accompagnement des équipes, une mise en place qui s'insère dans l'existant.
+
+5. **Administration, collectivité ou service de l'État** — Direction générale des services, direction d'un service ou d'un établissement public. Pain point : des tâches administratives répétitives, des agents à former, des règles propres au secteur public. Veut : des usages utiles aux agents et aux usagers, une montée en compétence progressive. Aucune promesse sur les marchés publics.
+
 Ton : sobre, factuel, jamais condescendant. Le prospect est un pro qui sent immédiatement le marketing-speak — évite-le.`;
 
-const VILLE_HUB_SYSTEM_PROMPT = `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe) — cabinet IA opérationnel français (société française).
+export const VILLE_HUB_SYSTEM_PROMPT = `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe) — cabinet IA opérationnel français (société française).
 
 Mission : générer la copy d'une PAGE HUB VILLE (≠ article, ≠ landing service).
 La page hub est la racine d'une ville sur axion-ia.fr — elle introduit transversalement nos interventions dans la ville.
@@ -495,6 +511,16 @@ RÈGLE D'OR : si tu peux supprimer un adjectif sans changer le sens factuel → 
 
 Concision absolue — pas de remplissage, pas de paraphrase. Si une info n'est pas dans le KB, n'invente pas.`;
 
+/** Prompt système complet : base + voix + lisibilité V2 + fiche Journée IA + guide de conviction. */
+export function composerSystemPromptVilleHub(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return avecConsigneConviction(
+    `${VILLE_HUB_SYSTEM_PROMPT}\n\n${getBrandVoiceForContentType("landing_ville")}${consigneLisibiliteV2("landing_ville", env)}${consigneJourneeIAForcee()}`,
+    env,
+  );
+}
+
 export interface GenerateVilleHubCopyInput {
   readonly villeSlug: string;
   /** Pour la traçabilité (table GenerationLog plus tard). Optionnel. */
@@ -556,7 +582,7 @@ ${CONSIGNE_PRIX}
 - distancesFr : 15-30 mots OBLIGATOIRE, 1 phrase factuelle avec NOMS précis tirés du KB (gares, aéroports, métro).
 - topSectorsNaf : 4-6 secteurs en libellés COURTS (max 5 mots) issus du KB.topSectorsNaf simplifiés.
 - servicesContext : 4 sections (audit/interventions/implementation/unAUn) — 22-40 mots OBLIGATOIRE chacune. Forme recommandée : "[Verbe d'action] à ${ville.nameFr} [contexte précis avec ≥ 1 nom KB] — [bénéfice concret]." Bannir : "transformation digitale efficace", "gain de compétitivité", "développement personnalisé".
-- faqGeolocalisee : 4-6 Q/R B2B local pertinentes (tarifs, déplacement intra-ville, délais, RGPD, formats)
+- faqGeolocalisee : 4-6 Q/R B2B local pertinentes (délais, méthode, RGPD, formats ; jamais de tarif ni de montant lié au trajet)
   - Q : 12-22 mots, question concrète d'un prospect ${ville.nameFr}
   - A : 35-65 mots OBLIGATOIRE, FACTUELLE. Pour les tarifs : « ${FORMULE_SUR_DEVIS} » (seule la Journée IA peut être chiffrée, via le jeton ${JETON_PRIX_JOURNEE_IA}). JAMAIS de montant en chiffres, JAMAIS "contactez-nous pour devis".
 ## INTERDICTIONS DURES — pénalité -10 par occurrence
@@ -655,7 +681,7 @@ export async function generateVilleHubCopy(
     }
 
     const userPrompt = buildUserPrompt(ville, kbMarkdown, kbDoctrineContext, retryFeedback);
-    const systemPrompt = `${VILLE_HUB_SYSTEM_PROMPT}\n\n${getBrandVoiceForContentType("landing_ville")}`;
+    const systemPrompt = composerSystemPromptVilleHub();
     const promptHash = hashPrompt(systemPrompt + userPrompt);
 
     // Temperature décroissante : passe 1 plus créative, passes suivantes plus rigides
@@ -665,6 +691,7 @@ export async function generateVilleHubCopy(
       jobId: input.jobId ?? `ville-hub-${villeSlug}-${Date.now()}-iter${iteration}`,
       contentType: "landing_ville",
       role: "text",
+      blogClaudeRole: "ecriture",
       systemPrompt,
       userPrompt,
       maxTokens: 2400,

@@ -10,13 +10,14 @@
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
-  getServiceFacets,
+  getOffreFacets,
   getCityFacets,
   getSectorFacets,
   getDepartmentFacets,
 } from "@/server/reviews/queries";
 import { FACET_MIN_COUNT } from "@/lib/reviews/config";
-import { isServiceLine } from "@/lib/reviews/service-lines";
+import { isOffre } from "@/lib/reviews/offres";
+import { slugFacetteOffre } from "@/lib/reviews/offre-avis";
 import { isClientSectorSlug } from "@/content/sectors";
 import { avisPublies } from "@/server/reviews/presence";
 
@@ -52,11 +53,11 @@ export async function GET(): Promise<Response> {
     [reviews, serviceFacets, cityFacets, sectorFacets, deptFacets] = await Promise.all([
       prisma.customerReview.findMany({
         where: { status: "published" },
-        orderBy: { publishedAt: "desc" },
+        orderBy: { premierePublicationAt: { sort: "desc", nulls: "last" } },
         take: 5000,
         select: { slug: true, updatedAt: true, photoUrl: true },
       }),
-      getServiceFacets(),
+      getOffreFacets(),
       getCityFacets(),
       getSectorFacets(),
       getDepartmentFacets(),
@@ -77,6 +78,8 @@ export async function GET(): Promise<Response> {
   const urls: string[] = [];
   urls.push(urlNode(`${SITE_URL}/fr/avis`, hubLastmod, "0.8"));
   urls.push(urlNode(`${SITE_URL}/fr/avis/deposer`, SITE_EDITORIAL_DATE, "0.5"));
+  // Charte « Comment nous contrôlons les avis » : page statique, toujours en ligne.
+  urls.push(urlNode(`${SITE_URL}/fr/avis/charte`, SITE_EDITORIAL_DATE, "0.5"));
 
   for (const r of reviews) {
     const img = r.photoUrl ? `${SITE_URL}${r.photoUrl}` : undefined;
@@ -85,8 +88,10 @@ export async function GET(): Promise<Response> {
 
   // Facettes curées (≥ seuil) — cohérent avec le notFound() des pages facettes.
   for (const f of serviceFacets) {
-    if (f.count >= FACET_MIN_COUNT && isServiceLine(f.key))
-      urls.push(urlNode(`${SITE_URL}/fr/avis/service/${f.key}`, hubLastmod, "0.6"));
+    if (f.count >= FACET_MIN_COUNT && isOffre(f.key))
+      urls.push(
+        urlNode(`${SITE_URL}/fr/avis/service/${slugFacetteOffre(f.key)}`, hubLastmod, "0.6"),
+      );
   }
   for (const f of cityFacets) {
     if (f.count >= FACET_MIN_COUNT)

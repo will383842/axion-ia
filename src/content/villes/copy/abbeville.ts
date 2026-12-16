@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ABBEVILLE_COPY: VilleCopy = {
   pitchFr:
-    "À Abbeville (80), capitale historique du Ponthieu et porte d'entrée de la baie de Somme, Axion-IA accompagne les TPE et PME de l'agroalimentaire, de l'industrie et du tourisme. PME agroalimentaires, ateliers de serrurerie et de métallurgie héritiers d'un savoir-faire local, hôtellerie et restauration tournées vers la baie de Somme, artisans et commerces : nous concevons des usages IA concrets pour gagner en productivité sans complexité.",
+    "À Abbeville (80), capitale historique du Ponthieu et porte d'entrée de la baie de Somme, Axion-IA.com accompagne les TPE et PME de l'agroalimentaire, de l'industrie et du tourisme. PME agroalimentaires, ateliers de serrurerie et de métallurgie héritiers d'un savoir-faire local, hôtellerie et restauration tournées vers la baie de Somme, artisans et commerces : nous concevons des usages IA concrets pour gagner en productivité sans complexité.",
   pitchEn:
-    "À Abbeville (80), capitale historique du Ponthieu et porte d'entrée de la baie de Somme, Axion-IA accompagne les TPE et PME de l'agroalimentaire, de l'industrie et du tourisme. PME agroalimentaires, ateliers de serrurerie et de métallurgie héritiers d'un savoir-faire local, hôtellerie et restauration tournées vers la baie de Somme, artisans et commerces : nous concevons des usages IA concrets pour gagner en productivité sans complexité.",
+    "À Abbeville (80), capitale historique du Ponthieu et porte d'entrée de la baie de Somme, Axion-IA.com accompagne les TPE et PME de l'agroalimentaire, de l'industrie et du tourisme. PME agroalimentaires, ateliers de serrurerie et de métallurgie héritiers d'un savoir-faire local, hôtellerie et restauration tournées vers la baie de Somme, artisans et commerces : nous concevons des usages IA concrets pour gagner en productivité sans complexité.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Abbeville (Somme) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les PME agroalimentaires, les ateliers de serrurerie et de métallurgie, l'hôtellerie et la restauration liées au tourisme de la baie de Somme, les artisans et les commerces. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Abbeville (Somme) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les PME agroalimentaires, les ateliers de serrurerie et de métallurgie, l'hôtellerie et la restauration liées au tourisme de la baie de Somme, les artisans et les commerces. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Abbeville (Somme) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les PME agroalimentaires, les ateliers de serrurerie et de métallurgie, l'hôtellerie et la restauration liées au tourisme de la baie de Somme, les artisans et les commerces. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Abbeville (Somme) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les PME agroalimentaires, les ateliers de serrurerie et de métallurgie, l'hôtellerie et la restauration liées au tourisme de la baie de Somme, les artisans et les commerces. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "agroalimentaire & industrie",
   ecosystemFr:
     "Abbeville, capitale du Ponthieu sur la Somme, conjugue une tradition industrielle et un tourisme en plein essor. Son économie repose sur l'agroalimentaire, sur des ateliers de serrurerie et de métallurgie héritiers d'un long savoir-faire, et sur un tissu d'artisans et de commerces. La proximité de la baie de Somme, classée parmi les plus belles baies du monde, irrigue une hôtellerie et une restauration saisonnières. Ce maillage de TPE et PME trouve dans l'IA un levier concret pour optimiser devis, production, réservations et relation client.",
@@ -53,7 +53,7 @@ export const ABBEVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Abbeville des sites web, boutiques en ligne, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Ponthieu, son agroalimentaire laitier autour de la laiterie Lactinov du groupe Lact'Union route de Vauchelles, ses ateliers de serrurerie et de métallurgie héritiers du savoir-faire des Établissements Decayeux, et l'hôtellerie-restauration tournée vers la baie de Somme. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Abbeville, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Abbeville des sites web, boutiques en ligne, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Ponthieu, son agroalimentaire laitier autour de la laiterie Lactinov du groupe Lact'Union route de Vauchelles, ses ateliers de serrurerie et de métallurgie héritiers du savoir-faire des Établissements Decayeux, et l'hôtellerie-restauration tournée vers la baie de Somme. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Abbeville, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Tissu agroalimentaire laitier du Ponthieu : autour de la laiterie Lactinov (groupe Lact'Union, route de Vauchelles), qui collecte le lait de centaines de fermes du secteur, on bâtit pour les PME agroalimentaires des portails B2B de commande, des fiches produits avec traçabilité du lot et de la DLC, et de la recherche sémantique sur catalogue, ou on greffe l'IA sur l'ERP existant sans refonte.",
           "Métallurgie et serrurerie, dans la lignée des Établissements Decayeux et des ateliers de la Z.I. Est (près de 50 hectares d'activité industrielle) : on construit des configurateurs de devis en ligne, du catalogue technique illustré et des agents de relance, ou on automatise la chaîne devis-production sans toucher à l'outil métier.",
@@ -74,7 +74,7 @@ export const ABBEVILLE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : e-commerce multi-CMS, moteur de réservation directe, configurateur de devis, chatbot RAG multilingue, recherche sémantique sur catalogue, agents et automatisations branchés sur votre CRM ou ERP. Démos hebdomadaires en visio depuis Abbeville.",
+              "Greffe IA sur l'existant ou build IA-native : e-commerce multi-CMS, moteur de réservation directe, configurateur de devis, chatbot RAG multilingue, recherche sémantique sur catalogue, agents et automatisations branchés sur votre CRM ou ERP. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -110,7 +110,7 @@ export const ABBEVILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs du bassin abbevillois et du Ponthieu : refonte de plateformes, design system, portails B2B multi-pays et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs du bassin abbevillois et du Ponthieu : refonte de plateformes, design system, portails B2B multi-pays et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const ABBEVILLE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en plein pic touristique de la baie de Somme. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire, projet transférable à tout prestataire local des Hauts-de-France ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Abbeville des sites web, boutiques en ligne, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Ponthieu, son agroalimentaire laitier autour de la laiterie Lactinov du groupe Lact'Union route de Vauchelles, ses ateliers de serrurerie et de métallurgie héritiers du savoir-faire des Établissements Decayeux, et l'hôtellerie-restauration tournée vers la baie de Somme. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Abbeville, itérations à distance, sans verrou ni abonnement imposé.",
+        hero: "Axion-IA.com conçoit et augmente à Abbeville des sites web, boutiques en ligne, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Ponthieu, son agroalimentaire laitier autour de la laiterie Lactinov du groupe Lact'Union route de Vauchelles, ses ateliers de serrurerie et de métallurgie héritiers du savoir-faire des Établissements Decayeux, et l'hôtellerie-restauration tournée vers la baie de Somme. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Cadrage en présentiel à Abbeville, itérations à distance, sans verrou ni abonnement imposé.",
         whyHere: [
           "Tissu agroalimentaire laitier du Ponthieu : autour de la laiterie Lactinov (groupe Lact'Union, route de Vauchelles), qui collecte le lait de centaines de fermes du secteur, on bâtit pour les PME agroalimentaires des portails B2B de commande, des fiches produits avec traçabilité du lot et de la DLC, et de la recherche sémantique sur catalogue, ou on greffe l'IA sur l'ERP existant sans refonte.",
           "Métallurgie et serrurerie, dans la lignée des Établissements Decayeux et des ateliers de la Z.I. Est (près de 50 hectares d'activité industrielle) : on construit des configurateurs de devis en ligne, du catalogue technique illustré et des agents de relance, ou on automatise la chaîne devis-production sans toucher à l'outil métier.",
@@ -160,7 +160,7 @@ export const ABBEVILLE_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : e-commerce multi-CMS, moteur de réservation directe, configurateur de devis, chatbot RAG multilingue, recherche sémantique sur catalogue, agents et automatisations branchés sur votre CRM ou ERP. Démos hebdomadaires en visio depuis Abbeville.",
+              "Greffe IA sur l'existant ou build IA-native : e-commerce multi-CMS, moteur de réservation directe, configurateur de devis, chatbot RAG multilingue, recherche sémantique sur catalogue, agents et automatisations branchés sur votre CRM ou ERP. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -196,7 +196,7 @@ export const ABBEVILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs du bassin abbevillois et du Ponthieu : refonte de plateformes, design system, portails B2B multi-pays et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs du bassin abbevillois et du Ponthieu : refonte de plateformes, design system, portails B2B multi-pays et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const ABBEVILLE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Abbeville et dans la Somme ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Abbeville, de la baie de Somme et du Ponthieu. Nos consultants se déplacent sur site, à 1 h 30 de Paris par le train ou 50 minutes d'Amiens, ou interviennent en visio.",
+      q: "Axion-IA.com intervient-il à Abbeville et dans la Somme ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Abbeville, de la baie de Somme et du Ponthieu. Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires et industrielles abbevilloises ?",
@@ -246,7 +246,7 @@ export const ABBEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Abbeville ?",
-      a: "Abbeville est à 1 h 30 de Paris en train, 50 minutes d'Amiens et sur l'A16. Nos consultants se déplacent sur site ou interviennent en visio.",
+      a: "Nos consultants se déplacent sur site ou interviennent en visio.",
     },
   ],
 };

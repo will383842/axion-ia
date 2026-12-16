@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VAUCRESSON_COPY: VilleCopy = {
   pitchFr:
-    "Vaucresson (92), commune résidentielle de l'ouest parisien bordée par la forêt de Fausses-Reposes et le domaine de la Marche, allie cadre verdoyant et proximité de La Défense et Versailles. Tissu de TPE indépendantes, professions libérales, PME tertiaires et cabinets spécialisés. Axion-IA couvre les activités professionnelles du bassin.",
+    "Vaucresson (92), commune résidentielle de l'ouest parisien bordée par la forêt de Fausses-Reposes et le domaine de la Marche, allie cadre verdoyant et proximité de La Défense et Versailles. Tissu de TPE indépendantes, professions libérales, PME tertiaires et cabinets spécialisés. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Vaucresson (92), commune résidentielle de l'ouest parisien bordée par la forêt de Fausses-Reposes et le domaine de la Marche, allie cadre verdoyant et proximité de La Défense et Versailles. Tissu de TPE indépendantes, professions libérales, PME tertiaires et cabinets spécialisés. Axion-IA couvre les activités professionnelles du bassin.",
+    "Vaucresson (92), commune résidentielle de l'ouest parisien bordée par la forêt de Fausses-Reposes et le domaine de la Marche, allie cadre verdoyant et proximité de La Défense et Versailles. Tissu de TPE indépendantes, professions libérales, PME tertiaires et cabinets spécialisés. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaucresson (92). Nous accompagnons tous types d'activités : TPE indépendantes, professions libérales, cabinets spécialisés, PME tertiaires de l'ouest parisien, commerçants et artisans vaucressonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaucresson (92). Nous accompagnons tous types d'activités : TPE indépendantes, professions libérales, cabinets spécialisés, PME tertiaires de l'ouest parisien, commerçants et artisans vaucressonnais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaucresson (92). Nous accompagnons tous types d'activités : TPE indépendantes, professions libérales, cabinets spécialisés, PME tertiaires de l'ouest parisien, commerçants et artisans vaucressonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaucresson (92). Nous accompagnons tous types d'activités : TPE indépendantes, professions libérales, cabinets spécialisés, PME tertiaires de l'ouest parisien, commerçants et artisans vaucressonnais. Audit sur place sur mesure.",
   seoHook: "professions libérales & conseil services",
   ecosystemFr:
     "Vaucresson est une commune résidentielle de standing des Hauts-de-Seine, adossée à la forêt de Fausses-Reposes, à 15 km de Paris et 5 km de Versailles. Tissu économique de professions libérales, TPE de conseil, cabinets d'expertise et PME tertiaires. Proximité directe de La Défense (10 min), Rueil-Malmaison et du pôle technologique de Saclay.",
@@ -48,8 +48,8 @@ export const VAUCRESSON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vaucresson et dans l'ouest des Hauts-de-Seine ?",
-      a: "Oui, Axion-IA intervient à Vaucresson et dans tout l'ouest des Hauts-de-Seine (Garches, Marnes-la-Coquette, Rueil-Malmaison, La Celle-Saint-Cloud, Ville-d'Avray). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vaucresson et dans l'ouest des Hauts-de-Seine ?",
+      a: "Oui, Axion-IA.com intervient à Vaucresson et dans tout l'ouest des Hauts-de-Seine (Garches, Marnes-la-Coquette, Rueil-Malmaison, La Celle-Saint-Cloud, Ville-d'Avray). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Vaucresson  ?",
@@ -64,7 +64,7 @@ export const VAUCRESSON_COPY: VilleCopy = {
       a: "Pour les PME tertiaires de Vaucresson et du secteur Rueil-Versailles : agents conversationnels client, automatisation workflows administratifs et RH, CRM augmentés, analyse prédictive commerciale. Conformité RGPD intégrée, ROI chiffré contractuel.",
     },
     {
-      q: "Comment se passe le déplacement pour une mission à Vaucresson ?",
+      q: "Comment se déroule une intervention à Vaucresson ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Interventions dans vos locaux sur vos cas métier réels.",
     },
   ],

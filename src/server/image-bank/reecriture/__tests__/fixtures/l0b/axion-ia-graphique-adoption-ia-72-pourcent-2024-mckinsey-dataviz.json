@@ -1,0 +1,43 @@
+{
+  "title": "Remettre vos services au même rythme : la courbe de l'IA",
+  "alt": "Graphique Axion-IA : courbe orange de l'adoption de l'IA en pourcentage, prolongée en pointillés, et encadrés chiffrés",
+  "caption": "Pour aider vos équipes à avancer ensemble : un repère simple avant de former chaque service à l'IA.",
+  "description": "Vos services avancent chacun à leur façon, et des dossiers attendent entre deux équipes ? Vous aimeriez que tout le monde travaille au même rythme, avec moins de pression. L'image est un graphique signé Axion-IA, titré sur l'IA dans les entreprises. Une courbe orange, graduée en pourcentage, monte sur plusieurs années. Elle se prolonge en pointillés pour une projection, avec sa source indiquée dessous. Plus bas, des encadrés affichent des chiffres d'études, chacun avec sa source. Un bandeau ferme l'image avec un bouclier et des pictogrammes. L'image contient du texte, que nous ne reprenons pas ici. Ce graphique montre que l'IA entre dans les entreprises, mais pas comment l'utiliser chez vous. Prenons l'exemple d'une entreprise de transport. L'exploitation, la facturation et le service client peuvent chacun essayer un outil différent. Le risque : des informations ressaisies plusieurs fois et des équipes qui s'épuisent. Le but est simple : que chacun gagne du temps, sur des bases communes. Des formations adaptées à votre entreprise et à votre secteur aident chaque équipe à s'en servir de la même façon. Vos salariés apprennent sur leurs vrais dossiers. Rien de technique à préparer. Parlons-en : écrivez-nous (/fr/contact). Pour en savoir plus : nos formations IA (/fr/formations).",
+  "aiSummary": "Pour que vos services gagnent du temps et avancent au même rythme, ce graphique d'Axion-IA montre une courbe d'adoption de l'IA en hausse, prolongée en pointillés. Des formations adaptées à chaque équipe aident ensuite à s'en servir de la même façon.",
+  "metaTitle": "Des services au même rythme : la courbe de l'IA",
+  "metaDescription": "Moins de dossiers bloqués entre vos services : une courbe d'adoption de l'IA prolongée en pointillés, puis des formations adaptées à vos équipes.",
+  "ogTitle": "Vos services avancent chacun de leur côté ?",
+  "ogDescription": "Une courbe d'adoption de l'IA en hausse, puis des formations pour que vos équipes travaillent ensemble, avec moins de pression.",
+  "embedTitle": "Graphique : la courbe d'adoption de l'IA dans les entreprises",
+  "keywordsPrimary": "courbe d'adoption de l'IA dans les entreprises",
+  "keywordsSecondary": [
+    "graphique IA entreprises",
+    "formation IA des équipes",
+    "former ses salariés à l'IA",
+    "IA dans le transport",
+    "services qui travaillent ensemble",
+    "moins de ressaisies entre services"
+  ],
+  "liens": ["/fr/formations", "/fr/contact"],
+  "faq": [
+    {
+      "question": "Que montre ce graphique ?",
+      "reponse": "Une courbe orange, graduée en pourcentage, qui monte sur plusieurs années puis se prolonge en pointillés. Elle porte sur les entreprises ayant adopté l'IA dans au moins une fonction, selon la source indiquée. Des encadrés chiffrés, avec leurs sources, figurent dessous."
+    },
+    {
+      "question": "Comment remettre mes services au même rythme ?",
+      "reponse": "En formant chaque équipe sur ses vrais dossiers, avec des repères communs. Le but : moins de ressaisies et moins de pression. Les formations s'adaptent à votre entreprise et à votre secteur. Rien de technique à préparer."
+    },
+    {
+      "question": "L'image est-elle libre de droits ?",
+      "reponse": "Oui. Elle est publiée sous licence CC BY 4.0. Vous pouvez la réutiliser, y compris dans un cadre professionnel, en citant le crédit « AXION IA SAS »."
+    }
+  ],
+  "angle": {
+    "profil": "ETI",
+    "situation": "des services qui avancent chacun de leur côté avec l'IA",
+    "secteur": "transport",
+    "processus": ["planning", "relation-client"],
+    "offre": "formations"
+  }
+}

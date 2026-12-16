@@ -5,22 +5,22 @@ import type { VilleCopy } from "./types";
 
 export const LEVALLOIS_PERRET_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Levallois-Perret — cabinets de conseil, agences de communication, sièges sociaux du quartier Eiffel — pour transformer une intuition « il faut faire de l'IA » en automatisations concrètes, sobres et mesurées. Sur cette commune ultra-dense des Hauts-de-Seine, héritière de la parfumerie Coty et devenue place forte du tertiaire premium, nous restons proches du terrain : un dirigeant, un interlocuteur, des décisions tenables.",
+    "Architectes IA seniors, Axion-IA.com accompagne les TPE et PME de Levallois-Perret — cabinets de conseil, agences de communication, sièges sociaux du quartier Eiffel — pour transformer une intuition « il faut faire de l'IA » en automatisations concrètes, sobres et mesurées. Sur cette commune ultra-dense des Hauts-de-Seine, héritière de la parfumerie Coty et devenue place forte du tertiaire premium, nous restons proches du terrain : un dirigeant, un interlocuteur, des décisions tenables.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Levallois-Perret — cabinets de conseil, agences de communication, sièges sociaux du quartier Eiffel — pour transformer une intuition « il faut faire de l'IA » en automatisations concrètes, sobres et mesurées. Sur cette commune ultra-dense des Hauts-de-Seine, héritière de la parfumerie Coty et devenue place forte du tertiaire premium, nous restons proches du terrain : un dirigeant, un interlocuteur, des décisions tenables.",
+    "Architectes IA seniors, Axion-IA.com accompagne les TPE et PME de Levallois-Perret — cabinets de conseil, agences de communication, sièges sociaux du quartier Eiffel — pour transformer une intuition « il faut faire de l'IA » en automatisations concrètes, sobres et mesurées. Sur cette commune ultra-dense des Hauts-de-Seine, héritière de la parfumerie Coty et devenue place forte du tertiaire premium, nous restons proches du terrain : un dirigeant, un interlocuteur, des décisions tenables.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Levallois-Perret, dans les Hauts-de-Seine. Sur ce territoire ultra-dense de sièges sociaux, d'agences de communication et de cabinets de conseil, nous diagnostiquons d'abord les tâches répétitives avant de déployer des automatisations utiles : devis, relances, reporting, support client. Un seul interlocuteur senior, des livrables sobres, un retour sur investissement vérifiable. Les ETI sont accompagnées plus à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Levallois-Perret, dans les Hauts-de-Seine. Sur ce territoire ultra-dense de sièges sociaux, d'agences de communication et de cabinets de conseil, nous diagnostiquons d'abord les tâches répétitives avant de déployer des automatisations utiles : devis, relances, reporting, support client. Un seul interlocuteur senior, des livrables sobres, un retour sur investissement vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Levallois-Perret, dans les Hauts-de-Seine. Sur ce territoire ultra-dense de sièges sociaux, d'agences de communication et de cabinets de conseil, nous diagnostiquons d'abord les tâches répétitives avant de déployer des automatisations utiles : devis, relances, reporting, support client. Un seul interlocuteur senior, des livrables sobres, un retour sur investissement vérifiable. Les ETI sont accompagnées plus à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Levallois-Perret, dans les Hauts-de-Seine. Sur ce territoire ultra-dense de sièges sociaux, d'agences de communication et de cabinets de conseil, nous diagnostiquons d'abord les tâches répétitives avant de déployer des automatisations utiles : devis, relances, reporting, support client. Un seul interlocuteur senior, des livrables sobres, un retour sur investissement vérifiable. Les ETI sont accompagnées plus à la marge.",
   seoHook: "conseil & tertiaire premium",
   ecosystemFr:
-    "Levallois-Perret est l'une des communes les plus denses d'Europe : sur un mouchoir de poche, elle concentre sièges sociaux, cabinets de conseil, agences de communication et services financiers, héritage d'un passé industriel marqué par la parfumerie Coty et l'automobile Clément-Bayard. Ce tissu très tertiaire abrite une forte densité de TPE et de PME — studios créatifs, conseils spécialisés, sociétés de services — qui gagnent vite avec des automatisations ciblées : qualification de leads, production de propositions, suivi client. Axion-IA s'y adresse en priorité, l'ETI restant marginale dans notre portefeuille.",
+    "Levallois-Perret est l'une des communes les plus denses d'Europe : sur un mouchoir de poche, elle concentre sièges sociaux, cabinets de conseil, agences de communication et services financiers, héritage d'un passé industriel marqué par la parfumerie Coty et l'automobile Clément-Bayard. Ce tissu très tertiaire abrite une forte densité de TPE et de PME — studios créatifs, conseils spécialisés, sociétés de services — qui gagnent vite avec des automatisations ciblées : qualification de leads, production de propositions, suivi client. Axion-IA.com s'y adresse en priorité, l'ETI restant marginale dans notre portefeuille.",
   ecosystemEn:
-    "Levallois-Perret est l'une des communes les plus denses d'Europe : sur un mouchoir de poche, elle concentre sièges sociaux, cabinets de conseil, agences de communication et services financiers, héritage d'un passé industriel marqué par la parfumerie Coty et l'automobile Clément-Bayard. Ce tissu très tertiaire abrite une forte densité de TPE et de PME — studios créatifs, conseils spécialisés, sociétés de services — qui gagnent vite avec des automatisations ciblées : qualification de leads, production de propositions, suivi client. Axion-IA s'y adresse en priorité, l'ETI restant marginale dans notre portefeuille.",
+    "Levallois-Perret est l'une des communes les plus denses d'Europe : sur un mouchoir de poche, elle concentre sièges sociaux, cabinets de conseil, agences de communication et services financiers, héritage d'un passé industriel marqué par la parfumerie Coty et l'automobile Clément-Bayard. Ce tissu très tertiaire abrite une forte densité de TPE et de PME — studios créatifs, conseils spécialisés, sociétés de services — qui gagnent vite avec des automatisations ciblées : qualification de leads, production de propositions, suivi client. Axion-IA.com s'y adresse en priorité, l'ETI restant marginale dans notre portefeuille.",
   distancesFr:
-    "Levallois-Perret est desservie par les lignes 3 du métro (Pont de Levallois–Bécon, Anatole France) et le RER C / Transilien à Clichy-Levallois, à une dizaine de minutes de Saint-Lazare. La Défense est à 5 minutes, la gare Saint-Lazare à environ 4 km et l'aéroport de Paris-Charles-de-Gaulle à 25 km. Cette centralité francilienne permet à Axion-IA d'intervenir sur site rapidement, sans logistique lourde.",
+    "Levallois-Perret est desservie par les lignes 3 du métro (Pont de Levallois–Bécon, Anatole France) et le RER C / Transilien à Clichy-Levallois, à une dizaine de minutes de Saint-Lazare. La Défense est à 5 minutes, la gare Saint-Lazare à environ 4 km et l'aéroport de Paris-Charles-de-Gaulle à 25 km. Cette centralité francilienne permet à Axion-IA.com d'intervenir sur site rapidement, sans logistique lourde.",
   distancesEn:
-    "Levallois-Perret est desservie par les lignes 3 du métro (Pont de Levallois–Bécon, Anatole France) et le RER C / Transilien à Clichy-Levallois, à une dizaine de minutes de Saint-Lazare. La Défense est à 5 minutes, la gare Saint-Lazare à environ 4 km et l'aéroport de Paris-Charles-de-Gaulle à 25 km. Cette centralité francilienne permet à Axion-IA d'intervenir sur site rapidement, sans logistique lourde.",
+    "Levallois-Perret est desservie par les lignes 3 du métro (Pont de Levallois–Bécon, Anatole France) et le RER C / Transilien à Clichy-Levallois, à une dizaine de minutes de Saint-Lazare. La Défense est à 5 minutes, la gare Saint-Lazare à environ 4 km et l'aéroport de Paris-Charles-de-Gaulle à 25 km. Cette centralité francilienne permet à Axion-IA.com d'intervenir sur site rapidement, sans logistique lourde.",
   topSectorsNaf: [
     "Conseil de gestion",
     "Agences de communication et publicité",
@@ -53,12 +53,12 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Levallois-Perret est l'une des communes les plus denses d'Europe et une place forte du tertiaire premium des Hauts-de-Seine : sièges et grands sites comme Devoteam (ESN/conseil IT, rue Anatole France), L'Oréal (rue d'Alsace), Alstom (avenue André Malraux) ou Saft y côtoient un tissu serré de cabinets de conseil, d'agences de communication et de studios créatifs — héritage d'une ville qui abrita les Ateliers Eiffel (pièces de la Tour Eiffel, ossature de la Statue de la Liberté), l'usine Citroën et la parfumerie Coty. Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA pour cette clientèle B2B exigeante, des TPE créatives aux directions des grands sièges.",
+        hero: "Levallois-Perret est l'une des communes les plus denses d'Europe et une place forte du tertiaire premium des Hauts-de-Seine : sièges et grands sites comme Devoteam (ESN/conseil IT, rue Anatole France), L'Oréal (rue d'Alsace), Alstom (avenue André Malraux) ou Saft y côtoient un tissu serré de cabinets de conseil, d'agences de communication et de studios créatifs — héritage d'une ville qui abrita les Ateliers Eiffel (pièces de la Tour Eiffel, ossature de la Statue de la Liberté), l'usine Citroën et la parfumerie Coty. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour cette clientèle B2B exigeante, des TPE créatives aux directions des grands sièges.",
         whyHere: [
           "Tissu de services premium ultra-dense : conseil de gestion, agences de communication, activités des sièges sociaux et programmation informatique dominent — exactement les métiers où un site web et une plateforme SaaS qui qualifient, briefent et convertissent en continu font la différence face à une clientèle parisienne exigeante.",
           "Voisinage de grands donneurs d'ordre (Devoteam et ses entités groupe rue Anatole France, L'Oréal rue d'Alsace, Alstom avenue André Malraux, Saft) qui irriguent un écosystème de sous-traitants, agences et freelances — autant de TPE/PME pour qui un portail client, un espace devis ou un configurateur IA-native devient un argument commercial.",
           "Densité de création d'entreprises (plus de 2 000 nouveaux établissements en 2024, dont des centaines en activités scientifiques/techniques et en information-communication) : des structures jeunes qui ont besoin d'un site vitrine ou e-commerce crédible et d'outils SaaS dès le lancement.",
-          "Ville sans logistique lourde, à 5 minutes de La Défense et desservie par le métro 3 et le Transilien : nos ateliers de cadrage UX/UI se tiennent sur site, dans vos locaux du quartier Eiffel ou du front de Seine.",
+          "Ville sans logistique lourde, au cœur du bassin d'emploi de La Défense : nos ateliers de cadrage UX/UI se tiennent sur site, dans vos locaux du quartier Eiffel ou du front de Seine.",
         ],
         methodology: [
           {
@@ -128,7 +128,7 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous sur site à Levallois-Perret pour la conception ?",
-            a: "Oui. La centralité de Levallois — métro 3, Transilien à quelques minutes de Saint-Lazare, La Défense à 5 minutes — nous permet de tenir les ateliers UX/UI et les points de recette directement dans vos locaux, sans logistique lourde.",
+            a: "Oui. Nous tenons les ateliers UX/UI et les points de recette directement dans vos locaux à Levallois-Perret, sans logistique lourde.",
           },
           {
             q: "Comment garantissez-vous la conformité RGPD pour mon site ou ma plateforme ?",
@@ -139,12 +139,12 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
           "Devis à partir de 24-48 h selon la complexité. Conception UX/UI livrée avec design system, code et accès restant intégralement à votre nom — transférables à tout intégrateur francilien, sans verrou éditeur. Hébergement en UE par défaut et conformité RGPD dès la conception. Vos équipes éditent contenus et règles IA en autonomie après mise en ligne, grâce à une documentation runbook complète. Ateliers de cadrage et de recette tenus sur site dans vos locaux de Levallois-Perret.",
       },
       en: {
-        hero: "Levallois-Perret is one of Europe's most densely built communes and a premium tertiary stronghold of the Hauts-de-Seine: headquarters and major sites such as Devoteam (IT consultancy, rue Anatole France), L'Oréal (rue d'Alsace), Alstom (avenue André Malraux) and Saft sit alongside a tight fabric of consulting firms, communication agencies and creative studios — the legacy of a town that hosted the Eiffel workshops (Eiffel Tower components, the Statue of Liberty's frame), the Citroën factory and the Coty perfumery. Axion-IA designs AI-augmented websites and SaaS platforms for this demanding B2B clientele, from creative micro-businesses to the leadership of major HQs.",
+        hero: "Levallois-Perret is one of Europe's most densely built communes and a premium tertiary stronghold of the Hauts-de-Seine: headquarters and major sites such as Devoteam (IT consultancy, rue Anatole France), L'Oréal (rue d'Alsace), Alstom (avenue André Malraux) and Saft sit alongside a tight fabric of consulting firms, communication agencies and creative studios — the legacy of a town that hosted the Eiffel workshops (Eiffel Tower components, the Statue of Liberty's frame), the Citroën factory and the Coty perfumery. Axion-IA.com designs AI-augmented websites and SaaS platforms for this demanding B2B clientele, from creative micro-businesses to the leadership of major HQs.",
         whyHere: [
           "An ultra-dense premium services fabric: management consulting, communication agencies, head-office activities and software programming dominate — precisely the trades where a website and SaaS platform that continuously qualify, brief and convert make the difference with a demanding Paris-region clientele.",
           "Proximity to large buyers (Devoteam and its group entities on rue Anatole France, L'Oréal on rue d'Alsace, Alstom on avenue André Malraux, Saft) feeding an ecosystem of subcontractors, agencies and freelancers — micro-businesses and SMEs for whom a client portal, quote space or AI-native configurator becomes a commercial argument.",
           "High business-creation density (over 2,000 new establishments in 2024, including hundreds in scientific/technical activities and information-communication): young structures needing a credible showcase or e-commerce site and SaaS tools from day one.",
-          "A town with no heavy logistics, five minutes from La Défense and served by metro line 3 and the Transilien: our UX/UI framing workshops run on site, at your offices in the Eiffel district or along the Seine front, without disproportionate travel costs.",
+          "A town with no heavy logistics: our UX/UI framing workshops run on site, at your offices in the Eiffel district or along the Seine front. Axion-IA.com works anywhere in France, on site or remotely, including in Levallois-Perret.",
         ],
         methodology: [
           {
@@ -214,7 +214,7 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
           },
           {
             q: "Do you work on site in Levallois-Perret for the design phase?",
-            a: "Yes. Levallois's centrality — metro line 3, the Transilien minutes from Saint-Lazare, La Défense five minutes away — lets us hold UX/UI workshops and QA reviews directly at your offices, without heavy logistics or disproportionate travel costs.",
+            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including in Levallois-Perret, so we can hold UX/UI workshops and QA reviews directly at your offices.",
           },
           {
             q: "How do you ensure GDPR compliance for my site or platform?",
@@ -229,7 +229,7 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA accompagne-t-il les petites entreprises de Levallois-Perret ?",
+      q: "Axion-IA.com accompagne-t-il les petites entreprises de Levallois-Perret ?",
       a: "Oui. Notre priorité va aux TPE puis aux PME de Levallois-Perret : cabinets de conseil, agences de communication, studios créatifs et sociétés de services. Nous accompagnons les ETI plus à la marge. L'objectif est d'apporter des automatisations utiles, sans complexité inutile.",
     },
     {
@@ -238,7 +238,7 @@ export const LEVALLOIS_PERRET_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous sur site à Levallois-Perret ?",
-      a: "Oui. Grâce à la centralité de Levallois-Perret, desservie par le métro 3 et le Transilien à quelques minutes de Saint-Lazare et de La Défense, un expert senior se déplace facilement dans vos locaux pour les ateliers de cadrage et les points clés du projet.",
+      a: "Oui. Un expert senior intervient dans vos locaux à Levallois-Perret pour les ateliers de cadrage et les points clés du projet.",
     },
     {
       q: "Par où commencer un projet IA à Levallois-Perret ?",

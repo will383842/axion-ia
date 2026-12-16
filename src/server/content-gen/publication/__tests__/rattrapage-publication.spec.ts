@@ -1,0 +1,108 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("bullmq", () => ({ Queue: vi.fn() }));
+
+import {
+  DELAI_GRACE_MS,
+  PLAFOND_RATTRAPAGE,
+  compterFichesARattraper,
+  conditionFichesARattraper,
+  rattraperPublications,
+  type PortRattrapage,
+} from "../rattrapage-publication";
+
+function port(
+  fiches: Array<{ id: string; jobId: string }>,
+  publies: string[] = [],
+): PortRattrapage & { findMany: ReturnType<typeof vi.fn> } {
+  const findMany = vi.fn(async () => fiches);
+  return {
+    findMany,
+    reviewQueue: { findMany },
+    article: { findMany: vi.fn(async () => publies.map((j) => ({ generatedByJobId: j }))) },
+  } as never;
+}
+const F = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `r${i}`, jobId: `j${i}` }));
+
+describe("conditionFichesARattraper", () => {
+  it("approuvées, non promues, jamais publiées, hors délai de grâce", () => {
+    const now = new Date("2026-12-16T10:00:00Z");
+    const c = conditionFichesARattraper(now) as unknown as {
+      status: string;
+      promotedToTier1At: unknown;
+      reviewedAt: { lt: Date };
+      job: { status: { in: string[] }; outputBlogPostId: unknown };
+    };
+    expect(c.status).toBe("approved");
+    expect(c.promotedToTier1At).toBeNull();
+    expect(c.reviewedAt.lt.getTime()).toBe(now.getTime() - DELAI_GRACE_MS);
+    expect(c.job.status.in).toEqual(["needs_review", "approved", "publishing"]);
+    expect(c.job.outputBlogPostId).toBeNull();
+  });
+});
+
+describe("rattraperPublications", () => {
+  it("enfile chaque fiche sans publication, ignore celles déjà publiées (article) ou déjà en file", async () => {
+    const db = port(F(4), ["j3"]);
+    const enfiler = vi.fn(async (_id: string) => undefined);
+    const enVol = vi.fn(async (id: string) => id === "r1");
+    const b = await rattraperPublications(db, { enfiler, enVol });
+    expect(enfiler.mock.calls.map((c) => c[0])).toEqual(["r0", "r2"]);
+    expect(b).toMatchObject({ enfilees: 2, dejaEnFile: 1, echecs: 0, arretRedis: false });
+  });
+
+  it("idempotent : un second passage sans fiche restante n'enfile rien", async () => {
+    const enfiler = vi.fn(async () => undefined);
+    const b = await rattraperPublications(port([]), { enfiler, enVol: async () => false });
+    expect(enfiler).not.toHaveBeenCalled();
+    expect(b.enfilees).toBe(0);
+  });
+
+  it("redis_delai : arrêt immédiat, le reste compté en échec, une seule erreur signalée", async () => {
+    const enfiler = vi.fn(async () => {
+      throw new Error("redis_delai : add sans réponse en 8000 ms");
+    });
+    const signaler = vi.fn();
+    const b = await rattraperPublications(port(F(5)), {
+      enfiler,
+      enVol: async () => false,
+      signaler,
+    });
+    expect(enfiler).toHaveBeenCalledTimes(1);
+    expect(signaler).toHaveBeenCalledTimes(1);
+    expect(b).toMatchObject({ enfilees: 0, echecs: 5, arretRedis: true });
+    expect(b.premiereErreur).toMatch(/redis_delai/);
+  });
+
+  it("redis_absent au contrôle d'état : arrêt aussi", async () => {
+    const enVol = vi.fn(async () => {
+      throw new Error("redis_absent : file injoignable");
+    });
+    const b = await rattraperPublications(port(F(3)), { enfiler: vi.fn(), enVol });
+    expect(enVol).toHaveBeenCalledTimes(1);
+    expect(b).toMatchObject({ echecs: 3, arretRedis: true });
+  });
+
+  it("autre erreur : la fiche est en échec, le lot continue", async () => {
+    const enfiler = vi.fn().mockRejectedValueOnce(new Error("boum")).mockResolvedValue(undefined);
+    const b = await rattraperPublications(port(F(3)), { enfiler, enVol: async () => false });
+    expect(b).toMatchObject({ enfilees: 2, echecs: 1, arretRedis: false });
+  });
+
+  it("plafonne le passage", async () => {
+    const db = port(F(3));
+    await rattraperPublications(db, { enfiler: vi.fn(), enVol: async () => false });
+    expect((db.findMany.mock.calls[0] as unknown as [{ take: number }])[0].take).toBe(
+      PLAFOND_RATTRAPAGE,
+    );
+  });
+});
+
+describe("compterFichesARattraper", () => {
+  it("compte hors fiches déjà publiées", async () => {
+    expect(await compterFichesARattraper(port(F(3), ["j0"]))).toEqual({
+      nombre: 2,
+      plafonne: false,
+    });
+  });
+});

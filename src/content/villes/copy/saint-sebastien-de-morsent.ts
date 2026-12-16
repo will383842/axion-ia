@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_SEBASTIEN_DE_MORSENT_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Sébastien-de-Morsent (27), commune résidentielle de l'agglomération d'Évreux en Eure, cadre de vie prisé aux portes de la préfecture. Tissu TPE artisans, PME services et tertiaire agglo Évreux, commerces, professions libérales, santé. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-Sébastien-de-Morsent (27), commune résidentielle de l'agglomération d'Évreux en Eure, cadre de vie prisé aux portes de la préfecture. Tissu TPE artisans, PME services et tertiaire agglo Évreux, commerces, professions libérales, santé. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Saint-Sébastien-de-Morsent (27), commune résidentielle de l'agglomération d'Évreux en Eure, cadre de vie prisé aux portes de la préfecture. Tissu TPE artisans, PME services et tertiaire agglo Évreux, commerces, professions libérales, santé. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-Sébastien-de-Morsent (27), commune résidentielle de l'agglomération d'Évreux en Eure, cadre de vie prisé aux portes de la préfecture. Tissu TPE artisans, PME services et tertiaire agglo Évreux, commerces, professions libérales, santé. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Sébastien-de-Morsent (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et tertiaire agglo Évreux, commerces, professions libérales et de santé, indépendants et services aux entreprises d'Évreux Portes de Normandie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Sébastien-de-Morsent (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et tertiaire agglo Évreux, commerces, professions libérales et de santé, indépendants et services aux entreprises d'Évreux Portes de Normandie.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Sébastien-de-Morsent (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et tertiaire agglo Évreux, commerces, professions libérales et de santé, indépendants et services aux entreprises d'Évreux Portes de Normandie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Sébastien-de-Morsent (27). Nous accompagnons tous types d'activités : TPE artisans, PME services et tertiaire agglo Évreux, commerces, professions libérales et de santé, indépendants et services aux entreprises d'Évreux Portes de Normandie.",
   seoHook: "services aux & professions libérales",
   ecosystemFr:
     "Saint-Sébastien-de-Morsent est une commune résidentielle de l'agglomération d'Évreux, préfecture de l'Eure. Cadre de vie verdoyant, proximité immédiate de la zone d'emploi d'Évreux. Tissu TPE/PME orienté services, tertiaire, commerces, professions libérales et de santé. Évreux Portes de Normandie.",
@@ -48,8 +48,8 @@ export const SAINT_SEBASTIEN_DE_MORSENT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Sébastien-de-Morsent et dans l'agglo Évreux ?",
-      a: "Oui, Axion-IA intervient à Saint-Sébastien-de-Morsent et dans toute l'agglomération Évreux Portes de Normandie (Évreux, Mesnils-sur-Iton, Gravigny, Normanville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Sébastien-de-Morsent et dans l'agglo Évreux ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Sébastien-de-Morsent et dans toute l'agglomération Évreux Portes de Normandie (Évreux, Mesnils-sur-Iton, Gravigny, Normanville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professions libérales et de santé ?",
@@ -65,7 +65,7 @@ export const SAINT_SEBASTIEN_DE_MORSENT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Sébastien-de-Morsent ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Sébastien-de-Morsent, comme partout en France, ou à distance.",
     },
   ],
 };

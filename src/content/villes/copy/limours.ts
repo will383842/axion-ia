@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LIMOURS_COPY: VilleCopy = {
   pitchFr:
-    "Limours (91), commune résidentielle du Hurepoix en Essonne, nichée entre vallons et forêts aux portes du Parc naturel régional de la Haute Vallée de Chevreuse. Tissu TPE artisans, commerces de proximité, PME services, professions libérales, exploitants forestiers. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Limours (91), commune résidentielle du Hurepoix en Essonne, nichée entre vallons et forêts aux portes du Parc naturel régional de la Haute Vallée de Chevreuse. Tissu TPE artisans, commerces de proximité, PME services, professions libérales, exploitants forestiers. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Limours (91), commune résidentielle du Hurepoix en Essonne, nichée entre vallons et forêts aux portes du Parc naturel régional de la Haute Vallée de Chevreuse. Tissu TPE artisans, commerces de proximité, PME services, professions libérales, exploitants forestiers. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Limours (91), commune résidentielle du Hurepoix en Essonne, nichée entre vallons et forêts aux portes du Parc naturel régional de la Haute Vallée de Chevreuse. Tissu TPE artisans, commerces de proximité, PME services, professions libérales, exploitants forestiers. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Limours (91). Nous accompagnons TPE et PME : artisans BTP du Hurepoix, commerces de proximité, professions libérales, PME services, exploitants agricoles et forestiers. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Limours (91). Nous accompagnons TPE et PME : artisans BTP du Hurepoix, commerces de proximité, professions libérales, PME services, exploitants agricoles et forestiers. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Limours (91). Nous accompagnons TPE et PME : artisans BTP du Hurepoix, commerces de proximité, professions libérales, PME services, exploitants agricoles et forestiers. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Limours (91). Nous accompagnons TPE et PME : artisans BTP du Hurepoix, commerces de proximité, professions libérales, PME services, exploitants agricoles et forestiers. Audit sur place sur mesure.",
   seoHook: "artisanat second & commerce proximité",
   ecosystemFr:
     "Limours est une commune résidentielle du Hurepoix, aux portes du Parc naturel régional de la Haute Vallée de Chevreuse. Cadre forestier et vallonné, marché hebdomadaire historique. Tissu TPE artisans BTP, commerces de proximité, professions libérales, PME services, agriculture et exploitation forestière.",
@@ -48,8 +48,8 @@ export const LIMOURS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Limours et dans le Hurepoix ?",
-      a: "Oui, Axion-IA intervient à Limours et dans le Hurepoix : Orsay à 15 min, Dourdan à 15 min, Massy TGV à 20 min, Paris centre à 40 min par N118 ou A10.",
+      q: "Axion-IA.com intervient-il à Limours et dans le Hurepoix ?",
+      a: "Oui, Axion-IA.com intervient à Limours et dans le Hurepoix : Orsay, Dourdan, Massy et les communes voisines.",
     },
     {
       q: "Accompagnez-vous les artisans BTP en zone semi-rurale ?",
@@ -64,8 +64,8 @@ export const LIMOURS_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : gestion stocks, fidélisation client, agents IA commande, marketing local.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Massy ?",
-      a: "Massy TGV (20 min). Paris centre (40 min par N118 ou A10). Orly (25 min). Coûts de déplacement à part, tarification transparente.",
+      q: "Comment se déroule une mission Axion-IA.com à Limours ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

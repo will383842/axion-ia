@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OLIVET_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME d'Olivet, au sud d'Orléans — acteurs de la Cosmetic Valley, horticulture et pépinières, services et commerce de la métropole orléanaise. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME d'Olivet, au sud d'Orléans — acteurs de la Cosmetic Valley, horticulture et pépinières, services et commerce de la métropole orléanaise. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME d'Olivet, au sud d'Orléans — acteurs de la Cosmetic Valley, horticulture et pépinières, services et commerce de la métropole orléanaise. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME d'Olivet, au sud d'Orléans — acteurs de la Cosmetic Valley, horticulture et pépinières, services et commerce de la métropole orléanaise. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Olivet, commune résidentielle et économique du sud d'Orléans, dans le Loiret. Au cœur d'un territoire structuré par la Cosmetic Valley, une longue tradition horticole et un tissu de services, nous nous déplaçons sur site pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Olivet, commune résidentielle et économique du sud d'Orléans, dans le Loiret. Au cœur d'un territoire structuré par la Cosmetic Valley, une longue tradition horticole et un tissu de services, nous nous déplaçons sur site pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Olivet, commune résidentielle et économique du sud d'Orléans, dans le Loiret. Au cœur d'un territoire structuré par la Cosmetic Valley, une longue tradition horticole et un tissu de services, nous nous déplaçons sur site pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Olivet, commune résidentielle et économique du sud d'Orléans, dans le Loiret. Au cœur d'un territoire structuré par la Cosmetic Valley, une longue tradition horticole et un tissu de services, nous nous déplaçons sur site pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   seoHook: "Cosmetic Valley & horticulture",
   ecosystemFr:
     "Olivet, au sud d'Orléans, conjugue un cadre verdoyant le long du Loiret, une tradition horticole et de pépinières réputée, et l'appartenance au territoire de la Cosmetic Valley, premier pôle mondial de la parfumerie-cosmétique. La commune accueille des entreprises de services, des laboratoires, du commerce et des PME industrielles dans le sillage de la métropole orléanaise. Pour ces TPE et PME, l'IA bien dosée fluidifie la gestion commerciale, le suivi qualité et la relation client sans alourdir des structures à taille humaine.",
@@ -53,7 +53,7 @@ export const OLIVET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Olivet des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune du sud d'Orléans tournée vers la Cosmetic Valley, premier pôle mondial de la parfumerie-cosmétique, une tradition horticole et de pépinières le long du Loiret, les moulins et guinguettes des bords de rivière, et un tissu dense de TPE de services et de commerce de la métropole orléanaise. On fait tout : conception UX/UI, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), plateforme SaaS IA-native, agents métier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Olivet, des bords du Loiret aux zones d'activité du sud d'Orléans, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Olivet des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune du sud d'Orléans tournée vers la Cosmetic Valley, premier pôle mondial de la parfumerie-cosmétique, une tradition horticole et de pépinières le long du Loiret, les moulins et guinguettes des bords de rivière, et un tissu dense de TPE de services et de commerce de la métropole orléanaise. On fait tout : conception UX/UI, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), plateforme SaaS IA-native, agents métier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Olivet, des bords du Loiret aux zones d'activité du sud d'Orléans, puis itérations à distance.",
         whyHere: [
           "Territoire Cosmetic Valley : laboratoires, façonniers et marques de parfumerie-cosmétique gravitent autour d'Orléans et de son réseau de PME industrielles — on construit des vitrines e-commerce premium sous Shopify ou WooCommerce, des catalogues produits multilingues et des portails de suivi qualité augmentés par l'IA, branchés sur vos référentiels formulation et réglementaires.",
           "Tradition horticole et pépinières le long du Loiret : pour ces TPE saisonnières héritières des cultures maraîchères et ornementales de la vallée, on greffe un catalogue variétés en ligne, un configurateur de commande PrestaShop et un chatbot conseil planté sur vos fiches plantes, avec recherche sémantique par usage et exposition, sans refonte lourde.",
@@ -110,7 +110,7 @@ export const OLIVET_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre de la métropole orléanaise : refonte de plateformes, design system, recherche sémantique à l'échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre de la métropole orléanaise : refonte de plateformes, design system, recherche sémantique à l'échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const OLIVET_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie ouverte. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de vente horticole ou de lancement cosmétique. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), documentés et conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technologique. Le projet est transférable à tout prestataire de la métropole orléanaise et du Loiret, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Olivet des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune du sud d'Orléans tournée vers la Cosmetic Valley, premier pôle mondial de la parfumerie-cosmétique, une tradition horticole et de pépinières le long du Loiret, les moulins et guinguettes des bords de rivière, et un tissu dense de TPE de services et de commerce de la métropole orléanaise. On fait tout : conception UX/UI, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), plateforme SaaS IA-native, agents métier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Olivet, des bords du Loiret aux zones d'activité du sud d'Orléans, puis itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Olivet des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune du sud d'Orléans tournée vers la Cosmetic Valley, premier pôle mondial de la parfumerie-cosmétique, une tradition horticole et de pépinières le long du Loiret, les moulins et guinguettes des bords de rivière, et un tissu dense de TPE de services et de commerce de la métropole orléanaise. On fait tout : conception UX/UI, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), plateforme SaaS IA-native, agents métier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou. Kick-off en présentiel à Olivet, des bords du Loiret aux zones d'activité du sud d'Orléans, puis itérations à distance.",
         whyHere: [
           "Territoire Cosmetic Valley : laboratoires, façonniers et marques de parfumerie-cosmétique gravitent autour d'Orléans et de son réseau de PME industrielles — on construit des vitrines e-commerce premium sous Shopify ou WooCommerce, des catalogues produits multilingues et des portails de suivi qualité augmentés par l'IA, branchés sur vos référentiels formulation et réglementaires.",
           "Tradition horticole et pépinières le long du Loiret : pour ces TPE saisonnières héritières des cultures maraîchères et ornementales de la vallée, on greffe un catalogue variétés en ligne, un configurateur de commande PrestaShop et un chatbot conseil planté sur vos fiches plantes, avec recherche sémantique par usage et exposition, sans refonte lourde.",
@@ -196,7 +196,7 @@ export const OLIVET_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre de la métropole orléanaise : refonte de plateformes, design system, recherche sémantique à l'échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et donneurs d'ordre de la métropole orléanaise : refonte de plateformes, design system, recherche sémantique à l'échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const OLIVET_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il sur site à Olivet ?",
+      q: "Intervenez-vous à Olivet ?",
       a: "Oui. Nos experts IA seniors interviennent directement dans vos locaux à Olivet et dans toute la métropole orléanaise, jusqu'à Orléans et Saran, pour observer vos processus réels avant toute recommandation.",
     },
     {
@@ -242,7 +242,7 @@ export const OLIVET_COPY: VilleCopy = {
     },
     {
       q: "Connaît-on les tarifs à l'avance ?",
-      a: "Oui. Axion-IA publie une grille tarifaire claire, sans devis opaque ni abonnement caché. Vous connaissez le coût d'un audit ou d'une intervention à Olivet avant de vous engager.",
+      a: "Oui. Axion-IA.com publie une grille tarifaire claire, sans devis opaque ni abonnement caché. Vous connaissez le coût d'un audit ou d'une intervention à Olivet avant de vous engager.",
     },
     {
       q: "Mes données sont-elles protégées et conformes au RGPD ?",

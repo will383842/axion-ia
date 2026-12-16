@@ -3,7 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import type { Chiffres } from "./chiffres";
+import {
+  EN_BREF_APPORTEURS_CORPS,
+  EN_BREF_APPORTEURS_MAJ,
+} from "@/content/recrutement/en-bref-apporteurs";
 
 export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode }) {
   return (
@@ -31,21 +36,18 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                 )}
               </p>
               <div className="h-actions">
-                <Link
-                  className="btn btn-p"
-                  href="/fr/devenir-commercial-ia/candidature?depuis=haut"
-                >
+                <Link className="btn btn-p" href="/fr/appel/apporteur?depuis=haut">
                   <svg className="ico" aria-hidden="true" focusable="false">
                     <use href="#i-main" />
                   </svg>
-                  Devenir apporteur
+                  Réserver mon échange de 15 minutes
                 </Link>
                 <Link className="porte" href="/apporteur/dossier/retrouver">
                   Déjà apporteur&nbsp;? Retrouver mon lien personnel
                 </Link>
               </div>
               <p className="h-reassur">
-                3 minutes · zéro CV · sans frais d’entrée · sans exclusivité
+                15 minutes en visio · zéro CV · sans frais d’entrée · sans exclusivité
               </p>
               <ul className="chiffres" aria-label="L’essentiel en chiffres">
                 {p.commissionPublique ? (
@@ -80,7 +82,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             <div className="h-photo">
               <Image
                 src="/illustrations/memo-isere/commercial-independant-ia-rendez-vous-dirigeant-pme-axion-ia.avif"
-                alt="Un dirigeant de PME en rendez-vous avec un conseiller Axion-IA"
+                alt="Un dirigeant de PME en rendez-vous avec un conseiller Axion-IA.com"
                 width={1600}
                 height={1200}
                 sizes="(min-width: 1024px) 50vw, 100vw"
@@ -101,15 +103,9 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
         <div className="wrap">
           <div className="en-bref">
             <h2 id="en-bref-titre">En bref</h2>
+            <p>{EN_BREF_APPORTEURS_CORPS}</p>
             <p>
-              <b>Les apporteurs d’affaires d’Axion-IA</b> sont des indépendants qui présentent la
-              Journée IA à des dirigeants de PME et de TPE qu’ils connaissent. Axion-IA prend le
-              rendez-vous, établit le devis, anime la journée et facture l’entreprise.
-            </p>
-            <p>
-              <b>La Journée IA</b>&nbsp;: audit le matin, formation de l’équipe l’après-midi, dans
-              les locaux de l’entreprise, partout en France. {p.prix} HT, garantie écrite sous
-              condition.
+              <b>La Journée IA</b>&nbsp;: {p.prix} HT, remboursement écrit sous condition.
             </p>
             <p>
               {p.commissionPublique ? (
@@ -127,7 +123,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
               )}
             </p>
             <p className="maj">
-              Mis à jour le 9 novembre 2026 ·{" "}
+              Mis à jour le {EN_BREF_APPORTEURS_MAJ} ·{" "}
               <Link href="/fr/journee-ia">La Journée IA en détail</Link>
             </p>
           </div>
@@ -152,7 +148,10 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
               <div>
                 <h3>Vous présentez</h3>
                 <p>
-                  Vous en parlez à un dirigeant que vous connaissez. Il est enregistré à votre nom.
+                  Vous en parlez à un dirigeant que vous connaissez. L&rsquo;entreprise vous est
+                  réservée 60 jours. Elle est validée à votre nom dès qu&rsquo;un premier
+                  rendez-vous avec nous est tenu, ou qu&rsquo;une commande est signée, pendant ces
+                  60 jours.
                 </p>
                 <span className="qui">Vous · 5 minutes</span>
               </div>
@@ -164,7 +163,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
               <div>
                 <h3>Nous faisons le reste</h3>
                 <p>Rendez-vous, devis, journée dans l’entreprise, facture&nbsp;: notre métier.</p>
-                <span className="qui">Axion-IA</span>
+                <span className="qui">Axion-IA.com</span>
               </div>
             </li>
             <li className="paye">
@@ -187,11 +186,11 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             </li>
           </ol>
           <div className="cta-bloc">
-            <Link className="btn btn-p" href="/fr/devenir-commercial-ia/candidature?depuis=comment">
+            <Link className="btn btn-p" href="/fr/appel/apporteur?depuis=comment">
               <svg className="ico" aria-hidden="true" focusable="false">
                 <use href="#i-main" />
               </svg>
-              Devenir apporteur
+              Réserver mon échange de 15 minutes
             </Link>
           </div>
         </div>
@@ -206,7 +205,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             Ce que vous présentez
           </p>
           <h2 id="h-offre">Une seule offre, facile à recommander</h2>
-          <p className="appui">Pas de catalogue. Une journée, un prix, une garantie écrite.</p>
+          <p className="appui">Pas de catalogue. Une journée, un prix, un remboursement écrit.</p>
           <div className="produit-grille">
             <article className="carte-produit" aria-labelledby="cp-titre">
               <div className="haut">
@@ -226,7 +225,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
               <div className="corps">
                 <div className="ruban-j" aria-label="Déroulé de la journée">
                   <span className="matin">
-                    9 h – 12 h<i>Audit&nbsp;: leurs gains, chiffrés</i>
+                    2 à 4 h<i>Audit&nbsp;: leurs gains repérés et classés</i>
                   </span>
                   <span className="aprem">
                     13 h 30 – 17 h 30<i>Formation des équipes sur leurs dossiers</i>
@@ -251,8 +250,9 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                       </svg>
                     </span>
                     <span className="t">
-                      <b>Le risque est chez nous</b> : si les gains identifiés ne dépassent pas 3
-                      fois le prix de la journée, nous remboursons, sans discussion, sous 30 jours.
+                      <b>Le risque est chez nous</b>&nbsp;: si les gains identifiés dans le rapport
+                      n’atteignent pas le seuil fixé par nos CGV, l’entreprise peut demander à être
+                      remboursée de sa journée (conditions dans nos CGV).
                     </span>
                   </li>
                   <li>
@@ -263,7 +263,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                     </span>
                     <span className="t">
                       <b>Dans leurs locaux, partout en France.</b> Rapport et plan d’action sur 90
-                      jours sous 3 jours ouvrés.
+                      jours sous {DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.
                     </span>
                   </li>
                 </ul>
@@ -288,7 +288,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                 La seule phrase à retenir
               </p>
               <blockquote>
-                Je connais un organisme qui, en une journée dans votre entreprise, chiffre ce que
+                Je connais un organisme qui, en une journée dans votre entreprise, repère ce que
                 l’IA peut vous faire gagner et forme votre équipe. Je vous mets en relation&nbsp;?
               </blockquote>
               <p className="note">
@@ -525,14 +525,11 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             </p>
           </div>
           <div className="com-cta prix-cta">
-            <Link
-              className="btn btn-o"
-              href="/fr/devenir-commercial-ia/candidature?depuis=commission"
-            >
+            <Link className="btn btn-o" href="/fr/appel/apporteur?depuis=commission">
               <svg className="ico" aria-hidden="true" focusable="false">
                 <use href="#i-main" />
               </svg>
-              Devenir apporteur
+              Réserver mon échange de 15 minutes
             </Link>
           </div>
         </div>
@@ -542,7 +539,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
         <div className="wrap qui-v2">
           <Image
             src="/illustrations/william-fondateur-axion-ia.webp"
-            alt="Williams Jullin, fondateur d’Axion-IA"
+            alt="Williams Jullin, fondateur d’Axion-IA.com"
             width={120}
             height={120}
             sizes="120px"
@@ -561,7 +558,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                 On cherche des gens qui connaissent des dirigeants et qui aiment rendre service. Le
                 reste, c’est notre métier.
               </blockquote>
-              <figcaption>Williams Jullin, fondateur d’Axion-IA</figcaption>
+              <figcaption>Williams Jullin, fondateur d’Axion-IA.com</figcaption>
             </figure>
             <Link className="lien-fl" href="/fr/equipe/williams">
               Son parcours{" "}
@@ -596,19 +593,19 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             </span>
             Prochaine étape
           </p>
-          <h2 id="h-final">Trois minutes, sans CV</h2>
+          <h2 id="h-final">Un échange de 15 minutes, sans CV</h2>
           <ol className="etapes-v2">
             <li>
               <span className="n" aria-hidden="true">
                 1
               </span>
-              Un dossier de 3 minutes, une question par écran
+              Vous choisissez un créneau de 15 minutes, directement en ligne
             </li>
             <li>
               <span className="n" aria-hidden="true">
                 2
               </span>
-              Un échange de 15 minutes en visio, sur invitation
+              Un échange de 15 minutes en visio, pour faire connaissance et répondre à vos questions
             </li>
             <li>
               <span className="n" aria-hidden="true">
@@ -620,11 +617,11 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
           <p className="plusieurs">
             Vous connaissez déjà le dirigeant qu’il faut&nbsp;? Commencez par lui.
           </p>
-          <Link className="btn btn-blanc" href="/fr/devenir-commercial-ia/candidature?depuis=bas">
+          <Link className="btn btn-blanc" href="/fr/appel/apporteur?depuis=bas">
             <svg className="ico" aria-hidden="true" focusable="false">
               <use href="#i-main" />
             </svg>
-            Devenir apporteur
+            Réserver mon échange de 15 minutes
           </Link>
           <p className="reassur-t">Sans exclusivité · Aucun frais d’entrée</p>
         </div>

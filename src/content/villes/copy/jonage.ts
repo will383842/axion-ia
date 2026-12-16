@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JONAGE_COPY: VilleCopy = {
   pitchFr:
-    "Jonage (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Connue pour le canal de Jonage (aménagement hydroélectrique historique alimentant le Grand Parc Miribel Jonage). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Jonage (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Connue pour le canal de Jonage (aménagement hydroélectrique historique alimentant le Grand Parc Miribel Jonage). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Jonage (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Connue pour le canal de Jonage (aménagement hydroélectrique historique alimentant le Grand Parc Miribel Jonage). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Jonage (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Connue pour le canal de Jonage (aménagement hydroélectrique historique alimentant le Grand Parc Miribel Jonage). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jonage (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jonage (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jonage (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jonage (69). Nous accompagnons tous types d'activités : PME tertiaires et industrielles est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires est & industrielles",
   ecosystemFr:
     "Jonage est intégrée à la Métropole de Lyon, en banlieue est. Position notable : canal de Jonage (aménagement hydroélectrique historique, Grand Parc Miribel Jonage — espace naturel majeur est lyonnais). Tissu PME tertiaires et industrielles, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const JONAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Jonage et est lyonnais ?",
-      a: "Oui, Axion-IA intervient à Jonage et tout l'est lyonnais (Meyzieu limitrophe, Décines-Charpieu, Chassieu, aéroport Saint-Exupéry à 15 min). Consultants depuis Lyon (20 min).",
+      q: "Axion-IA.com intervient-il à Jonage et est lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Jonage et dans tout l'est lyonnais (Meyzieu limitrophe, Décines-Charpieu, Chassieu).",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -64,8 +64,8 @@ export const JONAGE_COPY: VilleCopy = {
       a: "Agents conversationnels patient/client, automatisation RDV, classification dossiers. RGPD strict. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (20 min). Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à Jonage ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Jonage, comme partout en France, ou à distance.",
     },
   ],
 };

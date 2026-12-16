@@ -277,6 +277,11 @@ async function checkTelegram(): Promise<{ status: Status; detail: string | null 
     ? " · Questionnaire audit dédié"
     : " · Questionnaire audit → Clients, puis Système";
 
+  // Salon ✍️ Apporteurs (2026-11-27) : sans lui, aucune alerte (pas de repli).
+  routing += process.env["TELEGRAM_CHAT_ID_APPORTEURS"]
+    ? " · Apporteurs dédié"
+    : " · Apporteurs : non configuré, aucune alerte";
+
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/getMe`, {
       signal: AbortSignal.timeout(5000),
@@ -451,7 +456,7 @@ export default async function AdminInfraPage({ params }: PageProps) {
       externalUrl: "https://www.indexnow.org/documentation",
       status: process.env["INDEXNOW_KEY"] ? "ok" : "not-configured",
       detail: process.env["INDEXNOW_KEY"]
-        ? "Clé configurée · ping auto sur publication blog · ping manuel via /analytics"
+        ? "Clé configurée · ping auto sur publication blog · ping manuel dans Visibilité › IA et Bing"
         : "INDEXNOW_KEY manquante",
       paid: "0 €",
     },

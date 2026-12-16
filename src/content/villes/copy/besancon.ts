@@ -18,9 +18,9 @@ import type { VilleCopy } from "./types";
 
 export const BESANCON_COPY: VilleCopy = {
   pitchFr:
-    "Besançon regroupe 9 952 établissements actifs, capitale française des microtechniques de précision (Pôle PMT Phase V, ENSMM, Institut FEMTO-ST), siège de Maty et berceau horloger Yema/Lip, avec un bassin automobile à portée (Stellantis Sochaux). Axion-IA y intervient sur site, des TPE du centre historique aux ETI microtechniques de la technopôle TEMIS.",
+    "Besançon regroupe 9 952 établissements actifs, capitale française des microtechniques de précision (Pôle PMT Phase V, ENSMM, Institut FEMTO-ST), siège de Maty et berceau horloger Yema/Lip, avec un bassin automobile à portée (Stellantis Sochaux). Axion-IA.com y intervient sur site, des TPE du centre historique aux ETI microtechniques de la technopôle TEMIS.",
   pitchEn:
-    "Besançon hosts 9,952 active businesses, France's capital of precision microtechnologies (PMT hub Phase V, ENSMM, Institut FEMTO-ST), headquarters of Maty and birthplace of the Yema/Lip watchmaking tradition, with the automotive cluster of Stellantis Sochaux nearby. Axion-IA delivers on site, from historic-centre micro-businesses to precision-tech mid-caps at the TEMIS technopole.",
+    "Besançon hosts 9,952 active businesses, France's capital of precision microtechnologies (PMT hub Phase V, ENSMM, Institut FEMTO-ST), headquarters of Maty and birthplace of the Yema/Lip watchmaking tradition, with the automotive cluster of Stellantis Sochaux nearby. Axion-IA.com delivers on site, from historic-centre micro-businesses to precision-tech mid-caps at the TEMIS technopole.",
 
   servicesContext: {
     audit: {
@@ -32,23 +32,23 @@ export const BESANCON_COPY: VilleCopy = {
       en: "AI sessions in Besançon: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools installed on their workstations.",
     },
     implementation: {
-      fr: "Implémentation IA à Besançon : on déploie l'IA dans vos outils existants (CRM, ERP, LIMS, systèmes de précision) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.",
-      en: "AI implementation in Besançon: we deploy AI into your existing tools (CRM, ERP, LIMS, precision systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA à Besançon : on déploie l'IA dans vos outils existants (CRM, ERP, LIMS, systèmes de précision) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.com.",
+      en: "AI implementation in Besançon: we deploy AI into your existing tools (CRM, ERP, LIMS, precision systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
       fr: "Accompagnement individuel IA à Besançon : sessions sur mesure pour dirigeants et décideurs bisontins — industrie de précision, santé, services — pour construire votre stratégie IA personnelle et passer à l'action.",
       en: "One-to-one AI coaching in Besançon: bespoke sessions for Besançon executives and decision-makers — precision industry, health, services — to build your personal AI strategy and move to action.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI bisontines — site vitrine premium pour acteurs microtechniques (Pôle PMT, ENSMM/FEMTO-ST) et dispositifs médicaux TEMIS Santé, espace client interactif, dashboard métier connecté à votre CRM/ERP/LIMS. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Besançon SMEs and mid-caps — premium showcase site for precision microtechnology players (PMT hub, ENSMM/FEMTO-ST) and TEMIS Santé medical devices, interactive customer space, business dashboard connected to your CRM/ERP/LIMS. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI bisontines — site vitrine premium pour acteurs microtechniques (Pôle PMT, ENSMM/FEMTO-ST) et dispositifs médicaux TEMIS Santé, espace client interactif, dashboard métier connecté à votre CRM/ERP/LIMS. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Besançon SMEs and mid-caps — premium showcase site for precision microtechnology players (PMT hub, ENSMM/FEMTO-ST) and TEMIS Santé medical devices, interactive customer space, business dashboard connected to your CRM/ERP/LIMS. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Besançon (25) sur site — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, centre historique et communes du Grand Besançon. Nous accompagnons les TPE, PME, ETI et grandes entreprises bisontines (microtechniques, dispositifs médicaux, enseignement-recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Besançon (25) sur site — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, centre historique et communes du Grand Besançon. Nous accompagnons les TPE, PME, ETI et grandes entreprises bisontines (microtechniques, dispositifs médicaux, enseignement-recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is an senior AI experts consultancy that intervenes in Besançon (25) on site — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, historic centre and Grand Besançon communes. We support Besançon micro-businesses, SMEs, mid-caps and large enterprises (microtechnologies, medical devices, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is an senior AI experts consultancy that intervenes in Besançon (25) on site — TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, historic centre and Grand Besançon communes. We support Besançon micro-businesses, SMEs, mid-caps and large enterprises (microtechnologies, medical devices, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "horlogerie, microtech & santé",
 
@@ -74,7 +74,7 @@ export const BESANCON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Besançon ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique à Besançon et partout en France.",
+      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
     },
     {
       q: "Avez-vous des références dans les microtechniques ou le biomédical bisontins ?",
@@ -86,7 +86,7 @@ export const BESANCON_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi dans les communes du Grand Besançon (École-Valentin, Chalezeule, Saint-Vit) ?",
-      a: "Oui. Le bassin du Grand Besançon est notre territoire d'intervention complet : École-Valentin, Chalezeule, Pirey, Devecey, Saône, Saint-Vit et toutes les communes proches. Aucun supplément de zone.",
+      a: "Oui. Le bassin du Grand Besançon est notre territoire d'intervention complet : École-Valentin, Chalezeule, Pirey, Devecey, Saône, Saint-Vit et toutes les communes proches.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Besançon ?",
@@ -104,14 +104,14 @@ export const BESANCON_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre entreprise bisontine et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre historique aux ETI microtechniques et médicales de la technopôle TEMIS et aux PME du bassin Grand Besançon.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise bisontine et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre historique aux ETI microtechniques et médicales de la technopôle TEMIS et aux PME du bassin Grand Besançon.",
         whyHere: [
           "Besançon est la capitale française des microtechniques de précision : le tissu B2B bisontin (TEMIS Innovation, TEMIS Santé, PMT Phase V) génère une forte demande d'audits IA sur les processus de précision — documentation technique, contrôle qualité, R&D.",
           "Tissu sectorisé caractéristique de nos clients bisontins : microtechniques et mécatronique (TEMIS Innovation, ENSMM), dispositifs médicaux (TEMIS Santé, ISIFC, CHRU), horlogerie et joaillerie (Maty, Yema), services aux entreprises (Châteaufarine) et industrie Trépillot.",
           "Nos consultants se déplacent sur l'ensemble du Grand Besançon : TEMIS, Châteaufarine, Trépillot, centre historique, École-Valentin, Chalezeule, Pirey, Devecey, Saône, Saint-Vit et communes proches.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux bisontins, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -168,7 +168,7 @@ export const BESANCON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Besançon ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Besançon ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
           },
           {
@@ -185,7 +185,7 @@ export const BESANCON_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous aussi dans les communes du Grand Besançon ?",
-            a: "Oui. Le Grand Besançon est notre territoire complet. Nos consultants se déplacent dans toutes les communes — de Chalezeule à École-Valentin, de Pirey à Saint-Vit, de Devecey à Saône. Aucun supplément de zone.",
+            a: "Oui. Le Grand Besançon est notre territoire complet. Nos consultants se déplacent dans toutes les communes — de Chalezeule à École-Valentin, de Pirey à Saint-Vit, de Devecey à Saône.",
           },
           {
             q: "Faut-il être déjà avancé sur l'IA pour solliciter un audit ?",
@@ -196,14 +196,14 @@ export const BESANCON_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Besançon business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Besançon micro-businesses to precision-tech and medical mid-caps at the TEMIS technopole and Grand Besançon basin SMEs.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Besançon business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Besançon micro-businesses to precision-tech and medical mid-caps at the TEMIS technopole and Grand Besançon basin SMEs.",
         whyHere: [
           "Besançon is France's capital of precision microtechnologies: the Besançon B2B fabric (TEMIS Innovation, TEMIS Santé, PMT Phase V) drives strong AI audit demand on precision processes — technical documentation, quality control, R&D.",
           "Sector fabric characteristic of our Besançon clients: microtechnologies and mechatronics (TEMIS Innovation, ENSMM), medical devices (TEMIS Santé, ISIFC, CHRU), watchmaking and jewellery (Maty, Yema), business services (Châteaufarine) and Trépillot industry.",
           "Our consultants travel across the full Grand Besançon: TEMIS, Châteaufarine, Trépillot, historic centre, École-Valentin, Chalezeule, Pirey, Devecey, Saône, Saint-Vit and surrounding communes.",
           "Read-outs always in person: ideation workshops at your Besançon offices, deliverable walk-through with your leadership, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
-          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -260,7 +260,7 @@ export const BESANCON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Besançon?",
+            q: "How long does an Axion-IA.com AI audit take in Besançon?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
           },
           {
@@ -277,7 +277,7 @@ export const BESANCON_COPY: VilleCopy = {
           },
           {
             q: "Do you cover Grand Besançon communes?",
-            a: "Yes. Grand Besançon is our full territory. Our consultants travel to all communes — from Chalezeule to École-Valentin, Pirey to Saint-Vit, Devecey to Saône. No zone surcharge.",
+            a: "Yes. Grand Besançon is our full territory. We work in all communes of the area: Chalezeule, École-Valentin, Pirey, Saint-Vit, Devecey and Saône.",
           },
           {
             q: "Do I need AI maturity to engage you?",
@@ -290,7 +290,7 @@ export const BESANCON_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Besançon se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en atelier de précision, en laboratoire médical, au bureau ou en clientèle.",
+        hero: "Les interventions IA Axion-IA.com à Besançon se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en atelier de précision, en laboratoire médical, au bureau ou en clientèle.",
         whyHere: [
           "Besançon est un terrain d'intervention où la demande de formation IA est portée par des équipes aux profils techniques élevés : ingénieurs microtechniques (ENSMM, TEMIS Innovation), personnels médicaux (TEMIS Santé, CHRU), chercheurs (UFC, FEMTO-ST) et fonctions supports des ETI locales.",
           "Tous les quartiers et communes du Grand Besançon couverts en présentiel : TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, centre historique, École-Valentin, Chalezeule, Pirey et communes proches.",
@@ -354,7 +354,7 @@ export const BESANCON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Besançon ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Besançon ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi (2 jours) sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -363,7 +363,7 @@ export const BESANCON_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur microtechnique ou médical bisontin ?",
@@ -375,14 +375,14 @@ export const BESANCON_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et démos ajustés à votre secteur bisontin — microtechniques, médical, industrie de précision, recherche — aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Besançon come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in the precision workshop, medical lab, office or in the field.",
+        hero: "Axion-IA.com's AI sessions in Besançon come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in the precision workshop, medical lab, office or in the field.",
         whyHere: [
           "Besançon is an engagement ground where AI training demand is driven by high-technical profiles: precision engineers (ENSMM, TEMIS Innovation), medical staff (TEMIS Santé, CHRU), researchers (UFC, FEMTO-ST) and support functions of local mid-caps.",
           "All Grand Besançon districts and communes covered in person: TEMIS Innovation, TEMIS Santé, Châteaufarine, Trépillot, historic centre, École-Valentin, Chalezeule, Pirey and surrounding communes.",
@@ -446,7 +446,7 @@ export const BESANCON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Besançon take?",
+            q: "How long does an Axion-IA.com session in Besançon take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -455,7 +455,7 @@ export const BESANCON_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to the Besançon precision-tech or medical sector?",
@@ -467,7 +467,7 @@ export const BESANCON_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -476,7 +476,7 @@ export const BESANCON_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Besançon met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux bisontins — TEMIS Innovation, TEMIS Santé, Châteaufarine ou commune du Grand Besançon.",
+        hero: "L'implémentation IA Axion-IA.com à Besançon met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux bisontins — TEMIS Innovation, TEMIS Santé, Châteaufarine ou commune du Grand Besançon.",
         whyHere: [
           "Besançon concentre des missions d'implémentation IA dans des secteurs à haute valeur ajoutée : microtechniques (documentation automatisée, contrôle qualité IA), dispositifs médicaux (traçabilité, dossiers réglementaires), recherche (exploitation données FEMTO-ST, UFC) et services B2B.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux bisontins : alignement des équipes, accès aux données de production ou cliniques, validation des intégrations CRM/ERP/LIMS.",
@@ -506,11 +506,6 @@ export const BESANCON_COPY: VilleCopy = {
             detail:
               "Sur site Besançon : tests d'acceptation utilisateurs, formation des ambassadeurs internes, livraison du runbook documentation, plan de monitoring.",
           },
-          {
-            step: "Suivi post-go-live",
-            detail:
-              "À distance : surveillance des métriques de production, ajustements fins, mesure du ROI réel par rapport à la prédiction du SOW. Rapport final remis à clôture de mission.",
-          },
         ],
         pricing: [
           {
@@ -535,12 +530,12 @@ export const BESANCON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes Grand Besançon : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes Grand Besançon : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Besançon ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Besançon ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -568,7 +563,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Besançon brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Besançon offices — TEMIS Innovation, TEMIS Santé, Châteaufarine or a Grand Besançon commune.",
+        hero: "Axion-IA.com's AI implementation in Besançon brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Besançon offices — TEMIS Innovation, TEMIS Santé, Châteaufarine or a Grand Besançon commune.",
         whyHere: [
           "Besançon concentrates AI implementation missions in high-value sectors: microtechnologies (automated documentation, AI quality control), medical devices (traceability, regulatory files), research (FEMTO-ST, UFC data exploitation) and B2B services.",
           "Kick-off always happens in person at your Besançon offices: team alignment, access to production or clinical data, CRM/ERP/LIMS integration validation.",
@@ -598,11 +593,6 @@ export const BESANCON_COPY: VilleCopy = {
             detail:
               "On site Besançon: user acceptance tests, training of internal ambassadors, runbook documentation delivery, monitoring plan.",
           },
-          {
-            step: "Post-go-live follow-up",
-            detail:
-              "Remote: production metrics monitoring, fine adjustments, real ROI vs SOW prediction measurement. Final report delivered at mission closure.",
-          },
         ],
         pricing: [
           {
@@ -627,12 +617,12 @@ export const BESANCON_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Grand Besançon large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Grand Besançon large accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Besançon take?",
+            q: "How long does an Axion-IA.com implementation in Besançon take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -662,7 +652,7 @@ export const BESANCON_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement individuel IA Axion-IA à Besançon s'adresse aux dirigeants, décideurs et experts bisontins qui veulent construire leur stratégie IA personnelle et passer à l'action — industrie de précision, médical, recherche, services B2B. Sessions sur mesure, au rythme qui vous convient, en présentiel dans vos locaux bisontins ou à distance.",
+        hero: "L'accompagnement individuel IA Axion-IA.com à Besançon s'adresse aux dirigeants, décideurs et experts bisontins qui veulent construire leur stratégie IA personnelle et passer à l'action — industrie de précision, médical, recherche, services B2B. Sessions sur mesure, au rythme qui vous convient, en présentiel dans vos locaux bisontins ou à distance.",
         whyHere: [
           "Besançon compte des dirigeants et décideurs à forte culture technique (microtechniques, médical, recherche) qui cherchent une approche IA rigoureuse et personnalisée, loin des formations génériques.",
           "L'accompagnement individuel est adapté aux profils techniques bisontins : ingénieurs devenus DG, directeurs R&D souhaitant cadrer leur stratégie IA, responsables médicaux évaluant les outils cliniques.",
@@ -686,11 +676,6 @@ export const BESANCON_COPY: VilleCopy = {
             step: "Configuration personnalisée",
             detail:
               "Mise en place de vos outils IA personnels (ChatGPT, Claude, Mistral, etc.) avec vos prompts sur mesure et vos workflows spécifiques à votre métier bisontin.",
-          },
-          {
-            step: "Suivi et ajustements",
-            detail:
-              "Sessions de suivi pour valider l'adoption, ajuster les prompts et workflows, et répondre aux nouvelles questions qui émergent dans votre pratique quotidienne.",
           },
           {
             step: "Bilan et plan IA personnel",
@@ -727,7 +712,7 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "Combien de sessions comprend un accompagnement individuel à Besançon ?",
-            a: "Le nombre de sessions est défini ensemble en diagnostic initial selon vos objectifs et votre niveau de départ. Un Pack Découverte peut tenir en quelques sessions, un Pack Leadership IA en s'étale sur plus de temps avec un suivi régulier.",
+            a: "Le nombre de sessions est défini ensemble en diagnostic initial selon vos objectifs et votre niveau de départ. Un Pack Découverte peut tenir en quelques sessions, un Pack Leadership IA s'étale sur plus de temps avec un coaching régulier.",
           },
           {
             q: "Les sessions peuvent-elles se tenir à distance ?",
@@ -747,14 +732,14 @@ export const BESANCON_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il après la fin de l'accompagnement ?",
-            a: "Vous disposez de votre plan IA personnel documenté, de vos outils configurés et de vos prompts. Si vous souhaitez continuer, des sessions de suivi ponctuelles sont disponibles. Aucun engagement de durée minimum au-delà du pack initial.",
+            a: "Vous disposez de votre plan IA personnel documenté, de vos outils configurés et de vos prompts. Aucun engagement de durée minimum au-delà du pack initial.",
           },
         ],
         guarantees:
           "Confidentialité absolue : Confidentialité stricte, aucun partage de vos données ou stratégie. Contenu 100 % personnalisé sur vos cas d'usage bisontins réels — aucune session générique. Vos outils et prompts vous appartiennent à l'issue de l'accompagnement.",
       },
       en: {
-        hero: "Axion-IA's one-to-one AI coaching in Besançon is for executives, decision-makers and experts who want to build their personal AI strategy and move to action — precision industry, medical, research, B2B services. Bespoke sessions at your pace, in person at your Besançon offices or remotely.",
+        hero: "Axion-IA.com's one-to-one AI coaching in Besançon is for executives, decision-makers and experts who want to build their personal AI strategy and move to action — precision industry, medical, research, B2B services. Bespoke sessions at your pace, in person at your Besançon offices or remotely.",
         whyHere: [
           "Besançon has executives and decision-makers with strong technical backgrounds (microtechnologies, medical, research) who seek a rigorous, personalised AI approach far from generic training.",
           "One-to-one coaching is suited to Besançon technical profiles: engineers turned CEOs, R&D directors framing their AI strategy, medical managers evaluating clinical AI tools.",
@@ -778,11 +763,6 @@ export const BESANCON_COPY: VilleCopy = {
             step: "Personalised setup",
             detail:
               "Setup of your personal AI tools (ChatGPT, Claude, Mistral, etc.) with bespoke prompts and workflows specific to your Besançon profession.",
-          },
-          {
-            step: "Follow-up and adjustments",
-            detail:
-              "Follow-up sessions to validate adoption, adjust prompts and workflows, and answer new questions that emerge in your daily practice.",
           },
           {
             step: "Review and personal AI plan",
@@ -819,7 +799,7 @@ export const BESANCON_COPY: VilleCopy = {
         faq: [
           {
             q: "How many sessions does one-to-one coaching in Besançon include?",
-            a: "The number of sessions is defined together at the initial diagnosis based on your goals and starting level. A Discovery pack may fit in a few sessions, an AI Leadership pack spans more time with regular follow-up.",
+            a: "The number of sessions is defined together at the initial diagnosis based on your goals and starting level. A Discovery pack may fit in a few sessions, an AI Leadership pack spans more time with regular coaching.",
           },
           {
             q: "Can sessions take place remotely?",
@@ -839,7 +819,7 @@ export const BESANCON_COPY: VilleCopy = {
           },
           {
             q: "What happens after coaching ends?",
-            a: "You have your documented personal AI plan, configured tools and prompts. If you want to continue, ad-hoc follow-up sessions are available. No minimum commitment beyond the initial pack.",
+            a: "You have your documented personal AI plan, configured tools and prompts. No minimum commitment beyond the initial pack.",
           },
         ],
         guarantees:
@@ -848,7 +828,7 @@ export const BESANCON_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Besançon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Besançon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Besançon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Besançon, itérations à distance.",
         whyHere: [
           "Projets web & SaaS bisontins : microtechniques de précision (FEMTO-ST, ENSMM, technopôle TEMIS), horlogerie & joaillerie (Yema, Maty), automobile (Stellantis Sochaux), PME franc-comtoises.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -905,7 +885,7 @@ export const BESANCON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -934,7 +914,7 @@ export const BESANCON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région bisontine ou repris en interne.",
       },
       en: {
-        hero: "In Besançon, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Besançon kick-off, remote iterations.",
+        hero: "In Besançon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Besançon kick-off, remote iterations.",
         whyHere: [
           "Besançon web & SaaS projects: precision microtechnologies (FEMTO-ST, ENSMM, TEMIS technopole), watchmaking & jewellery (Yema, Maty), automotive (Stellantis Sochaux), Franche-Comté SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -991,7 +971,7 @@ export const BESANCON_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [

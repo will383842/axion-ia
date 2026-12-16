@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ERNEE_COPY: VilleCopy = {
   pitchFr:
-    "Ernée (53), bourg du nord-ouest de la Mayenne aux marches de la Bretagne, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-bourg, exploitations d'élevage (bovin laitier) et prestataires de services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Ernée (53), bourg du nord-ouest de la Mayenne aux marches de la Bretagne, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-bourg, exploitations d'élevage (bovin laitier) et prestataires de services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Ernée (53), bourg du nord-ouest de la Mayenne aux marches de la Bretagne, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-bourg, exploitations d'élevage (bovin laitier) et prestataires de services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Ernée (53), bourg du nord-ouest de la Mayenne aux marches de la Bretagne, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-bourg, exploitations d'élevage (bovin laitier) et prestataires de services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ernée (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, éleveurs laitiers, commerçants de bourg, professions libérales et prestataires de services des marches Bretagne-Mayenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ernée (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, éleveurs laitiers, commerçants de bourg, professions libérales et prestataires de services des marches Bretagne-Mayenne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ernée (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, éleveurs laitiers, commerçants de bourg, professions libérales et prestataires de services des marches Bretagne-Mayenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ernée (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, éleveurs laitiers, commerçants de bourg, professions libérales et prestataires de services des marches Bretagne-Mayenne.",
   seoHook: "élevage bovin & agroalimentaire",
   ecosystemFr:
     "Ernée est un bourg du nord-ouest de la Mayenne, aux marches de la Bretagne (entre Laval et Fougères). Économie fortement agricole : élevage bovin laitier, agroalimentaire (filière lait), industrie (plasturgie, agroéquipement), artisanat, commerces de proximité. Musée Robert-Tatin à proximité.",
@@ -48,8 +48,8 @@ export const ERNEE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ernée et dans le nord-ouest Mayenne ?",
-      a: "Oui, Axion-IA intervient à Ernée et dans tout le nord-ouest Mayenne (Gorron, Landivy, Saint-Pierre-des-Landes). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ernée et dans le nord-ouest Mayenne ?",
+      a: "Oui, Axion-IA.com intervient à Ernée et dans tout le nord-ouest Mayenne (Gorron, Landivy, Saint-Pierre-des-Landes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les éleveurs laitiers et PME agroalimentaires ?",
@@ -65,7 +65,7 @@ export const ERNEE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA en zone rurale à Ernée ?",
-      a: "Nos consultants se déplacent sur site à Ernée. Accès Laval 30 min, A84 à 15 km. Pour les missions multi-jours, hébergement local. Format mixte sur site + visio. Tarifs publics.",
+      a: "Nos consultants se déplacent sur site à Ernée. Format mixte sur site + visio. Tarifs publics.",
     },
   ],
 };

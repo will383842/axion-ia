@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ARPAJON_SUR_CERE_COPY: VilleCopy = {
   pitchFr:
-    "Arpajon-sur-Cère (15), commune en banlieue immédiate d'Aurillac dans le Cantal, est positionnée en vallée de la Cère. Tissu PME tertiaires, agriculture Cantal (élevage Salers), TPE artisans BTP, commerces. Axion-IA y conduit ses missions auprès des entreprises locales cantaliennes.",
+    "Arpajon-sur-Cère (15), commune en banlieue immédiate d'Aurillac dans le Cantal, est positionnée en vallée de la Cère. Tissu PME tertiaires, agriculture Cantal (élevage Salers), TPE artisans BTP, commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales cantaliennes.",
   pitchEn:
-    "Arpajon-sur-Cère (15), commune en banlieue immédiate d'Aurillac dans le Cantal, est positionnée en vallée de la Cère. Tissu PME tertiaires, agriculture Cantal (élevage Salers), TPE artisans BTP, commerces. Axion-IA y conduit ses missions auprès des entreprises locales cantaliennes.",
+    "Arpajon-sur-Cère (15), commune en banlieue immédiate d'Aurillac dans le Cantal, est positionnée en vallée de la Cère. Tissu PME tertiaires, agriculture Cantal (élevage Salers), TPE artisans BTP, commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales cantaliennes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arpajon-sur-Cère (15). Nous accompagnons tous types d'activités : PME tertiaires agglomération Aurillac, éleveurs Salers Cantal, agriculteurs, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arpajon-sur-Cère (15). Nous accompagnons tous types d'activités : PME tertiaires agglomération Aurillac, éleveurs Salers Cantal, agriculteurs, TPE artisans BTP, commerçants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arpajon-sur-Cère (15). Nous accompagnons tous types d'activités : PME tertiaires agglomération Aurillac, éleveurs Salers Cantal, agriculteurs, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arpajon-sur-Cère (15). Nous accompagnons tous types d'activités : PME tertiaires agglomération Aurillac, éleveurs Salers Cantal, agriculteurs, TPE artisans BTP, commerçants et services aux entreprises.",
   seoHook: "tertiaires agglomération & élevage salers",
   ecosystemFr:
     "Arpajon-sur-Cère est en banlieue d'Aurillac, vallée de la Cère. Tissu PME tertiaires, agriculture Cantal (élevage race Salers), TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const ARPAJON_SUR_CERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Arpajon-sur-Cère et agglomération Aurillac ?",
-      a: "Oui, Axion-IA intervient à Arpajon-sur-Cère et toute l'agglomération aurillacoise (Aurillac à 5 min, Ytrac, Naucelles). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Arpajon-sur-Cère et agglomération Aurillac ?",
+      a: "Oui. Axion-IA.com intervient à Arpajon-sur-Cère et dans toute l'agglomération aurillacoise : Aurillac, Ytrac et Naucelles. Nous intervenons sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les éleveurs Salers ?",
@@ -65,7 +65,7 @@ export const ARPAJON_SUR_CERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Arpajon-sur-Cère ?",
-      a: "Clermont-Ferrand (2h). Tarifs publics.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Arpajon-sur-Cère, comme partout en France, ou à distance.",
     },
   ],
 };

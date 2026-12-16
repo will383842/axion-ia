@@ -1,0 +1,127 @@
+// @vitest-environment node
+
+/**
+ * [E1a] Caractérisation de `submitUnifiedContactAction` : écrit AVANT l'extraction du cœur dans
+ * `traiter.ts`, il doit passer avant ET après.
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  submissionCreate: vi.fn(),
+  attachmentCreateMany: vi.fn(),
+  signerEnvoiDirectR2: vi.fn(),
+  isR2Configured: vi.fn(() => true),
+  notify: vi.fn(),
+  enqueueEmail: vi.fn(),
+  checkRateLimit: vi.fn(),
+  verifyTurnstile: vi.fn(),
+  syncCrm: vi.fn(),
+}));
+
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "user-agent": "vitest" }),
+  cookies: async () => ({ get: () => undefined }),
+}));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    submission: { create: h.submissionCreate },
+    submissionAttachment: {
+      createMany: h.attachmentCreateMany,
+      aggregate: async () => ({ _sum: { tailleOctets: 0 } }),
+    },
+  },
+}));
+vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
+vi.mock("@/lib/r2-storage", () => ({
+  signerEnvoiDirectR2: h.signerEnvoiDirectR2,
+  isR2Configured: h.isR2Configured,
+}));
+vi.mock("@/server/careers/clamav", () => ({ analyserFlux: vi.fn() }));
+vi.mock("@/server/notifications", () => ({ notify: h.notify }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: h.enqueueEmail }));
+vi.mock("@/server/crm-sync", () => ({ syncFormSubmissionToCrm: h.syncCrm }));
+vi.mock("@/lib/consents", () => ({
+  CONSENT_FORM_REFS: { unifiedContact: "unified-contact" },
+  recordConsentEvent: vi.fn(),
+}));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: h.checkRateLimit }));
+vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: h.verifyTurnstile }));
+vi.mock("@/lib/pii-crypto", () => ({
+  encryptPii: (v: string) => `enc:${v}`,
+  decryptPii: (v: string) => v,
+  PII_DECRYPT_PLACEHOLDER: "[encrypted — key missing]",
+  isDecryptedEmailUsable: () => true,
+}));
+vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "iphash" }));
+vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "emailhash" }));
+vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.7" }));
+vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: vi.fn() }));
+
+import { submitUnifiedContactAction } from "../actions";
+
+function formulaire(): FormData {
+  const fd = new FormData();
+  fd.set("type", "formation");
+  fd.set("civilite", "madame");
+  fd.set("prenom", "Camille");
+  fd.set("nomFamille", "Exemple");
+  fd.set("email", "camille@example.invalid");
+  fd.set("telephone", "+33 6 39 98 12 34");
+  fd.set("ville", "Lyon");
+  fd.set("message", "Demande de formation.");
+  fd.set("locale", "fr");
+  fd.set("consent", "true");
+  fd.set("cf-turnstile-response", "jeton-turnstile");
+  return fd;
+}
+
+const ETAT = { ok: false as const, error: "" };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.isR2Configured.mockReturnValue(true);
+  h.checkRateLimit.mockResolvedValue({ allowed: true });
+  h.verifyTurnstile.mockResolvedValue(true);
+  h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: new Date() });
+  h.notify.mockResolvedValue({ ok: true });
+  h.enqueueEmail.mockResolvedValue({ enqueued: true });
+  h.syncCrm.mockResolvedValue(undefined);
+});
+
+describe("submitUnifiedContactAction : comportement inchangé", () => {
+  it("leurre rempli : succès muet, aucune écriture", async () => {
+    const fd = formulaire();
+    fd.set("website", "http://spam.invalid");
+    expect(await submitUnifiedContactAction(ETAT, fd)).toEqual({ ok: true, submissionId: "" });
+    expect(h.submissionCreate).not.toHaveBeenCalled();
+  });
+
+  it("limite de fréquence atteinte", async () => {
+    h.checkRateLimit.mockResolvedValue({ allowed: false });
+    expect(await submitUnifiedContactAction(ETAT, formulaire())).toEqual({
+      ok: false,
+      error: "Trop de tentatives. Réessayez plus tard.",
+    });
+  });
+
+  it("schéma invalide", async () => {
+    const fd = formulaire();
+    fd.set("email", "pas-un-mail");
+    expect(await submitUnifiedContactAction(ETAT, fd)).toEqual({
+      ok: false,
+      error: "Champs invalides.",
+    });
+  });
+
+  it("réussite : une demande créée, `details.source` = la valeur envoyée", async () => {
+    const fd = formulaire();
+    fd.set("source", "page-quelconque");
+    const r = await submitUnifiedContactAction(ETAT, fd);
+    expect(r).toEqual({ ok: true, submissionId: "sub-1" });
+    expect(h.submissionCreate).toHaveBeenCalledTimes(1);
+    expect(h.submissionCreate.mock.calls[0]![0].data.details.source).toBe("page-quelconque");
+    expect(h.enqueueEmail).toHaveBeenCalledTimes(1);
+  });
+});

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GILLES_CROIX_DE_VIE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Gilles-Croix-de-Vie (85), port de pêche vendéen, rassemble plus de 8 300 habitants. Premier port sardinier de la côte atlantique, station balnéaire dynamique, tissu de TPE artisanales, PME pêche et tourisme, commerces et services. Axion-IA accompagne tout le tissu professionnel local.",
+    "Saint-Gilles-Croix-de-Vie (85), port de pêche vendéen, rassemble plus de 8 300 habitants. Premier port sardinier de la côte atlantique, station balnéaire dynamique, tissu de TPE artisanales, PME pêche et tourisme, commerces et services. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Saint-Gilles-Croix-de-Vie (85), port de pêche vendéen, rassemble plus de 8 300 habitants. Premier port sardinier de la côte atlantique, station balnéaire dynamique, tissu de TPE artisanales, PME pêche et tourisme, commerces et services. Axion-IA accompagne tout le tissu professionnel local.",
+    "Saint-Gilles-Croix-de-Vie (85), port de pêche vendéen, rassemble plus de 8 300 habitants. Premier port sardinier de la côte atlantique, station balnéaire dynamique, tissu de TPE artisanales, PME pêche et tourisme, commerces et services. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gilles-Croix-de-Vie (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, professionnels de la pêche et mareyage, hôteliers-restaurateurs, acteurs tourisme littoral et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gilles-Croix-de-Vie (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, professionnels de la pêche et mareyage, hôteliers-restaurateurs, acteurs tourisme littoral et services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gilles-Croix-de-Vie (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, professionnels de la pêche et mareyage, hôteliers-restaurateurs, acteurs tourisme littoral et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gilles-Croix-de-Vie (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, professionnels de la pêche et mareyage, hôteliers-restaurateurs, acteurs tourisme littoral et services.",
   seoHook: "pêche mareyage & tourisme balnéaire",
   ecosystemFr:
     "Saint-Gilles-Croix-de-Vie est le premier port sardinier de la côte atlantique. Station balnéaire animée avec port de pêche, port de plaisance et plages. Économie mixte : pêche/mareyage, tourisme, commerces, artisanat nautique. Saint-Hilaire-de-Riez à 5 min, La Roche-sur-Yon à 40 min.",
@@ -48,8 +48,8 @@ export const SAINT_GILLES_CROIX_DE_VIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Gilles-Croix-de-Vie et sur le littoral ?",
-      a: "Oui, Axion-IA intervient à Saint-Gilles-Croix-de-Vie et sur tout le littoral vendéen (Saint-Hilaire-de-Riez, Saint-Jean-de-Monts). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Gilles-Croix-de-Vie et sur le littoral ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Gilles-Croix-de-Vie et sur tout le littoral vendéen (Saint-Hilaire-de-Riez, Saint-Jean-de-Monts). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professionnels de la pêche et du mareyage ?",

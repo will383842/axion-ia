@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THOUARS_COPY: VilleCopy = {
   pitchFr:
-    "Thouars (79), sous-préfecture des Deux-Sèvres sur les bords du Thouet, 13 891 habitants. Château médiéval, tissu de TPE artisans, PME industrielles (agroalimentaire, mécanique), commerces de centre-ville et services. Axion-IA opère sur l'ensemble des activités professionnelles locales du Thouarsais.",
+    "Thouars (79), sous-préfecture des Deux-Sèvres sur les bords du Thouet, 13 891 habitants. Château médiéval, tissu de TPE artisans, PME industrielles (agroalimentaire, mécanique), commerces de centre-ville et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Thouarsais.",
   pitchEn:
-    "Thouars (79), sous-préfecture des Deux-Sèvres sur les bords du Thouet, 13 891 habitants. Château médiéval, tissu de TPE artisans, PME industrielles (agroalimentaire, mécanique), commerces de centre-ville et services. Axion-IA opère sur l'ensemble des activités professionnelles locales du Thouarsais.",
+    "Thouars (79), sous-préfecture des Deux-Sèvres sur les bords du Thouet, 13 891 habitants. Château médiéval, tissu de TPE artisans, PME industrielles (agroalimentaire, mécanique), commerces de centre-ville et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Thouarsais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thouars (79). Nous accompagnons TPE, PME et artisans du Thouarsais : agroalimentaire, industrie mécanique, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thouars (79). Nous accompagnons TPE, PME et artisans du Thouarsais : agroalimentaire, industrie mécanique, artisanat, commerces. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thouars (79). Nous accompagnons TPE, PME et artisans du Thouarsais : agroalimentaire, industrie mécanique, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thouars (79). Nous accompagnons TPE, PME et artisans du Thouarsais : agroalimentaire, industrie mécanique, artisanat, commerces. Audit sur place sur mesure.",
   seoHook: "agroalimentaire & industrie mécanique",
   ecosystemFr:
     "Thouars est sous-préfecture des Deux-Sèvres sur le Thouet, 13 891 habitants. Patrimoine médiéval (château des ducs de La Trémoïlle). PME agroalimentaires, industrie mécanique et plastique, TPE artisans BTP, commerces de centre-ville et services de proximité. Pôle économique du nord Deux-Sèvres.",
@@ -48,8 +48,8 @@ export const THOUARS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thouars et dans le Thouarsais ?",
-      a: "Oui, Axion-IA intervient à Thouars et dans tout le Thouarsais (Airvault, Loudun, Saint-Varent). Nous intervenons partout en France, sur place ou à distance. Thouars est desservie par une gare TER, à 25 min de Saumur et 50 min de Poitiers par la route.",
+      q: "Axion-IA.com intervient-il à Thouars et dans le Thouarsais ?",
+      a: "Oui, Axion-IA.com intervient à Thouars et dans tout le Thouarsais (Airvault, Loudun, Saint-Varent). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME industrielles de Thouars ?",

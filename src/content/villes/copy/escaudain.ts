@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ESCAUDAIN_COPY: VilleCopy = {
   pitchFr:
-    "Escaudain (59), commune du bassin minier reconverti du Nord, entre Valenciennes et Douai, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration. Axion-IA accompagne tout le tissu professionnel local.",
+    "Escaudain (59), commune du bassin minier reconverti du Nord, entre Valenciennes et Douai, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Escaudain (59), commune du bassin minier reconverti du Nord, entre Valenciennes et Douai, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration. Axion-IA accompagne tout le tissu professionnel local.",
+    "Escaudain (59), commune du bassin minier reconverti du Nord, entre Valenciennes et Douai, dispose d'un tissu économique de proximité. TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escaudain (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escaudain (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escaudain (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Escaudain (59). Nous accompagnons TPE et PME : artisans et prestataires de services, commerçants de centre-bourg, professions libérales, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce centre-bourg",
   ecosystemFr:
     "Escaudain est une commune du bassin minier reconverti du Nord, entre Valenciennes et Douai, classée au patrimoine mondial UNESCO. Tissu TPE artisanat et services, commerces de centre-bourg, professions libérales, petites PME tertiaires, restauration.",
@@ -48,8 +48,8 @@ export const ESCAUDAIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Escaudain et bassin minier du Nord ?",
-      a: "Oui, Axion-IA intervient à Escaudain et tout le bassin minier (Denain à 5 min, Valenciennes à 15 min, Douai à 20 min, Lille à 45 min).",
+      q: "Axion-IA.com intervient-il à Escaudain et bassin minier du Nord ?",
+      a: "Oui, Axion-IA.com intervient à Escaudain et dans tout le bassin minier (Denain, Valenciennes, Douai, Lille).",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans d'Escaudain ?",
@@ -65,7 +65,7 @@ export const ESCAUDAIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Escaudain ?",
-      a: "Paris-Nord (1h45 via TGV Valenciennes puis 15 min route). Lille à 45 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Escaudain, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GOLBEY_COPY: VilleCopy = {
   pitchFr:
-    "Golbey (88), commune de l'agglomération d'Épinal nord, est un pôle industriel papetier majeur des Vosges (papeterie Norske Skog, zones d'activités étendues). Tissu de TPE/PME industrie papier-carton, logistique, sous-traitance, services aux entreprises, commerce et artisanat BTP. Axion-IA accompagne entreprises et indépendants.",
+    "Golbey (88), commune de l'agglomération d'Épinal nord, est un pôle industriel papetier majeur des Vosges (papeterie Norske Skog, zones d'activités étendues). Tissu de TPE/PME industrie papier-carton, logistique, sous-traitance, services aux entreprises, commerce et artisanat BTP. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Golbey (88), commune de l'agglomération d'Épinal nord, est un pôle industriel papetier majeur des Vosges (papeterie Norske Skog, zones d'activités étendues). Tissu de TPE/PME industrie papier-carton, logistique, sous-traitance, services aux entreprises, commerce et artisanat BTP. Axion-IA accompagne entreprises et indépendants.",
+    "Golbey (88), commune de l'agglomération d'Épinal nord, est un pôle industriel papetier majeur des Vosges (papeterie Norske Skog, zones d'activités étendues). Tissu de TPE/PME industrie papier-carton, logistique, sous-traitance, services aux entreprises, commerce et artisanat BTP. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Golbey (88). Nous accompagnons TPE et PME : industriels papier-carton, sous-traitants industriels, transporteurs-logisticiens, artisans BTP et prestataires de services de l'agglomération d'Épinal. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Golbey (88). Nous accompagnons TPE et PME : industriels papier-carton, sous-traitants industriels, transporteurs-logisticiens, artisans BTP et prestataires de services de l'agglomération d'Épinal. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Golbey (88). Nous accompagnons TPE et PME : industriels papier-carton, sous-traitants industriels, transporteurs-logisticiens, artisans BTP et prestataires de services de l'agglomération d'Épinal. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Golbey (88). Nous accompagnons TPE et PME : industriels papier-carton, sous-traitants industriels, transporteurs-logisticiens, artisans BTP et prestataires de services de l'agglomération d'Épinal. Audit sur place sur mesure.",
   seoHook: "bassin industriel",
   ecosystemFr:
     "Golbey est une commune de l'agglomération d'Épinal située au nord de la préfecture, au bord de la Moselle. La papeterie (site Norske Skog, l'un des plus grands d'Europe pour le papier journal) et les zones d'activités étendues structurent le bassin industriel. L'économie locale repose sur l'industrie papier-carton, la sous-traitance industrielle, la logistique-transport, le commerce, l'artisanat BTP et les services aux entreprises.",
@@ -48,8 +48,8 @@ export const GOLBEY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Golbey et dans les Vosges ?",
-      a: "Oui, Axion-IA intervient à Golbey et sur toute l'agglomération d'Épinal (Épinal, Chantraine, Thaon-les-Vosges, Dogneville). Accès rapide par N57 depuis Nancy (1h) et par TER ligne Nancy-Belfort.",
+      q: "Axion-IA.com intervient-il à Golbey et dans les Vosges ?",
+      a: "Oui, Axion-IA.com intervient à Golbey et sur toute l'agglomération d'Épinal (Épinal, Chantraine, Thaon-les-Vosges, Dogneville).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Golbey  ?",

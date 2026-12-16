@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OUTREAU_COPY: VilleCopy = {
   pitchFr:
-    "Outreau (62), commune de l'agglomération de Boulogne-sur-Mer dans le Pas-de-Calais, conjugue tissu TPE artisanales, PME de services, commerces, activités portuaires et filière halieutique de proximité. Axion-IA y intervient pour tous types d'activités de l'agglo boulonnaise et du littoral de la Côte d'Opale.",
+    "Outreau (62), commune de l'agglomération de Boulogne-sur-Mer dans le Pas-de-Calais, conjugue tissu TPE artisanales, PME de services, commerces, activités portuaires et filière halieutique de proximité. Axion-IA.com y intervient pour tous types d'activités de l'agglo boulonnaise et du littoral de la Côte d'Opale.",
   pitchEn:
-    "Outreau (62), commune de l'agglomération de Boulogne-sur-Mer dans le Pas-de-Calais, conjugue tissu TPE artisanales, PME de services, commerces, activités portuaires et filière halieutique de proximité. Axion-IA y intervient pour tous types d'activités de l'agglo boulonnaise et du littoral de la Côte d'Opale.",
+    "Outreau (62), commune de l'agglomération de Boulogne-sur-Mer dans le Pas-de-Calais, conjugue tissu TPE artisanales, PME de services, commerces, activités portuaires et filière halieutique de proximité. Axion-IA.com y intervient pour tous types d'activités de l'agglo boulonnaise et du littoral de la Côte d'Opale.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Outreau (62). Nous accompagnons tous types d'activités : TPE artisans, PME de services et tertiaires, commerçants, professionnels de la filière halieutique, indépendants, professions libérales et entreprises de l'agglomération boulonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Outreau (62). Nous accompagnons tous types d'activités : TPE artisans, PME de services et tertiaires, commerçants, professionnels de la filière halieutique, indépendants, professions libérales et entreprises de l'agglomération boulonnaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Outreau (62). Nous accompagnons tous types d'activités : TPE artisans, PME de services et tertiaires, commerçants, professionnels de la filière halieutique, indépendants, professions libérales et entreprises de l'agglomération boulonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Outreau (62). Nous accompagnons tous types d'activités : TPE artisans, PME de services et tertiaires, commerçants, professionnels de la filière halieutique, indépendants, professions libérales et entreprises de l'agglomération boulonnaise.",
   seoHook: "artisanat rénovation & services tertiaire",
   ecosystemFr:
     "Outreau fait partie de la communauté d'agglomération du Boulonnais (~120 000 hab) sur la Côte d'Opale. La proximité de Boulogne-sur-Mer (premier port de pêche français, pôle agroalimentaire halieutique) structure l'économie locale. Tissu TPE artisanat BTP, PME de services, commerces, santé, tourisme littoral. Accès direct A16 (Calais-Paris) et port transmanche.",
@@ -48,8 +48,8 @@ export const OUTREAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Outreau et dans l'agglo boulonnaise ?",
-      a: "Oui, Axion-IA intervient à Outreau et dans toute l'agglomération boulonnaise (Boulogne-sur-Mer, Le Portel, Saint-Martin-Boulogne, Wimereux). Nos consultants viennent de Lille (1h40 TER) ou via la gare TGV Calais-Fréthun (30 min).",
+      q: "Axion-IA.com intervient-il à Outreau et dans l'agglo boulonnaise ?",
+      a: "Oui, Axion-IA.com intervient à Outreau et dans toute l'agglomération boulonnaise (Boulogne-sur-Mer, Le Portel, Saint-Martin-Boulogne, Wimereux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE artisans et commerçants d'Outreau ?",
@@ -64,8 +64,8 @@ export const OUTREAU_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les professionnels du tourisme littoral (hôtels, restaurants, campings, offices de tourisme) sur agents conversationnels multilingues, automatisation réservations, classification avis, optimisation tarification saisonnière.",
     },
     {
-      q: "Comment se passe une mission depuis Lille ou Calais ?",
-      a: "Nos consultants viennent de Lille (1h40 TER ou A16) ou Calais (30 min A16). Gare TGV Calais-Fréthun à 30 min. Hébergement local possible (hôtels Boulogne).",
+      q: "Comment se déroule une mission à Outreau ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Outreau, comme partout en France, ou à distance.",
     },
   ],
 };

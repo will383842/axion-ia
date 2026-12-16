@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FERNEY_VOLTAIRE_COPY: VilleCopy = {
   pitchFr:
-    "Ferney-Voltaire (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse immédiate (Genève). Ville historique liée à Voltaire (château et domaine de Ferney). Tissu économie frontalière très dynamique, PME tertiaires, TPE artisans BTP, commerces internationaux. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Ferney-Voltaire (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse immédiate (Genève). Ville historique liée à Voltaire (château et domaine de Ferney). Tissu économie frontalière très dynamique, PME tertiaires, TPE artisans BTP, commerces internationaux. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Ferney-Voltaire (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse immédiate (Genève). Ville historique liée à Voltaire (château et domaine de Ferney). Tissu économie frontalière très dynamique, PME tertiaires, TPE artisans BTP, commerces internationaux. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Ferney-Voltaire (01), commune du pays de Gex dans l'Ain, est positionnée à la frontière suisse immédiate (Genève). Ville historique liée à Voltaire (château et domaine de Ferney). Tissu économie frontalière très dynamique, PME tertiaires, TPE artisans BTP, commerces internationaux. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ferney-Voltaire (01). Nous accompagnons tous types d'activités : PME tertiaires et internationales pays de Gex, économie frontalière Genève, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ferney-Voltaire (01). Nous accompagnons tous types d'activités : PME tertiaires et internationales pays de Gex, économie frontalière Genève, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ferney-Voltaire (01). Nous accompagnons tous types d'activités : PME tertiaires et internationales pays de Gex, économie frontalière Genève, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ferney-Voltaire (01). Nous accompagnons tous types d'activités : PME tertiaires et internationales pays de Gex, économie frontalière Genève, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   seoHook: "économie frontalière & internationales",
   ecosystemFr:
     "Ferney-Voltaire est positionnée dans le pays de Gex, à la frontière suisse immédiate (Genève). Ville historique : château de Voltaire (domaine restauré, patrimoine culturel). Économie frontalière très dynamique : PME tertiaires et internationales, organisations internationales (proximité ONU Genève), commerces transfrontaliers, TPE artisanat BTP.",
@@ -48,8 +48,8 @@ export const FERNEY_VOLTAIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ferney-Voltaire et pays de Gex ?",
-      a: "Oui, Axion-IA intervient à Ferney-Voltaire et tout le pays de Gex (Saint-Genis-Pouilly à 5 min, Gex à 10 min, Divonne-les-Bains, Prévessin-Moëns). Genève à 10 min. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ferney-Voltaire et pays de Gex ?",
+      a: "Oui, Axion-IA.com intervient à Ferney-Voltaire et dans tout le pays de Gex (Saint-Genis-Pouilly, Gex, Divonne-les-Bains, Prévessin-Moëns), ainsi qu'avec les entreprises de la zone frontalière genevoise. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME internationales pays de Gex ?",
@@ -65,7 +65,7 @@ export const FERNEY_VOLTAIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ferney-Voltaire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Coûts de déplacement à part, tarification transparente.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Ferney-Voltaire, comme partout en France, ou à distance.",
     },
   ],
 };

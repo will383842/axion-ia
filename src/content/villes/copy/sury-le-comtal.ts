@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SURY_LE_COMTAL_COPY: VilleCopy = {
   pitchFr:
-    "Sury-le-Comtal (42), commune de la plaine du Forez dans la Loire, est intégrée à Loire Forez Agglo. Position péri-urbaine entre Saint-Étienne et Montbrison. Tissu PME tertiaires et industrielles, TPE artisans BTP, agriculture forézienne, commerces. Axion-IA y mène ses missions auprès des organisations locales foréziennes.",
+    "Sury-le-Comtal (42), commune de la plaine du Forez dans la Loire, est intégrée à Loire Forez Agglo. Position péri-urbaine entre Saint-Étienne et Montbrison. Tissu PME tertiaires et industrielles, TPE artisans BTP, agriculture forézienne, commerces. Axion-IA.com y mène ses missions auprès des organisations locales foréziennes.",
   pitchEn:
-    "Sury-le-Comtal (42), commune de la plaine du Forez dans la Loire, est intégrée à Loire Forez Agglo. Position péri-urbaine entre Saint-Étienne et Montbrison. Tissu PME tertiaires et industrielles, TPE artisans BTP, agriculture forézienne, commerces. Axion-IA y mène ses missions auprès des organisations locales foréziennes.",
+    "Sury-le-Comtal (42), commune de la plaine du Forez dans la Loire, est intégrée à Loire Forez Agglo. Position péri-urbaine entre Saint-Étienne et Montbrison. Tissu PME tertiaires et industrielles, TPE artisans BTP, agriculture forézienne, commerces. Axion-IA.com y mène ses missions auprès des organisations locales foréziennes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sury-le-Comtal (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants et services aux entreprises foréziennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sury-le-Comtal (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants et services aux entreprises foréziennes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sury-le-Comtal (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants et services aux entreprises foréziennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sury-le-Comtal (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs plaine Forez, indépendants et services aux entreprises foréziennes.",
   seoHook: "tertiaires loire & industrielles diversifiées",
   ecosystemFr:
     "Sury-le-Comtal est intégrée à Loire Forez Agglo, située dans la plaine du Forez entre Saint-Étienne et Montbrison. Tissu péri-urbain mixte : PME tertiaires et industrielles diversifiées, agriculture plaine Forez (cultures, élevages), TPE artisanat BTP, commerces et services.",
@@ -48,8 +48,8 @@ export const SURY_LE_COMTAL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sury-le-Comtal et Loire Forez Agglo ?",
-      a: "Oui, Axion-IA intervient à Sury-le-Comtal et toute Loire Forez Agglo (Saint-Just-Saint-Rambert à 5 min, Andrézieux-Bouthéon, Montbrison à 15 min, Feurs). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sury-le-Comtal et Loire Forez Agglo ?",
+      a: "Oui. Axion-IA.com intervient à Sury-le-Comtal et dans toute Loire Forez Agglo, notamment à Saint-Just-Saint-Rambert, Andrézieux-Bouthéon, Montbrison et Feurs.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires foréziennes ?",
@@ -65,7 +65,7 @@ export const SURY_LE_COMTAL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Sury-le-Comtal ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Sury-le-Comtal, comme partout en France, ou à distance.",
     },
   ],
 };

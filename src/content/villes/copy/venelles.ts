@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VENELLES_COPY: VilleCopy = {
   pitchFr:
-    "Venelles (13), commune résidentielle au nord d'Aix-en-Provence, accueille des familles et cadres travaillant dans le bassin aixois. Tissu de TPE artisans, commerçants, professions libérales et PME tertiaires. Axion-IA couvre les activités professionnelles du bassin.",
+    "Venelles (13), commune résidentielle au nord d'Aix-en-Provence, accueille des familles et cadres travaillant dans le bassin aixois. Tissu de TPE artisans, commerçants, professions libérales et PME tertiaires. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Venelles (13), commune résidentielle au nord d'Aix-en-Provence, accueille des familles et cadres travaillant dans le bassin aixois. Tissu de TPE artisans, commerçants, professions libérales et PME tertiaires. Axion-IA couvre les activités professionnelles du bassin.",
+    "Venelles (13), commune résidentielle au nord d'Aix-en-Provence, accueille des familles et cadres travaillant dans le bassin aixois. Tissu de TPE artisans, commerçants, professions libérales et PME tertiaires. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Venelles (13). Nous accompagnons TPE artisans, commerçants, professions libérales, PME tertiaires et entreprises du bassin nord-aixois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Venelles (13). Nous accompagnons TPE artisans, commerçants, professions libérales, PME tertiaires et entreprises du bassin nord-aixois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Venelles (13). Nous accompagnons TPE artisans, commerçants, professions libérales, PME tertiaires et entreprises du bassin nord-aixois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Venelles (13). Nous accompagnons TPE artisans, commerçants, professions libérales, PME tertiaires et entreprises du bassin nord-aixois. Audit sur place sur mesure.",
   seoHook: "professions libérales & artisanat services",
   ecosystemFr:
     "Venelles est une commune résidentielle dynamique à 8 km au nord d'Aix-en-Provence. Cadres et professions libérales travaillant à Aix, Marseille ou sur le technopôle de l'Arbois. Zone d'activités locale (artisanat, services), commerces de proximité centre-village et tissu associatif dense.",
@@ -48,8 +48,8 @@ export const VENELLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Venelles et alentours ?",
-      a: "Oui, Axion-IA intervient à Venelles et dans tout le nord-aixois (Éguilles, Saint-Cannat, Le Puy-Sainte-Réparade, Meyrargues). Proximité immédiate d'Aix-en-Provence et du technopôle de l'Arbois.",
+      q: "Axion-IA.com intervient-il à Venelles et alentours ?",
+      a: "Oui, Axion-IA.com intervient à Venelles et dans tout le nord-aixois (Éguilles, Saint-Cannat, Le Puy-Sainte-Réparade, Meyrargues). Proximité immédiate d'Aix-en-Provence et du technopôle de l'Arbois.",
     },
     {
       q: "Tarifs audit IA à Venelles  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const VENELLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Venelles ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Venelles est à 10 min d'Aix-en-Provence et 30 min de Marseille via A51.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

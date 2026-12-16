@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FOULAYRONNES_COPY: VilleCopy = {
   pitchFr:
-    "Foulayronnes (47), commune de 5 476 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est la première couronne nord. Ville résidentielle en croissance, son économie repose sur un tissu de TPE artisans et commerçants, PME zones d'activité, services aux entreprises, professions libérales et santé. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Foulayronnes (47), commune de 5 476 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est la première couronne nord. Ville résidentielle en croissance, son économie repose sur un tissu de TPE artisans et commerçants, PME zones d'activité, services aux entreprises, professions libérales et santé. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Foulayronnes (47), commune de 5 476 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est la première couronne nord. Ville résidentielle en croissance, son économie repose sur un tissu de TPE artisans et commerçants, PME zones d'activité, services aux entreprises, professions libérales et santé. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Foulayronnes (47), commune de 5 476 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est la première couronne nord. Ville résidentielle en croissance, son économie repose sur un tissu de TPE artisans et commerçants, PME zones d'activité, services aux entreprises, professions libérales et santé. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Foulayronnes (47). Nous accompagnons TPE et PME de l'agglomération agenaise nord : artisans, commerçants, entreprises zones d'activité, professions libérales et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Foulayronnes (47). Nous accompagnons TPE et PME de l'agglomération agenaise nord : artisans, commerçants, entreprises zones d'activité, professions libérales et prestataires de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Foulayronnes (47). Nous accompagnons TPE et PME de l'agglomération agenaise nord : artisans, commerçants, entreprises zones d'activité, professions libérales et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Foulayronnes (47). Nous accompagnons TPE et PME de l'agglomération agenaise nord : artisans, commerçants, entreprises zones d'activité, professions libérales et prestataires de services. Audit sur place sur mesure.",
   ecosystemFr:
     "Foulayronnes est la première couronne nord de l'agglomération d'Agen, commune résidentielle en croissance démographique. Son économie s'appuie sur des zones d'activité accueillant TPE et PME, le commerce de proximité, l'artisanat BTP, les professions libérales et les services de santé. Le bassin d'emploi est intégré à celui d'Agen (préfecture à 7 min), Bon-Encontre et Le Passage.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FOULAYRONNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Foulayronnes et dans l'agglo d'Agen ?",
-      a: "Oui, Axion-IA intervient à Foulayronnes et dans toute l'agglomération d'Agen (Agen, Le Passage, Bon-Encontre, Boé). Consultants accessibles via la gare SNCF Agen (TGV Paris-Agen, 10 min de Foulayronnes).",
+      q: "Axion-IA.com intervient-il à Foulayronnes et dans l'agglo d'Agen ?",
+      a: "Oui, Axion-IA.com intervient à Foulayronnes et dans toute l'agglomération d'Agen (Agen, Le Passage, Bon-Encontre, Boé).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Foulayronnes  ?",
@@ -65,7 +65,7 @@ export const FOULAYRONNES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Foulayronnes ?",
-      a: "Nos consultants interviennent sur site à Foulayronnes et dans l'agglomération d'Agen. Déplacement direct sur votre atelier, commerce ou bureau. Gare TGV Agen à 10 min, aéroport Agen-La Garenne à 15 min.",
+      a: "Nos consultants interviennent sur site à Foulayronnes et dans l'agglomération d'Agen. Déplacement direct sur votre atelier, commerce ou bureau.",
     },
   ],
 };

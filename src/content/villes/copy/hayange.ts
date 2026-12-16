@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HAYANGE_COPY: VilleCopy = {
   pitchFr:
-    "Hayange (57), ville de la Vallée de la Fensch en Moselle, marquée par l'héritage sidérurgique (haut-fourneau historique) et sa proximité immédiate avec le Luxembourg. Tissu TPE/PME industrie, sous-traitance métallurgique, services, commerces, BTP, et nombreux frontaliers actifs. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Hayange (57), ville de la Vallée de la Fensch en Moselle, marquée par l'héritage sidérurgique (haut-fourneau historique) et sa proximité immédiate avec le Luxembourg. Tissu TPE/PME industrie, sous-traitance métallurgique, services, commerces, BTP, et nombreux frontaliers actifs. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Hayange (57), ville de la Vallée de la Fensch en Moselle, marquée par l'héritage sidérurgique (haut-fourneau historique) et sa proximité immédiate avec le Luxembourg. Tissu TPE/PME industrie, sous-traitance métallurgique, services, commerces, BTP, et nombreux frontaliers actifs. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Hayange (57), ville de la Vallée de la Fensch en Moselle, marquée par l'héritage sidérurgique (haut-fourneau historique) et sa proximité immédiate avec le Luxembourg. Tissu TPE/PME industrie, sous-traitance métallurgique, services, commerces, BTP, et nombreux frontaliers actifs. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hayange (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Vallée de la Fensch.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hayange (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Vallée de la Fensch.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hayange (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Vallée de la Fensch.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Hayange (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Vallée de la Fensch.",
   ecosystemFr:
     "Hayange est une ville mosellane de la Vallée de la Fensch, héritière d'un passé sidérurgique majeur reconverti. Tissu TPE/PME industrie, sous-traitance métallurgique, BTP, commerces de proximité, services, artisanat. Forte dynamique frontalière liée au bassin économique luxembourgeois.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const HAYANGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Hayange ?",
-      a: "Oui, Axion-IA intervient à Hayange et dans toute la Vallée de la Fensch (Florange, Sérémange-Erzange, Algrange, Knutange). Consultants via gare SNCF Hayange ou autoroute A30. Luxembourg accessible en 35 min.",
+      q: "Axion-IA.com intervient-il à Hayange ?",
+      a: "Oui, Axion-IA.com intervient à Hayange et dans toute la Vallée de la Fensch (Florange, Sérémange-Erzange, Algrange, Knutange).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitants ?",
@@ -65,7 +65,7 @@ export const HAYANGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Hayange ?",
-      a: "Nos consultants se déplacent via gare SNCF Hayange (ligne Metz–Luxembourg) ou autoroute A30. Thionville à 10 min, Metz à 30 min, Luxembourg à 35 min.",
+      a: "Nous intervenons sur place à Hayange, comme partout en France, ou à distance.",
     },
   ],
 };

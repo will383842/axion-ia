@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GIGNAC_LA_NERTHE_COPY: VilleCopy = {
   pitchFr:
-    "Gignac-la-Nerthe (13), commune résidentielle au sud de l'étang de Berre dans les Bouches-du-Rhône, bénéficie de la proximité de Martigues et de l'axe Marseille-Fos. TPE artisans, PME services, commerces de village et professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du sud de l'étang de Berre.",
+    "Gignac-la-Nerthe (13), commune résidentielle au sud de l'étang de Berre dans les Bouches-du-Rhône, bénéficie de la proximité de Martigues et de l'axe Marseille-Fos. TPE artisans, PME services, commerces de village et professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du sud de l'étang de Berre.",
   pitchEn:
-    "Gignac-la-Nerthe (13), commune résidentielle au sud de l'étang de Berre dans les Bouches-du-Rhône, bénéficie de la proximité de Martigues et de l'axe Marseille-Fos. TPE artisans, PME services, commerces de village et professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du sud de l'étang de Berre.",
+    "Gignac-la-Nerthe (13), commune résidentielle au sud de l'étang de Berre dans les Bouches-du-Rhône, bénéficie de la proximité de Martigues et de l'axe Marseille-Fos. TPE artisans, PME services, commerces de village et professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du sud de l'étang de Berre.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gignac-la-Nerthe (13). Nous accompagnons TPE artisans, PME de services du sud de l'étang de Berre, commerçants et professions libérales. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gignac-la-Nerthe (13). Nous accompagnons TPE artisans, PME de services du sud de l'étang de Berre, commerçants et professions libérales. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gignac-la-Nerthe (13). Nous accompagnons TPE artisans, PME de services du sud de l'étang de Berre, commerçants et professions libérales. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gignac-la-Nerthe (13). Nous accompagnons TPE artisans, PME de services du sud de l'étang de Berre, commerçants et professions libérales. Audit sur place sur mesure, sans engagement.",
   seoHook: "résidentiel & services étang de Berre sud",
   ecosystemFr:
     "Gignac-la-Nerthe est une commune résidentielle au sud de l'étang de Berre, entre Martigues et l'autoroute A55 vers Marseille. Économie locale de proximité : TPE artisans, commerçants, professions libérales, PME services et prestataires résidentiels. Accès rapide au bassin industriel de Fos.",
@@ -48,8 +48,8 @@ export const GIGNAC_LA_NERTHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gignac-la-Nerthe ?",
-      a: "Oui, Axion-IA intervient à Gignac-la-Nerthe et sur tout le sud de l'étang de Berre (Martigues à 10 min, Châteauneuf-les-Martigues à 5 min, Carry-le-Rouet). Couverture complète Côte Bleue.",
+      q: "Axion-IA.com intervient-il à Gignac-la-Nerthe ?",
+      a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à Gignac-la-Nerthe. Couverture complète Côte Bleue.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Gignac-la-Nerthe ?",
@@ -65,7 +65,7 @@ export const GIGNAC_LA_NERTHE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Gignac-la-Nerthe ?",
-      a: "Nos consultants interviennent sur site à Gignac-la-Nerthe sous 5 jours ouvrés. Marseille à 30 min, Martigues à 10 min.",
+      a: "Nos consultants interviennent sur site à Gignac-la-Nerthe sous 5 jours ouvrés.",
     },
   ],
 };

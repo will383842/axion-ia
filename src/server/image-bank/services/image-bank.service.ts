@@ -13,6 +13,7 @@ import type {
 
 import { prisma } from "@/lib/prisma";
 import { contentIndexNowQueue } from "@/server/queue/queues";
+import { planifierControlePublication } from "@/server/seo-pilotage/controle-publication/planifier";
 
 import {
   CACHE_TAGS,
@@ -26,6 +27,9 @@ import {
   type SourceType,
 } from "../constants";
 import { ensureAsciiSlug } from "../utils/slug";
+import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
+import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { LICENCE_TOUS_DROITS_RESERVES } from "../droits-reserves";
 
 export interface CreateImageInput {
   /**
@@ -110,7 +114,11 @@ export class ImageBankService {
         data: {
           ...image,
           licenseType: image.licenseType ?? DEFAULT_LICENSE_TYPE,
-          licenseUrl: image.licenseUrl ?? DEFAULT_LICENSE_URL,
+          // Image sous « tous droits réservés » : aucune URL de licence (jamais celle de CC BY).
+          licenseUrl:
+            image.licenseType === LICENCE_TOUS_DROITS_RESERVES
+              ? null
+              : (image.licenseUrl ?? DEFAULT_LICENSE_URL),
           copyrightHolder: image.copyrightHolder ?? DEFAULT_COPYRIGHT_HOLDER,
           sourceType: image.sourceType ?? "local",
           targetLanguages: image.targetLanguages ?? [initialTranslation.languageCode],
@@ -193,6 +201,12 @@ export class ImageBankService {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
     const segment = lang === "fr" ? "galerie" : "gallery";
     const imageUrl = `${siteUrl}/${lang}/${segment}/${tr.slug}`;
+    // V5-1 : contrôle de la page galerie ~60 s après la publication.
+    if (lang === "fr") {
+      await planifierControlePublication([
+        { url: imageUrl, type: "image_banque", origine: "image-bank-publish" },
+      ]);
+    }
     if (contentIndexNowQueue) {
       await contentIndexNowQueue
         .add(`indexnow-image-${tr.slug}`, { urls: [imageUrl], origin: "image-bank-publish" })
@@ -268,6 +282,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
+      AND: [SANS_IMAGES_RETIREES],
     };
     const orderBy: Prisma.ImageAssetOrderByWithRelationInput[] = [
       { isFeatured: "desc" },
@@ -284,7 +299,7 @@ export class ImageBankService {
         })
       : [];
 
-    if (sameModule.length >= limit) return sameModule;
+    if (sameModule.length >= limit) return visuelsSansPrix(sameModule);
 
     const excludeIds = [imageId, ...sameModule.map((i) => i.id)];
     const filler = await prisma.imageAsset.findMany({
@@ -294,7 +309,7 @@ export class ImageBankService {
       take: limit - sameModule.length,
     });
 
-    return [...sameModule, ...filler];
+    return visuelsSansPrix([...sameModule, ...filler]);
   }
 
   async listGallery(opts: {
@@ -313,6 +328,7 @@ export class ImageBankService {
       deletedAt: null,
       publishedAt: { not: null },
       translations: { some: { languageCode: lang, isPublished: true } },
+      AND: [SANS_IMAGES_RETIREES],
       ...(categorySlug && {
         category: {
           translations: { some: { languageCode: lang, slug: categorySlug } },

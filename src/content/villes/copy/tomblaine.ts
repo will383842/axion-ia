@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TOMBLAINE_COPY: VilleCopy = {
   pitchFr:
-    "Tomblaine (54), commune de l'est de l'agglomération nancéienne en Meurthe-et-Moselle, accueille le stade Marcel-Picot (AS Nancy Lorraine) et des zones d'activités tertiaires. Tissu TPE/PME services, commerce, artisans BTP, professions libérales, restauration. Axion-IA accompagne tout le tissu professionnel local.",
+    "Tomblaine (54), commune de l'est de l'agglomération nancéienne en Meurthe-et-Moselle, accueille le stade Marcel-Picot (AS Nancy Lorraine) et des zones d'activités tertiaires. Tissu TPE/PME services, commerce, artisans BTP, professions libérales, restauration. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Tomblaine (54), commune de l'est de l'agglomération nancéienne en Meurthe-et-Moselle, accueille le stade Marcel-Picot (AS Nancy Lorraine) et des zones d'activités tertiaires. Tissu TPE/PME services, commerce, artisans BTP, professions libérales, restauration. Axion-IA accompagne tout le tissu professionnel local.",
+    "Tomblaine (54), commune de l'est de l'agglomération nancéienne en Meurthe-et-Moselle, accueille le stade Marcel-Picot (AS Nancy Lorraine) et des zones d'activités tertiaires. Tissu TPE/PME services, commerce, artisans BTP, professions libérales, restauration. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tomblaine (54). Nous accompagnons tous types d'activités : TPE/PME de services, commerçants, artisans BTP, professions libérales et restaurateurs de l'est de l'agglomération nancéienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tomblaine (54). Nous accompagnons tous types d'activités : TPE/PME de services, commerçants, artisans BTP, professions libérales et restaurateurs de l'est de l'agglomération nancéienne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tomblaine (54). Nous accompagnons tous types d'activités : TPE/PME de services, commerçants, artisans BTP, professions libérales et restaurateurs de l'est de l'agglomération nancéienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tomblaine (54). Nous accompagnons tous types d'activités : TPE/PME de services, commerçants, artisans BTP, professions libérales et restaurateurs de l'est de l'agglomération nancéienne.",
   ecosystemFr:
     "Tomblaine est une commune de l'est de la Métropole du Grand Nancy, connue pour le stade Marcel-Picot (AS Nancy Lorraine). Son tissu économique repose sur les services aux entreprises, le commerce, l'artisanat BTP, les professions libérales et la restauration. Zones d'activités tertiaires en développement, accès direct au centre de Nancy.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const TOMBLAINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tomblaine et est Nancy ?",
-      a: "Oui, Axion-IA intervient à Tomblaine et tout l'est de la Métropole du Grand Nancy (Essey-lès-Nancy, Saint-Max, Pulnoy, Saulxures-lès-Nancy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Tomblaine et est Nancy ?",
+      a: "Oui, Axion-IA.com intervient à Tomblaine et tout l'est de la Métropole du Grand Nancy (Essey-lès-Nancy, Saint-Max, Pulnoy, Saulxures-lès-Nancy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME de services et commerçants de Tomblaine ?",

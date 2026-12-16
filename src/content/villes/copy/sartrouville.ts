@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const SARTROUVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Sartrouville (78), 52 763 habitants en 2023, deuxième commune des Yvelines après Versailles, située à 10 km au nord-ouest de Paris dans la boucle de la Seine. Limitrophe d'Argenteuil, Bezons, Houilles, Carrières-sur-Seine, Montesson, Cormeilles-en-Parisis et Maisons-Laffitte. Tissu TPE commerçants, PME services et BTP, professions libérales, activités tertiaires. Zones industrielles au nord (Le Prunay, Les Perriers, Les Trembleaux). Axion-IA accompagne ces structures sur leurs cas IA concrets.",
+    "Sartrouville (78), 52 763 habitants en 2023, deuxième commune des Yvelines après Versailles, située à 10 km au nord-ouest de Paris dans la boucle de la Seine. Limitrophe d'Argenteuil, Bezons, Houilles, Carrières-sur-Seine, Montesson, Cormeilles-en-Parisis et Maisons-Laffitte. Tissu TPE commerçants, PME services et BTP, professions libérales, activités tertiaires. Zones industrielles au nord (Le Prunay, Les Perriers, Les Trembleaux). Axion-IA.com accompagne ces structures sur leurs cas IA concrets.",
   pitchEn:
-    "Sartrouville (78), 52 763 habitants en 2023, deuxième commune des Yvelines après Versailles, située à 10 km au nord-ouest de Paris dans la boucle de la Seine. Limitrophe d'Argenteuil, Bezons, Houilles, Carrières-sur-Seine, Montesson, Cormeilles-en-Parisis et Maisons-Laffitte. Tissu TPE commerçants, PME services et BTP, professions libérales, activités tertiaires. Zones industrielles au nord (Le Prunay, Les Perriers, Les Trembleaux). Axion-IA accompagne ces structures sur leurs cas IA concrets.",
+    "Sartrouville (78), 52 763 habitants en 2023, deuxième commune des Yvelines après Versailles, située à 10 km au nord-ouest de Paris dans la boucle de la Seine. Limitrophe d'Argenteuil, Bezons, Houilles, Carrières-sur-Seine, Montesson, Cormeilles-en-Parisis et Maisons-Laffitte. Tissu TPE commerçants, PME services et BTP, professions libérales, activités tertiaires. Zones industrielles au nord (Le Prunay, Les Perriers, Les Trembleaux). Axion-IA.com accompagne ces structures sur leurs cas IA concrets.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sartrouville (78). Nous accompagnons en priorité les TPE commerçants et artisans, puis les PME services, BTP et logistique installées sur les zones Le Prunay, Les Perriers ou Les Trembleaux, ainsi que les professions libérales de la Boucle de Seine. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sartrouville (78). Nous accompagnons en priorité les TPE commerçants et artisans, puis les PME services, BTP et logistique installées sur les zones Le Prunay, Les Perriers ou Les Trembleaux, ainsi que les professions libérales de la Boucle de Seine. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sartrouville (78). Nous accompagnons en priorité les TPE commerçants et artisans, puis les PME services, BTP et logistique installées sur les zones Le Prunay, Les Perriers ou Les Trembleaux, ainsi que les professions libérales de la Boucle de Seine. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sartrouville (78). Nous accompagnons en priorité les TPE commerçants et artisans, puis les PME services, BTP et logistique installées sur les zones Le Prunay, Les Perriers ou Les Trembleaux, ainsi que les professions libérales de la Boucle de Seine. Les ETI restent éligibles. Audit sur place dès {{price:audit-flash|flat}}, tarifs publics consultables en ligne.",
   seoHook: "TPE/PME services & zones industrielles Boucle de Seine",
   ecosystemFr:
     "Sartrouville, deuxième commune des Yvelines, structure une partie de l'économie de la Boucle de Seine. Ses zones industrielles du nord (Le Prunay, Les Perriers, Les Trembleaux) accueillent PME services, logistique et activités tertiaires. Héritière d'une histoire industrielle (construction navale Chantier Jouët de 1873 à 1965, hydravions CAMS dans les années 1920), la ville polarise aujourd'hui commerce de détail, services aux particuliers, BTP et professions libérales.",
@@ -50,12 +50,12 @@ export const SARTROUVILLE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Sartrouville, deuxième commune des Yvelines dans la boucle de Seine, plus de 300 entreprises et près de 3 000 emplois se concentrent sur quatre zones d'activité du nord de la ville — Le Prunay, Les Perriers, Les Sureaux, Les Trembleaux. Sous-traitants de précision pour l'aéronautique et l'automobile, façonniers cosmétiques comme l'Académie Scientifique de Beauté, distributeurs industriels comme Fontana Fasteners, bureaux d'études et commerces de gros y partagent un même besoin : des sites web et plateformes SaaS qui tiennent le rythme d'un B2B technique. Axion-IA conçoit pour eux des sites et applications IA-native sur mesure — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
+        hero: "À Sartrouville, deuxième commune des Yvelines dans la boucle de Seine, plus de 300 entreprises et près de 3 000 emplois se concentrent sur quatre zones d'activité du nord de la ville — Le Prunay, Les Perriers, Les Sureaux, Les Trembleaux. Sous-traitants de précision pour l'aéronautique et l'automobile, façonniers cosmétiques comme l'Académie Scientifique de Beauté, distributeurs industriels comme Fontana Fasteners, bureaux d'études et commerces de gros y partagent un même besoin : des sites web et plateformes SaaS qui tiennent le rythme d'un B2B technique. Axion-IA.com conçoit pour eux des sites et applications IA-native sur mesure — code custom, hébergement Europe RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Le tissu sartrouvillois est dominé par la sous-traitance industrielle de précision du Prunay (électronique, mécanique, métallurgie, plasturgie, prototypes aéronautique/automobile/aérospatial) : ces ateliers ont besoin de configurateurs de devis techniques, de portails de suivi de commandes et de catalogues produits structurés, pas de vitrines décoratives.",
           "Les Perriers concentrent cosmétique, design industriel et commerce de gros — un façonnier comme l'Académie Scientifique de Beauté ou un distributeur de fixations comme Fontana Fasteners ont des besoins e-commerce B2B (tarifs par client, références techniques, fiches sécurité) que nous traitons sur les principaux CMS et en headless.",
           "Les Sureaux abritent des activités numériques et de services aux entreprises rattachées aux pôles As'tech et NextMove : ces structures attendent des plateformes SaaS et des intégrations IA (search sémantique, agents) au niveau de leur exigence technique.",
-          "La Zone Franche Urbaine et la Pépinière d'entreprises de Sartrouville alimentent un flux régulier de jeunes PME et indépendants : nous livrons des sites évolutifs et des MVP SaaS calibrés pour une structure qui démarre puis monte en charge, à 15 minutes de La Défense via le Transilien L et le RER A.",
+          "La Zone Franche Urbaine et la Pépinière d'entreprises de Sartrouville alimentent un flux régulier de jeunes PME et indépendants : nous livrons des sites évolutifs et des MVP SaaS calibrés pour une structure qui démarre puis monte en charge.",
         ],
         methodology: [
           {
@@ -81,7 +81,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           {
             step: "Recette + passation",
             detail:
-              "Tests sur vos vrais flux à Sartrouville, formation de vos équipes, remise de la documentation et des accès. Vous gardez la main complète sur le code, les modèles et les contenus — aucune dépendance Axion-IA imposée.",
+              "Tests sur vos vrais flux à Sartrouville, formation de vos équipes, remise de la documentation et des accès. Vous gardez la main complète sur le code, les modèles et les contenus — aucune dépendance Axion-IA.com imposée.",
           },
         ],
         pricing: [
@@ -129,19 +129,19 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           },
           {
             q: "Mon site ou mon SaaS reste-t-il ma propriété après la mission ?",
-            a: "Oui, intégralement. Code custom, modèles IA, contenus et accès vous appartiennent. Vous pouvez faire évoluer la plateforme en interne ou avec tout prestataire des Yvelines — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA. Hébergement en Europe, conforme RGPD.",
+            a: "Oui, intégralement. Code custom, modèles IA, contenus et accès vous appartiennent. Vous pouvez faire évoluer la plateforme en interne ou avec tout prestataire des Yvelines — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA.com. Hébergement en Europe, conforme RGPD.",
           },
         ],
         guarantees:
-          "Devis chiffré à partir de 24 à 48 h selon la complexité, sans engagement. Sites et plateformes développés en code custom, hébergés en Europe et conformes RGPD dès la conception (minimisation des données, DPA contractuel). UX/UI desktop et mobile, e-commerce multi-CMS ou headless et modules IA (chatbot RAG, search sémantique, agents) revendiqués et livrés. Vous conservez la pleine propriété du code, des modèles et des contenus — repris en interne ou confiés à tout intégrateur des Yvelines, sans verrou éditeur ni dépendance Axion-IA.",
+          "Devis chiffré à partir de 24 à 48 h selon la complexité, sans engagement. Sites et plateformes développés en code custom, hébergés en Europe et conformes RGPD dès la conception (minimisation des données, DPA contractuel). UX/UI desktop et mobile, e-commerce multi-CMS ou headless et modules IA (chatbot RAG, search sémantique, agents) revendiqués et livrés. Vous conservez la pleine propriété du code, des modèles et des contenus — repris en interne ou confiés à tout intégrateur des Yvelines, sans verrou éditeur ni dépendance Axion-IA.com.",
       },
       en: {
-        hero: "In Sartrouville, the second-largest town in the Yvelines department within the Seine loop, more than 300 companies and nearly 3,000 jobs are concentrated across four business zones in the north of the town — Le Prunay, Les Perriers, Les Sureaux, Les Trembleaux. Precision subcontractors for aeronautics and automotive, cosmetics manufacturers such as Académie Scientifique de Beauté, industrial distributors such as Fontana Fasteners, engineering offices and wholesalers all share one need: websites and SaaS platforms that keep pace with technical B2B. Axion-IA builds bespoke AI-native sites and applications for them — custom code, EU GDPR hosting, zero vendor lock-in.",
+        hero: "In Sartrouville, the second-largest town in the Yvelines department within the Seine loop, more than 300 companies and nearly 3,000 jobs are concentrated across four business zones in the north of the town — Le Prunay, Les Perriers, Les Sureaux, Les Trembleaux. Precision subcontractors for aeronautics and automotive, cosmetics manufacturers such as Académie Scientifique de Beauté, industrial distributors such as Fontana Fasteners, engineering offices and wholesalers all share one need: websites and SaaS platforms that keep pace with technical B2B. Axion-IA.com builds bespoke AI-native sites and applications for them — custom code, EU GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Sartrouville's fabric is dominated by precision industrial subcontracting at Le Prunay (electronics, mechanics, metalworking, plastics, aeronautics/automotive/aerospace prototypes and series): these workshops need technical quote configurators, order-tracking portals and structured product catalogues, not decorative showcases.",
           "Les Perriers concentrate cosmetics, industrial design and wholesale trade — a manufacturer like Académie Scientifique de Beauté or a fastener distributor like Fontana Fasteners has B2B e-commerce needs (per-client pricing, technical references, safety sheets) that we handle on the main CMS platforms and in headless setups.",
           "Les Sureaux host digital and business-services activities tied to the As'tech and NextMove competitiveness clusters: these firms expect SaaS platforms and AI integrations (semantic search, agents) that match their technical demands.",
-          "The Urban Free Zone (ZFU) and the Sartrouville business incubator feed a steady stream of young SMEs and freelancers: we deliver scalable sites and SaaS MVPs sized for a structure that starts small then grows, 15 minutes from La Défense via the Transilien L and RER A.",
+          "The Urban Free Zone (ZFU) and the Sartrouville business incubator feed a steady stream of young SMEs and freelancers: we deliver scalable sites and SaaS MVPs sized for a structure that starts small then grows. Axion-IA.com works anywhere in France, on site or remotely, including in Sartrouville.",
         ],
         methodology: [
           {
@@ -167,7 +167,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           {
             step: "Acceptance + handover",
             detail:
-              "Testing on your real flows in Sartrouville, team training, delivery of documentation and access. You keep full control of the code, models and content — no imposed Axion-IA dependency.",
+              "Testing on your real flows in Sartrouville, team training, delivery of documentation and access. You keep full control of the code, models and content — no imposed Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -215,19 +215,19 @@ export const SARTROUVILLE_COPY: VilleCopy = {
           },
           {
             q: "Does my site or SaaS remain my property after the mission?",
-            a: "Yes, entirely. Custom code, AI models, content and access belong to you. You can evolve the platform in-house or with any Yvelines provider — no vendor lock-in, no contractual Axion-IA dependency. Hosting in Europe, GDPR-compliant.",
+            a: "Yes, entirely. Custom code, AI models, content and access belong to you. You can evolve the platform in-house or with any Yvelines provider — no vendor lock-in, no contractual Axion-IA.com dependency. Hosting in Europe, GDPR-compliant.",
           },
         ],
         guarantees:
-          "Costed quote from 24 to 48 hours depending on complexity, with no commitment. Sites and platforms developed in custom code, hosted in Europe and GDPR-compliant by design (data minimization, contractual DPA). Desktop and mobile UX/UI, multi-CMS or headless e-commerce and AI modules (RAG chatbot, semantic search, agents) claimed and delivered. You keep full ownership of the code, models and content — taken in-house or entrusted to any Yvelines integrator, with no vendor lock-in or Axion-IA dependency.",
+          "Costed quote from 24 to 48 hours depending on complexity, with no commitment. Sites and platforms developed in custom code, hosted in Europe and GDPR-compliant by design (data minimization, contractual DPA). Desktop and mobile UX/UI, multi-CMS or headless e-commerce and AI modules (RAG chatbot, semantic search, agents) claimed and delivered. You keep full ownership of the code, models and content — taken in-house or entrusted to any Yvelines integrator, with no vendor lock-in or Axion-IA.com dependency.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sartrouville ?",
-      a: "Oui, Axion-IA intervient à Sartrouville et dans les communes limitrophes : Houilles, Carrières-sur-Seine, Montesson, Maisons-Laffitte, Cormeilles-en-Parisis, Argenteuil, Bezons. Trajet Paris-Sartrouville en 20 min via RER A ou Transilien L.",
+      q: "Axion-IA.com intervient-il à Sartrouville ?",
+      a: "Oui, Axion-IA.com intervient à Sartrouville et dans les communes limitrophes : Houilles, Carrières-sur-Seine, Montesson, Maisons-Laffitte, Cormeilles-en-Parisis, Argenteuil, Bezons.",
     },
     {
       q: "Quels sont les tarifs pour une mission IA à Sartrouville ?",
@@ -242,7 +242,7 @@ export const SARTROUVILLE_COPY: VilleCopy = {
       a: "Oui, les TPE BTP et commerçants sont notre cible prioritaire. Cas typiques : automatisation devis et facturation, classification photos chantier, planification interventions, agents IA réponse client, gestion stocks.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Sartrouville ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Sartrouville ?",
       a: "Toutes les solutions livrées à Sartrouville respectent le RGPD : hébergement UE, minimisation des données, journalisation des traitements, DPA contractuel. Code custom, pas de boîte noire.",
     },
     {

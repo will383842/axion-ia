@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAMBERY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Chambéry, préfecture de la Savoie et capitale historique du duché, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des PME agroalimentaires (Beaufort, Tomme, Tipiak), des sous-traitants automobiles et mécaniques de précision, des hôteliers-restaurateurs des stations alpines et des commerçants du centre historique pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
+    "Axion-IA.com accompagne les TPE et PME de Chambéry, préfecture de la Savoie et capitale historique du duché, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des PME agroalimentaires (Beaufort, Tomme, Tipiak), des sous-traitants automobiles et mécaniques de précision, des hôteliers-restaurateurs des stations alpines et des commerçants du centre historique pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Chambéry, préfecture de la Savoie et capitale historique du duché, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des PME agroalimentaires (Beaufort, Tomme, Tipiak), des sous-traitants automobiles et mécaniques de précision, des hôteliers-restaurateurs des stations alpines et des commerçants du centre historique pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
+    "Axion-IA.com accompagne les TPE et PME de Chambéry, préfecture de la Savoie et capitale historique du duché, dans leurs projets d'intelligence artificielle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site auprès des PME agroalimentaires (Beaufort, Tomme, Tipiak), des sous-traitants automobiles et mécaniques de précision, des hôteliers-restaurateurs des stations alpines et des commerçants du centre historique pour auditer, déployer et former à l'IA générative avec un ROI chiffré.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Chambéry (Savoie, 60 000 habitants) et de son bassin alpin. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE agroalimentaires, PME industrielles de précision, hôtellerie-restauration des stations et commerces du vieux Chambéry. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Chambéry (Savoie, 60 000 habitants) et de son bassin alpin. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE agroalimentaires, PME industrielles de précision, hôtellerie-restauration des stations et commerces du vieux Chambéry. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Chambéry (Savoie, 60 000 habitants) et de son bassin alpin. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE agroalimentaires, PME industrielles de précision, hôtellerie-restauration des stations et commerces du vieux Chambéry. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Chambéry (Savoie, 60 000 habitants) et de son bassin alpin. Nous proposons un Audit sur place sur mesure, des interventions sur site, l'implémentation de solutions IA générative et du coaching un-à-un pour dirigeants. Priorité aux TPE agroalimentaires, PME industrielles de précision, hôtellerie-restauration des stations et commerces du vieux Chambéry. Engagement ROI chiffré, conformité RGPD et AI Act, pas de devis opaque.",
   seoHook: "agroalimentaire & industrie de précision",
   ecosystemFr:
     "Chambéry concentre un tissu de TPE et PME unique en France : agroalimentaire savoyard sous IGP/AOP (Beaufort, Tomme des Bauges, Tipiak), sous-traitance automobile et mécanique de précision dans l'orbite Renault Trucks/Toyota/Volvo, Université Savoie Mont Blanc (12 000 étudiants), Institut National de l'Énergie Solaire (INES) sur le campus de Technolac, et porte d'entrée des stations alpines (Trois Vallées, Les Arcs, La Plagne, Tarentaise, Maurienne). Le sillon alpin structure les pôles Tenerrdis (énergie) et Minalogic (microélectronique).",
@@ -53,12 +53,12 @@ export const CHAMBERY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Chambéry, le numérique n'est pas un secteur abstrait : il se concentre sur le parc Savoie Technolac (~230 entreprises, ~1 000 chercheurs, l'INES énergie solaire) et s'incarne dans des éditeurs nés ici — Pixminds (souris Lexip, primée au CES de Las Vegas), Lunabee Studio (applications mobiles), Geomap-imagis et GeoCode (géo-solutions SIG), ou Resalab, le SaaS de réservation en marque blanche adopté par les offices de tourisme alpins. Axion-IA conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ce tissu : éditeurs Technolac, startups de l'Alpes Tourisme Lab, hôteliers des stations Tarentaise/Maurienne, marques savoyardes (Opinel, Cafés Folliet) et industriels de Bissy. Code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "À Chambéry, le numérique n'est pas un secteur abstrait : il se concentre sur le parc Savoie Technolac (~230 entreprises, ~1 000 chercheurs, l'INES énergie solaire) et s'incarne dans des éditeurs nés ici — Pixminds (souris Lexip, primée au CES de Las Vegas), Lunabee Studio (applications mobiles), Geomap-imagis et GeoCode (géo-solutions SIG), ou Resalab, le SaaS de réservation en marque blanche adopté par les offices de tourisme alpins. Axion-IA.com conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ce tissu : éditeurs Technolac, startups de l'Alpes Tourisme Lab, hôteliers des stations Tarentaise/Maurienne, marques savoyardes (Opinel, Cafés Folliet) et industriels de Bissy. Code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Chambéry est une capitale French Tech (French Tech in the Alps, association Digital Savoie) : l'écosystème SaaS de Savoie Technolac — Pixminds, Lunabee Studio, Geomap-imagis, Resalab — a des besoins concrets en search sémantique, agents conversationnels et chatbots RAG que nous construisons sur mesure, pas en gabarit recyclé.",
           "Le tourisme alpin est notre terrain le plus spécifique : pour les hôtels-restaurants des stations (Trois Vallées, Les Arcs, La Plagne) et les startups de l'Alpes Tourisme Lab, nous concevons des plateformes de réservation, des assistants multilingues saisonniers et des sites e-commerce calés sur les pics de saison ski.",
           "Nous traitons l'e-commerce de marque comme un sujet à part entière : pour les icônes savoyardes (Opinel, Cafés Folliet) et les enseignes outdoor de Savoie Hexapole, boutiques multi-CMS (Shopify, WooCommerce, headless), fiches produit générées par IA et recommandation produit, avec UX/UI et mobile soignés.",
-          "Nos consultants se déplacent sur tout le bassin chambérien : Savoie Technolac (Le Bourget-du-Lac, La Motte-Servolex), ZA de Bissy, centre historique, Université Savoie Mont Blanc, et jusqu'aux stations de Tarentaise et Maurienne à 30-90 minutes.",
+          "Axion IA intervient partout en France, sur site ou à distance, y compris à Chambéry : Savoie Technolac (Le Bourget-du-Lac, La Motte-Servolex), ZA de Bissy, centre historique, Université Savoie Mont Blanc, et les stations de Tarentaise et Maurienne.",
         ],
         methodology: [
           {
@@ -110,7 +110,7 @@ export const CHAMBERY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit sur-mesure",
             detail:
-              "Pour groupes et grands comptes du bassin Savoie Technolac / Métropole Savoie : conception produit pluriannuelle, design system, équipe Axion-IA dédiée et gouvernance IA centralisée.",
+              "Pour groupes et grands comptes du bassin Savoie Technolac / Métropole Savoie : conception produit pluriannuelle, design system, équipe Axion-IA.com dédiée et gouvernance IA centralisée.",
           },
         ],
         faq: [
@@ -128,7 +128,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           },
           {
             q: "Le délai pour obtenir un devis sites web / SaaS à Chambéry ?",
-            a: "À partir de 24 à 48 h selon la complexité. Après un premier échange de cadrage, nous vous renvoyons un périmètre chiffré et clair. La gare TGV Chambéry-Challes-les-Eaux et l'A43 facilitent nos venues sur site à Savoie Technolac, à Bissy ou dans les stations.",
+            a: "À partir de 24 à 48 h selon la complexité. Après un premier échange de cadrage, nous vous renvoyons un périmètre chiffré et clair.",
           },
           {
             q: "Mes données et mon code restent-ils chez moi après le projet ?",
@@ -139,12 +139,12 @@ export const CHAMBERY_COPY: VilleCopy = {
           "Engagement contractuel sur le périmètre défini à la signature. Devis à partir de 24 à 48 h selon la complexité. Hébergement en UE conforme RGPD par défaut, DPO sur demande. Aucun lock-in éditeur : code source, modèles IA, contenus et accès restent intégralement votre propriété, transférables à tout intégrateur de la French Tech Alpes ou repris par vos équipes. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — une seule équipe pour tout votre projet sites web et SaaS à Chambéry.",
       },
       en: {
-        hero: "In Chambéry, digital is no abstraction: it clusters at the Savoie Technolac park (~230 companies, ~1,000 researchers, the INES solar-energy institute) and lives in editors born here — Pixminds (Lexip mouse, awarded at CES Las Vegas), Lunabee Studio (mobile apps), Geomap-imagis and GeoCode (GIS geo-solutions), or Resalab, the white-label booking SaaS adopted by alpine tourism offices. Axion-IA designs AI-augmented websites and SaaS platforms on site for this fabric: Technolac editors, Alpes Tourisme Lab startups, hotel-restaurants of the Tarentaise/Maurienne resorts, Savoyard brands (Opinel, Cafés Folliet) and Bissy industrials. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
+        hero: "In Chambéry, digital is no abstraction: it clusters at the Savoie Technolac park (~230 companies, ~1,000 researchers, the INES solar-energy institute) and lives in editors born here — Pixminds (Lexip mouse, awarded at CES Las Vegas), Lunabee Studio (mobile apps), Geomap-imagis and GeoCode (GIS geo-solutions), or Resalab, the white-label booking SaaS adopted by alpine tourism offices. Axion-IA.com designs AI-augmented websites and SaaS platforms on site for this fabric: Technolac editors, Alpes Tourisme Lab startups, hotel-restaurants of the Tarentaise/Maurienne resorts, Savoyard brands (Opinel, Cafés Folliet) and Bissy industrials. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
         whyHere: [
           "Chambéry is a French Tech capital (French Tech in the Alps, Digital Savoie): the Savoie Technolac SaaS ecosystem — Pixminds, Lunabee Studio, Geomap-imagis, Resalab — has concrete needs in semantic search, conversational agents and RAG chatbots that we build bespoke, not from recycled templates.",
           "Alpine tourism is our most specific ground: for resort hotel-restaurants (Trois Vallées, Les Arcs, La Plagne) and Alpes Tourisme Lab startups, we design booking platforms, seasonal multilingual assistants and e-commerce sites tuned to ski-season peaks.",
           "We treat brand e-commerce as a discipline in its own right: for Savoyard icons (Opinel, Cafés Folliet) and the outdoor brands of Savoie Hexapole, multi-CMS stores (Shopify, WooCommerce, headless), AI-generated product sheets and product recommendation, with polished UX/UI and mobile.",
-          "Our consultants travel across the Chambéry basin: Savoie Technolac (Le Bourget-du-Lac, La Motte-Servolex), the Bissy business park, the historic centre, Université Savoie Mont Blanc, and up to the Tarentaise and Maurienne resorts 30-90 minutes away.",
+          "Axion-IA.com works anywhere in France, on site or remotely, including in Chambéry: Savoie Technolac (Le Bourget-du-Lac, La Motte-Servolex), the Bissy business park, the historic centre, Université Savoie Mont Blanc and the Tarentaise and Maurienne resorts.",
         ],
         methodology: [
           {
@@ -196,7 +196,7 @@ export const CHAMBERY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Bespoke product programme",
             detail:
-              "For groups and large accounts of the Savoie Technolac / Métropole Savoie basin: multi-year product design, design system, dedicated Axion-IA team and centralized AI governance.",
+              "For groups and large accounts of the Savoie Technolac / Métropole Savoie basin: multi-year product design, design system, dedicated Axion-IA.com team and centralized AI governance.",
           },
         ],
         faq: [
@@ -214,7 +214,7 @@ export const CHAMBERY_COPY: VilleCopy = {
           },
           {
             q: "How long for a websites / SaaS quote in Chambéry?",
-            a: "From 24 to 48 hours depending on complexity. After an initial framing exchange, we send back a clear, costed scope. The Chambéry-Challes-les-Eaux TGV station and the A43 make on-site visits to Savoie Technolac, Bissy or the resorts easy.",
+            a: "From 24 to 48 hours depending on complexity. After an initial framing exchange, we send back a clear, costed scope. Axion-IA.com works anywhere in France, on site or remotely, including at Savoie Technolac, Bissy or in the resorts.",
           },
           {
             q: "Do my data and code stay with me after the project?",
@@ -229,27 +229,27 @@ export const CHAMBERY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il sur site à Chambéry et dans les stations savoyardes ?",
-      a: "Oui, nos experts IA seniors se déplacent à Chambéry, dans toute la Savoie et les stations de Tarentaise et Maurienne (30 à 90 minutes du centre-ville) pour auditer, intégrer et former les équipes des TPE et PME locales directement sur leur site de production.",
+      q: "Axion-IA.com intervient-il sur site à Chambéry et dans les stations savoyardes ?",
+      a: "Oui, nos experts IA seniors interviennent à Chambéry, dans toute la Savoie et les stations de Tarentaise et Maurienne, pour auditer, intégrer et former les équipes des TPE et PME locales directement sur leur site de production.",
     },
     {
       q: "Quels secteurs accompagnez-vous prioritairement à Chambéry ?",
       a: "Nous priorisons les TPE et PME agroalimentaires sous IGP/AOP (Beaufort, Tomme, Tipiak), les sous-traitants automobiles et mécaniques de précision, les hôteliers-restaurateurs des stations alpines, le BTP de rénovation thermique et les commerçants du vieux Chambéry. Les ETI sont accompagnées plus marginalement.",
     },
     {
-      q: "Comment Axion-IA s'adapte-t-il à la saisonnalité du tourisme alpin chambérien ?",
+      q: "Comment Axion-IA.com s'adapte-t-il à la saisonnalité du tourisme alpin chambérien ?",
       a: "Nous calons nos interventions sur les périodes creuses des hôteliers-restaurateurs et exploitants de stations (avant-saison et inter-saisons) pour limiter l'impact opérationnel. Les sprints d'implémentation IA sont planifiés hors pics touristiques de Tarentaise et Maurienne.",
     },
     {
-      q: "Axion-IA travaille-t-il avec le sillon alpin et l'INES Technolac ?",
+      q: "Axion-IA.com travaille-t-il avec le sillon alpin et l'INES Technolac ?",
       a: "Oui, notre périmètre couvre l'ensemble du sillon alpin. Nous accompagnons les PME industrielles de précision et les acteurs photovoltaïques en lien avec les pôles de compétitivité Tenerrdis (énergie) et Minalogic (microélectronique) du campus Technolac.",
     },
     {
       q: "Quel est le délai moyen pour démarrer une mission IA à Chambéry ?",
-      a: "Nous démarrons une mission à Chambéry sous 5 à 10 jours ouvrés en moyenne, selon la disponibilité de nos experts seniors et la complexité du projet. La gare TGV Chambéry-Challes-les-Eaux et l'A43 facilitent les venues hebdomadaires depuis Paris ou Lyon.",
+      a: "Nous démarrons une mission à Chambéry sous 5 à 10 jours ouvrés en moyenne, selon la disponibilité de nos experts seniors et la complexité du projet.",
     },
     {
-      q: "Axion-IA garantit-il la conformité RGPD et AI Act à Chambéry ?",
+      q: "Axion-IA.com garantit-il la conformité RGPD et AI Act à Chambéry ?",
       a: "Oui, toutes nos interventions à Chambéry intègrent par défaut la conformité RGPD et le règlement européen AI Act. Nos experts IA seniors documentent les traitements, les fournisseurs de modèles et les risques, avec une traçabilité auditable pour les TPE et PME savoyardes.",
     },
   ],

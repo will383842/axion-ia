@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SURZUR_COPY: VilleCopy = {
   pitchFr:
-    "Surzur (56), commune aux portes de la presqu'île de Rhuys et du golfe du Morbihan, conjugue ruralité et proximité littorale. Tissu TPE artisans BTP, exploitations agricoles (maraîchage, élevage), PME services, commerces, tourisme vert et hébergements. Axion-IA couvre les activités professionnelles du bassin.",
+    "Surzur (56), commune aux portes de la presqu'île de Rhuys et du golfe du Morbihan, conjugue ruralité et proximité littorale. Tissu TPE artisans BTP, exploitations agricoles (maraîchage, élevage), PME services, commerces, tourisme vert et hébergements. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Surzur (56), commune aux portes de la presqu'île de Rhuys et du golfe du Morbihan, conjugue ruralité et proximité littorale. Tissu TPE artisans BTP, exploitations agricoles (maraîchage, élevage), PME services, commerces, tourisme vert et hébergements. Axion-IA couvre les activités professionnelles du bassin.",
+    "Surzur (56), commune aux portes de la presqu'île de Rhuys et du golfe du Morbihan, conjugue ruralité et proximité littorale. Tissu TPE artisans BTP, exploitations agricoles (maraîchage, élevage), PME services, commerces, tourisme vert et hébergements. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Surzur (56). Nous accompagnons tous types d'activités : TPE artisans BTP, exploitants agricoles (maraîchage, élevage), PME de services, commerçants, hébergeurs touristiques, indépendants et entreprises de la presqu'île de Rhuys et du bassin vannetais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Surzur (56). Nous accompagnons tous types d'activités : TPE artisans BTP, exploitants agricoles (maraîchage, élevage), PME de services, commerçants, hébergeurs touristiques, indépendants et entreprises de la presqu'île de Rhuys et du bassin vannetais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Surzur (56). Nous accompagnons tous types d'activités : TPE artisans BTP, exploitants agricoles (maraîchage, élevage), PME de services, commerçants, hébergeurs touristiques, indépendants et entreprises de la presqu'île de Rhuys et du bassin vannetais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Surzur (56). Nous accompagnons tous types d'activités : TPE artisans BTP, exploitants agricoles (maraîchage, élevage), PME de services, commerçants, hébergeurs touristiques, indépendants et entreprises de la presqu'île de Rhuys et du bassin vannetais.",
   ecosystemFr:
     "Surzur est située aux portes nord de la presqu'île de Rhuys, à mi-chemin entre Vannes et Sarzeau, avec un accès direct au golfe du Morbihan. Commune à dominante rurale et résidentielle en croissance. Tissu d'exploitations agricoles (maraîchage, élevage bovin), TPE artisans BTP (construction neuve, rénovation), PME de services, commerces de proximité et hébergements touristiques (gîtes, campings). Proximité Vannes (15 min).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SURZUR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Surzur et sur la presqu'île de Rhuys ?",
-      a: "Oui, Axion-IA intervient à Surzur et toute la presqu'île de Rhuys (Sarzeau, Le Tour-du-Parc, Ambon, Muzillac, Theix-Noyalo). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Surzur et sur la presqu'île de Rhuys ?",
+      a: "Oui, Axion-IA.com intervient à Surzur et toute la presqu'île de Rhuys (Sarzeau, Le Tour-du-Parc, Ambon, Muzillac, Theix-Noyalo). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles et maraîchers du secteur ?",
@@ -65,7 +65,7 @@ export const SURZUR_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Surzur ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible (gîtes presqu'île de Rhuys).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Surzur, comme partout en France, ou à distance.",
     },
   ],
 };

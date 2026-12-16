@@ -19,8 +19,8 @@ export async function generateMetadata({
     path: "/interventions/coaching-decouverte",
     title:
       loc === "fr"
-        ? "Coaching IA · Découverte personnelle · 1 jour · Axion-IA"
-        : "AI Coaching · Personal discovery · 1 day · Axion-IA",
+        ? "Coaching IA · Découverte personnelle · 1 jour · Axion-IA.com"
+        : "AI Coaching · Personal discovery · 1 day · Axion-IA.com",
     description:
       loc === "fr"
         ? "Coaching IA individuel 1-to-1 sur votre poste de travail (1 jour). Audit chronophages, installation des outils essentiels, 3 à 5 automatismes opérationnels, plan d'implémentation chiffré. Pour managers, indépendants, dirigeants solo."

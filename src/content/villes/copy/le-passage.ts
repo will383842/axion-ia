@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PASSAGE_COPY: VilleCopy = {
   pitchFr:
-    "Le Passage (47), commune de 9 326 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est la première couronne sud. Ville résidentielle et commerciale, son économie repose sur un tissu de TPE artisans et commerçants, PME zones commerciales, services aux entreprises, professions libérales et santé. Axion-IA accompagne entreprises et indépendants.",
+    "Le Passage (47), commune de 9 326 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est la première couronne sud. Ville résidentielle et commerciale, son économie repose sur un tissu de TPE artisans et commerçants, PME zones commerciales, services aux entreprises, professions libérales et santé. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Le Passage (47), commune de 9 326 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est la première couronne sud. Ville résidentielle et commerciale, son économie repose sur un tissu de TPE artisans et commerçants, PME zones commerciales, services aux entreprises, professions libérales et santé. Axion-IA accompagne entreprises et indépendants.",
+    "Le Passage (47), commune de 9 326 habitants dans le Lot-et-Garonne, fait partie de l'agglomération d'Agen dont elle est la première couronne sud. Ville résidentielle et commerciale, son économie repose sur un tissu de TPE artisans et commerçants, PME zones commerciales, services aux entreprises, professions libérales et santé. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Passage (47). Nous accompagnons TPE et PME de l'agglomération d'Agen : commerçants zones commerciales, artisans, professions libérales, prestataires de services et entreprises du bassin agenais sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Passage (47). Nous accompagnons TPE et PME de l'agglomération d'Agen : commerçants zones commerciales, artisans, professions libérales, prestataires de services et entreprises du bassin agenais sud. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Passage (47). Nous accompagnons TPE et PME de l'agglomération d'Agen : commerçants zones commerciales, artisans, professions libérales, prestataires de services et entreprises du bassin agenais sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Passage (47). Nous accompagnons TPE et PME de l'agglomération d'Agen : commerçants zones commerciales, artisans, professions libérales, prestataires de services et entreprises du bassin agenais sud. Audit sur place sur mesure.",
   ecosystemFr:
     "Le Passage est la première couronne sud de l'agglomération d'Agen, reliée par le pont-canal et les axes routiers. Commune résidentielle et commerciale, elle accueille des zones d'activité attractives, des commerces de proximité, des artisans, des professions libérales et des services de santé. Le bassin d'emploi est intégré à celui d'Agen (préfecture à 5 min), Bon-Encontre et Boé.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LE_PASSAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Passage et dans l'agglomération d'Agen ?",
-      a: "Oui, Axion-IA intervient au Passage et dans toute l'agglomération d'Agen (Agen, Bon-Encontre, Boé, Foulayronnes). Consultants accessibles via la gare SNCF Agen (TGV Paris-Agen, 5 min du Passage).",
+      q: "Axion-IA.com intervient-il au Passage et dans l'agglomération d'Agen ?",
+      a: "Oui, Axion-IA.com intervient au Passage et dans toute l'agglomération d'Agen (Agen, Bon-Encontre, Boé, Foulayronnes).",
     },
     {
       q: "Quel est le tarif d'un audit IA au Passage ?",
@@ -65,7 +65,7 @@ export const LE_PASSAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA au Passage ?",
-      a: "Nos consultants interviennent sur site au Passage et dans l'agglomération d'Agen. Déplacement direct sur votre commerce, atelier ou bureau. Gare TGV Agen à 5 min, aéroport Agen-La Garenne à 10 min.",
+      a: "Nos consultants interviennent sur site au Passage et dans l'agglomération d'Agen. Déplacement direct sur votre commerce, atelier ou bureau.",
     },
   ],
 };

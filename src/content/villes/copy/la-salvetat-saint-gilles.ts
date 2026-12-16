@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_SALVETAT_SAINT_GILLES_COPY: VilleCopy = {
   pitchFr:
-    "La Salvetat-Saint-Gilles (31), commune résidentielle de l'ouest toulousain avec plus de 8 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA couvre les activités professionnelles du bassin de la couronne ouest de Toulouse.",
+    "La Salvetat-Saint-Gilles (31), commune résidentielle de l'ouest toulousain avec plus de 8 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin de la couronne ouest de Toulouse.",
   pitchEn:
-    "La Salvetat-Saint-Gilles (31), commune résidentielle de l'ouest toulousain avec plus de 8 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA couvre les activités professionnelles du bassin de la couronne ouest de Toulouse.",
+    "La Salvetat-Saint-Gilles (31), commune résidentielle de l'ouest toulousain avec plus de 8 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin de la couronne ouest de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Salvetat-Saint-Gilles (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Salvetat-Saint-Gilles (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Salvetat-Saint-Gilles (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Salvetat-Saint-Gilles (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
     "La Salvetat-Saint-Gilles est une commune résidentielle de l'ouest de Toulouse. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Cadre de vie prisé entre Plaisance-du-Touch et Fonsorbes.",
@@ -48,8 +48,8 @@ export const LA_SALVETAT_SAINT_GILLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Salvetat-Saint-Gilles ?",
-      a: "Oui, Axion-IA intervient à La Salvetat-Saint-Gilles et dans tout l'ouest de Toulouse (Plaisance-du-Touch, Fonsorbes, Léguevin). Déplacement en 22 min depuis Toulouse.",
+      q: "Axion-IA.com intervient-il à La Salvetat-Saint-Gilles ?",
+      a: "Oui, Axion-IA.com intervient à La Salvetat-Saint-Gilles et dans tout l'ouest de Toulouse (Plaisance-du-Touch, Fonsorbes, Léguevin).",
     },
     {
       q: "Quels secteurs accompagnez-vous à La Salvetat-Saint-Gilles ?",
@@ -61,7 +61,7 @@ export const LA_SALVETAT_SAINT_GILLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention IA à La Salvetat-Saint-Gilles ?",
-      a: "Nos consultants se déplacent à La Salvetat-Saint-Gilles depuis Toulouse (22 min D632). Intervention 1 journée minimum, atelier pratique.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention 1 journée minimum, atelier pratique.",
     },
     {
       q: "Proposez-vous du coaching individuel à La Salvetat-Saint-Gilles ?",

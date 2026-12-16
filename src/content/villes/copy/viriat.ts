@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIRIAT_COPY: VilleCopy = {
   pitchFr:
-    "Viriat (01), commune en banlieue immédiate de Bourg-en-Bresse dans l'Ain, est positionnée en Bresse. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, agriculture Bresse (volaille de Bresse AOC à proximité). Axion-IA opère pour toutes les structures économiques de la commune bressoises.",
+    "Viriat (01), commune en banlieue immédiate de Bourg-en-Bresse dans l'Ain, est positionnée en Bresse. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, agriculture Bresse (volaille de Bresse AOC à proximité). Axion-IA.com opère pour toutes les structures économiques de la commune bressoises.",
   pitchEn:
-    "Viriat (01), commune en banlieue immédiate de Bourg-en-Bresse dans l'Ain, est positionnée en Bresse. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, agriculture Bresse (volaille de Bresse AOC à proximité). Axion-IA opère pour toutes les structures économiques de la commune bressoises.",
+    "Viriat (01), commune en banlieue immédiate de Bourg-en-Bresse dans l'Ain, est positionnée en Bresse. Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces, agriculture Bresse (volaille de Bresse AOC à proximité). Axion-IA.com opère pour toutes les structures économiques de la commune bressoises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viriat (01). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Bresse, agriculteurs/éleveurs (volaille de Bresse AOC), TPE artisans BTP, commerçants et services aux entreprises de l'agglomération burgienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viriat (01). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Bresse, agriculteurs/éleveurs (volaille de Bresse AOC), TPE artisans BTP, commerçants et services aux entreprises de l'agglomération burgienne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viriat (01). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Bresse, agriculteurs/éleveurs (volaille de Bresse AOC), TPE artisans BTP, commerçants et services aux entreprises de l'agglomération burgienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viriat (01). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Bresse, agriculteurs/éleveurs (volaille de Bresse AOC), TPE artisans BTP, commerçants et services aux entreprises de l'agglomération burgienne.",
   seoHook: "tertiaires agglomération & agriculture bresse",
   ecosystemFr:
     "Viriat est en banlieue de Bourg-en-Bresse, Bresse. Tissu PME tertiaires/industrielles, agriculture Bresse (volaille de Bresse AOC à proximité), TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const VIRIAT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Viriat et agglomération Bourg-en-Bresse ?",
-      a: "Oui, Axion-IA intervient à Viriat et toute l'agglomération burgienne (Bourg-en-Bresse à 5 min, Péronnas, Saint-Denis-lès-Bourg). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Viriat et agglomération Bourg-en-Bresse ?",
+      a: "Oui. Axion-IA.com intervient à Viriat et dans toute l'agglomération burgienne : Bourg-en-Bresse, Péronnas, Saint-Denis-lès-Bourg. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les éleveurs volaille de Bresse AOC ?",
@@ -65,7 +65,7 @@ export const VIRIAT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Viriat ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Viriat, comme partout en France, ou à distance.",
     },
   ],
 };

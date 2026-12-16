@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AULNOYE_AYMERIES_COPY: VilleCopy = {
   pitchFr:
-    "Aulnoye-Aymeries (59), commune de la vallée de la Sambre dans l'Avesnois, nœud ferroviaire historique du Nord. Tissu économique : TPE et PME de l'industrie métallurgique et mécanique héritières du bassin sambrien, artisanat, commerce de centre-bourg, services de proximité, transport ferroviaire et logistique. Axion-IA répond aux besoins de toutes les entreprises du bassin sambrien et de l'Avesnois.",
+    "Aulnoye-Aymeries (59), commune de la vallée de la Sambre dans l'Avesnois, nœud ferroviaire historique du Nord. Tissu économique : TPE et PME de l'industrie métallurgique et mécanique héritières du bassin sambrien, artisanat, commerce de centre-bourg, services de proximité, transport ferroviaire et logistique. Axion-IA.com répond aux besoins de toutes les entreprises du bassin sambrien et de l'Avesnois.",
   pitchEn:
-    "Aulnoye-Aymeries (59), commune de la vallée de la Sambre dans l'Avesnois, nœud ferroviaire historique du Nord. Tissu économique : TPE et PME de l'industrie métallurgique et mécanique héritières du bassin sambrien, artisanat, commerce de centre-bourg, services de proximité, transport ferroviaire et logistique. Axion-IA répond aux besoins de toutes les entreprises du bassin sambrien et de l'Avesnois.",
+    "Aulnoye-Aymeries (59), commune de la vallée de la Sambre dans l'Avesnois, nœud ferroviaire historique du Nord. Tissu économique : TPE et PME de l'industrie métallurgique et mécanique héritières du bassin sambrien, artisanat, commerce de centre-bourg, services de proximité, transport ferroviaire et logistique. Axion-IA.com répond aux besoins de toutes les entreprises du bassin sambrien et de l'Avesnois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aulnoye-Aymeries (59). Nous accompagnons TPE et PME : industrie métallurgique et mécanique du bassin sambrien, artisans, commerçants de centre-bourg, prestataires logistiques ferroviaires et services de proximité de l'Avesnois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aulnoye-Aymeries (59). Nous accompagnons TPE et PME : industrie métallurgique et mécanique du bassin sambrien, artisans, commerçants de centre-bourg, prestataires logistiques ferroviaires et services de proximité de l'Avesnois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aulnoye-Aymeries (59). Nous accompagnons TPE et PME : industrie métallurgique et mécanique du bassin sambrien, artisans, commerçants de centre-bourg, prestataires logistiques ferroviaires et services de proximité de l'Avesnois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aulnoye-Aymeries (59). Nous accompagnons TPE et PME : industrie métallurgique et mécanique du bassin sambrien, artisans, commerçants de centre-bourg, prestataires logistiques ferroviaires et services de proximité de l'Avesnois.",
   seoHook: "industrie métallurgique & artisanat local",
   ecosystemFr:
     "Aulnoye-Aymeries est une commune de la vallée de la Sambre dans l'Avesnois, nœud ferroviaire historique (gare de jonction TER Lille-Maubeuge-Jeumont). L'économie locale s'appuie sur un tissu de TPE et PME de l'industrie métallurgique et mécanique héritières du bassin sambrien (sidérurgie reconvertie), l'artisanat, le commerce de centre-bourg, les services de proximité et la logistique ferroviaire. Territoire en reconversion industrielle avec dynamique de diversification.",
@@ -48,8 +48,8 @@ export const AULNOYE_AYMERIES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aulnoye-Aymeries et dans la vallée de la Sambre ?",
-      a: "Oui, Axion-IA intervient à Aulnoye-Aymeries et dans toute la vallée de la Sambre (Maubeuge, Jeumont, Feignies, Hautmont, Berlaimont) ainsi que l'Avesnois. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Aulnoye-Aymeries et dans la vallée de la Sambre ?",
+      a: "Oui, Axion-IA.com intervient à Aulnoye-Aymeries et dans toute la vallée de la Sambre (Maubeuge, Jeumont, Feignies, Hautmont, Berlaimont) ainsi que l'Avesnois. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME industrielles du bassin sambrien ?",
@@ -57,7 +57,7 @@ export const AULNOYE_AYMERIES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Aulnoye-Aymeries  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée de la Sambre et de l'Avesnois, il identifie les cas d'usage IA à fort ROI pour votre activité (métallurgie, mécanique, artisanat, commerce, logistique). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée de la Sambre et de l'Avesnois, il identifie les cas d'usage IA à fort ROI pour votre activité (métallurgie, mécanique, artisanat, commerce, logistique). Tarifs publics, sans engagement.",
     },
     {
       q: "L'IA est-elle adaptée aux PME en reconversion industrielle ?",
@@ -65,7 +65,7 @@ export const AULNOYE_AYMERIES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Aulnoye-Aymeries ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre usine, atelier, commerce ou en visio. Pour missions multi-jours, hébergement à Maubeuge ou Valenciennes.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre usine, atelier, commerce ou en visio.",
     },
   ],
 };

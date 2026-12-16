@@ -36,7 +36,7 @@ describe("aucune surcharge posée : sortie inchangée", () => {
     const og = meta.openGraph as Record<string, unknown>;
     expect(og.type).toBe("website");
     expect(og.locale).toBe("fr_FR");
-    expect(og.siteName).toBe("Axion-IA");
+    expect(og.siteName).toBe("Axion-IA.com");
     // L'aperçu reprend le titre de la page tant que rien ne le surcharge.
     expect(og.title).toBe("Audit IA en entreprise");
     // `SITE_URL` et non le domaine en dur : en test, l'origine retombe sur
@@ -45,7 +45,7 @@ describe("aucune surcharge posée : sortie inchangée", () => {
     expect(og.url).toBe(`${SITE_URL}/fr/audit`);
 
     const image = (og.images as Array<Record<string, unknown>>)[0]!;
-    expect(String(image.url)).toContain("/api/og?title=");
+    expect(String(image.url)).toContain("/api/og/carte/");
     expect(String(image.url)).not.toContain("eyebrow=");
     expect(image.width).toBe(OG_IMAGE_LARGEUR);
     expect(image.height).toBe(OG_IMAGE_HAUTEUR);

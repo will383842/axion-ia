@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const TRELAZE_COPY: VilleCopy = {
   pitchFr:
-    "Trélazé (49), ville des ardoisières historiques à l'est d'Angers, rassemble un tissu dense de TPE, PME et commerces sur un bassin de plus de 16 000 habitants. Axion-IA couvre les activités professionnelles du bassin : artisanat, commerce, industrie, services et professions libérales.",
+    "Trélazé (49), ville des ardoisières historiques à l'est d'Angers, rassemble un tissu dense de TPE, PME et commerces sur un bassin de plus de 16 000 habitants. Axion-IA.com couvre les activités professionnelles du bassin : artisanat, commerce, industrie, services et professions libérales.",
   pitchEn:
-    "Trélazé (49), ville des ardoisières historiques à l'est d'Angers, rassemble un tissu dense de TPE, PME et commerces sur un bassin de plus de 16 000 habitants. Axion-IA couvre les activités professionnelles du bassin : artisanat, commerce, industrie, services et professions libérales.",
+    "Trélazé (49), ville des ardoisières historiques à l'est d'Angers, rassemble un tissu dense de TPE, PME et commerces sur un bassin de plus de 16 000 habitants. Axion-IA.com couvre les activités professionnelles du bassin : artisanat, commerce, industrie, services et professions libérales.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Trélazé (49). Nous accompagnons les TPE, PME et indépendants trélazéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Trélazé (49). Nous accompagnons les TPE, PME et indépendants trélazéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Trélazé (49). Nous accompagnons les TPE, PME et indépendants trélazéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Trélazé (49). Nous accompagnons les TPE, PME et indépendants trélazéens dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Engagement sous 5 jours, RGPD strict, tarifs publics.",
   seoHook: "artisanat second & commerce détail",
   ecosystemFr:
-    "Trélazé hérite d'un passé ardoisier devenu patrimoine industriel, reconverti en zones d'activités modernes (ZA de la Quantinière, ZA des Music'Halles). Tissu économique mixte : TPE artisanat BTP, commerces de proximité, PME services et logistique, professions de santé. Proximité immédiate Angers Loire Métropole et gare TGV.",
+    "Trélazé hérite d'un passé ardoisier devenu patrimoine industriel, reconverti en zones d'activités modernes (ZA de la Quantinière, ZA des Music'Halles). Tissu économique mixte : TPE artisanat BTP, commerces de proximité, PME services et logistique, professions de santé. Ancrage dans le bassin d'Angers Loire Métropole.",
   ecosystemEn:
-    "Trélazé hérite d'un passé ardoisier devenu patrimoine industriel, reconverti en zones d'activités modernes (ZA de la Quantinière, ZA des Music'Halles). Tissu économique mixte : TPE artisanat BTP, commerces de proximité, PME services et logistique, professions de santé. Proximité immédiate Angers Loire Métropole et gare TGV.",
+    "Trélazé hérite d'un passé ardoisier devenu patrimoine industriel, reconverti en zones d'activités modernes (ZA de la Quantinière, ZA des Music'Halles). Tissu économique mixte : TPE artisanat BTP, commerces de proximité, PME services et logistique, professions de santé. Ancrage dans le bassin d'Angers Loire Métropole.",
   distancesFr:
     "Gare d'Angers Saint-Laud (TGV Paris 1h30) à 10 min tramway/bus. Aéroport Nantes Atlantique à 1h15. Accès A11/A87 via Angers en 10 min. Tramway ligne A arrêt Trélazé centre.",
   distancesEn:
@@ -48,8 +48,8 @@ export const TRELAZE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trélazé et dans l'est angevin ?",
-      a: "Oui, Axion-IA intervient à Trélazé et dans tout le bassin est d'Angers Loire Métropole (Saint-Barthélemy-d'Anjou, Les Ponts-de-Cé, Mûrs-Erigné). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Trélazé et dans l'est angevin ?",
+      a: "Oui, Axion-IA.com intervient à Trélazé et dans tout le bassin est d'Angers Loire Métropole (Saint-Barthélemy-d'Anjou, Les Ponts-de-Cé, Mûrs-Erigné). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Tarifs audit IA à Trélazé  : quel budget prévoir ?",
@@ -61,7 +61,7 @@ export const TRELAZE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Trélazé ?",
-      a: "Axion-IA accompagne tous types d'activités à Trélazé : artisanat BTP, commerce de détail, professions de santé et libérales, PME services, logistique et industrie légère. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Trélazé : artisanat BTP, commerce de détail, professions de santé et libérales, PME services, logistique et industrie légère. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission IA sur site à Trélazé ?",

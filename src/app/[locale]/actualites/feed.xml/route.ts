@@ -19,11 +19,12 @@
 // Fail-soft : si DB inaccessible (stub.invalid build OR P2021 bootstrap),
 // retourne XML vide valide (feed reader ignore gracieusement).
 
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { prisma } from "@/lib/prisma";
 import { routing, type Locale } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
 import { SITE_URL } from "@/lib/seo";
-import { BRAND } from "@/lib/brand";
+import { FOUNDER } from "@/lib/brand";
 
 // Force dynamic : DB-driven, jamais figé sur le build stub (CDN cache
 // 5min derrière Cloudflare via Cache-Control).
@@ -82,7 +83,7 @@ async function fetchRecentNewsRows(locale: Locale): Promise<NewsRow[]> {
   }
 }
 
-export async function GET(_req: Request, { params }: RouteContext) {
+export async function GET(req: Request, { params }: RouteContext) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     return new Response("Unknown locale", { status: 404 });
@@ -103,8 +104,8 @@ export async function GET(_req: Request, { params }: RouteContext) {
       const pub = row.publishedAt.toUTCString();
       const iso = row.publishedAt.toISOString();
       const desc = t.excerpt ?? "";
-      // dc:creator = auteur réel si chargé, sinon nom éditorial de la marque.
-      const creator = row.author?.name ?? BRAND.name;
+      // dc:creator = le fondateur, comme l'auteur du JSON-LD et de la signature visible.
+      const creator = FOUNDER.fullName;
       const categoryLine = row.newsCategory
         ? `\n      <category>${escapeXml(row.newsCategory)}</category>`
         : "";
@@ -124,7 +125,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Axion-IA · Actualités ${locale.toUpperCase()}</title>
+    <title>Axion-IA.com · Actualités ${locale.toUpperCase()}</title>
     <link>${SITE_URL}/${locale}/actualites</link>
     <description>${isFr ? "Actualités IA business — analyse opérationnelle, marché, réglementation." : "AI business news — operational analysis, market, regulation."}</description>
     <language>${locale === "fr" ? "fr-FR" : "en-US"}</language>
@@ -135,8 +136,8 @@ ${items}
   </channel>
 </rss>`;
 
-  return new Response(xml, {
-    status: 200,
+  // H6 : ETag (empreinte du flux servi) → 304 sur lecture conditionnelle.
+  return reponseConditionnelle(req, xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
       "Cache-Control": "public, max-age=300, stale-while-revalidate=3600, stale-if-error=604800",

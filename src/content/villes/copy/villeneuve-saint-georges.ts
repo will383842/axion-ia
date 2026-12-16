@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-Saint-Georges (36 221 habitants en 2023, Val-de-Marne) est située à environ 16 km au sud de Paris, dans la région naturelle de la Brie. Historiquement structurée autour du rail — la commune a abrité la plus grande gare de triage d'Europe — elle conserve aujourd'hui des dépôts SNCF importants (locomotives, TGV) et des zones d'activités industrielles et commerciales, notamment Val Pompadour. Axion-IA y accompagne en priorité les TPE et PME locales.",
+    "Villeneuve-Saint-Georges (36 221 habitants en 2023, Val-de-Marne) est située à environ 16 km au sud de Paris, dans la région naturelle de la Brie. Historiquement structurée autour du rail — la commune a abrité la plus grande gare de triage d'Europe — elle conserve aujourd'hui des dépôts SNCF importants (locomotives, TGV) et des zones d'activités industrielles et commerciales, notamment Val Pompadour. Axion-IA.com y accompagne en priorité les TPE et PME locales.",
   pitchEn:
-    "Villeneuve-Saint-Georges (36 221 habitants en 2023, Val-de-Marne) est située à environ 16 km au sud de Paris, dans la région naturelle de la Brie. Historiquement structurée autour du rail — la commune a abrité la plus grande gare de triage d'Europe — elle conserve aujourd'hui des dépôts SNCF importants (locomotives, TGV) et des zones d'activités industrielles et commerciales, notamment Val Pompadour. Axion-IA y accompagne en priorité les TPE et PME locales.",
+    "Villeneuve-Saint-Georges (36 221 habitants en 2023, Val-de-Marne) est située à environ 16 km au sud de Paris, dans la région naturelle de la Brie. Historiquement structurée autour du rail — la commune a abrité la plus grande gare de triage d'Europe — elle conserve aujourd'hui des dépôts SNCF importants (locomotives, TGV) et des zones d'activités industrielles et commerciales, notamment Val Pompadour. Axion-IA.com y accompagne en priorité les TPE et PME locales.",
   directAnswerFr:
-    "Axion-IA se déplace à Villeneuve-Saint-Georges (Val-de-Marne, 36 221 habitants) pour accompagner les TPE et PME locales dans l'intégration d'une IA opérationnelle utile et durable. La commune (8,75 km², 7 quartiers, densité de 4 140 hab/km²) reste fortement marquée par l'activité ferroviaire SNCF et les zones d'activités commerciales et logistiques de Val Pompadour. Notre cible : commerces de proximité, ateliers, garages, prestataires B2B, PME du transport ou de la construction. Les ETI sont accompagnées plus ponctuellement.",
+    "Axion-IA.com se déplace à Villeneuve-Saint-Georges (Val-de-Marne, 36 221 habitants) pour accompagner les TPE et PME locales dans l'intégration d'une IA opérationnelle utile et durable. La commune (8,75 km², 7 quartiers, densité de 4 140 hab/km²) reste fortement marquée par l'activité ferroviaire SNCF et les zones d'activités commerciales et logistiques de Val Pompadour. Notre cible : commerces de proximité, ateliers, garages, prestataires B2B, PME du transport ou de la construction. Les ETI sont accompagnées plus ponctuellement.",
   directAnswerEn:
-    "Axion-IA se déplace à Villeneuve-Saint-Georges (Val-de-Marne, 36 221 habitants) pour accompagner les TPE et PME locales dans l'intégration d'une IA opérationnelle utile et durable. La commune (8,75 km², 7 quartiers, densité de 4 140 hab/km²) reste fortement marquée par l'activité ferroviaire SNCF et les zones d'activités commerciales et logistiques de Val Pompadour. Notre cible : commerces de proximité, ateliers, garages, prestataires B2B, PME du transport ou de la construction. Les ETI sont accompagnées plus ponctuellement.",
+    "Axion-IA.com se déplace à Villeneuve-Saint-Georges (Val-de-Marne, 36 221 habitants) pour accompagner les TPE et PME locales dans l'intégration d'une IA opérationnelle utile et durable. La commune (8,75 km², 7 quartiers, densité de 4 140 hab/km²) reste fortement marquée par l'activité ferroviaire SNCF et les zones d'activités commerciales et logistiques de Val Pompadour. Notre cible : commerces de proximité, ateliers, garages, prestataires B2B, PME du transport ou de la construction. Les ETI sont accompagnées plus ponctuellement.",
   seoHook: "TPE PME ferroviaire & logistique Val Pompadour",
   ecosystemFr:
     "Le tissu économique de Villeneuve-Saint-Georges reste marqué par son passé de grand carrefour ferroviaire : la SNCF y maintient d'importantes infrastructures (dépôts de locomotives et TGV). Les zones industrielles et le pôle commercial de Val Pompadour concentrent une activité logistique et de commerce de gros. Autour de ces ancres, le tissu local repose largement sur des TPE et PME — commerces de proximité dans les 7 quartiers, artisans du bâtiment, garages, prestataires B2B — qui constituent notre cible principale.",
@@ -51,7 +51,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit à Villeneuve-Saint-Georges des sites web et des plateformes SaaS augmentés par l'IA pour un tissu très majoritairement composé de TPE et PME : sous-traitants ferroviaires gravitant autour du Technicentre de Maintenance de Villeneuve (TMV) SNCF, artisans et industriels des zones d'activités des Flandres, des Graviers, du Plateau et de Triage (BTP, chaudronnerie, chimie, transport, agroalimentaire), commerces du pôle Val Pompadour et prestataires de santé liés au Centre Hospitalier Intercommunal Lucie & Raymond Aubrac. UX/UI sur mesure, mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, automatisation devis et documents) — code propriétaire, hébergement Union européenne conforme RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit à Villeneuve-Saint-Georges des sites web et des plateformes SaaS augmentés par l'IA pour un tissu très majoritairement composé de TPE et PME : sous-traitants ferroviaires gravitant autour du Technicentre de Maintenance de Villeneuve (TMV) SNCF, artisans et industriels des zones d'activités des Flandres, des Graviers, du Plateau et de Triage (BTP, chaudronnerie, chimie, transport, agroalimentaire), commerces du pôle Val Pompadour et prestataires de santé liés au Centre Hospitalier Intercommunal Lucie & Raymond Aubrac. UX/UI sur mesure, mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, automatisation devis et documents) — code propriétaire, hébergement Union européenne conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Autour du Technicentre SNCF (TMV, env. 850 salariés, ouvert 24h/24, ligne R et RER D) gravite un écosystème dense de sous-traitants ferroviaires, métallurgie et maintenance : nous leur construisons des portails fournisseurs, des catalogues techniques et des espaces de suivi d'intervention plutôt que des sites vitrine génériques.",
           "Le chantier « Villeneuve Demain » (~685 M€, Eiffage et l'agence d'architecture LA/BA, première pierre en juin 2024, pour les Regio 2N et RER NG) attire BTP, ingénierie et logistique : nous outillons ces PME avec des plateformes de gestion d'appels d'offres et de pièces assistées par l'IA.",
@@ -82,7 +82,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           {
             step: "Mise en ligne, formation et autonomie",
             detail:
-              "Déploiement sur hébergement Union européenne conforme RGPD, transfert de la documentation et formation de vos équipes à l'administration du site et des outils IA. Vous gardez le code et la main : aucune dépendance ni verrou éditeur Axion-IA après la mission.",
+              "Déploiement sur hébergement Union européenne conforme RGPD, transfert de la documentation et formation de vos équipes à l'administration du site et des outils IA. Vous gardez le code et la main : aucune dépendance ni verrou éditeur Axion-IA.com après la mission.",
           },
         ],
         pricing: [
@@ -134,10 +134,10 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre et le calendrier fixés à la signature. Hébergement en Union européenne conforme RGPD par défaut, minimisation et traçabilité des données, conformité intégrée dès la conception. Devis remis à partir de 24-48 h selon la complexité. Le code, les contenus et la documentation vous appartiennent et sont repris par vos équipes ou tout prestataire de votre choix après la mission — aucun verrou éditeur ni dépendance Axion-IA. Performance web (Web Vitals) testée avant mise en ligne.",
+          "Engagement contractuel sur le périmètre et le calendrier fixés à la signature. Hébergement en Union européenne conforme RGPD par défaut, minimisation et traçabilité des données, conformité intégrée dès la conception. Devis remis à partir de 24-48 h selon la complexité. Le code, les contenus et la documentation vous appartiennent et sont repris par vos équipes ou tout prestataire de votre choix après la mission — aucun verrou éditeur ni dépendance Axion-IA.com. Performance web (Web Vitals) testée avant mise en ligne.",
       },
       en: {
-        hero: "In Villeneuve-Saint-Georges, Axion-IA designs AI-augmented websites and SaaS platforms for an economy made up mostly of micro-businesses and SMEs: rail subcontractors orbiting the SNCF Villeneuve Maintenance Technicentre (TMV), tradespeople and industrial firms in the Flandres, Graviers, Plateau and Triage business zones (construction, boiler-making, chemicals, transport, food processing), retailers around the Val Pompadour hub and healthcare providers tied to the Lucie & Raymond Aubrac Intercommunal Hospital. Custom UX/UI, mobile-first, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, quote and document automation) — proprietary code, EU GDPR-compliant hosting, no vendor lock-in.",
+        hero: "In Villeneuve-Saint-Georges, Axion-IA.com designs AI-augmented websites and SaaS platforms for an economy made up mostly of micro-businesses and SMEs: rail subcontractors orbiting the SNCF Villeneuve Maintenance Technicentre (TMV), tradespeople and industrial firms in the Flandres, Graviers, Plateau and Triage business zones (construction, boiler-making, chemicals, transport, food processing), retailers around the Val Pompadour hub and healthcare providers tied to the Lucie & Raymond Aubrac Intercommunal Hospital. Custom UX/UI, mobile-first, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, quote and document automation) — proprietary code, EU GDPR-compliant hosting, no vendor lock-in.",
         whyHere: [
           "Around the SNCF Technicentre (TMV, about 850 staff, open 24/7, serving Line R and the RER D) sits a dense ecosystem of rail subcontractors, metalwork and maintenance firms: we build them supplier portals, technical catalogs and intervention-tracking spaces rather than generic showcase sites.",
           'The "Villeneuve Demain" project (~685 M€, Eiffage with the LA/BA architecture firm, first stone laid June 2024, for the Regio 2N and RER NG fleets) draws in construction, engineering and logistics players: we equip these SMEs with AI-assisted tender and parts management platforms.',
@@ -168,7 +168,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           {
             step: "Go-live, training and autonomy",
             detail:
-              "Deployment on EU GDPR-compliant hosting, documentation handover and training of your teams to run the site and AI tools. You keep the code and control: no Axion-IA dependency or vendor lock-in after the mission.",
+              "Deployment on EU GDPR-compliant hosting, documentation handover and training of your teams to run the site and AI tools. You keep the code and control: no Axion-IA.com dependency or vendor lock-in after the mission.",
           },
         ],
         pricing: [
@@ -220,19 +220,19 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment on the scope and schedule set at signature. EU GDPR-compliant hosting by default, data minimization and traceability, compliance built in from design. Quote provided from 24-48 h depending on complexity. The code, content and documentation belong to you and are taken over by your teams or any provider of your choice after the mission — no vendor lock-in or Axion-IA dependency. Web performance (Web Vitals) tested before go-live.",
+          "Contractual commitment on the scope and schedule set at signature. EU GDPR-compliant hosting by default, data minimization and traceability, compliance built in from design. Quote provided from 24-48 h depending on complexity. The code, content and documentation belong to you and are taken over by your teams or any provider of your choice after the mission — no vendor lock-in or Axion-IA.com dependency. Web performance (Web Vitals) tested before go-live.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA à Villeneuve-Saint-Georges ?",
-      a: "Tarifs publics : Audit sur place 4h dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, implémentation ou 1-to-1 dès {{price:intervention-dirigeants|flat}}. Grille identique partout en France, sans surcoût caché de déplacement.",
+      q: "Quels sont les tarifs Axion-IA.com à Villeneuve-Saint-Georges ?",
+      a: "Tarifs publics : Audit sur place 4h dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, implémentation ou 1-to-1 dès {{price:intervention-dirigeants|flat}}.",
     },
     {
       q: "Quels délais pour une intervention à Villeneuve-Saint-Georges ?",
-      a: "Nous intervenons sur site à Villeneuve-Saint-Georges dans les 5 jours ouvrés après validation de la mission. Les deux gares du RER D et la RN6 facilitent la planification.",
+      a: "Nous intervenons sur site à Villeneuve-Saint-Georges dans les 5 jours ouvrés après validation de la mission.",
     },
     {
       q: "Quelles communes autour de Villeneuve-Saint-Georges couvrez-vous ?",
@@ -243,7 +243,7 @@ export const VILLENEUVE_SAINT_GEORGES_COPY: VilleCopy = {
       a: "Priorité aux TPE et PME du transport et entreposage, du commerce de gros et de détail (notamment autour du pôle Val Pompadour), de la construction, de la réparation automobile et des services aux entreprises. Les ETI ferroviaires ou logistiques sont accompagnées plus ponctuellement.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Villeneuve-Saint-Georges ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Villeneuve-Saint-Georges ?",
       a: "Toutes nos solutions IA déployées à Villeneuve-Saint-Georges respectent le RGPD : hébergement européen, minimisation des données, traçabilité des accès. La conformité est intégrée dès la conception (privacy by design).",
     },
     {

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_VIT_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Vit (25), commune de la vallée du Doubs située entre Besançon et Dole, est un bourg résidentiel et industriel de Franche-Comté. TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et exploitants agricoles de la plaine du Doubs composent son tissu économique. Axion-IA y travaille avec les organisations du territoire entre Besançon et Dole.",
+    "Saint-Vit (25), commune de la vallée du Doubs située entre Besançon et Dole, est un bourg résidentiel et industriel de Franche-Comté. TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et exploitants agricoles de la plaine du Doubs composent son tissu économique. Axion-IA.com y travaille avec les organisations du territoire entre Besançon et Dole.",
   pitchEn:
-    "Saint-Vit (25), commune de la vallée du Doubs située entre Besançon et Dole, est un bourg résidentiel et industriel de Franche-Comté. TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et exploitants agricoles de la plaine du Doubs composent son tissu économique. Axion-IA y travaille avec les organisations du territoire entre Besançon et Dole.",
+    "Saint-Vit (25), commune de la vallée du Doubs située entre Besançon et Dole, est un bourg résidentiel et industriel de Franche-Comté. TPE artisans, PME industrielles et logistiques, commerces de proximité, professions libérales et exploitants agricoles de la plaine du Doubs composent son tissu économique. Axion-IA.com y travaille avec les organisations du territoire entre Besançon et Dole.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vit (25). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et logistiques de l'axe Besançon-Dole, commerçants, professions libérales, indépendants et exploitants agricoles de la plaine du Doubs.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vit (25). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et logistiques de l'axe Besançon-Dole, commerçants, professions libérales, indépendants et exploitants agricoles de la plaine du Doubs.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vit (25). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et logistiques de l'axe Besançon-Dole, commerçants, professions libérales, indépendants et exploitants agricoles de la plaine du Doubs.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vit (25). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles et logistiques de l'axe Besançon-Dole, commerçants, professions libérales, indépendants et exploitants agricoles de la plaine du Doubs.",
   seoHook: "artisanat services & industrie logistique",
   ecosystemFr:
     "Saint-Vit est un bourg-centre de la vallée du Doubs, positionné sur l'axe stratégique Besançon-Dole (A36/D673). L'économie locale associe petite industrie, logistique, artisanat BTP, commerce de proximité et agriculture de plaine. La commune bénéficie de la dynamique périurbaine de Besançon tout en conservant un caractère rural franc-comtois.",
@@ -48,8 +48,8 @@ export const SAINT_VIT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Vit et entre Besançon et Dole ?",
-      a: "Oui, Axion-IA intervient à Saint-Vit et sur tout l'axe Besançon-Dole (Quingey, Arc-et-Senans, Osselle-Routelle, Byans-sur-Doubs). Couverture Besançon à 20 min et Dole à 25 min.",
+      q: "Axion-IA.com intervient-il à Saint-Vit et entre Besançon et Dole ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Vit et sur tout l'axe Besançon-Dole (Quingey, Arc-et-Senans, Osselle-Routelle, Byans-sur-Doubs).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et logistiques du secteur ?",
@@ -65,7 +65,7 @@ export const SAINT_VIT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Vit ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare TER de Saint-Vit sur la ligne Besançon-Dole.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

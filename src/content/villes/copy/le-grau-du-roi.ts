@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_GRAU_DU_ROI_COPY: VilleCopy = {
   pitchFr:
-    "Le Grau-du-Roi (30), station balnéaire du Gard entre Camargue et Méditerranée, port de pêche actif et plage de l'Espiguette. Tissu TPE/PME tourisme balnéaire, hôtellerie-restauration, pêche, commerces saisonniers et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune du littoral gardois.",
+    "Le Grau-du-Roi (30), station balnéaire du Gard entre Camargue et Méditerranée, port de pêche actif et plage de l'Espiguette. Tissu TPE/PME tourisme balnéaire, hôtellerie-restauration, pêche, commerces saisonniers et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune du littoral gardois.",
   pitchEn:
-    "Le Grau-du-Roi (30), station balnéaire du Gard entre Camargue et Méditerranée, port de pêche actif et plage de l'Espiguette. Tissu TPE/PME tourisme balnéaire, hôtellerie-restauration, pêche, commerces saisonniers et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune du littoral gardois.",
+    "Le Grau-du-Roi (30), station balnéaire du Gard entre Camargue et Méditerranée, port de pêche actif et plage de l'Espiguette. Tissu TPE/PME tourisme balnéaire, hôtellerie-restauration, pêche, commerces saisonniers et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune du littoral gardois.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient au Grau-du-Roi (30). Nous accompagnons les TPE, PME et ETI locales : acteurs tourisme balnéaire, hôteliers-restaurateurs, pêcheurs, commerçants saisonniers et professions libérales du littoral gardois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient au Grau-du-Roi (30). Nous accompagnons les TPE, PME et ETI locales : acteurs tourisme balnéaire, hôteliers-restaurateurs, pêcheurs, commerçants saisonniers et professions libérales du littoral gardois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient au Grau-du-Roi (30). Nous accompagnons les TPE, PME et ETI locales : acteurs tourisme balnéaire, hôteliers-restaurateurs, pêcheurs, commerçants saisonniers et professions libérales du littoral gardois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient au Grau-du-Roi (30). Nous accompagnons les TPE, PME et ETI locales : acteurs tourisme balnéaire, hôteliers-restaurateurs, pêcheurs, commerçants saisonniers et professions libérales du littoral gardois. Audit sur place sur mesure.",
   seoHook: "tourisme balnéaire & hôtellerie-restauration",
   ecosystemFr:
     "Le Grau-du-Roi (~8 600 hab) est une station balnéaire du littoral gardois avec Port-Camargue (plus grand port de plaisance d'Europe). Tourisme balnéaire, hôtellerie-restauration saisonnière, pêche professionnelle, commerces, nautisme et activités liées à la Camargue maritime.",
@@ -48,8 +48,8 @@ export const LE_GRAU_DU_ROI_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Grau-du-Roi et sur le littoral gardois ?",
-      a: "Oui, Axion-IA intervient au Grau-du-Roi et sur tout le littoral gardois (Aigues-Mortes, Port-Camargue, La Grande-Motte). Nos consultants viennent de Nîmes (45 min) ou Montpellier (35 min).",
+      q: "Axion-IA.com intervient-il au Grau-du-Roi et sur le littoral gardois ?",
+      a: "Oui, Axion-IA.com intervient au Grau-du-Roi et sur tout le littoral gardois (Aigues-Mortes, Port-Camargue, La Grande-Motte). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les hôteliers-restaurateurs saisonniers ?",

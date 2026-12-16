@@ -111,7 +111,7 @@ const COPY = {
       "D'autres parties doivent encore signer : cette copie n'est pas l'exemplaire final. Celui-ci vous sera adressé dès que toutes les signatures seront réunies.",
     questions:
       "Pour toute question sur cette pièce ou sur la suite du parcours, répondez simplement à cet email.",
-    close: "Bien cordialement,\nL'équipe Axion-IA",
+    close: "Bien cordialement,\nL'équipe Axion-IA.com",
   },
   en: {
     title: "Your signed copy",
@@ -132,7 +132,7 @@ const COPY = {
       "Other parties still have to sign: this copy is not the final document. It will be sent to you once all signatures are collected.",
     questions:
       "For any question about this document or the next steps, simply reply to this email.",
-    close: "Best regards,\nThe Axion-IA team",
+    close: "Best regards,\nThe Axion-IA.com team",
   },
 } as const;
 

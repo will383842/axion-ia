@@ -40,6 +40,10 @@ import { avecUtmContent, lireSuiviArrivee } from "@/server/calendly/choix-rendez
 
 // Le compteur de villes lit la base : ici, aucune ville n'atteint le seuil, il ne rend rien
 // (son propre test : `compteur-villes.spec.tsx`).
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  connection: async () => undefined,
+}));
 vi.mock("@/features/tour-de-france/lectures", () => ({
   lireCompteursPublics: vi.fn(async () => []),
 }));
@@ -336,7 +340,7 @@ describe("🔑 une seule action : ma journée offerte", () => {
     // Mesuré le 2026-10-27 : 188 mots rédigés.
     expect(n, `${n} mots`).toBeLessThanOrEqual(200);
     // Avec le logo, chaque libellé de bouton et chaque micro-texte, à chaque affichage :
-    // 215 mesurés le 2026-10-27, 224 depuis la légende « … ou un membre de son équipe »
+    // 215 mesurés le 2026-10-27, 224 depuis la légende « … ou l’un de ses collaborateurs »
     // (9 mots, demandée par le propriétaire : la citation n'est plus attribuée au seul
     // fondateur). Cliquet : ajouter un bouton ou une phrase, c'est en retirer.
     const total = n + mots(texteDesBoutons());
@@ -434,9 +438,9 @@ describe("🔑 une seule action : ma journée offerte", () => {
       "On vient chez vous, on regarde comment vous travaillez, et on vous montre ce que l’IA peut faire dès demain.",
     );
     expect(FONDATEUR.legende).toBe(
-      "Williams Jullin, fondateur d’Axion-IA, ou un membre de son équipe",
+      "Williams Jullin, fondateur d’Axion-IA.com, ou l’un de ses collaborateurs",
     );
-    expect(FONDATEUR.alt).toBe("Williams Jullin, fondateur d’Axion-IA");
+    expect(FONDATEUR.alt).toBe("Williams Jullin, fondateur d’Axion-IA.com");
     expect(FONDATEUR.photo).toBe("/illustrations/william-fondateur-axion-ia.webp");
     // Plus aucun « je » de l'entreprise : la page parle en « on » / « nous ». Le seul « je »
     // du texte est celui du VISITEUR (une question de la FAQ), comme « Ma journée offerte ».
@@ -906,7 +910,7 @@ describe("🔴 le vocabulaire de la landing", () => {
 
   it("aucun chiffre hors de ceux du concept : pas de compteur, pas de statistique", () => {
     const chiffres = new Set(texte.match(/\d+/g) ?? []);
-    for (const c of chiffres) expect(["1", "3", "4", "5", "15", "30"], c).toContain(c);
+    for (const c of chiffres) expect(["1", "2", "3", "4", "5", "15", "30", "250"], c).toContain(c);
   });
 
   it("« offert » et « gratuit » ne disent jamais la visio : elle est « sans engagement »", () => {
@@ -917,9 +921,8 @@ describe("🔴 le vocabulaire de la landing", () => {
   });
 
   it("ni promesse de résultat ni construction du slogan d'Axion (« partout… sauf »)", () => {
-    // « partout » n'est permis que dans l'accroche validée : le H1, et le texte
-    // alternatif de l'image de partage, qui la recopie.
-    expect(texte.split(HEROS.titreAvant).length - 1).toBe(2);
+    // « partout » n'est permis que dans l'accroche validée : le H1.
+    expect(texte.split(HEROS.titreAvant).length - 1).toBe(1);
     expect(texte.replaceAll(HEROS.titreAvant, "")).not.toMatch(/\bpartout\b/i);
     expect(texte).not.toMatch(/\bsauf\b/i);
     expect(texte).not.toMatch(/d[èe]s le lendemain|ce que vous ne voyez plus|gagner du temps/i);

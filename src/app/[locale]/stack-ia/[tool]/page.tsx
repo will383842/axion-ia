@@ -12,8 +12,8 @@
  * - 11 slugs statiques générés par `getAllStackToolSlugs()` (cf. STACK_TOOLS).
  * - ISR `revalidate=3600` (les fiches outils bougent peu).
  * - Bilingue FR canonique + EN miroir.
- * - JSON-LD : Product (offers via pricingTier) + BreadcrumbList +
- *   FAQ Speakable (questions canoniques dérivées de l'usage Axion-IA).
+ * - JSON-LD : WebPage (jamais Product) + BreadcrumbList +
+ *   FAQ Speakable (questions canoniques dérivées de l'usage Axion-IA.com).
  * - Anti-doorway HCU 2024 : wordCount serveur ≥ 200 mots min → si seuil non
  *   atteint, page noindex (la donnée est riche par construction mais on
  *   garde le filet de sécurité côté code).
@@ -38,12 +38,7 @@ import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ToolLogo } from "@/components/sections/ToolLogo";
 import { Badge } from "@/components/ui/badge";
-import {
-  buildProductMetadata,
-  buildProductJsonLd,
-  buildFaqSpeakableJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { buildProductMetadata, buildWebPageJsonLd, buildFaqSpeakableJsonLd } from "@/lib/seo";
 import { STACK_CATEGORIES, type StackTool } from "@/content/stack-ia";
 import {
   getAllStackToolSlugs,
@@ -131,8 +126,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isFr = loc === "fr";
 
   const title = isFr
-    ? `${tool.name} (${tool.vendor}) — fiche outil IA · cabinet Axion-IA`
-    : `${tool.name} (${tool.vendor}) — AI tool sheet · Axion-IA consultancy`;
+    ? `${tool.name} (${tool.vendor}) — fiche outil IA · Axion-IA.com`
+    : `${tool.name} (${tool.vendor}) — AI tool sheet · Axion-IA.com`;
   const description = detail[loc].summary.slice(0, 158);
 
   const meta = await buildProductMetadata({
@@ -182,62 +177,22 @@ export default async function StackToolPage({ params }: Props) {
     },
   ];
 
-  // ----- JSON-LD Product -----
-  const productJsonLd = buildProductJsonLd({
+  // ----- JSON-LD WebPage -----
+  // Jamais `Product` : Axion-IA.com ne vend pas ces outils (audit SEO, V0-43).
+  // Le fil d'Ariane est émis par <Breadcrumbs />.
+  const webPageJsonLd = buildWebPageJsonLd({
     locale: loc,
     path: isFr ? `/stack-ia/${toolSlug}` : `/ai-stack/${toolSlug}`,
-    name: tool.name,
+    name: `${tool.name} — fiche Axion-IA.com`,
     description: detail[loc].summary,
-    brand: tool.vendor,
-    category: category ? category[loc].title : isFr ? "Outil IA" : "AI tool",
-    offer: {
-      availability: "InStock",
-      url: tool.url,
-    },
   });
 
-  // Enrich avec `additionalProperty` (Type SaaS + Hébergement) + `subjectOf`
-  // (lie l'item au WebPage parent pour AEO 2026) — étend l'objet retourné
-  // par la factory sans modifier la factory (qui sert d'autres pages).
-  const productJsonLdEnriched: Record<string, unknown> = {
-    ...productJsonLd,
-    subjectOf: {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/${loc}${isFr ? "/stack-ia" : "/ai-stack"}/${toolSlug}#webpage`,
-      url: `${SITE_URL}/${loc}${isFr ? "/stack-ia" : "/ai-stack"}/${toolSlug}`,
-      name: `${tool.name} — fiche Axion-IA`,
-      inLanguage: loc,
-    },
-    additionalProperty: [
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Type" : "Type",
-        value: "SaaS",
-      },
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Tier pricing" : "Pricing tier",
-        value: pricingTierLabel[detail.pricingTier][loc],
-      },
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Hébergement" : "Hosting",
-        value: detail.hostingRegions.map((r) => hostingRegionLabel[r]).join(", "),
-      },
-      {
-        "@type": "PropertyValue",
-        name: isFr ? "Maturité d'adoption" : "Adoption maturity",
-        value: tool.maturity,
-      },
-    ],
-  };
-
   // ----- JSON-LD FAQ Speakable -----
-  // Questions canoniques dérivées de l'usage Axion-IA — 4 Q/R par outil.
+  // Questions canoniques dérivées de l'usage Axion-IA.com — 4 Q/R par outil.
   const faqItems = isFr
     ? [
         {
-          question: `Pour quoi Axion-IA utilise-t-il ${tool.name} concrètement ?`,
+          question: `Pour quoi Axion-IA.com utilise-t-il ${tool.name} concrètement ?`,
           answer: `${tool[loc].useCase} ${detail[loc].axionVerdict}`,
         },
         {
@@ -245,7 +200,7 @@ export default async function StackToolPage({ params }: Props) {
           answer: detail[loc].summary,
         },
         {
-          question: `Quels sont les points forts et limites de ${tool.name} selon Axion-IA ?`,
+          question: `Quels sont les points forts et limites de ${tool.name} selon Axion-IA.com ?`,
           answer: `Points forts : ${detail[loc].pros.join(" ; ")}. Limites : ${detail[loc].cons.join(" ; ")}.`,
         },
         {
@@ -258,7 +213,7 @@ export default async function StackToolPage({ params }: Props) {
       ]
     : [
         {
-          question: `What does Axion-IA actually use ${tool.name} for?`,
+          question: `What does Axion-IA.com actually use ${tool.name} for?`,
           answer: `${tool[loc].useCase} ${detail[loc].axionVerdict}`,
         },
         {
@@ -266,7 +221,7 @@ export default async function StackToolPage({ params }: Props) {
           answer: detail[loc].summary,
         },
         {
-          question: `What are the strengths and limits of ${tool.name} per Axion-IA?`,
+          question: `What are the strengths and limits of ${tool.name} per Axion-IA.com?`,
           answer: `Strengths: ${detail[loc].pros.join("; ")}. Limits: ${detail[loc].cons.join("; ")}.`,
         },
         {
@@ -286,7 +241,7 @@ export default async function StackToolPage({ params }: Props) {
   return (
     <>
       {/* JSON-LD rendu dans le HTML servi (audit SEO 2026-11-11, I1) : visible des robots sans JS. */}
-      <JsonLd data={productJsonLdEnriched} />
+      <JsonLd data={webPageJsonLd} />
       <JsonLd data={faqJsonLd} scriptId="jsonld-stack-ia-tool-faq" />
 
       <Container className="border-border border-b py-3">
@@ -365,11 +320,11 @@ export default async function StackToolPage({ params }: Props) {
                 locale={loc}
                 question={
                   isFr
-                    ? `Qu'est-ce que ${tool.name} et comment Axion-IA s'en sert ?`
-                    : `What is ${tool.name} and how does Axion-IA use it?`
+                    ? `Qu'est-ce que ${tool.name} et comment Axion-IA.com s'en sert ?`
+                    : `What is ${tool.name} and how does Axion-IA.com use it?`
                 }
                 sourceLabel={
-                  isFr ? "Doctrine Axion-IA — Stack 2026" : "Axion-IA doctrine — 2026 stack"
+                  isFr ? "Doctrine Axion-IA.com — Stack 2026" : "Axion-IA.com doctrine — 2026 stack"
                 }
                 sourceUrl={isFr ? "/stack-ia" : "/ai-stack"}
               >
@@ -544,7 +499,7 @@ export default async function StackToolPage({ params }: Props) {
         tone="halo-cool"
         eyebrow={isFr ? "Notre avis" : "Our take"}
         title={isFr ? "Verdict opérationnel" : "Operational verdict"}
-        titleEm={isFr ? "cabinet Axion-IA" : "Axion-IA consultancy"}
+        titleEm={isFr ? "cabinet Axion-IA.com" : "Axion-IA.com consultancy"}
         contentClassName={TIGHT_X}
       >
         <Container className="max-w-3xl">

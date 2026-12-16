@@ -52,7 +52,23 @@ vi.mock("@/content/blog", () => ({
   resolveTier: vi.fn(() => "tier-2-noindex-follow"),
 }));
 
-import { loadBlogArticleForView, loadBlogIndexForView } from "../loader";
+// Sans base : chaque lecture Prisma du loader est simulée vide.
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    contentCitation: { findMany: vi.fn(async () => []) },
+    article: { findUnique: vi.fn(async () => null) },
+    articleTranslation: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
+  },
+}));
+
+import {
+  loadBlogArticleForView,
+  loadBlogIndexForView,
+  loadPeopleAlsoAsk,
+  loadAdjacentArticlesByType,
+  hrefForArticle,
+} from "../loader";
+import { prisma } from "@/lib/prisma";
 import { findArticleBySlug, listPublishedArticles } from "@/lib/knowledge/readers";
 
 const mockFindArticleBySlug = vi.mocked(findArticleBySlug);
@@ -226,6 +242,8 @@ describe("loadBlogIndexForView", () => {
     expect(list).toHaveLength(2);
     expect(list[0]?.source).toBe("db");
     expect(list[0]?.slug).toBe("db-only-post");
+    // 02/12/2026 — la ligne en base porte encore la persona, la carte affiche Williams Jullin.
+    expect(list[0]?.author).toBe("Williams Jullin");
     // Miniatures (audit 2026-06-24) — la hero remonte jusqu'à la vue liste.
     expect(list[0]?.featuredImage).toBe("https://images.unsplash.com/photo-db-only");
     expect(list[0]?.featuredImageAlt).toBe("Illustration DB only");
@@ -347,5 +365,94 @@ describe("loadBlogIndexForView", () => {
     expect(list[0]?.slug).toBe("newer-db");
     expect(list[1]?.slug).toBe("fixture-fs-post");
     expect(list[2]?.slug).toBe("older-db");
+  });
+});
+
+describe("loadPeopleAlsoAsk", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("article courant introuvable → [] sans lire les candidats", async () => {
+    expect(await loadPeopleAlsoAsk("inconnu", "fr")).toEqual([]);
+    expect(prisma.articleTranslation.findFirst).toHaveBeenCalledTimes(1);
+    expect(prisma.articleTranslation.findMany).not.toHaveBeenCalled();
+  });
+
+  it("transmet titre, catégorie et href ; ignore les villes citées dans le corps", async () => {
+    const ligne = (slug: string, question: string, categoryId: string, isNews = false) => ({
+      slug,
+      title: "Facturation : retour d'expérience",
+      article: {
+        faqJson: [{ question, answer: "Réponse." }],
+        isNews,
+        categoryId,
+        publishedAt: new Date("2026-06-01"),
+        mentionedCities: ["grenoble"],
+      },
+    });
+    vi.mocked(prisma.articleTranslation.findFirst).mockResolvedValueOnce({
+      title: "IA à Angers : la facturation",
+      article: { categoryId: "cat-1", mentionedCities: ["grenoble", "angers"] },
+    } as never);
+    vi.mocked(prisma.articleTranslation.findMany).mockResolvedValueOnce([
+      ligne("actu-facturation", "Quoi de neuf ?", "cat-1", true),
+      ligne("guide-facturation", "Par où commencer ?", "cat-1"),
+      ligne("autre-categorie", "Pour qui ?", "cat-2"),
+      ligne("facturation-grenoble", "Qui appeler à Grenoble ?", "cat-1"),
+    ] as never);
+
+    expect(await loadPeopleAlsoAsk("ia-angers", "fr")).toEqual([
+      { question: "Quoi de neuf ?", href: "/fr/actualites/actu-facturation" },
+      { question: "Par où commencer ?", href: "/fr/guides/guide-facturation" },
+    ]);
+  });
+});
+
+// V1-6 — aucun lien généré ne doit pointer vers une URL redirigée (sans préfixe de langue).
+describe("liens internes — préfixe de langue (V1-6)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("hrefForArticle préfixe toujours la langue, pour les trois segments", () => {
+    expect(hrefForArticle("a", true, "fr")).toBe("/fr/actualites/a");
+    expect(hrefForArticle("guide-a", false, "fr")).toBe("/fr/guides/guide-a");
+    expect(hrefForArticle("a", false, "fr")).toBe("/fr/blog/a");
+    expect(hrefForArticle("a", null, "en")).toBe("/en/blog/a");
+  });
+
+  it("précédent/suivant (actualités et guides) portent /fr", async () => {
+    const rangee = (slug: string) => ({
+      slug,
+      title: slug,
+      article: { publishedAt: new Date("2026-06-01") },
+    });
+    vi.mocked(prisma.articleTranslation.findMany).mockResolvedValueOnce([
+      rangee("n3"),
+      rangee("n2"),
+      rangee("n1"),
+    ] as never);
+    const news = await loadAdjacentArticlesByType("n2", "fr", "news");
+    expect(news.prev?.href).toBe("/fr/actualites/n1");
+    expect(news.next?.href).toBe("/fr/actualites/n3");
+
+    vi.mocked(prisma.articleTranslation.findMany).mockResolvedValueOnce([
+      rangee("guide-b"),
+      rangee("guide-a"),
+    ] as never);
+    const guides = await loadAdjacentArticlesByType("guide-b", "fr", "guides");
+    expect(guides.prev?.href).toBe("/fr/guides/guide-a");
+  });
+});
+
+describe("liens internes — pages sans lien /blog/ nu (V1-6)", () => {
+  it.each([
+    "src/app/[locale]/connaissances/[slug]/page.tsx",
+    "src/app/[locale]/guides/[slug]/page.tsx",
+  ])("%s n'émet aucun href commençant par /blog/", async (fichier) => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const source = readFileSync(resolve(process.cwd(), fichier), "utf8");
+    expect(source).not.toMatch(/href:\s*`\/blog\//);
+    expect(source).toMatch(/href:\s*`\/fr\/blog\//);
   });
 });

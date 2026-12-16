@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THIZY_LES_BOURGS_COPY: VilleCopy = {
   pitchFr:
-    "Thizy-les-Bourgs (69), commune du haut-Beaujolais dans le Rhône (commune nouvelle issue de la fusion de Thizy et communes voisines), est positionnée dans les monts du Beaujolais. Héritage textile historique fort. Tissu PME industrielles diversifiées, TPE artisans BTP, commerces, agriculture montagne. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Thizy-les-Bourgs (69), commune du haut-Beaujolais dans le Rhône (commune nouvelle issue de la fusion de Thizy et communes voisines), est positionnée dans les monts du Beaujolais. Héritage textile historique fort. Tissu PME industrielles diversifiées, TPE artisans BTP, commerces, agriculture montagne. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Thizy-les-Bourgs (69), commune du haut-Beaujolais dans le Rhône (commune nouvelle issue de la fusion de Thizy et communes voisines), est positionnée dans les monts du Beaujolais. Héritage textile historique fort. Tissu PME industrielles diversifiées, TPE artisans BTP, commerces, agriculture montagne. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Thizy-les-Bourgs (69), commune du haut-Beaujolais dans le Rhône (commune nouvelle issue de la fusion de Thizy et communes voisines), est positionnée dans les monts du Beaujolais. Héritage textile historique fort. Tissu PME industrielles diversifiées, TPE artisans BTP, commerces, agriculture montagne. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thizy-les-Bourgs (69). Nous accompagnons tous types d'activités : PME industrielles haut-Beaujolais (héritage textile), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thizy-les-Bourgs (69). Nous accompagnons tous types d'activités : PME industrielles haut-Beaujolais (héritage textile), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thizy-les-Bourgs (69). Nous accompagnons tous types d'activités : PME industrielles haut-Beaujolais (héritage textile), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thizy-les-Bourgs (69). Nous accompagnons tous types d'activités : PME industrielles haut-Beaujolais (héritage textile), agriculteurs montagne, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   seoHook: "industrielles & agriculture montagne",
   ecosystemFr:
     "Thizy-les-Bourgs est positionnée dans les monts du Beaujolais (haut-Beaujolais). Commune nouvelle issue de la fusion de Thizy et communes voisines. Héritage textile historique fort (filature, tissage). Tissu PME industrielles diversifiées, agriculture montagne, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const THIZY_LES_BOURGS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thizy-les-Bourgs et haut-Beaujolais ?",
-      a: "Oui, Axion-IA intervient à Thizy-les-Bourgs et tout le haut-Beaujolais (Amplepuis à 10 min, Tarare à 20 min, Cours-la-Ville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Thizy-les-Bourgs et haut-Beaujolais ?",
+      a: "Oui, Axion-IA.com intervient à Thizy-les-Bourgs et dans tout le haut-Beaujolais (Amplepuis, Tarare, Cours-la-Ville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME textile haut-Beaujolais ?",
@@ -65,7 +65,7 @@ export const THIZY_LES_BOURGS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Thizy-les-Bourgs ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Thizy-les-Bourgs, comme partout en France, ou à distance.",
     },
   ],
 };

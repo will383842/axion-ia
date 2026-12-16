@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEJUIF_COPY: VilleCopy = {
   pitchFr:
-    "À Villejuif (94), pôle santé et biotech de premier plan porté par l'Institut Gustave Roussy, premier centre anticancer d'Europe, Axion-IA accompagne les TPE et PME de l'écosystème médical et tertiaire. Petites structures de biotech et de santé, prestataires des laboratoires et cliniques, professions libérales médicales, commerces et services autour du Campus Grand Parc et des futures gares du Grand Paris Express : nous concevons des usages IA concrets, conformes et rentables.",
+    "À Villejuif (94), pôle santé et biotech de premier plan porté par l'Institut Gustave Roussy, premier centre anticancer d'Europe, Axion-IA.com accompagne les TPE et PME de l'écosystème médical et tertiaire. Petites structures de biotech et de santé, prestataires des laboratoires et cliniques, professions libérales médicales, commerces et services autour du Campus Grand Parc et des futures gares du Grand Paris Express : nous concevons des usages IA concrets, conformes et rentables.",
   pitchEn:
-    "À Villejuif (94), pôle santé et biotech de premier plan porté par l'Institut Gustave Roussy, premier centre anticancer d'Europe, Axion-IA accompagne les TPE et PME de l'écosystème médical et tertiaire. Petites structures de biotech et de santé, prestataires des laboratoires et cliniques, professions libérales médicales, commerces et services autour du Campus Grand Parc et des futures gares du Grand Paris Express : nous concevons des usages IA concrets, conformes et rentables.",
+    "À Villejuif (94), pôle santé et biotech de premier plan porté par l'Institut Gustave Roussy, premier centre anticancer d'Europe, Axion-IA.com accompagne les TPE et PME de l'écosystème médical et tertiaire. Petites structures de biotech et de santé, prestataires des laboratoires et cliniques, professions libérales médicales, commerces et services autour du Campus Grand Parc et des futures gares du Grand Paris Express : nous concevons des usages IA concrets, conformes et rentables.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villejuif (Val-de-Marne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les petites structures de biotech et de santé, les prestataires gravitant autour de l'Institut Gustave Roussy, les professions libérales médicales et les commerces du Campus Grand Parc. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villejuif (Val-de-Marne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les petites structures de biotech et de santé, les prestataires gravitant autour de l'Institut Gustave Roussy, les professions libérales médicales et les commerces du Campus Grand Parc. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villejuif (Val-de-Marne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les petites structures de biotech et de santé, les prestataires gravitant autour de l'Institut Gustave Roussy, les professions libérales médicales et les commerces du Campus Grand Parc. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villejuif (Val-de-Marne) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les petites structures de biotech et de santé, les prestataires gravitant autour de l'Institut Gustave Roussy, les professions libérales médicales et les commerces du Campus Grand Parc. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "santé & biotech",
   ecosystemFr:
     "Villejuif est l'un des grands pôles santé d'Île-de-France, structuré autour de l'Institut Gustave Roussy, premier centre de lutte contre le cancer en Europe, et du Campus Grand Parc dédié aux biotechnologies et à la recherche médicale. Autour de ce cœur scientifique gravite un tissu dense de TPE et PME : prestataires de laboratoires, professions libérales médicales, services et commerces. L'arrivée des lignes 14 et 15 du Grand Paris Express renforce l'attractivité d'un écosystème où l'IA aide à fiabiliser et accélérer les tâches administratives, dans le strict respect du RGPD.",
@@ -53,7 +53,7 @@ export const VILLEJUIF_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Villejuif (94), Axion-IA conçoit et augmente sites web, applications et plateformes SaaS avec l'IA intégrée pour l'écosystème santé-biotech du Campus Grand Parc et le tissu de PME et TPE des zones d'activité (Épi d'Or, Petites-Bruyères, Pasteur). UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Villejuif, près de l'Institut Gustave Roussy, itérations à distance.",
+        hero: "À Villejuif (94), Axion-IA.com conçoit et augmente sites web, applications et plateformes SaaS avec l'IA intégrée pour l'écosystème santé-biotech du Campus Grand Parc et le tissu de PME et TPE des zones d'activité (Épi d'Or, Petites-Bruyères, Pasteur). UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Villejuif, près de l'Institut Gustave Roussy, itérations à distance.",
         whyHere: [
           "Projets web & SaaS villejuifois : start-ups et biotechs du Paris-Saclay Cancer Cluster et de The HIVE (Kadans, rue Édouard Vaillant), prestataires gravitant autour de l'Institut Gustave Roussy, PME des zones Épi d'Or et Pasteur, professions libérales médicales et commerces du Campus Grand Parc.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : portails patients, sites de levée de fonds biotech, plateformes de recherche clinique.",
@@ -110,7 +110,7 @@ export const VILLEJUIF_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les acteurs majeurs implantés sur le Campus Grand Parc (type Sanofi, GSK) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les acteurs majeurs implantés sur le Campus Grand Parc (type Sanofi, GSK) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const VILLEJUIF_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Hébergement UE et conformité RGPD adaptés aux données de santé de l'écosystème Gustave Roussy. Code source, bases et modèles livrés dans votre infrastructure : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Val-de-Marne ou repris en interne.",
       },
       en: {
-        hero: "In Villejuif (94), Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI for the Campus Grand Parc health-biotech ecosystem and the SME and micro-business fabric of the activity zones (Épi d'Or, Petites-Bruyères, Pasteur). Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site kick-off in Villejuif, near Institut Gustave Roussy, remote iterations.",
+        hero: "In Villejuif (94), Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI for the Campus Grand Parc health-biotech ecosystem and the SME and micro-business fabric of the activity zones (Épi d'Or, Petites-Bruyères, Pasteur). Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site kick-off in Villejuif, near Institut Gustave Roussy, remote iterations.",
         whyHere: [
           "Villejuif web & SaaS projects: start-ups and biotechs of the Paris-Saclay Cancer Cluster and The HIVE (Kadans, rue Édouard Vaillant), providers around Institut Gustave Roussy, SMEs of the Épi d'Or and Pasteur zones, medical professionals and shops of Campus Grand Parc.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick: patient portals, biotech fundraising sites, clinical research platforms.",
@@ -196,7 +196,7 @@ export const VILLEJUIF_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for the major players based on Campus Grand Parc (such as Sanofi, GSK): platform redesigns, enterprise design system, dedicated Axion-IA team in product mode.",
+              "Multi-year programmes for the major players based on Campus Grand Parc (such as Sanofi, GSK): platform redesigns, enterprise design system, dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const VILLEJUIF_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villejuif et dans le Val-de-Marne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Villejuif et de son pôle santé. Nous intervenons sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Villejuif et dans le Val-de-Marne ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Villejuif et de son pôle santé. Nous intervenons sur site ou en visio.",
     },
     {
       q: "Travaillez-vous avec les structures de santé et de biotech villejuifoises ?",
@@ -246,7 +246,7 @@ export const VILLEJUIF_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villejuif ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Villejuif est à 15 minutes d'Orly et reliée au Grand Paris Express (gare Institut Gustave Roussy).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villejuif, comme partout en France, ou à distance.",
     },
   ],
 };

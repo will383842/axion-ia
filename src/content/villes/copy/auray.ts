@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AURAY_COPY: VilleCopy = {
   pitchFr:
-    "Auray (56), porte du golfe du Morbihan (14 207 hab), conjugue le pittoresque port Saint-Goustan, le pèlerinage de Sainte-Anne-d'Auray et un tissu économique dynamique. TPE et PME tourisme et hôtellerie, commerces, ostréiculture, nautisme, artisanat, services, agences immobilières. Axion-IA y intervient pour tous types d'activités.",
+    "Auray (56), porte du golfe du Morbihan (14 207 hab), conjugue le pittoresque port Saint-Goustan, le pèlerinage de Sainte-Anne-d'Auray et un tissu économique dynamique. TPE et PME tourisme et hôtellerie, commerces, ostréiculture, nautisme, artisanat, services, agences immobilières. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Auray (56), porte du golfe du Morbihan (14 207 hab), conjugue le pittoresque port Saint-Goustan, le pèlerinage de Sainte-Anne-d'Auray et un tissu économique dynamique. TPE et PME tourisme et hôtellerie, commerces, ostréiculture, nautisme, artisanat, services, agences immobilières. Axion-IA y intervient pour tous types d'activités.",
+    "Auray (56), porte du golfe du Morbihan (14 207 hab), conjugue le pittoresque port Saint-Goustan, le pèlerinage de Sainte-Anne-d'Auray et un tissu économique dynamique. TPE et PME tourisme et hôtellerie, commerces, ostréiculture, nautisme, artisanat, services, agences immobilières. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auray (56). Nous accompagnons TPE et PME : tourisme et hôtellerie du golfe du Morbihan, commerces du port Saint-Goustan, ostréiculture, nautisme, artisans, agences immobilières, services aux pèlerins de Sainte-Anne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auray (56). Nous accompagnons TPE et PME : tourisme et hôtellerie du golfe du Morbihan, commerces du port Saint-Goustan, ostréiculture, nautisme, artisans, agences immobilières, services aux pèlerins de Sainte-Anne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auray (56). Nous accompagnons TPE et PME : tourisme et hôtellerie du golfe du Morbihan, commerces du port Saint-Goustan, ostréiculture, nautisme, artisans, agences immobilières, services aux pèlerins de Sainte-Anne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Auray (56). Nous accompagnons TPE et PME : tourisme et hôtellerie du golfe du Morbihan, commerces du port Saint-Goustan, ostréiculture, nautisme, artisans, agences immobilières, services aux pèlerins de Sainte-Anne. Audit sur place sur mesure.",
   seoHook: "TPE & PME Morbihan",
   ecosystemFr:
     "Auray est une commune morbihannaise porte du golfe du Morbihan, célèbre pour son port Saint-Goustan et le sanctuaire de Sainte-Anne-d'Auray. Tissu TPE/PME : tourisme, hôtellerie-restauration, commerce, ostréiculture, nautisme, artisanat, immobilier, services aux pèlerins.",
@@ -48,8 +48,8 @@ export const AURAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Auray et dans le golfe du Morbihan ?",
-      a: "Oui, Axion-IA intervient à Auray et dans tout le golfe du Morbihan. Vannes à 20 min, Lorient à 30 min, Quiberon à 30 min, voie express RN 165 sur place.",
+      q: "Axion-IA.com intervient-il à Auray et dans le golfe du Morbihan ?",
+      a: "Oui, Axion-IA.com intervient à Auray et dans tout le golfe du Morbihan.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Auray  ?",
@@ -64,8 +64,8 @@ export const AURAY_COPY: VilleCopy = {
       a: "Oui, traçabilité production, gestion stocks, e-commerce, planning chantiers, maintenance prédictive, optimisation supply chain pour ostréiculteurs et nautisme du golfe.",
     },
     {
-      q: "Comment accéder à Auray depuis Paris ?",
-      a: "Gare SNCF d'Auray (TGV direct Paris-Quimper), Paris-Montparnasse à 3 h. Aéroport Lorient à 30 min, aéroport Nantes à 1 h 30.",
+      q: "Comment se déroule une mission à Auray ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Auray, comme partout en France, ou à distance.",
     },
   ],
 };

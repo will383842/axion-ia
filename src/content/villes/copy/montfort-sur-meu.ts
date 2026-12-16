@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTFORT_SUR_MEU_COPY: VilleCopy = {
   pitchFr:
-    "Montfort-sur-Meu (35), chef-lieu de canton à l'ouest de Rennes au confluent du Meu et du Garun, est une petite ville de caractère avec son écomusée du pays de Montfort et sa tour du Papegaut. Tissu de TPE artisans, PME de services, commerces de centre-bourg, professions libérales et exploitants agricoles du pays de Brocéliande. Axion-IA couvre les activités professionnelles du bassin.",
+    "Montfort-sur-Meu (35), chef-lieu de canton à l'ouest de Rennes au confluent du Meu et du Garun, est une petite ville de caractère avec son écomusée du pays de Montfort et sa tour du Papegaut. Tissu de TPE artisans, PME de services, commerces de centre-bourg, professions libérales et exploitants agricoles du pays de Brocéliande. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Montfort-sur-Meu (35), chef-lieu de canton à l'ouest de Rennes au confluent du Meu et du Garun, est une petite ville de caractère avec son écomusée du pays de Montfort et sa tour du Papegaut. Tissu de TPE artisans, PME de services, commerces de centre-bourg, professions libérales et exploitants agricoles du pays de Brocéliande. Axion-IA couvre les activités professionnelles du bassin.",
+    "Montfort-sur-Meu (35), chef-lieu de canton à l'ouest de Rennes au confluent du Meu et du Garun, est une petite ville de caractère avec son écomusée du pays de Montfort et sa tour du Papegaut. Tissu de TPE artisans, PME de services, commerces de centre-bourg, professions libérales et exploitants agricoles du pays de Brocéliande. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfort-sur-Meu (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-bourg, PME de services ouest Rennes, professions libérales, acteurs du tourisme patrimonial (écomusée, Brocéliande) et exploitants agricoles du pays de Montfort.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfort-sur-Meu (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-bourg, PME de services ouest Rennes, professions libérales, acteurs du tourisme patrimonial (écomusée, Brocéliande) et exploitants agricoles du pays de Montfort.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfort-sur-Meu (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-bourg, PME de services ouest Rennes, professions libérales, acteurs du tourisme patrimonial (écomusée, Brocéliande) et exploitants agricoles du pays de Montfort.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfort-sur-Meu (35). Nous accompagnons tous types d'activités : TPE artisans et commerçants du centre-bourg, PME de services ouest Rennes, professions libérales, acteurs du tourisme patrimonial (écomusée, Brocéliande) et exploitants agricoles du pays de Montfort.",
   seoHook: "pays de montfort",
   ecosystemFr:
     "Montfort-sur-Meu est une petite ville de caractère à l'ouest de Rennes, au confluent du Meu et du Garun, porte d'entrée du pays de Brocéliande. L'économie locale s'appuie sur les TPE artisans BTP, les commerces de centre-bourg, les PME de services et tertiaire, les professions libérales, le tourisme patrimonial (écomusée du pays de Montfort, tour du Papegaut) et l'agriculture (polyculture-élevage).",
@@ -48,8 +48,8 @@ export const MONTFORT_SUR_MEU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montfort-sur-Meu et pays de Brocéliande ?",
-      a: "Oui, Axion-IA intervient à Montfort-sur-Meu et dans tout le pays de Brocéliande (Bédée, Iffendic, Plélan-le-Grand, Talensac). Nos consultants viennent de Rennes (25 min) ou interviennent en visio.",
+      q: "Axion-IA.com intervient-il à Montfort-sur-Meu et pays de Brocéliande ?",
+      a: "Oui, Axion-IA.com intervient à Montfort-sur-Meu et dans tout le pays de Brocéliande (Bédée, Iffendic, Plélan-le-Grand, Talensac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les acteurs du tourisme patrimonial Brocéliande ?",
@@ -57,7 +57,7 @@ export const MONTFORT_SUR_MEU_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Montfort-sur-Meu  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays de Montfort, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays de Montfort, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans et commerçants de Montfort ?",
@@ -65,7 +65,7 @@ export const MONTFORT_SUR_MEU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Montfort-sur-Meu ?",
-      a: "Nos consultants viennent de Rennes centre (25 min via N24). TER possible gare de Montfort-sur-Meu. Intervention sur site ou en visio.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site ou en visio.",
     },
   ],
 };

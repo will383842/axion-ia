@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LENTILLY_COPY: VilleCopy = {
   pitchFr:
-    "Lentilly (69), commune en banlieue nord-ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA accompagne tout le tissu professionnel local du NO lyonnais.",
+    "Lentilly (69), commune en banlieue nord-ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du NO lyonnais.",
   pitchEn:
-    "Lentilly (69), commune en banlieue nord-ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA accompagne tout le tissu professionnel local du NO lyonnais.",
+    "Lentilly (69), commune en banlieue nord-ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local du NO lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lentilly (69). Nous accompagnons tous types d'activités : PME tertiaires NO lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-ouest lyonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lentilly (69). Nous accompagnons tous types d'activités : PME tertiaires NO lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-ouest lyonnaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lentilly (69). Nous accompagnons tous types d'activités : PME tertiaires NO lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-ouest lyonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lentilly (69). Nous accompagnons tous types d'activités : PME tertiaires NO lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la banlieue nord-ouest lyonnaise.",
   seoHook: "tertiaires lyonnais",
   ecosystemFr:
     "Lentilly est positionnée en banlieue NO de Lyon, aux portes des monts du Lyonnais est. Tissu péri-urbain résidentiel : PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const LENTILLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lentilly et NO lyonnais ?",
-      a: "Oui, Axion-IA intervient à Lentilly et tout le NO lyonnais (L'Arbresle à 5 min, Dardilly, Écully, La Tour-de-Salvagny). Consultants depuis Lyon (25 min).",
+      q: "Axion-IA.com intervient-il à Lentilly et NO lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Lentilly et dans tout le nord-ouest lyonnais : L'Arbresle, Dardilly, Écully, La Tour-de-Salvagny.",
     },
     {
       q: "Accompagnez-vous les professions libérales lentillois ?",
@@ -64,8 +64,8 @@ export const LENTILLY_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Lentilly, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (25 min).",
+      q: "Comment se déroule une mission Axion-IA.com à Lentilly ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

@@ -118,7 +118,7 @@ describe("VideoObject", () => {
 
   it("mention IA ajoutée à la description", () => {
     expect(String(objetVideo(video({ iaVoixGeneree: true })).description)).toMatch(
-      /Voix de synthèse générée par IA\.$/,
+      /Voix de synthèse\.$/,
     );
     expect(String(objetVideo(video()).description)).not.toMatch(/IA\./);
   });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINTE_LIVRADE_SUR_LOT_COPY: VilleCopy = {
   pitchFr:
-    "Sainte-Livrade-sur-Lot (47), commune de 6 541 habitants dans le Lot-et-Garonne, est un bourg dynamique de la vallée du Lot, entre Villeneuve-sur-Lot et Agen. Son économie repose sur un tissu de TPE agricoles et maraîchères, PME agroalimentaires, commerces de proximité, artisans BTP et services. Axion-IA couvre les activités professionnelles du bassin.",
+    "Sainte-Livrade-sur-Lot (47), commune de 6 541 habitants dans le Lot-et-Garonne, est un bourg dynamique de la vallée du Lot, entre Villeneuve-sur-Lot et Agen. Son économie repose sur un tissu de TPE agricoles et maraîchères, PME agroalimentaires, commerces de proximité, artisans BTP et services. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Sainte-Livrade-sur-Lot (47), commune de 6 541 habitants dans le Lot-et-Garonne, est un bourg dynamique de la vallée du Lot, entre Villeneuve-sur-Lot et Agen. Son économie repose sur un tissu de TPE agricoles et maraîchères, PME agroalimentaires, commerces de proximité, artisans BTP et services. Axion-IA couvre les activités professionnelles du bassin.",
+    "Sainte-Livrade-sur-Lot (47), commune de 6 541 habitants dans le Lot-et-Garonne, est un bourg dynamique de la vallée du Lot, entre Villeneuve-sur-Lot et Agen. Son économie repose sur un tissu de TPE agricoles et maraîchères, PME agroalimentaires, commerces de proximité, artisans BTP et services. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Livrade-sur-Lot (47). Nous accompagnons TPE et PME de la vallée du Lot : exploitations agricoles et maraîchères, entreprises agroalimentaires, commerçants, artisans et professions libérales du bassin livradais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Livrade-sur-Lot (47). Nous accompagnons TPE et PME de la vallée du Lot : exploitations agricoles et maraîchères, entreprises agroalimentaires, commerçants, artisans et professions libérales du bassin livradais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Livrade-sur-Lot (47). Nous accompagnons TPE et PME de la vallée du Lot : exploitations agricoles et maraîchères, entreprises agroalimentaires, commerçants, artisans et professions libérales du bassin livradais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Livrade-sur-Lot (47). Nous accompagnons TPE et PME de la vallée du Lot : exploitations agricoles et maraîchères, entreprises agroalimentaires, commerçants, artisans et professions libérales du bassin livradais. Audit sur place sur mesure.",
   ecosystemFr:
     "Sainte-Livrade-sur-Lot est un bourg de la vallée du Lot, entre Villeneuve-sur-Lot (10 min) et Agen (25 min). Son économie s'appuie sur les filières agricoles (maraîchage, arboriculture, pruneaux d'Agen), l'agroalimentaire, le commerce de proximité, l'artisanat BTP et les services. La commune bénéficie de la plaine alluviale fertile du Lot, moteur de l'activité agricole locale.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINTE_LIVRADE_SUR_LOT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sainte-Livrade-sur-Lot ?",
-      a: "Oui, Axion-IA intervient à Sainte-Livrade-sur-Lot et dans toute la vallée du Lot (Villeneuve-sur-Lot, Casseneuil, Bias, Penne-d'Agenais). Consultants accessibles via Agen (gare TGV, 25 min).",
+      q: "Axion-IA.com intervient-il à Sainte-Livrade-sur-Lot ?",
+      a: "Oui, Axion-IA.com intervient à Sainte-Livrade-sur-Lot et dans toute la vallée du Lot (Villeneuve-sur-Lot, Casseneuil, Bias, Penne-d'Agenais).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Sainte-Livrade-sur-Lot  ?",
@@ -65,7 +65,7 @@ export const SAINTE_LIVRADE_SUR_LOT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sainte-Livrade-sur-Lot ?",
-      a: "Nos consultants interviennent sur site à Sainte-Livrade-sur-Lot et dans la vallée du Lot, directement sur votre exploitation ou dans votre entreprise. Nous intervenons partout en France, sur place ou à distance. Sainte-Livrade est à 25 min d'Agen par la D911.",
+      a: "Nos consultants interviennent sur site à Sainte-Livrade-sur-Lot et dans la vallée du Lot, directement sur votre exploitation ou dans votre entreprise. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

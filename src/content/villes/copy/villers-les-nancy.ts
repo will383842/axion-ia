@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLERS_LES_NANCY_COPY: VilleCopy = {
   pitchFr:
-    "Villers-lès-Nancy (54), commune résidentielle de l'agglomération nancéienne en Meurthe-et-Moselle, accueille le campus de la faculté des sciences de l'Université de Lorraine et le parc de Brabois. Tissu TPE/PME services, recherche, santé de proximité, commerces, artisans. Axion-IA accompagne entreprises et indépendants.",
+    "Villers-lès-Nancy (54), commune résidentielle de l'agglomération nancéienne en Meurthe-et-Moselle, accueille le campus de la faculté des sciences de l'Université de Lorraine et le parc de Brabois. Tissu TPE/PME services, recherche, santé de proximité, commerces, artisans. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Villers-lès-Nancy (54), commune résidentielle de l'agglomération nancéienne en Meurthe-et-Moselle, accueille le campus de la faculté des sciences de l'Université de Lorraine et le parc de Brabois. Tissu TPE/PME services, recherche, santé de proximité, commerces, artisans. Axion-IA accompagne entreprises et indépendants.",
+    "Villers-lès-Nancy (54), commune résidentielle de l'agglomération nancéienne en Meurthe-et-Moselle, accueille le campus de la faculté des sciences de l'Université de Lorraine et le parc de Brabois. Tissu TPE/PME services, recherche, santé de proximité, commerces, artisans. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-lès-Nancy (54). Nous accompagnons tous types d'activités : TPE/PME du campus Brabois, chercheurs et labos universitaires, professions de santé, commerces de proximité et artisans villarois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-lès-Nancy (54). Nous accompagnons tous types d'activités : TPE/PME du campus Brabois, chercheurs et labos universitaires, professions de santé, commerces de proximité et artisans villarois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-lès-Nancy (54). Nous accompagnons tous types d'activités : TPE/PME du campus Brabois, chercheurs et labos universitaires, professions de santé, commerces de proximité et artisans villarois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-lès-Nancy (54). Nous accompagnons tous types d'activités : TPE/PME du campus Brabois, chercheurs et labos universitaires, professions de santé, commerces de proximité et artisans villarois.",
   ecosystemFr:
     "Villers-lès-Nancy est une commune résidentielle de l'agglomération Nancy dotée du campus faculté des sciences (Université de Lorraine), du Technopôle Brabois et de zones d'activités tertiaires. Tissu TPE/PME recherche, santé, services aux entreprises, commerces, artisanat.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const VILLERS_LES_NANCY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villers-lès-Nancy et agglo Nancy ?",
-      a: "Oui, Axion-IA intervient à Villers-lès-Nancy et toute la métropole du Grand Nancy (Nancy centre, Vandœuvre-lès-Nancy, Laxou, Maxéville, Saint-Max). Consultants via gare Nancy-Ville TGV Est.",
+      q: "Axion-IA.com intervient-il à Villers-lès-Nancy et agglo Nancy ?",
+      a: "Oui, Axion-IA.com intervient à Villers-lès-Nancy et toute la métropole du Grand Nancy (Nancy centre, Vandœuvre-lès-Nancy, Laxou, Maxéville, Saint-Max).",
     },
     {
       q: "Travaillez-vous avec les labos et chercheurs du campus Brabois ?",

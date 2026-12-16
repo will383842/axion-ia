@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/cas-concrets/${slug}`,
-    title: `${c.title} · Axion-IA`,
+    title: `${c.title} · Axion-IA.com`,
     description: c.excerpt,
   });
 }
@@ -89,8 +89,6 @@ export default async function CaseStudyPage({ params }: Props) {
       articleSection: isFr ? cs.industry : cs.industryEn,
       keywords: [cs.industry, cs.industryEn, cs.size ?? ""].filter(Boolean),
     }),
-    aiGenerated: true,
-    additionalType: "https://schema.org/AIGeneratedContent",
   };
 
   // Audit E-E-A-T 2026-06-22 (P0) — Review JSON-LD RETIRÉ.
@@ -177,7 +175,7 @@ export default async function CaseStudyPage({ params }: Props) {
       {/* P3 QW-5 — AuthorByline E-E-A-T (KB-10). */}
       <Container className="max-w-3xl">
         <AuthorByline
-          authorName={isFr ? "Équipe Axion-IA" : "Axion-IA team"}
+          authorName={isFr ? "Équipe Axion-IA.com" : "Axion-IA.com team"}
           publishedAt={new Date("2026-05-01")}
           locale={loc}
         />

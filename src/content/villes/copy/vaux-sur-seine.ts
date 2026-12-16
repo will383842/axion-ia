@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VAUX_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Vaux-sur-Seine (78), commune résidentielle des Yvelines en bord de Seine, entre Meulan et Triel-sur-Seine. Cadre verdoyant prisé, tissu de TPE artisans et commerçants, PME de services, professions libérales, immobilier et activités liées au fleuve. Axion-IA y travaille avec les organisations du territoire.",
+    "Vaux-sur-Seine (78), commune résidentielle des Yvelines en bord de Seine, entre Meulan et Triel-sur-Seine. Cadre verdoyant prisé, tissu de TPE artisans et commerçants, PME de services, professions libérales, immobilier et activités liées au fleuve. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Vaux-sur-Seine (78), commune résidentielle des Yvelines en bord de Seine, entre Meulan et Triel-sur-Seine. Cadre verdoyant prisé, tissu de TPE artisans et commerçants, PME de services, professions libérales, immobilier et activités liées au fleuve. Axion-IA y travaille avec les organisations du territoire.",
+    "Vaux-sur-Seine (78), commune résidentielle des Yvelines en bord de Seine, entre Meulan et Triel-sur-Seine. Cadre verdoyant prisé, tissu de TPE artisans et commerçants, PME de services, professions libérales, immobilier et activités liées au fleuve. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaux-sur-Seine (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services, professions libérales, agences immobilières et entreprises des bords de Seine entre Meulan et Triel. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaux-sur-Seine (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services, professions libérales, agences immobilières et entreprises des bords de Seine entre Meulan et Triel. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaux-sur-Seine (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services, professions libérales, agences immobilières et entreprises des bords de Seine entre Meulan et Triel. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaux-sur-Seine (78). Nous accompagnons TPE et PME : artisans et commerçants, PME de services, professions libérales, agences immobilières et entreprises des bords de Seine entre Meulan et Triel. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "Vaux-sur-Seine est une commune résidentielle des Yvelines en bord de Seine, entre Meulan-en-Yvelines et Triel-sur-Seine. Cadre verdoyant et calme prisé des familles. Tissu économique : TPE artisans bâtiment, commerces de proximité, PME de services, professions libérales, immobilier. Communes voisines : Meulan-en-Yvelines, Évecquemont, Triel-sur-Seine, Hardricourt.",
@@ -48,8 +48,8 @@ export const VAUX_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vaux-sur-Seine ?",
-      a: "Oui, Axion-IA intervient à Vaux-sur-Seine et sur les bords de Seine ouest (Meulan, Les Mureaux, Poissy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vaux-sur-Seine ?",
+      a: "Oui, Axion-IA.com intervient à Vaux-sur-Seine et sur les bords de Seine ouest (Meulan, Les Mureaux, Poissy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Vaux-sur-Seine  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const VAUX_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vaux-sur-Seine ?",
-      a: "Vaux-sur-Seine est desservie par le Transilien J (gare de Vaux-sur-Seine) et l'A13.",
+      a: "Une mission à Vaux-sur-Seine démarre par un échange de cadrage, puis se déroule sur site ou à distance, avec des livrables remis et documentés.",
     },
   ],
 };

@@ -1,5 +1,5 @@
 /**
- * « Un prospect passe en client lorsqu'un devis est signé » (décision de Will, 2026-11-04).
+ * « Un prospect passe en client lorsqu'un devis est accepté » (accepté dans la console, ou signé par les deux parties) (décision de Will, 2026-11-04).
  *
  * Appelé par chacun des trois écrivains de `statut: "accepte"` sur un devis (signature intégrale
  * d'une pièce, webhook DocuSeal, acceptation depuis la console), APRÈS le COMMIT de leur

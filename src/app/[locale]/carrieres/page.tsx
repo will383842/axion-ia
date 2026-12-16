@@ -29,7 +29,7 @@ import { ServiceHero } from "@/components/sections/ServiceHero";
 import { HUB_VILLES } from "@/content/recrutement/satellites";
 
 // 40 villes affichées en badges (info, pas de pages thin) : les 40 hubs T1+T2
-// (population ≥ 100 000), Grenoble (siège) inclus.
+// (population ≥ 100 000).
 const CAREER_CITIES: ReadonlyArray<string> = [...HUB_VILLES.map((v) => v.nameFr)];
 import {
   buildProductMetadata,
@@ -40,6 +40,7 @@ import {
 import { listPublishedJobOffers } from "@/lib/careers/job-offers";
 import { WORKMODE_LABELS, isNew, salaryLabel } from "@/lib/careers/format";
 import { OffersEmbedPromo } from "@/components/careers/OffersEmbedPromo";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 
 export const revalidate = 3600;
 
@@ -54,9 +55,11 @@ export async function generateMetadata({
   const base = await buildProductMetadata({
     locale: locale as Locale,
     path: "/carrieres",
-    title: isFr ? "Carrières · rejoindre Axion-IA.com" : "Careers · join Axion-IA.com",
+    title: isFr
+      ? "Emploi start-up IA : nos offres ouvertes · Axion-IA.com"
+      : "Careers · join Axion-IA.com",
     description: isFr
-      ? "Rejoignez Axion-IA.com, le cabinet IA opérationnel. Découvrez nos offres d'emploi et postulez en quelques minutes — sur site, hybride ou remote, partout en France."
+      ? "Axion-IA.com, start-up française de l’IA en entreprise, recrute. Voyez les postes ouverts et postulez sur le site, ou envoyez une candidature spontanée."
       : "Join Axion-IA.com, the operational AI firm. Browse our open positions and apply in minutes — on-site, hybrid or remote across France.",
   });
   // FR-only : EN désactivé → noindex explicite (ceinture + bretelles avec le 301).
@@ -101,7 +104,7 @@ export default async function CarrieresHubPage({
   const itemList = buildItemListJsonLd({
     locale: loc,
     path: "/carrieres",
-    name: isFr ? "Offres d'emploi Axion-IA.com" : "Axion-IA.com job openings",
+    name: isFr ? "Offres d’emploi Axion-IA.com" : "Axion-IA.com job openings",
     items: offers.map((o, i) => ({
       url: `${SITE_URL}/${loc}/carrieres/${o.slug}`,
       name: isFr ? o.titleFr : o.titleEn,
@@ -137,7 +140,7 @@ export default async function CarrieresHubPage({
           locale: loc,
           path: "/carrieres",
           id: `${SITE_URL}/${loc}/carrieres#webpage`,
-          name: isFr ? "Carrières · Axion-IA.com" : "Careers · Axion-IA.com",
+          name: isFr ? "Emploi start-up IA · Axion-IA.com" : "Careers · Axion-IA.com",
           speakable: { selectors: ["h1", "[data-speakable]"] },
         })}
       />
@@ -151,12 +154,8 @@ export default async function CarrieresHubPage({
             ? `Offres d'emploi · ${all.length} poste${all.length > 1 ? "s" : ""} ouvert${all.length > 1 ? "s" : ""} 🚀`
             : `Job openings · ${all.length} open role${all.length > 1 ? "s" : ""} 🚀`
         }
-        title={
-          isFr
-            ? "Nous recrutons — venez construire l'IA qui change"
-            : "We're hiring — build the AI that"
-        }
-        titleEm={isFr ? "vraiment le quotidien des boîtes" : "actually changes how companies work"}
+        title={isFr ? "Emploi start-up IA :" : "We're hiring — build the AI that"}
+        titleEm={isFr ? "rejoignez Axion-IA.com" : "actually changes how companies work"}
         description={isFr ? EMPLOYER_BRAND.heroIntroFr : EMPLOYER_BRAND.heroIntroEn}
         ctas={
           <>
@@ -267,7 +266,7 @@ export default async function CarrieresHubPage({
         </Container>
       </Section>
 
-      {/* Ancrage — siège et bureaux à Grenoble */}
+      {/* Ancrage — équipe en remote/hybride, partout en France */}
       <Section tone="sand">
         <Container>
           <p className="text-terracotta text-sm font-semibold tracking-wide uppercase">
@@ -460,8 +459,8 @@ export default async function CarrieresHubPage({
           </h2>
           <p className="text-fg-muted mt-3 max-w-3xl">
             {isFr
-              ? "Notre siège et nos bureaux sont à Grenoble (Isère) ; beaucoup de postes sont en remote ou hybride, et nos formateurs interviennent par secteur partout en France. On accueille des talents un peu partout :"
-              : "Our head office and offices are in Grenoble (Isère); many roles are remote or hybrid, and our trainers work by sector across France. We welcome talent all over:"}
+              ? "Beaucoup de postes sont en remote ou hybride, et nos formateurs interviennent par secteur. On accueille des talents un peu partout :"
+              : "Many roles are remote or hybrid, and our trainers work by sector across France. We welcome talent all over:"}
           </p>
           {/* Disponibilité des postes — discret (décision de Will, 2026-10-11) :
               les annonces constituent un vivier, et la page le dit. */}
@@ -471,14 +470,13 @@ export default async function CarrieresHubPage({
               : "We are preparing our next hires: every application is reviewed and kept for when the role opens."}
           </p>
           <ul className="mt-5 flex flex-wrap gap-2" role="list">
-            {CAREER_CITIES.map((city) => {
-              const isHq = city === "Grenoble";
+            {CAREER_CITIES.filter((city) => city !== "Grenoble").map((city) => {
               return (
                 <li
                   key={city}
-                  className={`rounded-full border px-3 py-1 text-sm ${isHq ? "border-terracotta bg-terracotta/10 font-medium" : "border-border text-fg-muted"}`}
+                  className="border-border text-fg-muted rounded-full border px-3 py-1 text-sm"
                 >
-                  {isHq ? `🏔️ ${city}` : city}
+                  {city}
                 </li>
               );
             })}
@@ -644,6 +642,7 @@ export default async function CarrieresHubPage({
           </div>
         </Container>
       </Section>
+      <BlocAvisCollaborateurs />
     </>
   );
 }

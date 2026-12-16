@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BEAUVAIS_COPY: VilleCopy = {
   pitchFr:
-    "Beauvais (60), préfecture de l'Oise au nord de l'Île-de-France, conjugue un héritage gothique célèbre (cathédrale Saint-Pierre, au chœur le plus haut du monde) avec une économie tournée vers l'agroalimentaire, l'aéroport Beauvais-Tillé (plateforme low-cost majeure, Ryanair) et la logistique. Son tissu repose d'abord sur les TPE — artisans BTP, commerçants, professions libérales — puis sur des PME industrielles, agroalimentaires et de services aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME beauvaisiennes pour intégrer l'intelligence artificielle dans leurs opérations, des plus modestes ateliers aux PME structurées de l'agglomération de l'Oise.",
+    "Beauvais (60), préfecture de l'Oise au nord de l'Île-de-France, conjugue un héritage gothique célèbre (cathédrale Saint-Pierre, au chœur le plus haut du monde) avec une économie tournée vers l'agroalimentaire, l'aéroport Beauvais-Tillé (plateforme low-cost majeure, Ryanair) et la logistique. Son tissu repose d'abord sur les TPE — artisans BTP, commerçants, professions libérales — puis sur des PME industrielles, agroalimentaires et de services aux entreprises. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME beauvaisiennes pour intégrer l'intelligence artificielle dans leurs opérations, des plus modestes ateliers aux PME structurées de l'agglomération de l'Oise.",
   pitchEn:
-    "Beauvais (60), préfecture de l'Oise au nord de l'Île-de-France, conjugue un héritage gothique célèbre (cathédrale Saint-Pierre, au chœur le plus haut du monde) avec une économie tournée vers l'agroalimentaire, l'aéroport Beauvais-Tillé (plateforme low-cost majeure, Ryanair) et la logistique. Son tissu repose d'abord sur les TPE — artisans BTP, commerçants, professions libérales — puis sur des PME industrielles, agroalimentaires et de services aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME beauvaisiennes pour intégrer l'intelligence artificielle dans leurs opérations, des plus modestes ateliers aux PME structurées de l'agglomération de l'Oise.",
+    "Beauvais (60), préfecture de l'Oise au nord de l'Île-de-France, conjugue un héritage gothique célèbre (cathédrale Saint-Pierre, au chœur le plus haut du monde) avec une économie tournée vers l'agroalimentaire, l'aéroport Beauvais-Tillé (plateforme low-cost majeure, Ryanair) et la logistique. Son tissu repose d'abord sur les TPE — artisans BTP, commerçants, professions libérales — puis sur des PME industrielles, agroalimentaires et de services aux entreprises. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME beauvaisiennes pour intégrer l'intelligence artificielle dans leurs opérations, des plus modestes ateliers aux PME structurées de l'agglomération de l'Oise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beauvais (60). Nous accompagnons en priorité les TPE puis les PME beauvaisiennes : artisans BTP, commerçants, professions libérales, PME agroalimentaires, industrielles, logistiques (proximité aéroport Beauvais-Tillé) et services aux entreprises. Diagnostic, formation et implémentation sur site, ROI mesurable, grille tarifaire publique. Les ETI restent accompagnées à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beauvais (60). Nous accompagnons en priorité les TPE puis les PME beauvaisiennes : artisans BTP, commerçants, professions libérales, PME agroalimentaires, industrielles, logistiques (proximité aéroport Beauvais-Tillé) et services aux entreprises. Diagnostic, formation et implémentation sur site, ROI mesurable, grille tarifaire publique. Les ETI restent accompagnées à la marge.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beauvais (60). Nous accompagnons en priorité les TPE puis les PME beauvaisiennes : artisans BTP, commerçants, professions libérales, PME agroalimentaires, industrielles, logistiques (proximité aéroport Beauvais-Tillé) et services aux entreprises. Diagnostic, formation et implémentation sur site, ROI mesurable, grille tarifaire publique. Les ETI restent accompagnées à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beauvais (60). Nous accompagnons en priorité les TPE puis les PME beauvaisiennes : artisans BTP, commerçants, professions libérales, PME agroalimentaires, industrielles, logistiques (proximité aéroport Beauvais-Tillé) et services aux entreprises. Diagnostic, formation et implémentation sur site, ROI mesurable, grille tarifaire publique. Les ETI restent accompagnées à la marge.",
   seoHook: "agroalimentaire & logistique aéroport",
   ecosystemFr:
-    "Beauvais, préfecture de l'Oise, structure son économie autour de l'aéroport Beauvais-Tillé (hub low-cost Ryanair, source d'activités logistiques et de services), de l'agroalimentaire et d'une longue tradition manufacturière, dont la tapisserie historique. Le tissu est avant tout composé de TPE — artisans BTP, commerçants, professions libérales — complétées par des PME industrielles, agroalimentaires et logistiques. Zones d'activités du Haut-Villé et de Ther. Axion-IA cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
+    "Beauvais, préfecture de l'Oise, structure son économie autour de l'aéroport Beauvais-Tillé (hub low-cost Ryanair, source d'activités logistiques et de services), de l'agroalimentaire et d'une longue tradition manufacturière, dont la tapisserie historique. Le tissu est avant tout composé de TPE — artisans BTP, commerçants, professions libérales — complétées par des PME industrielles, agroalimentaires et logistiques. Zones d'activités du Haut-Villé et de Ther. Axion-IA.com cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
   ecosystemEn:
-    "Beauvais, préfecture de l'Oise, structure son économie autour de l'aéroport Beauvais-Tillé (hub low-cost Ryanair, source d'activités logistiques et de services), de l'agroalimentaire et d'une longue tradition manufacturière, dont la tapisserie historique. Le tissu est avant tout composé de TPE — artisans BTP, commerçants, professions libérales — complétées par des PME industrielles, agroalimentaires et logistiques. Zones d'activités du Haut-Villé et de Ther. Axion-IA cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
+    "Beauvais, préfecture de l'Oise, structure son économie autour de l'aéroport Beauvais-Tillé (hub low-cost Ryanair, source d'activités logistiques et de services), de l'agroalimentaire et d'une longue tradition manufacturière, dont la tapisserie historique. Le tissu est avant tout composé de TPE — artisans BTP, commerçants, professions libérales — complétées par des PME industrielles, agroalimentaires et logistiques. Zones d'activités du Haut-Villé et de Ther. Axion-IA.com cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
   distancesFr:
     "Aéroport Beauvais-Tillé à 4 km (hub low-cost Ryanair). Paris à 1h15 (A16). Gare de Beauvais vers Paris-Nord en 1h15. Amiens à 50 min. Rouen à 1h15. Compiègne à 50 min.",
   distancesEn:
@@ -53,7 +53,7 @@ export const BEAUVAIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit à Beauvais des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique à dominante agritech et agroéquipement unique en France : la plus grande usine de tracteurs d'Europe (Massey Ferguson / AGCO, Centre d'Excellence de ~54 ha, plus de 2 500 salariés, export vers 70 pays), les transmissions GIMA, l'éditeur de logiciels agricoles Isagri (né en 1983 au sein de l'ISAB, devenu UniLaSalle, ~1 000 personnes au siège beauvaisien), l'école d'ingénieurs UniLaSalle et son laboratoire d'open innovation AgriLab, le tout fédéré par le pôle territorial « Innovation, Agritech et Numérique agricole » du Beauvaisis. Nous servons d'abord les TPE et PME de l'Oise — constructeurs et sous-traitants d'agroéquipement, coopératives et négoces agricoles, PME agroalimentaires (Nestlé Grand Froid / Froneri, Paris Caramels), industrie (Spontex, Biocodex), logistique de l'aéroport Beauvais-Tillé, artisans BTP et commerçants — avec du code sur mesure, hébergé en Europe et conforme RGPD.",
+        hero: "Axion-IA.com conçoit à Beauvais des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique à dominante agritech et agroéquipement unique en France : la plus grande usine de tracteurs d'Europe (Massey Ferguson / AGCO, Centre d'Excellence de ~54 ha, plus de 2 500 salariés, export vers 70 pays), les transmissions GIMA, l'éditeur de logiciels agricoles Isagri (né en 1983 au sein de l'ISAB, devenu UniLaSalle, ~1 000 personnes au siège beauvaisien), l'école d'ingénieurs UniLaSalle et son laboratoire d'open innovation AgriLab, le tout fédéré par le pôle territorial « Innovation, Agritech et Numérique agricole » du Beauvaisis. Nous servons d'abord les TPE et PME de l'Oise — constructeurs et sous-traitants d'agroéquipement, coopératives et négoces agricoles, PME agroalimentaires (Nestlé Grand Froid / Froneri, Paris Caramels), industrie (Spontex, Biocodex), logistique de l'aéroport Beauvais-Tillé, artisans BTP et commerçants — avec du code sur mesure, hébergé en Europe et conforme RGPD.",
         whyHere: [
           "Capitale française du machinisme agricole : nous concevons des plateformes pour les constructeurs et sous-traitants d'agroéquipement de l'écosystème Massey Ferguson / AGCO et GIMA — portails de configuration et de pièces détachées, catalogues techniques multilingues (l'usine de Beauvais exporte vers 70 pays), espaces concessionnaires et SAV augmentés par l'IA.",
           "Terre d'édition de logiciels agricoles : dans le sillage d'Isagri (fondé à Beauvais en 1983, ~1 000 personnes au siège), nous accompagnons coopératives, négoces et éditeurs agricoles de l'Oise sur des produits SaaS IA-native — recherche sémantique sur la documentation agronomique, agents conversationnels pour exploitants, copilotes de saisie pour conseillers de terrain.",
@@ -110,7 +110,7 @@ export const BEAUVAIS_COPY: VilleCopy = {
             price: "Programme plateforme multi-sites",
             sizeLabel: "Grande entreprise",
             detail:
-              "Pour les grands constructeurs et groupes industriels implantés à Beauvais : programme plateforme à l'échelle export (70 pays), gouvernance IA centralisée, intégrations avancées et équipe dédiée Axion-IA.",
+              "Pour les grands constructeurs et groupes industriels implantés à Beauvais : programme plateforme à l'échelle export (70 pays), gouvernance IA centralisée, intégrations avancées et équipe dédiée Axion-IA.com.",
           },
         ],
         faq: [
@@ -132,14 +132,14 @@ export const BEAUVAIS_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai obtient-on un devis et travaillez-vous dans tout l'Oise ?",
-            a: "Devis à partir de 24 à 48 h selon la complexité. Nous intervenons à Beauvais et dans tout le sud de l'Oise (Compiègne, Creil, Clermont), avec un kick-off sur site dans vos locaux — usine, bureau d'études, atelier agroalimentaire ou entrepôt de l'Éco-Parc de Beauvais-Tillé. Nous intervenons partout en France, sur place ou à distance.",
+            a: "Devis à partir de 24 à 48 h selon la complexité. Nous intervenons à Beauvais et dans tout le sud de l'Oise (Compiègne, Creil, Clermont), dans vos locaux — usine, bureau d'études, atelier agroalimentaire ou entrepôt de l'Éco-Parc de Beauvais-Tillé, sur place ou à distance.",
           },
         ],
         guarantees:
           "Devis à partir de 24 à 48 h selon la complexité, sur grille tarifaire publique. Code sur mesure et modèles IA livrés sans verrou éditeur : vos équipes — ou tout intégrateur des Hauts-de-France — peuvent reprendre la maintenance. Sites et plateformes pensés UX/UI mobile et desktop, e-commerce multi-CMS, dans le respect du budget de performance Web Vitals. Hébergement en Europe et conformité RGPD par défaut, DPO sur demande. Vos données — références pièces de l'écosystème agroéquipement, fiches produits agroalimentaires, documentation agronomique — restent intégralement chez vous, en UE.",
       },
       en: {
-        hero: "In Beauvais, Axion-IA builds AI-augmented websites and SaaS platforms for an economic fabric whose agritech and farm-equipment focus is unique in France: Europe's largest tractor plant (Massey Ferguson / AGCO, ~54 ha Centre of Excellence, over 2,500 staff, exporting to 70 countries), GIMA transmissions, the agricultural software publisher Isagri (founded in 1983 within ISAB, now UniLaSalle, ~1,000 people at its Beauvais HQ), the UniLaSalle engineering school and its AgriLab open-innovation lab, all federated by the Beauvaisis territorial hub 'Innovation, Agritech and Agricultural Digital'. We serve first the micro-businesses and SMEs of the Oise — farm-equipment makers and subcontractors, agricultural cooperatives and traders, agri-food SMEs (Nestlé Grand Froid / Froneri, Paris Caramels), industry (Spontex, Biocodex), Beauvais-Tillé airport logistics, building trades and retailers — with custom code, hosted in Europe and GDPR-compliant.",
+        hero: "In Beauvais, Axion-IA.com builds AI-augmented websites and SaaS platforms for an economic fabric whose agritech and farm-equipment focus is unique in France: Europe's largest tractor plant (Massey Ferguson / AGCO, ~54 ha Centre of Excellence, over 2,500 staff, exporting to 70 countries), GIMA transmissions, the agricultural software publisher Isagri (founded in 1983 within ISAB, now UniLaSalle, ~1,000 people at its Beauvais HQ), the UniLaSalle engineering school and its AgriLab open-innovation lab, all federated by the Beauvaisis territorial hub 'Innovation, Agritech and Agricultural Digital'. We serve first the micro-businesses and SMEs of the Oise — farm-equipment makers and subcontractors, agricultural cooperatives and traders, agri-food SMEs (Nestlé Grand Froid / Froneri, Paris Caramels), industry (Spontex, Biocodex), Beauvais-Tillé airport logistics, building trades and retailers — with custom code, hosted in Europe and GDPR-compliant.",
         whyHere: [
           "French capital of farm machinery: we build platforms for the equipment makers and subcontractors of the Massey Ferguson / AGCO and GIMA ecosystem — configuration and spare-parts portals, multilingual technical catalogues (the Beauvais plant exports to 70 countries), dealer and after-sales spaces augmented by AI.",
           "A land of agricultural software publishing: in the wake of Isagri (founded in Beauvais in 1983, ~1,000 people at HQ), we support cooperatives, traders and agricultural publishers in the Oise on AI-native SaaS products — semantic search over agronomic documentation, conversational agents for farmers, data-entry copilots for field advisers.",
@@ -196,7 +196,7 @@ export const BEAUVAIS_COPY: VilleCopy = {
             price: "Multi-site platform program",
             sizeLabel: "Large enterprise",
             detail:
-              "For the large manufacturers and industrial groups based in Beauvais: an export-scale platform program (70 countries), centralized AI governance, advanced integrations and a dedicated Axion-IA team.",
+              "For the large manufacturers and industrial groups based in Beauvais: an export-scale platform program (70 countries), centralized AI governance, advanced integrations and a dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -218,7 +218,7 @@ export const BEAUVAIS_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and do you cover the whole Oise?",
-            a: "Quote from 24 to 48 hours depending on complexity. We work in Beauvais and across the southern Oise (Compiègne, Creil, Clermont), with an on-site kick-off at your premises — plant, design office, agri-food workshop or Éco-Parc de Beauvais-Tillé warehouse. We work across France, on site or remotely; Beauvais is reachable via the A16.",
+            a: "Quote from 24 to 48 hours depending on complexity. We work in Beauvais and across the southern Oise (Compiègne, Creil, Clermont), with an on-site kick-off at your premises — plant, design office, agri-food workshop or Éco-Parc de Beauvais-Tillé warehouse. Axion-IA.com works anywhere in France, on site or remotely.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const BEAUVAIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beauvais et dans l'Oise ?",
-      a: "Oui, Axion-IA intervient à Beauvais et dans tout le sud de l'Oise (Compiègne à 50 min, Creil, Clermont). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Beauvais et dans l'Oise ?",
+      a: "Oui. Nous intervenons à Beauvais et dans tout le sud de l'Oise (Compiègne, Creil, Clermont), sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans beauvaisiens ?",

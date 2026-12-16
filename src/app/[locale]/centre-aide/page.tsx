@@ -29,11 +29,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/centre-aide",
-    title: locale === "fr" ? "Centre d'aide · Axion-IA" : "Help center · Axion-IA",
+    title:
+      locale === "fr"
+        ? "Centre d’aide : audit, formation, projet · Axion-IA.com"
+        : "Help center · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Centre d'aide Axion-IA : guides pratiques, tutoriels et réponses concrètes pour préparer un audit IA, cadrer une intervention et bien utiliser nos services."
-        : "Axion-IA help center: practical guides, tutorials, user support.",
+        ? "Réponses pratiques : préparer une intervention, comprendre un audit IA. Facturation et TVA, sécurité des données, livraison : une page par question."
+        : "Axion-IA.com help center: practical guides, tutorials, user support.",
     alternates: { fr: "/centre-aide", en: "/help" },
   });
 }
@@ -85,7 +88,7 @@ export default async function HelpCenter({ params }: Props) {
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: isFr ? "Articles d'aide Axion-IA" : "Axion-IA help articles",
+    name: isFr ? "Articles d'aide Axion-IA.com" : "Axion-IA.com help articles",
     itemListElement: helpArticles.map((article, index) => ({
       "@type": "ListItem",
       position: index + 1,
@@ -97,7 +100,7 @@ export default async function HelpCenter({ params }: Props) {
   const helpWebPageJsonLd = buildWebPageJsonLd({
     locale: loc,
     path: "/centre-aide",
-    name: isFr ? "Centre d'aide · Axion-IA" : "Help center · Axion-IA",
+    name: isFr ? "Centre d'aide · Axion-IA.com" : "Help center · Axion-IA.com",
     speakable: { selectors: ["[data-aeo='help-intro']"] },
   });
 
@@ -120,7 +123,7 @@ export default async function HelpCenter({ params }: Props) {
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? "Trouver une réponse " : "Find a quick "}
+                {isFr ? "Centre d’aide : trouver une réponse " : "Find a quick "}
                 <span
                   className="text-terracotta mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
@@ -133,7 +136,7 @@ export default async function HelpCenter({ params }: Props) {
                 className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
               >
                 {isFr
-                  ? "Articles groupés par thématique. Chaque question ouvre sur sa propre page indexable. 6 grandes familles couvrent l'essentiel."
+                  ? "Le centre d’aide d’Axion-IA.com répond aux questions pratiques sur un projet IA : préparer une intervention, comprendre un audit, la mise en place, la facturation et la TVA, la sécurité des données et la livraison. Chaque question a sa propre page, rangée dans une famille de thèmes."
                   : "Articles grouped by topic. Each question opens on its own indexable page. 6 main families cover the essentials."}
               </p>
             </div>
@@ -142,8 +145,8 @@ export default async function HelpCenter({ params }: Props) {
               className="hero-schema"
               ariaLabel={
                 isFr
-                  ? "Schéma : centre d'aide Axion-IA organisé en 6 thématiques principales (démarrer, souveraineté, coûts & ROI, cas d'usage, formation, intégration)."
-                  : "Diagram: Axion-IA help center organised into 6 main topics (get started, sovereignty, costs & ROI, use cases, training, integration)."
+                  ? "Schéma : centre d'aide Axion-IA.com organisé en 6 thématiques principales (démarrer, souveraineté, coûts & ROI, cas d'usage, formation, intégration)."
+                  : "Diagram: Axion-IA.com help center organised into 6 main topics (get started, sovereignty, costs & ROI, use cases, training, integration)."
               }
             />
           </div>
@@ -166,7 +169,7 @@ export default async function HelpCenter({ params }: Props) {
               }
               alt={
                 isFr
-                  ? "Rayonnages d'une bibliothèque garnie de livres, éclairés à la lumière du jour."
+                  ? "Pièce aux étagères de bois garnies de livres et d'objets, avec une lampe allumée et un canapé en cuir rouge"
                   : "Library shelves filled with books, lit by daylight."
               }
             />

@@ -7,6 +7,7 @@ import {
   enregistrerRepriseAction,
   resilierApporteurAction,
 } from "@/features/apporteurs-reseau/actions-commissions";
+import { RenvoiNotificationResiliation } from "./RenvoiNotificationResiliation";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import type { SoldeNegatif } from "@/features/apporteurs-reseau/solde-negatif";
 
@@ -27,7 +28,9 @@ export function CumulVigilance({ v }: { v: VigilanceFiche }) {
   const pct = Math.min(100, Math.round((v.cumulCents / v.seuilCents) * 100));
   return (
     <AdminCard as="section">
-      <h2 className="mb-[var(--space-admin-2)] font-semibold">Cumul vers {euros(v.seuilCents)}</h2>
+      <h2 className="mb-[var(--space-admin-2)] font-semibold">
+        Commissions cumulées, jusqu&apos;à {euros(v.seuilCents)}
+      </h2>
       <p className="mb-[var(--space-admin-2)]">
         <strong>{euros(v.cumulCents)}</strong> sur {euros(v.seuilCents)} ({pct} %)
       </p>
@@ -51,15 +54,29 @@ export function CumulVigilance({ v }: { v: VigilanceFiche }) {
   );
 }
 
+const CARTE_SENSIBLE =
+  "mb-[var(--space-admin-3)] rounded border-2 border-[color:var(--color-admin-accent)] p-[var(--space-admin-3)]";
+
 export function FinDeVie({
   apporteurId,
   signe,
+  resiliationNotifiee,
   versees,
   retour,
   erreur,
 }: {
   apporteurId: string;
   signe: boolean;
+  /** Résiliation déjà notifiée (dates formatées) : remplace le formulaire. */
+  resiliationNotifiee?:
+    | {
+        notifieeLe: string;
+        effetLe: string;
+        emailNotifEnvoye?: boolean;
+        emailNotifEnAttente?: boolean;
+      }
+    | null
+    | undefined;
   versees: readonly CommissionVerseeFiche[];
   retour?: string | undefined;
   erreur?: string | undefined;
@@ -69,23 +86,29 @@ export function FinDeVie({
       <h2 className="mb-[var(--space-admin-3)] font-semibold">Fin de contrat et reprise</h2>
       {retour ? (
         <p
+          id="retour-fin-de-vie"
           role="status"
-          className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-success)]"
+          className="admin-alert admin-alert-success mb-[var(--space-admin-3)] scroll-mt-[var(--space-admin-6)]"
         >
           {retour}
         </p>
       ) : null}
       {erreur ? (
         <p
+          id="retour-fin-de-vie"
           role="alert"
-          className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-destructive)]"
+          className="admin-alert admin-alert-error mb-[var(--space-admin-3)] scroll-mt-[var(--space-admin-6)]"
         >
           {erreur}
         </p>
       ) : null}
 
+      <p className="mb-[var(--space-admin-3)] font-medium text-[color:var(--color-admin-accent)]">
+        Zone sensible : les deux actions ci-dessous engagent le contrat ou les montants.
+      </p>
+
       {versees.length > 0 ? (
-        <details className="mb-[var(--space-admin-3)]">
+        <details className={CARTE_SENSIBLE} data-zone-sensible="reprise">
           <summary className="cursor-pointer font-medium">Enregistrer une reprise</summary>
           <p className="my-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
             Après un avoir ou un remboursement qui suit un versement (art. 4.5) : une ligne
@@ -98,7 +121,7 @@ export function FinDeVie({
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <label className="flex flex-col gap-1">
               Commission versée concernée
-              <select name="commissionId" required className="admin-input" defaultValue="">
+              <select name="commissionId" required className="admin-select" defaultValue="">
                 <option value="" disabled>
                   Choisir…
                 </option>
@@ -140,26 +163,80 @@ export function FinDeVie({
         </details>
       ) : null}
 
-      {signe ? (
-        <details id="resiliation">
+      {signe && resiliationNotifiee ? (
+        <div id="resiliation" className={CARTE_SENSIBLE}>
+          Résiliation notifiée le {resiliationNotifiee.notifieeLe}, effet le{" "}
+          {resiliationNotifiee.effetLe}. Le contrat reste signé jusqu&apos;à la veille au soir.
+          {resiliationNotifiee.emailNotifEnvoye === false ? (
+            resiliationNotifiee.emailNotifEnAttente ? (
+              <span className="mt-[var(--space-admin-2)] block">
+                <strong>L&apos;e-mail de notification attend une validation</strong> dans la
+                corbeille des e-mails : l&apos;apporteur n&apos;est pas encore prévenu par e-mail
+                tant qu&apos;elle n&apos;est pas approuvée. Rien à renvoyer.
+              </span>
+            ) : (
+              <RenvoiNotificationResiliation apporteurId={apporteurId} />
+            )
+          ) : null}
+        </div>
+      ) : signe ? (
+        <details id="resiliation" className={CARTE_SENSIBLE} data-zone-sensible="resiliation">
           <summary className="cursor-pointer font-medium">Résilier le contrat</summary>
           <p className="my-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-            Les attributions en cours prennent fin (les commandes déjà signées restent couvertes),
-            le lien personnel est révoqué et les rappels s&apos;arrêtent. Les commissions déjà
-            acquises restent dues : elles sont facturées et virées comme les autres.
+            La résiliation se fait en deux temps : on enregistre la notification écrite, puis le
+            contrat prend fin à la date d&apos;effet (en 11.1, 30 jours après la notification, le
+            jour de la notification n&apos;étant pas compté : notifiée le 1er décembre, effet le 1er
+            janvier à 00 h ; tout de suite en 11.2 et 12.5, la mise en demeure devant dater de plus
+            de 15 jours, son jour non compté). L&apos;apporteur reçoit un e-mail à chaque temps. À
+            la prise d&apos;effet, les attributions en cours prennent fin ; les commandes signées
+            avant restent couvertes et les commissions acquises sont facturées et virées comme les
+            autres.
           </p>
           <form
             action={resilierApporteurAction}
             className="flex flex-col gap-[var(--space-admin-2)]"
           >
             <input type="hidden" name="apporteurId" value={apporteurId} />
+            <label className="flex flex-col gap-1">
+              Qui résilie ?
+              <select name="initiative" required defaultValue="societe" className="admin-select">
+                <option value="societe">Axion IA</option>
+                <option value="apporteur">L&apos;apporteur, par écrit</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              Fondement
+              <select name="fondement" required defaultValue="11.1" className="admin-select">
+                <option value="11.1">
+                  11.1 : résiliation avec préavis de 30 jours, sans motif
+                </option>
+                <option value="11.2">
+                  11.2 : inexécution, après mise en demeure (effet immédiat, motif obligatoire)
+                </option>
+                <option value="12.5">
+                  12.5 : fin de plein droit (radiation, décès…) (effet immédiat, motif obligatoire)
+                </option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              Date de la notification écrite
+              <input type="date" name="notifieeLe" required className="admin-input" />
+            </label>
+            <label className="flex flex-col gap-1">
+              Date de la mise en demeure (11.2 seulement)
+              <input type="date" name="miseEnDemeureLe" className="admin-input" />
+            </label>
+            <label className="flex flex-col gap-1">
+              Motif (11.2 et 12.5 seulement, laisser vide en 11.1)
+              <textarea name="motif" rows={3} maxLength={1000} className="admin-textarea" />
+            </label>
             <label className="flex items-center gap-[var(--space-admin-2)]">
               <input type="checkbox" name="confirmer" value="oui" required />
               Je confirme la résiliation de ce contrat.
             </label>
             <div>
               <button type="submit" className="admin-button-secondary">
-                Résilier
+                Notifier la résiliation
               </button>
             </div>
           </form>

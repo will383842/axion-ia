@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRIGNOLES_COPY: VilleCopy = {
   pitchFr:
-    "Brignoles (83), sous-préfecture du Var et capitale historique de la bauxite, compte près de 17 850 habitants. Pôle administratif et économique du centre-Var, zones d'activités industrielles, tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA couvre les activités professionnelles du bassin.",
+    "Brignoles (83), sous-préfecture du Var et capitale historique de la bauxite, compte près de 17 850 habitants. Pôle administratif et économique du centre-Var, zones d'activités industrielles, tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Brignoles (83), sous-préfecture du Var et capitale historique de la bauxite, compte près de 17 850 habitants. Pôle administratif et économique du centre-Var, zones d'activités industrielles, tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA couvre les activités professionnelles du bassin.",
+    "Brignoles (83), sous-préfecture du Var et capitale historique de la bauxite, compte près de 17 850 habitants. Pôle administratif et économique du centre-Var, zones d'activités industrielles, tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brignoles (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles centre-Var, professions libérales, exploitations viticoles Côtes de Provence et services administratifs.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brignoles (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles centre-Var, professions libérales, exploitations viticoles Côtes de Provence et services administratifs.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brignoles (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles centre-Var, professions libérales, exploitations viticoles Côtes de Provence et services administratifs.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brignoles (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles centre-Var, professions libérales, exploitations viticoles Côtes de Provence et services administratifs.",
   seoHook: "industrielles zones & viticulture côtes",
   ecosystemFr:
     "Brignoles est la sous-préfecture et le pôle économique du centre-Var, héritière d'une histoire bauxitière, aujourd'hui dynamisée par ses zones d'activités, son tissu industriel et viticole Côtes de Provence. PME, TPE et commerces. Toulon à 45 min, Aix-en-Provence à 45 min, A8 directe.",
@@ -48,8 +48,8 @@ export const BRIGNOLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Brignoles et dans le centre-Var ?",
-      a: "Oui, Axion-IA intervient à Brignoles et dans tout le centre-Var (Saint-Maximin, Tourves, Le Luc, Vidauban). Consultants sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Brignoles et dans le centre-Var ?",
+      a: "Oui, Axion-IA.com intervient à Brignoles et dans tout le centre-Var (Saint-Maximin, Tourves, Le Luc, Vidauban). Consultants sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME industrielles de Brignoles ?",
@@ -65,7 +65,7 @@ export const BRIGNOLES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Brignoles ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, atelier, usine, domaine viticole ou cabinet. A8 directe.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels, atelier, usine, domaine viticole ou cabinet.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CESSY_COPY: VilleCopy = {
   pitchFr:
-    "Cessy (01), commune du pays de Gex dans l'Ain, vit au rythme de l'économie frontalière de Genève et de la proximité du CERN. Son tissu mêle PME tertiaires, TPE artisanales du BTP, commerces de proximité et nombreux travailleurs indépendants frontaliers. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME gessiennes pour automatiser leurs processus et déployer une IA sobre, souveraine et multilingue.",
+    "Cessy (01), commune du pays de Gex dans l'Ain, vit au rythme de l'économie frontalière de Genève et de la proximité du CERN. Son tissu mêle PME tertiaires, TPE artisanales du BTP, commerces de proximité et nombreux travailleurs indépendants frontaliers. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME gessiennes pour automatiser leurs processus et déployer une IA sobre, souveraine et multilingue.",
   pitchEn:
-    "Cessy (01), commune du pays de Gex dans l'Ain, vit au rythme de l'économie frontalière de Genève et de la proximité du CERN. Son tissu mêle PME tertiaires, TPE artisanales du BTP, commerces de proximité et nombreux travailleurs indépendants frontaliers. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME gessiennes pour automatiser leurs processus et déployer une IA sobre, souveraine et multilingue.",
+    "Cessy (01), commune du pays de Gex dans l'Ain, vit au rythme de l'économie frontalière de Genève et de la proximité du CERN. Son tissu mêle PME tertiaires, TPE artisanales du BTP, commerces de proximité et nombreux travailleurs indépendants frontaliers. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME gessiennes pour automatiser leurs processus et déployer une IA sobre, souveraine et multilingue.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cessy (01, Ain), dans le pays de Gex. Nous accompagnons en priorité les TPE, puis les PME : PME tertiaires tournées vers l'économie frontalière de Genève, TPE artisanales du BTP, commerçants, cabinets de services et indépendants gessiens. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations conformes RGPD, multilingues FR/EN/DE et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cessy (01, Ain), dans le pays de Gex. Nous accompagnons en priorité les TPE, puis les PME : PME tertiaires tournées vers l'économie frontalière de Genève, TPE artisanales du BTP, commerçants, cabinets de services et indépendants gessiens. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations conformes RGPD, multilingues FR/EN/DE et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cessy (01, Ain), dans le pays de Gex. Nous accompagnons en priorité les TPE, puis les PME : PME tertiaires tournées vers l'économie frontalière de Genève, TPE artisanales du BTP, commerçants, cabinets de services et indépendants gessiens. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations conformes RGPD, multilingues FR/EN/DE et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cessy (01, Ain), dans le pays de Gex. Nous accompagnons en priorité les TPE, puis les PME : PME tertiaires tournées vers l'économie frontalière de Genève, TPE artisanales du BTP, commerçants, cabinets de services et indépendants gessiens. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations conformes RGPD, multilingues FR/EN/DE et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "économie frontalière & tertiaire Gex",
   ecosystemFr:
     "Cessy s'inscrit dans le pays de Gex, territoire dynamisé par la frontière suisse, le bassin d'emploi de Genève et la proximité du CERN. L'économie y est tirée par les services aux travailleurs frontaliers, une forte croissance résidentielle, des PME tertiaires et un artisanat du BTP très actif porté par l'expansion immobilière. Les commerces de proximité de Gex, Ferney-Voltaire et Saint-Genis-Pouilly complètent un tissu de TPE et PME tourné vers une clientèle internationale et bilingue.",
@@ -52,8 +52,8 @@ export const CESSY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cessy et dans le pays de Gex ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Cessy et de tout le pays de Gex (Gex à 5 min, Ferney-Voltaire, Saint-Genis-Pouilly, Divonne). Genève centre est à 15 min.",
+      q: "Axion-IA.com intervient-il à Cessy et dans le pays de Gex ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Cessy et de tout le pays de Gex (Gex, Ferney-Voltaire, Saint-Genis-Pouilly, Divonne). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Travaillez-vous avec l'économie frontalière de Genève ?",
@@ -69,7 +69,7 @@ export const CESSY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cessy ?",
-      a: "Lyon est à 1h30 par l'A40, Genève à 15 min. Nous nous déplaçons sur site à Cessy.",
+      a: "Nous nous déplaçons sur site à Cessy.",
     },
     {
       q: "Proposez-vous un accompagnement individuel pour les dirigeants ?",

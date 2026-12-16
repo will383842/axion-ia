@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_SOLER_COPY: VilleCopy = {
   pitchFr:
-    "Le Soler (66), commune résidentielle en périphérie sud de Perpignan sur la vallée de la Têt, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces, zones d'activités, agriculture. Axion-IA y mène ses missions auprès des organisations locales de l'agglomération perpignanaise.",
+    "Le Soler (66), commune résidentielle en périphérie sud de Perpignan sur la vallée de la Têt, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces, zones d'activités, agriculture. Axion-IA.com y mène ses missions auprès des organisations locales de l'agglomération perpignanaise.",
   pitchEn:
-    "Le Soler (66), commune résidentielle en périphérie sud de Perpignan sur la vallée de la Têt, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces, zones d'activités, agriculture. Axion-IA y mène ses missions auprès des organisations locales de l'agglomération perpignanaise.",
+    "Le Soler (66), commune résidentielle en périphérie sud de Perpignan sur la vallée de la Têt, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME tertiaires, commerces, zones d'activités, agriculture. Axion-IA.com y mène ses missions auprès des organisations locales de l'agglomération perpignanaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Soler (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Soler (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Soler (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Soler (66). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, agriculteurs, indépendants et professions libérales de l'agglo Perpignan sud.",
   seoHook: "vallée têt",
   ecosystemFr:
     "Le Soler est une commune résidentielle dynamique au sud de Perpignan, en bordure de la Têt. Intégrée à Perpignan Méditerranée Métropole. Zones d'activités, PME tertiaires, TPE artisanat BTP, agriculture (arboriculture, maraîchage), commerces de proximité.",
@@ -48,8 +48,8 @@ export const LE_SOLER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Soler et dans l'agglo Perpignan sud ?",
-      a: "Oui, Axion-IA intervient au Soler et toute l'agglo Perpignan sud (Toulouges à 5 min, Canohès, Pollestres, Thuir à 8 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il au Soler et dans l'agglo Perpignan sud ?",
+      a: "Oui, Axion-IA.com intervient au Soler et dans toute l'agglo Perpignan sud (Toulouges, Canohès, Pollestres, Thuir), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires périurbaines ?",
@@ -65,7 +65,7 @@ export const LE_SOLER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Soler ?",
-      a: "Nos consultants interviennent depuis Perpignan (10 min). Missions sur site dans votre bureau, atelier ou exploitation. Visio possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre bureau, atelier ou exploitation. Visio possible.",
     },
   ],
 };

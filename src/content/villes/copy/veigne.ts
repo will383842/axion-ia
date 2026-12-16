@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VEIGNE_COPY: VilleCopy = {
   pitchFr:
-    "Veigné (37), commune de la vallée de l'Indre au sud de Tours, offre un cadre résidentiel prisé entre Montbazon et Tours Métropole. Tissu TPE artisans BTP, commerçants, PME de services, professions libérales et entreprises périurbaines. Proximité directe des châteaux de la Loire (Azay-le-Rideau, Chenonceau). Axion-IA couvre les activités professionnelles du bassin.",
+    "Veigné (37), commune de la vallée de l'Indre au sud de Tours, offre un cadre résidentiel prisé entre Montbazon et Tours Métropole. Tissu TPE artisans BTP, commerçants, PME de services, professions libérales et entreprises périurbaines. Proximité directe des châteaux de la Loire (Azay-le-Rideau, Chenonceau). Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Veigné (37), commune de la vallée de l'Indre au sud de Tours, offre un cadre résidentiel prisé entre Montbazon et Tours Métropole. Tissu TPE artisans BTP, commerçants, PME de services, professions libérales et entreprises périurbaines. Proximité directe des châteaux de la Loire (Azay-le-Rideau, Chenonceau). Axion-IA couvre les activités professionnelles du bassin.",
+    "Veigné (37), commune de la vallée de l'Indre au sud de Tours, offre un cadre résidentiel prisé entre Montbazon et Tours Métropole. Tissu TPE artisans BTP, commerçants, PME de services, professions libérales et entreprises périurbaines. Proximité directe des châteaux de la Loire (Azay-le-Rideau, Chenonceau). Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Veigné (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services, professions libérales, indépendants, prestataires touristiques vallée de l'Indre et entreprises sud-tourangelles.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Veigné (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services, professions libérales, indépendants, prestataires touristiques vallée de l'Indre et entreprises sud-tourangelles.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Veigné (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services, professions libérales, indépendants, prestataires touristiques vallée de l'Indre et entreprises sud-tourangelles.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Veigné (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services, professions libérales, indépendants, prestataires touristiques vallée de l'Indre et entreprises sud-tourangelles.",
   seoHook: "artisanat second & services tertiaire",
   ecosystemFr:
     "Veigné est une commune résidentielle attractive de la vallée de l'Indre, entre Montbazon et Tours. Sa position périurbaine attire des actifs de l'agglomération tourangelle. Proximité des châteaux de la Loire (Azay-le-Rideau à 20 min, Chenonceau à 30 min). Tissu TPE artisans BTP, commerçants de proximité, PME de services, professions libérales et acteurs du tourisme vert vallée Indre.",
@@ -48,8 +48,8 @@ export const VEIGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Veigné et vallée de l'Indre ?",
-      a: "Oui, Axion-IA intervient à Veigné et dans toute la vallée de l'Indre sud-tourangelle (Montbazon, Monts, Artannes-sur-Indre, Esvres, Truyes), ainsi que dans Tours Métropole. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Veigné et vallée de l'Indre ?",
+      a: "Oui, Axion-IA.com intervient à Veigné et dans toute la vallée de l'Indre sud-tourangelle (Montbazon, Monts, Artannes-sur-Indre, Esvres, Truyes), ainsi que dans Tours Métropole. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE et artisans à Veigné ?",
@@ -64,8 +64,8 @@ export const VEIGNE_COPY: VilleCopy = {
       a: "L'audit sur place propose un tarif d'entrée accessible. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible sous 5 jours ouvrés après validation.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Veigné ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement local possible (Montbazon, vallée Indre).",
+      q: "Comment se passe une mission Axion-IA.com à Veigné ?",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

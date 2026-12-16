@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_BARTHELEMY_D_ANJOU_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Barthélemy-d'Anjou (49), commune dynamique à l'est d'Angers, concentre d'importantes zones d'activités économiques et près de 10 000 habitants. Axion-IA y intervient pour tous types d'activités : PME tertiaires, logistique, commerce, artisanat et services aux entreprises.",
+    "Saint-Barthélemy-d'Anjou (49), commune dynamique à l'est d'Angers, concentre d'importantes zones d'activités économiques et près de 10 000 habitants. Axion-IA.com y intervient pour tous types d'activités : PME tertiaires, logistique, commerce, artisanat et services aux entreprises.",
   pitchEn:
-    "Saint-Barthélemy-d'Anjou (49), commune dynamique à l'est d'Angers, concentre d'importantes zones d'activités économiques et près de 10 000 habitants. Axion-IA y intervient pour tous types d'activités : PME tertiaires, logistique, commerce, artisanat et services aux entreprises.",
+    "Saint-Barthélemy-d'Anjou (49), commune dynamique à l'est d'Angers, concentre d'importantes zones d'activités économiques et près de 10 000 habitants. Axion-IA.com y intervient pour tous types d'activités : PME tertiaires, logistique, commerce, artisanat et services aux entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Barthélemy-d'Anjou (49). Nous accompagnons les TPE, PME et entreprises des zones d'activités bartholoméennes dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Barthélemy-d'Anjou (49). Nous accompagnons les TPE, PME et entreprises des zones d'activités bartholoméennes dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Barthélemy-d'Anjou (49). Nous accompagnons les TPE, PME et entreprises des zones d'activités bartholoméennes dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Tarifs publics.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Barthélemy-d'Anjou (49). Nous accompagnons les TPE, PME et entreprises des zones d'activités bartholoméennes dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. Tarifs publics.",
   seoHook: "services aux & logistique transport",
   ecosystemFr:
     "Saint-Barthélemy-d'Anjou est un pôle économique majeur de l'est angevin avec ses zones d'activités (ZA de la Baumette, Parc d'activités Saint-Barthélemy). Tissu dense de PME tertiaires, logistique, commerce de gros, services aux entreprises et sièges sociaux régionaux. Proximité immédiate Angers Loire Métropole.",
@@ -48,8 +48,8 @@ export const SAINT_BARTHELEMY_D_ANJOU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Barthélemy-d'Anjou ?",
-      a: "Oui, Axion-IA intervient à Saint-Barthélemy-d'Anjou et dans toutes les zones d'activités est-angevines (Trélazé, Verrières-en-Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Saint-Barthélemy-d'Anjou ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Barthélemy-d'Anjou et dans toutes les zones d'activités est-angevines (Trélazé, Verrières-en-Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Tarifs audit IA à Saint-Barthélemy-d'Anjou  : quel budget prévoir ?",
@@ -61,7 +61,7 @@ export const SAINT_BARTHELEMY_D_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Saint-Barthélemy-d'Anjou ?",
-      a: "Axion-IA accompagne tous types d'activités à Saint-Barthélemy-d'Anjou : PME tertiaires, logistique, commerce de gros, distribution, artisanat BTP et services aux entreprises. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Saint-Barthélemy-d'Anjou : PME tertiaires, logistique, commerce de gros, distribution, artisanat BTP et services aux entreprises. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission IA dans les zones d'activités ?",

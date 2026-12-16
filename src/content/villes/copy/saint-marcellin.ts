@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARCELLIN_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Marcellin (38), ville du Bas-Dauphiné en Isère, donne son nom au fromage AOP Saint-Marcellin (petit fromage à pâte molle). Tissu PME industrielles, fromageries artisanales, TPE artisans BTP, agriculture périphérique (élevage laitier) et commerces. Axion-IA y déploie son expertise pour toutes les organisations du Sud Grésivaudan.",
+    "Saint-Marcellin (38), ville du Bas-Dauphiné en Isère, donne son nom au fromage AOP Saint-Marcellin (petit fromage à pâte molle). Tissu PME industrielles, fromageries artisanales, TPE artisans BTP, agriculture périphérique (élevage laitier) et commerces. Axion-IA.com y déploie son expertise pour toutes les organisations du Sud Grésivaudan.",
   pitchEn:
-    "Saint-Marcellin (38), ville du Bas-Dauphiné en Isère, donne son nom au fromage AOP Saint-Marcellin (petit fromage à pâte molle). Tissu PME industrielles, fromageries artisanales, TPE artisans BTP, agriculture périphérique (élevage laitier) et commerces. Axion-IA y déploie son expertise pour toutes les organisations du Sud Grésivaudan.",
+    "Saint-Marcellin (38), ville du Bas-Dauphiné en Isère, donne son nom au fromage AOP Saint-Marcellin (petit fromage à pâte molle). Tissu PME industrielles, fromageries artisanales, TPE artisans BTP, agriculture périphérique (élevage laitier) et commerces. Axion-IA.com y déploie son expertise pour toutes les organisations du Sud Grésivaudan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcellin (38). Nous accompagnons tous types d'activités : fromageries artisanales AOP Saint-Marcellin, agriculteurs/éleveurs laitiers, PME industrielles Sud Grésivaudan, TPE artisans BTP, commerçants, indépendants et services aux entreprises du Bas-Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcellin (38). Nous accompagnons tous types d'activités : fromageries artisanales AOP Saint-Marcellin, agriculteurs/éleveurs laitiers, PME industrielles Sud Grésivaudan, TPE artisans BTP, commerçants, indépendants et services aux entreprises du Bas-Dauphiné.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcellin (38). Nous accompagnons tous types d'activités : fromageries artisanales AOP Saint-Marcellin, agriculteurs/éleveurs laitiers, PME industrielles Sud Grésivaudan, TPE artisans BTP, commerçants, indépendants et services aux entreprises du Bas-Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Marcellin (38). Nous accompagnons tous types d'activités : fromageries artisanales AOP Saint-Marcellin, agriculteurs/éleveurs laitiers, PME industrielles Sud Grésivaudan, TPE artisans BTP, commerçants, indépendants et services aux entreprises du Bas-Dauphiné.",
   seoHook: "saint-marcellin fromageries & élevage laitier",
   ecosystemFr:
     "Saint-Marcellin est ville-centre du Bas-Dauphiné (Sud Grésivaudan, vallée de l'Isère), connue pour le fromage AOP Saint-Marcellin et son AOC fromagère reconnue. Tissu d'éleveurs laitiers locaux, fromageries artisanales, PME industrielles périphériques, TPE artisans BTP, commerces. Position vers Vercors et plaine de l'Isère.",
@@ -48,8 +48,8 @@ export const SAINT_MARCELLIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Marcellin et Sud Grésivaudan ?",
-      a: "Oui, Axion-IA intervient à Saint-Marcellin et tout le Sud Grésivaudan (Vinay, Tullins, Saint-Sauveur, Chatte). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Marcellin et Sud Grésivaudan ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Marcellin et tout le Sud Grésivaudan (Vinay, Tullins, Saint-Sauveur, Chatte). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les fromageries AOP Saint-Marcellin ?",
@@ -65,7 +65,7 @@ export const SAINT_MARCELLIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin. Pour les multi-jours, hébergement local possible (hôtels Sud Grésivaudan).",
+      a: "Sur place ou à distance, selon votre besoin.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FECAMP_COPY: VilleCopy = {
   pitchFr:
-    "Fécamp (76), commune littorale de Seine-Maritime, est un port de pêche historique connu pour la liqueur Bénédictine et ses falaises de la Côte d'Albâtre. Tissu TPE artisans, PME agroalimentaires et maritimes, commerces, tourisme côtier, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales du littoral cauchois.",
+    "Fécamp (76), commune littorale de Seine-Maritime, est un port de pêche historique connu pour la liqueur Bénédictine et ses falaises de la Côte d'Albâtre. Tissu TPE artisans, PME agroalimentaires et maritimes, commerces, tourisme côtier, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales du littoral cauchois.",
   pitchEn:
-    "Fécamp (76), commune littorale de Seine-Maritime, est un port de pêche historique connu pour la liqueur Bénédictine et ses falaises de la Côte d'Albâtre. Tissu TPE artisans, PME agroalimentaires et maritimes, commerces, tourisme côtier, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales du littoral cauchois.",
+    "Fécamp (76), commune littorale de Seine-Maritime, est un port de pêche historique connu pour la liqueur Bénédictine et ses falaises de la Côte d'Albâtre. Tissu TPE artisans, PME agroalimentaires et maritimes, commerces, tourisme côtier, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales du littoral cauchois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fécamp (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires et maritimes, acteurs tourisme littoral (Côte d'Albâtre), professions libérales, services du Pays de Caux. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fécamp (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires et maritimes, acteurs tourisme littoral (Côte d'Albâtre), professions libérales, services du Pays de Caux. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fécamp (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires et maritimes, acteurs tourisme littoral (Côte d'Albâtre), professions libérales, services du Pays de Caux. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fécamp (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires et maritimes, acteurs tourisme littoral (Côte d'Albâtre), professions libérales, services du Pays de Caux. Audit sur place sur mesure.",
   seoHook: "port de pêche, agroalimentaire & tourisme littoral",
   ecosystemFr:
     "Fécamp est un port de pêche historique de la Côte d'Albâtre en Pays de Caux. Industrie agroalimentaire (pêche, transformation), tourisme littoral (Palais Bénédictine, falaises), tissu TPE artisans BTP, commerces de centre-ville et professions libérales.",
@@ -48,8 +48,8 @@ export const FECAMP_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fécamp et Côte d'Albâtre ?",
-      a: "Oui, Axion-IA intervient à Fécamp et toute la Côte d'Albâtre (Étretat à 15 km, Yvetot, Saint-Valery-en-Caux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Fécamp et Côte d'Albâtre ?",
+      a: "Oui, Axion-IA.com intervient à Fécamp et sur toute la Côte d'Albâtre (Étretat, Yvetot, Saint-Valery-en-Caux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME de la filière pêche fécampoise ?",
@@ -65,7 +65,7 @@ export const FECAMP_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Fécamp ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Fécamp, comme partout en France, ou à distance.",
     },
   ],
 };

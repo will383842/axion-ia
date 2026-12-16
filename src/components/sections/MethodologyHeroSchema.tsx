@@ -1,6 +1,6 @@
 // Server Component — schéma visuel du hero /methodologie.
 // FLOW NARRATIF en 3 actes (variante AuditHeroSchema) adaptée à la
-// méthodologie Axion-IA en 4 étapes :
+// méthodologie Axion-IA.com en 4 étapes :
 //
 //   ACTE 1 — INPUT : votre entreprise telle qu'elle est aujourd'hui.
 //   ACTE 2 — PROCESSUS : 4 étapes méthodologiques (Identifier, Auditer,
@@ -54,7 +54,7 @@ export function MethodologyHeroSchema({
   className,
 }: MethodologyHeroSchemaProps): ReactNode {
   // 4 étapes méthodologiques — ce qu'on FAIT pendant un cycle complet
-  // Axion-IA (Identifier → Auditer → Implémenter → Mesurer).
+  // Axion-IA.com (Identifier → Auditer → Implémenter → Mesurer).
   const steps: ReadonlyArray<ProcessStep> = isFr
     ? [
         {
@@ -75,7 +75,7 @@ export function MethodologyHeroSchema({
         {
           icon: LineChart,
           title: "Mesurer",
-          detail: "ROI réel post-déploiement. Itération si besoin. Pas d'engagement long.",
+          detail: "Indicateurs de ROI remis pour mesurer vous-même. Pas d'engagement long.",
         },
       ]
     : [
@@ -97,7 +97,7 @@ export function MethodologyHeroSchema({
         {
           icon: LineChart,
           title: "Measure",
-          detail: "Real ROI post-deployment. Iterate if needed. No long-term lock-in.",
+          detail: "ROI indicators handed over so you can measure yourself. No long-term lock-in.",
         },
       ];
 

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_MULATIERE_COPY: VilleCopy = {
   pitchFr:
-    "La Mulatière (69), commune en banlieue sud immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position à la confluence Saône-Rhône (rive droite). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y intervient pour tous types d'activités du sud lyonnais.",
+    "La Mulatière (69), commune en banlieue sud immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position à la confluence Saône-Rhône (rive droite). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y intervient pour tous types d'activités du sud lyonnais.",
   pitchEn:
-    "La Mulatière (69), commune en banlieue sud immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position à la confluence Saône-Rhône (rive droite). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y intervient pour tous types d'activités du sud lyonnais.",
+    "La Mulatière (69), commune en banlieue sud immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position à la confluence Saône-Rhône (rive droite). Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y intervient pour tous types d'activités du sud lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Mulatière (69). Nous accompagnons tous types d'activités : PME tertiaires sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Mulatière (69). Nous accompagnons tous types d'activités : PME tertiaires sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Mulatière (69). Nous accompagnons tous types d'activités : PME tertiaires sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Mulatière (69). Nous accompagnons tous types d'activités : PME tertiaires sud lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires sud",
   ecosystemFr:
     "La Mulatière est intégrée à la Métropole de Lyon, en banlieue sud immédiate (confluence Saône-Rhône, rive droite). Tissu péri-urbain : PME tertiaires, TPE artisanat BTP, commerces de proximité, professions libérales.",
@@ -48,8 +48,8 @@ export const LA_MULATIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Mulatière et sud lyonnais ?",
-      a: "Oui, Axion-IA intervient à La Mulatière et tout le sud lyonnais (Oullins limitrophe, Sainte-Foy-lès-Lyon, Pierre-Bénite). Consultants depuis Lyon (10 min).",
+      q: "Axion-IA.com intervient-il à La Mulatière et sud lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à La Mulatière et tout le sud lyonnais (Oullins limitrophe, Sainte-Foy-lès-Lyon, Pierre-Bénite). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales mulatins ?",
@@ -64,8 +64,8 @@ export const LA_MULATIERE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à La Mulatière, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (10 min).",
+      q: "Comment se déroule une mission Axion-IA.com à La Mulatière ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

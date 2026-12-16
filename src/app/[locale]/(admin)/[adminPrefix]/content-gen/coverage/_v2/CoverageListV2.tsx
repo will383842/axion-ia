@@ -3,6 +3,8 @@
 // terminées/annulées sont masquées, retrouvables via l'onglet « Archivées ») +
 // pagination 25/page pour la scalabilité.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
+import { traduireErreurAction } from "@/server/actions/content-gen/_roles";
 import Link from "next/link";
 import { Pause, Play, PlayCircle, Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import {
@@ -38,15 +40,7 @@ import type {
   CoverageStatus,
   ServiceSector,
 } from "../../../../../../../../prisma/generated/client";
-
-// La colonne « Scope » affichait la valeur brute : national / region /
-// ville / multi.
-const PERIMETRE_LABELS: Record<string, string> = {
-  national: "National",
-  region: "Une région",
-  ville: "Une ville",
-  multi: "Plusieurs zones",
-};
+import { perimetreCampagneLabelFr } from "@/server/content-gen/shared/campaign-labels";
 
 const STATUS_LABELS_FR: Record<string, string> = {
   draft: "Brouillon",
@@ -97,32 +91,61 @@ interface Props {
 
 async function pauseRow(id: string) {
   "use server";
-  await pauseCampaign(id);
+  try {
+    await pauseCampaign(id);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 async function resumeRow(id: string) {
   "use server";
-  await resumeCampaign(id);
+  try {
+    await resumeCampaign(id);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 async function launchRow(id: string) {
   "use server";
-  await launchCampaign(id);
+  try {
+    await launchCampaign(id);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 async function archiveRow(id: string) {
   "use server";
-  await archiveCampaign(id);
+  try {
+    await archiveCampaign(id);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 async function unarchiveRow(id: string) {
   "use server";
-  await unarchiveCampaign(id);
+  try {
+    await unarchiveCampaign(id);
+    return { ok: true as const };
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 async function deleteRow(id: string) {
   "use server";
-  await deleteCampaignPermanently(id);
+  try {
+    return await deleteCampaignPermanently(id);
+  } catch (e) {
+    return { ok: false as const, message: traduireErreurAction(e) };
+  }
 }
 
 export async function CoverageListV2({
@@ -184,7 +207,7 @@ export async function CoverageListV2({
           <span className="admin-meta">—</span>
         ),
     },
-    { key: "scope", header: "Périmètre", cell: (r) => PERIMETRE_LABELS[r.scope] ?? r.scope },
+    { key: "scope", header: "Périmètre", cell: (r) => perimetreCampagneLabelFr(r.scope) },
     { key: "target", header: "Cible", cell: (r) => r.totalTargetCount },
     { key: "status", header: "Statut", cell: (r) => STATUS_LABELS_FR[r.status] ?? r.status },
     {
@@ -314,7 +337,7 @@ export async function CoverageListV2({
                 {r.archivedAt ? (
                   <>
                     {/* Campagne archivée → réactiver (désarchiver) ou supprimer. */}
-                    <form action={unarchiveRow.bind(null, r.id)} className="inline">
+                    <FormulaireAction action={unarchiveRow.bind(null, r.id)} className="inline">
                       <button
                         type="submit"
                         title="Réactiver (désarchiver)"
@@ -323,8 +346,8 @@ export async function CoverageListV2({
                       >
                         <ArchiveRestore size={16} />
                       </button>
-                    </form>
-                    <form action={deleteRow.bind(null, r.id)} className="inline">
+                    </FormulaireAction>
+                    <FormulaireAction action={deleteRow.bind(null, r.id)} className="inline">
                       <ConfirmSubmitButton
                         confirmMessage={`Supprimer DÉFINITIVEMENT la campagne « ${r.name} » ? Cette action est irréversible (la campagne ne pourra plus être réactivée). Ses jobs et articles publiés sont conservés.`}
                         title="Supprimer définitivement"
@@ -333,12 +356,12 @@ export async function CoverageListV2({
                       >
                         <Trash2 size={16} />
                       </ConfirmSubmitButton>
-                    </form>
+                    </FormulaireAction>
                   </>
                 ) : (
                   <>
                     {r.status === "running" ? (
-                      <form action={pauseRow.bind(null, r.id)} className="inline">
+                      <FormulaireAction action={pauseRow.bind(null, r.id)} className="inline">
                         <button
                           type="submit"
                           title="Mettre en pause"
@@ -347,9 +370,9 @@ export async function CoverageListV2({
                         >
                           <Pause size={16} />
                         </button>
-                      </form>
+                      </FormulaireAction>
                     ) : r.status === "paused" ? (
-                      <form action={resumeRow.bind(null, r.id)} className="inline">
+                      <FormulaireAction action={resumeRow.bind(null, r.id)} className="inline">
                         <button
                           type="submit"
                           title="Reprendre"
@@ -358,9 +381,9 @@ export async function CoverageListV2({
                         >
                           <Play size={16} />
                         </button>
-                      </form>
+                      </FormulaireAction>
                     ) : r.status === "draft" || r.status === "scheduled" ? (
-                      <form action={launchRow.bind(null, r.id)} className="inline">
+                      <FormulaireAction action={launchRow.bind(null, r.id)} className="inline">
                         <button
                           type="submit"
                           title="Lancer la campagne"
@@ -369,10 +392,10 @@ export async function CoverageListV2({
                         >
                           <PlayCircle size={16} />
                         </button>
-                      </form>
+                      </FormulaireAction>
                     ) : null}
                     {/* Archiver : masque la campagne de la vue par défaut (réversible). */}
-                    <form action={archiveRow.bind(null, r.id)} className="inline">
+                    <FormulaireAction action={archiveRow.bind(null, r.id)} className="inline">
                       <button
                         type="submit"
                         title="Archiver (masquer, réversible)"
@@ -381,8 +404,8 @@ export async function CoverageListV2({
                       >
                         <Archive size={16} />
                       </button>
-                    </form>
-                    <form action={deleteRow.bind(null, r.id)} className="inline">
+                    </FormulaireAction>
+                    <FormulaireAction action={deleteRow.bind(null, r.id)} className="inline">
                       <ConfirmSubmitButton
                         confirmMessage={`Supprimer DÉFINITIVEMENT la campagne « ${r.name} » ? Cette action est irréversible (la campagne ne pourra plus être réactivée). Ses jobs et articles publiés sont conservés. Pour la masquer temporairement, préférez « Archiver ».`}
                         title="Supprimer définitivement"
@@ -391,7 +414,7 @@ export async function CoverageListV2({
                       >
                         <Trash2 size={16} />
                       </ConfirmSubmitButton>
-                    </form>
+                    </FormulaireAction>
                   </>
                 )}
               </div>

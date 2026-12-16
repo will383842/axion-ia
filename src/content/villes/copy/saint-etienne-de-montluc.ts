@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ETIENNE_DE_MONTLUC_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Étienne-de-Montluc (44), commune du nord-ouest de Nantes Métropole en Loire-Atlantique, entre estuaire de la Loire et bocage, accueille TPE artisanales, commerces, PME tertiaires et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur du bassin nantais nord-ouest.",
+    "Saint-Étienne-de-Montluc (44), commune du nord-ouest de Nantes Métropole en Loire-Atlantique, entre estuaire de la Loire et bocage, accueille TPE artisanales, commerces, PME tertiaires et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur du bassin nantais nord-ouest.",
   pitchEn:
-    "Saint-Étienne-de-Montluc (44), commune du nord-ouest de Nantes Métropole en Loire-Atlantique, entre estuaire de la Loire et bocage, accueille TPE artisanales, commerces, PME tertiaires et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur du bassin nantais nord-ouest.",
+    "Saint-Étienne-de-Montluc (44), commune du nord-ouest de Nantes Métropole en Loire-Atlantique, entre estuaire de la Loire et bocage, accueille TPE artisanales, commerces, PME tertiaires et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur du bassin nantais nord-ouest.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Étienne-de-Montluc (44). Nous accompagnons les TPE, indépendants, PME tertiaires, commerçants et professions libérales du nord-ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Étienne-de-Montluc (44). Nous accompagnons les TPE, indépendants, PME tertiaires, commerçants et professions libérales du nord-ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Étienne-de-Montluc (44). Nous accompagnons les TPE, indépendants, PME tertiaires, commerçants et professions libérales du nord-ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Étienne-de-Montluc (44). Nous accompagnons les TPE, indépendants, PME tertiaires, commerçants et professions libérales du nord-ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   seoHook: "artisanat & services aux",
   ecosystemFr:
     "Saint-Étienne-de-Montluc est une commune périurbaine du nord-ouest nantais, entre estuaire de la Loire et bocage. Tissu TPE artisanales, commerces de centre-bourg, PME tertiaires, professions libérales. Gare TER desservie, accès rapide Nantes et Savenay.",
@@ -48,8 +48,8 @@ export const SAINT_ETIENNE_DE_MONTLUC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Étienne-de-Montluc ?",
-      a: "Oui, Axion-IA intervient à Saint-Étienne-de-Montluc et dans le nord-ouest nantais (Couëron, Savenay, Le Temple-de-Bretagne). Gare TER desservie. Couverture complète Loire-Atlantique, Nantes à 20 min.",
+      q: "Axion-IA.com intervient-il à Saint-Étienne-de-Montluc ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Étienne-de-Montluc et dans le nord-ouest nantais (Couëron, Savenay, Le Temple-de-Bretagne).",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Saint-Étienne-de-Montluc ?",
@@ -61,7 +61,7 @@ export const SAINT_ETIENNE_DE_MONTLUC_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Saint-Étienne-de-Montluc ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, directement dans vos locaux. Saint-Étienne-de-Montluc est desservie par la gare TER de la ligne Nantes-Saint-Nazaire, à 20 min de la gare de Nantes.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professions libérales ?",

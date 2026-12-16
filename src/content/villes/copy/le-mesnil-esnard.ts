@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const LE_MESNIL_ESNARD_COPY: VilleCopy = {
   pitchFr:
-    "Le Mesnil-Esnard (76), commune residentielle de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 8 180 habitants. Ville residentielle prisee a l'est de Rouen, elle accueille des professions liberales, des TPE de services, des commerces de proximite et des artisans. Axion-IA y intervient pour tous types d'activites.",
+    "Le Mesnil-Esnard (76), commune residentielle de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 8 180 habitants. Ville residentielle prisee a l'est de Rouen, elle accueille des professions liberales, des TPE de services, des commerces de proximite et des artisans. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Le Mesnil-Esnard (76), commune residentielle de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 8 180 habitants. Ville residentielle prisee a l'est de Rouen, elle accueille des professions liberales, des TPE de services, des commerces de proximite et des artisans. Axion-IA y intervient pour tous types d'activites.",
+    "Le Mesnil-Esnard (76), commune residentielle de l'agglomeration rouennaise en Seine-Maritime, reunit pres de 8 180 habitants. Ville residentielle prisee a l'est de Rouen, elle accueille des professions liberales, des TPE de services, des commerces de proximite et des artisans. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "professions liberales, services & residentiel",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-Esnard (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise est : medecins, avocats, commercants, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-Esnard (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise est : medecins, avocats, commercants, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-Esnard (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise est : medecins, avocats, commercants, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mesnil-Esnard (76). Nous accompagnons les TPE, PME et professions liberales de l'agglo rouennaise est : medecins, avocats, commercants, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Le Mesnil-Esnard est une commune residentielle prisee a l'est de Rouen, dans la Metropole Rouen Normandie. Tissu economique domine par les professions liberales, les TPE de services, les commerces de proximite et l'artisanat. Cadre de vie recherche, proximite immediate de Rouen.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LE_MESNIL_ESNARD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Mesnil-Esnard et dans l'agglo de Rouen ?",
-      a: "Oui, Axion-IA intervient au Mesnil-Esnard et dans toute la metropole rouennaise (Rouen, Bonsecours, Darnetal, Franqueville-Saint-Pierre). Consultants depuis Rouen (10 min) ou Paris (1h25).",
+      q: "Axion-IA.com intervient-il au Mesnil-Esnard et dans l'agglo de Rouen ?",
+      a: "Oui, Axion-IA.com intervient au Mesnil-Esnard et dans toute la metropole rouennaise (Rouen, Bonsecours, Darnetal, Franqueville-Saint-Pierre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les professions liberales du Mesnil-Esnard ?",

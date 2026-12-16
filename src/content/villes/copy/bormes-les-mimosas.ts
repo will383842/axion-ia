@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BORMES_LES_MIMOSAS_COPY: VilleCopy = {
   pitchFr:
-    "Bormes-les-Mimosas (83), village fleuri du littoral varois célèbre pour son mimosa, son village médiéval et la résidence d'été présidentielle du fort de Brégançon, structure un tissu de TPE viticulteurs, fleuristes-mimosa, restaurateurs et PME du tourisme haut de gamme. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Bormes-les-Mimosas (83), village fleuri du littoral varois célèbre pour son mimosa, son village médiéval et la résidence d'été présidentielle du fort de Brégançon, structure un tissu de TPE viticulteurs, fleuristes-mimosa, restaurateurs et PME du tourisme haut de gamme. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Bormes-les-Mimosas (83), village fleuri du littoral varois célèbre pour son mimosa, son village médiéval et la résidence d'été présidentielle du fort de Brégançon, structure un tissu de TPE viticulteurs, fleuristes-mimosa, restaurateurs et PME du tourisme haut de gamme. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Bormes-les-Mimosas (83), village fleuri du littoral varois célèbre pour son mimosa, son village médiéval et la résidence d'été présidentielle du fort de Brégançon, structure un tissu de TPE viticulteurs, fleuristes-mimosa, restaurateurs et PME du tourisme haut de gamme. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bormes-les-Mimosas (83). Nous accompagnons TPE viticulteurs Côtes de Provence, mimosistes, restaurateurs et PME du tourisme haut de gamme du littoral varois oriental. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bormes-les-Mimosas (83). Nous accompagnons TPE viticulteurs Côtes de Provence, mimosistes, restaurateurs et PME du tourisme haut de gamme du littoral varois oriental. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bormes-les-Mimosas (83). Nous accompagnons TPE viticulteurs Côtes de Provence, mimosistes, restaurateurs et PME du tourisme haut de gamme du littoral varois oriental. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bormes-les-Mimosas (83). Nous accompagnons TPE viticulteurs Côtes de Provence, mimosistes, restaurateurs et PME du tourisme haut de gamme du littoral varois oriental. Audit sur place sur mesure.",
   seoHook: "viticulture côtes & culture mimosa",
   ecosystemFr:
     "Bormes-les-Mimosas est une station classée tourisme et l'un des plus beaux villages fleuris de France. Économie tirée par la viticulture Côtes de Provence, la culture du mimosa (route du mimosa), le tourisme haut de gamme (port La Favière, plages, fort de Brégançon), la restauration et l'artisanat. Tissu de TPE/PME tourisme et patrimoine.",
@@ -48,8 +48,8 @@ export const BORMES_LES_MIMOSAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bormes-les-Mimosas et dans le golfe d'Hyères ?",
-      a: "Oui, Axion-IA intervient à Bormes-les-Mimosas et sur tout le littoral varois oriental (Le Lavandou, Hyères, La Londe-les-Maures, Cavalaire-sur-Mer, La Croix-Valmer).",
+      q: "Axion-IA.com intervient-il à Bormes-les-Mimosas et dans le golfe d'Hyères ?",
+      a: "Oui, Axion-IA.com intervient à Bormes-les-Mimosas et sur tout le littoral varois oriental (Le Lavandou, Hyères, La Londe-les-Maures, Cavalaire-sur-Mer, La Croix-Valmer).",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un domaine viticole à Bormes-les-Mimosas ?",

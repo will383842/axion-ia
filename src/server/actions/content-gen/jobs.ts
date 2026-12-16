@@ -8,6 +8,8 @@
 
 "use server";
 
+import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
+import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
 import * as Sentry from "@sentry/nextjs";
 
 import { Queue } from "bullmq";
@@ -19,6 +21,7 @@ import type {
   ContentType,
   ServiceSector,
 } from "../../../../prisma/generated/client";
+import { periodeVersBornes } from "@/server/content-gen/shared/jobs-period";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées : sans elles, les
 // files ad-hoc créées ici héritaient du défaut BullMQ (1 seule tentative).
@@ -27,6 +30,7 @@ import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options"
 // centralisé : la mutation DB n'a lieu qu'APRÈS la vérification d'un job en vol,
 // ce qui élimine la fenêtre « queued en DB, absent de Redis » (zombie).
 import { requeueContentGenJob } from "@/server/content-gen/recovery/backlog-recovery";
+import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 // Audit UX 2026-08-01 — colonne « Titre » sur la liste des jobs (repli sûr
 // tant que le job n'a pas fini de générer, cf. docblock `extractJobTitle`).
 import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
@@ -82,6 +86,8 @@ const JobsListFiltersSchema = z
     serviceSector: ServiceSectorSchema.optional(),
     anchorVilleSlug: z.string().min(1).max(120).optional(),
     search: z.string().max(500).optional(),
+    dateDebut: z.string().max(10).optional(),
+    dateFin: z.string().max(10).optional(),
     page: z.number().int().min(1).max(100_000).optional(),
   })
   .strict();
@@ -140,6 +146,9 @@ export interface JobsListFilters {
   readonly serviceSector?: ServiceSector;
   readonly anchorVilleSlug?: string;
   readonly search?: string;
+  /** Période (AAAA-MM-JJ, bornes incluses) sur la date de création. */
+  readonly dateDebut?: string;
+  readonly dateFin?: string;
   readonly page?: number;
 }
 
@@ -181,7 +190,9 @@ export async function listJobs(filters: JobsListFilters = {}): Promise<JobsListR
   // Sprint Final P1-3 — Zod runtime validation.
   JobsListFiltersSchema.parse(filters);
   const page = Math.max(1, filters.page ?? 1);
+  const periode = periodeVersBornes(filters.dateDebut, filters.dateFin);
   const where = {
+    ...(periode.gte || periode.lt ? { createdAt: periode } : {}),
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.contentType ? { contentType: filters.contentType } : {}),
     ...(filters.templateId ? { templateId: filters.templateId } : {}),
@@ -266,6 +277,7 @@ export async function retryJob(id: string): Promise<void> {
       where: { id },
       select: {
         id: true,
+        idempotencyKey: true,
         status: true,
         contentType: true,
         targetSearchIntent: true,
@@ -275,6 +287,21 @@ export async function retryJob(id: string): Promise<void> {
     });
     if (!dbJob) {
       throw new Error("job_introuvable : ce job n'existe pas (ou plus) en base.");
+    }
+    if (dbJob.idempotencyKey.startsWith(PREFIXE_CLE_PLAN_365)) {
+      throw new Error(
+        "plan365_non_rejouable_ici : les sujets du plan 365 se remettent en jeu depuis l'écran « Plan 365 » (cadence de 5 par jour, budget et raison visibles).",
+      );
+    }
+    if (estJobPorteur(dbJob)) {
+      throw new Error(
+        "porteur_non_rejouable : job porteur de la porte de coût, il ne porte aucune génération.",
+      );
+    }
+    if (estJobEssaiClaude({ inputPayload: dbJob.inputPayload })) {
+      throw new Error(
+        "essai_non_rejouable : brouillon d'essai Claude, il ne se rejoue jamais (le worker le publierait).",
+      );
     }
     if (dbJob.contentType === "landing_ville") {
       throw new Error(
@@ -405,7 +432,12 @@ export async function retryAllFailed(): Promise<number> {
     // requête : CLI-only, l'enqueue les refusait en silence tout en les comptant
     // comme « relancés » (compteur menteur) et en les laissant zombies.
     const failed = await prisma.contentGenJob.findMany({
-      where: { status: "failed", contentType: { not: "landing_ville" } },
+      where: {
+        status: "failed",
+        contentType: { not: "landing_ville" },
+        // Les sujets du plan 365 ont leur reprise (cadence de 5 par jour + budget) : jamais en rafale ici.
+        NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+      },
       select: {
         id: true,
         contentType: true,

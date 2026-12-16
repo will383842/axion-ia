@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHANTONNAY_COPY: VilleCopy = {
   pitchFr:
-    "Chantonnay (85), bourg important du bocage vendéen, compte plus de 8 500 habitants. Carrefour commercial entre La Roche-sur-Yon et Fontenay-le-Comte, tissu de TPE artisanales, PME industrielles et agroalimentaires, commerces, exploitations agricoles et services. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Chantonnay (85), bourg important du bocage vendéen, compte plus de 8 500 habitants. Carrefour commercial entre La Roche-sur-Yon et Fontenay-le-Comte, tissu de TPE artisanales, PME industrielles et agroalimentaires, commerces, exploitations agricoles et services. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Chantonnay (85), bourg important du bocage vendéen, compte plus de 8 500 habitants. Carrefour commercial entre La Roche-sur-Yon et Fontenay-le-Comte, tissu de TPE artisanales, PME industrielles et agroalimentaires, commerces, exploitations agricoles et services. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Chantonnay (85), bourg important du bocage vendéen, compte plus de 8 500 habitants. Carrefour commercial entre La Roche-sur-Yon et Fontenay-le-Comte, tissu de TPE artisanales, PME industrielles et agroalimentaires, commerces, exploitations agricoles et services. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantonnay (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles et agroalimentaires du bocage, exploitations agricoles, professions libérales et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantonnay (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles et agroalimentaires du bocage, exploitations agricoles, professions libérales et services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantonnay (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles et agroalimentaires du bocage, exploitations agricoles, professions libérales et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chantonnay (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles et agroalimentaires du bocage, exploitations agricoles, professions libérales et services.",
   seoHook: "TPE & PME Vendée",
   ecosystemFr:
     "Chantonnay est un bourg-centre du bocage vendéen entre La Roche-sur-Yon (25 min) et Fontenay-le-Comte (30 min). PME industrielles (mécanique, agroalimentaire), agriculture (élevage bovin, cultures), artisanat BTP, commerces. Gare SNCF sur ligne La Roche-sur-Yon / La Rochelle.",
@@ -48,8 +48,8 @@ export const CHANTONNAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chantonnay et dans le bocage vendéen ?",
-      a: "Oui, Axion-IA intervient à Chantonnay et dans tout le bocage vendéen. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Chantonnay et dans le bocage vendéen ?",
+      a: "Oui, Axion-IA.com intervient à Chantonnay et dans tout le bocage vendéen. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles de Chantonnay ?",
@@ -65,7 +65,7 @@ export const CHANTONNAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Chantonnay ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux, atelier ou exploitation. A83 à 15 min.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux, atelier ou exploitation.",
     },
   ],
 };

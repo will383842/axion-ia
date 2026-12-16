@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LOCHES_COPY: VilleCopy = {
   pitchFr:
-    "Loches (37), sous-préfecture d'Indre-et-Loire, est une cité royale remarquable avec son donjon roman du XIe siècle (l'un des mieux conservés d'Europe) et le Logis Royal où séjournèrent Charles VII et Jeanne d'Arc. Porte de la Touraine sud. Tissu TPE artisans, commerçants, PME de services, acteurs du tourisme patrimonial, professions libérales et exploitants agricoles. Axion-IA y travaille avec les organisations du territoire.",
+    "Loches (37), sous-préfecture d'Indre-et-Loire, est une cité royale remarquable avec son donjon roman du XIe siècle (l'un des mieux conservés d'Europe) et le Logis Royal où séjournèrent Charles VII et Jeanne d'Arc. Porte de la Touraine sud. Tissu TPE artisans, commerçants, PME de services, acteurs du tourisme patrimonial, professions libérales et exploitants agricoles. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Loches (37), sous-préfecture d'Indre-et-Loire, est une cité royale remarquable avec son donjon roman du XIe siècle (l'un des mieux conservés d'Europe) et le Logis Royal où séjournèrent Charles VII et Jeanne d'Arc. Porte de la Touraine sud. Tissu TPE artisans, commerçants, PME de services, acteurs du tourisme patrimonial, professions libérales et exploitants agricoles. Axion-IA y travaille avec les organisations du territoire.",
+    "Loches (37), sous-préfecture d'Indre-et-Loire, est une cité royale remarquable avec son donjon roman du XIe siècle (l'un des mieux conservés d'Europe) et le Logis Royal où séjournèrent Charles VII et Jeanne d'Arc. Porte de la Touraine sud. Tissu TPE artisans, commerçants, PME de services, acteurs du tourisme patrimonial, professions libérales et exploitants agricoles. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loches (37). Nous accompagnons tous types d'activités : acteurs du tourisme patrimonial (cité royale, donjon, Logis Royal), TPE artisans, commerçants, PME de services, professions libérales, hôteliers-restaurateurs, exploitants agricoles et entreprises de la Touraine sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loches (37). Nous accompagnons tous types d'activités : acteurs du tourisme patrimonial (cité royale, donjon, Logis Royal), TPE artisans, commerçants, PME de services, professions libérales, hôteliers-restaurateurs, exploitants agricoles et entreprises de la Touraine sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loches (37). Nous accompagnons tous types d'activités : acteurs du tourisme patrimonial (cité royale, donjon, Logis Royal), TPE artisans, commerçants, PME de services, professions libérales, hôteliers-restaurateurs, exploitants agricoles et entreprises de la Touraine sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loches (37). Nous accompagnons tous types d'activités : acteurs du tourisme patrimonial (cité royale, donjon, Logis Royal), TPE artisans, commerçants, PME de services, professions libérales, hôteliers-restaurateurs, exploitants agricoles et entreprises de la Touraine sud.",
   seoHook: "TPE & PME Indre-et-Loire",
   ecosystemFr:
     "Loches est une cité royale classée parmi les « Plus beaux détours de France », sous-préfecture d'Indre-et-Loire. Son donjon roman du XIe siècle est l'un des mieux conservés d'Europe. Le Logis Royal accueillit Charles VII, Agnès Sorel et Jeanne d'Arc. La ville est le pôle administratif et commercial de la Touraine sud. Tissu TPE artisans, commerçants, PME de services, acteurs tourisme patrimonial, hôteliers-restaurateurs, professions libérales et exploitants agricoles.",
@@ -48,8 +48,8 @@ export const LOCHES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Loches et en Touraine sud ?",
-      a: "Oui, Axion-IA intervient à Loches et dans toute la Touraine sud (Beaulieu-lès-Loches, Ferrière-sur-Beaulieu, Perrusson, Ligueil). Couverture depuis Tours (45 min voiture) ou Paris (3h TGV via Tours). Sous-préfecture, pôle administratif du sud tourangeau.",
+      q: "Axion-IA.com intervient-il à Loches et en Touraine sud ?",
+      a: "Oui, Axion-IA.com intervient à Loches et dans toute la Touraine sud (Beaulieu-lès-Loches, Ferrière-sur-Beaulieu, Perrusson, Ligueil). Sous-préfecture, pôle administratif du sud tourangeau.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial lochois ?",
@@ -64,8 +64,8 @@ export const LOCHES_COPY: VilleCopy = {
       a: "Pour les TPE et artisans à Loches, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, gestion stocks, classification documents. Adapté aux petites structures.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Loches ?",
-      a: "Nos consultants viennent depuis Tours (45 min voiture D943 ou TER gare de Loches). Pour les missions multi-jours, hébergement local possible (hôtels cité royale).",
+      q: "Comment se passe une mission Axion-IA.com à Loches ?",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

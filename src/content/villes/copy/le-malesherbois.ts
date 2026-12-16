@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_MALESHERBOIS_COPY: VilleCopy = {
   pitchFr:
-    "Le Malesherbois (45), commune nouvelle du sud Loiret née de la fusion de Malesherbes et communes voisines, se situe aux portes du Gâtinais entre Pithiviers et Fontainebleau. Tissu TPE artisans, commerçants de proximité, PME logistiques et agro-alimentaires, professions libérales, exploitants agricoles Beauce-Gâtinais. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Le Malesherbois (45), commune nouvelle du sud Loiret née de la fusion de Malesherbes et communes voisines, se situe aux portes du Gâtinais entre Pithiviers et Fontainebleau. Tissu TPE artisans, commerçants de proximité, PME logistiques et agro-alimentaires, professions libérales, exploitants agricoles Beauce-Gâtinais. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Le Malesherbois (45), commune nouvelle du sud Loiret née de la fusion de Malesherbes et communes voisines, se situe aux portes du Gâtinais entre Pithiviers et Fontainebleau. Tissu TPE artisans, commerçants de proximité, PME logistiques et agro-alimentaires, professions libérales, exploitants agricoles Beauce-Gâtinais. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Le Malesherbois (45), commune nouvelle du sud Loiret née de la fusion de Malesherbes et communes voisines, se situe aux portes du Gâtinais entre Pithiviers et Fontainebleau. Tissu TPE artisans, commerçants de proximité, PME logistiques et agro-alimentaires, professions libérales, exploitants agricoles Beauce-Gâtinais. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Malesherbois (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques et agro-alimentaires du Gâtinais, professions libérales, exploitants agricoles, entreprises de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Malesherbois (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques et agro-alimentaires du Gâtinais, professions libérales, exploitants agricoles, entreprises de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Malesherbois (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques et agro-alimentaires du Gâtinais, professions libérales, exploitants agricoles, entreprises de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Malesherbois (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME logistiques et agro-alimentaires du Gâtinais, professions libérales, exploitants agricoles, entreprises de services. Audit sur place sur mesure.",
   seoHook: "logistique, agro-alimentaire & Gâtinais",
   ecosystemFr:
     "Le Malesherbois est une commune nouvelle du sud Loiret (8 016 hab.), aux portes du Gâtinais entre Pithiviers (15 km) et Fontainebleau (30 km). Tissu TPE artisans et commerçants du centre-bourg, PME logistiques positionnées sur l'axe A19, agro-alimentaires, exploitants agricoles céréaliers Beauce-Gâtinais. Proximité Île-de-France (Étampes 20 km) favorisant navetteurs et activités de services.",
@@ -48,8 +48,8 @@ export const LE_MALESHERBOIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Malesherbois et dans le Gâtinais ?",
-      a: "Oui, Axion-IA intervient au Malesherbois et dans tout le Gâtinais sud-Loiret (Pithiviers, Puiseaux, Beaune-la-Rolande). Couverture nationale, déplacement sur site inclus dans le forfait mission. Accès direct Paris via RER D (terminus Malesherbes).",
+      q: "Axion-IA.com intervient-il au Malesherbois et dans le Gâtinais ?",
+      a: "Oui, Axion-IA.com intervient au Malesherbois et dans tout le Gâtinais sud-Loiret (Pithiviers, Puiseaux, Beaune-la-Rolande). Couverture nationale.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans du Malesherbois ?",
@@ -65,7 +65,7 @@ export const LE_MALESHERBOIS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission sur site au Malesherbois ?",
-      a: "Nos consultants se déplacent au Malesherbois depuis Paris (1h15 RER D) ou Orléans (50 min A19). Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Audit sur place : 4h sur site. Interventions : 1 à 5 jours selon le besoin.",
     },
   ],
 };

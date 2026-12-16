@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BARR_COPY: VilleCopy = {
   pitchFr:
-    "Barr (67), commune de 7 057 habitants en Bas-Rhin, située sur la Route des Vins d'Alsace au pied du Mont Sainte-Odile, est ancrée dans le vignoble alsacien et l'héritage des tanneries historiques. Tissu TPE/PME viticulture, tourisme, artisanat, commerces, restauration, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Barr (67), commune de 7 057 habitants en Bas-Rhin, située sur la Route des Vins d'Alsace au pied du Mont Sainte-Odile, est ancrée dans le vignoble alsacien et l'héritage des tanneries historiques. Tissu TPE/PME viticulture, tourisme, artisanat, commerces, restauration, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Barr (67), commune de 7 057 habitants en Bas-Rhin, située sur la Route des Vins d'Alsace au pied du Mont Sainte-Odile, est ancrée dans le vignoble alsacien et l'héritage des tanneries historiques. Tissu TPE/PME viticulture, tourisme, artisanat, commerces, restauration, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Barr (67), commune de 7 057 habitants en Bas-Rhin, située sur la Route des Vins d'Alsace au pied du Mont Sainte-Odile, est ancrée dans le vignoble alsacien et l'héritage des tanneries historiques. Tissu TPE/PME viticulture, tourisme, artisanat, commerces, restauration, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barr (67). Nous accompagnons tous types d'activités : TPE/PME viticulture et tourisme du Piémont des Vosges, artisans, commerces, restaurateurs, professions de services et acteurs économiques de la Route des Vins d'Alsace.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barr (67). Nous accompagnons tous types d'activités : TPE/PME viticulture et tourisme du Piémont des Vosges, artisans, commerces, restaurateurs, professions de services et acteurs économiques de la Route des Vins d'Alsace.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barr (67). Nous accompagnons tous types d'activités : TPE/PME viticulture et tourisme du Piémont des Vosges, artisans, commerces, restaurateurs, professions de services et acteurs économiques de la Route des Vins d'Alsace.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barr (67). Nous accompagnons tous types d'activités : TPE/PME viticulture et tourisme du Piémont des Vosges, artisans, commerces, restaurateurs, professions de services et acteurs économiques de la Route des Vins d'Alsace.",
   ecosystemFr:
     "Barr est une commune viticole emblématique de la Route des Vins d'Alsace, au pied du Mont Sainte-Odile, marquée par les domaines viticoles, l'héritage des tanneries historiques et le tourisme œnologique. Tissu TPE/PME viticulture, tourisme, artisanat, commerces de proximité, restauration.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BARR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Barr ?",
-      a: "Oui, Axion-IA intervient à Barr et dans le Piémont des Vosges (Obernai, Sélestat, Mont Sainte-Odile, Route des Vins). Consultants via A35 ou gares SNCF. Bassin viticole et touristique alsacien.",
+      q: "Axion-IA.com intervient-il à Barr ?",
+      a: "Oui, Axion-IA.com intervient à Barr et dans le Piémont des Vosges (Obernai, Sélestat, Mont Sainte-Odile, Route des Vins). Bassin viticole et touristique alsacien.",
     },
     {
       q: "Travaillez-vous avec les domaines viticoles et le tourisme ?",
@@ -65,7 +65,7 @@ export const BARR_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Barr ?",
-      a: "Nos consultants se déplacent via autoroute A35 (10 min) ou gares SNCF de Sélestat et Strasbourg. Bassin viticole stratégique sur la Route des Vins d'Alsace.",
+      a: "Une mission à Barr démarre par un échange de cadrage, puis se déroule sur site ou à distance, avec des livrables remis et documentés.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VALDAHON_COPY: VilleCopy = {
   pitchFr:
-    "Valdahon (25), bourg-centre du plateau du Doubs, est structure par la presence du camp militaire et de sa garnison. Tissu TPE/PME commerce de proximite, services aux militaires et familles, agriculture, BTP, restauration. Axion-IA y intervient pour tous types d'activites.",
+    "Valdahon (25), bourg-centre du plateau du Doubs, est structure par la presence du camp militaire et de sa garnison. Tissu TPE/PME commerce de proximite, services aux militaires et familles, agriculture, BTP, restauration. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Valdahon (25), bourg-centre du plateau du Doubs, est structure par la presence du camp militaire et de sa garnison. Tissu TPE/PME commerce de proximite, services aux militaires et familles, agriculture, BTP, restauration. Axion-IA y intervient pour tous types d'activites.",
+    "Valdahon (25), bourg-centre du plateau du Doubs, est structure par la presence du camp militaire et de sa garnison. Tissu TPE/PME commerce de proximite, services aux militaires et familles, agriculture, BTP, restauration. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Valdahon (25). Nous accompagnons TPE et PME : commercants de proximite, prestataires de services lies a la garnison, exploitants agricoles du plateau, artisans BTP et restaurateurs du secteur. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Valdahon (25). Nous accompagnons TPE et PME : commercants de proximite, prestataires de services lies a la garnison, exploitants agricoles du plateau, artisans BTP et restaurateurs du secteur. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Valdahon (25). Nous accompagnons TPE et PME : commercants de proximite, prestataires de services lies a la garnison, exploitants agricoles du plateau, artisans BTP et restaurateurs du secteur. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Valdahon (25). Nous accompagnons TPE et PME : commercants de proximite, prestataires de services lies a la garnison, exploitants agricoles du plateau, artisans BTP et restaurateurs du secteur. Audit sur place des {{price:audit-flash|flat}}.",
   seoHook: "commerce proximite & services",
   ecosystemFr:
     "Valdahon est un bourg-centre du plateau du Doubs, anime par la presence du camp militaire de Valdahon (25e Regiment du Genie, centre d'entrainement). La garnison genere une economie de services (commerces, restauration, immobilier). L'agriculture (elevage bovin, fromage comte AOP) et l'artisanat completent le tissu economique local.",
@@ -48,8 +48,8 @@ export const VALDAHON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Valdahon et sur le plateau du Doubs ?",
-      a: "Oui, Axion-IA intervient a Valdahon et sur tout le plateau du Doubs (Vercel-Villedieu-le-Camp, Pierrefontaine-les-Varans, Baume-les-Dames). Besancon a 35 km, Pontarlier a 25 km.",
+      q: "Axion-IA.com intervient-il a Valdahon et sur le plateau du Doubs ?",
+      a: "Oui, Axion-IA.com intervient a Valdahon et sur tout le plateau du Doubs (Vercel-Villedieu-le-Camp, Pierrefontaine-les-Varans, Baume-les-Dames). Nous intervenons sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les commercants et prestataires lies a la garnison ?",

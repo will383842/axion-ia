@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MANOSQUE_COPY: VilleCopy = {
   pitchFr:
-    "Manosque (04), plus grande ville des Alpes-de-Haute-Provence et terre de Jean Giono, abrite le siège mondial de L'Occitane en Provence. Entre lavande, cosmétique, tourisme et proximité du centre de recherche Cadarache (réacteur de fusion ITER), son tissu mêle TPE artisanales, commerces et PME de services. Axion-IA accompagne en priorité les TPE puis les PME manosquines.",
+    "Manosque (04), plus grande ville des Alpes-de-Haute-Provence et terre de Jean Giono, abrite le siège mondial de L'Occitane en Provence. Entre lavande, cosmétique, tourisme et proximité du centre de recherche Cadarache (réacteur de fusion ITER), son tissu mêle TPE artisanales, commerces et PME de services. Axion-IA.com accompagne en priorité les TPE puis les PME manosquines.",
   pitchEn:
-    "Manosque (04), plus grande ville des Alpes-de-Haute-Provence et terre de Jean Giono, abrite le siège mondial de L'Occitane en Provence. Entre lavande, cosmétique, tourisme et proximité du centre de recherche Cadarache (réacteur de fusion ITER), son tissu mêle TPE artisanales, commerces et PME de services. Axion-IA accompagne en priorité les TPE puis les PME manosquines.",
+    "Manosque (04), plus grande ville des Alpes-de-Haute-Provence et terre de Jean Giono, abrite le siège mondial de L'Occitane en Provence. Entre lavande, cosmétique, tourisme et proximité du centre de recherche Cadarache (réacteur de fusion ITER), son tissu mêle TPE artisanales, commerces et PME de services. Axion-IA.com accompagne en priorité les TPE puis les PME manosquines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Manosque (04) auprès des TPE en priorité, puis des PME : cosmétique et lavande, commerces, hôtellerie-restauration touristique, artisans du BTP, professions libérales et prestataires de l'écosystème Cadarache-ITER. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Manosque (04) auprès des TPE en priorité, puis des PME : cosmétique et lavande, commerces, hôtellerie-restauration touristique, artisans du BTP, professions libérales et prestataires de l'écosystème Cadarache-ITER. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Manosque (04) auprès des TPE en priorité, puis des PME : cosmétique et lavande, commerces, hôtellerie-restauration touristique, artisans du BTP, professions libérales et prestataires de l'écosystème Cadarache-ITER. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Manosque (04) auprès des TPE en priorité, puis des PME : cosmétique et lavande, commerces, hôtellerie-restauration touristique, artisans du BTP, professions libérales et prestataires de l'écosystème Cadarache-ITER. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   seoHook: "cosmétique provence & tourisme",
   ecosystemFr:
     "Manosque rayonne grâce au siège mondial de L'Occitane en Provence, locomotive de la filière cosmétique et lavande. La proximité du centre CEA de Cadarache et du projet de fusion nucléaire ITER alimente un écosystème de PME prestataires high-tech. S'y ajoutent un tourisme provençal actif, des commerces de centre-ville, des artisans du BTP et de nombreuses professions libérales.",
@@ -53,7 +53,7 @@ export const MANOSQUE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Manosque des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la plus grande ville des Alpes-de-Haute-Provence, terre de Jean Giono et siège mondial de L'Occitane en Provence, où la filière cosmétique-lavande côtoie un tourisme provençal actif, l'écosystème high-tech de Cadarache-ITER et le site industriel de stockage souterrain Géosel-Géométhane. Que vous soyez un commerce du centre ancien, un producteur de lavande du plateau de Valensole, un hôtel du bassin de Gréoux-les-Bains ou un prestataire de la zone d'activité de Saint-Maurice, on augmente votre existant ou on construit du sur-mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Manosque, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Manosque des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la plus grande ville des Alpes-de-Haute-Provence, terre de Jean Giono et siège mondial de L'Occitane en Provence, où la filière cosmétique-lavande côtoie un tourisme provençal actif, l'écosystème high-tech de Cadarache-ITER et le site industriel de stockage souterrain Géosel-Géométhane. Que vous soyez un commerce du centre ancien, un producteur de lavande du plateau de Valensole, un hôtel du bassin de Gréoux-les-Bains ou un prestataire de la zone d'activité de Saint-Maurice, on augmente votre existant ou on construit du sur-mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Manosque, itérations à distance.",
         whyHere: [
           "Filière cosmétique et lavande tirée par le siège mondial de L'Occitane en Provence, premier employeur privé du bassin : un terrain idéal pour des boutiques e-commerce sur mesure multi-CMS (Shopify, WooCommerce, PrestaShop, Magento), des fiches produits enrichies par recherche sémantique et des parcours d'achat multilingues calibrés pour une clientèle internationale exigeante.",
           "Tourisme provençal et thermalisme du bassin (Gréoux-les-Bains, pays de Forcalquier, montagne de Lure, plateau de Valensole) : nos chatbots RAG et moteurs de réservation directe sont multilingues par défaut et conçus mobile-first, adaptés à l'hôtellerie, aux gîtes, aux producteurs de lavande et aux artisans d'art de la Haute-Provence qui captent une clientèle saisonnière.",
@@ -110,7 +110,7 @@ export const MANOSQUE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux de la cosmétique et de la high-tech provençale : refonte de plateformes, design system, recherche sémantique d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux de la cosmétique et de la high-tech provençale : refonte de plateformes, design system, recherche sémantique d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -124,7 +124,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les prestataires de Cadarache, ITER et des sites industriels du bassin ?",
-            a: "Oui. Pour les PME prestataires high-tech de l'écosystème Cadarache-ITER, à 30 min, et les acteurs industriels comme Géosel-Géométhane, on construit des portails clients, des plateformes documentaires, de la recherche sémantique sur normes et procédures, et des automatisations B2B branchées sur votre SI. On peut aussi greffer une brique IA sur l'existant sans refonte.",
+            a: "Oui. Pour les PME prestataires high-tech de l'écosystème Cadarache-ITER et les acteurs industriels comme Géosel-Géométhane, on construit des portails clients, des plateformes documentaires, de la recherche sémantique sur normes et procédures, et des automatisations B2B branchées sur votre SI. On peut aussi greffer une brique IA sur l'existant sans refonte.",
           },
           {
             q: "Mes données clients restent-elles en Europe ?",
@@ -139,7 +139,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique de la lavande de Valensole. Web Vitals, accessibilité et conformité AI Act contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement ni lock-in imposé. L'ensemble reste transférable à tout prestataire web local de la région Provence-Alpes-Côte d'Azur ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Manosque des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la plus grande ville des Alpes-de-Haute-Provence, terre de Jean Giono et siège mondial de L'Occitane en Provence, où la filière cosmétique-lavande côtoie un tourisme provençal actif, l'écosystème high-tech de Cadarache-ITER et le site industriel de stockage souterrain Géosel-Géométhane. Que vous soyez un commerce du centre ancien, un producteur de lavande du plateau de Valensole, un hôtel du bassin de Gréoux-les-Bains ou un prestataire de la zone d'activité de Saint-Maurice, on augmente votre existant ou on construit du sur-mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Manosque, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Manosque des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la plus grande ville des Alpes-de-Haute-Provence, terre de Jean Giono et siège mondial de L'Occitane en Provence, où la filière cosmétique-lavande côtoie un tourisme provençal actif, l'écosystème high-tech de Cadarache-ITER et le site industriel de stockage souterrain Géosel-Géométhane. Que vous soyez un commerce du centre ancien, un producteur de lavande du plateau de Valensole, un hôtel du bassin de Gréoux-les-Bains ou un prestataire de la zone d'activité de Saint-Maurice, on augmente votre existant ou on construit du sur-mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Manosque, itérations à distance.",
         whyHere: [
           "Filière cosmétique et lavande tirée par le siège mondial de L'Occitane en Provence, premier employeur privé du bassin : un terrain idéal pour des boutiques e-commerce sur mesure multi-CMS (Shopify, WooCommerce, PrestaShop, Magento), des fiches produits enrichies par recherche sémantique et des parcours d'achat multilingues calibrés pour une clientèle internationale exigeante.",
           "Tourisme provençal et thermalisme du bassin (Gréoux-les-Bains, pays de Forcalquier, montagne de Lure, plateau de Valensole) : nos chatbots RAG et moteurs de réservation directe sont multilingues par défaut et conçus mobile-first, adaptés à l'hôtellerie, aux gîtes, aux producteurs de lavande et aux artisans d'art de la Haute-Provence qui captent une clientèle saisonnière.",
@@ -196,7 +196,7 @@ export const MANOSQUE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux de la cosmétique et de la high-tech provençale : refonte de plateformes, design system, recherche sémantique d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux de la cosmétique et de la high-tech provençale : refonte de plateformes, design system, recherche sémantique d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -210,7 +210,7 @@ export const MANOSQUE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les prestataires de Cadarache, ITER et des sites industriels du bassin ?",
-            a: "Oui. Pour les PME prestataires high-tech de l'écosystème Cadarache-ITER, à 30 min, et les acteurs industriels comme Géosel-Géométhane, on construit des portails clients, des plateformes documentaires, de la recherche sémantique sur normes et procédures, et des automatisations B2B branchées sur votre SI. On peut aussi greffer une brique IA sur l'existant sans refonte.",
+            a: "Oui. Pour les PME prestataires high-tech de l'écosystème Cadarache-ITER et les acteurs industriels comme Géosel-Géométhane, on construit des portails clients, des plateformes documentaires, de la recherche sémantique sur normes et procédures, et des automatisations B2B branchées sur votre SI. On peut aussi greffer une brique IA sur l'existant sans refonte.",
           },
           {
             q: "Mes données clients restent-elles en Europe ?",
@@ -229,8 +229,8 @@ export const MANOSQUE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Manosque et en Haute-Provence ?",
-      a: "Oui, Axion-IA intervient à Manosque et tout le bassin du pays de Forcalquier-Montagne de Lure (Volx, Sainte-Tulle, Gréoux-les-Bains). Nos consultants viennent d'Aix-en-Provence, à 50 minutes.",
+      q: "Axion-IA.com intervient-il à Manosque et en Haute-Provence ?",
+      a: "Oui, Axion-IA.com intervient à Manosque et tout le bassin du pays de Forcalquier-Montagne de Lure (Volx, Sainte-Tulle, Gréoux-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE du tourisme et de la cosmétique ?",
@@ -246,7 +246,7 @@ export const MANOSQUE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Manosque ?",
-      a: "Nos consultants se déplacent depuis Aix-en-Provence ou en visio.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Vos interventions sont-elles conformes au RGPD ?",

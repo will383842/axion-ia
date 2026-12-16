@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AMBARES_ET_LAGRAVE_COPY: VilleCopy = {
   pitchFr:
-    "Ambarès-et-Lagrave (33), commune au nord de Bordeaux Métropole, combine tissu industriel historique (chimie, logistique portuaire) et développement résidentiel. Axion-IA opère sur l'ensemble des activités professionnelles locales : TPE artisans, PME industrielles, commerces, professions libérales et entreprises de services du nord-bordelais.",
+    "Ambarès-et-Lagrave (33), commune au nord de Bordeaux Métropole, combine tissu industriel historique (chimie, logistique portuaire) et développement résidentiel. Axion-IA.com opère sur l'ensemble des activités professionnelles locales : TPE artisans, PME industrielles, commerces, professions libérales et entreprises de services du nord-bordelais.",
   pitchEn:
-    "Ambarès-et-Lagrave (33), commune au nord de Bordeaux Métropole, combine tissu industriel historique (chimie, logistique portuaire) et développement résidentiel. Axion-IA opère sur l'ensemble des activités professionnelles locales : TPE artisans, PME industrielles, commerces, professions libérales et entreprises de services du nord-bordelais.",
+    "Ambarès-et-Lagrave (33), commune au nord de Bordeaux Métropole, combine tissu industriel historique (chimie, logistique portuaire) et développement résidentiel. Axion-IA.com opère sur l'ensemble des activités professionnelles locales : TPE artisans, PME industrielles, commerces, professions libérales et entreprises de services du nord-bordelais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambarès-et-Lagrave (33). Nous accompagnons TPE et PME du nord Bordeaux : industries chimiques et logistiques, artisans BTP, commerçants, PME de services et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambarès-et-Lagrave (33). Nous accompagnons TPE et PME du nord Bordeaux : industries chimiques et logistiques, artisans BTP, commerçants, PME de services et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambarès-et-Lagrave (33). Nous accompagnons TPE et PME du nord Bordeaux : industries chimiques et logistiques, artisans BTP, commerçants, PME de services et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambarès-et-Lagrave (33). Nous accompagnons TPE et PME du nord Bordeaux : industries chimiques et logistiques, artisans BTP, commerçants, PME de services et professions libérales. Audit sur place sur mesure.",
   seoHook: "industrie chimique & services aux",
   ecosystemFr:
     "Ambarès-et-Lagrave fait partie de Bordeaux Métropole nord. Zone industrielle historique (chimie, logistique, port autonome de Bordeaux), tissu PME diversifié et développement résidentiel récent. Accès direct à la rocade A630 et à la voie ferrée Bordeaux–Paris.",
@@ -48,8 +48,8 @@ export const AMBARES_ET_LAGRAVE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ambarès-et-Lagrave ?",
-      a: "Oui, Axion-IA intervient à Ambarès-et-Lagrave et toute la Métropole Bordeaux nord (Carbon-Blanc, Saint-Loubès, Bassens, Lormont). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ambarès-et-Lagrave ?",
+      a: "Oui, Axion-IA.com intervient à Ambarès-et-Lagrave et toute la Métropole Bordeaux nord (Carbon-Blanc, Saint-Loubès, Bassens, Lormont). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Ambarès-et-Lagrave  ?",

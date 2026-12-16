@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const KINGERSHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Kingersheim (68), ville de 13 354 habitants au nord de l'agglomération mulhousienne en Haut-Rhin, est un pôle économique structurant avec ses vastes zones commerciales et son tissu industriel. Tissu TPE/PME commerce, distribution, industrie, services, artisanat. Axion-IA y intervient pour tous types d'activités.",
+    "Kingersheim (68), ville de 13 354 habitants au nord de l'agglomération mulhousienne en Haut-Rhin, est un pôle économique structurant avec ses vastes zones commerciales et son tissu industriel. Tissu TPE/PME commerce, distribution, industrie, services, artisanat. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Kingersheim (68), ville de 13 354 habitants au nord de l'agglomération mulhousienne en Haut-Rhin, est un pôle économique structurant avec ses vastes zones commerciales et son tissu industriel. Tissu TPE/PME commerce, distribution, industrie, services, artisanat. Axion-IA y intervient pour tous types d'activités.",
+    "Kingersheim (68), ville de 13 354 habitants au nord de l'agglomération mulhousienne en Haut-Rhin, est un pôle économique structurant avec ses vastes zones commerciales et son tissu industriel. Tissu TPE/PME commerce, distribution, industrie, services, artisanat. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Kingersheim (68). Nous accompagnons tous types d'activités : TPE/PME commerce, distribution et industrie, artisans, professions de services et acteurs de l'agglomération mulhousienne nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Kingersheim (68). Nous accompagnons tous types d'activités : TPE/PME commerce, distribution et industrie, artisans, professions de services et acteurs de l'agglomération mulhousienne nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Kingersheim (68). Nous accompagnons tous types d'activités : TPE/PME commerce, distribution et industrie, artisans, professions de services et acteurs de l'agglomération mulhousienne nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Kingersheim (68). Nous accompagnons tous types d'activités : TPE/PME commerce, distribution et industrie, artisans, professions de services et acteurs de l'agglomération mulhousienne nord.",
   ecosystemFr:
     "Kingersheim est une ville de l'agglomération mulhousienne nord, structurée autour de vastes zones commerciales et d'un tissu industriel actif. Tissu TPE/PME commerce, distribution, industrie, artisanat, services. Bassin de vie connecté à Mulhouse et au sud-Alsace.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const KINGERSHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Kingersheim ?",
-      a: "Oui, Axion-IA intervient à Kingersheim et dans l'agglomération mulhousienne (Mulhouse, Wittenheim, Illzach). Consultants via A36 ou gare de Mulhouse-Ville. Proximité de l'aéroport Bâle-Mulhouse (20 min) et de la Suisse.",
+      q: "Axion-IA.com intervient-il à Kingersheim ?",
+      a: "Oui, Axion-IA.com intervient à Kingersheim et dans l'agglomération mulhousienne (Mulhouse, Wittenheim, Illzach).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME commerce et distribution ?",
@@ -65,7 +65,7 @@ export const KINGERSHEIM_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Kingersheim ?",
-      a: "Nos consultants se déplacent via autoroute A36 (accès direct) ou gare de Mulhouse-Ville (15 min). Position stratégique au croisement Alsace-Suisse-Allemagne.",
+      a: "Axion IA intervient partout en France, sur site ou à distance. Position stratégique au croisement Alsace-Suisse-Allemagne.",
     },
   ],
 };

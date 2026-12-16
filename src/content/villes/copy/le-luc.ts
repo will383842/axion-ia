@@ -3,13 +3,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_LUC_COPY: VilleCopy = {
   pitchFr:
-    "Le Luc (83, Var), commune du centre Var sur l'axe A8 et siège de la base aéronavale, accueille TPE artisanales, PME viticoles, commerces, professions libérales, logistique et services à la base militaire. Axion-IA répond aux besoins de toutes les entreprises du centre Var.",
+    "Le Luc (83, Var), commune du centre Var sur l'axe A8 et siège de la base aéronavale, accueille TPE artisanales, PME viticoles, commerces, professions libérales, logistique et services à la base militaire. Axion-IA.com répond aux besoins de toutes les entreprises du centre Var.",
   pitchEn:
-    "Le Luc (83, Var), commune du centre Var sur l'axe A8 et siège de la base aéronavale, accueille TPE artisanales, PME viticoles, commerces, professions libérales, logistique et services à la base militaire. Axion-IA répond aux besoins de toutes les entreprises du centre Var.",
+    "Le Luc (83, Var), commune du centre Var sur l'axe A8 et siège de la base aéronavale, accueille TPE artisanales, PME viticoles, commerces, professions libérales, logistique et services à la base militaire. Axion-IA.com répond aux besoins de toutes les entreprises du centre Var.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Luc (83). Nous accompagnons TPE artisanales, PME viticoles, commerces, professions libérales et logistique du centre Var. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Luc (83). Nous accompagnons TPE artisanales, PME viticoles, commerces, professions libérales et logistique du centre Var. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Luc (83). Nous accompagnons TPE artisanales, PME viticoles, commerces, professions libérales et logistique du centre Var. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Luc (83). Nous accompagnons TPE artisanales, PME viticoles, commerces, professions libérales et logistique du centre Var. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "viticulture côtes & défense aéronautique",
   ecosystemFr:
     "Le Luc est une commune du centre Var sur l'axe A8 Aix-Nice, siège historique de la Base d'aviation école de l'Aéronautique navale (BAN Le Luc). Tissu de TPE artisanales, PME viticoles (Côtes de Provence), commerces, professions libérales, logistique et services à la base militaire.",
@@ -46,12 +46,12 @@ export const LE_LUC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Luc et dans le centre Var ?",
-      a: "Oui, Axion-IA intervient au Luc et dans tout le centre Var (Brignoles, Vidauban, Le Cannet-des-Maures, Les Arcs-sur-Argens). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il au Luc et dans le centre Var ?",
+      a: "Oui, Axion-IA.com intervient au Luc et dans tout le centre Var (Brignoles, Vidauban, Le Cannet-des-Maures, Les Arcs-sur-Argens). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Luc ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous la logistique et les domaines viticoles au Luc ?",
@@ -63,7 +63,7 @@ export const LE_LUC_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission au Luc ?",
-      a: "Intervention sous 5 jours ouvrés. Gare TGV Les Arcs-Draguignan à 25 min (Paris 4h00), aéroport Toulon-Hyères à 50 min, axe A8. Nos consultants se déplacent sur site.",
+      a: "Intervention sous 5 jours ouvrés. Nos consultants interviennent sur site.",
     },
   ],
 };
