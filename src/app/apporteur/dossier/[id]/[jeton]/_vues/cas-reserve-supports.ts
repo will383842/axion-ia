@@ -17,5 +17,8 @@ export function casReserveSupports(e: {
   if (e.exemple) return "exemple";
   if (!e.dossier) return "lien";
   if (e.dossier.restreint) return "restreint";
-  return etatDeLaPage(e.dossier.statut) === "signe" ? null : "non-signe";
+  const etat = etatDeLaPage(e.dossier.statut);
+  // Refusé ou résilié : même écran neutre qu'un lien faux, jamais « contrat non signé » (règle de signature-regles.ts).
+  if (etat === "neutre") return "lien";
+  return etat === "signe" ? null : "non-signe";
 }

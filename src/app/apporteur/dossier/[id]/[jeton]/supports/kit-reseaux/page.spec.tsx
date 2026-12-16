@@ -220,7 +220,7 @@ describe("la page « Mon kit réseaux »", () => {
     ],
     [
       "non signé",
-      () => void (h.dossier = { ...h.dossier, statut: "invite" }),
+      () => void (h.dossier = { ...h.dossier, statut: "a_verifier" }),
       "Cette page s'ouvre une fois votre contrat signé.",
     ],
     [
@@ -231,7 +231,12 @@ describe("la page « Mon kit réseaux »", () => {
     [
       "dossier retiré du réseau",
       () => void (h.dossier = { ...h.dossier, statut: "refuse" }),
-      "Cette page s'ouvre une fois votre contrat signé.",
+      "Ce lien ne permet pas d'ouvrir cette page.",
+    ],
+    [
+      "dossier résilié",
+      () => void (h.dossier = { ...h.dossier, statut: "resilie" }),
+      "Ce lien ne permet pas d'ouvrir cette page.",
     ],
   ])("%s : écran d'accès au message juste", async (_n, regler, phrase) => {
     regler();
@@ -239,6 +244,14 @@ describe("la page « Mon kit réseaux »", () => {
     expect(lire(x)).toContain(phrase);
     expect(x).not.toContain("data-onglet");
   });
+
+  it.each(["refuse", "resilie"] as const)(
+    "statut %s : jamais « contrat signé »",
+    async (statut) => {
+      h.dossier = { ...h.dossier, statut };
+      expect(lire(await rendre())).not.toContain("contrat signé");
+    },
+  );
 
   it("interrupteur éteint : jamais « contrat signé » (D3)", async () => {
     h.actif = false;
