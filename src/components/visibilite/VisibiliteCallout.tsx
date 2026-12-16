@@ -1,20 +1,16 @@
-// Encart « visibilité offerte » — bandeau compact réutilisable, à insérer sur les
-// pages services (audit, 1-to-1, implémentation, sites web…) pour renvoyer vers
-// /visibilite-entreprise. Server Component, ZÉRO JS. Maillage interne + rappel du
-// bonus visibilité à chaque service. Fond mocha pour ressortir sur la page.
+// Encart « votre entreprise présentée sur Axion-IA.com » — bandeau compact
+// réutilisable sur les pages services, pour renvoyer vers /visibilite-entreprise.
+// Server Component, ZÉRO JS. Fond mocha pour ressortir sur la page.
 
 import type { ReactNode } from "react";
-import { ArrowRight, Globe, Link2, Mic, Share2, Video } from "lucide-react";
+import { ArrowRight, Globe, Link2 } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Cta } from "@/components/marketing/Cta";
 
 export function VisibiliteCallout({ isFr }: { isFr: boolean }): ReactNode {
-  const items: ReadonlyArray<{ icon: typeof Mic; label: string }> = [
-    { icon: Mic, label: "Podcast" },
-    { icon: Video, label: isFr ? "Interviews" : "Interviews" },
-    { icon: Globe, label: isFr ? "Page dédiée" : "Dedicated page" },
-    { icon: Link2, label: isFr ? "Backlink dofollow" : "Dofollow backlink" },
-    { icon: Share2, label: "LinkedIn" },
+  const items: ReadonlyArray<{ icon: typeof Globe; label: string }> = [
+    { icon: Globe, label: isFr ? "Votre entreprise présentée" : "Your company featured" },
+    { icon: Link2, label: isFr ? "Un lien vers votre site" : "A link to your website" },
   ];
 
   return (
@@ -23,21 +19,21 @@ export function VisibiliteCallout({ isFr }: { isFr: boolean }): ReactNode {
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <p className="text-mocha-fg/70 text-[13px] font-medium tracking-[0.16em] uppercase">
-              {isFr ? "En bonus, avec votre prestation" : "As a bonus, with your service"}
+              {isFr ? "Journée IA" : "AI Day"}
             </p>
             <h2 className="mt-4 text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.05] font-semibold tracking-tight">
-              {isFr ? "On met votre entreprise " : "We put your company "}
+              {isFr ? "Votre entreprise présentée " : "Your company featured "}
               <span
                 className="text-terracotta-soft italic"
                 style={{ fontFamily: "var(--font-serif)" }}
               >
-                {isFr ? "en lumière" : "in the spotlight"}
+                {isFr ? "sur Axion-IA.com" : "on Axion-IA.com"}
               </span>
             </h2>
             <p data-speakable className="text-mocha-fg/85 mt-4 leading-relaxed">
               {isFr
-                ? "Podcast, interviews de vos équipes, page dédiée sur axion-ia.com, backlink dofollow et relais LinkedIn — offerts avec votre prestation, pour un vrai gain de visibilité et d'autorité SEO."
-                : "Podcast, team interviews, dedicated page on axion-ia.com, dofollow backlink and LinkedIn share — included with your service, for real visibility and SEO authority."}
+                ? "Votre entreprise est présentée sur Axion-IA.com, avec un lien vers votre site, sur accord écrit."
+                : "Your company is featured on Axion-IA.com, with a link to your website, by written agreement."}
             </p>
             <ul role="list" className="mt-6 flex flex-wrap gap-2">
               {items.map((it) => (
@@ -58,7 +54,7 @@ export function VisibiliteCallout({ isFr }: { isFr: boolean }): ReactNode {
               size="lg"
               track="visibilite-callout"
             >
-              {isFr ? "Découvrir la visibilité offerte" : "Discover the free visibility"}
+              {isFr ? "En savoir plus" : "Learn more"}
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </Cta>
           </div>
