@@ -156,6 +156,13 @@ export const EN_BREF_JOURNEE_IA_PARAGRAPHES = [
  */
 export const DEDUCTION_JOURNEE_IA = `Si, dans les ${DELAI_DEDUCTION_JOURS} jours après la journée, vous signez un devis de mise en place d'une automatisation ou d'une intégration recommandée dans votre rapport, et que son prix de mise en place atteint au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT (hors abonnements, hébergement et maintenance), les {{PRIX}} de la journée sont déduits de ce devis. Une seule fois. Les formations et les audits ne sont pas concernés. Pas de déduction si la journée vous a été remboursée.`;
 
+/**
+ * Les conditions de la déduction (CGV art. 47.7), en une phrase courte pour les supports imprimés (affiche) :
+ * mêmes conditions que `DEDUCTION_JOURNEE_IA`, sans le prix (qui varie : France métropolitaine, outre-mer).
+ * Le non-cumul avec le remboursement y figure. Un test compare les deux phrases.
+ */
+export const CONDITIONS_DEDUCTION_COURT = `Déduction (CGV art. 47.7)\u202f: devis de mise en place d'une automatisation ou d'une intégration recommandée dans le rapport, signé sous ${DELAI_DEDUCTION_JOURS} jours, d'au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT (hors abonnements, hébergement, maintenance) ; prix de la journée déduit une seule fois, jamais si la journée est remboursée.`;
+
 /** Le chemin de la landing (préfixé par la locale au rendu : `/fr/journee-ia`). */
 export const CHEMIN_JOURNEE_IA = "/journee-ia";
 
