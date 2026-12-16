@@ -15,6 +15,7 @@ const p = vi.hoisted(() => ({
   emailLogUpdate: vi.fn(),
   submissionFindMany: vi.fn(),
   replyUpdateMany: vi.fn(),
+  replyFindFirst: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -24,7 +25,10 @@ vi.mock("@/lib/prisma", () => ({
       update: (...a: unknown[]) => p.emailLogUpdate(...a),
     },
     submission: { findMany: (...a: unknown[]) => p.submissionFindMany(...a) },
-    submissionReply: { updateMany: (...a: unknown[]) => p.replyUpdateMany(...a) },
+    submissionReply: {
+      updateMany: (...a: unknown[]) => p.replyUpdateMany(...a),
+      findFirst: (...a: unknown[]) => p.replyFindFirst(...a),
+    },
   },
 }));
 vi.mock("@/lib/redis", () => ({ redis: { get: vi.fn(), set: vi.fn() } }));
@@ -65,11 +69,18 @@ beforeEach(() => {
   p.emailLogFindFirst.mockResolvedValue(null);
   p.submissionFindMany.mockResolvedValue([]);
   p.replyUpdateMany.mockResolvedValue({ count: 0 });
+  p.replyFindFirst.mockResolvedValue(null);
 });
 
 describe("rattachement d'un rebond aux réponses manuelles", () => {
-  it("🔴 cherche les demandes par EMPREINTE, puis marque leurs réponses envoyées dans la fenêtre", async () => {
+  it("🔴 cherche les demandes par EMPREINTE, puis marque la DERNIÈRE réponse envoyée dans la fenêtre", async () => {
     p.submissionFindMany.mockResolvedValue([{ id: "sub-1" }, { id: "sub-2" }]);
+    p.replyFindFirst.mockResolvedValue({
+      id: "rep-2",
+      submissionId: "sub-2",
+      sentAt: new Date("2026-09-02T07:00:00Z"),
+      deliveryStatus: "sent",
+    });
     p.replyUpdateMany.mockResolvedValue({ count: 1 });
 
     const res = await POST(requete(rebondDur("Prospect@Societe.FR")));
@@ -80,14 +91,17 @@ describe("rattachement d'un rebond aux réponses manuelles", () => {
         where: { contactEmailHash: hashEmailForLookup("prospect@societe.fr") },
       }),
     );
+    const recherche = p.replyFindFirst.mock.calls[0]![0] as { where: Record<string, unknown> };
+    expect(recherche.where["submissionId"]).toEqual({ in: ["sub-1", "sub-2"] });
+    expect(recherche.where).not.toHaveProperty("toEmail");
+    // UNE seule écriture, sur l'identifiant de la dernière réponse, gardée par l'état `sent`.
+    expect(p.replyUpdateMany).toHaveBeenCalledTimes(1);
     const appel = p.replyUpdateMany.mock.calls[0]![0] as {
       where: Record<string, unknown>;
       data: Record<string, unknown>;
     };
-    expect(appel.where["submissionId"]).toEqual({ in: ["sub-1", "sub-2"] });
-    expect(appel.where["deliveryStatus"]).toBe("sent");
-    expect(appel.where).not.toHaveProperty("toEmail");
-    expect(appel.data).toEqual({ deliveryStatus: "bounced" });
+    expect(appel.where).toEqual({ id: "rep-2", deliveryStatus: "sent" });
+    expect(appel.data["deliveryStatus"]).toBe("bounced");
   });
 
   it("sans demande pour cette empreinte, ne touche à aucune réponse", async () => {

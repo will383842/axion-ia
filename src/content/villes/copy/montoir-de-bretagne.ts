@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTOIR_DE_BRETAGNE_COPY: VilleCopy = {
   pitchFr:
-    "Montoir-de-Bretagne (44), commune industrielle et portuaire de l'agglomération nazairienne en Loire-Atlantique. Terminal méthanier, zones logistiques, industrie aéronautique et navale. Tissu TPE sous-traitants, PME industrielles, logistique portuaire, services aux entreprises. Axion-IA y conduit ses missions auprès des entreprises locales du bassin nazairien.",
+    "Montoir-de-Bretagne (44), commune industrielle et portuaire de l'agglomération nazairienne en Loire-Atlantique. Terminal méthanier, zones logistiques, industrie aéronautique et navale. Tissu TPE sous-traitants, PME industrielles, logistique portuaire, services aux entreprises. Axion-IA.com y conduit ses missions auprès des entreprises locales du bassin nazairien.",
   pitchEn:
-    "Montoir-de-Bretagne (44), commune industrielle et portuaire de l'agglomération nazairienne en Loire-Atlantique. Terminal méthanier, zones logistiques, industrie aéronautique et navale. Tissu TPE sous-traitants, PME industrielles, logistique portuaire, services aux entreprises. Axion-IA y conduit ses missions auprès des entreprises locales du bassin nazairien.",
+    "Montoir-de-Bretagne (44), commune industrielle et portuaire de l'agglomération nazairienne en Loire-Atlantique. Terminal méthanier, zones logistiques, industrie aéronautique et navale. Tissu TPE sous-traitants, PME industrielles, logistique portuaire, services aux entreprises. Axion-IA.com y conduit ses missions auprès des entreprises locales du bassin nazairien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montoir-de-Bretagne (44). Nous accompagnons tous types d'activités : TPE sous-traitants industriels, PME aéronautique et navale, logistique portuaire, services aux entreprises du bassin nazairien et prestataires des zones d'activités.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montoir-de-Bretagne (44). Nous accompagnons tous types d'activités : TPE sous-traitants industriels, PME aéronautique et navale, logistique portuaire, services aux entreprises du bassin nazairien et prestataires des zones d'activités.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montoir-de-Bretagne (44). Nous accompagnons tous types d'activités : TPE sous-traitants industriels, PME aéronautique et navale, logistique portuaire, services aux entreprises du bassin nazairien et prestataires des zones d'activités.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montoir-de-Bretagne (44). Nous accompagnons tous types d'activités : TPE sous-traitants industriels, PME aéronautique et navale, logistique portuaire, services aux entreprises du bassin nazairien et prestataires des zones d'activités.",
   seoHook: "logistique portuaire & industrie aéronautique",
   ecosystemFr:
     "Montoir-de-Bretagne est une commune industrielle et portuaire au nord de Saint-Nazaire. Terminal méthanier Elengy, zones logistiques port Nantes-Saint-Nazaire, proximité Airbus et Chantiers de l'Atlantique. Tissu TPE sous-traitants, PME industrielles, logistique, services aux entreprises.",
@@ -48,8 +48,8 @@ export const MONTOIR_DE_BRETAGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montoir-de-Bretagne et bassin nazairien ?",
-      a: "Oui, Axion-IA intervient à Montoir-de-Bretagne et toute l'agglomération nazairienne (Saint-Nazaire, Donges, Trignac, Pornichet). Nous intervenons partout en France, sur place ou à distance. Couverture complète du bassin industriel et portuaire.",
+      q: "Axion-IA.com intervient-il à Montoir-de-Bretagne et bassin nazairien ?",
+      a: "Oui, Axion-IA.com intervient à Montoir-de-Bretagne et toute l'agglomération nazairienne (Saint-Nazaire, Donges, Trignac, Pornichet). Nous intervenons partout en France, sur place ou à distance. Couverture complète du bassin industriel et portuaire.",
     },
     {
       q: "Accompagnez-vous les PME industrielles et sous-traitants ?",

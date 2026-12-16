@@ -3,9 +3,13 @@
 
 import Link from "next/link";
 
+import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+
+import { LienMalForme } from "./_v10/acces/EcranAcces";
 import { Coquille, EcranInvalide } from "./Coquille";
 
 export default function DossierIntrouvable() {
+  if (espaceV10Actif()) return <LienMalForme />;
   return (
     <Coquille>
       <EcranInvalide />

@@ -137,7 +137,7 @@ export interface SourceRef {
 
 const SITE_HOSTS = new Set(["axion-ia.com", "www.axion-ia.com"]);
 
-/** Lien http(s) externe (≠ Axion-IA, ≠ relatif, ≠ ancre). */
+/** Lien http(s) externe (≠ Axion-IA.com, ≠ relatif, ≠ ancre). */
 function isExternalHttp(href: string): boolean {
   try {
     const u = new URL(href);

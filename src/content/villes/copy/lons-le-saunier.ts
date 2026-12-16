@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LONS_LE_SAUNIER_COPY: VilleCopy = {
   pitchFr:
-    "Lons-le-Saunier (39), préfecture du Jura, est une ville thermale et administrative au coeur de la Franche-Comté. Berceau de la Marseillaise (Rouget de Lisle) et de la Vache qui rit, elle concentre TPE artisans, PME agroalimentaires et fromagères, commerces, professions libérales, services publics et acteurs du thermalisme. Axion-IA y travaille avec les organisations du territoire du Jura.",
+    "Lons-le-Saunier (39), préfecture du Jura, est une ville thermale et administrative au coeur de la Franche-Comté. Berceau de la Marseillaise (Rouget de Lisle) et de la Vache qui rit, elle concentre TPE artisans, PME agroalimentaires et fromagères, commerces, professions libérales, services publics et acteurs du thermalisme. Axion-IA.com y travaille avec les organisations du territoire du Jura.",
   pitchEn:
-    "Lons-le-Saunier (39), préfecture du Jura, est une ville thermale et administrative au coeur de la Franche-Comté. Berceau de la Marseillaise (Rouget de Lisle) et de la Vache qui rit, elle concentre TPE artisans, PME agroalimentaires et fromagères, commerces, professions libérales, services publics et acteurs du thermalisme. Axion-IA y travaille avec les organisations du territoire du Jura.",
+    "Lons-le-Saunier (39), préfecture du Jura, est une ville thermale et administrative au coeur de la Franche-Comté. Berceau de la Marseillaise (Rouget de Lisle) et de la Vache qui rit, elle concentre TPE artisans, PME agroalimentaires et fromagères, commerces, professions libérales, services publics et acteurs du thermalisme. Axion-IA.com y travaille avec les organisations du territoire du Jura.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lons-le-Saunier (39), préfecture du Jura. Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et fromagères, commerçants, acteurs du thermalisme et du tourisme, professions libérales, indépendants et services publics jurassiens.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lons-le-Saunier (39), préfecture du Jura. Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et fromagères, commerçants, acteurs du thermalisme et du tourisme, professions libérales, indépendants et services publics jurassiens.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lons-le-Saunier (39), préfecture du Jura. Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et fromagères, commerçants, acteurs du thermalisme et du tourisme, professions libérales, indépendants et services publics jurassiens.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lons-le-Saunier (39), préfecture du Jura. Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et fromagères, commerçants, acteurs du thermalisme et du tourisme, professions libérales, indépendants et services publics jurassiens.",
   seoHook: "agroalimentaire filière & artisanat services",
   ecosystemFr:
     "Lons-le-Saunier, préfecture du Jura, est le centre administratif, commercial et thermal du département. L'économie locale repose sur l'agroalimentaire (filière Comté, industrie fromagère, berceau historique de la Vache qui rit), le thermalisme (Thermes Lédonia), les services publics départementaux, l'artisanat BTP, le commerce de centre-ville et le tourisme jurassien (reculées, vignoble).",
@@ -48,8 +48,8 @@ export const LONS_LE_SAUNIER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lons-le-Saunier et dans le Jura ?",
-      a: "Oui, Axion-IA intervient à Lons-le-Saunier et dans tout le département du Jura (Champagnole, Poligny, Arbois, Saint-Claude, Dole).",
+      q: "Axion-IA.com intervient-il à Lons-le-Saunier et dans le Jura ?",
+      a: "Oui, Axion-IA.com intervient à Lons-le-Saunier et dans tout le département du Jura (Champagnole, Poligny, Arbois, Saint-Claude, Dole).",
     },
     {
       q: "Travaillez-vous avec les entreprises agroalimentaires et fromagères du Jura ?",

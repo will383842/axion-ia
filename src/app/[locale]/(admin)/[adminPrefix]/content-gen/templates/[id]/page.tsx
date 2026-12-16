@@ -5,6 +5,7 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getTemplate } from "@/server/actions/content-gen/templates";
+import { listerVersionsTemplate } from "@/server/actions/content-gen/template-versions";
 import { TemplatesEditV2 } from "./_v2/TemplatesEditV2";
 
 export const dynamic = "force-dynamic";
@@ -21,5 +22,19 @@ export default async function EditTemplatePage({ params }: PageProps) {
   const template = await getTemplate(id);
   if (!template) notFound();
 
-  return <TemplatesEditV2 template={template} />;
+  const role = (session.user as { role?: string }).role;
+  const versions = (await listerVersionsTemplate(id)).map((v) => ({
+    id: v.id,
+    version: v.version,
+    dateLisible: v.createdAt.toLocaleString("fr-FR", { timeZone: "Europe/Paris" }),
+    auteur: v.changedBy,
+    apercu: v.apercuSysteme,
+  }));
+  return (
+    <TemplatesEditV2
+      template={template}
+      versions={versions}
+      peutRestaurer={role === "admin" || role === "super_admin"}
+    />
+  );
 }

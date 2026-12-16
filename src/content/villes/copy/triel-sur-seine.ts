@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TRIEL_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Triel-sur-Seine (78), commune résidentielle des bords de Seine à 35 km au nord-ouest de Paris, compte plus de 12 400 habitants. TPE artisanat et services, PME conseil et ingénierie, commerces de centre-ville, professions libérales, restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Triel-sur-Seine (78), commune résidentielle des bords de Seine à 35 km au nord-ouest de Paris, compte plus de 12 400 habitants. TPE artisanat et services, PME conseil et ingénierie, commerces de centre-ville, professions libérales, restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Triel-sur-Seine (78), commune résidentielle des bords de Seine à 35 km au nord-ouest de Paris, compte plus de 12 400 habitants. TPE artisanat et services, PME conseil et ingénierie, commerces de centre-ville, professions libérales, restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Triel-sur-Seine (78), commune résidentielle des bords de Seine à 35 km au nord-ouest de Paris, compte plus de 12 400 habitants. TPE artisanat et services, PME conseil et ingénierie, commerces de centre-ville, professions libérales, restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Triel-sur-Seine (78). Nous accompagnons TPE et PME : artisans et services de proximité, PME conseil et ingénierie, commerçants de centre-ville, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Triel-sur-Seine (78). Nous accompagnons TPE et PME : artisans et services de proximité, PME conseil et ingénierie, commerçants de centre-ville, professions libérales, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Triel-sur-Seine (78). Nous accompagnons TPE et PME : artisans et services de proximité, PME conseil et ingénierie, commerçants de centre-ville, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Triel-sur-Seine (78). Nous accompagnons TPE et PME : artisans et services de proximité, PME conseil et ingénierie, commerçants de centre-ville, professions libérales, restaurateurs. Audit sur place sur mesure.",
   seoHook: "artisanat & conseil ingénierie",
   ecosystemFr:
     "Triel-sur-Seine est une commune résidentielle des bords de Seine, entre Poissy et Meulan, à 35 km au nord-ouest de Paris. Tissu TPE artisanat et services, PME conseil et ingénierie, commerces de centre-ville, professions libérales, restauration.",
@@ -48,8 +48,8 @@ export const TRIEL_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Triel-sur-Seine et bords de Seine ?",
-      a: "Oui, Axion-IA intervient à Triel-sur-Seine et dans les communes voisines des bords de Seine (Poissy, Cergy-Pontoise).",
+      q: "Axion-IA.com intervient-il à Triel-sur-Seine et bords de Seine ?",
+      a: "Oui, Axion-IA.com intervient à Triel-sur-Seine et dans les communes voisines des bords de Seine (Poissy, Cergy-Pontoise).",
     },
     {
       q: "Travaillez-vous avec les PME conseil et ingénierie de Triel ?",

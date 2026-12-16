@@ -137,7 +137,9 @@ describe("🔴 opposition exprimée APRÈS l'enfilage", () => {
     "%s ne part pas : ligne clôturée « annulé », aucun envoi",
     async (template, payload) => {
       d.opposition.mockResolvedValue({ id: "opp-1" });
-      await expect(processeur()(job(template, payload))).resolves.toBeUndefined();
+      await expect(processeur()(job(template, payload))).resolves.toEqual({
+        retenu: expect.any(String),
+      });
       expect(d.sendEmail).not.toHaveBeenCalled();
       expect(d.render).not.toHaveBeenCalled();
       expect(d.annuler).toHaveBeenCalledWith("job-1", expect.stringMatching(/^Retenu à l'envoi/));

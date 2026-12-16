@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARLY_COPY: VilleCopy = {
   pitchFr:
-    "Marly (59), commune résidentielle et commerciale de l'agglomération de Valenciennes sud, entre Valenciennes et la forêt de Raismes-Saint-Amand. Tissu économique : TPE et PME du commerce, grande distribution, services aux entreprises, professions libérales, artisanat, sous-traitance industrielle du Valenciennois. Axion-IA opère pour toutes les structures économiques de la commune du sud de l'agglo valenciennoise.",
+    "Marly (59), commune résidentielle et commerciale de l'agglomération de Valenciennes sud, entre Valenciennes et la forêt de Raismes-Saint-Amand. Tissu économique : TPE et PME du commerce, grande distribution, services aux entreprises, professions libérales, artisanat, sous-traitance industrielle du Valenciennois. Axion-IA.com opère pour toutes les structures économiques de la commune du sud de l'agglo valenciennoise.",
   pitchEn:
-    "Marly (59), commune résidentielle et commerciale de l'agglomération de Valenciennes sud, entre Valenciennes et la forêt de Raismes-Saint-Amand. Tissu économique : TPE et PME du commerce, grande distribution, services aux entreprises, professions libérales, artisanat, sous-traitance industrielle du Valenciennois. Axion-IA opère pour toutes les structures économiques de la commune du sud de l'agglo valenciennoise.",
+    "Marly (59), commune résidentielle et commerciale de l'agglomération de Valenciennes sud, entre Valenciennes et la forêt de Raismes-Saint-Amand. Tissu économique : TPE et PME du commerce, grande distribution, services aux entreprises, professions libérales, artisanat, sous-traitance industrielle du Valenciennois. Axion-IA.com opère pour toutes les structures économiques de la commune du sud de l'agglo valenciennoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marly (59). Nous accompagnons TPE et PME : commerces et enseignes de la zone commerciale, prestataires de services aux entreprises, professions libérales, artisans, sous-traitants industriels du Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marly (59). Nous accompagnons TPE et PME : commerces et enseignes de la zone commerciale, prestataires de services aux entreprises, professions libérales, artisans, sous-traitants industriels du Valenciennois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marly (59). Nous accompagnons TPE et PME : commerces et enseignes de la zone commerciale, prestataires de services aux entreprises, professions libérales, artisans, sous-traitants industriels du Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marly (59). Nous accompagnons TPE et PME : commerces et enseignes de la zone commerciale, prestataires de services aux entreprises, professions libérales, artisans, sous-traitants industriels du Valenciennois.",
   seoHook: "commerce grande & services aux",
   ecosystemFr:
     "Marly est une commune résidentielle et commerciale au sud de Valenciennes, disposant d'une zone commerciale importante (Place Verte) qui rayonne sur tout le Valenciennois. L'économie locale combine TPE et PME du commerce et de la grande distribution, services aux entreprises (cabinets conseil, comptabilité, intérim), professions libérales (santé, juridique), artisanat, et sous-traitance industrielle bénéficiant de la proximité de la filière automobile valenciannoise. Commune dynamique en développement avec de nouveaux quartiers résidentiels attirant cadres et indépendants.",
@@ -48,8 +48,8 @@ export const MARLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marly et dans le sud valenciennois ?",
-      a: "Oui, Axion-IA intervient à Marly et dans toute l'agglomération sud de Valenciennes (Aulnoy-lez-Valenciennes, Famars, Artres, Querenaing, Prouvy, Rouvignies) ainsi que l'ensemble du Valenciennois. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Marly et dans le sud valenciennois ?",
+      a: "Oui, Axion-IA.com intervient à Marly et dans toute l'agglomération sud de Valenciennes (Aulnoy-lez-Valenciennes, Famars, Artres, Querenaing, Prouvy, Rouvignies) ainsi que l'ensemble du Valenciennois. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les commerces de la zone commerciale de Marly ?",
@@ -57,7 +57,7 @@ export const MARLY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Marly  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud valenciennois, il identifie les cas d'usage IA à fort ROI pour votre activité (commerce, services, professions libérales, artisanat, industrie). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du sud valenciennois, il identifie les cas d'usage IA à fort ROI pour votre activité (commerce, services, professions libérales, artisanat, industrie). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour les professions libérales à Marly ?",

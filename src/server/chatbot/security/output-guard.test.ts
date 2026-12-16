@@ -122,8 +122,8 @@ describe("doctrine des interdits en sortie (lot R3)", () => {
 
   // Indépendant de l'ordre de fusion avec le lot R6 (filtre local de l'étiquette).
   it("laisse passer « …les TPE et PME… » et bloque l'étiquette « TPE/PME »", () => {
-    expect(verifyOutput("Axion-IA accompagne les TPE et PME françaises.").ok).toBe(true);
-    const r = verifyOutput("Axion-IA accompagne les TPE/PME françaises.");
+    expect(verifyOutput("Axion-IA.com accompagne les TPE et PME françaises.").ok).toBe(true);
+    const r = verifyOutput("Axion-IA.com accompagne les TPE/PME françaises.");
     expect(r.violations.some((v) => v.type === "interdit" && v.value === "etiquette-tpe-pme")).toBe(
       true,
     );

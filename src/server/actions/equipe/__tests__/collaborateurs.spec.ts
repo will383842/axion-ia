@@ -1,6 +1,7 @@
 /**
  * @vitest-environment node
  */
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -19,6 +20,7 @@ const m = vi.hoisted(() => ({
   sendEmail: vi.fn(),
   red: { findUnique: vi.fn(), createMany: vi.fn() },
   signaler: vi.fn(),
+  signalerRetrait: vi.fn(),
   maPageV2: vi.fn(),
   modifieeSurLeFond: vi.fn(),
   envoyerPageEnLigne: vi.fn(),
@@ -33,12 +35,17 @@ vi.mock("@/lib/equipe/hubs-type-lecture", () => ({
         ? ["/fr/equipe/developpeurs"]
         : [],
   cheminsHubDuMembre: async () => ["/fr/equipe/developpeurs"],
+  cheminsFichesDuMemeType: async () => [],
 }));
 vi.mock("@/server/equipe/publier", async (orig) => ({
   ...(await orig<typeof import("@/server/equipe/publier")>()),
   signalerFicheAuxMoteurs: m.signaler,
 }));
 
+vi.mock("@/lib/equipe/signaler-retrait", () => ({
+  signalerRetraitAuxMoteurs: m.signalerRetrait,
+  ficheAEteSignalee: vi.fn(async () => true),
+}));
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.sendEmail }));
@@ -125,6 +132,9 @@ const existant = (over: Record<string, unknown> = {}) => ({
   latitude: null,
   longitude: null,
   erasureRequestedAt: null,
+  photoKind: "reelle",
+  photoUrl256: "https://x/256.avif",
+  photoValideeAt: new Date("2026-10-30T00:00:00Z"),
   updatedAt: new Date("2026-11-01T00:00:00Z"),
   ...over,
 });
@@ -152,6 +162,7 @@ beforeEach(() => {
   m.red.findUnique.mockResolvedValue(null);
   m.red.createMany.mockResolvedValue({ count: 1 });
   m.signaler.mockResolvedValue(false);
+  m.signalerRetrait.mockResolvedValue(false);
   m.maPageV2.mockResolvedValue(false);
   m.modifieeSurLeFond.mockResolvedValue(false);
   m.envoyerPageEnLigne.mockResolvedValue("envoye");
@@ -304,6 +315,70 @@ describe("creerCollaborateur : écriture", () => {
     expect(json).not.toContain("Julie");
     expect(json).not.toContain("secret");
     expect(json).not.toContain(NOTE);
+  });
+});
+
+describe("B1 : l'adresse d'un apporteur suit la vraie case « Afficher ma ville »", () => {
+  const annecy = {
+    slug: "annecy",
+    name: "Annecy",
+    departmentCode: "74",
+    latitude: 45.89923,
+    longitude: 6.12944,
+  };
+  const villesDuDepartement = [
+    { departmentName: "Haute-Savoie", latitude: 46.0, longitude: 6.0 },
+    { departmentName: "Haute-Savoie", latitude: 46.2, longitude: 6.4 },
+  ];
+  it("création console d'un apporteur (case jamais cochée) : prénom-département, jamais la ville", async () => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    m.city.findMany.mockResolvedValue(villesDuDepartement);
+    const r = await creerCollaborateur(fiche({ category: "apporteur", citySlug: "annecy" }));
+    expect(r).toMatchObject({ ok: true, slug: "julie-haute-savoie" });
+    expect(m.tm.create.mock.calls[0]![0].data.slug).not.toContain("annecy");
+  });
+  it("G7 : ville masquée (apporteur, case décochée) : position enregistrée = centre du DÉPARTEMENT", async () => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    m.city.findMany.mockResolvedValue(villesDuDepartement);
+    await creerCollaborateur(fiche({ category: "apporteur", citySlug: "annecy" }));
+    const data = m.tm.create.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(46.1);
+    expect(data.longitude).toBe(6.2);
+    expect(data.latitude).not.toBe(45.9); // jamais la ville (Annecy : 45.89923)
+  });
+  it("G7 : une catégorie qui affiche sa ville garde la position de la ville", async () => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    await creerCollaborateur(fiche({ category: "developpeur", citySlug: "annecy" }));
+    expect(m.tm.create.mock.calls[0]![0].data.latitude).toBe(45.9);
+  });
+  it("proposition d'adresse pour un apporteur sans fiche : sans ville", async () => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    const r = await proposerSlugCollaborateur({
+      firstName: "Julie",
+      category: "apporteur",
+      citySlug: "annecy",
+    });
+    expect(r).toEqual({ ok: true, slug: "julie-haute-savoie" });
+  });
+  it("proposition pour une fiche d'apporteur existante : la vraie case décide (cochée → ville)", async () => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    m.tm.findUnique.mockResolvedValue({ afficherVille: true });
+    const r = await proposerSlugCollaborateur({
+      firstName: "Julie",
+      category: "apporteur",
+      citySlug: "annecy",
+      excluId: ID,
+    });
+    expect(r).toEqual({ ok: true, slug: "julie-annecy" });
+    m.tm.findUnique.mockResolvedValue({ afficherVille: false });
+    expect(
+      await proposerSlugCollaborateur({
+        firstName: "Julie",
+        category: "apporteur",
+        citySlug: "annecy",
+        excluId: ID,
+      }),
+    ).toEqual({ ok: true, slug: "julie-haute-savoie" });
   });
 });
 
@@ -478,6 +553,14 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     expect(chemins.indexOf("/fr/equipe/marie-lyon")).toBeLessThan(
       chemins.indexOf("/fr/equipe/marie-nantes"),
     );
+    // Les chemins de zone (ancienne et nouvelle ville) ne partent qu'une fois : pas de double purge.
+    for (const zone of cheminsZoneCollaborateur({
+      departmentCode: "44",
+      citySlug: "nantes",
+      afficherVille: true,
+    })) {
+      expect(chemins.filter((c) => c === zone)).toHaveLength(1);
+    }
     expect(m.signaler).toHaveBeenCalledWith(
       "marie-nantes",
       expect.arrayContaining(["/fr/equipe/marie-lyon"]),
@@ -841,7 +924,7 @@ describe("publier / dépublier", () => {
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe");
   });
 
-  it("L-REG : la dépublication purge aussi la région et la ville, pas la ville masquée", async () => {
+  it("L-REG : la dépublication purge aussi la région et la ville, la ville masquée seulement comme grande ville de la région (G9)", async () => {
     m.tm.findUnique.mockResolvedValue({
       id: ID,
       slug: "julie",
@@ -864,7 +947,10 @@ describe("publier / dépublier", () => {
     });
     await depublierCollaborateur(ID);
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne");
-    expect(m.revalidatePath).not.toHaveBeenCalledWith("/fr/implantations/bretagne/rennes");
+    // G9 : Rennes est une grande ville de Bretagne, donc purgée ; une petite ville masquée ne l'est jamais.
+    expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne/rennes");
+    expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne/brest");
+    expect(m.revalidatePath).not.toHaveBeenCalledWith("/fr/implantations/bretagne/vannes");
   });
 
   it("D9 : la dépublication note l'empreinte de l'adresse dans la transaction, puis prévient les moteurs", async () => {
@@ -880,7 +966,9 @@ describe("publier / dépublier", () => {
     expect(arg.data[0].empreinte).toMatch(/^[0-9a-f]{64}$/);
     expect(arg.data[0].motif).toBe("retrait");
     expect(JSON.stringify(arg)).not.toContain("julie");
-    expect(m.signaler).toHaveBeenCalledWith("julie", expect.any(Array));
+    // B3 : le retrait passe par signalerRetraitAuxMoteurs (indépendant de l'interrupteur), plus par signalerFicheAuxMoteurs.
+    expect(m.signalerRetrait).toHaveBeenCalledWith("julie", expect.any(Array));
+    expect(m.signaler).not.toHaveBeenCalled();
   });
 
   it("D9 : fiche jamais publiée ou retrait refusé → aucune empreinte", async () => {
@@ -1107,5 +1195,70 @@ describe("F2 : double contrôle des adresses de hub et purge du hub de l'ancien 
     expect(r.ok).toBe(true);
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/mise-en-relation");
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/developpeurs");
+  });
+});
+
+describe("G7 : modifierCollaborateur suit la case « Afficher ma ville »", () => {
+  const annecy = {
+    slug: "annecy",
+    name: "Annecy",
+    departmentCode: "74",
+    departmentName: "Haute-Savoie",
+    latitude: 45.89923,
+    longitude: 6.12944,
+  };
+  const apporteur = (afficherVille: boolean) =>
+    existant({
+      category: "apporteur",
+      afficherVille,
+      firstName: "Julie",
+      slug: "julie-haute-savoie",
+      citySlug: "annecy",
+      departmentCode: "74",
+      locationLabel: "Annecy (74)",
+      publicationConsentAt: new Date(),
+    });
+  beforeEach(() => {
+    m.city.findUnique.mockResolvedValue(annecy);
+    m.city.findMany.mockResolvedValue([
+      { departmentName: "Haute-Savoie", latitude: 46.0, longitude: 6.0 },
+      { departmentName: "Haute-Savoie", latitude: 46.2, longitude: 6.4 },
+    ]);
+  });
+
+  it("apporteur sans la case : position enregistrée = centre du département, jamais la ville", async () => {
+    m.tm.findUnique.mockResolvedValue(apporteur(false));
+    const r = await modifierCollaborateur(
+      ID,
+      fiche({
+        category: "apporteur",
+        firstName: "Julie",
+        citySlug: "annecy",
+        consentPublication: true,
+      }),
+      VERSION,
+    );
+    expect(r.ok).toBe(true);
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(46.1);
+    expect(data.longitude).toBe(6.2);
+  });
+
+  it("apporteur qui a coché la case : la position réelle de la ville est rétablie", async () => {
+    m.tm.findUnique.mockResolvedValue(apporteur(true));
+    const r = await modifierCollaborateur(
+      ID,
+      fiche({
+        category: "apporteur",
+        firstName: "Julie",
+        citySlug: "annecy",
+        consentPublication: true,
+      }),
+      VERSION,
+    );
+    expect(r.ok).toBe(true);
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.latitude).toBe(45.9);
+    expect(data.longitude).toBe(6.13);
   });
 });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUICHEN_COPY: VilleCopy = {
   pitchFr:
-    "Guichen (35), commune du sud de Rennes dans la vallée de la Vilaine, fait partie de Rennes Métropole. Tissu résidentiel dynamique avec TPE artisans BTP, commerces de proximité, PME de services, professions libérales et exploitants agricoles périurbains. Axion-IA y déploie son expertise pour toutes les organisations du sud de Rennes Métropole.",
+    "Guichen (35), commune du sud de Rennes dans la vallée de la Vilaine, fait partie de Rennes Métropole. Tissu résidentiel dynamique avec TPE artisans BTP, commerces de proximité, PME de services, professions libérales et exploitants agricoles périurbains. Axion-IA.com y déploie son expertise pour toutes les organisations du sud de Rennes Métropole.",
   pitchEn:
-    "Guichen (35), commune du sud de Rennes dans la vallée de la Vilaine, fait partie de Rennes Métropole. Tissu résidentiel dynamique avec TPE artisans BTP, commerces de proximité, PME de services, professions libérales et exploitants agricoles périurbains. Axion-IA y déploie son expertise pour toutes les organisations du sud de Rennes Métropole.",
+    "Guichen (35), commune du sud de Rennes dans la vallée de la Vilaine, fait partie de Rennes Métropole. Tissu résidentiel dynamique avec TPE artisans BTP, commerces de proximité, PME de services, professions libérales et exploitants agricoles périurbains. Axion-IA.com y déploie son expertise pour toutes les organisations du sud de Rennes Métropole.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guichen (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services et tertiaire sud Rennes, professions libérales, indépendants et exploitants agricoles périurbains du sud de Rennes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guichen (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services et tertiaire sud Rennes, professions libérales, indépendants et exploitants agricoles périurbains du sud de Rennes Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guichen (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services et tertiaire sud Rennes, professions libérales, indépendants et exploitants agricoles périurbains du sud de Rennes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guichen (35). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME de services et tertiaire sud Rennes, professions libérales, indépendants et exploitants agricoles périurbains du sud de Rennes Métropole.",
   seoHook: "artisanat services & commerce proximité",
   ecosystemFr:
     "Guichen est une commune résidentielle du sud de Rennes Métropole dans la vallée de la Vilaine, en croissance démographique. L'économie locale repose sur les TPE artisans BTP, le commerce de proximité, les PME de services aux entreprises et le tertiaire, les professions libérales et l'agriculture périurbaine. Proximité directe de Rennes et de ses pôles économiques.",
@@ -48,8 +48,8 @@ export const GUICHEN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Guichen et sud de Rennes Métropole ?",
-      a: "Oui, Axion-IA intervient à Guichen et dans tout le sud de Rennes Métropole (Bourg-des-Comptes, Bruz, Pont-Péan, Laillé). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Guichen et sud de Rennes Métropole ?",
+      a: "Oui, Axion-IA.com intervient à Guichen et dans tout le sud de Rennes Métropole (Bourg-des-Comptes, Bruz, Pont-Péan, Laillé). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME de services du sud de Rennes ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GOUESNOU_COPY: VilleCopy = {
   pitchFr:
-    "Gouesnou (29), commune de l'agglomération brestoise au nord de Brest, concentre d'importantes zones commerciales et d'activités économiques. TPE artisans, PME commerciales et logistiques, enseignes de distribution, professions libérales, prestataires de services et indépendants composent son tissu économique. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération brestoise.",
+    "Gouesnou (29), commune de l'agglomération brestoise au nord de Brest, concentre d'importantes zones commerciales et d'activités économiques. TPE artisans, PME commerciales et logistiques, enseignes de distribution, professions libérales, prestataires de services et indépendants composent son tissu économique. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération brestoise.",
   pitchEn:
-    "Gouesnou (29), commune de l'agglomération brestoise au nord de Brest, concentre d'importantes zones commerciales et d'activités économiques. TPE artisans, PME commerciales et logistiques, enseignes de distribution, professions libérales, prestataires de services et indépendants composent son tissu économique. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération brestoise.",
+    "Gouesnou (29), commune de l'agglomération brestoise au nord de Brest, concentre d'importantes zones commerciales et d'activités économiques. TPE artisans, PME commerciales et logistiques, enseignes de distribution, professions libérales, prestataires de services et indépendants composent son tissu économique. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération brestoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gouesnou (29). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales et logistiques des zones d'activités, prestataires de services, professions libérales, enseignes de distribution et indépendants de l'agglomération brestoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gouesnou (29). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales et logistiques des zones d'activités, prestataires de services, professions libérales, enseignes de distribution et indépendants de l'agglomération brestoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gouesnou (29). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales et logistiques des zones d'activités, prestataires de services, professions libérales, enseignes de distribution et indépendants de l'agglomération brestoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gouesnou (29). Nous accompagnons tous types d'activités : TPE artisans, PME commerciales et logistiques des zones d'activités, prestataires de services, professions libérales, enseignes de distribution et indépendants de l'agglomération brestoise.",
   seoHook: "zones d'activités & commerce agglo Brest",
   ecosystemFr:
     "Gouesnou est une commune périurbaine de Brest Métropole, connue pour ses grandes zones commerciales et d'activités (zone de Kergaradec). L'économie locale repose sur le commerce de détail et de gros, la logistique, les services aux entreprises, l'artisanat BTP et les professions libérales. Sa position en entrée nord de Brest en fait un pôle d'emplois et de flux commerciaux majeur de la métropole.",
@@ -48,8 +48,8 @@ export const GOUESNOU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gouesnou et dans l'agglomération brestoise ?",
-      a: "Oui, Axion-IA intervient à Gouesnou et dans toute Brest Métropole (Brest, Guipavas, Plouzané, Le Relecq-Kerhuon, Plougastel-Daoulas).",
+      q: "Axion-IA.com intervient-il à Gouesnou et dans l'agglomération brestoise ?",
+      a: "Oui, Axion-IA.com intervient à Gouesnou et dans toute Brest Métropole (Brest, Guipavas, Plouzané, Le Relecq-Kerhuon, Plougastel-Daoulas).",
     },
     {
       q: "Travaillez-vous avec les PME commerciales et logistiques des zones d'activités ?",

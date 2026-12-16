@@ -22,7 +22,7 @@ interface Props {
 export function QualityLoopV2({ cfg }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
-    await updateQualityLoop({
+    return updateQualityLoop({
       enabled: formData.get("enabled") === "on",
       minScoreThreshold: Number(formData.get("minScoreThreshold") ?? 0),
       targetScore: Number(formData.get("targetScore") ?? 0),

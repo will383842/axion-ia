@@ -1,4 +1,4 @@
-// Les offres réelles d'Axion-IA, décrites en `Service` dans le catalogue de l'Organization.
+// Les offres réelles d'Axion-IA.com, décrites en `Service` dans le catalogue de l'Organization.
 //
 // UNE SEULE SOURCE : les noms et descriptions viennent de `@/content/pricing` (les mêmes
 // paliers que /tarifs, la réservation et llms.txt). Rien n'est écrit à la main ici, sauf le

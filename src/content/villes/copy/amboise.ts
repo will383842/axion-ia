@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AMBOISE_COPY: VilleCopy = {
   pitchFr:
-    "Amboise (37), cité royale du Val de Loire classée UNESCO, accueille le Château royal et le Clos Lucé (dernière demeure de Léonard de Vinci). Pôle touristique majeur. Tissu tourisme patrimonial, hôtellerie-restauration, viticulture AOC Touraine-Amboise, TPE artisans d'art, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Amboise (37), cité royale du Val de Loire classée UNESCO, accueille le Château royal et le Clos Lucé (dernière demeure de Léonard de Vinci). Pôle touristique majeur. Tissu tourisme patrimonial, hôtellerie-restauration, viticulture AOC Touraine-Amboise, TPE artisans d'art, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Amboise (37), cité royale du Val de Loire classée UNESCO, accueille le Château royal et le Clos Lucé (dernière demeure de Léonard de Vinci). Pôle touristique majeur. Tissu tourisme patrimonial, hôtellerie-restauration, viticulture AOC Touraine-Amboise, TPE artisans d'art, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Amboise (37), cité royale du Val de Loire classée UNESCO, accueille le Château royal et le Clos Lucé (dernière demeure de Léonard de Vinci). Pôle touristique majeur. Tissu tourisme patrimonial, hôtellerie-restauration, viticulture AOC Touraine-Amboise, TPE artisans d'art, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amboise (37). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial (Château royal, Clos Lucé), hôteliers-restaurateurs, viticulteurs AOC Touraine-Amboise, TPE artisans d'art, commerçants et services aux entreprises du Val de Loire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amboise (37). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial (Château royal, Clos Lucé), hôteliers-restaurateurs, viticulteurs AOC Touraine-Amboise, TPE artisans d'art, commerçants et services aux entreprises du Val de Loire.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amboise (37). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial (Château royal, Clos Lucé), hôteliers-restaurateurs, viticulteurs AOC Touraine-Amboise, TPE artisans d'art, commerçants et services aux entreprises du Val de Loire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Amboise (37). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial (Château royal, Clos Lucé), hôteliers-restaurateurs, viticulteurs AOC Touraine-Amboise, TPE artisans d'art, commerçants et services aux entreprises du Val de Loire.",
   seoHook: "aoc touraine-",
   ecosystemFr:
     "Amboise est une cité royale du Val de Loire classée UNESCO. Château royal d'Amboise, Clos Lucé (Léonard de Vinci), Pagode de Chanteloup. Pôle touristique patrimonial majeur. Tissu hôtellerie-restauration, viticulture AOC Touraine-Amboise, TPE artisans d'art, commerces, PME services.",
@@ -48,8 +48,8 @@ export const AMBOISE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Amboise et Val de Loire ?",
-      a: "Oui, Axion-IA intervient à Amboise et tout le Val de Loire tourangeau (Chargé, Pocé-sur-Cisse, Nazelles-Négron, Limeray). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Amboise et Val de Loire ?",
+      a: "Oui, Axion-IA.com intervient à Amboise et tout le Val de Loire tourangeau (Chargé, Pocé-sur-Cisse, Nazelles-Négron, Limeray). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme patrimonial ?",

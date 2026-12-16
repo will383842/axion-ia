@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CORBAS_COPY: VilleCopy = {
   pitchFr:
-    "Corbas (69), commune en banlieue sud-est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Abrite le MIN de Lyon (Marché d'Intérêt National — marché de gros alimentaire régional) et des zones logistiques majeures. Tissu PME logistiques et agroalimentaires, TPE artisans BTP, commerces. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Corbas (69), commune en banlieue sud-est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Abrite le MIN de Lyon (Marché d'Intérêt National — marché de gros alimentaire régional) et des zones logistiques majeures. Tissu PME logistiques et agroalimentaires, TPE artisans BTP, commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Corbas (69), commune en banlieue sud-est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Abrite le MIN de Lyon (Marché d'Intérêt National — marché de gros alimentaire régional) et des zones logistiques majeures. Tissu PME logistiques et agroalimentaires, TPE artisans BTP, commerces. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Corbas (69), commune en banlieue sud-est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Abrite le MIN de Lyon (Marché d'Intérêt National — marché de gros alimentaire régional) et des zones logistiques majeures. Tissu PME logistiques et agroalimentaires, TPE artisans BTP, commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corbas (69). Nous accompagnons tous types d'activités : opérateurs MIN de Lyon (marché de gros), PME logistiques et agroalimentaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corbas (69). Nous accompagnons tous types d'activités : opérateurs MIN de Lyon (marché de gros), PME logistiques et agroalimentaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corbas (69). Nous accompagnons tous types d'activités : opérateurs MIN de Lyon (marché de gros), PME logistiques et agroalimentaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corbas (69). Nous accompagnons tous types d'activités : opérateurs MIN de Lyon (marché de gros), PME logistiques et agroalimentaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "min lyon & logistiques agroalimentaires",
   ecosystemFr:
     "Corbas est intégrée à la Métropole de Lyon, en banlieue SE. Position stratégique : MIN de Lyon (Marché d'Intérêt National — marché de gros fruits/légumes/produits frais régional), zones logistiques majeures. Tissu PME logistiques et agroalimentaires, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const CORBAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Corbas et SE lyonnais ?",
-      a: "Oui, Axion-IA intervient à Corbas et tout le SE lyonnais (Mions limitrophe, Saint-Priest, Vénissieux, Feyzin). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Corbas et SE lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Corbas et tout le SE lyonnais (Mions limitrophe, Saint-Priest, Vénissieux, Feyzin). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les opérateurs du MIN de Lyon ?",

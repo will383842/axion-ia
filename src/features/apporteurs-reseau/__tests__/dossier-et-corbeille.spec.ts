@@ -52,7 +52,7 @@ vi.mock("@/lib/prisma", () => {
             contactPhone: null,
           }),
       },
-      apporteurReseau: { findUnique: () => Promise.resolve(null) },
+      apporteurReseau: { findMany: () => Promise.resolve([]) },
       $transaction: async (f: (t: typeof tx) => unknown) => f(tx),
     },
   };

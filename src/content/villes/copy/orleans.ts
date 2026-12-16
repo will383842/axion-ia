@@ -23,9 +23,9 @@ import type { VilleCopy } from "./types";
 
 export const ORLEANS_COPY: VilleCopy = {
   pitchFr:
-    "Orléans regroupe un tissu B2B dense autour de la Cosmetic Valley (Shiseido R&D Ormes, 1er pôle mondial cosmétique), du pharmaceutique (Famar, Servier), du siège France de John Deere, du BRGM national et de l'Université d'Orléans fondée en 1306. Axion-IA intervient sur site, des TPE du Loiret aux grandes directions IA de l'agglomération.",
+    "Orléans regroupe un tissu B2B dense autour de la Cosmetic Valley (Shiseido R&D Ormes, 1er pôle mondial cosmétique), du pharmaceutique (Famar, Servier), du siège France de John Deere, du BRGM national et de l'Université d'Orléans fondée en 1306. Axion-IA.com intervient sur site, des TPE du Loiret aux grandes directions IA de l'agglomération.",
   pitchEn:
-    "Orléans hosts a dense B2B fabric around the Cosmetic Valley (Shiseido R&D Ormes, world's leading cosmetics cluster), pharma (Famar, Servier), John Deere France's HQ, the BRGM national headquarters and the University of Orléans founded in 1306. Axion-IA delivers on site, from Loiret micro-businesses to large-enterprise AI leadership across the agglomération.",
+    "Orléans hosts a dense B2B fabric around the Cosmetic Valley (Shiseido R&D Ormes, world's leading cosmetics cluster), pharma (Famar, Servier), John Deere France's HQ, the BRGM national headquarters and the University of Orléans founded in 1306. Axion-IA.com delivers on site, from Loiret micro-businesses to large-enterprise AI leadership across the agglomération.",
 
   servicesContext: {
     audit: {
@@ -37,19 +37,19 @@ export const ORLEANS_COPY: VilleCopy = {
       en: "AI sessions in Orléans: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools installed on their workstations.",
     },
     implementation: {
-      fr: "Implémentation IA à Orléans : on déploie l'IA dans vos outils existants (CRM, ERP, LIMS, systèmes industriels) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.",
-      en: "AI implementation in Orléans: we deploy AI into your existing tools (CRM, ERP, LIMS, industrial systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA à Orléans : on déploie l'IA dans vos outils existants (CRM, ERP, LIMS, systèmes industriels) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.com.",
+      en: "AI implementation in Orléans: we deploy AI into your existing tools (CRM, ERP, LIMS, industrial systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI orléanaises et du Loiret — site vitrine premium pour acteurs Cosmetic Valley (R&D Ormes) et pharma CDMO (Saint-Jean-de-Braye, Gidy), espace client pour BRGM, INRAE et incubés Le LAB'O, dashboard métier connecté à votre LIMS, CRM ou ERP. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Orléans and Loiret SMEs/mid-caps — premium showcase site for Cosmetic Valley players (R&D Ormes) and pharma CDMOs (Saint-Jean-de-Braye, Gidy), customer space for BRGM, INRAE and Le LAB'O incubatees, business dashboard connected to your LIMS, CRM or ERP. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI orléanaises et du Loiret — site vitrine premium pour acteurs Cosmetic Valley (R&D Ormes) et pharma CDMO (Saint-Jean-de-Braye, Gidy), espace client pour BRGM, INRAE et incubés Le LAB'O, dashboard métier connecté à votre LIMS, CRM ou ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Orléans and Loiret SMEs/mid-caps — premium showcase site for Cosmetic Valley players (R&D Ormes) and pharma CDMOs (Saint-Jean-de-Braye, Gidy), customer space for BRGM, INRAE and Le LAB'O incubatees, business dashboard connected to your LIMS, CRM or ERP. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orléans (45) sur site — centre-ville, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet et communes de l'agglomération. Nous accompagnons les TPE, PME, ETI et grandes entreprises orléanaises (cosmétique, pharmaceutique, industrie agro-machinisme, géosciences, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orléans (45) sur site — centre-ville, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet et communes de l'agglomération. Nous accompagnons les TPE, PME, ETI et grandes entreprises orléanaises (cosmétique, pharmaceutique, industrie agro-machinisme, géosciences, numérique) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Orléans (45) on site — city centre, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet and agglomération communes. We support Orléans micro-businesses, SMEs, mid-caps and large enterprises (cosmetics, pharma, agri-machinery, geosciences, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that intervenes in Orléans (45) on site — city centre, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet and agglomération communes. We support Orléans micro-businesses, SMEs, mid-caps and large enterprises (cosmetics, pharma, agri-machinery, geosciences, digital) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "logistique, cosmétique & agro",
 
@@ -78,14 +78,14 @@ export const ORLEANS_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre entreprise orléanaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI cosmétiques et pharmaceutiques de l'agglomération, en passant par les directions IA des groupes implantés à Ormes et Saint-Jean-de-Braye.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise orléanaise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI cosmétiques et pharmaceutiques de l'agglomération, en passant par les directions IA des groupes implantés à Ormes et Saint-Jean-de-Braye.",
         whyHere: [
           "Orléans concentre un tissu B2B rare en région : cosmétique-parfumerie Cosmetic Valley (Shiseido R&D Ormes), pharmaceutique CDMO (Famar Saint-Jean-de-Braye, Servier Gidy), industrie agro-machinisme (John Deere France siège Ormes) — autant de secteurs à fort potentiel d'automatisation IA.",
           "Le BRGM national (La Source), l'INRAE Centre Val de Loire et le CNRS Orléans forment un pôle scientifique de premier plan : nos audits s'adaptent aux processus de documentation et analyse de données propres à la recherche publique.",
           "Nos consultants se déplacent sur l'ensemble de l'agglomération : centre-ville, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet, La Chapelle-Saint-Mesmin et Fleury-les-Aubrais.",
           "Restitutions toujours en présentiel dans vos locaux orléanais — atelier avec votre comité de direction, plan d'action remis en main propre, roadmap adaptée aux contraintes réglementaires de votre secteur.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -142,7 +142,7 @@ export const ORLEANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Orléans ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Orléans ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
           },
           {
@@ -170,14 +170,14 @@ export const ORLEANS_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Orléans business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Orléans micro-businesses to large cosmetics and pharmaceutical mid-caps in the agglomération and AI leadership at major group HQs in Ormes.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Orléans business and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Orléans micro-businesses to large cosmetics and pharmaceutical mid-caps in the agglomération and AI leadership at major group HQs in Ormes.",
         whyHere: [
           "Orléans concentrates a rare regional B2B fabric: Cosmetic Valley cosmetics-perfume (Shiseido R&D Ormes), pharmaceutical CDMO (Famar Saint-Jean-de-Braye, Servier Gidy), agri-machinery (John Deere France HQ Ormes) — all sectors with high AI automation potential.",
           "The national BRGM (La Source), INRAE Centre Val de Loire and CNRS Orléans form a leading scientific hub: our audits adapt to documentation and data analysis processes specific to public research.",
           "Our consultants travel across the full agglomération: city centre, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet, La Chapelle-Saint-Mesmin and Fleury-les-Aubrais.",
           "Read-outs always in person at your Orléans offices — workshop with your leadership committee, action plan handed over face to face, roadmap adapted to your sector's regulatory constraints.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
-          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -234,7 +234,7 @@ export const ORLEANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Orléans?",
+            q: "How long does an Axion-IA.com AI audit take in Orléans?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
           },
           {
@@ -251,7 +251,7 @@ export const ORLEANS_COPY: VilleCopy = {
           },
           {
             q: "Do you cover agglomération communes (Ormes, Saint-Jean-de-Braye, Saran)?",
-            a: "Yes. The full Orléans agglomération is our territory: Ormes (John Deere, Shiseido), Saint-Jean-de-Braye (pharma), Saran (Pôle 45), Olivet, La Chapelle-Saint-Mesmin, Fleury-les-Aubrais and La Source. Axion-IA works anywhere in France, on site or remotely.",
+            a: "Yes. The full Orléans agglomération is our territory: Ormes (John Deere, Shiseido), Saint-Jean-de-Braye (pharma), Saran (Pôle 45), Olivet, La Chapelle-Saint-Mesmin, Fleury-les-Aubrais and La Source. Axion-IA.com works anywhere in France, on site or remotely.",
           },
           {
             q: "Do I need AI maturity to engage you?",
@@ -264,7 +264,7 @@ export const ORLEANS_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Orléans se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en laboratoire, en bureau, en production ou en clientèle.",
+        hero: "Les interventions IA Axion-IA.com à Orléans se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en laboratoire, en bureau, en production ou en clientèle.",
         whyHere: [
           "Orléans est un terrain d'intervention B2B diversifié : laboratoires cosmétiques et pharmaceutiques, direction industrielle John Deere, équipes R&D BRGM et INRAE, PME numériques du LAB'O et startups French Tech Loire Valley.",
           "Toutes les communes de l'agglomération couvertes en présentiel : centre-ville, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet, Fleury-les-Aubrais et La Chapelle-Saint-Mesmin.",
@@ -328,7 +328,7 @@ export const ORLEANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Orléans ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Orléans ?",
             a: "Cela dépend du format choisi. Le format collectif se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -337,7 +337,7 @@ export const ORLEANS_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur cosmétique ou pharmaceutique orléanais ?",
@@ -356,7 +356,7 @@ export const ORLEANS_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et démos ajustés à votre secteur orléanais — cosmétique, pharma, géosciences, industrie, numérique — aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Orléans come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in the lab, at the office, on the production floor or with clients.",
+        hero: "Axion-IA.com's AI sessions in Orléans come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in the lab, at the office, on the production floor or with clients.",
         whyHere: [
           "Orléans is a diverse B2B engagement ground: cosmetics and pharma labs, John Deere industrial management, BRGM and INRAE R&D teams, LAB'O digital SMEs and French Tech Loire Valley startups.",
           "All agglomération communes covered in person: city centre, La Source, Saint-Jean-de-Braye, Ormes, Saran, Olivet, Fleury-les-Aubrais and La Chapelle-Saint-Mesmin.",
@@ -420,7 +420,7 @@ export const ORLEANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Orléans take?",
+            q: "How long does an Axion-IA.com session in Orléans take?",
             a: "It depends on the chosen format. The group format runs over a day, the two-day format over two consecutive days. The Talk and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -429,7 +429,7 @@ export const ORLEANS_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to the Orléans cosmetics or pharma sector?",
@@ -450,7 +450,7 @@ export const ORLEANS_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Orléans met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux orléanais — centre-ville, La Source, Saint-Jean-de-Braye, Ormes ou commune de l'agglomération.",
+        hero: "L'implémentation IA Axion-IA.com à Orléans met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux orléanais — centre-ville, La Source, Saint-Jean-de-Braye, Ormes ou commune de l'agglomération.",
         whyHere: [
           "Orléans concentre une demande croissante de missions d'implémentation dans le cosmétique (Cosmetic Valley, Shiseido R&D), le pharmaceutique CDMO (Famar, sous-traitants Servier), l'industrie agro-machinisme (John Deere) et les opérateurs publics de R&D (BRGM, INRAE).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux orléanais : alignement des équipes, accès aux données de production ou de laboratoire, validation des intégrations CRM/ERP/LIMS.",
@@ -504,12 +504,12 @@ export const ORLEANS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes de l'agglomération orléanaise : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes de l'agglomération orléanaise : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Orléans ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Orléans ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -537,7 +537,7 @@ export const ORLEANS_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Orléans brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Orléans offices — city centre, La Source, Saint-Jean-de-Braye, Ormes or an agglomération commune.",
+        hero: "Axion-IA.com's AI implementation in Orléans brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Orléans offices — city centre, La Source, Saint-Jean-de-Braye, Ormes or an agglomération commune.",
         whyHere: [
           "Orléans hosts growing demand for implementation missions in cosmetics (Cosmetic Valley, Shiseido R&D), pharmaceutical CDMO (Famar, Servier sub-contractors), agri-machinery (John Deere) and public R&D operators (BRGM, INRAE).",
           "Kick-off always happens in person at your Orléans offices: team alignment, access to production or lab data, CRM/ERP/LIMS integration validation.",
@@ -591,12 +591,12 @@ export const ORLEANS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for large Orléans agglomération accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for large Orléans agglomération accounts: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Orléans take?",
+            q: "How long does an Axion-IA.com implementation in Orléans take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -626,13 +626,13 @@ export const ORLEANS_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement individuel 1-to-1 Axion-IA à Orléans s'adresse aux dirigeants, managers et experts qui veulent s'approprier l'IA dans leur propre activité — à leur rythme, sur leurs vrais sujets. Format sur site ou hybride selon votre agenda.",
+        hero: "L'accompagnement individuel 1-to-1 Axion-IA.com à Orléans s'adresse aux dirigeants, managers et experts qui veulent s'approprier l'IA dans leur propre activité — à leur rythme, sur leurs vrais sujets. Format sur site ou hybride selon votre agenda.",
         whyHere: [
           "Les dirigeants d'ETI cosmétiques et pharmaceutiques orléanaises ont des besoins IA spécifiques (souveraineté data, compliance réglementaire, documentation R&D) que les formats collectifs ne couvrent pas assez finement.",
           "Les experts BRGM, INRAE et université d'Orléans cherchent à industrialiser l'IA dans leurs workflows de recherche — synthèse documentaire, requêtes bases de données, rédaction scientifique.",
           "Format flexible : séances sur site à Orléans, en visio ou hybride selon votre agenda et vos contraintes.",
           "Progression personnalisée : on part de vos cas réels, pas d'un programme générique. Chaque séance est préparée sur vos documents et vos outils.",
-          "Réseau Axion-IA : accès aux retours d'expérience d'autres dirigeants et experts de secteurs comparables (cosmétique, pharma, industrie).",
+          "Réseau Axion-IA.com : accès aux retours d'expérience d'autres dirigeants et experts de secteurs comparables (cosmétique, pharma, industrie).",
           "Aucun engagement long terme : vous choisissez le nombre de séances selon vos besoins et l'avancement de votre autonomisation.",
         ],
         methodology: [
@@ -690,7 +690,7 @@ export const ORLEANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "À qui s'adresse l'accompagnement individuel 1-to-1 Axion-IA à Orléans ?",
+            q: "À qui s'adresse l'accompagnement individuel 1-to-1 Axion-IA.com à Orléans ?",
             a: "Aux dirigeants, managers et experts qui veulent maîtriser l'IA dans leur propre pratique — PDG de PME cosmétique, directeur R&D pharmaceutique, chercheur BRGM ou INRAE, manager commercial, avocat, consultant. Aucun profil technique requis.",
           },
           {
@@ -718,13 +718,13 @@ export const ORLEANS_COPY: VilleCopy = {
           "Confidentialité absolue : Confidentialité stricte dès la première séance, données et échanges jamais partagés. Outils opérationnels sur votre poste à l'issue de chaque séance d'installation. Aucun engagement de durée : vous pilotez votre rythme.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 individual coaching in Orléans is aimed at executives, managers and experts who want to master AI in their own practice — at their own pace, on their real subjects. On-site or hybrid format depending on your schedule.",
+        hero: "Axion-IA.com's 1-to-1 individual coaching in Orléans is aimed at executives, managers and experts who want to master AI in their own practice — at their own pace, on their real subjects. On-site or hybrid format depending on your schedule.",
         whyHere: [
           "Orléans cosmetics and pharma mid-cap executives have specific AI needs (data sovereignty, regulatory compliance, R&D documentation) that group formats don't cover finely enough.",
           "BRGM, INRAE and University of Orléans experts seek to industrialise AI in their research workflows — document synthesis, database queries, scientific writing.",
           "Flexible format: on-site sessions in Orléans, video call or hybrid depending on your schedule and constraints.",
           "Personalised progression: we start from your real cases, not a generic programme. Each session is prepared on your documents and tools.",
-          "Axion-IA network: access to peer experiences from other executives and experts in comparable sectors (cosmetics, pharma, industry).",
+          "Axion-IA.com network: access to peer experiences from other executives and experts in comparable sectors (cosmetics, pharma, industry).",
           "No long-term commitment: you choose the number of sessions based on your needs and autonomy progress.",
         ],
         methodology: [
@@ -782,7 +782,7 @@ export const ORLEANS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Who is Axion-IA's 1-to-1 individual coaching aimed at in Orléans?",
+            q: "Who is Axion-IA.com's 1-to-1 individual coaching aimed at in Orléans?",
             a: "Executives, managers and experts who want to master AI in their own practice — cosmetics SME CEO, pharmaceutical R&D director, BRGM or INRAE researcher, sales manager, lawyer, consultant. No technical background required.",
           },
           {
@@ -812,7 +812,7 @@ export const ORLEANS_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Orléans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Orléans, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Orléans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Orléans, itérations à distance.",
         whyHere: [
           "Projets web & SaaS orléanais : cosmétique (Cosmetic Valley, 1er pôle mondial, Shiseido R&D), pharmaceutique (Servier, Famar), machinisme agricole (John Deere France), géosciences (BRGM), PME du Loiret.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -869,7 +869,7 @@ export const ORLEANS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -898,7 +898,7 @@ export const ORLEANS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région orléanaise ou repris en interne.",
       },
       en: {
-        hero: "In Orléans, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Orléans kick-off, remote iterations.",
+        hero: "In Orléans, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Orléans kick-off, remote iterations.",
         whyHere: [
           "Orléans web & SaaS projects: cosmetics (Cosmetic Valley, world's leading cluster, Shiseido R&D), pharma (Servier, Famar), agri-machinery (John Deere France), geosciences (BRGM), Loiret SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -955,7 +955,7 @@ export const ORLEANS_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [

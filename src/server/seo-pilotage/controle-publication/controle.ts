@@ -9,6 +9,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { HOTE_SITE } from "../citabilite/score";
+import { annonceAttendue, filAttendu } from "./attendus";
 import { analyserHtml, decoderEntitesHtml, normaliserUrl, verdictPublication } from "./analyse";
 import {
   CLE_CONFIG_CONTROLE_PUBLICATION,
@@ -226,6 +227,8 @@ export async function controlerPublication(
         url: job.url,
         robotsAttendu: job.robotsAttendu,
         dansPlan,
+        filAttendu: filAttendu(job.type),
+        annonceAttendue: annonceAttendue(chemin),
       })
     : verdictPublication({ statut: page.statut, analyse: null, url: job.url, dansPlan: null });
   return {

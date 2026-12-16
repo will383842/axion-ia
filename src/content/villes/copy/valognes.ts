@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VALOGNES_COPY: VilleCopy = {
   pitchFr:
-    "Valognes (50), surnommée le « Versailles normand » pour ses hôtels particuliers, est un bourg historique du Cotentin dans la Manche (Normandie). Tissu TPE commerces et artisanat, PME agroalimentaires cidricoles, services de proximité, tourisme patrimonial et élevage normand. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Valognes (50), surnommée le « Versailles normand » pour ses hôtels particuliers, est un bourg historique du Cotentin dans la Manche (Normandie). Tissu TPE commerces et artisanat, PME agroalimentaires cidricoles, services de proximité, tourisme patrimonial et élevage normand. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Valognes (50), surnommée le « Versailles normand » pour ses hôtels particuliers, est un bourg historique du Cotentin dans la Manche (Normandie). Tissu TPE commerces et artisanat, PME agroalimentaires cidricoles, services de proximité, tourisme patrimonial et élevage normand. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Valognes (50), surnommée le « Versailles normand » pour ses hôtels particuliers, est un bourg historique du Cotentin dans la Manche (Normandie). Tissu TPE commerces et artisanat, PME agroalimentaires cidricoles, services de proximité, tourisme patrimonial et élevage normand. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valognes (50). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre historique, PME agroalimentaires cidricoles du Cotentin, éleveurs normands, prestataires tourisme patrimonial, professions libérales et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valognes (50). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre historique, PME agroalimentaires cidricoles du Cotentin, éleveurs normands, prestataires tourisme patrimonial, professions libérales et services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valognes (50). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre historique, PME agroalimentaires cidricoles du Cotentin, éleveurs normands, prestataires tourisme patrimonial, professions libérales et services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valognes (50). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre historique, PME agroalimentaires cidricoles du Cotentin, éleveurs normands, prestataires tourisme patrimonial, professions libérales et services.",
   seoHook: "TPE & PME Manche",
   ecosystemFr:
     "Valognes, le « Versailles normand », conserve un patrimoine d'hôtels particuliers XVIIe-XVIIIe et un centre historique animé. L'économie locale repose sur le commerce de centre-ville, l'artisanat, l'agroalimentaire cidricole (cidreries, calvados, poiré), l'élevage normand, les services de proximité et le tourisme patrimonial. Carrefour routier du Cotentin, entre Cherbourg (20 min) et Carentan (25 min).",
@@ -48,8 +48,8 @@ export const VALOGNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Valognes et dans le Cotentin ?",
-      a: "Oui, Axion-IA intervient à Valognes et dans tout le Cotentin (Cherbourg, Carentan, Bricquebec, Saint-Sauveur-le-Vicomte). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Valognes et dans le Cotentin ?",
+      a: "Oui, Axion-IA.com intervient à Valognes et dans tout le Cotentin (Cherbourg, Carentan, Bricquebec, Saint-Sauveur-le-Vicomte). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les producteurs cidricoles du Cotentin ?",

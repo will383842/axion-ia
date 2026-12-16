@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_TRONCHE_COPY: VilleCopy = {
   pitchFr:
-    "La Tronche (38), commune de l'agglomération grenobloise, abrite un pôle hospitalier majeur : le CHU et le site historique de l'École du Service de Santé des Armées (ESSA, héritage militaire). Tissu PME santé/médical, TPE artisans, professions libérales et services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "La Tronche (38), commune de l'agglomération grenobloise, abrite un pôle hospitalier majeur : le CHU et le site historique de l'École du Service de Santé des Armées (ESSA, héritage militaire). Tissu PME santé/médical, TPE artisans, professions libérales et services. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "La Tronche (38), commune de l'agglomération grenobloise, abrite un pôle hospitalier majeur : le CHU et le site historique de l'École du Service de Santé des Armées (ESSA, héritage militaire). Tissu PME santé/médical, TPE artisans, professions libérales et services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "La Tronche (38), commune de l'agglomération grenobloise, abrite un pôle hospitalier majeur : le CHU et le site historique de l'École du Service de Santé des Armées (ESSA, héritage militaire). Tissu PME santé/médical, TPE artisans, professions libérales et services. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Tronche (38). Nous accompagnons tous types d'activités : structures hospitalières (CHU), professions médicales et paramédicales, PME tertiaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la métropole grenobloise en zone nord-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Tronche (38). Nous accompagnons tous types d'activités : structures hospitalières (CHU), professions médicales et paramédicales, PME tertiaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la métropole grenobloise en zone nord-est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Tronche (38). Nous accompagnons tous types d'activités : structures hospitalières (CHU), professions médicales et paramédicales, PME tertiaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la métropole grenobloise en zone nord-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Tronche (38). Nous accompagnons tous types d'activités : structures hospitalières (CHU), professions médicales et paramédicales, PME tertiaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la métropole grenobloise en zone nord-est.",
   seoHook: "santé hospitalière & professions médicales",
   ecosystemFr:
     "La Tronche est immédiatement voisine du centre de la métropole grenobloise. Sous l'impulsion du XXe siècle, hôpitaux civils et militaires ont été installés sur la commune : le CHU (l'un des plus importants CHU de France) et site historique de l'École du Service de Santé des Armées. Tissu professions médicales/paramédicales très dense, PME santé, TPE artisans, commerces.",
@@ -46,8 +46,8 @@ export const LA_TRONCHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Tronche et au CHU ?",
-      a: "Oui, Axion-IA intervient à La Tronche et tout le nord-est grenoblois (Meylan, Saint-Martin-d'Hères, Corenc). Spécialisation pôle hospitalier du CHU et professions médicales/paramédicales.",
+      q: "Axion-IA.com intervient-il à La Tronche et au CHU ?",
+      a: "Oui, Axion-IA.com intervient à La Tronche et tout le nord-est grenoblois (Meylan, Saint-Martin-d'Hères, Corenc). Spécialisation pôle hospitalier du CHU et professions médicales/paramédicales.",
     },
     {
       q: "Travaillez-vous avec le CHU et les structures hospitalières ?",
@@ -59,7 +59,7 @@ export const LA_TRONCHE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME santé du bassin grenoblois ?",
-      a: "Pour les PME santé à La Tronche et autour du CHU (laboratoires, prestataires médicaux, dispositifs), nous proposons les 5 services Axion-IA : audit, interventions sur site, implémentation IA spécifique santé, coaching 1-to-1, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME santé à La Tronche et autour du CHU (laboratoires, prestataires médicaux, dispositifs), nous proposons les 5 services Axion-IA.com : audit, interventions sur site, implémentation IA spécifique santé, coaching 1-to-1, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se passe une mission en environnement hospitalier ?",

@@ -38,11 +38,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/interventions/demande",
     title:
       locale === "fr"
-        ? "Demander une formation IA pour vos équipes · Axion-IA"
-        : "Request an AI session · Axion-IA",
+        ? "Demander une formation IA pour vos équipes · Axion-IA.com"
+        : "Request an AI session · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Décrivez votre besoin de formation IA : équipe, taille, contexte. Un collaborateur d’Axion-IA vous répond avec une proposition personnalisée. Sans engagement."
+        ? "Décrivez votre besoin de formation IA : équipe, taille, contexte. Un collaborateur d’Axion-IA.com vous répond avec une proposition personnalisée."
         : "Dedicated form to frame your AI session (team training, individual coaching, executive day or talk). Personalised reply. No commitment.",
     alternates: { fr: "/interventions/demande", en: "/interventions/request" },
   });
@@ -121,10 +121,12 @@ export default async function InterventionsDemande({ params, searchParams }: Pro
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ContactPage",
-    name: isFr ? "Demander une formation IA pour vos équipes" : "Request an AI session · Axion-IA",
+    name: isFr
+      ? "Demander une formation IA pour vos équipes"
+      : "Request an AI session · Axion-IA.com",
     url: `${SITE_URL}/${locale}/interventions/demande`,
     inLanguage: locale,
-    isPartOf: { "@type": "WebSite", url: SITE_URL, name: "Axion-IA" },
+    isPartOf: { "@type": "WebSite", url: SITE_URL, name: "Axion-IA.com" },
   } as const;
 
   return (
@@ -153,7 +155,7 @@ export default async function InterventionsDemande({ params, searchParams }: Pro
 
               <p className="text-fg-soft mt-4 max-w-lg text-base leading-relaxed sm:text-lg">
                 {isFr
-                  ? "Ce formulaire sert à demander une formation IA pour vos équipes. Vous décrivez le besoin, la taille de l’équipe, votre secteur, votre niveau actuel avec l’IA et les dates envisagées. Un collaborateur d’Axion-IA vous répond avec une proposition personnalisée, sans engagement de votre part."
+                  ? "Ce formulaire sert à demander une formation IA pour vos équipes. Vous décrivez le besoin, la taille de l’équipe, votre secteur, votre niveau actuel avec l’IA et les dates envisagées. Un collaborateur d’Axion-IA.com vous répond avec une proposition personnalisée, sans engagement de votre part."
                   : "Describe your need (preferred session, team size, context). We get back to you with a personalised framing."}
               </p>
 
@@ -210,7 +212,7 @@ export default async function InterventionsDemande({ params, searchParams }: Pro
                   {
                     title: "Nous vous appelons",
                     description:
-                      "Pour comprendre votre contexte, valider l'intervention adaptée, et chiffrer si nécessaire. Sans engagement.",
+                      "Pour comprendre votre contexte, valider l'intervention adaptée, et chiffrer si nécessaire.",
                   },
                   {
                     title: "Vous pré-réservez sur le calendrier",

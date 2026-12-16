@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEDARIEUX_COPY: VilleCopy = {
   pitchFr:
-    "Bédarieux (34), commune des hauts cantons de l'Hérault, dans la vallée de l'Orb. Patrimoine industriel (textile, charbon), Voie Verte (Passa Païs), tourisme nature. Tissu TPE commerçants, artisans BTP, professions libérales, services publics, PME services. Axion-IA accompagne entreprises et indépendants.",
+    "Bédarieux (34), commune des hauts cantons de l'Hérault, dans la vallée de l'Orb. Patrimoine industriel (textile, charbon), Voie Verte (Passa Païs), tourisme nature. Tissu TPE commerçants, artisans BTP, professions libérales, services publics, PME services. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Bédarieux (34), commune des hauts cantons de l'Hérault, dans la vallée de l'Orb. Patrimoine industriel (textile, charbon), Voie Verte (Passa Païs), tourisme nature. Tissu TPE commerçants, artisans BTP, professions libérales, services publics, PME services. Axion-IA accompagne entreprises et indépendants.",
+    "Bédarieux (34), commune des hauts cantons de l'Hérault, dans la vallée de l'Orb. Patrimoine industriel (textile, charbon), Voie Verte (Passa Païs), tourisme nature. Tissu TPE commerçants, artisans BTP, professions libérales, services publics, PME services. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bédarieux (34). Nous accompagnons TPE commerçants, artisans BTP, professions libérales, services publics et acteurs du tourisme nature des hauts cantons de l'Hérault.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bédarieux (34). Nous accompagnons TPE commerçants, artisans BTP, professions libérales, services publics et acteurs du tourisme nature des hauts cantons de l'Hérault.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bédarieux (34). Nous accompagnons TPE commerçants, artisans BTP, professions libérales, services publics et acteurs du tourisme nature des hauts cantons de l'Hérault.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bédarieux (34). Nous accompagnons TPE commerçants, artisans BTP, professions libérales, services publics et acteurs du tourisme nature des hauts cantons de l'Hérault.",
   ecosystemFr:
     "Bédarieux est la ville principale des hauts cantons de l'Hérault, dans la vallée de l'Orb. Patrimoine industriel (ancienne industrie textile et charbonnière), Voie Verte Passa Païs (cyclotourisme), tourisme nature (Haut-Languedoc). Tissu TPE commerçants, artisans BTP, professions libérales (santé, juridique), services publics.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BEDARIEUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bédarieux ?",
-      a: "Oui, Axion-IA intervient à Bédarieux et dans tous les hauts cantons de l'Hérault (Lamalou-les-Bains, Hérépian, Le Bousquet-d'Orb). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bédarieux ?",
+      a: "Oui, Axion-IA.com intervient à Bédarieux et dans tous les hauts cantons de l'Hérault (Lamalou-les-Bains, Hérépian, Le Bousquet-d'Orb). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour les acteurs du tourisme nature ?",

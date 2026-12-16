@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COURTRY_COPY: VilleCopy = {
   pitchFr:
-    "Courtry (77), commune résidentielle du nord-ouest de la Seine-et-Marne, bénéficie de la proximité de Meaux et de l'aéroport Roissy-CDG. Tissu TPE et PME artisanat, commerces de proximité, services à la personne, BTP et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Courtry (77), commune résidentielle du nord-ouest de la Seine-et-Marne, bénéficie de la proximité de Meaux et de l'aéroport Roissy-CDG. Tissu TPE et PME artisanat, commerces de proximité, services à la personne, BTP et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Courtry (77), commune résidentielle du nord-ouest de la Seine-et-Marne, bénéficie de la proximité de Meaux et de l'aéroport Roissy-CDG. Tissu TPE et PME artisanat, commerces de proximité, services à la personne, BTP et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Courtry (77), commune résidentielle du nord-ouest de la Seine-et-Marne, bénéficie de la proximité de Meaux et de l'aéroport Roissy-CDG. Tissu TPE et PME artisanat, commerces de proximité, services à la personne, BTP et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courtry (77). Nous accompagnons TPE et PME : artisans et entreprises BTP, commerçants de proximité, prestataires services à la personne, professions libérales et entreprises de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courtry (77). Nous accompagnons TPE et PME : artisans et entreprises BTP, commerçants de proximité, prestataires services à la personne, professions libérales et entreprises de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courtry (77). Nous accompagnons TPE et PME : artisans et entreprises BTP, commerçants de proximité, prestataires services à la personne, professions libérales et entreprises de services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Courtry (77). Nous accompagnons TPE et PME : artisans et entreprises BTP, commerçants de proximité, prestataires services à la personne, professions libérales et entreprises de services. Audit sur place sur mesure.",
   seoHook: "artisanat & services personne",
   ecosystemFr:
     "Courtry est une commune résidentielle du nord-ouest de la Seine-et-Marne, entre Meaux et l'aéroport Roissy-CDG. Le tissu économique repose sur des TPE et PME : artisanat BTP, commerces de proximité, services à la personne, professions libérales. Accès N3 et proximité A104 (Francilienne).",
@@ -48,8 +48,8 @@ export const COURTRY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Courtry et dans le nord Seine-et-Marne ?",
-      a: "Oui, Axion-IA intervient à Courtry et dans les communes environnantes (Le Pin, Villeparisis, Claye-Souilly, Mitry-Mory).",
+      q: "Axion-IA.com intervient-il à Courtry et dans le nord Seine-et-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Courtry et dans les communes environnantes (Le Pin, Villeparisis, Claye-Souilly, Mitry-Mory).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Courtry  ?",

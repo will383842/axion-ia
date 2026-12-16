@@ -5,6 +5,10 @@ import Link from "next/link";
 import { LienReservationApporteur } from "./LienReservationApporteur";
 import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import type { Chiffres } from "./chiffres";
+import {
+  EN_BREF_APPORTEURS_CORPS,
+  EN_BREF_APPORTEURS_MAJ,
+} from "@/content/recrutement/en-bref-apporteurs";
 
 /** Page de réservation de l'échange apporteur (la même que `/devenir-commercial-ia`). */
 const RESERVATION_HAUT = "/fr/appel/apporteur?depuis=landing-haut";
@@ -156,15 +160,9 @@ export function SectionsPub({
           <div className="wrap">
             <div className="en-bref">
               <h2 id="en-bref-titre">En bref</h2>
+              <p>{EN_BREF_APPORTEURS_CORPS}</p>
               <p>
-                <b>Les apporteurs d’affaires d’Axion-IA</b> sont des indépendants qui présentent la
-                Journée IA à des dirigeants de PME et de TPE qu’ils connaissent. Axion-IA prend le
-                rendez-vous, établit le devis, anime la journée et facture l’entreprise.
-              </p>
-              <p>
-                <b>La Journée IA</b>&nbsp;: audit le matin, formation de l’équipe l’après-midi, dans
-                les locaux de l’entreprise, partout en France. {p.prix} HT, garantie écrite sous
-                condition.
+                <b>La Journée IA</b>&nbsp;: {p.prix} HT, remboursement écrit sous condition.
               </p>
               {p.commissionPublique ? (
                 <>
@@ -184,7 +182,7 @@ export function SectionsPub({
                 </>
               )}
               <p className="maj">
-                Mis à jour le 9 novembre 2026 ·{" "}
+                Mis à jour le {EN_BREF_APPORTEURS_MAJ} ·{" "}
                 <Link href="/fr/journee-ia">La Journée IA en détail</Link>
               </p>
             </div>
@@ -225,7 +223,7 @@ export function SectionsPub({
               <div>
                 <h3>Nous faisons le reste</h3>
                 <p>Rendez-vous, devis, journée dans l’entreprise, facture&nbsp;: notre métier.</p>
-                <span className="qui">Axion-IA</span>
+                <span className="qui">Axion-IA.com</span>
               </div>
             </li>
             <li className="paye">
@@ -303,9 +301,9 @@ export function SectionsPub({
                       </svg>
                     </span>
                     <span className="t">
-                      <b>Le risque est chez nous</b>&nbsp;: si le rapport n’identifie pas au moins 3
-                      fois le prix de la journée en gains, l’entreprise peut demander à être
-                      remboursée (conditions dans nos CGV).
+                      <b>Le risque est chez nous</b>&nbsp;: si les gains identifiés dans le rapport
+                      n’atteignent pas le seuil fixé par nos CGV, l’entreprise peut demander à être
+                      remboursée de sa journée (conditions dans nos CGV).
                     </span>
                   </li>
                   <li>

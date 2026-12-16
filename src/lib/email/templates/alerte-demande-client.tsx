@@ -20,6 +20,8 @@ interface Payload {
   /** Facultatif (L6c) : le type de formulaire, ajouté à l'objet après le préfixe. */
   libelleType?: string;
   nom?: string;
+  /** Message écrit depuis la page d'un collaborateur : son nom ouvre l'objet. */
+  collaborateur?: string;
   recuLe?: string;
   lignes?: unknown;
   consoleUrl?: string;
@@ -47,6 +49,20 @@ export const alerteDemandeClientSubject = (
 ): string => {
   const p = payload as Payload;
   if (texte(p.canal) === "reclamation") return "🔴 IMPORTANT DEMANDE CLIENT RÉCLAMATION";
+  const collaborateur = texte(p.collaborateur)
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (texte(p.canal) === "message" && collaborateur) {
+    // Nom en tête, objet borné à 45 caractères (objet-email.ts) : le nom cède, jamais le suffixe.
+    const suite = " : message client";
+    const place = 45 - suite.length;
+    const tete =
+      collaborateur.length <= place
+        ? collaborateur
+        : `${collaborateur.slice(0, place - 1).trimEnd()}…`;
+    return `${tete}${suite}`;
+  }
   if (texte(p.canal) !== "calendly")
     return `🔴 IMPORTANT DEMANDE CLIENT MESSAGE${suffixeType(p.libelleType)}`;
   const e = texte(p.evenement);

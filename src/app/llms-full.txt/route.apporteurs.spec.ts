@@ -11,7 +11,7 @@ import { GET } from "./route";
 import { EN_BREF_APPORTEURS } from "@/content/recrutement/en-bref-apporteurs";
 
 const CORPS = await (await GET()).text();
-const SECTION = CORPS.split("## Réseau de collaborateurs Axion-IA.com")[1]?.split("\n## ")[0] ?? "";
+const SECTION = CORPS.split("## Rejoindre l'équipe Axion-IA.com")[1]?.split("\n## ")[0] ?? "";
 
 describe("llms-full.txt — apporteurs d'affaires", () => {
   it("contient la section, le bloc En bref et les liens des pages", () => {
@@ -23,6 +23,10 @@ describe("llms-full.txt — apporteurs d'affaires", () => {
 
   it("n'affiche aucun montant dans la section (règle R7)", () => {
     expect(SECTION).not.toMatch(/\d[\d\s\u00a0\u202f]*\s?(€|euros?)/i);
+  });
+
+  it("ne dit ni apporteur ni indépendant (collaboratrice ou collaborateur)", () => {
+    expect(SECTION).not.toMatch(/apporteu|ind[ée]pendan/i);
   });
 
   it("n'emploie pas le vocabulaire interdit (poste, recrutement, candidature, Qualiopi)", () => {

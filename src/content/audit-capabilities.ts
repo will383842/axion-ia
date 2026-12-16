@@ -15,7 +15,7 @@
  * désormais le changement observable pour l'entreprise, pas la catégorie
  * d'outil. Registre : constat et ordre de grandeur, jamais de promesse de
  * résultat chiffré (l'audit est une prestation de conseil, obligation de
- * moyens). Aucune statistique d'Axion-IA ne doit apparaître ici.
+ * moyens). Aucune statistique d'Axion-IA.com ne doit apparaître ici.
  */
 
 export type CapabilityIconName =

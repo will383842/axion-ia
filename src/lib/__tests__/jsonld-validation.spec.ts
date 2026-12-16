@@ -116,9 +116,9 @@ describe("jsonld-validation (gate schema CI)", () => {
     );
   });
 
-  it("QAPage", () => {
+  it("Q/R (WebPage + Question)", () => {
     expectValidJsonLd(
-      "QAPage",
+      "Q/R (WebPage + Question)",
       buildQAPageJsonLd({
         question: "Qu'est-ce qu'un audit IA ?",
         answerHtml: "<p>Un diagnostic des opportunités IA d'une entreprise.</p>",

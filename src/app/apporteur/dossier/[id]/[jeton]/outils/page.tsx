@@ -75,9 +75,8 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
       titre="Mes outils de communication"
     >
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">
-        Des pièces prêtes à l&apos;emploi, conformes à la charte de marque : téléchargez-les ou
-        copiez-les, sans rien retoucher. La mention « apporteur d&apos;affaires indépendant » y
-        figure déjà.
+        Prêtes à l&apos;emploi : téléchargez ou copiez, sans rien retoucher. La mention «
+        Collaborateur Axion-IA.com » y figure déjà.
       </p>
       {textePage ? (
         <section
@@ -85,7 +84,7 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
           aria-labelledby="page-en-ligne"
         >
           <h2 id="page-en-ligne" className="font-serif text-[20px] font-medium">
-            Ma page sur le site
+            Ma page web
           </h2>
           <p className="mt-1 text-[16px]">
             Un texte prêt à publier, si vous le souhaitez. Vous pouvez le modifier librement.
@@ -101,7 +100,7 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
             href={`${base}/ma-page`}
             className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
           >
-            Mon QR code et ma page
+            Mon QR code et ma page web
           </a>
         </section>
       ) : null}

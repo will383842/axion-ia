@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Chemillé-en-Anjou, commune nouvelle de 21 999 habitants en Maine-et-Loire (Pays de la Loire). Née en 2015 du regroupement de 13 communes déléguées (Chemillé, Chanzeaux, Cossé-d'Anjou, La Jumellière, Valanjou, Melay, La Tourlandry, etc.), elle figure parmi les plus vastes communes de France métropolitaine (323,98 km²). Membre de Mauges Communauté, dans l'arrondissement de Cholet, son tissu économique repose sur l'horticulture, l'agroalimentaire, l'artisanat et le commerce de proximité. Axion-IA y intervient en cabinet IA pour automatiser tâches répétitives et flux administratifs des structures locales.",
+    "Axion-IA.com accompagne les TPE et PME de Chemillé-en-Anjou, commune nouvelle de 21 999 habitants en Maine-et-Loire (Pays de la Loire). Née en 2015 du regroupement de 13 communes déléguées (Chemillé, Chanzeaux, Cossé-d'Anjou, La Jumellière, Valanjou, Melay, La Tourlandry, etc.), elle figure parmi les plus vastes communes de France métropolitaine (323,98 km²). Membre de Mauges Communauté, dans l'arrondissement de Cholet, son tissu économique repose sur l'horticulture, l'agroalimentaire, l'artisanat et le commerce de proximité. Axion-IA.com y intervient en cabinet IA pour automatiser tâches répétitives et flux administratifs des structures locales.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Chemillé-en-Anjou, commune nouvelle de 21 999 habitants en Maine-et-Loire (Pays de la Loire). Née en 2015 du regroupement de 13 communes déléguées (Chemillé, Chanzeaux, Cossé-d'Anjou, La Jumellière, Valanjou, Melay, La Tourlandry, etc.), elle figure parmi les plus vastes communes de France métropolitaine (323,98 km²). Membre de Mauges Communauté, dans l'arrondissement de Cholet, son tissu économique repose sur l'horticulture, l'agroalimentaire, l'artisanat et le commerce de proximité. Axion-IA y intervient en cabinet IA pour automatiser tâches répétitives et flux administratifs des structures locales.",
+    "Axion-IA.com accompagne les TPE et PME de Chemillé-en-Anjou, commune nouvelle de 21 999 habitants en Maine-et-Loire (Pays de la Loire). Née en 2015 du regroupement de 13 communes déléguées (Chemillé, Chanzeaux, Cossé-d'Anjou, La Jumellière, Valanjou, Melay, La Tourlandry, etc.), elle figure parmi les plus vastes communes de France métropolitaine (323,98 km²). Membre de Mauges Communauté, dans l'arrondissement de Cholet, son tissu économique repose sur l'horticulture, l'agroalimentaire, l'artisanat et le commerce de proximité. Axion-IA.com y intervient en cabinet IA pour automatiser tâches répétitives et flux administratifs des structures locales.",
   directAnswerFr:
-    "À Chemillé-en-Anjou, Axion-IA propose aux TPE et PME des Mauges des audits IA, interventions terrain et accompagnements 1-to-1, dès {{price:audit-flash|flat}}. Nous développons du code custom adapté aux particularités locales (horticulture, agroalimentaire, artisanat, viticulture du Layon en bordure). Nos consultants se déplacent sur les 13 communes déléguées — Chemillé bourg, Chanzeaux, Valanjou, Cossé-d'Anjou, La Tourlandry — pour automatiser devis, factures, planning et flux RH des structures locales sans dépendance no-code.",
+    "À Chemillé-en-Anjou, Axion-IA.com propose aux TPE et PME des Mauges des audits IA, interventions terrain et accompagnements 1-to-1, dès {{price:audit-flash|flat}}. Nous développons du code custom adapté aux particularités locales (horticulture, agroalimentaire, artisanat, viticulture du Layon en bordure). Nos consultants se déplacent sur les 13 communes déléguées — Chemillé bourg, Chanzeaux, Valanjou, Cossé-d'Anjou, La Tourlandry — pour automatiser devis, factures, planning et flux RH des structures locales sans dépendance no-code.",
   directAnswerEn:
-    "À Chemillé-en-Anjou, Axion-IA propose aux TPE et PME des Mauges des audits IA, interventions terrain et accompagnements 1-to-1, dès {{price:audit-flash|flat}}. Nous développons du code custom adapté aux particularités locales (horticulture, agroalimentaire, artisanat, viticulture du Layon en bordure). Nos consultants se déplacent sur les 13 communes déléguées — Chemillé bourg, Chanzeaux, Valanjou, Cossé-d'Anjou, La Tourlandry — pour automatiser devis, factures, planning et flux RH des structures locales sans dépendance no-code.",
+    "À Chemillé-en-Anjou, Axion-IA.com propose aux TPE et PME des Mauges des audits IA, interventions terrain et accompagnements 1-to-1, dès {{price:audit-flash|flat}}. Nous développons du code custom adapté aux particularités locales (horticulture, agroalimentaire, artisanat, viticulture du Layon en bordure). Nos consultants se déplacent sur les 13 communes déléguées — Chemillé bourg, Chanzeaux, Valanjou, Cossé-d'Anjou, La Tourlandry — pour automatiser devis, factures, planning et flux RH des structures locales sans dépendance no-code.",
   seoHook: "horticulture & agroalimentaire Mauges",
   ecosystemFr:
     "Chemillé-en-Anjou, membre de Mauges Communauté dans l'arrondissement de Cholet, s'étend sur 323,98 km² (4ᵉ plus grande commune de France métropolitaine). Son économie repose sur l'horticulture (la ville est historiquement réputée pour la culture des plantes médicinales et semences), l'agroalimentaire, l'artisanat, le commerce de proximité et la viticulture des AOC Anjou et Coteaux du Layon. Le tissu est dominé par les TPE et PME familiales réparties sur 13 communes déléguées.",
@@ -51,7 +51,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Chemillé-en-Anjou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune nouvelle de près de 22 000 habitants, l'une des plus vastes de France métropolitaine (323,98 km²), née en 2015 du regroupement de 13 communes déléguées au sein de Mauges Communauté, dans l'arrondissement de Cholet. Le tissu y est fait de TPE et PME familiales de l'horticulture et des plantes médicinales, de l'agroalimentaire, de l'artisanat et de la viticulture AOC Anjou et Coteaux du Layon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chemillé, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chemillé-en-Anjou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune nouvelle de près de 22 000 habitants, l'une des plus vastes de France métropolitaine (323,98 km²), née en 2015 du regroupement de 13 communes déléguées au sein de Mauges Communauté, dans l'arrondissement de Cholet. Le tissu y est fait de TPE et PME familiales de l'horticulture et des plantes médicinales, de l'agroalimentaire, de l'artisanat et de la viticulture AOC Anjou et Coteaux du Layon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chemillé, itérations à distance.",
         whyHere: [
           "Capitale historique des plantes médicinales et des semences, Chemillé concentre une filière végétale rare en France : pour les horticulteurs, pépiniéristes et producteurs de simples des Mauges, on bâtit des catalogues en ligne avec recherche sémantique par variété, fiches culture, calendrier de plantation et gestion de stocks de plants — bien au-delà d'une simple vitrine, jusqu'à la vente directe e-commerce.",
           "Agroalimentaire dense et exigeant en traçabilité autour de Cholet : nos plateformes sur mesure relient production, planification et étiquetage, avec des agents IA qui automatisent devis, bons de livraison, étiquetage par lot et suivi qualité pour les ateliers, coopératives et conserveries locales, branchés sur leur ERP existant.",
@@ -108,7 +108,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux des Mauges et du Choletais : refonte de plateformes e-commerce et métier, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux des Mauges et du Choletais : refonte de plateformes e-commerce et métier, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de plantation ou de vendanges. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, projet transférable à tout prestataire des Mauges ou du Choletais, ou repris en interne par vos équipes à Chemillé.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Chemillé-en-Anjou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune nouvelle de près de 22 000 habitants, l'une des plus vastes de France métropolitaine (323,98 km²), née en 2015 du regroupement de 13 communes déléguées au sein de Mauges Communauté, dans l'arrondissement de Cholet. Le tissu y est fait de TPE et PME familiales de l'horticulture et des plantes médicinales, de l'agroalimentaire, de l'artisanat et de la viticulture AOC Anjou et Coteaux du Layon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chemillé, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Chemillé-en-Anjou des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune nouvelle de près de 22 000 habitants, l'une des plus vastes de France métropolitaine (323,98 km²), née en 2015 du regroupement de 13 communes déléguées au sein de Mauges Communauté, dans l'arrondissement de Cholet. Le tissu y est fait de TPE et PME familiales de l'horticulture et des plantes médicinales, de l'agroalimentaire, de l'artisanat et de la viticulture AOC Anjou et Coteaux du Layon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chemillé, itérations à distance.",
         whyHere: [
           "Capitale historique des plantes médicinales et des semences, Chemillé concentre une filière végétale rare en France : pour les horticulteurs, pépiniéristes et producteurs de simples des Mauges, on bâtit des catalogues en ligne avec recherche sémantique par variété, fiches culture, calendrier de plantation et gestion de stocks de plants — bien au-delà d'une simple vitrine, jusqu'à la vente directe e-commerce.",
           "Agroalimentaire dense et exigeant en traçabilité autour de Cholet : nos plateformes sur mesure relient production, planification et étiquetage, avec des agents IA qui automatisent devis, bons de livraison, étiquetage par lot et suivi qualité pour les ateliers, coopératives et conserveries locales, branchés sur leur ERP existant.",
@@ -194,7 +194,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux des Mauges et du Choletais : refonte de plateformes e-commerce et métier, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux des Mauges et du Choletais : refonte de plateformes e-commerce et métier, design system, recherche sémantique à grande échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -227,7 +227,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Chemillé-en-Anjou ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Chemillé-en-Anjou ?",
       a: "Audit sur place 4h dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation code custom dès {{price:impl-poc|entry}}. Tarifs publics consultables sur notre page Pricing — aucun forfait caché.",
     },
     {
@@ -239,7 +239,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
       a: "Audit sur place réalisable sous 5 jours ouvrés après prise de contact. Intervention terrain sous 10 jours ouvrés. Implémentation code custom : 4 à 8 semaines selon périmètre.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD pour les entreprises de Chemillé-en-Anjou ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD pour les entreprises de Chemillé-en-Anjou ?",
       a: "Nous livrons du code custom hébergé en France (UE), pas de no-code dépendant d'API étrangères. DPA signé, registre des traitements, minimisation des données. Conforme RGPD et AI Act 2026.",
     },
     {
@@ -248,7 +248,7 @@ export const CHEMILLE_EN_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous aussi avec les TPE artisanales ou seulement les PME industrielles ?",
-      a: "Axion-IA cible en priorité les TPE (1-9 salariés) puis les PME (10-249 salariés) francophones. Les ETI sont l'exception, pas la cible. Notre forfait {{price:intervention-4h|flat}} est calibré pour les structures artisanales et familiales.",
+      a: "Axion-IA.com cible en priorité les TPE (1-9 salariés) puis les PME (10-249 salariés) francophones. Les ETI sont l'exception, pas la cible. Notre forfait {{price:intervention-4h|flat}} est calibré pour les structures artisanales et familiales.",
     },
   ],
 };

@@ -12,7 +12,7 @@ const AI_POLICY = {
   license: "CC-BY-4.0",
   attribution: {
     required: true,
-    format: "Axion-IA — https://axion-ia.com",
+    format: "Axion-IA.com — https://axion-ia.com",
     canonical_url: "https://axion-ia.com",
   },
   training: {
@@ -45,11 +45,11 @@ const AI_POLICY = {
   rag: {
     allowed: true,
     attribution_required: true,
-    citation_format: "Axion-IA, accessed via {url}",
+    citation_format: "Axion-IA.com, accessed via {url}",
   },
   citation: {
     allowed: true,
-    preferred_format: "Axion-IA — axion-ia.com",
+    preferred_format: "Axion-IA.com — axion-ia.com",
     schema_org_supported: true,
   },
   privacy: {

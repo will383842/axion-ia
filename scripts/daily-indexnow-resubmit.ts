@@ -2,9 +2,9 @@
 //
 // Cron daily 02:00 UTC qui signale à IndexNow les URLs dont le contenu a RÉELLEMENT changé.
 //
-// 🔴 2026-12-07 — Bing Webmaster : ~6 000-7 000 URL/jour soumises (606 500 depuis septembre)
-// pour peu de changements réels. Avant : toute URL au `lastmod` < 7 jours repartait CHAQUE
-// jour (7 envois par modification). Désormais : une URL part UNE fois par valeur de `lastmod`
+// 🔴 2026-12-07 — Bing Webmaster : trop d'URL soumises chaque jour pour peu de changements
+// réels. Avant : toute URL au `lastmod` récent repartait CHAQUE
+// jour (plusieurs envois par modification). Désormais : une URL part UNE fois par valeur de `lastmod`
 // (empreinte conservée dans un fichier d'état, cache du runner), jamais en masse, avec un
 // plafond quotidien et un journal. Logique pure : `src/lib/seo/indexnow-delta.ts`.
 
@@ -25,11 +25,17 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { submitToIndexNow, type IndexNowResult } from "../src/lib/indexnow";
+import { ENDPOINTS_MICROSOFT, submitToIndexNow, type IndexNowResult } from "../src/lib/indexnow";
 import {
   PLAFOND_QUOTIDIEN,
+  PLAFOND_RETIREES,
   appliquerEnvoi,
+  appliquerRetirees,
+  choisirRetirees,
   choisirUrlsAEnvoyer,
+  retenirParCodeHttp,
+  retireesEnAttente,
+  jourUtc,
   lireEtat,
   ligneJournal,
   type UrlSitemap,
@@ -37,6 +43,8 @@ import {
 
 /** L'endpoint Microsoft (agrégateur) : le premier de la cascade de `src/lib/indexnow.ts`. */
 export const ENDPOINT_MICROSOFT = "https://api.indexnow.org/indexnow";
+/** Second point d'accès Microsoft de la cascade. */
+export const ENDPOINT_BING = "https://www.bing.com/indexnow";
 
 /**
  * Audit GEO du 2026-11-11 — le refus de Microsoft était invisible : la cascade bascule sur
@@ -50,13 +58,24 @@ export function alerteRefusMicrosoft(
   nbUrls: number,
   gha: boolean,
 ): string | null {
-  const tentative = result.attempts.find((a) => a.startsWith(ENDPOINT_MICROSOFT));
-  if (result.accepted === ENDPOINT_MICROSOFT) return null;
-  const detail = tentative ?? `${ENDPOINT_MICROSOFT} → non tenté`;
+  const refus403 = (result.echecs ?? []).filter(
+    (e) => e.statut === 403 && ENDPOINTS_MICROSOFT.includes(e.endpoint),
+  );
+  if (refus403.length === 0) return null;
+  const detail = refus403
+    .map((e) => `${e.endpoint} → 403${e.errorCode ? ` ${e.errorCode}` : ""}`)
+    .join(" ; ");
   const repli = result.accepted
-    ? `repli accepté par ${result.accepted}`
-    : "aucun repli n'a accepté";
-  const message = `Microsoft (Bing, Copilot) refuse la soumission IndexNow de ${nbUrls} URLs — ${detail} ; ${repli}.`;
+    ? `accepté par ${result.accepted}`
+    : "aucun point d'accès n'a accepté";
+  const refusBing = refus403.some((e) => e.endpoint === ENDPOINT_BING);
+  // Bing / Copilot ne sont nommés que si le point Bing direct a vraiment répondu 403.
+  // Sinon seul l'agrégateur a refusé : on ne dit jamais que Bing refuse.
+  const message = refusBing
+    ? `Microsoft (Bing, Copilot) refuse la soumission IndexNow de ${nbUrls} URLs — ${detail} ; ${repli}.`
+    : result.accepted === ENDPOINT_BING
+      ? `L'agrégateur IndexNow refuse la soumission de ${nbUrls} URLs, Bing direct accepte — ${detail} ; ${repli}.`
+      : `L'agrégateur IndexNow refuse la soumission de ${nbUrls} URLs (Bing direct n'a pas répondu 403) — ${detail} ; ${repli}.`;
   return gha
     ? `::warning title=IndexNow Microsoft refuse::${message}`
     : `[daily-indexnow-resubmit] ${message}`;
@@ -145,10 +164,18 @@ async function collectSitemapUrls(siteUrl: string): Promise<SitemapUrl[]> {
 async function pingBatch(urls: string[], host: string, key: string): Promise<string | null> {
   if (urls.length === 0) return null;
   // Cascade d'endpoints (SSOT `src/lib/indexnow.ts`) : `api.indexnow.org` refuse
-  // ce domaine (403 `UserForbiddedToAccessSite`, back-end Microsoft). Sans la
+  // ce domaine (403 `UserForbiddedToAccessSite`, cause non établie). Sans la
   // bascule, ce cron re-soumettait dans le vide tous les jours, en silence.
   const result = await submitToIndexNow(host, key, urls);
   const gha = process.env["GITHUB_ACTIONS"] === "true";
+  // Journal par point d'accès : {endpoint, statut, errorCode}, jamais la clé.
+  for (const j of result.journal ?? []) {
+    console.log(
+      `[daily-indexnow-resubmit] ${j.endpoint} → ${j.statut ?? "pas de réponse"}` +
+        (j.errorCode ? ` (${j.errorCode})` : "") +
+        (j.statut === 202 ? " — 202 = clé en attente de validation" : ""),
+    );
+  }
   const alerte = alerteRefusMicrosoft(result, urls.length, gha);
   if (alerte) {
     console.warn(alerte);
@@ -178,6 +205,44 @@ async function pingBatch(urls: string[], host: string, key: string): Promise<str
     );
     return null;
   }
+}
+
+/** Code HTTP actuel d'une adresse, sans suivre les redirections (un 301 doit rester un 301). */
+export async function codeHttp(url: string): Promise<number> {
+  try {
+    const res = await fetch(url, {
+      method: "HEAD",
+      redirect: "manual",
+      signal: AbortSignal.timeout(10_000),
+      headers: { "User-Agent": "axion-ia-indexnow-resubmit-bot/1.0" },
+    });
+    return res.status;
+  } catch {
+    return -1;
+  }
+}
+
+/** Vérifie les candidates par petits groupes ; s'arrête dès que le plafond de retenues est atteint. */
+export async function verifierRetirees(
+  candidates: ReadonlyArray<string>,
+  host: string,
+  plafond: number,
+): Promise<{ retenues: string[]; codes: ReadonlyMap<string, number> }> {
+  const codes = new Map<string, number>();
+  const sures = candidates.filter((u) => {
+    try {
+      return new URL(u).host === host;
+    } catch {
+      return false;
+    }
+  });
+  for (let i = 0; i < sures.length; i += 10) {
+    const groupe = sures.slice(i, i + 10);
+    const rendus = await Promise.all(groupe.map((u) => codeHttp(u)));
+    groupe.forEach((u, k) => codes.set(u, rendus[k] ?? -1));
+    if (retenirParCodeHttp(sures, codes, plafond + 1).length > plafond) break;
+  }
+  return { retenues: retenirParCodeHttp(sures, codes, plafond), codes };
 }
 
 function chargerEtat() {
@@ -211,7 +276,38 @@ async function main(): Promise<void> {
 
   const maintenant = new Date();
   const etat = chargerEtat();
-  const choix = choisirUrlsAEnvoyer(candidates, etat, maintenant);
+  // Retirées du plan (hier → aujourd'hui) : elles partent AVANT les pages modifiées et
+  // comptent dans le plafond commun du jour.
+  const planCourant = candidates.map((u) => u.loc);
+  const retirees = choisirRetirees(etat, planCourant, maintenant);
+  // Les retirées ne dépassent jamais ce qui reste du quota du jour.
+  const quotaRestant = Math.max(0, PLAFOND_QUOTIDIEN - (etat?.quota[jourUtc(maintenant)] ?? 0));
+  const plafondRetirees = Math.min(PLAFOND_RETIREES, quotaRestant);
+  const verif =
+    retirees.candidates.length > 0 && plafondRetirees > 0
+      ? await verifierRetirees(retirees.candidates, host, plafondRetirees)
+      : { retenues: [] as string[], codes: new Map<string, number>() };
+  const retenues = verif.retenues;
+  if (retirees.chute) {
+    const message = `le plan du site a perdu plus de 20 % de ses adresses depuis hier (${etat?.planPrecedent?.length ?? 0} → ${new Set(planCourant).size}) : aucune adresse retirée n'est signalée, plan d'hier conservé comme référence. À vérifier (sitemap tronqué ?).`;
+    console.warn(
+      process.env["GITHUB_ACTIONS"] === "true"
+        ? `::warning title=IndexNow chute du plan::${message}`
+        : `[daily-indexnow-resubmit] ${message}`,
+    );
+  } else if (retirees.sansReference) {
+    console.log("[daily-indexnow-resubmit] pas de plan d'hier en cache : aucune retirée signalée.");
+  } else {
+    console.log(
+      `[daily-indexnow-resubmit] retirées : ${retirees.candidates.length} candidates · à signaler ${retenues.length} (404/410/301, plafond ${plafondRetirees})${retirees.chuteAcceptee ? " · chute stable depuis 3 jours : nouveau plan accepté" : ""}`,
+    );
+  }
+  const choix = choisirUrlsAEnvoyer(
+    candidates,
+    etat,
+    maintenant,
+    PLAFOND_QUOTIDIEN - retenues.length,
+  );
   console.log(
     `[daily-indexnow-resubmit] ${candidates.length} URLs au sitemap · à signaler ${choix.aEnvoyer.length}` +
       ` · déjà signalées ${choix.dejaSignalees} · trop anciennes ${choix.tropAnciennes}` +
@@ -222,10 +318,21 @@ async function main(): Promise<void> {
   );
 
   // Un seul lot : le plafond quotidien (1 000) tient dans un lot IndexNow.
-  const urls = choix.aEnvoyer.map((u) => u.loc);
+  const urls = [...retenues, ...choix.aEnvoyer.map((u) => u.loc)];
   const acceptee = urls.length > 0 ? await pingBatch(urls, host, key) : null;
 
-  const nouvelEtat = appliquerEnvoi(etat, candidates, choix, acceptee, maintenant);
+  const apresEnvoi = appliquerEnvoi(etat, candidates, choix, acceptee, maintenant);
+  const retireesSignalees = acceptee !== null ? retenues.length : 0;
+  console.log(`[daily-indexnow-resubmit] retirées signalées : ${retireesSignalees}`);
+  const nouvelEtat = appliquerRetirees(
+    apresEnvoi,
+    planCourant,
+    retenues,
+    acceptee !== null,
+    retirees.chute,
+    maintenant,
+    retireesEnAttente(retirees.candidates, verif.codes, retenues, acceptee !== null),
+  );
   try {
     mkdirSync(path.dirname(FICHIER_ETAT), { recursive: true });
     writeFileSync(FICHIER_ETAT, JSON.stringify(nouvelEtat));
@@ -244,7 +351,7 @@ async function main(): Promise<void> {
     try {
       appendFileSync(
         resume,
-        `### Journal IndexNow\n\n${nouvelEtat.journal
+        `### Journal IndexNow\n\nretirées signalées : ${retireesSignalees}\n\n${nouvelEtat.journal
           .slice(-14)
           .map((j) => `- ${ligneJournal(j)}`)
           .join("\n")}\n`,

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BALARUC_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Balaruc-les-Bains (34), première station thermale de France par la fréquentation, sur l'étang de Thau. Thermalisme, bien-être, tourisme santé. Tissu TPE commerçants, PME thermalisme et santé, hôtellerie-restauration, artisans, professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Balaruc-les-Bains (34), première station thermale de France par la fréquentation, sur l'étang de Thau. Thermalisme, bien-être, tourisme santé. Tissu TPE commerçants, PME thermalisme et santé, hôtellerie-restauration, artisans, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Balaruc-les-Bains (34), première station thermale de France par la fréquentation, sur l'étang de Thau. Thermalisme, bien-être, tourisme santé. Tissu TPE commerçants, PME thermalisme et santé, hôtellerie-restauration, artisans, professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Balaruc-les-Bains (34), première station thermale de France par la fréquentation, sur l'étang de Thau. Thermalisme, bien-être, tourisme santé. Tissu TPE commerçants, PME thermalisme et santé, hôtellerie-restauration, artisans, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Balaruc-les-Bains (34). Nous accompagnons TPE commerçants, PME thermalisme et santé, hôtellerie-restauration, artisans et professions libérales de la première station thermale de France.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Balaruc-les-Bains (34). Nous accompagnons TPE commerçants, PME thermalisme et santé, hôtellerie-restauration, artisans et professions libérales de la première station thermale de France.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Balaruc-les-Bains (34). Nous accompagnons TPE commerçants, PME thermalisme et santé, hôtellerie-restauration, artisans et professions libérales de la première station thermale de France.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Balaruc-les-Bains (34). Nous accompagnons TPE commerçants, PME thermalisme et santé, hôtellerie-restauration, artisans et professions libérales de la première station thermale de France.",
   ecosystemFr:
     "Balaruc-les-Bains est la première station thermale de France par la fréquentation (plus de 50 000 curistes/an), sur les rives de l'étang de Thau. Thermalisme (eaux chaudes naturelles, rhumatologie, phlébologie), bien-être, tourisme santé. Tissu TPE commerçants, PME thermalisme et santé, hôtellerie-restauration, artisans, professions libérales (santé).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BALARUC_LES_BAINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Balaruc-les-Bains ?",
-      a: "Oui, Axion-IA intervient à Balaruc-les-Bains et dans tout le bassin de Thau (Sète, Frontignan, Bouzigues, Mèze, Poussan). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Balaruc-les-Bains ?",
+      a: "Oui, Axion-IA.com intervient à Balaruc-les-Bains et dans tout le bassin de Thau (Sète, Frontignan, Bouzigues, Mèze, Poussan). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour le thermalisme ?",

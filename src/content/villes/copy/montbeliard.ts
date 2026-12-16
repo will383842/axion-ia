@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTBELIARD_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME du pays de Montbéliard — sous-traitants automobiles gravitant autour de l'usine Stellantis de Sochaux, mécanique de précision, métallurgie et services industriels. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME du pays de Montbéliard — sous-traitants automobiles gravitant autour de l'usine Stellantis de Sochaux, mécanique de précision, métallurgie et services industriels. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME du pays de Montbéliard — sous-traitants automobiles gravitant autour de l'usine Stellantis de Sochaux, mécanique de précision, métallurgie et services industriels. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME du pays de Montbéliard — sous-traitants automobiles gravitant autour de l'usine Stellantis de Sochaux, mécanique de précision, métallurgie et services industriels. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Montbéliard, berceau automobile dont l'économie reste structurée par l'usine historique Stellantis (ex-PSA Peugeot) de Sochaux et son vaste réseau de sous-traitants. Nous nous déplaçons sur site, au plus près des ateliers de mécanique, de la métallurgie et des services industriels, pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Montbéliard, berceau automobile dont l'économie reste structurée par l'usine historique Stellantis (ex-PSA Peugeot) de Sochaux et son vaste réseau de sous-traitants. Nous nous déplaçons sur site, au plus près des ateliers de mécanique, de la métallurgie et des services industriels, pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Montbéliard, berceau automobile dont l'économie reste structurée par l'usine historique Stellantis (ex-PSA Peugeot) de Sochaux et son vaste réseau de sous-traitants. Nous nous déplaçons sur site, au plus près des ateliers de mécanique, de la métallurgie et des services industriels, pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Montbéliard, berceau automobile dont l'économie reste structurée par l'usine historique Stellantis (ex-PSA Peugeot) de Sochaux et son vaste réseau de sous-traitants. Nous nous déplaçons sur site, au plus près des ateliers de mécanique, de la métallurgie et des services industriels, pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   seoHook: "automobile & sous-traitance industrielle",
   ecosystemFr:
     "Montbéliard est le berceau de l'aventure Peugeot : l'usine de Sochaux, aujourd'hui Stellantis, reste le cœur battant d'un pays de Montbéliard où gravite un dense réseau de sous-traitants en mécanique de précision, découpe, plasturgie et métallurgie. Alstom et d'autres acteurs ferroviaires et industriels complètent ce tissu profondément technique. Pour ces TPE et PME, souvent fournisseurs de grands donneurs d'ordre, l'IA opérationnelle fiabilise la gestion de production, les devis et le suivi qualité sans surdimensionner les outils.",
@@ -53,7 +53,7 @@ export const MONTBELIARD_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Montbéliard des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le pays de Montbéliard, berceau de l'aventure Peugeot dont l'économie reste structurée par l'usine Stellantis de Sochaux et son dense réseau de sous-traitants en mécanique de précision, métallurgie et plasturgie, du parc d'activités Technoland à Audincourt. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montbéliard, itérations à distance, de Sochaux à Brognard.",
+        hero: "Axion-IA.com conçoit et augmente à Montbéliard des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le pays de Montbéliard, berceau de l'aventure Peugeot dont l'économie reste structurée par l'usine Stellantis de Sochaux et son dense réseau de sous-traitants en mécanique de précision, métallurgie et plasturgie, du parc d'activités Technoland à Audincourt. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montbéliard, itérations à distance, de Sochaux à Brognard.",
         whyHere: [
           "Tissu de sous-traitants automobiles gravitant autour de l'usine Stellantis de Sochaux et concentrés sur le parc d'activités Technoland (plus de 200 entreprises, à 5 km de l'usine) : on construit des catalogues techniques en ligne, des portails de demande de devis et des configurateurs produit qui qualifient les requêtes des donneurs d'ordre, avec un agent IA qui pré-instruit chaque dossier avant l'atelier.",
           "Mécanique de précision, découpe et métallurgie pilotées par des références et des tolérances strictes, aux côtés des filières médicale, énergie et maroquinerie de luxe implantées sur Technoland 2 (Brognard, Allenjoie, Dambenois) : nos moteurs de recherche sémantique retrouvent une pièce, une nomenclature ou une fiche qualité dans des bibliothèques techniques denses, là où un site WordPress vitrine standard cale.",
@@ -110,7 +110,7 @@ export const MONTBELIARD_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels du pays de Montbéliard : refonte de plateformes fournisseurs, design system unifié, équipe dédiée Axion-IA en mode produit aux côtés de vos donneurs d'ordre.",
+              "Programmes pluriannuels pour les grands employeurs industriels du pays de Montbéliard : refonte de plateformes fournisseurs, design system unifié, équipe dédiée Axion-IA.com en mode produit aux côtés de vos donneurs d'ordre.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const MONTBELIARD_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site existant, même en pleine consultation fournisseurs. Web Vitals, accessibilité et qualité mobile contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, et la solution reste transférable à tout prestataire du Nord Franche-Comté ou reprise en interne.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Montbéliard des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le pays de Montbéliard, berceau de l'aventure Peugeot dont l'économie reste structurée par l'usine Stellantis de Sochaux et son dense réseau de sous-traitants en mécanique de précision, métallurgie et plasturgie, du parc d'activités Technoland à Audincourt. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montbéliard, itérations à distance, de Sochaux à Brognard.",
+        hero: "Axion-IA.com conçoit et augmente à Montbéliard des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le pays de Montbéliard, berceau de l'aventure Peugeot dont l'économie reste structurée par l'usine Stellantis de Sochaux et son dense réseau de sous-traitants en mécanique de précision, métallurgie et plasturgie, du parc d'activités Technoland à Audincourt. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montbéliard, itérations à distance, de Sochaux à Brognard.",
         whyHere: [
           "Tissu de sous-traitants automobiles gravitant autour de l'usine Stellantis de Sochaux et concentrés sur le parc d'activités Technoland (plus de 200 entreprises, à 5 km de l'usine) : on construit des catalogues techniques en ligne, des portails de demande de devis et des configurateurs produit qui qualifient les requêtes des donneurs d'ordre, avec un agent IA qui pré-instruit chaque dossier avant l'atelier.",
           "Mécanique de précision, découpe et métallurgie pilotées par des références et des tolérances strictes, aux côtés des filières médicale, énergie et maroquinerie de luxe implantées sur Technoland 2 (Brognard, Allenjoie, Dambenois) : nos moteurs de recherche sémantique retrouvent une pièce, une nomenclature ou une fiche qualité dans des bibliothèques techniques denses, là où un site WordPress vitrine standard cale.",
@@ -196,7 +196,7 @@ export const MONTBELIARD_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels du pays de Montbéliard : refonte de plateformes fournisseurs, design system unifié, équipe dédiée Axion-IA en mode produit aux côtés de vos donneurs d'ordre.",
+              "Programmes pluriannuels pour les grands employeurs industriels du pays de Montbéliard : refonte de plateformes fournisseurs, design system unifié, équipe dédiée Axion-IA.com en mode produit aux côtés de vos donneurs d'ordre.",
           },
         ],
         faq: [
@@ -242,7 +242,7 @@ export const MONTBELIARD_COPY: VilleCopy = {
     },
     {
       q: "Connaît-on les tarifs avant de s'engager ?",
-      a: "Oui. Axion-IA affiche une grille tarifaire publique et claire. Vous savez exactement ce que coûte un audit ou une intervention à Montbéliard avant de décider.",
+      a: "Oui. Axion-IA.com affiche une grille tarifaire publique et claire. Vous savez exactement ce que coûte un audit ou une intervention à Montbéliard avant de décider.",
     },
     {
       q: "Vos solutions respectent-elles le RGPD ?",

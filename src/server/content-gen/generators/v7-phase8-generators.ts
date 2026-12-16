@@ -35,7 +35,7 @@ Cabinet IA opérationnel français. Doctrine v2.5 stricte :
 - FR uniquement (FR-FR + x-default)
 - metaTitle OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute) (jamais sous 40 : si trop court ajoute une précision utile), keyword principal au début
 - metaDescription OBLIGATOIREMENT 140 à 160 chars (jamais sous 140 : développe jusqu'à la fourchette), phrase complète bénéfice clair
-- directAnswer (quand demandé) OBLIGATOIREMENT 40 à 80 mots, jamais sous 40`;
+- directAnswer (quand demandé) OBLIGATOIREMENT 40 à 60 mots, jamais sous 40`;
 
 function buildConfig(
   slug: string,
@@ -63,8 +63,7 @@ const LONG_TAIL_KEYWORD_CONFIG = buildConfig(
   `## Focus LONG-TAIL KEYWORD
 Cible une requête longue (4-7 mots) avec intent informationnel ou commercial.
 Body : 1200-1800 mots, structure H2/H3 logique. FAQ × 6 répond aux variations
-de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors du rendez-vous
-gratuit de 45 minutes » (aucun montant).`,
+de la requête. CTA final : offre Axion-IA « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement » (aucun montant).`,
   "/audit",
   "Demander un audit IA",
 );
@@ -156,7 +155,9 @@ const CALCULATOR_ROI_CONFIG = buildConfig(
   `## Focus CALCULATOR ROI
 Page explique méthodologie de calcul ROI IA pour un use case (gain temps ×
 salaire moyen × volume mensuel - coût IA). Tableau de 3-5 scenarios. FAQ × 6
-sur l'interprétation. Mention "calculateur interactif arrive Session 12+".`,
+sur l'interprétation. Renvoie le lecteur vers les outils réels du site, avec un lien interne
+vers /fr/simulateur (simulateur) et /fr/roi (page ROI). N'annonce AUCUN outil à venir
+et ne mentionne aucun calendrier ni jargon interne.`,
   "/audit",
   "Demander un audit ROI précis",
 );
@@ -177,7 +178,7 @@ const WHAT_IS_X_CONFIG = buildConfig(
   "Qu'est-ce que X (définition)",
   `## Focus WHAT IS X
 Réponse à "Qu'est-ce que X ?" (intent informationnel pur). Direct answer
-40-80 mots citable LLMs. Body 800-1200 mots structuré. FAQ × 6 variations
+40-60 mots citable LLMs. Body 800-1200 mots structuré. FAQ × 6 variations
 de la question. CTA discret en fin.`,
   "/audit",
   "En savoir plus avec Axion-IA",
@@ -247,6 +248,9 @@ export const glossaryTermGenerator = makeGenerator("glossary_term", GLOSSARY_TER
 export const whatIsXGenerator = makeGenerator("what_is_x", WHAT_IS_X_CONFIG);
 export const faqGeoGenerator = makeGenerator("faq_geo", FAQ_GEO_CONFIG);
 export const caseStudyLocalGenerator = makeGenerator("case_study_local", CASE_STUDY_LOCAL_CONFIG);
+
+/** Exposé pour les tests de garde (consigne calculator_roi). */
+export const calculatorRoiConfigForTest = CALCULATOR_ROI_CONFIG;
 
 export const V7_PHASE8_CONTENT_TYPE_SLUGS = [
   "long_tail_keyword",

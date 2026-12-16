@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FLOIRAC_COPY: VilleCopy = {
   pitchFr:
-    "Floirac (33), commune de la rive droite de Bordeaux Métropole, connaît une reconversion urbaine majeure avec de nouveaux quartiers résidentiels et tertiaires. Axion-IA y déploie son expertise pour toutes les organisations : TPE artisans, PME en reconversion numérique, commerces de proximité et professions libérales du bassin rive droite.",
+    "Floirac (33), commune de la rive droite de Bordeaux Métropole, connaît une reconversion urbaine majeure avec de nouveaux quartiers résidentiels et tertiaires. Axion-IA.com y déploie son expertise pour toutes les organisations : TPE artisans, PME en reconversion numérique, commerces de proximité et professions libérales du bassin rive droite.",
   pitchEn:
-    "Floirac (33), commune de la rive droite de Bordeaux Métropole, connaît une reconversion urbaine majeure avec de nouveaux quartiers résidentiels et tertiaires. Axion-IA y déploie son expertise pour toutes les organisations : TPE artisans, PME en reconversion numérique, commerces de proximité et professions libérales du bassin rive droite.",
+    "Floirac (33), commune de la rive droite de Bordeaux Métropole, connaît une reconversion urbaine majeure avec de nouveaux quartiers résidentiels et tertiaires. Axion-IA.com y déploie son expertise pour toutes les organisations : TPE artisans, PME en reconversion numérique, commerces de proximité et professions libérales du bassin rive droite.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Floirac (33). Nous accompagnons TPE et PME de la rive droite bordelaise : artisans BTP, commerces de proximité, PME tertiaires des nouveaux quartiers, professions libérales et startups de la reconversion numérique floiracaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Floirac (33). Nous accompagnons TPE et PME de la rive droite bordelaise : artisans BTP, commerces de proximité, PME tertiaires des nouveaux quartiers, professions libérales et startups de la reconversion numérique floiracaise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Floirac (33). Nous accompagnons TPE et PME de la rive droite bordelaise : artisans BTP, commerces de proximité, PME tertiaires des nouveaux quartiers, professions libérales et startups de la reconversion numérique floiracaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Floirac (33). Nous accompagnons TPE et PME de la rive droite bordelaise : artisans BTP, commerces de proximité, PME tertiaires des nouveaux quartiers, professions libérales et startups de la reconversion numérique floiracaise. Audit sur place sur mesure.",
   seoHook: "bassin rive droite",
   ecosystemFr:
     "Floirac bénéficie de la dynamique de reconversion de la rive droite de Bordeaux Métropole (770 000 hab). Nouveaux quartiers mixtes (résidentiel, tertiaire, commercial), proximité immédiate du centre de Bordeaux via le pont François-Mitterrand et le tramway A. Tissu TPE/PME en croissance, professions libérales et commerces de proximité.",
@@ -48,8 +48,8 @@ export const FLOIRAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Floirac et rive droite Bordeaux ?",
-      a: "Oui, Axion-IA intervient à Floirac et toute la rive droite de Bordeaux Métropole (Cenon, Lormont, Bouliac, Bassens, Carbon-Blanc). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Floirac et rive droite Bordeaux ?",
+      a: "Oui, Axion-IA.com intervient à Floirac et toute la rive droite de Bordeaux Métropole (Cenon, Lormont, Bouliac, Bassens, Carbon-Blanc). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Floirac  ?",

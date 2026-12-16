@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "Assistant IA qui répond avec vos documents · Axion-IA"
-      : "RAG chatbot on your site · Axion-IA",
+      ? "Assistant IA qui répond avec vos documents · Axion-IA.com"
+      : "RAG chatbot on your site · Axion-IA.com",
     description: isFr
       ? "Un assistant IA répond à vos visiteurs avec vos documents. Il cite ses sources et passe la main à une personne s’il ne sait pas. Ajouté à votre site."
       : "Graft an AI chatbot grounded in your content onto your site: sourced answers, zero invention, human handover, EU-hosted. Fixed fee.",

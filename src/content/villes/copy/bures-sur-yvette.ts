@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BURES_SUR_YVETTE_COPY: VilleCopy = {
   pitchFr:
-    "Bures-sur-Yvette (91), commune résidentielle de la vallée de Chevreuse aux portes du campus Paris-Saclay, accueille un tissu de TPE, professions libérales, commerces de proximité et PME liées à l'écosystème universitaire et scientifique. Axion-IA y travaille avec les organisations du territoire du sud-ouest essonnien.",
+    "Bures-sur-Yvette (91), commune résidentielle de la vallée de Chevreuse aux portes du campus Paris-Saclay, accueille un tissu de TPE, professions libérales, commerces de proximité et PME liées à l'écosystème universitaire et scientifique. Axion-IA.com y travaille avec les organisations du territoire du sud-ouest essonnien.",
   pitchEn:
-    "Bures-sur-Yvette (91), commune résidentielle de la vallée de Chevreuse aux portes du campus Paris-Saclay, accueille un tissu de TPE, professions libérales, commerces de proximité et PME liées à l'écosystème universitaire et scientifique. Axion-IA y travaille avec les organisations du territoire du sud-ouest essonnien.",
+    "Bures-sur-Yvette (91), commune résidentielle de la vallée de Chevreuse aux portes du campus Paris-Saclay, accueille un tissu de TPE, professions libérales, commerces de proximité et PME liées à l'écosystème universitaire et scientifique. Axion-IA.com y travaille avec les organisations du territoire du sud-ouest essonnien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bures-sur-Yvette (91). Nous accompagnons tous types d'activités : TPE, professions libérales, commerçants de la vallée de Chevreuse, PME de services, indépendants et structures proches du campus Paris-Saclay. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bures-sur-Yvette (91). Nous accompagnons tous types d'activités : TPE, professions libérales, commerçants de la vallée de Chevreuse, PME de services, indépendants et structures proches du campus Paris-Saclay. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bures-sur-Yvette (91). Nous accompagnons tous types d'activités : TPE, professions libérales, commerçants de la vallée de Chevreuse, PME de services, indépendants et structures proches du campus Paris-Saclay. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bures-sur-Yvette (91). Nous accompagnons tous types d'activités : TPE, professions libérales, commerçants de la vallée de Chevreuse, PME de services, indépendants et structures proches du campus Paris-Saclay. Audit sur place sur mesure.",
   seoHook: "professions libérales & artisanat services",
   ecosystemFr:
     "Bures-sur-Yvette est une commune résidentielle de la vallée de Chevreuse, à la lisière du plateau de Saclay. Proximité immédiate du campus Paris-Saclay (universités, laboratoires, startups deeptech). Tissu local : TPE artisans, professions libérales, commerces de centre-ville, PME tertiaires et bureaux d'études liés à l'écosystème scientifique.",
@@ -48,8 +48,8 @@ export const BURES_SUR_YVETTE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bures-sur-Yvette et vallée de Chevreuse ?",
-      a: "Oui, Axion-IA intervient à Bures-sur-Yvette et toute la vallée de Chevreuse (Orsay, Gif-sur-Yvette, Les Ulis, Palaiseau). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bures-sur-Yvette et vallée de Chevreuse ?",
+      a: "Oui, Axion-IA.com intervient à Bures-sur-Yvette et toute la vallée de Chevreuse (Orsay, Gif-sur-Yvette, Les Ulis, Palaiseau). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales buressoises ?",

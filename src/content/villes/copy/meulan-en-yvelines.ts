@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MEULAN_EN_YVELINES_COPY: VilleCopy = {
   pitchFr:
-    "Meulan-en-Yvelines (78), commune historique à la confluence de l'Aubette et de la Seine, aux portes du Vexin français dans les Yvelines. Tissu de TPE artisans, PME de services, commerces de centre-ville, professions libérales et entreprises liées au fleuve et à l'agriculture périurbaine. Axion-IA accompagne tout le tissu professionnel local du nord-ouest des Yvelines.",
+    "Meulan-en-Yvelines (78), commune historique à la confluence de l'Aubette et de la Seine, aux portes du Vexin français dans les Yvelines. Tissu de TPE artisans, PME de services, commerces de centre-ville, professions libérales et entreprises liées au fleuve et à l'agriculture périurbaine. Axion-IA.com accompagne tout le tissu professionnel local du nord-ouest des Yvelines.",
   pitchEn:
-    "Meulan-en-Yvelines (78), commune historique à la confluence de l'Aubette et de la Seine, aux portes du Vexin français dans les Yvelines. Tissu de TPE artisans, PME de services, commerces de centre-ville, professions libérales et entreprises liées au fleuve et à l'agriculture périurbaine. Axion-IA accompagne tout le tissu professionnel local du nord-ouest des Yvelines.",
+    "Meulan-en-Yvelines (78), commune historique à la confluence de l'Aubette et de la Seine, aux portes du Vexin français dans les Yvelines. Tissu de TPE artisans, PME de services, commerces de centre-ville, professions libérales et entreprises liées au fleuve et à l'agriculture périurbaine. Axion-IA.com accompagne tout le tissu professionnel local du nord-ouest des Yvelines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meulan-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME de services, professions libérales et entreprises agricoles de cette commune historique à la confluence Aubette/Seine, aux portes du Vexin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meulan-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME de services, professions libérales et entreprises agricoles de cette commune historique à la confluence Aubette/Seine, aux portes du Vexin. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meulan-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME de services, professions libérales et entreprises agricoles de cette commune historique à la confluence Aubette/Seine, aux portes du Vexin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meulan-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME de services, professions libérales et entreprises agricoles de cette commune historique à la confluence Aubette/Seine, aux portes du Vexin. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "Meulan-en-Yvelines est une commune historique à la confluence de l'Aubette et de la Seine, aux portes du Vexin français. Centre-ville commerçant actif avec marché traditionnel. Tissu économique : TPE artisans bâtiment, commerces de proximité, PME de services, professions libérales, agriculture et maraîchage périurbain. Communes voisines : Les Mureaux, Hardricourt, Vaux-sur-Seine, Mézy-sur-Seine, Juziers.",
@@ -48,8 +48,8 @@ export const MEULAN_EN_YVELINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Meulan-en-Yvelines ?",
-      a: "Oui, Axion-IA intervient à Meulan-en-Yvelines et dans tout le nord-ouest des Yvelines (Les Mureaux, Hardricourt, Vaux-sur-Seine, Juziers, Mantes-la-Jolie). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Meulan-en-Yvelines ?",
+      a: "Oui, Axion-IA.com intervient à Meulan-en-Yvelines et dans tout le nord-ouest des Yvelines (Les Mureaux, Hardricourt, Vaux-sur-Seine, Juziers, Mantes-la-Jolie). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Combien coûte un audit IA à Meulan-en-Yvelines  ?",

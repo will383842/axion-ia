@@ -449,6 +449,10 @@ export const ADMIN_LIENS_EPINGLES = {
   // AUSSI une entrée dans `buildAdminNav` (drapeau `epingle`), pour rester
   // dans la palette ⌘K et le fil d'Ariane.
   aTraiter: "/contacts/a-traiter",
+  // « Commandes » (2026-12-14) : la liste des commandes de Claude Code, rangée avec les
+  // outils de travail du bloc « Studio ». Page INTERNE (pas d'`external`), donc rendue
+  // par un `Link` de la barre, juste après « Calendrier éditorial ».
+  commandes: "/commandes",
 } as const;
 
 /**
@@ -1335,6 +1339,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       icon: "CalendarRange",
       group: "content",
       external: true,
+      epingle: true,
+    },
+    {
+      href: `${base}/commandes`,
+      label: "Commandes",
+      icon: "WandSparkles",
+      group: "content",
       epingle: true,
     },
     { href: `${base}/blog`, label: "Blog", icon: "PenLine", group: "content" },

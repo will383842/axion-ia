@@ -39,7 +39,7 @@ import {
   tauxFr,
 } from "@/server/qualiopi/documents/templates/pieces-charte";
 import { ACOMPTE_DEFAUT_PERCENT } from "@/server/qualiopi/documents/acompte-defaut";
-import { TEXTE_GARANTIE_JOURNEE_IA } from "@/server/qualiopi/devis/assistant/textes-rubriques";
+import { TEXTE_GARANTIE_JOURNEE_IA_CONVENTION_V9_A_V12 } from "./garantie-journee-ia-figee";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import {
   libelleSeuilClause,
@@ -461,7 +461,9 @@ export function ConventionPdf({
             recouvrement de 40 € (articles L.441-10 et D.441-5 du Code de commerce).
           </Text>
           {data.journeeIa === true ? (
-            <Text style={stylesPiece.paragraphe}>{TEXTE_GARANTIE_JOURNEE_IA}</Text>
+            <Text style={stylesPiece.paragraphe}>
+              {TEXTE_GARANTIE_JOURNEE_IA_CONVENTION_V9_A_V12}
+            </Text>
           ) : null}
         </SectionCarte>
 

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TREBES_COPY: VilleCopy = {
   pitchFr:
-    "Trèbes (11), commune de l'agglomération carcassonnaise en Aude, traversée par le canal du Midi (patrimoine UNESCO) et l'Aude. Vignoble Minervois, tissu TPE artisans, PME viticoles et agroalimentaires, commerces de proximité, services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Trèbes (11), commune de l'agglomération carcassonnaise en Aude, traversée par le canal du Midi (patrimoine UNESCO) et l'Aude. Vignoble Minervois, tissu TPE artisans, PME viticoles et agroalimentaires, commerces de proximité, services. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Trèbes (11), commune de l'agglomération carcassonnaise en Aude, traversée par le canal du Midi (patrimoine UNESCO) et l'Aude. Vignoble Minervois, tissu TPE artisans, PME viticoles et agroalimentaires, commerces de proximité, services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Trèbes (11), commune de l'agglomération carcassonnaise en Aude, traversée par le canal du Midi (patrimoine UNESCO) et l'Aude. Vignoble Minervois, tissu TPE artisans, PME viticoles et agroalimentaires, commerces de proximité, services. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trèbes (11). Nous accompagnons TPE artisans, PME viticoles Minervois, professionnels du canal du Midi, commerçants, restaurateurs et services de l'agglomération carcassonnaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trèbes (11). Nous accompagnons TPE artisans, PME viticoles Minervois, professionnels du canal du Midi, commerçants, restaurateurs et services de l'agglomération carcassonnaise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trèbes (11). Nous accompagnons TPE artisans, PME viticoles Minervois, professionnels du canal du Midi, commerçants, restaurateurs et services de l'agglomération carcassonnaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trèbes (11). Nous accompagnons TPE artisans, PME viticoles Minervois, professionnels du canal du Midi, commerçants, restaurateurs et services de l'agglomération carcassonnaise. Audit sur place sur mesure.",
   seoHook: "viticulture minervois & tourisme fluvial",
   ecosystemFr:
     "Trèbes est une commune de l'agglomération de Carcassonne, traversée par le canal du Midi (classé UNESCO) et la rivière Aude. Économie viticole (AOC Minervois, Cabardès), tourisme fluvial sur le canal du Midi, TPE artisans BTP, PME agroalimentaires, commerces de proximité, hôtellerie-restauration liée au tourisme carcassonnais.",
@@ -48,8 +48,8 @@ export const TREBES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trèbes et agglo Carcassonne ?",
-      a: "Oui, Axion-IA intervient à Trèbes et dans toute l'agglomération carcassonnaise (Carcassonne, Villemoustaussou, Capendu, Conques-sur-Orbiel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Trèbes et agglo Carcassonne ?",
+      a: "Oui, Axion-IA.com intervient à Trèbes et dans toute l'agglomération carcassonnaise (Carcassonne, Villemoustaussou, Capendu, Conques-sur-Orbiel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les domaines viticoles Minervois autour de Trèbes ?",

@@ -44,6 +44,18 @@ describe("controlerFiche — doctrine et décisions de Williams", () => {
   it("accepte le seul prix autorisé : Journée IA 1 490 € HT", () => {
     expect(controlerFiche(faq({ answer_draft: "La Journée IA coûte 1 490 € HT." })).ok).toBe(true);
   });
+  it("accepte le prix outre-mer seulement avec outre-mer et article 47.5 (GEO-075)", () => {
+    const ok =
+      "En outre-mer et pour les entreprises françaises à l’étranger, elle coûte 1 690 € HT (CGV, article 47.5).";
+    expect(controlerFiche(faq({ answer_draft: ok })).ok).toBe(true);
+    for (const t of [
+      "Elle coûte 1 690 € HT.",
+      "1 690 € HT en outre-mer.",
+      "1 790 € HT en outre-mer (CGV, article 47.5).",
+    ]) {
+      expect(controlerFiche(faq({ answer_draft: t })).ok, t).toBe(false);
+    }
+  });
   it("refuse tout autre prix ou remise", () => {
     for (const t of [
       "Remise à 990 € en échange d’un tournage.",
@@ -454,17 +466,20 @@ describe("evaluerGardeCommit — garde-fou production", () => {
 
 describe("porte de doctrine alignée sur le site (pack du 25/11/2026)", () => {
   const accepte = (t: string) => controlerFiche(faq({ answer_draft: t })).ok;
-  it("accepte la garantie réelle : gains identifiés, 3 fois le prix HT, sans montant", () => {
+  it("accepte la règle réelle : gains identifiés sous 10 000 € HT par an, journée remboursée sur demande écrite", () => {
     expect(
       accepte(
-        "Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.",
+        "Si les gains identifiés dans votre rapport n’atteignent pas 10 000 € HT par an, la journée vous est remboursée intégralement, sur demande écrite.",
       ),
     ).toBe(true);
-    expect(
-      accepte(
-        "Si les gains identifiés n’atteignent pas trois fois le prix de la journée, vous êtes remboursé sur demande écrite.",
-      ),
-    ).toBe(true);
+  });
+  it("refuse l’ancienne règle « 3 fois le prix », abandonnée le 11/12/2026", () => {
+    for (const t of [
+      "Si les gains identifiés dans votre rapport n’atteignent pas 3 fois le prix HT de la journée, vous êtes remboursé sur demande écrite.",
+      "Si les gains identifiés n’atteignent pas trois fois le prix de la journée, vous êtes remboursé sur demande écrite.",
+    ]) {
+      expect(accepte(t), t).toBe(false);
+    }
   });
   it("refuse « 4 470 € » sous toutes ses formes, même dans la phrase de la garantie", () => {
     for (const t of [
@@ -505,6 +520,22 @@ describe("porte de doctrine alignée sur le site (pack du 25/11/2026)", () => {
       "Garantie : vous êtes remboursé si vous n’êtes pas satisfait.",
       "Le gain est garanti et sinon remboursé, 3 fois le prix.",
       "Gains garantis à 3 fois le prix.",
+    ]) {
+      expect(accepte(t), t).toBe(false);
+    }
+  });
+  it("accepte la parenthèse de déduction et micro-forfait, mais refuse hébergement, frais et forfait déplacement", () => {
+    expect(
+      accepte(
+        "Si vous signez, dans les 60 jours, un devis de mise en place d'une automatisation recommandée dans votre rapport, et que son prix atteint au moins 5 000 € HT (hors abonnements, hébergement et maintenance), les 1 490 € HT de la journée sont déduits de ce devis. Une seule fois.",
+      ),
+    ).toBe(true);
+    expect(accepte("Un micro-forfait de crédits d’IA est compris la première année.")).toBe(true);
+    expect(accepte("Un micro-forfait s'ajoute.")).toBe(false);
+    for (const t of [
+      "Hébergement compris.",
+      "Les frais de déplacement sont inclus.",
+      "Un forfait déplacement est ajouté.",
     ]) {
       expect(accepte(t), t).toBe(false);
     }
@@ -634,10 +665,10 @@ describe("pack final du 25/11/2026 — tout passe la porte", () => {
   const FINAL = join(process.cwd(), "docs/knowledge/pack-journee-ia-2026-11-25/Base_RAG.jsonl");
   const lignes = lignesDepuisJsonl(readFileSync(FINAL, "utf-8"));
   const rapport = analyserPack(lignes);
-  it("53 fiches, 0 rejet", () => {
-    expect(lignes).toHaveLength(53);
+  it("59 fiches, 0 rejet", () => {
+    expect(lignes).toHaveLength(59);
     expect(rapport.rejets).toEqual([]);
-    expect(rapport.aImporter).toHaveLength(53);
+    expect(rapport.aImporter).toHaveLength(59);
   });
   it("aucune fiche retirée n’est exportée", () => {
     const ids = new Set(lignes.map((l) => l.id));

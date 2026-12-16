@@ -158,3 +158,55 @@ describe("publicationSansPreuveFactCheck", () => {
     );
   });
 });
+
+describe("L3 : vérification par lots, jamais d'affirmation non vérifiée qui passe", () => {
+  const phrases = (n: number) =>
+    Array.from({ length: n }, (_, i) => `Le taux ${i + 1} est de ${i + 1} %.`).join(" ");
+  const toutVerifie = (a: { affirmations: ReadonlyArray<string> }) =>
+    Promise.resolve(resultat(a.affirmations.map(() => "verifiee" as const)));
+
+  it("40 affirmations : 4 lots de 12 au plus, tout couvert, marqueur de couverture rendu", async () => {
+    const verifier = vi.fn(toutVerifie);
+    const d = await decisionFactCheckClaude({ ...base, texte: phrases(40) }, verifier);
+    expect(verifier).toHaveBeenCalledTimes(4);
+    for (const c of verifier.mock.calls) expect(c[0].affirmations.length).toBeLessThanOrEqual(12);
+    expect(d.barriere).toBeNull();
+    expect(d.affirmationsCouvertes).toBe(40);
+    expect(d.coutUsd).toBeCloseTo(0.2);
+  });
+
+  it("une affirmation réfutée dans le dernier lot : barrière", async () => {
+    let n = 0;
+    const verifier = vi.fn(async (a: { affirmations: ReadonlyArray<string> }) => {
+      n += 1;
+      return resultat(
+        a.affirmations.map(() => (n === 3 ? ("refutee" as const) : ("verifiee" as const))),
+      );
+    });
+    const d = await decisionFactCheckClaude({ ...base, texte: phrases(30) }, verifier);
+    expect(d.barriere).not.toBeNull();
+    expect(d.affirmationsCouvertes).toBeUndefined();
+  });
+
+  it("un lot en erreur : barrière (jamais un passage partiel)", async () => {
+    const verifier = vi
+      .fn()
+      .mockImplementationOnce(toutVerifie)
+      .mockRejectedValueOnce(new Error("plafond"));
+    const d = await decisionFactCheckClaude({ ...base, texte: phrases(30) }, verifier);
+    expect(d.barriere).not.toBeNull();
+  });
+
+  it("au-delà de 4 lots : barrière sans appel", async () => {
+    const verifier = vi.fn(toutVerifie);
+    const d = await decisionFactCheckClaude({ ...base, texte: phrases(60) }, verifier);
+    expect(verifier).not.toHaveBeenCalled();
+    expect(d.barriere).not.toBeNull();
+  });
+
+  it("zéro affirmation : rien à vérifier, couverture 0", async () => {
+    const d = await decisionFactCheckClaude({ ...base, texte: "Un texte sans chiffre." }, vi.fn());
+    expect(d.barriere).toBeNull();
+    expect(d.affirmationsCouvertes).toBe(0);
+  });
+});

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLERS_LE_LAC_COPY: VilleCopy = {
   pitchFr:
-    "Villers-le-Lac (25), commune du Haut-Doubs frontalière de la Suisse, est connue pour le Saut du Doubs et sa tradition horlogère héritée du Val de Morteau. TPE artisans, PME horlogères et de micro-mécanique, commerces touristiques, professions libérales et indépendants transfrontaliers composent son tissu économique. Axion-IA accompagne entreprises et indépendants du Haut-Doubs.",
+    "Villers-le-Lac (25), commune du Haut-Doubs frontalière de la Suisse, est connue pour le Saut du Doubs et sa tradition horlogère héritée du Val de Morteau. TPE artisans, PME horlogères et de micro-mécanique, commerces touristiques, professions libérales et indépendants transfrontaliers composent son tissu économique. Axion-IA.com accompagne entreprises et indépendants du Haut-Doubs.",
   pitchEn:
-    "Villers-le-Lac (25), commune du Haut-Doubs frontalière de la Suisse, est connue pour le Saut du Doubs et sa tradition horlogère héritée du Val de Morteau. TPE artisans, PME horlogères et de micro-mécanique, commerces touristiques, professions libérales et indépendants transfrontaliers composent son tissu économique. Axion-IA accompagne entreprises et indépendants du Haut-Doubs.",
+    "Villers-le-Lac (25), commune du Haut-Doubs frontalière de la Suisse, est connue pour le Saut du Doubs et sa tradition horlogère héritée du Val de Morteau. TPE artisans, PME horlogères et de micro-mécanique, commerces touristiques, professions libérales et indépendants transfrontaliers composent son tissu économique. Axion-IA.com accompagne entreprises et indépendants du Haut-Doubs.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-le-Lac (25). Nous accompagnons tous types d'activités : TPE artisans, PME horlogères et de micro-mécanique du Val de Morteau, commerçants du secteur touristique du Saut du Doubs, indépendants, professions libérales et travailleurs frontaliers vers la Suisse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-le-Lac (25). Nous accompagnons tous types d'activités : TPE artisans, PME horlogères et de micro-mécanique du Val de Morteau, commerçants du secteur touristique du Saut du Doubs, indépendants, professions libérales et travailleurs frontaliers vers la Suisse.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-le-Lac (25). Nous accompagnons tous types d'activités : TPE artisans, PME horlogères et de micro-mécanique du Val de Morteau, commerçants du secteur touristique du Saut du Doubs, indépendants, professions libérales et travailleurs frontaliers vers la Suisse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-le-Lac (25). Nous accompagnons tous types d'activités : TPE artisans, PME horlogères et de micro-mécanique du Val de Morteau, commerçants du secteur touristique du Saut du Doubs, indépendants, professions libérales et travailleurs frontaliers vers la Suisse.",
   seoHook: "bassin horloger du",
   ecosystemFr:
     "Villers-le-Lac s'inscrit dans le bassin horloger du Val de Morteau, héritier d'un savoir-faire séculaire partagé avec la Suisse voisine. L'économie locale repose sur la micro-mécanique de précision, l'horlogerie, le tourisme vert autour du Saut du Doubs, les TPE artisanales et le commerce transfrontalier. Proximité directe de la Chaux-de-Fonds (Suisse) et de Morteau.",
@@ -48,8 +48,8 @@ export const VILLERS_LE_LAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villers-le-Lac et dans le Haut-Doubs ?",
-      a: "Oui, Axion-IA intervient à Villers-le-Lac et dans tout le Haut-Doubs (Morteau, Les Fins, Le Locle côté suisse, Pontarlier). Nous accompagnons aussi les entreprises de Besançon métropole et les clients suisses voisins.",
+      q: "Axion-IA.com intervient-il à Villers-le-Lac et dans le Haut-Doubs ?",
+      a: "Oui, Axion-IA.com intervient à Villers-le-Lac et dans tout le Haut-Doubs (Morteau, Les Fins, Le Locle côté suisse, Pontarlier). Nous accompagnons aussi les entreprises de Besançon métropole et les clients suisses voisins.",
     },
     {
       q: "Travaillez-vous avec les entreprises horlogères du Val de Morteau ?",

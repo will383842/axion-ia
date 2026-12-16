@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LOUDUN_COPY: VilleCopy = {
   pitchFr:
-    "Loudun (86), sous-préfecture du nord de la Vienne, est une cité historique connue pour l'affaire des possessions de 1634 et son patrimoine médiéval. Tissu PME agroalimentaires, viticulture (AOC Haut-Poitou), TPE artisans BTP, commerces, administration sous-préfecture et professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales du Loudunais.",
+    "Loudun (86), sous-préfecture du nord de la Vienne, est une cité historique connue pour l'affaire des possessions de 1634 et son patrimoine médiéval. Tissu PME agroalimentaires, viticulture (AOC Haut-Poitou), TPE artisans BTP, commerces, administration sous-préfecture et professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Loudunais.",
   pitchEn:
-    "Loudun (86), sous-préfecture du nord de la Vienne, est une cité historique connue pour l'affaire des possessions de 1634 et son patrimoine médiéval. Tissu PME agroalimentaires, viticulture (AOC Haut-Poitou), TPE artisans BTP, commerces, administration sous-préfecture et professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales du Loudunais.",
+    "Loudun (86), sous-préfecture du nord de la Vienne, est une cité historique connue pour l'affaire des possessions de 1634 et son patrimoine médiéval. Tissu PME agroalimentaires, viticulture (AOC Haut-Poitou), TPE artisans BTP, commerces, administration sous-préfecture et professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Loudunais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loudun (86). Nous accompagnons tous types d'activités : PME agroalimentaires, viticulteurs AOC Haut-Poitou, TPE artisans BTP, commerçants, administrations sous-préfecture, professions libérales et services aux entreprises du Loudunais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loudun (86). Nous accompagnons tous types d'activités : PME agroalimentaires, viticulteurs AOC Haut-Poitou, TPE artisans BTP, commerçants, administrations sous-préfecture, professions libérales et services aux entreprises du Loudunais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loudun (86). Nous accompagnons tous types d'activités : PME agroalimentaires, viticulteurs AOC Haut-Poitou, TPE artisans BTP, commerçants, administrations sous-préfecture, professions libérales et services aux entreprises du Loudunais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Loudun (86). Nous accompagnons tous types d'activités : PME agroalimentaires, viticulteurs AOC Haut-Poitou, TPE artisans BTP, commerçants, administrations sous-préfecture, professions libérales et services aux entreprises du Loudunais.",
   seoHook: "aoc haut-",
   ecosystemFr:
     "Loudun est la sous-préfecture du nord de la Vienne, cité historique marquée par l'affaire des possessions (1634, Urbain Grandier). Position au carrefour Touraine-Poitou-Anjou. Tissu économique diversifié : PME agroalimentaires, viticulture AOC Haut-Poitou, administration sous-préfecture, TPE artisans BTP, commerces de centre-ville, professions libérales et services.",
@@ -48,8 +48,8 @@ export const LOUDUN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Loudun et nord Vienne ?",
-      a: "Oui, Axion-IA intervient à Loudun et tout le Loudunais / nord Vienne (Monts-sur-Guesnes, Trois-Moutiers, Richelieu à proximité). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Loudun et nord Vienne ?",
+      a: "Oui, Axion-IA.com intervient à Loudun et tout le Loudunais / nord Vienne (Monts-sur-Guesnes, Trois-Moutiers, Richelieu à proximité). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du Loudunais ?",
@@ -64,7 +64,7 @@ export const LOUDUN_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Loudun, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, gestion planning, agents IA prise de RDV, marketing digital local.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Loudun ?",
+      q: "Comment se déroule une mission Axion-IA.com à Loudun ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

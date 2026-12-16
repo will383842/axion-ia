@@ -58,11 +58,11 @@ describe("visibiliteGoogle", () => {
     expect(r.raisons).toContain("l'adresse de la page n'est pas valide : la page serait en erreur");
   });
 
-  it("deux éléments propres seulement : non, « il manque … »", () => {
+  it("deux éléments propres seulement : oui (jamais cachée), « il manque … » reste dit", () => {
     const r = visibiliteGoogle(membre({ skills: [] }), {
       adresseValide: true,
     });
-    expect(r.visible).toBe(false);
+    expect(r.visible).toBe(true);
     expect(r.raisons).toHaveLength(1);
     expect(r.raisons[0]).toMatch(/^il manque 1 élément propre à la personne/);
   });

@@ -20,7 +20,10 @@ package-lock.json
 # testing
 /coverage
 /playwright-report
+/rapports-e2e
 /test-results
+/test-results-prod
+/playwright-report-prod
 /lhci
 
 # Claude Code agent worktrees + session state (locaux, jamais commités)
@@ -149,3 +152,20 @@ docs/audit-outil-apporteurs-*.md
 docs/*-apporteurs-bout-en-bout-*.md
 private/apporteurs/*.pdf
 exploration.jsonl
+
+# Essais E2E / revues : état temporaire et médias
+.reviews-media/
+/tests/e2e/pages-collaborateurs/captures/
+
+# Notes internes déplacées dans le dépôt privé axion-plans-prive
+# (archives-depot-public-axion-ia/, le 2026-12-13) : ne plus les publier ici.
+/_SESSIONS/
+/SESSION_LOG.md
+/_PRESSE/
+/audit-content-engine/
+/Documents/
+
+# Dossiers non techniques retirés de main (décision D2, copiés dans le dépôt privé).
+# `.pr/` reste suivi : le mode secours SEO (seo-equipe-api) y commite le corps des PR.
+_AUDIT/**/*.csv
+_PROSPECTION-BASE-ENTREPRISES/

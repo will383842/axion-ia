@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CAPBRETON_COPY: VilleCopy = {
   pitchFr:
-    "Capbreton (40), port de pêche et de plaisance des Landes, est une station balnéaire réputée face à l'océan Atlantique. Le gouf de Capbreton (canyon sous-marin) est un patrimoine naturel unique. Surf, tourisme, pêche artisanale, TPE nautiques, commerces, restauration. Axion-IA accompagne tout le tissu professionnel local.",
+    "Capbreton (40), port de pêche et de plaisance des Landes, est une station balnéaire réputée face à l'océan Atlantique. Le gouf de Capbreton (canyon sous-marin) est un patrimoine naturel unique. Surf, tourisme, pêche artisanale, TPE nautiques, commerces, restauration. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Capbreton (40), port de pêche et de plaisance des Landes, est une station balnéaire réputée face à l'océan Atlantique. Le gouf de Capbreton (canyon sous-marin) est un patrimoine naturel unique. Surf, tourisme, pêche artisanale, TPE nautiques, commerces, restauration. Axion-IA accompagne tout le tissu professionnel local.",
+    "Capbreton (40), port de pêche et de plaisance des Landes, est une station balnéaire réputée face à l'océan Atlantique. Le gouf de Capbreton (canyon sous-marin) est un patrimoine naturel unique. Surf, tourisme, pêche artisanale, TPE nautiques, commerces, restauration. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Capbreton (40). Nous accompagnons TPE et PME de la pêche artisanale et du port de plaisance, hébergeurs balnéaires, écoles de surf, restaurateurs, commerçants saisonniers et artisans de la côte landaise sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Capbreton (40). Nous accompagnons TPE et PME de la pêche artisanale et du port de plaisance, hébergeurs balnéaires, écoles de surf, restaurateurs, commerçants saisonniers et artisans de la côte landaise sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Capbreton (40). Nous accompagnons TPE et PME de la pêche artisanale et du port de plaisance, hébergeurs balnéaires, écoles de surf, restaurateurs, commerçants saisonniers et artisans de la côte landaise sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Capbreton (40). Nous accompagnons TPE et PME de la pêche artisanale et du port de plaisance, hébergeurs balnéaires, écoles de surf, restaurateurs, commerçants saisonniers et artisans de la côte landaise sud.",
   seoHook: "port, surf & tourisme balnéaire",
   ecosystemFr:
     "Capbreton est un port de pêche et de plaisance actif des Landes, face à Soorts-Hossegor. Le gouf de Capbreton, canyon sous-marin unique en Europe, attire chercheurs et plongeurs. Station balnéaire réputée pour le surf, la pêche artisanale et la gastronomie maritime. Tissu TPE nautiques, restauration de produits de la mer, hébergement touristique saisonnier, commerces, artisans.",
@@ -48,8 +48,8 @@ export const CAPBRETON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Capbreton et Hossegor ?",
-      a: "Oui, Axion-IA intervient à Capbreton, Soorts-Hossegor et toute la côte landaise sud (Seignosse, Labenne, Soustons, Saint-Vincent-de-Tyrosse). Couverture port, plage et bourg. Déplacement sur site.",
+      q: "Axion-IA.com intervient-il à Capbreton et Hossegor ?",
+      a: "Oui, Axion-IA.com intervient à Capbreton, Soorts-Hossegor et toute la côte landaise sud (Seignosse, Labenne, Soustons, Saint-Vincent-de-Tyrosse). Couverture port, plage et bourg. Déplacement sur site.",
     },
     {
       q: "Proposez-vous des audits IA pour les restaurateurs du port ?",

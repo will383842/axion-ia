@@ -393,11 +393,17 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   "apporteur-proposition-ecartee.tsx", // proposition écartée avec motif : apporteur déjà signé
   "apporteur-photo.tsx", // photo de la page équipe à refaire (lot 39) : apporteur déjà signé, aucun montant
   "apporteur-page-precisions.tsx", // précisions possibles sur la page (B6a) : apporteur déjà signé, aucun montant
+  "apporteur-page-refusee.tsx", // refus d'une page depuis la console : apporteur déjà signé, aucun montant
   "apporteur-coordonnees.tsx", // adresse e-mail corrigée depuis la console (lot L8) : apporteur déjà inscrit, aucun montant
   // Annonce d'un challenge (A2) : apporteur SOUS CONTRAT ; le montant vient de la règle de l'encart, pas d'un barème.
   "apporteur-challenge-annonce.tsx",
   "apporteur-page-en-ligne.tsx", // page du collaborateur en ligne (F1a) : apporteur déjà signé, aucun montant
   "apporteur-page-invitation.tsx", // invitation, rappels et accord à renouveler de la page (B3a1) : apporteur SIGNÉ, aucun montant ni barème
+  // Déclaration, lot 2 : accusé, point des 10 jours et fin de réservation — envoyés à un apporteur SIGNÉ qui
+  // a déclaré une entreprise ; aucun barème ni montant.
+  "apporteur-reservation.tsx",
+  // Changement d'adresse e-mail (lot 1, 2026-12-12) : e-mails de sécurité à un apporteur SIGNÉ ; aucun barème ni montant.
+  "apporteur-email.tsx",
 ];
 const CITE_UN_MONTANT =
   /commission\s*\(|€|\d\s?%|\}\s?%|COMMISSION_FORMATION|getCommissionById|COMMERCIAL_COMMISSIONS/;

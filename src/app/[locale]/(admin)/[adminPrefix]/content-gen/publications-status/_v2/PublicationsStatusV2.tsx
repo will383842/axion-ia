@@ -9,7 +9,27 @@ import { prisma } from "@/lib/prisma";
 import { formatDateFrShort } from "@/lib/format-date-fr";
 import { bulkApproveReviews, bulkRejectReviews } from "@/server/actions/content-gen/review";
 import { retryAllFailed } from "@/server/actions/content-gen/jobs";
+import { rattraperPublicationsApprouvees } from "@/server/actions/content-gen/rattrapage-publication";
+import {
+  AGE_MAX_ACTUALITE_JOURS,
+  PLAFOND_AFFICHAGE,
+  PLAFOND_RATTRAPAGE,
+  RAISON_ACTUALITE_PERIMEE,
+  compterFichesARattraper,
+  listerFichesARattraper,
+  listerFichesMisesDeCote,
+  type FicheRattrapage,
+} from "@/server/content-gen/publication/rattrapage-publication";
 import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
+import {
+  WHERE_APPROUVE_A_PUBLIER,
+  WHERE_ARTICLES_EN_LIGNE,
+  WHERE_EN_RELECTURE,
+} from "@/server/content-gen/shared/filtres-suivi-publications";
+import {
+  LIMITE_APPROBATION_MASSE,
+  messageConfirmationApprobationMasse,
+} from "@/server/content-gen/shared/limite-approbation-masse";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 
 interface Props {
@@ -23,8 +43,10 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
       orderBy: { createdAt: "desc" },
       take: 30,
     }),
-    prisma.contentGenJob.findMany({
-      where: { status: "needs_review" },
+    prisma.reviewQueue.findMany({
+      // 2026-12-16 — même définition que /review-queue (fiches en attente).
+      where: WHERE_EN_RELECTURE,
+      include: { job: true },
       orderBy: { createdAt: "desc" },
       take: 30,
     }),
@@ -32,7 +54,7 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
       // 2026-09-02 — `promotedToTier1At` n'est posé que par `promoteToTier1` ;
       // `approveReview` publie sans le poser. Sans le filtre sur le statut du
       // job, les 258 publiés restaient dans « à publier » (314 affichés).
-      where: { status: "approved", promotedToTier1At: null, job: { status: { not: "published" } } },
+      where: WHERE_APPROUVE_A_PUBLIER,
       include: { job: true },
       orderBy: { reviewedAt: "desc" },
       take: 30,
@@ -58,14 +80,20 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
    *
    * On compte donc en base, et on dit à côté ce que la colonne montre.
    */
-  const [nbDraft, nbReview, nbApproved, nbPublished, nbRejected] = await Promise.all([
+  const [nbDraft, nbReview, nbApproved, nbPublished, nbRejected, nbArticles] = await Promise.all([
     prisma.contentGenJob.count({ where: { status: { in: ["queued", "running"] } } }),
-    prisma.contentGenJob.count({ where: { status: "needs_review" } }),
-    prisma.reviewQueue.count({
-      where: { status: "approved", promotedToTier1At: null, job: { status: { not: "published" } } },
-    }),
+    prisma.reviewQueue.count({ where: WHERE_EN_RELECTURE }),
+    prisma.reviewQueue.count({ where: WHERE_APPROUVE_A_PUBLIER }),
     prisma.contentGenJob.count({ where: { status: "published" } }),
     prisma.contentGenJob.count({ where: { status: "failed" } }),
+    prisma.article.count({ where: WHERE_ARTICLES_EN_LIGNE }),
+  ]);
+
+  // Fiches approuvées jamais publiées (avant la PR 3619) : lecture seule, le bouton ne s'affiche que s'il y en a.
+  const aRattraper = await compterFichesARattraper(prisma).catch(() => null);
+  const [apercuPubliables, apercuMisesDeCote] = await Promise.all([
+    listerFichesARattraper(prisma, PLAFOND_AFFICHAGE).catch(() => [] as FicheRattrapage[]),
+    listerFichesMisesDeCote(prisma, PLAFOND_AFFICHAGE).catch(() => [] as FicheRattrapage[]),
   ]);
 
   const base = `/fr/${adminPrefix}/content-gen`;
@@ -73,12 +101,16 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
   async function doBulkApprove(formData: FormData) {
     "use server";
     const min = Number(formData.get("minScore") ?? 75);
-    await bulkApproveReviews(min, 100);
+    await bulkApproveReviews(min, LIMITE_APPROBATION_MASSE);
   }
   async function doBulkReject(formData: FormData) {
     "use server";
     const max = Number(formData.get("maxScore") ?? 50);
     await bulkRejectReviews(max, 100);
+  }
+  async function doRattrapage() {
+    "use server";
+    await rattraperPublicationsApprouvees();
   }
   async function doRetryFailed() {
     "use server";
@@ -89,7 +121,7 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
     <AdminPageShell width="wide">
       <AdminPageHeader
         title="Suivi des publications"
-        description="Vue d'ensemble : Brouillon → En relecture → Approuvé → Publié (en ligne) → Refusé. La colonne « Publié » = articles réellement en ligne sur le site."
+        description={`Vue d'ensemble : Brouillon → En relecture → Approuvé → Publié → Échec. « En relecture » = les mêmes contenus que la page Relecture. « Publié » compte les générations mises en ligne (${nbPublished}) ; le site compte ${nbArticles} articles en ligne (page Publications), car une régénération ne crée pas un nouvel article.`}
         actions={
           // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a
@@ -106,7 +138,8 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
         <h2 className="admin-h2">Actions groupées</h2>
         <p className="admin-meta-block">
           Traite d&apos;un coup les contenus en attente de relecture. Le score qualité va de 0 à
-          100.
+          100. L&apos;approbation en masse est limitée à {LIMITE_APPROBATION_MASSE} fiches par
+          passage ; relancez-la pour les suivantes.
         </p>
         <div className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
           <form action={doBulkApprove} className="flex items-center gap-[var(--space-admin-2)]">
@@ -125,9 +158,9 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
             />
             <ConfirmSubmitButton
               className="admin-button"
-              confirmMessage="Approuver et PUBLIER en masse tous les contenus en relecture dont le score atteint le minimum saisi ? Ils seront mis en ligne à la prochaine fenêtre de publication."
+              confirmMessage={messageConfirmationApprobationMasse()}
             >
-              Approuver en masse (score ≥ min)
+              Approuver {LIMITE_APPROBATION_MASSE} fiches au plus (score ≥ min)
             </ConfirmSubmitButton>
           </form>
           <form action={doBulkReject} className="flex items-center gap-[var(--space-admin-2)]">
@@ -151,6 +184,18 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
               Rejeter en masse (score ≤ max)
             </ConfirmSubmitButton>
           </form>
+          {aRattraper && aRattraper.nombre > 0 ? (
+            <form action={doRattrapage}>
+              <ConfirmSubmitButton
+                className="admin-button-ghost"
+                confirmMessage={`Publier maintenant ${aRattraper.nombre}${aRattraper.plafonne ? " (ou plus)" : ""} contenu${aRattraper.nombre > 1 ? "s" : ""} approuvé${aRattraper.nombre > 1 ? "s" : ""} jamais publié${aRattraper.nombre > 1 ? "s" : ""} (liste ci-dessous) ? Les actualités de plus de ${AGE_MAX_ACTUALITE_JOURS} jours sont exclues et restent intactes. Celles dont la publication est déjà en file sont ignorées ; la mise en ligne reste soumise aux gardes habituelles (fenêtre horaire, plafond du jour, porte qualité). 200 fiches au plus par passage.`}
+              >
+                Rattraper {aRattraper.nombre}
+                {aRattraper.plafonne ? "+" : ""} publication{aRattraper.nombre > 1 ? "s" : ""}{" "}
+                oubliée{aRattraper.nombre > 1 ? "s" : ""}
+              </ConfirmSubmitButton>
+            </form>
+          ) : null}
           <form action={doRetryFailed}>
             <ConfirmSubmitButton
               className="admin-button-ghost"
@@ -160,19 +205,34 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
             </ConfirmSubmitButton>
           </form>
         </div>
+        <TableauxRattrapage
+          publiables={apercuPubliables}
+          misesDeCote={apercuMisesDeCote}
+          nombrePubliables={aRattraper?.nombre ?? apercuPubliables.length}
+        />
       </AdminCard>
 
       <div className="grid grid-cols-1 gap-[var(--space-admin-4)] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <KanbanColumn title="Brouillon (en génération)" total={nbDraft} rows={draft} base={base} />
-        <KanbanColumn title="En relecture" total={nbReview} rows={review} base={base} />
         <KanbanColumn
-          title="Approuvé (à publier)"
+          title="En relecture"
+          total={nbReview}
+          rows={review.map((r) => r.job)}
+          base={base}
+        />
+        <KanbanColumn
+          title="Approuvé (en cours de mise en ligne)"
           total={nbApproved}
           rows={approved.map((a) => a.job)}
           base={base}
         />
-        <KanbanColumn title="Publié (en ligne)" total={nbPublished} rows={published} base={base} />
-        <KanbanColumn title="Refusé (échec)" total={nbRejected} rows={rejected} base={base} />
+        <KanbanColumn
+          title="Générations publiées"
+          total={nbPublished}
+          rows={published}
+          base={base}
+        />
+        <KanbanColumn title="En échec" total={nbRejected} rows={rejected} base={base} />
       </div>
     </AdminPageShell>
   );
@@ -228,5 +288,84 @@ function KanbanColumn({
             ci-dessus est le seul juste. */}
       </ul>
     </AdminCard>
+  );
+}
+
+function TableauRattrapage({
+  titre,
+  libelle,
+  fiches,
+  avecRaison,
+}: {
+  titre: string;
+  libelle: string;
+  fiches: ReadonlyArray<FicheRattrapage>;
+  avecRaison: boolean;
+}) {
+  return (
+    <section className="mt-[var(--space-admin-4)]">
+      <h3 className="admin-h2 text-[length:var(--text-admin-sm)]">{titre}</h3>
+      {fiches.length === 0 ? (
+        <p className="admin-meta">Aucun contenu.</p>
+      ) : (
+        <div className="admin-table-wrapper" tabIndex={0} role="region" aria-label={libelle}>
+          <table className="admin-table">
+            <caption className="sr-only">{libelle}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Titre</th>
+                <th scope="col">Type</th>
+                <th scope="col">Date</th>
+                {avecRaison ? <th scope="col">Raison</th> : null}
+              </tr>
+            </thead>
+            <tbody>
+              {fiches.map((f) => (
+                <tr key={f.id}>
+                  <td>{f.titre ?? "Sans titre"}</td>
+                  <td>{contentTypeLabelFr(f.contentType)}</td>
+                  <td>{formatDateFrShort(f.createdAt)}</td>
+                  {avecRaison ? <td>{RAISON_ACTUALITE_PERIMEE}</td> : null}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function TableauxRattrapage({
+  publiables,
+  misesDeCote,
+  nombrePubliables,
+}: {
+  publiables: ReadonlyArray<FicheRattrapage>;
+  misesDeCote: ReadonlyArray<FicheRattrapage>;
+  nombrePubliables: number;
+}) {
+  if (publiables.length === 0 && misesDeCote.length === 0) return null;
+  return (
+    <div>
+      <TableauRattrapage
+        titre={`Sera publié par le rattrapage (${nombrePubliables})`}
+        libelle="Contenus qui seront publiés par le rattrapage"
+        fiches={publiables}
+        avecRaison={false}
+      />
+      {nombrePubliables > publiables.length ? (
+        <p className="admin-meta-small">
+          {publiables.length} affiché{publiables.length > 1 ? "s" : ""} sur {nombrePubliables} ;{" "}
+          {PLAFOND_RATTRAPAGE} au plus par passage.
+        </p>
+      ) : null}
+      <TableauRattrapage
+        titre={`Mis de côté, non publié (${misesDeCote.length}${misesDeCote.length >= PLAFOND_AFFICHAGE ? " ou plus" : ""})`}
+        libelle="Contenus mis de côté par le rattrapage, avec la raison"
+        fiches={misesDeCote}
+        avecRaison
+      />
+    </div>
   );
 }

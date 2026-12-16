@@ -154,6 +154,17 @@ vi.mock("@/lib/prisma", () => {
               : l["emailHash"] === a.where.emailHash,
           ) ?? null,
       ),
+      // Recherche par candidature OU empreinte (lot 0, 12/12/2026) : rend les lignes qui correspondent.
+      findMany: vi.fn(
+        async (a: { where: { OR?: Array<{ emailHash?: string; submissionId?: string }> } }) =>
+          db.apporteurs.filter((l) =>
+            (a.where.OR ?? []).some(
+              (c) =>
+                (c.emailHash !== undefined && l["emailHash"] === c.emailHash) ||
+                (c.submissionId !== undefined && l["submissionId"] === c.submissionId),
+            ),
+          ),
+      ),
       create: vi.fn(async (a: { data: Ligne }) => {
         if (db.creationEnPanne) throw new Error("base injoignable");
         const l = { id: uuid(), versionLien: 1, statut: "dossier_en_cours", ...a.data };

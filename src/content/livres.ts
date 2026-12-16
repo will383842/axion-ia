@@ -1,5 +1,5 @@
 /**
- * Catalogue des livres publiés par Axion-IA — SSOT de la route `/livres`.
+ * Catalogue des livres publiés par Axion-IA.com — SSOT de la route `/livres`.
  *
  * **D'où viennent ces données.** Elles sont RECOPIÉES du paquet web produit par BookForge
  * (`exports/<bookId>/<edition>/paquet-web/`), qui les fabrique à partir du manuscrit lui-même :
@@ -108,7 +108,7 @@ const LE_SECOND: Livre = {
 
   hook: "On ne configure pas un second. On le recrute.",
   metaDescription: `Un assistant IA qui rend un résumé tiède ? Il lui manque un mandat. Le Second, guide de 118 pages de ${FOUNDER.fullName}, vous apprend à l’écrire.`,
-  reponse: `Le Second est un guide de 118 pages de ${FOUNDER.fullName}, fondateur d’Axion-IA, pour confier du travail à un assistant IA. Il se recrute comme un collaborateur : un mandat d’une page, cinq lignes rouges, une revue de sortie en trois passes. Neuf chapitres, neuf gestes ; le premier se pose lundi matin.`,
+  reponse: `Le Second est un guide de 118 pages de ${FOUNDER.fullName}, fondateur d’Axion-IA.com, pour confier du travail à un assistant IA. Il se recrute comme un collaborateur : un mandat d’une page, cinq lignes rouges, une revue de sortie en trois passes. Neuf chapitres, neuf gestes ; le premier se pose lundi matin.`,
   summary: [
     "Vous avez déjà demandé un résumé de compte rendu à un assistant. Le résultat était correct, et tiède. Vous en avez conclu que l'outil manquait de finesse. Il manquait surtout un mandat.",
     "Ce guide part d'une idée simple : votre second se recrute avant de s'outiller. Vous savez écrire une annonce de poste — la mission, les livrables, ce qui n'entre pas dans le poste. Le mandat reprend ce geste, en quatre rubriques, sur une seule page.",

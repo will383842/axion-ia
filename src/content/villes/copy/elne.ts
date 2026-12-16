@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ELNE_COPY: VilleCopy = {
   pitchFr:
-    "Elne (66), cité historique d'Illibéris avec sa cathédrale et son cloître roman, fait partie de la Communauté de communes des Albères, de la Côte Vermeille et de l'Illibéris. Tissu TPE artisans, PME agriculture et viticulture, commerces, tourisme patrimonial. Axion-IA accompagne entreprises et indépendants de la plaine du Roussillon.",
+    "Elne (66), cité historique d'Illibéris avec sa cathédrale et son cloître roman, fait partie de la Communauté de communes des Albères, de la Côte Vermeille et de l'Illibéris. Tissu TPE artisans, PME agriculture et viticulture, commerces, tourisme patrimonial. Axion-IA.com accompagne entreprises et indépendants de la plaine du Roussillon.",
   pitchEn:
-    "Elne (66), cité historique d'Illibéris avec sa cathédrale et son cloître roman, fait partie de la Communauté de communes des Albères, de la Côte Vermeille et de l'Illibéris. Tissu TPE artisans, PME agriculture et viticulture, commerces, tourisme patrimonial. Axion-IA accompagne entreprises et indépendants de la plaine du Roussillon.",
+    "Elne (66), cité historique d'Illibéris avec sa cathédrale et son cloître roman, fait partie de la Communauté de communes des Albères, de la Côte Vermeille et de l'Illibéris. Tissu TPE artisans, PME agriculture et viticulture, commerces, tourisme patrimonial. Axion-IA.com accompagne entreprises et indépendants de la plaine du Roussillon.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Elne (66). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et viticulture, commerçants, acteurs du tourisme patrimonial, indépendants et professions libérales de la plaine du Roussillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Elne (66). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et viticulture, commerçants, acteurs du tourisme patrimonial, indépendants et professions libérales de la plaine du Roussillon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Elne (66). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et viticulture, commerçants, acteurs du tourisme patrimonial, indépendants et professions libérales de la plaine du Roussillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Elne (66). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et viticulture, commerçants, acteurs du tourisme patrimonial, indépendants et professions libérales de la plaine du Roussillon.",
   seoHook: "côte vermeille",
   ecosystemFr:
     "Elne (ancienne Illibéris) est une cité historique de la plaine du Roussillon, entre Perpignan et la côte. Cathédrale Sainte-Eulalie-et-Sainte-Julie et cloître roman classés. Agriculture (maraîchage, arboriculture), viticulture, TPE artisanat, tourisme patrimonial, commerces de centre-ville.",
@@ -48,8 +48,8 @@ export const ELNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Elne et dans la plaine du Roussillon ?",
-      a: "Oui, Axion-IA intervient à Elne et dans toute la plaine du Roussillon (Saint-Cyprien, Argelès-sur-Mer, Perpignan), sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Elne et dans la plaine du Roussillon ?",
+      a: "Oui, Axion-IA.com intervient à Elne et dans toute la plaine du Roussillon (Saint-Cyprien, Argelès-sur-Mer, Perpignan), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs et arboriculteurs ?",

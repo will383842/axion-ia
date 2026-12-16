@@ -1,0 +1,60 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+const revalidatePathMock = vi.fn();
+const revalidateTagMock = vi.fn();
+vi.mock("next/cache", () => ({
+  revalidatePath: (...a: unknown[]) => revalidatePathMock(...a),
+  revalidateTag: (...a: unknown[]) => revalidateTagMock(...a),
+}));
+vi.mock("../collaborateurs", () => ({
+  listPublishedMembers: vi.fn(async () => [
+    { category: "conseiller", departmentCode: "44", citySlug: "nantes", afficherVille: true },
+  ]),
+}));
+vi.mock("../hubs-type-lecture", () => ({
+  cheminsHubDeCategorie: vi.fn(async () => ["/fr/equipe/conseillers"]),
+  cheminsHubDuMembre: vi.fn(async () => []),
+}));
+
+import { MAX_URLS_PAR_PURGE } from "@/server/cache/revalidate-and-purge";
+import { revaliderPagesEquipeApresMiseEnLigne } from "../revalider";
+
+describe("revaliderPagesEquipeApresMiseEnLigne", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("revalide la liste, les hubs de type, les zones et expire la carte", async () => {
+    const r = await revaliderPagesEquipeApresMiseEnLigne();
+    const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);
+    expect(chemins).toContain("/fr/equipe");
+    expect(chemins).toContain("/fr/equipe/conseillers");
+    expect(chemins).toContain("/fr/implantations/pays-de-la-loire");
+    expect(chemins).toContain("/fr/implantations/pays-de-la-loire/departement/44");
+    // Départements limitrophes d'un département à moins de 3 collaborateurs : pas laissés vides.
+    expect(chemins).toContain("/fr/implantations/pays-de-la-loire/departement/85");
+    expect(new Set(chemins).size).toBe(chemins.length);
+    expect(r.cheminsRevalides).toEqual(chemins);
+    expect(revalidateTagMock).toHaveBeenCalledWith("carte-collaborateurs", expect.anything());
+  });
+
+  it("les plans du site sont dans les 30 PREMIERS chemins (le plafond de purge coupe la fin)", async () => {
+    await revaliderPagesEquipeApresMiseEnLigne();
+    const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);
+    // Garde : la liste complète dépasse bien le plafond, sinon le test ne prouverait rien.
+    expect(chemins.length).toBeGreaterThan(MAX_URLS_PAR_PURGE);
+    const premiers = chemins.slice(0, MAX_URLS_PAR_PURGE);
+    for (const plan of [
+      "/sitemap/pages.xml",
+      "/sitemaps/equipe.xml",
+      "/sitemaps/images-equipe.xml",
+      "/sitemap-index.xml",
+    ]) {
+      expect(premiers).toContain(plan);
+    }
+  });
+
+  it("la page « Rejoindre » (carte des régions avec prénoms et liens) est revalidée et purgée", async () => {
+    await revaliderPagesEquipeApresMiseEnLigne();
+    const chemins = revalidatePathMock.mock.calls.map((c) => c[0]);
+    expect(chemins.slice(0, MAX_URLS_PAR_PURGE)).toContain("/fr/devenir-commercial-ia");
+  });
+});

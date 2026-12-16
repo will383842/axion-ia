@@ -43,8 +43,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: locale === "fr" ? "/stack-ia" : "/ai-stack",
     title:
       locale === "fr"
-        ? "Outils IA pour l’entreprise : lesquels choisir ? · Axion-IA"
-        : "Operational AI stack 2026 · Axion-IA consultancy",
+        ? "Outils IA en entreprise : lesquels choisir ? · Axion-IA.com"
+        : "Operational AI stack 2026 · Axion-IA.com consultancy",
     description:
       locale === "fr"
         ? "Quels outils IA choisir pour votre entreprise ? Une sélection par métier et, pour chaque outil, une fiche : ce qu’il fait, ses limites, quand s’en servir."
@@ -166,8 +166,8 @@ export default async function StackIaPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: isFr
-      ? "Outils IA pour l'entreprise : lesquels choisir ? · Axion-IA"
-      : "Operational AI selection 2026 · Axion-IA consultancy",
+      ? "Outils IA en entreprise : lesquels choisir ? · Axion-IA.com"
+      : "Operational AI selection 2026 · Axion-IA.com consultancy",
     numberOfItems: STACK_TOOLS.length,
     itemListElement: STACK_TOOLS.map((tool, idx) => ({
       "@type": "ListItem",
@@ -190,9 +190,9 @@ export default async function StackIaPage({ params }: Props) {
     locale: loc,
     path: isFr ? "/stack-ia" : "/ai-stack",
     name: isFr
-      ? "Outils IA pour l'entreprise : lesquels choisir ? · Axion-IA"
-      : "Operational AI stack 2026 · Axion-IA consultancy",
-    isPartOf: { "@type": "WebSite", url: SITE_URL, name: "Axion-IA" },
+      ? "Outils IA en entreprise : lesquels choisir ? · Axion-IA.com"
+      : "Operational AI stack 2026 · Axion-IA.com consultancy",
+    isPartOf: { "@type": "WebSite", url: SITE_URL, name: "Axion-IA.com" },
   });
 
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
@@ -494,7 +494,7 @@ export default async function StackIaPage({ params }: Props) {
                         « {t.tagline} »
                       </p>
 
-                      {/* Use case Axion-IA — paragraphe terrain */}
+                      {/* Use case Axion-IA.com — paragraphe terrain */}
                       <p className="text-fg-soft mt-4 text-[15.5px] leading-relaxed">{t.useCase}</p>
 
                       {/* Quand on le sort */}
@@ -794,8 +794,8 @@ export default async function StackIaPage({ params }: Props) {
         <Container className={TIGHT_X}>
           <p className="text-fg-muted mx-auto max-w-3xl text-center text-[13px] leading-relaxed">
             {isFr
-              ? "Axion-IA n'est partenaire commercial, affilié, ni rémunéré par aucun des éditeurs cités sur cette page. Les marques sont la propriété de leurs détenteurs respectifs. Les choix présentés reflètent l'usage terrain quotidien du cabinet et sont susceptibles d'évoluer à chaque revue trimestrielle."
-              : "Axion-IA is not a commercial partner, affiliate, or paid promoter of any vendor listed on this page. All trademarks are the property of their respective owners. The picks reflect the consultancy's daily field usage and are subject to change at each quarterly review."}
+              ? "Axion-IA.com n'est partenaire commercial, affilié, ni rémunéré par aucun des éditeurs cités sur cette page. Les marques sont la propriété de leurs détenteurs respectifs. Les choix présentés reflètent l'usage terrain quotidien du cabinet et sont susceptibles d'évoluer à chaque revue trimestrielle."
+              : "Axion-IA.com is not a commercial partner, affiliate, or paid promoter of any vendor listed on this page. All trademarks are the property of their respective owners. The picks reflect the consultancy's daily field usage and are subject to change at each quarterly review."}
           </p>
         </Container>
       </section>

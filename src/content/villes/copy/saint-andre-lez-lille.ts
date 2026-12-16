@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ANDRE_LEZ_LILLE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-André-lez-Lille (59), commune résidentielle de la Métropole Européenne de Lille en bordure nord-ouest de Lille, entre Lambersart et Marquette-lez-Lille. Tissu économique : TPE et PME de services aux entreprises, professions libérales (santé, juridique, conseil), commerce de proximité, artisanat, restauration. Axion-IA répond aux besoins de toutes les entreprises du nord-ouest de l'agglo lilloise.",
+    "Saint-André-lez-Lille (59), commune résidentielle de la Métropole Européenne de Lille en bordure nord-ouest de Lille, entre Lambersart et Marquette-lez-Lille. Tissu économique : TPE et PME de services aux entreprises, professions libérales (santé, juridique, conseil), commerce de proximité, artisanat, restauration. Axion-IA.com répond aux besoins de toutes les entreprises du nord-ouest de l'agglo lilloise.",
   pitchEn:
-    "Saint-André-lez-Lille (59), commune résidentielle de la Métropole Européenne de Lille en bordure nord-ouest de Lille, entre Lambersart et Marquette-lez-Lille. Tissu économique : TPE et PME de services aux entreprises, professions libérales (santé, juridique, conseil), commerce de proximité, artisanat, restauration. Axion-IA répond aux besoins de toutes les entreprises du nord-ouest de l'agglo lilloise.",
+    "Saint-André-lez-Lille (59), commune résidentielle de la Métropole Européenne de Lille en bordure nord-ouest de Lille, entre Lambersart et Marquette-lez-Lille. Tissu économique : TPE et PME de services aux entreprises, professions libérales (santé, juridique, conseil), commerce de proximité, artisanat, restauration. Axion-IA.com répond aux besoins de toutes les entreprises du nord-ouest de l'agglo lilloise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-lez-Lille (59). Nous accompagnons TPE et PME : cabinets de professions libérales (santé, juridique, conseil), prestataires de services aux entreprises, commerçants, artisans et restaurateurs de la première couronne lilloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-lez-Lille (59). Nous accompagnons TPE et PME : cabinets de professions libérales (santé, juridique, conseil), prestataires de services aux entreprises, commerçants, artisans et restaurateurs de la première couronne lilloise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-lez-Lille (59). Nous accompagnons TPE et PME : cabinets de professions libérales (santé, juridique, conseil), prestataires de services aux entreprises, commerçants, artisans et restaurateurs de la première couronne lilloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-lez-Lille (59). Nous accompagnons TPE et PME : cabinets de professions libérales (santé, juridique, conseil), prestataires de services aux entreprises, commerçants, artisans et restaurateurs de la première couronne lilloise.",
   seoHook: "services aux & professions libérales",
   ecosystemFr:
     "Saint-André-lez-Lille est une commune résidentielle aisée de la première couronne lilloise, limitrophe de Lambersart et Marquette-lez-Lille, traversée par la Deûle. L'économie locale repose sur les TPE et PME de services aux entreprises (cabinets conseil, agences de communication, ESN), les professions libérales (santé, juridique, expertise comptable), le commerce de proximité haut de gamme, l'artisanat et la restauration. Cadre de vie attractif qui attire dirigeants et indépendants de la métropole lilloise.",
@@ -48,8 +48,8 @@ export const SAINT_ANDRE_LEZ_LILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-André-lez-Lille et dans le nord-ouest lillois ?",
-      a: "Oui, Axion-IA intervient à Saint-André-lez-Lille et dans toute la première couronne nord-ouest de Lille (Lambersart, Marquette-lez-Lille, Saint-André, Wambrechies, Pérenchies) ainsi que l'ensemble de la Métropole Européenne de Lille. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-André-lez-Lille et dans le nord-ouest lillois ?",
+      a: "Oui, Axion-IA.com intervient à Saint-André-lez-Lille et dans toute la première couronne nord-ouest de Lille (Lambersart, Marquette-lez-Lille, Saint-André, Wambrechies, Pérenchies) ainsi que l'ensemble de la Métropole Européenne de Lille. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les cabinets de professions libérales à Saint-André-lez-Lille ?",
@@ -57,7 +57,7 @@ export const SAINT_ANDRE_LEZ_LILLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Saint-André-lez-Lille  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la première couronne lilloise, il identifie les cas d'usage IA à fort ROI pour votre activité (professions libérales, services, commerce, artisanat, restauration). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la première couronne lilloise, il identifie les cas d'usage IA à fort ROI pour votre activité (professions libérales, services, commerce, artisanat, restauration). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour les agences conseil et ESN à Saint-André-lez-Lille ?",

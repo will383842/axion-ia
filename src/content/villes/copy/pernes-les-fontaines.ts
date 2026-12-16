@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PERNES_LES_FONTAINES_COPY: VilleCopy = {
   pitchFr:
-    "Pernes-les-Fontaines (84), cité du Comtat Venaissin aux quarante fontaines, conjugue patrimoine historique exceptionnel, tourisme culturel et tissu artisanal provençal. TPE artisans et patrimoine, PME tourisme et agroalimentaire, professions libérales, commerces et viticulture AOC Ventoux. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Pernes-les-Fontaines (84), cité du Comtat Venaissin aux quarante fontaines, conjugue patrimoine historique exceptionnel, tourisme culturel et tissu artisanal provençal. TPE artisans et patrimoine, PME tourisme et agroalimentaire, professions libérales, commerces et viticulture AOC Ventoux. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Pernes-les-Fontaines (84), cité du Comtat Venaissin aux quarante fontaines, conjugue patrimoine historique exceptionnel, tourisme culturel et tissu artisanal provençal. TPE artisans et patrimoine, PME tourisme et agroalimentaire, professions libérales, commerces et viticulture AOC Ventoux. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Pernes-les-Fontaines (84), cité du Comtat Venaissin aux quarante fontaines, conjugue patrimoine historique exceptionnel, tourisme culturel et tissu artisanal provençal. TPE artisans et patrimoine, PME tourisme et agroalimentaire, professions libérales, commerces et viticulture AOC Ventoux. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pernes-les-Fontaines (84). Nous accompagnons TPE artisans, PME tourisme et agroalimentaire, professions libérales, commerces et viticulteurs du Comtat Venaissin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pernes-les-Fontaines (84). Nous accompagnons TPE artisans, PME tourisme et agroalimentaire, professions libérales, commerces et viticulteurs du Comtat Venaissin. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pernes-les-Fontaines (84). Nous accompagnons TPE artisans, PME tourisme et agroalimentaire, professions libérales, commerces et viticulteurs du Comtat Venaissin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pernes-les-Fontaines (84). Nous accompagnons TPE artisans, PME tourisme et agroalimentaire, professions libérales, commerces et viticulteurs du Comtat Venaissin. Audit sur place sur mesure.",
   seoHook: "tourisme patrimoine & artisanat métiers",
   ecosystemFr:
     "Pernes-les-Fontaines est positionnée au cœur du Comtat Venaissin, ancienne capitale historique, entre Avignon et Carpentras. Son économie repose sur le tourisme patrimonial (40 fontaines, marché provençal), les TPE artisans (BTP, métiers d'art, restauration patrimoine), les PME agroalimentaires et hôtellerie-restauration, la viticulture AOC Ventoux, les professions libérales et commerces de proximité.",
@@ -48,8 +48,8 @@ export const PERNES_LES_FONTAINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pernes-les-Fontaines et dans le Comtat ?",
-      a: "Oui, Axion-IA intervient à Pernes-les-Fontaines et dans tout le Comtat Venaissin (Carpentras, Monteux, L'Isle-sur-la-Sorgue, Avignon). Proximité du bassin d'emploi avignonnais via D938.",
+      q: "Axion-IA.com intervient-il à Pernes-les-Fontaines et dans le Comtat ?",
+      a: "Oui, Axion-IA.com intervient à Pernes-les-Fontaines et dans tout le Comtat Venaissin (Carpentras, Monteux, L'Isle-sur-la-Sorgue, Avignon). Proximité du bassin d'emploi avignonnais via D938.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Pernes-les-Fontaines  ?",

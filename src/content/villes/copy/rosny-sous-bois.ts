@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
   pitchFr:
-    "Rosny-sous-Bois (93110, Seine-Saint-Denis), 47 180 habitants sur 5,91 km², est une commune dense de l'Est parisien membre de l'Établissement public territorial Grand Paris-Grand Est et de la Métropole du Grand Paris. Connue pour Westfield Rosny 2 (premier centre commercial de l'Est parisien) et le centre commercial Domus, elle accueille aussi le siège de l'IGN et un centre technique de la gendarmerie. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE du commerce de détail, du BTP et des services, puis les PME tertiaires implantées autour du pôle RER E / métro 11.",
+    "Rosny-sous-Bois (93110, Seine-Saint-Denis), 47 180 habitants sur 5,91 km², est une commune dense de l'Est parisien membre de l'Établissement public territorial Grand Paris-Grand Est et de la Métropole du Grand Paris. Connue pour Westfield Rosny 2 (premier centre commercial de l'Est parisien) et le centre commercial Domus, elle accueille aussi le siège de l'IGN et un centre technique de la gendarmerie. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE du commerce de détail, du BTP et des services, puis les PME tertiaires implantées autour du pôle RER E / métro 11.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosny-sous-Bois (93110, Métropole du Grand Paris). Nous accompagnons en priorité les TPE du commerce de détail (galeries Westfield Rosny 2, Domus), du BTP et des services, puis les PME tertiaires et numériques implantées autour du pôle multimodal RER E / métro 11 / A86. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosny-sous-Bois (93110, Métropole du Grand Paris). Nous accompagnons en priorité les TPE du commerce de détail (galeries Westfield Rosny 2, Domus), du BTP et des services, puis les PME tertiaires et numériques implantées autour du pôle multimodal RER E / métro 11 / A86. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
   seoHook: "commerce détail Westfield & PME tertiaires Est parisien",
   ecosystemFr:
     "Rosny-sous-Bois concentre 14 559 emplois (2017) sur 5,91 km², avec une densité de 7 983 habitants/km². L'économie locale est dominée par le commerce de détail (Westfield Rosny 2, premier centre commercial de l'Est parisien — Carrefour, enseignes mode), l'ameublement (centre commercial Domus, Leroy Merlin), la construction et la programmation informatique. La ville héberge le siège de l'IGN (Institut national de l'information géographique et forestière) et un centre technique de la gendarmerie nationale, qui structurent un écosystème de PME tertiaires et numériques. Communes voisines : Bondy, Fontenay-sous-Bois, Montreuil, Neuilly-Plaisance, Noisy-le-Sec, Villemomble.",
@@ -43,7 +43,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Rosny-sous-Bois (93110), Axion-IA conçoit et augmente avec l'IA des sites web, applications et plateformes SaaS pour un tissu marqué par le commerce à grande échelle : enseignes de Westfield Rosny 2 et du centre Domus, distributeurs de l'ameublement et du bricolage (Leroy Merlin), et PME des zones d'activité de Rosny et Nanteuil (Frisquet, Fraikin, Verisure). UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos catalogues, recherche sémantique de produits et pièces, agents SAV et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off sur site à Rosny-sous-Bois, itérations à distance.",
+        hero: "À Rosny-sous-Bois (93110), Axion-IA.com conçoit et augmente avec l'IA des sites web, applications et plateformes SaaS pour un tissu marqué par le commerce à grande échelle : enseignes de Westfield Rosny 2 et du centre Domus, distributeurs de l'ameublement et du bricolage (Leroy Merlin), et PME des zones d'activité de Rosny et Nanteuil (Frisquet, Fraikin, Verisure). UX/UI sur mesure, e-commerce multi-CMS, chatbot RAG ancré sur vos catalogues, recherche sémantique de produits et pièces, agents SAV et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off sur site à Rosny-sous-Bois, itérations à distance.",
         whyHere: [
           "Profil retail dominant : commerçants et franchises de Westfield Rosny 2 (180 boutiques, 111 600 m²) et de Domus — fiches produits, recherche sémantique, recommandation et chatbot SAV intégrés à votre site ou marketplace.",
           "Distribution et négoce technique : catalogues volumineux de pièces et SAV pour acteurs type Frisquet (chaudières, chauffage) ou Fraikin (flotte de véhicules) — search produit/référence, configurateur et assistant de devis IA.",
@@ -100,7 +100,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour groupes du retail et de la distribution implantés dans l'Est parisien : refonte de plateformes omnicanal, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour groupes du retail et de la distribution implantés dans l'Est parisien : refonte de plateformes omnicanal, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -129,7 +129,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, montée en charge testée pour les pics de trafic du retail rosnéen. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'Est parisien (Rosny-sous-Bois, Montreuil, Noisy-le-Sec, Bondy) ou repris en interne.",
       },
       en: {
-        hero: "In Rosny-sous-Bois (93110), Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI for an economy shaped by large-scale retail: stores of Westfield Rosny 2 and the Domus mall, furniture and DIY distributors (Leroy Merlin), and SMEs of the Rosny and Nanteuil business zones (Frisquet, Fraikin, Verisure). Bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your catalogues, semantic product and part search, after-sales agents and automations. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site kick-off in Rosny-sous-Bois, remote iterations.",
+        hero: "In Rosny-sous-Bois (93110), Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI for an economy shaped by large-scale retail: stores of Westfield Rosny 2 and the Domus mall, furniture and DIY distributors (Leroy Merlin), and SMEs of the Rosny and Nanteuil business zones (Frisquet, Fraikin, Verisure). Bespoke UX/UI, multi-CMS e-commerce, RAG chatbot grounded in your catalogues, semantic product and part search, after-sales agents and automations. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site kick-off in Rosny-sous-Bois, remote iterations.",
         whyHere: [
           "Retail-dominant profile: merchants and franchises of Westfield Rosny 2 (180 stores, 111,600 m²) and the Domus mall — product pages, semantic search, recommendation and after-sales chatbot built into your site or marketplace.",
           "Distribution and technical trade: large parts and after-sales catalogues for players like Frisquet (boilers, heating) or Fraikin (vehicle fleets) — product/reference search, configurator and AI quote assistant.",
@@ -186,7 +186,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for retail and distribution groups in the eastern Paris belt: omnichannel platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes for retail and distribution groups in the eastern Paris belt: omnichannel platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -219,11 +219,11 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rosny-sous-Bois ?",
-      a: "Oui, Axion-IA intervient à Rosny-sous-Bois (93110) et dans les communes voisines de l'Est parisien : Bondy, Fontenay-sous-Bois, Montreuil, Neuilly-Plaisance, Noisy-le-Sec, Villemomble.",
+      q: "Axion-IA.com intervient-il à Rosny-sous-Bois ?",
+      a: "Oui, Axion-IA.com intervient à Rosny-sous-Bois (93110) et dans les communes voisines de l'Est parisien : Bondy, Fontenay-sous-Bois, Montreuil, Neuilly-Plaisance, Noisy-le-Sec, Villemomble.",
     },
     {
-      q: "Quels sont les tarifs Axion-IA à Rosny-sous-Bois ?",
+      q: "Quels sont les tarifs Axion-IA.com à Rosny-sous-Bois ?",
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Les interventions sur site débutent à {{price:intervention-4h|flat}}. L'implémentation et le coaching 1-to-1 sont sur devis. Tarifs publics, pas de devis opaque.",
     },
     {
@@ -231,7 +231,7 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
       a: "Audit sur place livré sous 5 jours ouvrés. Interventions sur site planifiées sous 2 à 3 semaines selon disponibilité de votre équipe. Implémentations sur 4 à 8 semaines selon complexité (commerce détail, BTP, services numériques).",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Rosny-sous-Bois ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Rosny-sous-Bois ?",
       a: "Toutes nos solutions déployées à Rosny-sous-Bois respectent le RGPD et l'AI Act européen : hébergement UE, registre des traitements, DPIA quand requis, contrats sous-traitants article 28. Pour les écosystèmes IGN et gendarmerie, conformité ISO 27001 et exigences cybersécurité renforcées.",
     },
     {
@@ -245,9 +245,9 @@ export const ROSNY_SOUS_BOIS_COPY: VilleCopy = {
   ],
   // EN mirror FR (Will rule 2026-05-22 : NE JAMAIS traduire EN pour villes).
   pitchEn:
-    "Rosny-sous-Bois (93110, Seine-Saint-Denis), 47 180 habitants sur 5,91 km², est une commune dense de l'Est parisien membre de l'Établissement public territorial Grand Paris-Grand Est et de la Métropole du Grand Paris. Connue pour Westfield Rosny 2 (premier centre commercial de l'Est parisien) et le centre commercial Domus, elle accueille aussi le siège de l'IGN et un centre technique de la gendarmerie. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE du commerce de détail, du BTP et des services, puis les PME tertiaires implantées autour du pôle RER E / métro 11.",
+    "Rosny-sous-Bois (93110, Seine-Saint-Denis), 47 180 habitants sur 5,91 km², est une commune dense de l'Est parisien membre de l'Établissement public territorial Grand Paris-Grand Est et de la Métropole du Grand Paris. Connue pour Westfield Rosny 2 (premier centre commercial de l'Est parisien) et le centre commercial Domus, elle accueille aussi le siège de l'IGN et un centre technique de la gendarmerie. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE du commerce de détail, du BTP et des services, puis les PME tertiaires implantées autour du pôle RER E / métro 11.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosny-sous-Bois (93110, Métropole du Grand Paris). Nous accompagnons en priorité les TPE du commerce de détail (galeries Westfield Rosny 2, Domus), du BTP et des services, puis les PME tertiaires et numériques implantées autour du pôle multimodal RER E / métro 11 / A86. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rosny-sous-Bois (93110, Métropole du Grand Paris). Nous accompagnons en priorité les TPE du commerce de détail (galeries Westfield Rosny 2, Domus), du BTP et des services, puis les PME tertiaires et numériques implantées autour du pôle multimodal RER E / métro 11 / A86. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
   ecosystemEn:
     "Rosny-sous-Bois concentre 14 559 emplois (2017) sur 5,91 km², avec une densité de 7 983 habitants/km². L'économie locale est dominée par le commerce de détail (Westfield Rosny 2, premier centre commercial de l'Est parisien — Carrefour, enseignes mode), l'ameublement (centre commercial Domus, Leroy Merlin), la construction et la programmation informatique. La ville héberge le siège de l'IGN (Institut national de l'information géographique et forestière) et un centre technique de la gendarmerie nationale, qui structurent un écosystème de PME tertiaires et numériques. Communes voisines : Bondy, Fontenay-sous-Bois, Montreuil, Neuilly-Plaisance, Noisy-le-Sec, Villemomble.",
   distancesEn:

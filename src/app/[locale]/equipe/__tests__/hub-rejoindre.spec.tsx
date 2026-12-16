@@ -55,7 +55,8 @@ describe("hub équipe — liens de recrutement", () => {
     const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "fr" }) }));
     const liens = [...html.matchAll(/<a[^>]*href="\/devenir-commercial-ia"[^>]*>([\s\S]*?)<\/a>/g)];
     expect(liens).toHaveLength(2);
-    for (const l of liens) expect(l[1]!.replace(/<[^>]+>/g, "").trim()).toBe("Rejoindre le réseau");
+    for (const l of liens)
+      expect(l[1]!.replace(/<[^>]+>/g, "").trim()).toBe("Rejoindre l&#x27;équipe Axion-IA.com");
   });
 
   it("décision n° 63 : aucun « indépendant » visible, la ligne de statut est rendue une seule fois", async () => {

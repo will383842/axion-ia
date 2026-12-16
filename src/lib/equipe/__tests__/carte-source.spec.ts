@@ -1,0 +1,91 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { PointCarteMembre } from "../collaborateurs";
+
+const lecture = vi.hoisted(() => ({ points: [] as unknown[] }));
+
+vi.mock("next/cache", () => ({
+  // Passe-plat : exécute la lecture, comme un cache vide.
+  unstable_cache: (fn: () => Promise<unknown>) => fn,
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+}));
+vi.mock("../collaborateurs", () => ({
+  listPublishedMembers: async () => [],
+  listMapPoints: async () => lecture.points,
+}));
+
+import { preparerCarte } from "@/components/equipe/carte-donnees";
+
+import { lireCarteCollaborateurs } from "../carte-source";
+
+const point = (p: Partial<PointCarteMembre> & { slug: string }): PointCarteMembre => ({
+  firstName: p.slug.charAt(0).toUpperCase() + p.slug.slice(1),
+  category: "apporteur",
+  citySlug: null,
+  afficherVille: true,
+  locationLabel: "Villetest (38)",
+  departmentCode: "38",
+  latitude: 45.19,
+  longitude: 5.72,
+  ...p,
+});
+
+describe("lireCarteCollaborateurs : source unique de la carte", () => {
+  beforeEach(() => {
+    lecture.points = [
+      point({
+        slug: "alice",
+        departmentCode: "38",
+        locationLabel: "Villetest (38)",
+        citySlug: "villetest",
+      }),
+      point({ slug: "bruno", departmentCode: "69", locationLabel: "Lyon (69)", citySlug: "lyon" }),
+      point({
+        slug: "chloe",
+        departmentCode: "13",
+        locationLabel: "Marseille (13)",
+        citySlug: "marseille",
+      }),
+      point({ slug: "sans-dep", departmentCode: null, locationLabel: null }),
+    ];
+  });
+
+  it("une fiche avec département est présente dans la France, sa région et son département", async () => {
+    const france = await lireCarteCollaborateurs();
+    const region = await lireCarteCollaborateurs({ region: "auvergne-rhone-alpes" });
+    const dep = await lireCarteCollaborateurs({ departement: "38" });
+    expect(france.fiches.map((f) => f.slug)).toEqual(
+      expect.arrayContaining(["alice", "bruno", "chloe"]),
+    );
+    expect(region.fiches.map((f) => f.slug).sort()).toEqual(["alice", "bruno"]);
+    expect(dep.fiches.map((f) => f.slug)).toEqual(["alice"]);
+    expect(preparerCarte(dep.fiches).total).toBe(1);
+  });
+
+  it("une fiche sans département est absente de toutes les variantes", async () => {
+    for (const filtre of [{}, { region: "auvergne-rhone-alpes" }, { departement: "38" }]) {
+      const r = await lireCarteCollaborateurs(filtre);
+      expect(r.fiches.map((f) => f.slug)).not.toContain("sans-dep");
+    }
+  });
+
+  it("ville masquée : aucune ville dans la fiche, le point est au centre du département", async () => {
+    lecture.points = [
+      point({ slug: "masquee", afficherVille: false, citySlug: "villetest", departmentCode: "38" }),
+      point({
+        slug: "cachee-aussi",
+        afficherVille: false,
+        citySlug: "voiron",
+        departmentCode: "38",
+      }),
+    ];
+    const { fiches } = await lireCarteCollaborateurs({ departement: "38" });
+    expect(fiches).toHaveLength(2);
+    for (const f of fiches) expect(f.ville ?? "").toBe("");
+    const carte = preparerCarte(fiches);
+    // Deux villes différentes masquées : un seul lieu, celui du département (jamais deux positions de ville).
+    expect(carte.amas).toHaveLength(1);
+    expect(carte.amas[0]!.libelle).toMatch(/38/);
+  });
+});

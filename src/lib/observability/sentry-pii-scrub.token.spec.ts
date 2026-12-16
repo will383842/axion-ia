@@ -217,3 +217,44 @@ describe("changement d'IBAN d'un apporteur (plan apporteurs-changement-iban, lot
     }
   });
 });
+
+describe("jeton de bot Telegram dans l'URL d'un fetch", () => {
+  const SECRET = "777:ABCdef_-123";
+  const URL_BOT = `https://api.telegram.org/bot${SECRET}/sendMessage`;
+
+  it("🔴 breadcrumb (data.url, message) et contexts.trace.data ressortent sans le jeton", () => {
+    const nettoye = piiScrubBeforeSend({
+      breadcrumbs: [{ category: "fetch", message: `POST ${URL_BOT}`, data: { url: URL_BOT } }],
+      contexts: { trace: { data: { "http.url": URL_BOT } } },
+    } as never);
+    expect(JSON.stringify(nettoye)).not.toContain(SECRET);
+    expect(nettoye?.breadcrumbs?.[0]?.data?.url).toBe(
+      "https://api.telegram.org/bot[REDACTED]/sendMessage",
+    );
+  });
+
+  it("🔴 une span de transaction (description, data) ressort sans le jeton", () => {
+    const nettoye = piiScrubBeforeSendTransaction({
+      spans: [{ description: `POST ${URL_BOT}`, data: { url: URL_BOT, "http.url": URL_BOT } }],
+      breadcrumbs: [{ data: { url: URL_BOT } }],
+    } as never);
+    expect(JSON.stringify(nettoye)).not.toContain(SECRET);
+    expect(JSON.stringify(nettoye)).toContain("/bot[REDACTED]/sendMessage");
+  });
+});
+
+describe("changement d'adresse e-mail d'un apporteur (lot 3)", () => {
+  const DEMANDE = "9f1c2b3a-4d5e-4f60-8a7b-1c2d3e4f5a6b";
+  const SIGNATURE = "Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A";
+  const LIEN = `/apporteur/dossier/email/${DEMANDE}/${SIGNATURE}`;
+
+  it("🔴 masque la signature du lien dans l'URL et supprime la requête secrète", () => {
+    const nettoye = piiScrubBeforeSend({
+      request: { url: `https://axion-ia.com${LIEN}`, data: { signature: SIGNATURE } },
+    } as never);
+    expect(nettoye?.request?.url).not.toContain(SIGNATURE);
+    expect(nettoye?.request?.url).toContain(`/apporteur/dossier/email/${DEMANDE}/[TOKEN]`);
+    expect(nettoye?.request?.data).toBeUndefined();
+    expect(estRouteARequeteSecrete(LIEN)).toBe(true);
+  });
+});

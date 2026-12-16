@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONT_DE_CHERUY_COPY: VilleCopy = {
   pitchFr:
-    "Pont-de-Chéruy (38), commune du Nord-Isère dans l'aire d'attraction est de Lyon, voisine de Charvieu-Chavagneux et Tignieu-Jameyzieu. Tissu PME industrielles, logistique périphérique (axe rhodanien), TPE artisans BTP, commerces et services. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Pont-de-Chéruy (38), commune du Nord-Isère dans l'aire d'attraction est de Lyon, voisine de Charvieu-Chavagneux et Tignieu-Jameyzieu. Tissu PME industrielles, logistique périphérique (axe rhodanien), TPE artisans BTP, commerces et services. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Pont-de-Chéruy (38), commune du Nord-Isère dans l'aire d'attraction est de Lyon, voisine de Charvieu-Chavagneux et Tignieu-Jameyzieu. Tissu PME industrielles, logistique périphérique (axe rhodanien), TPE artisans BTP, commerces et services. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Pont-de-Chéruy (38), commune du Nord-Isère dans l'aire d'attraction est de Lyon, voisine de Charvieu-Chavagneux et Tignieu-Jameyzieu. Tissu PME industrielles, logistique périphérique (axe rhodanien), TPE artisans BTP, commerces et services. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-de-Chéruy (38). Nous accompagnons tous types d'activités : PME industrielles Nord-Isère, opérateurs logistiques aire lyonnaise est, TPE artisans BTP, commerçants, indépendants, agriculteurs et services aux entreprises de la Communauté de communes Lyon Saint-Exupéry en Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-de-Chéruy (38). Nous accompagnons tous types d'activités : PME industrielles Nord-Isère, opérateurs logistiques aire lyonnaise est, TPE artisans BTP, commerçants, indépendants, agriculteurs et services aux entreprises de la Communauté de communes Lyon Saint-Exupéry en Dauphiné.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-de-Chéruy (38). Nous accompagnons tous types d'activités : PME industrielles Nord-Isère, opérateurs logistiques aire lyonnaise est, TPE artisans BTP, commerçants, indépendants, agriculteurs et services aux entreprises de la Communauté de communes Lyon Saint-Exupéry en Dauphiné.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-de-Chéruy (38). Nous accompagnons tous types d'activités : PME industrielles Nord-Isère, opérateurs logistiques aire lyonnaise est, TPE artisans BTP, commerçants, indépendants, agriculteurs et services aux entreprises de la Communauté de communes Lyon Saint-Exupéry en Dauphiné.",
   seoHook: "industrielles nord-isère & logistique",
   ecosystemFr:
     "Pont-de-Chéruy est positionnée dans la partie orientale de l'aire d'attraction de Lyon, en limite frontière Isère-Rhône. Forme une unité urbaine avec Charvieu-Chavagneux et Tignieu-Jameyzieu. Tissu PME industrielles, logistique (proximité aéroport Lyon-Saint-Exupéry 20 min), TPE artisans BTP, commerces et activité agricole résiduelle.",
@@ -48,8 +48,8 @@ export const PONT_DE_CHERUY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pont-de-Chéruy et aire lyonnaise est ?",
-      a: "Oui, Axion-IA intervient à Pont-de-Chéruy et toute l'unité urbaine Charvieu-Chavagneux / Pont-de-Chéruy / Tignieu-Jameyzieu. Couverture également aire lyonnaise est (Villette-d'Anthon, Janneyrias). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pont-de-Chéruy et aire lyonnaise est ?",
+      a: "Oui, Axion-IA.com intervient à Pont-de-Chéruy et toute l'unité urbaine Charvieu-Chavagneux / Pont-de-Chéruy / Tignieu-Jameyzieu. Couverture également aire lyonnaise est (Villette-d'Anthon, Janneyrias). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles Nord-Isère ?",

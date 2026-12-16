@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VENDARGUES_COPY: VilleCopy = {
   pitchFr:
-    "Vendargues (34), commune dynamique de l'est de Montpellier, avec d'importantes zones d'activités commerciales et tertiaires. Accès A9/A709, forte croissance. Tissu TPE commerçants, PME services et distribution, artisans BTP, professions libérales. Axion-IA collabore avec toutes les structures locales.",
+    "Vendargues (34), commune dynamique de l'est de Montpellier, avec d'importantes zones d'activités commerciales et tertiaires. Accès A9/A709, forte croissance. Tissu TPE commerçants, PME services et distribution, artisans BTP, professions libérales. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Vendargues (34), commune dynamique de l'est de Montpellier, avec d'importantes zones d'activités commerciales et tertiaires. Accès A9/A709, forte croissance. Tissu TPE commerçants, PME services et distribution, artisans BTP, professions libérales. Axion-IA collabore avec toutes les structures locales.",
+    "Vendargues (34), commune dynamique de l'est de Montpellier, avec d'importantes zones d'activités commerciales et tertiaires. Accès A9/A709, forte croissance. Tissu TPE commerçants, PME services et distribution, artisans BTP, professions libérales. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendargues (34). Nous accompagnons TPE commerçants, PME de distribution et services, artisans BTP, professions libérales et entreprises des zones d'activités de l'est montpelliérain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendargues (34). Nous accompagnons TPE commerçants, PME de distribution et services, artisans BTP, professions libérales et entreprises des zones d'activités de l'est montpelliérain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendargues (34). Nous accompagnons TPE commerçants, PME de distribution et services, artisans BTP, professions libérales et entreprises des zones d'activités de l'est montpelliérain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendargues (34). Nous accompagnons TPE commerçants, PME de distribution et services, artisans BTP, professions libérales et entreprises des zones d'activités de l'est montpelliérain.",
   ecosystemFr:
     "Vendargues est une commune dynamique de l'est de Montpellier avec d'importantes zones d'activités commerciales (enseigne nationale, distribution). Accès direct A9/A709, forte attractivité économique. Tissu TPE commerçants, PME distribution et services, artisans BTP, professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const VENDARGUES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vendargues ?",
-      a: "Oui, Axion-IA intervient à Vendargues et dans tout l'est Montpellier (Le Crès, Castries, Baillargues, Jacou). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vendargues ?",
+      a: "Oui, Axion-IA.com intervient à Vendargues et dans tout l'est Montpellier (Le Crès, Castries, Baillargues, Jacou). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour la distribution et le commerce ?",

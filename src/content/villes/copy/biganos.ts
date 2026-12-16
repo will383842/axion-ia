@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BIGANOS_COPY: VilleCopy = {
   pitchFr:
-    "Biganos (33), commune du Bassin d'Arcachon au delta de la Leyre, allie activités ostréicoles, industrie papetière historique, artisanat BTP et tissu résidentiel en croissance. Axion-IA opère pour entreprises et indépendants du secteur du bassin sud-arcachonnais.",
+    "Biganos (33), commune du Bassin d'Arcachon au delta de la Leyre, allie activités ostréicoles, industrie papetière historique, artisanat BTP et tissu résidentiel en croissance. Axion-IA.com opère pour entreprises et indépendants du secteur du bassin sud-arcachonnais.",
   pitchEn:
-    "Biganos (33), commune du Bassin d'Arcachon au delta de la Leyre, allie activités ostréicoles, industrie papetière historique, artisanat BTP et tissu résidentiel en croissance. Axion-IA opère pour entreprises et indépendants du secteur du bassin sud-arcachonnais.",
+    "Biganos (33), commune du Bassin d'Arcachon au delta de la Leyre, allie activités ostréicoles, industrie papetière historique, artisanat BTP et tissu résidentiel en croissance. Axion-IA.com opère pour entreprises et indépendants du secteur du bassin sud-arcachonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biganos (33). Nous accompagnons TPE et PME du Bassin d'Arcachon : ostréiculteurs, PME industrielles (papeterie), artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biganos (33). Nous accompagnons TPE et PME du Bassin d'Arcachon : ostréiculteurs, PME industrielles (papeterie), artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biganos (33). Nous accompagnons TPE et PME du Bassin d'Arcachon : ostréiculteurs, PME industrielles (papeterie), artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Biganos (33). Nous accompagnons TPE et PME du Bassin d'Arcachon : ostréiculteurs, PME industrielles (papeterie), artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "bassin sud-arcachonnais",
   ecosystemFr:
     "Biganos occupe une position stratégique au sud du Bassin d'Arcachon. Industrie papetière historique (Smurfit Kappa), port ostréicole du delta de la Leyre, gare TER Facture-Biganos (noeud ferroviaire), tissu TPE artisanat et commerces en croissance résidentielle.",
@@ -48,8 +48,8 @@ export const BIGANOS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Biganos et au Bassin d'Arcachon ?",
-      a: "Oui, Axion-IA intervient à Biganos et dans tout le Bassin d'Arcachon (Le Teich, Mios, Audenge, Arcachon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Biganos et au Bassin d'Arcachon ?",
+      a: "Oui, Axion-IA.com intervient à Biganos et dans tout le Bassin d'Arcachon (Le Teich, Mios, Audenge, Arcachon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Biganos  ?",

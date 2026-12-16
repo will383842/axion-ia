@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FONTENILLES_COPY: VilleCopy = {
   pitchFr:
-    "Fontenilles (31), commune de l'ouest toulousain en forte croissance, près de 6 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales, activités agricoles. Axion-IA y déploie son expertise pour toutes les organisations de la couronne ouest de Toulouse.",
+    "Fontenilles (31), commune de l'ouest toulousain en forte croissance, près de 6 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales, activités agricoles. Axion-IA.com y déploie son expertise pour toutes les organisations de la couronne ouest de Toulouse.",
   pitchEn:
-    "Fontenilles (31), commune de l'ouest toulousain en forte croissance, près de 6 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales, activités agricoles. Axion-IA y déploie son expertise pour toutes les organisations de la couronne ouest de Toulouse.",
+    "Fontenilles (31), commune de l'ouest toulousain en forte croissance, près de 6 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales, activités agricoles. Axion-IA.com y déploie son expertise pour toutes les organisations de la couronne ouest de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenilles (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenilles (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenilles (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenilles (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & agriculture céréales",
   ecosystemFr:
     "Fontenilles est une commune en forte croissance démographique de l'ouest de Toulouse. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales, exploitations agricoles céréalières. Cadre semi-rural prisé.",
@@ -48,8 +48,8 @@ export const FONTENILLES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fontenilles ?",
-      a: "Oui, Axion-IA intervient à Fontenilles et dans tout l'ouest de Toulouse (Fonsorbes, Léguevin, Saint-Lys). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Fontenilles ?",
+      a: "Oui, Axion-IA.com intervient à Fontenilles et dans tout l'ouest de Toulouse (Fonsorbes, Léguevin, Saint-Lys). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Fontenilles ?",

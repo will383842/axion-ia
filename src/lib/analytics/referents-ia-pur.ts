@@ -14,7 +14,10 @@ export type IdIA =
   | "claude"
   | "deepseek"
   | "you"
-  | "phind";
+  | "phind"
+  | "grok"
+  | "meta"
+  | "qwen";
 
 export interface ReferentIA {
   readonly id: IdIA;
@@ -29,7 +32,7 @@ export const REFERENTS_IA: readonly ReferentIA[] = [
   { id: "perplexity", domaines: ["perplexity.ai"] },
   {
     id: "copilot",
-    domaines: ["copilot.microsoft.com"],
+    domaines: ["copilot.microsoft.com", "copilot.com", "edgeservices.bing.com"],
     chemins: [{ domaine: "bing.com", prefixe: "/chat" }],
   },
   { id: "gemini", domaines: ["gemini.google.com", "bard.google.com"] },
@@ -38,6 +41,9 @@ export const REFERENTS_IA: readonly ReferentIA[] = [
   { id: "deepseek", domaines: ["chat.deepseek.com"] },
   { id: "you", domaines: ["you.com"] },
   { id: "phind", domaines: ["phind.com"] },
+  { id: "grok", domaines: ["grok.com"] },
+  { id: "meta", domaines: ["meta.ai"] },
+  { id: "qwen", domaines: ["chat.qwen.ai"] },
 ];
 
 /** Extrait `{ hote, chemin }` d'une URL complète ou d'un référent nu (`chatgpt.com/c/x`). */

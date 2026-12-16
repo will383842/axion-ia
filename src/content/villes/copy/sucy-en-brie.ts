@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SUCY_EN_BRIE_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Sucy-en-Brie, commune résidentielle du sud-est du Val-de-Marne — commerces de proximité, artisanat, professions libérales et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Sucy-en-Brie, commune résidentielle du sud-est du Val-de-Marne — commerces de proximité, artisanat, professions libérales et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Sucy-en-Brie, commune résidentielle du sud-est du Val-de-Marne — commerces de proximité, artisanat, professions libérales et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Sucy-en-Brie, commune résidentielle du sud-est du Val-de-Marne — commerces de proximité, artisanat, professions libérales et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Sucy-en-Brie, ville résidentielle du sud-est francilien proche de Créteil et bien reliée à Paris. Nous nous déplaçons sur site auprès des commerces, artisans, cabinets libéraux et prestataires de services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne représentent qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Sucy-en-Brie, ville résidentielle du sud-est francilien proche de Créteil et bien reliée à Paris. Nous nous déplaçons sur site auprès des commerces, artisans, cabinets libéraux et prestataires de services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne représentent qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Sucy-en-Brie, ville résidentielle du sud-est francilien proche de Créteil et bien reliée à Paris. Nous nous déplaçons sur site auprès des commerces, artisans, cabinets libéraux et prestataires de services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne représentent qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Sucy-en-Brie, ville résidentielle du sud-est francilien proche de Créteil et bien reliée à Paris. Nous nous déplaçons sur site auprès des commerces, artisans, cabinets libéraux et prestataires de services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne représentent qu'un complément marginal de notre activité.",
   seoHook: "commerces & services de proximité",
   ecosystemFr:
     "Sucy-en-Brie est une commune résidentielle du sud-est du Val-de-Marne dont l'économie repose surtout sur le commerce de proximité, l'artisanat, les professions libérales et les services aux particuliers et aux entreprises. La douceur de son cadre pavillonnaire et sa proximité du pôle de Créteil en font un bassin de petites structures dynamiques. Pour ces TPE et PME, l'IA bien dosée allège la gestion administrative, la prise de rendez-vous et la relation client, sans imposer d'outils surdimensionnés.",
@@ -53,7 +53,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Sucy-en-Brie (94370) combine deux réalités économiques rarement réunies : un site de fabrication de luxe nommé — la Manufacture Cartier Lunettes (Kering Eyewear, ~250 salariés, rue Benjamin Franklin à l'Écoparc) — et le plus grand parc d'activités d'Île-de-France, le SEGRO Parc des Petits Carreaux (70 ha, ~150 entreprises, ~3 000 emplois, géré par Sofibus), partagé avec Bonneuil-sur-Marne. Autour, six parcs d'activités (Sablière, Petit Marais, Les Portes de Sucy, Sucy Ouest) abritent un tissu B2B d'industrie légère, logistique et services. Axion-IA conçoit pour ces entreprises des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro enfermement éditeur.",
+        hero: "Sucy-en-Brie (94370) combine deux réalités économiques rarement réunies : un site de fabrication de luxe nommé — la Manufacture Cartier Lunettes (Kering Eyewear, ~250 salariés, rue Benjamin Franklin à l'Écoparc) — et le plus grand parc d'activités d'Île-de-France, le SEGRO Parc des Petits Carreaux (70 ha, ~150 entreprises, ~3 000 emplois, géré par Sofibus), partagé avec Bonneuil-sur-Marne. Autour, six parcs d'activités (Sablière, Petit Marais, Les Portes de Sucy, Sucy Ouest) abritent un tissu B2B d'industrie légère, logistique et services. Axion-IA.com conçoit pour ces entreprises des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro enfermement éditeur.",
         whyHere: [
           "Industrie de précision et luxe : la Manufacture Cartier Lunettes (Kering Eyewear) fabrique à l'Écoparc montures optiques, solaires et acétate. Pour ce type de site, nous construisons des portails B2B de catalogue produit, des configurateurs et des outils de documentation technique enrichis par l'IA, intégrés aux systèmes internes sans dépendance à un éditeur.",
           "Logistique et industrie légère au SEGRO Parc des Petits Carreaux : avec Air Liquide Santé, Kärcher ou Ducros parmi les ~150 entreprises du parc, les besoins web tournent autour de portails fournisseurs, suivi de commandes et recherche documentaire — des plateformes que nous rendons IA-native (search sémantique, chatbot RAG sur vos référentiels).",
@@ -115,7 +115,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA développe-t-il sur site à Sucy-en-Brie ?",
+            q: "Axion-IA.com développe-t-il sur site à Sucy-en-Brie ?",
             a: "Oui. Le kick-off et la recette se déroulent dans vos locaux, que vous soyez à l'Écoparc, au SEGRO Parc des Petits Carreaux, à la P.A. de la Sablière, à la Z.I. du Petit Marais, à la ZAC Les Portes de Sucy ou en centre-ville. Nous nous déplaçons dans tout le sud-est du Val-de-Marne.",
           },
           {
@@ -139,7 +139,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
           "Engagement contractuel sur le périmètre défini à la signature. Hébergement en Union européenne, conformité RGPD par défaut, DPO sur demande. Aucun enfermement éditeur : le code, les contenus et les données restent intégralement à vous, transférables à tout prestataire du Val-de-Marne ou repris en interne. Devis remis à partir de 24-48 h selon la complexité, scope et prix clairs sans abonnement caché. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et l'intégration IA sur mesure pour les entreprises de Sucy-en-Brie, de l'Écoparc aux Petits Carreaux.",
       },
       en: {
-        hero: "Sucy-en-Brie (94370) combines two rarely co-located economic realities: a named luxury manufacturing site — the Manufacture Cartier Lunettes (Kering Eyewear, ~250 staff, rue Benjamin Franklin at the Écoparc) — and the largest business park in the Île-de-France region, the SEGRO Parc des Petits Carreaux (70 ha, ~150 companies, ~3,000 jobs, managed by Sofibus), shared with Bonneuil-sur-Marne. Around them, six activity parks (Sablière, Petit Marais, Les Portes de Sucy, Sucy Ouest) host a B2B fabric of light industry, logistics and services. Axion-IA builds AI-augmented websites and SaaS platforms for these companies — custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Sucy-en-Brie (94370) combines two rarely co-located economic realities: a named luxury manufacturing site — the Manufacture Cartier Lunettes (Kering Eyewear, ~250 staff, rue Benjamin Franklin at the Écoparc) — and the largest business park in the Île-de-France region, the SEGRO Parc des Petits Carreaux (70 ha, ~150 companies, ~3,000 jobs, managed by Sofibus), shared with Bonneuil-sur-Marne. Around them, six activity parks (Sablière, Petit Marais, Les Portes de Sucy, Sucy Ouest) host a B2B fabric of light industry, logistics and services. Axion-IA.com builds AI-augmented websites and SaaS platforms for these companies — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Precision and luxury manufacturing: the Manufacture Cartier Lunettes (Kering Eyewear) makes optical, sun and acetate frames at the Écoparc. For such a site we build B2B product-catalogue portals, configurators and AI-enriched technical documentation tools, integrated with internal systems with no vendor lock-in.",
           "Logistics and light industry at the SEGRO Parc des Petits Carreaux: with Air Liquide Santé, Kärcher or Ducros among the park's ~150 companies, web needs revolve around supplier portals, order tracking and document search — platforms we make AI-native (semantic search, RAG chatbot over your repositories).",
@@ -201,7 +201,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Does Axion-IA develop on site in Sucy-en-Brie?",
+            q: "Does Axion-IA.com develop on site in Sucy-en-Brie?",
             a: "Yes. Kick-off and acceptance take place at your premises, whether you are at the Écoparc, the SEGRO Parc des Petits Carreaux, the P.A. de la Sablière, the Z.I. du Petit Marais, the ZAC Les Portes de Sucy or in the town centre. We travel across the whole south-east of Val-de-Marne.",
           },
           {
@@ -242,7 +242,7 @@ export const SUCY_EN_BRIE_COPY: VilleCopy = {
     },
     {
       q: "Connaît-on les tarifs à l'avance ?",
-      a: "Oui. Axion-IA publie une grille tarifaire claire, sans devis opaque ni abonnement caché. Vous connaissez le coût d'un audit ou d'une intervention à Sucy-en-Brie avant de vous engager.",
+      a: "Oui. Axion-IA.com publie une grille tarifaire claire, sans devis opaque ni abonnement caché. Vous connaissez le coût d'un audit ou d'une intervention à Sucy-en-Brie avant de vous engager.",
     },
     {
       q: "Mes données sont-elles protégées et conformes au RGPD ?",

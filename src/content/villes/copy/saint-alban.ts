@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ALBAN_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Alban (31), commune du nord de Toulouse avec plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de la couronne nord de Toulouse.",
+    "Saint-Alban (31), commune du nord de Toulouse avec plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la couronne nord de Toulouse.",
   pitchEn:
-    "Saint-Alban (31), commune du nord de Toulouse avec plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de la couronne nord de Toulouse.",
+    "Saint-Alban (31), commune du nord de Toulouse avec plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la couronne nord de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Alban (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Alban (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Alban (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Alban (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
     "Saint-Alban est une commune résidentielle du nord de Toulouse. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Zone d'emploi nord toulousaine voisine.",
@@ -48,8 +48,8 @@ export const SAINT_ALBAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Alban ?",
-      a: "Oui, Axion-IA intervient à Saint-Alban et dans tout le nord de Toulouse (Launaguet, L'Union, Aucamville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Alban ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Alban et dans tout le nord de Toulouse (Launaguet, L'Union, Aucamville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Alban ?",

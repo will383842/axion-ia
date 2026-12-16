@@ -3,7 +3,7 @@
  * exposés dans la popup « Voir tout ce qu'on peut construire pour vous » de
  * `/implementation`.
  *
- * Version exhaustive : tout ce qu'Axion-IA conçoit, développe et livre — du
+ * Version exhaustive : tout ce qu'Axion-IA.com conçoit, développe et livre — du
  * socle technique (agents, RAG, automatisations…) aux fonctions métier
  * (relation client, vente, finance, RH, logistique…), pour toutes les tailles
  * (TPE → grande entreprise, mono-site comme multi-sites / réseau / franchises).

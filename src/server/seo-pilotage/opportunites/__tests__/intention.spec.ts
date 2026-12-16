@@ -56,3 +56,23 @@ describe("intention", () => {
     expect(Object.values(r)).not.toContain("voice_search");
   });
 });
+
+describe("partMarqueOfficielle", () => {
+  it("rend null sans ligne exploitable", async () => {
+    const { partMarqueOfficielle } = await import("../intention");
+    expect(partMarqueOfficielle([])).toBeNull();
+    expect(
+      partMarqueOfficielle([{ classification: "AUTRE", clics: 1, impressions: 1 }]),
+    ).toBeNull();
+  });
+
+  it("calcule la part des impressions et des clics classés marque", async () => {
+    const { partMarqueOfficielle } = await import("../intention");
+    const p = partMarqueOfficielle([
+      { classification: "BRANDED", clics: 30, impressions: 100 },
+      { classification: "BRANDED", clics: 10, impressions: 100 },
+      { classification: "NON_BRANDED", clics: 60, impressions: 800 },
+    ]);
+    expect(p).toEqual({ impressions: 0.2, clics: 0.4 });
+  });
+});

@@ -11,6 +11,7 @@ const suivis = vi.fn();
 const dossiers = vi.fn();
 const motifs = vi.fn();
 const retenusSansFiche = vi.fn();
+const appelsLus = vi.fn();
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/server/partners-sync/config", () => ({ canalPartnersOuvert: () => false }));
@@ -27,6 +28,9 @@ vi.mock("../etape-apporteur-liste", () => ({
   lireMotifsSansLien: (...a: unknown[]) => motifs(...a),
 }));
 
+vi.mock("../appels-relance-lecture", () => ({
+  lireAppelsListe: (...a: unknown[]) => appelsLus(...a),
+}));
 vi.mock("../retenus-sans-fiche", () => ({
   lireRetenusSansFiche: (...a: unknown[]) => retenusSansFiche(...a),
 }));
@@ -86,6 +90,7 @@ beforeEach(() => {
   dossiers.mockResolvedValue(new Map());
   motifs.mockResolvedValue(new Map());
   retenusSansFiche.mockResolvedValue([]);
+  appelsLus.mockResolvedValue(new Map());
 });
 
 describe("listerCandidatsParOnglet", () => {
@@ -296,5 +301,91 @@ describe("listerCandidatsParOnglet", () => {
     await listerCandidatsParOnglet({}, { onglet: "a-faire" }, MAINTENANT);
     const compte = comptes.mock.calls.find((c) => c[0].deleted)!;
     expect(compte[1]?.exclureCles?.has("h-a")).toBe(true);
+  });
+});
+
+describe("« À appeler » dans la liste", () => {
+  const dossier = (id: string, extra: Record<string, unknown> = {}) => ({
+    id: `d-${id}`,
+    statut: "dossier_en_cours",
+    signeParSocieteAt: null,
+    contratEnvoyeLe: new Date("2026-11-20T10:00:00Z"), // 17 jours avant MAINTENANT
+    ...extra,
+  });
+  function lecturesActifs(actifs: unknown[]) {
+    personnes.mockImplementation(async (p: { deleted: boolean; includeArchived: boolean }) =>
+      p.deleted || p.includeArchived ? [] : actifs,
+    );
+    comptes.mockResolvedValue(0);
+  }
+
+  it("compte « À appeler » une fois, sans double compte dans « À faire »", async () => {
+    suivis.mockResolvedValue(new Map());
+    dossiers.mockResolvedValue(new Map([["a", dossier("a")]]));
+    lecturesActifs([personne("a", 1)]);
+    const r = await listerCandidatsParOnglet({}, { onglet: "a-appeler" }, MAINTENANT);
+    expect(r.items.map((i) => i.id)).toEqual(["a"]);
+    expect(r.compteurs["a-appeler"]).toBe(1);
+    expect(r.compteurs["a-faire"]).toBe(1); // une personne = une ligne, jamais deux
+    const faire = await listerCandidatsParOnglet({}, { onglet: "a-faire" }, MAINTENANT);
+    expect(faire.items.map((i) => i.id)).toEqual(["a"]);
+    expect(faire.compteurs["a-faire"]).toBe(1);
+  });
+
+  it("un dossier signé sort de la liste « À appeler »", async () => {
+    suivis.mockResolvedValue(new Map());
+    dossiers.mockResolvedValue(
+      new Map([["a", dossier("a", { signeParApporteurAt: new Date("2026-12-01T10:00:00Z") })]]),
+    );
+    lecturesActifs([personne("a", 1)]);
+    const r = await listerCandidatsParOnglet({}, { onglet: "a-appeler" }, MAINTENANT);
+    expect(r.items).toEqual([]);
+    expect(r.compteurs["a-appeler"]).toBe(0);
+  });
+
+  it("un dossier classé, ou un contrat parti depuis moins de 10 jours, n'est pas à appeler", async () => {
+    suivis.mockResolvedValue(new Map());
+    dossiers.mockResolvedValue(
+      new Map([
+        ["a", dossier("a", { classe: true })],
+        ["b", dossier("b", { contratEnvoyeLe: new Date("2026-12-01T10:00:00Z") })],
+      ]),
+    );
+    lecturesActifs([personne("a", 1), personne("b", 2)]);
+    const r = await listerCandidatsParOnglet({}, { onglet: "a-appeler" }, MAINTENANT);
+    expect(r.compteurs["a-appeler"]).toBe(0);
+  });
+
+  it("un rappel noté repousse l'échéance ; après le jour prévu il revient", async () => {
+    suivis.mockResolvedValue(new Map());
+    dossiers.mockResolvedValue(new Map([["a", dossier("a")]]));
+    lecturesActifs([personne("a", 1)]);
+    const resume = (revoirLe: string) =>
+      new Map([
+        [
+          "d-a",
+          {
+            nombre: 1,
+            dernier: {
+              id: "x",
+              appeleAt: new Date("2026-12-05T10:00:00Z"),
+              decision: "rappeler",
+              revoirLe,
+            },
+          },
+        ],
+      ]);
+    appelsLus.mockResolvedValue(resume("2026-12-10"));
+    expect(
+      (await listerCandidatsParOnglet({}, { onglet: "a-appeler" }, MAINTENANT)).compteurs[
+        "a-appeler"
+      ],
+    ).toBe(0);
+    appelsLus.mockResolvedValue(resume("2026-12-07"));
+    expect(
+      (await listerCandidatsParOnglet({}, { onglet: "a-appeler" }, MAINTENANT)).compteurs[
+        "a-appeler"
+      ],
+    ).toBe(1);
   });
 });

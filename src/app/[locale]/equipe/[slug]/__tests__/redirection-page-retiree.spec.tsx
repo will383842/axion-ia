@@ -14,6 +14,10 @@ vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
 vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"], pathnames: {} } }));
 vi.mock("@/components/equipe/ProfilCollaborateur", () => ({ ProfilCollaborateur: () => null }));
 vi.mock("@/components/equipe/TransparenceIaAuteur", () => ({ TransparenceIaAuteur: () => null }));
+vi.mock("@/components/equipe/SectionEquipeWilliams", () => ({
+  SectionEquipeWilliams: () => null,
+  chargerSectionEquipe: async () => [],
+}));
 vi.mock("@/components/marketing/JsonLd", () => ({ JsonLd: () => null }));
 vi.mock("@/components/marketing/JsonLdGraph", () => ({ JsonLdGraph: () => null }));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
@@ -37,13 +41,13 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("page d'une fiche retirée ou déplacée", () => {
-  it("retire → permanentRedirect vers la liste", async () => {
+describe("page d'une fiche retirée (404) ou déplacée (308)", () => {
+  it("B3 : retire → 404 (notFound), plus de 308 vers la liste (désindexation rapide)", async () => {
     resoudre.mockResolvedValue({ type: "retire" });
     await expect(PublicAuthorPage({ params: params("marie-lyon") })).rejects.toThrow(
-      "NEXT_REDIRECT:/fr/equipe",
+      "NEXT_NOT_FOUND",
     );
-    expect(permanentRedirect).toHaveBeenCalledWith("/fr/equipe");
+    expect(permanentRedirect).not.toHaveBeenCalled();
   });
 
   it("deplace → permanentRedirect vers la nouvelle adresse", async () => {

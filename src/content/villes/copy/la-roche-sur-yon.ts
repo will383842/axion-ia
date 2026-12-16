@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
   pitchFr:
-    "La Roche-sur-Yon (85000, 54 849 habitants en 2023) est la préfecture de la Vendée, en région Pays de la Loire. La ville structure un bassin industriel et tertiaire majeur. Axion-IA accompagne les TPE et PME locales — sous-traitants industriels, commerces, cabinets, services aux entreprises, exploitations agroalimentaires — pour automatiser leurs processus opérationnels (devis, relances, reporting, gestion stock) avec du code custom Python/Node. Williams intervient sur site à La Roche-sur-Yon ainsi qu'à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte ou Aubigny-Les Clouzeaux pour des interventions concrètes et mesurables.",
+    "La Roche-sur-Yon (85000, 54 849 habitants en 2023) est la préfecture de la Vendée, en région Pays de la Loire. La ville structure un bassin industriel et tertiaire majeur. Axion-IA.com accompagne les TPE et PME locales — sous-traitants industriels, commerces, cabinets, services aux entreprises, exploitations agroalimentaires — pour automatiser leurs processus opérationnels (devis, relances, reporting, gestion stock) avec du code custom Python/Node. Williams intervient sur site à La Roche-sur-Yon ainsi qu'à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte ou Aubigny-Les Clouzeaux pour des interventions concrètes et mesurables.",
   pitchEn:
-    "La Roche-sur-Yon (85000, 54 849 habitants en 2023) est la préfecture de la Vendée, en région Pays de la Loire. La ville structure un bassin industriel et tertiaire majeur. Axion-IA accompagne les TPE et PME locales — sous-traitants industriels, commerces, cabinets, services aux entreprises, exploitations agroalimentaires — pour automatiser leurs processus opérationnels (devis, relances, reporting, gestion stock) avec du code custom Python/Node. Williams intervient sur site à La Roche-sur-Yon ainsi qu'à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte ou Aubigny-Les Clouzeaux pour des interventions concrètes et mesurables.",
+    "La Roche-sur-Yon (85000, 54 849 habitants en 2023) est la préfecture de la Vendée, en région Pays de la Loire. La ville structure un bassin industriel et tertiaire majeur. Axion-IA.com accompagne les TPE et PME locales — sous-traitants industriels, commerces, cabinets, services aux entreprises, exploitations agroalimentaires — pour automatiser leurs processus opérationnels (devis, relances, reporting, gestion stock) avec du code custom Python/Node. Williams intervient sur site à La Roche-sur-Yon ainsi qu'à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte ou Aubigny-Les Clouzeaux pour des interventions concrètes et mesurables.",
   directAnswerFr:
-    "Axion-IA intervient à La Roche-sur-Yon (Vendée, 85000), préfecture des Pays de la Loire à 70 km de Nantes, auprès des TPE et PME du bassin yonnais. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting, gestion stock), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom Python/Node, RGPD et AI Act.",
+    "Axion-IA.com intervient à La Roche-sur-Yon (Vendée, 85000), préfecture des Pays de la Loire à 70 km de Nantes, auprès des TPE et PME du bassin yonnais. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting, gestion stock), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom Python/Node, RGPD et AI Act.",
   directAnswerEn:
-    "Axion-IA intervient à La Roche-sur-Yon (Vendée, 85000), préfecture des Pays de la Loire à 70 km de Nantes, auprès des TPE et PME du bassin yonnais. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting, gestion stock), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom Python/Node, RGPD et AI Act.",
+    "Axion-IA.com intervient à La Roche-sur-Yon (Vendée, 85000), préfecture des Pays de la Loire à 70 km de Nantes, auprès des TPE et PME du bassin yonnais. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting, gestion stock), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom Python/Node, RGPD et AI Act.",
   seoHook: "TPE & PME Vendée · IA opérationnelle sur site",
   ecosystemFr:
     "La Roche-sur-Yon, préfecture de Vendée, concentre un tissu industriel et tertiaire dense : sous-traitants mécaniques et métalliques, industrie agroalimentaire, commerces de détail, transport terrestre, services aux entreprises et un pôle universitaire d'environ 8 000 étudiants. Les communes voisines (Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte, Nesmy, Aubigny-Les Clouzeaux, Rives-de-l'Yon) accueillent zones d'activité, artisans et PME industrielles. La proximité du littoral vendéen et de Nantes connecte le bassin yonnais à un marché régional dynamique.",
@@ -52,7 +52,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à La Roche-sur-Yon des sites web, applications, e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. La préfecture vendéenne abrite un vrai pôle numérique — l'éditeur SaaS public CIRIL Group (gamme CIVIL, hébergeur Cloud) — autant qu'un socle industriel (Atlantic Industrie / Groupe SEB ex-Calor, agroalimentaire vendéen). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Roche-sur-Yon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Roche-sur-Yon des sites web, applications, e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. La préfecture vendéenne abrite un vrai pôle numérique — l'éditeur SaaS public CIRIL Group (gamme CIVIL, hébergeur Cloud) — autant qu'un socle industriel (Atlantic Industrie / Groupe SEB ex-Calor, agroalimentaire vendéen). Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Roche-sur-Yon, itérations à distance.",
         whyHere: [
           "Projets web & SaaS yonnais : éditeurs et hébergeurs Cloud locaux (dans la lignée de CIRIL Group, gamme CIVIL pour collectivités), industriels de l'électroménager (Atlantic Industrie / Groupe SEB, ZI des Ajoncs), agroalimentaire vendéen (Fleury Michon, Sodebo) et services aux entreprises (CER France / AGC Vendée).",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA, pour vitrines, portails clients ou applications métier.",
@@ -109,7 +109,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit pour grands employeurs et éditeurs de la préfecture vendéenne.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit pour grands employeurs et éditeurs de la préfecture vendéenne.",
           },
         ],
         faq: [
@@ -138,7 +138,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la Vendée — de La Roche-sur-Yon à l'écosystème French Tech Vendée — ou repris en interne.",
       },
       en: {
-        hero: "In La Roche-sur-Yon, Axion-IA designs and augments websites, applications, e-commerce and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Vendée prefecture hosts a genuine digital hub — public-sector SaaS publisher CIRIL Group (CIVIL suite, Cloud hosting) — alongside an industrial base (Atlantic Industrie / Groupe SEB ex-Calor, Vendée food processing). Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site La Roche-sur-Yon kick-off, remote iterations.",
+        hero: "In La Roche-sur-Yon, Axion-IA.com designs and augments websites, applications, e-commerce and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. The Vendée prefecture hosts a genuine digital hub — public-sector SaaS publisher CIRIL Group (CIVIL suite, Cloud hosting) — alongside an industrial base (Atlantic Industrie / Groupe SEB ex-Calor, Vendée food processing). Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site La Roche-sur-Yon kick-off, remote iterations.",
         whyHere: [
           "La Roche-sur-Yon web & SaaS projects: local software publishers and Cloud hosts (in the vein of CIRIL Group, CIVIL suite for local authorities), household-appliance industry (Atlantic Industrie / Groupe SEB, ZI des Ajoncs), Vendée food processing (Fleury Michon, Sodebo) and business services (CER France / AGC Vendée).",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick, for storefronts, client portals or business applications.",
@@ -195,7 +195,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team for major employers and publishers of the Vendée prefecture.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team for major employers and publishers of the Vendée prefecture.",
           },
         ],
         faq: [
@@ -228,7 +228,7 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à La Roche-sur-Yon ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à La Roche-sur-Yon ?",
       a: "À La Roche-sur-Yon, l'Audit sur place débute à {{price:audit-flash|flat}} (4 heures sur site), la Formation 4 h à {{price:intervention-4h|flat}} et l'accompagnement 1-to-1 dirigeant à {{price:intervention-dirigeants|flat}}. Tarifs publics sur axion-ia.com.",
     },
     {
@@ -236,19 +236,19 @@ export const LA_ROCHE_SUR_YON_COPY: VilleCopy = {
       a: "Oui, nous intervenons directement dans vos locaux à La Roche-sur-Yon (85000). Intervention sur site sans visioconférence imposée.",
     },
     {
-      q: "Sous quel délai Axion-IA intervient à La Roche-sur-Yon ?",
+      q: "Sous quel délai Axion-IA.com intervient à La Roche-sur-Yon ?",
       a: `Pour une TPE, PME ou ETI yonnaise, l'Audit sur place est planifiable sous 5 à 7 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Couvrez-vous les communes proches de La Roche-sur-Yon ?",
-      a: "Oui : Axion-IA se déplace à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte, Aubigny-Les Clouzeaux et Nesmy, communes voisines de La Roche-sur-Yon.",
+      a: "Oui : Axion-IA.com se déplace à Mouilleron-le-Captif, Dompierre-sur-Yon, La Ferrière, Venansault, La Chaize-le-Vicomte, Aubigny-Les Clouzeaux et Nesmy, communes voisines de La Roche-sur-Yon.",
     },
     {
       q: "Quels secteurs accompagnez-vous en Vendée ?",
       a: "TPE et PME du bassin yonnais : sous-traitants industriels (métallique, mécanique), agroalimentaire, commerces, transport-logistique, artisans BTP, cabinets de services et structures intermédiaires.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à La Roche-sur-Yon ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à La Roche-sur-Yon ?",
       a: "Chaque intervention à La Roche-sur-Yon respecte le RGPD et l'AI Act : données hébergées en France ou UE, code custom auditable, registre des traitements, pas de transfert hors UE par défaut.",
     },
   ],

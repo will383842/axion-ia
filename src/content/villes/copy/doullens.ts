@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DOULLENS_COPY: VilleCopy = {
   pitchFr:
-    "Doullens (80), sous-préfecture historique de la Somme, bourg picard au nord du département avec sa citadelle classée. Tissu de TPE artisans BTP, PME industrielles, exploitations agricoles, commerces de centre-ville et services de santé. Axion-IA opère pour toutes les structures économiques de la commune du Doullennais.",
+    "Doullens (80), sous-préfecture historique de la Somme, bourg picard au nord du département avec sa citadelle classée. Tissu de TPE artisans BTP, PME industrielles, exploitations agricoles, commerces de centre-ville et services de santé. Axion-IA.com opère pour toutes les structures économiques de la commune du Doullennais.",
   pitchEn:
-    "Doullens (80), sous-préfecture historique de la Somme, bourg picard au nord du département avec sa citadelle classée. Tissu de TPE artisans BTP, PME industrielles, exploitations agricoles, commerces de centre-ville et services de santé. Axion-IA opère pour toutes les structures économiques de la commune du Doullennais.",
+    "Doullens (80), sous-préfecture historique de la Somme, bourg picard au nord du département avec sa citadelle classée. Tissu de TPE artisans BTP, PME industrielles, exploitations agricoles, commerces de centre-ville et services de santé. Axion-IA.com opère pour toutes les structures économiques de la commune du Doullennais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Doullens (80). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles, exploitations agricoles du Doullennais, commerçants, professions de santé, indépendants et services aux entreprises de cette sous-préfecture picarde.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Doullens (80). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles, exploitations agricoles du Doullennais, commerçants, professions de santé, indépendants et services aux entreprises de cette sous-préfecture picarde.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Doullens (80). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles, exploitations agricoles du Doullennais, commerçants, professions de santé, indépendants et services aux entreprises de cette sous-préfecture picarde.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Doullens (80). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles, exploitations agricoles du Doullennais, commerçants, professions de santé, indépendants et services aux entreprises de cette sous-préfecture picarde.",
   seoHook: "TPE & PME Somme",
   ecosystemFr:
     "Doullens est sous-préfecture historique de la Somme, bourg picard au nord du département marqué par sa citadelle classée et le souvenir de 1918 (commandement unifié Foch). Tissu agricole (grandes cultures, élevage), TPE artisans BTP, PME industrielles, commerces de centre-ville, services de santé et médico-social.",
@@ -48,8 +48,8 @@ export const DOULLENS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Doullens et dans le Doullennais ?",
-      a: "Oui, Axion-IA intervient à Doullens et tout le Doullennais (Beauquesne, Authie, Bernaville, Lucheux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Doullens et dans le Doullennais ?",
+      a: "Oui, Axion-IA.com intervient à Doullens et tout le Doullennais (Beauquesne, Authie, Bernaville, Lucheux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles du Doullennais ?",

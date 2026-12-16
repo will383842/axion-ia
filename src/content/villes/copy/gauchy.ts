@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GAUCHY_COPY: VilleCopy = {
   pitchFr:
-    "Gauchy (02), commune de l'agglomération de Saint-Quentin en Aisne, pôle industriel et logistique du Vermandois avec des zones d'activités structurantes. Tissu TPE/PME industrie, logistique, sous-traitance, artisans BTP, commerces, services aux entreprises et professions de services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Gauchy (02), commune de l'agglomération de Saint-Quentin en Aisne, pôle industriel et logistique du Vermandois avec des zones d'activités structurantes. Tissu TPE/PME industrie, logistique, sous-traitance, artisans BTP, commerces, services aux entreprises et professions de services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Gauchy (02), commune de l'agglomération de Saint-Quentin en Aisne, pôle industriel et logistique du Vermandois avec des zones d'activités structurantes. Tissu TPE/PME industrie, logistique, sous-traitance, artisans BTP, commerces, services aux entreprises et professions de services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Gauchy (02), commune de l'agglomération de Saint-Quentin en Aisne, pôle industriel et logistique du Vermandois avec des zones d'activités structurantes. Tissu TPE/PME industrie, logistique, sous-traitance, artisans BTP, commerces, services aux entreprises et professions de services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gauchy (02). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique et sous-traitance, artisans BTP, commerces, services aux entreprises et professions de services de l'agglomération de Saint-Quentin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gauchy (02). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique et sous-traitance, artisans BTP, commerces, services aux entreprises et professions de services de l'agglomération de Saint-Quentin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gauchy (02). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique et sous-traitance, artisans BTP, commerces, services aux entreprises et professions de services de l'agglomération de Saint-Quentin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gauchy (02). Nous accompagnons tous types d'activités : TPE/PME industrie, logistique et sous-traitance, artisans BTP, commerces, services aux entreprises et professions de services de l'agglomération de Saint-Quentin.",
   ecosystemFr:
     "Gauchy est une commune de l'agglomération de Saint-Quentin, pôle industriel et logistique structurant avec des zones d'activités majeures (Le Royeux, Bois de la Chocque). Tissu TPE/PME industrie, logistique, sous-traitance, BTP, commerces, services aux entreprises et professions de services axonaises.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GAUCHY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gauchy ?",
-      a: "Oui, Axion-IA intervient à Gauchy et dans toute l'agglomération de Saint-Quentin (Saint-Quentin, Harly, Rouvroy, Fayet, Omissy).",
+      q: "Axion-IA.com intervient-il à Gauchy ?",
+      a: "Oui, Axion-IA.com intervient à Gauchy et dans toute l'agglomération de Saint-Quentin (Saint-Quentin, Harly, Rouvroy, Fayet, Omissy).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et logistiques ?",

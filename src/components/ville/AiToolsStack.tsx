@@ -1,5 +1,5 @@
 /**
- * AiToolsStack — Stack d'outils IA enseignés par Axion-IA en formation.
+ * AiToolsStack — Stack d'outils IA enseignés par Axion-IA.com en formation.
  *
  * Sprint Quality 2026 best practices — Will 2026-05-25.
  *

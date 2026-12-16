@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MABLY_COPY: VilleCopy = {
   pitchFr:
-    "Mably (42), commune en banlieue nord immédiate de Roanne dans la Loire, est intégrée à Roannais Agglomération. Tissu PME tertiaires et industrielles (héritage textile Roannais), TPE artisans BTP, commerces, professions libérales. Axion-IA accompagne entreprises et indépendants du Roannais.",
+    "Mably (42), commune en banlieue nord immédiate de Roanne dans la Loire, est intégrée à Roannais Agglomération. Tissu PME tertiaires et industrielles (héritage textile Roannais), TPE artisans BTP, commerces, professions libérales. Axion-IA.com accompagne entreprises et indépendants du Roannais.",
   pitchEn:
-    "Mably (42), commune en banlieue nord immédiate de Roanne dans la Loire, est intégrée à Roannais Agglomération. Tissu PME tertiaires et industrielles (héritage textile Roannais), TPE artisans BTP, commerces, professions libérales. Axion-IA accompagne entreprises et indépendants du Roannais.",
+    "Mably (42), commune en banlieue nord immédiate de Roanne dans la Loire, est intégrée à Roannais Agglomération. Tissu PME tertiaires et industrielles (héritage textile Roannais), TPE artisans BTP, commerces, professions libérales. Axion-IA.com accompagne entreprises et indépendants du Roannais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mably (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Roannais (héritage textile), TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de Roannais Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mably (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Roannais (héritage textile), TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de Roannais Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mably (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Roannais (héritage textile), TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de Roannais Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mably (42). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Roannais (héritage textile), TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de Roannais Agglomération.",
   seoHook: "tertiaires roannais & industrielles",
   ecosystemFr:
     "Mably est intégrée à Roannais Agglomération (~99 000 hab), en banlieue nord immédiate de Roanne. Tissu péri-urbain : PME tertiaires et industrielles diversifiées (lien filière textile roannaise historique), TPE artisanat BTP, commerces de proximité, professions libérales.",
@@ -48,8 +48,8 @@ export const MABLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mably et Roannais Agglomération ?",
-      a: "Oui, Axion-IA intervient à Mably et toute Roannais Agglomération (Roanne limitrophe, Riorges, Le Coteau, Villerest). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Mably et Roannais Agglomération ?",
+      a: "Oui, Axion-IA.com intervient à Mably et toute Roannais Agglomération (Roanne limitrophe, Riorges, Le Coteau, Villerest). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME textile Roannais ?",
@@ -64,7 +64,7 @@ export const MABLY_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Mably, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Mably ?",
+      q: "Comment se déroule une mission Axion-IA.com à Mably ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

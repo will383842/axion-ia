@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TREILLIERES_COPY: VilleCopy = {
   pitchFr:
-    "Treillières (44), commune du nord de Nantes Métropole en Loire-Atlantique, est un bourg résidentiel dynamique avec zones d'activités tertiaires le long de la RN137 (axe Nantes-Rennes). Tissu de TPE services, PME tertiaires, professions libérales, commerces et artisans. Axion-IA y intervient pour tous types d'activités.",
+    "Treillières (44), commune du nord de Nantes Métropole en Loire-Atlantique, est un bourg résidentiel dynamique avec zones d'activités tertiaires le long de la RN137 (axe Nantes-Rennes). Tissu de TPE services, PME tertiaires, professions libérales, commerces et artisans. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Treillières (44), commune du nord de Nantes Métropole en Loire-Atlantique, est un bourg résidentiel dynamique avec zones d'activités tertiaires le long de la RN137 (axe Nantes-Rennes). Tissu de TPE services, PME tertiaires, professions libérales, commerces et artisans. Axion-IA y intervient pour tous types d'activités.",
+    "Treillières (44), commune du nord de Nantes Métropole en Loire-Atlantique, est un bourg résidentiel dynamique avec zones d'activités tertiaires le long de la RN137 (axe Nantes-Rennes). Tissu de TPE services, PME tertiaires, professions libérales, commerces et artisans. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Treillières (44). Nous accompagnons tous types d'activités : TPE services et artisans, PME tertiaires de la zone RN137, professions libérales, commerçants, entreprises de la couronne nord nantaise et services aux entreprises de Nantes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Treillières (44). Nous accompagnons tous types d'activités : TPE services et artisans, PME tertiaires de la zone RN137, professions libérales, commerçants, entreprises de la couronne nord nantaise et services aux entreprises de Nantes Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Treillières (44). Nous accompagnons tous types d'activités : TPE services et artisans, PME tertiaires de la zone RN137, professions libérales, commerçants, entreprises de la couronne nord nantaise et services aux entreprises de Nantes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Treillières (44). Nous accompagnons tous types d'activités : TPE services et artisans, PME tertiaires de la zone RN137, professions libérales, commerçants, entreprises de la couronne nord nantaise et services aux entreprises de Nantes Métropole.",
   seoHook: "services conseil & tertiaires axe",
   ecosystemFr:
     "Treillières est une commune de la couronne nord de Nantes Métropole, sur l'axe RN137 Nantes-Rennes. Proximité immédiate de la Chapelle-sur-Erdre et des zones d'activités nord nantaises (La Fleuriaye, Grandchamp-des-Fontaines). Tissu TPE services, PME tertiaires/conseil, professions libérales, artisanat, commerces de proximité. Cadre semi-rural préservé malgré la croissance démographique.",
@@ -48,8 +48,8 @@ export const TREILLIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Treillières et nord Nantes ?",
-      a: "Oui, Axion-IA intervient à Treillières et toute la couronne nord de Nantes Métropole (La Chapelle-sur-Erdre, Grandchamp-des-Fontaines, Sautron, Orvault). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Treillières et nord Nantes ?",
+      a: "Oui, Axion-IA.com intervient à Treillières et toute la couronne nord de Nantes Métropole (La Chapelle-sur-Erdre, Grandchamp-des-Fontaines, Sautron, Orvault). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires de l'axe Nantes-Rennes ?",

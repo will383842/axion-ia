@@ -2,6 +2,7 @@
 // Crée la page manquante (404) ; backend getBatchSettings/updateBatchSettings
 // déjà en place et consommé par content-orchestrator-worker.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { updateBatchSettings, type BatchSettings } from "@/server/actions/content-gen/policies";
 import type { ContentGenQueueHealth } from "@/server/actions/content-gen/health";
@@ -29,7 +30,7 @@ export function BatchesV2({ cfg, health }: Props): React.ReactElement {
         // garde {} si JSON invalide
       }
     }
-    await updateBatchSettings({
+    return updateBatchSettings({
       workersConcurrency: Number(formData.get("workersConcurrency") ?? 3),
       retryMaxAttempts: Number(formData.get("retryMaxAttempts") ?? 3),
       retryBackoffMs: Number(formData.get("retryBackoffMs") ?? 30000),
@@ -46,7 +47,7 @@ export function BatchesV2({ cfg, health }: Props): React.ReactElement {
       />
 
       <AdminCard>
-        <form action={save}>
+        <FormulaireAction action={save} messageSucces="Réglages enregistrés.">
           <div className="admin-filters-grid">
             <div className="admin-field">
               <label htmlFor="workersConcurrency" className="admin-label">
@@ -126,7 +127,7 @@ export function BatchesV2({ cfg, health }: Props): React.ReactElement {
               Enregistrer
             </button>
           </div>
-        </form>
+        </FormulaireAction>
       </AdminCard>
 
       <QueueHealthPanel health={health} />

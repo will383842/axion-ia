@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_RAVOIRE_COPY: VilleCopy = {
   pitchFr:
-    "La Ravoire (73), 3e commune de l'agglomération de Chambéry en Savoie, est un ancien village agricole devenu pôle résidentiel au pied du Mont Peney. Tissu PME tertiaires de services, professions libérales, TPE artisanat, commerces de proximité, immobilier résidentiel. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "La Ravoire (73), 3e commune de l'agglomération de Chambéry en Savoie, est un ancien village agricole devenu pôle résidentiel au pied du Mont Peney. Tissu PME tertiaires de services, professions libérales, TPE artisanat, commerces de proximité, immobilier résidentiel. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "La Ravoire (73), 3e commune de l'agglomération de Chambéry en Savoie, est un ancien village agricole devenu pôle résidentiel au pied du Mont Peney. Tissu PME tertiaires de services, professions libérales, TPE artisanat, commerces de proximité, immobilier résidentiel. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "La Ravoire (73), 3e commune de l'agglomération de Chambéry en Savoie, est un ancien village agricole devenu pôle résidentiel au pied du Mont Peney. Tissu PME tertiaires de services, professions libérales, TPE artisanat, commerces de proximité, immobilier résidentiel. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ravoire (73). Nous accompagnons TPE et PME du bassin chambérien : sociétés de services tertiaires, professions libérales, artisans, commerces de proximité, acteurs immobilier résidentiel et indépendants savoyards.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ravoire (73). Nous accompagnons TPE et PME du bassin chambérien : sociétés de services tertiaires, professions libérales, artisans, commerces de proximité, acteurs immobilier résidentiel et indépendants savoyards.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ravoire (73). Nous accompagnons TPE et PME du bassin chambérien : sociétés de services tertiaires, professions libérales, artisans, commerces de proximité, acteurs immobilier résidentiel et indépendants savoyards.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ravoire (73). Nous accompagnons TPE et PME du bassin chambérien : sociétés de services tertiaires, professions libérales, artisans, commerces de proximité, acteurs immobilier résidentiel et indépendants savoyards.",
   seoHook: "tertiaires services & immobilier résidentiel",
   ecosystemFr:
     "La Ravoire est la 3e commune de l'agglomération de Chambéry (9 300 habitants), ancien village agricole devenu résidentiel au pied du Mont Peney. Proximité immédiate de Chambéry et Challes-les-Eaux (station thermale). Tissu PME tertiaires services, professions libérales, TPE artisanat, commerces de proximité et acteurs de l'immobilier résidentiel en forte croissance.",
@@ -48,8 +48,8 @@ export const LA_RAVOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Ravoire ?",
-      a: "Oui, Axion-IA intervient à La Ravoire et dans toute l'agglomération de Chambéry (Chambéry, La Motte-Servolex, Challes-les-Eaux, Barberaz, Saint-Alban-Leysse). Couverture étendue bassin savoyard.",
+      q: "Axion-IA.com intervient-il à La Ravoire ?",
+      a: "Oui, Axion-IA.com intervient à La Ravoire et dans toute l'agglomération de Chambéry (Chambéry, La Motte-Servolex, Challes-les-Eaux, Barberaz, Saint-Alban-Leysse). Couverture étendue bassin savoyard.",
     },
     {
       q: "Quels services IA pour les professions libérales à La Ravoire ?",

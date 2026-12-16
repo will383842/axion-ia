@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VINDRY_SUR_TURDINE_COPY: VilleCopy = {
   pitchFr:
-    "Vindry-sur-Turdine (69), commune nouvelle du nord-ouest lyonnais dans le Rhône, est positionnée dans la vallée de la Turdine (Beaujolais ouest). Tissu PME industrielles et tertiaires, TPE artisans BTP, commerces, agriculture montagne. Axion-IA y intervient pour tous types d'activités du NO lyonnais.",
+    "Vindry-sur-Turdine (69), commune nouvelle du nord-ouest lyonnais dans le Rhône, est positionnée dans la vallée de la Turdine (Beaujolais ouest). Tissu PME industrielles et tertiaires, TPE artisans BTP, commerces, agriculture montagne. Axion-IA.com y intervient pour tous types d'activités du NO lyonnais.",
   pitchEn:
-    "Vindry-sur-Turdine (69), commune nouvelle du nord-ouest lyonnais dans le Rhône, est positionnée dans la vallée de la Turdine (Beaujolais ouest). Tissu PME industrielles et tertiaires, TPE artisans BTP, commerces, agriculture montagne. Axion-IA y intervient pour tous types d'activités du NO lyonnais.",
+    "Vindry-sur-Turdine (69), commune nouvelle du nord-ouest lyonnais dans le Rhône, est positionnée dans la vallée de la Turdine (Beaujolais ouest). Tissu PME industrielles et tertiaires, TPE artisans BTP, commerces, agriculture montagne. Axion-IA.com y intervient pour tous types d'activités du NO lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vindry-sur-Turdine (69). Nous accompagnons tous types d'activités : PME industrielles et tertiaires NO lyonnais, agriculteurs montagne, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vindry-sur-Turdine (69). Nous accompagnons tous types d'activités : PME industrielles et tertiaires NO lyonnais, agriculteurs montagne, TPE artisans BTP, commerçants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vindry-sur-Turdine (69). Nous accompagnons tous types d'activités : PME industrielles et tertiaires NO lyonnais, agriculteurs montagne, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vindry-sur-Turdine (69). Nous accompagnons tous types d'activités : PME industrielles et tertiaires NO lyonnais, agriculteurs montagne, TPE artisans BTP, commerçants et services aux entreprises.",
   seoHook: "industrielles lyonnais & agriculture montagne",
   ecosystemFr:
     "Vindry-sur-Turdine est une commune nouvelle du NO lyonnais, vallée de la Turdine (Beaujolais ouest). Tissu PME industrielles et tertiaires, agriculture montagne, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const VINDRY_SUR_TURDINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vindry-sur-Turdine et NO lyonnais ?",
-      a: "Oui. Axion-IA intervient à Vindry-sur-Turdine et dans tout le nord-ouest lyonnais : Tarare, L'Arbresle, Amplepuis. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vindry-sur-Turdine et NO lyonnais ?",
+      a: "Oui. Axion-IA.com intervient à Vindry-sur-Turdine et dans tout le nord-ouest lyonnais : Tarare, L'Arbresle, Amplepuis. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles ?",

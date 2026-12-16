@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHANGE_COPY: VilleCopy = {
   pitchFr:
-    "Changé (72), commune résidentielle de l'agglomération mancelle au nord-est du Mans en Sarthe, accueille un tissu économique de proximité où coexistent TPE artisans, PME de services, commerces, professions libérales et prestataires du bassin manceau. Axion-IA collabore avec toutes les structures locales.",
+    "Changé (72), commune résidentielle de l'agglomération mancelle au nord-est du Mans en Sarthe, accueille un tissu économique de proximité où coexistent TPE artisans, PME de services, commerces, professions libérales et prestataires du bassin manceau. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Changé (72), commune résidentielle de l'agglomération mancelle au nord-est du Mans en Sarthe, accueille un tissu économique de proximité où coexistent TPE artisans, PME de services, commerces, professions libérales et prestataires du bassin manceau. Axion-IA collabore avec toutes les structures locales.",
+    "Changé (72), commune résidentielle de l'agglomération mancelle au nord-est du Mans en Sarthe, accueille un tissu économique de proximité où coexistent TPE artisans, PME de services, commerces, professions libérales et prestataires du bassin manceau. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Changé (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, professions libérales (santé, juridique, expertise) et prestataires du nord-est de l'agglomération mancelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Changé (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, professions libérales (santé, juridique, expertise) et prestataires du nord-est de l'agglomération mancelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Changé (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, professions libérales (santé, juridique, expertise) et prestataires du nord-est de l'agglomération mancelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Changé (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, professions libérales (santé, juridique, expertise) et prestataires du nord-est de l'agglomération mancelle.",
   seoHook: "artisanat proximité & commerce distribution",
   ecosystemFr:
     "Changé est l'une des communes résidentielles dynamiques de Le Mans Métropole, à l'est du Mans. Tissu économique de proximité : artisanat, commerces, professions libérales, services à la personne, petites PME tertiaires. Proximité directe avec les zones d'activités du nord-est manceau.",
@@ -48,8 +48,8 @@ export const CHANGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Changé et dans le nord-est du Mans ?",
-      a: "Oui, Axion-IA intervient à Changé et dans tout le nord-est de Le Mans Métropole (Yvré-l'Évêque, Sargé-lès-le-Mans, Savigné-l'Évêque, Parigné-l'Évêque). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Changé et dans le nord-est du Mans ?",
+      a: "Oui, Axion-IA.com intervient à Changé et dans tout le nord-est de Le Mans Métropole (Yvré-l'Évêque, Sargé-lès-le-Mans, Savigné-l'Évêque, Parigné-l'Évêque). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les artisans et professions libérales de Changé ?",

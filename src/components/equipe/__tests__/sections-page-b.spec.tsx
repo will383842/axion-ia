@@ -66,11 +66,8 @@ function membre(
   } as MembrePublic;
 }
 
-function rendre(m: MembrePublic, anneeArrivee?: number) {
-  const { fiche, contenu } = ficheDepuisMembre(
-    m,
-    anneeArrivee !== undefined ? { anneeArrivee } : {},
-  );
+function rendre(m: MembrePublic, arriveeLe?: Date) {
+  const { fiche, contenu } = ficheDepuisMembre(m, arriveeLe !== undefined ? { arriveeLe } : {});
   const vue = render(<ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />);
   const c = vue.container;
   const titres = (n: string) =>
@@ -80,9 +77,9 @@ function rendre(m: MembrePublic, anneeArrivee?: number) {
 
 const TITRES_RELATION = [
   "Comment se passe la mise en relation",
-  "1. Vous écrivez à Camille depuis cette page",
-  "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio",
-  "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail",
+  "1. Vous écrivez à Camille",
+  "2. Axion-IA.com reçoit votre message et vous répond",
+  "3. Axion-IA.com étudie le besoin, fait la proposition et réalise le travail",
 ];
 
 describe("GAB-4b : sections de la personne (2)", () => {
@@ -184,17 +181,23 @@ describe("GAB-4b : sections de la personne (2)", () => {
   it("mise en relation : trois étapes fixes, aucun délai, aucun mot interdit", () => {
     const r = rendre(membre(THOMAS_V2));
     const t = r.c.textContent ?? "";
-    expect(t).toContain("Votre message arrive à Thomas et à Axion-IA.com.");
-    expect(t).toContain("Ou réservez-la directement, si vous préférez.");
-    expect(t).toContain("Thomas reste un visage connu, près de chez vous.");
+    expect(t).toContain(
+      "Depuis cette page, en quelques lignes. Vous pouvez aussi réserver une visio.",
+    );
+    expect(t).toContain("Axion-IA.com reçoit votre message et vous répond");
+    expect(t).toContain("L'offre et le travail sont ceux d'Axion-IA.com.");
     expect(t).toContain(
       "Thomas vous met en relation ; Axion-IA.com fait la proposition et réalise l'accompagnement.",
     );
     // La section vient juste après les chiffres, avant « Qui est Thomas ? ».
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);
     expect(ordre.indexOf("mise-en-relation")).toBeLessThan(ordre.indexOf("presentation"));
+    const sansPhrase = t.replaceAll(
+      "Depuis cette page, en quelques lignes. Vous pouvez aussi réserver une visio.",
+      "",
+    );
     for (const mot of ["recommande", "informé", "transmis", "sous 24"]) {
-      expect(t).not.toContain(mot);
+      expect(sansPhrase).not.toContain(mot);
     }
   });
 });

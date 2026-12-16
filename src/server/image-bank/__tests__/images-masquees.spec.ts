@@ -2,7 +2,7 @@
  * G9-10e — images cachées de Google et des IA (défauts graves) : noindex, hors du
  * plan du site d'images, hors de llms.txt. La liste est explicite et motivée.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -16,7 +16,13 @@ import { isGalleryPageIndexable } from "@/server/image-bank/indexabilite";
 
 const LONG = "x".repeat(100);
 const HORS_VILLE = { module: null, targetCity: null, geoPlacename: null };
-const MOTIFS = ["promesse-garantie", "marque-tiers", "image-coupee", "fausse-equipe"];
+const MOTIFS = [
+  "promesse-garantie",
+  "marque-tiers",
+  "image-coupee",
+  "fausse-equipe",
+  "hors-charte",
+];
 
 describe("liste des images masquées", () => {
   it("chaque entrée porte un motif connu et un détail, sans doublon", () => {
@@ -197,5 +203,30 @@ describe("G9-11 : 38 images ajoutées (BILAN-235, §4.1)", () => {
 
   it("les cas douteux, modérés et « chiffres seuls » ne sont pas masqués", () => {
     for (const s of EXCLUES) expect(imageEstMasquee(s), s).toBe(false);
+  });
+});
+
+describe("lot 1b : images hors charte", () => {
+  const CSV = readFileSync("docs/images/inventaire-hors-charte.csv", "utf8")
+    .trim()
+    .split("\n")
+    .slice(1)
+    .map((l) => l.split(",")[0]!);
+
+  it("chaque slug de l'inventaire est masqué avec le motif hors-charte", () => {
+    expect(CSV.length).toBeGreaterThan(0);
+    for (const slug of CSV) {
+      expect(imageEstMasquee(slug), slug).toBe(true);
+      expect(IMAGES_MASQUEES.find((i) => i.slug === slug)?.motif, slug).toBe("hors-charte");
+    }
+  });
+
+  it("aucune image:loc d'un slug masqué : les plans n'incluent que les fiches indexables", () => {
+    // Les deux plans (images-fr, images-en) filtrent par `isGalleryPageIndexable`.
+    for (const slug of CSV) {
+      expect(isGalleryPageIndexable("fr", { slug, description: LONG }, HORS_VILLE), slug).toBe(
+        false,
+      );
+    }
   });
 });

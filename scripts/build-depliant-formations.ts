@@ -487,7 +487,16 @@ function styles(): string {
   return `
 @font-face { font-family:'Fraunces'; src:url('${fonte("Fraunces-Regular.ttf")}') format('truetype'); font-weight:400; font-style:normal; }
 @font-face { font-family:'Fraunces'; src:url('${fonte("Fraunces-Bold.ttf")}') format('truetype'); font-weight:700; font-style:normal; }
-@font-face { font-family:'Fraunces'; src:url('${fonte("Fraunces-Italic.ttf")}') format('truetype'); font-weight:400; font-style:italic; }
+@font-face { font-family:'Fraunces'; src:url('${fonte("Fraunces-Italic.ttf")}') format('truetype'); font-weight:400 700; font-style:italic; }
+/*
+ * ⚠️ POLICES IMPRIMEUR (2026-12-16, refus Vistaprint « Incorporez toutes les polices »).
+ * Fraunces n'a pas de gras italique. Un <em>/<i> posé dans un <b> demandait donc un
+ * gras SYNTHÉTIQUE : Skia l'écrit en police Type3 sans FontFile, que l'imprimeur refuse.
+ * La plage « 400 700 » ci-dessus fait servir l'italique réel pour tout poids ; et
+ * font-synthesis:none interdit toute synthèse (gras ou italique) qui referait du Type3.
+ * Contrôlé par tests/unit/imprimes/pdf-imprimeur-polices-et-formats.spec.ts.
+ */
+html, body { font-synthesis: none; }
 
 /*
  * UNE SEULE FAMILLE — Fraunces, partout (décision Will, 2026-08-25).

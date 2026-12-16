@@ -61,9 +61,9 @@ export async function GET(req: Request, { params }: RouteContext): Promise<Respo
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>Avis clients Axion-IA</title>
+    <title>Avis clients Axion-IA.com</title>
     <link>${SITE_URL}/${locale}/avis</link>
-    <description>Retours d'expérience clients sur les services IA d'Axion-IA.</description>
+    <description>Retours d'expérience clients sur les services IA d'Axion-IA.com.</description>
     <language>${locale}</language>
 ${items}
   </channel>

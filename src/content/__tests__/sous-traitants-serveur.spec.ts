@@ -80,6 +80,14 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   IMAGE_BANK_CDN_URL: {
     exempt: "Sert les images depuis le domaine du site via Cloudflare, déjà déclaré.",
   },
+  GOOGLE_FICHE_OFFICIELLE_URL: {
+    exempt:
+      "Lien public de la fiche Google d'Axion-IA.com, seulement AFFICHÉ au collaborateur (kit réseaux) : aucun appel serveur vers Google.",
+  },
+  GOOGLE_FICHE_AVIS_URL: {
+    exempt:
+      "Lien public de demande d'avis de la fiche, seulement AFFICHÉ et copié par le collaborateur : aucun appel serveur vers Google.",
+  },
 
   // ── Le relais d'e-mails — LE constat `D9-5-10` ────────────────────────────
   SMTP_HOST: { tiers: "Zoho" },
@@ -203,6 +211,7 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   },
   SENTRY_DSN: { tiers: "Sentry" },
   SENTRY_AUTH_TOKEN: { tiers: "Sentry" },
+  SENTRY_READ_TOKEN: { tiers: "Sentry" },
   OPENAI_API_KEY: { tiers: "OpenAI," },
   ANTHROPIC_API_KEY: { tiers: "Anthropic" },
   PERPLEXITY_API_KEY: { tiers: "Perplexity" },

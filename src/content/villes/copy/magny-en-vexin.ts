@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAGNY_EN_VEXIN_COPY: VilleCopy = {
   pitchFr:
-    "Magny-en-Vexin (95), bourg-centre du Vexin français dans le Val-d'Oise, joue un rôle de pôle de services et de commerces pour les communes rurales environnantes. Tissu TPE commerces et artisanat, PME agricoles et agroalimentaires, professions libérales, restauration, services à la personne. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Magny-en-Vexin (95), bourg-centre du Vexin français dans le Val-d'Oise, joue un rôle de pôle de services et de commerces pour les communes rurales environnantes. Tissu TPE commerces et artisanat, PME agricoles et agroalimentaires, professions libérales, restauration, services à la personne. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Magny-en-Vexin (95), bourg-centre du Vexin français dans le Val-d'Oise, joue un rôle de pôle de services et de commerces pour les communes rurales environnantes. Tissu TPE commerces et artisanat, PME agricoles et agroalimentaires, professions libérales, restauration, services à la personne. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Magny-en-Vexin (95), bourg-centre du Vexin français dans le Val-d'Oise, joue un rôle de pôle de services et de commerces pour les communes rurales environnantes. Tissu TPE commerces et artisanat, PME agricoles et agroalimentaires, professions libérales, restauration, services à la personne. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-en-Vexin (95). Nous accompagnons TPE et PME : commerçants et artisans du bourg, PME agricoles et agroalimentaires du Vexin, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise nord-ouest. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-en-Vexin (95). Nous accompagnons TPE et PME : commerçants et artisans du bourg, PME agricoles et agroalimentaires du Vexin, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise nord-ouest. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-en-Vexin (95). Nous accompagnons TPE et PME : commerçants et artisans du bourg, PME agricoles et agroalimentaires du Vexin, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise nord-ouest. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-en-Vexin (95). Nous accompagnons TPE et PME : commerçants et artisans du bourg, PME agricoles et agroalimentaires du Vexin, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise nord-ouest. Audit sur place sur mesure.",
   seoHook: "commerce détail & agricoles agroalimentaires",
   ecosystemFr:
     "Magny-en-Vexin est un bourg-centre du Vexin français, pôle de services et de commerces pour les communes rurales du nord-ouest du Val-d'Oise. Tissu TPE commerces et artisanat, PME agricoles et agroalimentaires, professions libérales, restauration, services à la personne.",
@@ -48,7 +48,7 @@ export const MAGNY_EN_VEXIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Magny-en-Vexin et dans le Vexin français ?",
+      q: "Axion-IA.com intervient-il à Magny-en-Vexin et dans le Vexin français ?",
       a: "Oui. Nous intervenons à Magny-en-Vexin et dans tout le Vexin français (Cergy-Pontoise, Mantes-la-Jolie, Gisors), sur place ou à distance.",
     },
     {
@@ -64,7 +64,7 @@ export const MAGNY_EN_VEXIN_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Magny-en-Vexin ?",
+      q: "Comment se déroule une mission Axion-IA.com à Magny-en-Vexin ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

@@ -19,6 +19,7 @@ import { routing } from "@/i18n/routing";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { resolveLegalIdentity, LEGAL_IDENTITY_DEFAULTS } from "@/lib/legal-identity";
 import { prixJourneeIa } from "@/content/offre";
@@ -61,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   return {
-    // `{ absolute }` : le titre porte DÉJÀ la marque (le gabarit racine ajouterait « · Axion-IA »).
+    // `{ absolute }` : le titre porte DÉJÀ la marque (le gabarit racine ajouterait « · Axion-IA.com »).
     title: { absolute: TITRE_PAGE },
     description: DESCRIPTION_PAGE,
     alternates: {
@@ -158,6 +159,9 @@ export default async function ScoreIaTpePmePage({ params }: Props) {
   return (
     <>
       <JsonLd data={jsonLd} />
+      <Container className="border-border border-b py-3">
+        <Breadcrumbs items={[{ href: "/diagnostic", label: NOM_PUBLIC }]} />
+      </Container>
       <Container className="py-10 sm:py-14">
         <header className="max-w-3xl">
           <h1 className="text-[clamp(1.75rem,4vw,2.75rem)] leading-tight font-bold text-balance">

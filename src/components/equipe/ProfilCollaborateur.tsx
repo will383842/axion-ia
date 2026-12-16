@@ -11,7 +11,6 @@ import { MetiersCollaborateur } from "./MetiersCollaborateur";
 import { ParcoursSection } from "./ParcoursSection";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PiedFiche } from "./PiedFiche";
-import { BarreContact } from "./BarreContact";
 import { FicheWilliams } from "./FicheWilliams";
 import { ZoneCollaborateur } from "./ZoneCollaborateur";
 import { SectionsPersonneA } from "./SectionsPersonneA";
@@ -24,10 +23,13 @@ import { SectionsCategorie } from "./SectionsCategorie";
 import { ServicesEtDirection } from "./ServicesEtDirection";
 import { BandeauAppel } from "./visuels/BandeauAppel";
 import { CSS_FICHE_V4 } from "./fiche-v4-css";
+import { CSS_FICHE_V4_MOBILE } from "./fiche-v4-mobile-css";
 import { CSS_FICHE_V4_AJOUTS } from "./fiche-v4-ajouts-css";
 import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { Link } from "@/i18n/navigation";
 import { nomDepartement } from "@/lib/equipe/departements";
+import { enRegion } from "@/content/villes/journee-ia-locale";
+import { phraseAccroche } from "@/lib/equipe/promesse-reponse";
 import { depuisEquipe, lieuApres } from "@/lib/equipe/reponse-courte";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 import { PreuvesFiche, RubanFiche } from "./PreuvesFiche";
@@ -48,9 +50,14 @@ const SILHOUETTES: Readonly<Record<string, 1 | 2 | 3>> = {
 
 /** Les trois pilules sous « X en chiffres » (maquette v4) : textes communs, valables pour toute fiche v2. */
 const PREUVES_COLLABORATEUR = [
-  { libelle: "Start-up française", icone: "entreprise" },
-  { libelle: "Dirigée par Williams Jullin", icone: "personne" },
-  { libelle: "Avis clients relus avant publication", icone: "donnees" },
+  { libelle: "Start-up française", icone: "entreprise", sprite: "i-fus" },
+  {
+    libelle: "Dirigée par Williams Jullin",
+    icone: "personne",
+    sprite: "i-usr",
+    href: "#qui-dirige-titre",
+  },
+  { libelle: "Avis clients relus avant publication", icone: "donnees", sprite: "i-sh" },
 ] as const;
 
 /** Citation de l'encart de l'appel final : un texte court de la personne (sa région), sinon rien. */
@@ -115,6 +122,10 @@ export function ProfilCollaborateur({
   contenu,
   indexable = false,
   carteFrance,
+  filAriane = false,
+  contactPage = false,
+  promesse = false,
+  hub,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -122,6 +133,14 @@ export function ProfilCollaborateur({
   indexable?: boolean;
   /** Points réels de la carte des membres (même lecture que le hub), posés par la route ; absent : villes d'Axion-IA.com. */
   carteFrance?: DonneesCarte;
+  /** Fil d'Ariane dans le héros (maquettes) ; la route retire alors sa bande « Accueil / Équipe / Prénom ». */
+  filAriane?: boolean;
+  /** Page de contact de la personne allumée (`equipe.contact_page`) : « Écrire à Prénom » mène à `/equipe/<slug>/contact`. */
+  contactPage?: boolean;
+  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  promesse?: boolean;
+  /** Hub du type de la personne, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane et lien discret. */
+  hub?: { href: string; libelle: string };
 }) {
   // Page de Williams : mêmes briques, ordre de la maquette v10b (voir `FicheWilliams`).
   if (fiche.estDirigeantPrincipal && contenu.v2)
@@ -174,6 +193,10 @@ export function ProfilCollaborateur({
   const citation = v2 && !fiche.estDirigeantPrincipal ? citationEncart(v2.regionAime) : null;
   const lieuCitation = lieuApres(fiche);
   const hrefContact = `/contact?depuis=${depuisEquipe(fiche.slug)}`;
+  const contactPerso: { contact?: { href: string; libelle: string } } =
+    contactPage && !fiche.estDirigeantPrincipal
+      ? { contact: { href: `/equipe/${fiche.slug}/contact`, libelle: `Écrire à ${fiche.nom}` } }
+      : {};
   const avis = contenu.v2 ? (
     <BlocAvis
       portee={{ genre: "tous" }}
@@ -191,7 +214,6 @@ export function ProfilCollaborateur({
       <SectionFiche id="faq" ton="ivoire" entete={faqEntete}>
         <FaqFiche
           items={contenu.faq}
-          questionsEnTitre={!contenu.v2}
           ouvrirPremiere={Boolean(contenu.v2)}
           {...(contenu.v2
             ? {
@@ -202,8 +224,11 @@ export function ProfilCollaborateur({
                     </span>
                     <div>
                       <b>Une autre question ?</b>
-                      <Link href={hrefContact as never} className="lt">
-                        Nous poser la question
+                      <Link
+                        href={(contactPerso.contact?.href ?? hrefContact) as never}
+                        className="lt"
+                      >
+                        {contactPerso.contact?.libelle ?? "Nous poser la question"}
                         <Fleche />
                       </Link>
                     </div>
@@ -217,7 +242,11 @@ export function ProfilCollaborateur({
 
   return (
     <div className="fv4">
-      <style dangerouslySetInnerHTML={{ __html: CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS }} />
+      <style
+        dangerouslySetInnerHTML={{
+          __html: CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS + CSS_FICHE_V4_MOBILE,
+        }}
+      />
       <svg
         width="0"
         height="0"
@@ -226,7 +255,14 @@ export function ProfilCollaborateur({
         focusable="false"
         dangerouslySetInnerHTML={{ __html: `<defs>${SPRITE_FICHE_SVG}</defs>` }}
       />
-      <HeroCollaborateur fiche={fiche} contenu={contenu} />
+      <HeroCollaborateur
+        fiche={fiche}
+        contenu={contenu}
+        filAriane={filAriane}
+        {...(hub && !fiche.estDirigeantPrincipal ? { hub } : {})}
+        promesse={promesse}
+        {...contactPerso}
+      />
       <RubanFiche secteurs={v2?.secteurs.map((x) => x.nom) ?? []} lieux={lieux} />
       <PreuvesFiche fiche={fiche} contenu={contenu} preuves={preuves} chiffres={chiffres} />
 
@@ -251,7 +287,11 @@ export function ProfilCollaborateur({
       )}
 
       {v2 ? (
-        <MiseEnRelation {...(fiche.estDirigeantPrincipal ? {} : { prenom: fiche.nom })} />
+        <MiseEnRelation
+          {...(fiche.estDirigeantPrincipal
+            ? {}
+            : { prenom: fiche.nom, accord: fiche.accord, promesse })}
+        />
       ) : null}
 
       {afficherVousEtes ? (
@@ -301,6 +341,7 @@ export function ProfilCollaborateur({
           }}
           v2={v2}
           portrait={<PortraitCollaborateur fiche={fiche} carre decoratif sizes="200px" />}
+          apresPresentation={services}
         />
       ) : null}
       {v2 ? (
@@ -361,14 +402,19 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <>
-          {services}
           {avis}
           <ReseauFiche
             ville={fiche.ville}
+            {...(fiche.estDirigeantPrincipal ? {} : { prenom: fiche.nom })}
             carte={carteFrance}
             ici={
-              fiche.ville
-                ? positionSurCarte({ ville: fiche.ville, departement: fiche.departement ?? null })
+              // Le point de la fiche : seulement si la personne est sur la carte (`afficherSurCarte`) ;
+              // le département suffit (chef-lieu), la ville n'affine que si elle est publique.
+              fiche.afficherSurCarte && (fiche.ville || fiche.departement)
+                ? positionSurCarte({
+                    ...(fiche.ville ? { ville: fiche.ville } : {}),
+                    departement: fiche.departement ?? null,
+                  })
                 : null
             }
           />
@@ -380,17 +426,17 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <BandeauAppel
-          titre={`Écrire à ${fiche.nom} ou réserver une visio`}
+          titre={`Écrire à ${fiche.nom}`}
           texte="Sans engagement."
           {...(fiche.estDirigeantPrincipal
             ? {}
             : {
-                note: `Votre message arrive à ${fiche.nom} et à Axion-IA.com. Vous recevez aussitôt un e-mail d'Axion-IA.com pour réserver une visio si vous le souhaitez.`,
+                note: `${phraseAccroche(fiche.nom, fiche.accord, promesse)} Vous pouvez aussi réserver une visio.`,
               })}
           {...(citation
             ? {
                 encart: (
-                  <blockquote className="enc" data-origine="personne">
+                  <blockquote className="enc inc rv" data-origine="personne">
                     <p>« {citation} »</p>
                     <cite>
                       {fiche.nom}
@@ -400,9 +446,21 @@ export function ProfilCollaborateur({
                 ),
               }
             : {})}
-          suite={<QuiDirigeFiche surPageFondateur={fiche.estDirigeantPrincipal} />}
+          suite={
+            <QuiDirigeFiche
+              surPageFondateur={fiche.estDirigeantPrincipal}
+              {...(fiche.estDirigeantPrincipal ? {} : { cle: fiche.slug })}
+            />
+          }
         >
-          <ActionsFiche fiche={fiche} contenu={contenu} emplacement="cta" fond="terracotta" v4 />
+          <ActionsFiche
+            fiche={fiche}
+            contenu={contenu}
+            emplacement="cta"
+            fond="terracotta"
+            v4
+            {...contactPerso}
+          />
         </BandeauAppel>
       ) : (
         <BandeauAppel
@@ -416,7 +474,27 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <>
-          <BandeauDevenirCollaborateur fondateur={fiche.estDirigeantPrincipal} />
+          {/* Un seul pied : le pied de fiche V4 (ci-dessous) porte déjà Mentions légales, Confidentialité et le lien de contact ; le pied global les répétait. */}
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `body:has(.fv4) footer[data-chrome="pied-public"]{display:none !important}`,
+            }}
+          />
+          <BandeauDevenirCollaborateur
+            fondateur={fiche.estDirigeantPrincipal}
+            liens={[
+              { href: "/equipe", libelle: "Toute l'équipe" },
+              ...(v2.regionSlug && v2.regionNom
+                ? [
+                    {
+                      href: `/implantations/${v2.regionSlug}`,
+                      libelle: `Axion-IA.com ${enRegion({ slug: v2.regionSlug, nameFr: v2.regionNom })}`,
+                    },
+                  ]
+                : []),
+              { href: "/journee-ia", libelle: "La Journée IA" },
+            ]}
+          />
           <PiedFiche
             v2={{
               region:
@@ -424,12 +502,11 @@ export function ProfilCollaborateur({
                   ? { slug: v2.regionSlug, nom: v2.regionNom }
                   : undefined,
               sansRecrutement: true,
+              miseAJour: contenu.dateMiseAJour,
+              hrefRetrait: hrefContact,
               ...(fiche.estDirigeantPrincipal ? { fondateur: true } : {}),
             }}
           />
-          <BarreContact>
-            <ActionsFiche fiche={fiche} contenu={contenu} emplacement="barre" v4 />
-          </BarreContact>
         </>
       ) : (
         <PiedFiche liens={contenu.liensInternes} />

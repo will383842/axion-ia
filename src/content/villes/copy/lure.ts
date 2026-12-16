@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LURE_COPY: VilleCopy = {
   pitchFr:
-    "Lure (70), sous-préfecture de Haute-Saône, compte environ 7 900 habitants au carrefour des vallées de l'Ognon et du Breuchin. Tissu de TPE/PME industrielles, artisanat BTP, commerces, services de santé et professions libérales. Axion-IA collabore avec toutes les structures locales du Pays de Lure et nord Haute-Saône.",
+    "Lure (70), sous-préfecture de Haute-Saône, compte environ 7 900 habitants au carrefour des vallées de l'Ognon et du Breuchin. Tissu de TPE/PME industrielles, artisanat BTP, commerces, services de santé et professions libérales. Axion-IA.com collabore avec toutes les structures locales du Pays de Lure et nord Haute-Saône.",
   pitchEn:
-    "Lure (70), sous-préfecture de Haute-Saône, compte environ 7 900 habitants au carrefour des vallées de l'Ognon et du Breuchin. Tissu de TPE/PME industrielles, artisanat BTP, commerces, services de santé et professions libérales. Axion-IA collabore avec toutes les structures locales du Pays de Lure et nord Haute-Saône.",
+    "Lure (70), sous-préfecture de Haute-Saône, compte environ 7 900 habitants au carrefour des vallées de l'Ognon et du Breuchin. Tissu de TPE/PME industrielles, artisanat BTP, commerces, services de santé et professions libérales. Axion-IA.com collabore avec toutes les structures locales du Pays de Lure et nord Haute-Saône.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lure (70), sous-préfecture de Haute-Saône. Nous accompagnons TPE et PME : industries locales, artisans BTP, commerçants, professionnels de santé, professions libérales et services aux entreprises du Pays de Lure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lure (70), sous-préfecture de Haute-Saône. Nous accompagnons TPE et PME : industries locales, artisans BTP, commerçants, professionnels de santé, professions libérales et services aux entreprises du Pays de Lure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lure (70), sous-préfecture de Haute-Saône. Nous accompagnons TPE et PME : industries locales, artisans BTP, commerçants, professionnels de santé, professions libérales et services aux entreprises du Pays de Lure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lure (70), sous-préfecture de Haute-Saône. Nous accompagnons TPE et PME : industries locales, artisans BTP, commerçants, professionnels de santé, professions libérales et services aux entreprises du Pays de Lure.",
   seoHook: "industrie métallurgique & artisanat second",
   ecosystemFr:
     "Lure est la sous-préfecture du nord Haute-Saône, pôle de services et de commerces pour le Pays de Lure (~25 000 hab bassin de vie). Tissu de TPE/PME industrielles (métallurgie, agroalimentaire), artisanat BTP, centre hospitalier, professions libérales. Bassin de vie incluant Luxeuil-les-Bains.",
@@ -48,8 +48,8 @@ export const LURE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lure et dans le nord Haute-Saône ?",
-      a: "Oui, Axion-IA intervient à Lure et sur tout le nord Haute-Saône (Luxeuil-les-Bains, Héricourt, Ronchamp, Faucogney). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Lure et dans le nord Haute-Saône ?",
+      a: "Oui, Axion-IA.com intervient à Lure et sur tout le nord Haute-Saône (Luxeuil-les-Bains, Héricourt, Ronchamp, Faucogney). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Lure  ?",

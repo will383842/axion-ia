@@ -3,7 +3,7 @@
 // Consume la queue `emails` : pour chaque job, render le template React Email
 // (via @react-email/render) puis envoie via Nodemailer.
 //
-// En dev  → Mailhog UI (http://localhost:8025) intercepte tout.
+// En dev  → Mailpit UI (http://localhost:8025) intercepte tout.
 // En prod → SMTP **ZeptoMail** (`smtp.zeptomail.eu:587`), depuis le 2026-08-16.
 //           Avant : Zoho Mail (`smtp.zoho.eu`) depuis le 2026-05-13, et avant
 //           encore, un en-tête qui annonçait « PowerMTA local sur Hetzner »
@@ -19,7 +19,10 @@ import { getBullConnectionOrThrow } from "../connection";
 import { captureWorkerError } from "../lib/sentry-worker";
 import { redactEmailValue, sansAdresse } from "../lib/sanitize-job-data";
 import { sendEmail, verifyTransport } from "@/lib/email/client";
+import { composerEnTetesFil, reponsesEntetesFilActives } from "@/lib/email/entetes-fil";
+import type { EnTetesFil } from "@/lib/email/entetes-fil";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import * as gabarits from "@/lib/email/templates";
 import { renderEmailTemplate } from "@/lib/email/templates";
 import {
@@ -117,7 +120,7 @@ async function ficheEffacee(submissionId: string): Promise<boolean | null> {
  *
  * Rend le motif de la retenue, ou `null` si l'envoi peut partir.
  */
-async function motifDeRetenueAuDepart(data: EmailJobData): Promise<string | null> {
+async function motifDeRetenueAuDepart(data: EmailJobData, jobId?: string): Promise<string | null> {
   const verdict = await verdictAvantEnvoi(data.to, {
     template: data.template,
     marketing: data.marketing === true,
@@ -148,7 +151,7 @@ async function motifDeRetenueAuDepart(data: EmailJobData): Promise<string | null
   // CAMP-1 — chaque gabarit relu déclare son lecteur dans le registre
   // (`relecture-au-depart.ts`) ; celui des rappels apporteurs est inchangé.
   const lecteur = RELECTURES_AU_DEPART.get(data.template);
-  if (lecteur) return lecteur(data);
+  if (lecteur) return lecteur(jobId === undefined ? data : { ...data, jobId });
   return null;
 }
 
@@ -224,8 +227,19 @@ function gabaritConnu(nom: string): boolean {
 
 const LIMITE_ENVOIS_PAR_HEURE = 40;
 
-export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
-  const worker = new Worker<EmailJobData, void, EmailJobName>(
+/**
+ * Résultat d'un job retenu au départ (journal clos « annulé », rien n'est parti). Le gestionnaire
+ * `completed` s'en sert pour écrire « retenu: » et jamais « sent: ».
+ */
+export type EmailRetenu = { retenu: string };
+
+/** Vrai seulement pour le résultat d'un job retenu ; tout autre résultat = le relais a accepté. */
+export function estEmailRetenu(r: unknown): r is EmailRetenu {
+  return typeof r === "object" && r !== null && typeof (r as EmailRetenu).retenu === "string";
+}
+
+export function startEmailWorker(): Worker<EmailJobData, EmailRetenu | void, EmailJobName> {
+  const worker = new Worker<EmailJobData, EmailRetenu | void, EmailJobName>(
     "emails",
     async (job, token) => {
       const { to, locale, payload, marketing, entityType, entityId } = job.data;
@@ -266,7 +280,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
         const trace = "Retenu à l'envoi : e-mail en sommeil";
         if (job.id) await marquerAnnule(job.id, trace);
         console.warn(`[email-worker] ${trace} (job ${job.id ?? "sans identifiant"})`);
-        return;
+        return { retenu: "e-mail en sommeil" };
       }
 
       const jobId = job.id;
@@ -345,6 +359,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
       };
 
       let retenu = false;
+      let motifRetenu = "";
       try {
         // 🔴 2026-09-19 — sollicitation du réseau d'apporteurs : l'opposition et
         // l'effacement se relisent AU DÉPART. Un envoi retenu se clôt en « annulé », JAMAIS en
@@ -360,7 +375,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
           job.data.marketing === true
         ) {
           // Gabarit de repli : le contrôle relit le gabarit RÉELLEMENT rendu, pas le nom inconnu.
-          const motif = await motifDeRetenueAuDepart({ ...job.data, template });
+          const motif = await motifDeRetenueAuDepart({ ...job.data, template }, job.id);
           if (motif !== null) {
             const trace = `Retenu à l'envoi : ${motif}`;
             if (job.id) {
@@ -369,6 +384,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
               console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
             }
             retenu = true;
+            motifRetenu = motif;
           }
         } else if ((await dateDeMiseAEcart(to, template)) !== null) {
           // Décision du 11/11/2026 : une personne mise à l'écart (demande d'effacement) ne reçoit
@@ -383,6 +399,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
             console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
           }
           retenu = true;
+          motifRetenu = "la personne a demandé l'effacement";
         } else if ((await rebondDurDepuis(to)) !== null) {
           // 🔴 Défaut prouvé en production : les rappels J-1 et H-1, posés des jours à l'avance,
           // partaient vers une adresse déjà revenue en erreur DÉFINITIVE. L'enfilage ne voit que
@@ -401,6 +418,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
             console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
           }
           retenu = true;
+          motifRetenu = "adresse en rebond définitif";
         }
         // STOP-T1b — « Votre guide » : une demande déjà servie par un autre job, parti après la
         // mise en file de celui-ci, ne reçoit pas le guide une seconde fois. Clos en « annulé »,
@@ -414,12 +432,13 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
               console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
             }
             retenu = true;
+            motifRetenu = "guide déjà envoyé pour cette demande";
           }
         }
       } catch (err) {
         return echecAuDepart(err);
       }
-      if (retenu) return;
+      if (retenu) return { retenu: motifRetenu };
 
       try {
         // Pièces résolues AVANT le rendu : la phrase « pièces jointes » de certains gabarits ne
@@ -662,8 +681,14 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
   // deja comme donnee personnelle et la masque avant Sentry. On ne protegeait
   // que le canal SaaS, jamais les journaux du conteneur. Le domaine reste
   // visible : c'est lui qui sert au diagnostic, et il n'identifie personne.
-  worker.on("completed", (job) =>
-    console.log(`[email-worker] sent: ${job.name} → ${redactEmailValue(String(job.data.to))}`),
+  // « sent » seulement si le relais a accepté ; un job retenu au départ « termine » aussi côté
+  // BullMQ (sans throw), mais rien n'est parti : on journalise « retenu », jamais « sent ».
+  worker.on("completed", (job, resultat) =>
+    console.log(
+      estEmailRetenu(resultat)
+        ? `[email-worker] retenu: ${job.name} → ${redactEmailValue(String(job.data.to))} (${resultat.retenu})`
+        : `[email-worker] sent: ${job.name} → ${redactEmailValue(String(job.data.to))}`,
+    ),
   );
   worker.on("failed", (job, err) => {
     // STOP-T1b — jamais `err.message` brut : un refus du relais y cite l'adresse. Nom et code
@@ -837,6 +862,11 @@ interface AdaptateurReponse<L extends LigneReponse> {
   reparerEnvoye(id: string): Promise<unknown>;
   /** Écrit l'envoi réussi (et ce qui va avec). */
   marquerEnvoye(ligne: L, messageId: string, maintenant: Date): Promise<unknown>;
+  /**
+   * Lot L4f (facultatif) : en-têtes de fil, lus seulement si `REPONSES_ENTETES_FIL` est allumé.
+   * Ne doit jamais lever (une erreur de lecture = pas d'en-têtes de fil, l'envoi part comme avant).
+   */
+  enTetesFil?(ligne: L): Promise<EnTetesFil | null>;
 }
 
 const attendre = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -1191,6 +1221,19 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
       return;
     }
 
+    // Lot L4f : en-têtes de fil (interrupteur éteint = aucun appel, envoi identique à avant).
+    // Lecture seule, AVANT l'envoi tenté, après le verrou : l'ordre verrou → relecture → envoi reste.
+    let fil: EnTetesFil | null = null;
+    if (a.enTetesFil && reponsesEntetesFilActives()) {
+      try {
+        fil = await a.enTetesFil(ligne);
+      } catch (e) {
+        // Meilleur effort : l'envoi part sans en-têtes de fil, mais l'échec reste visible.
+        captureWorkerError("email", "emails", ctx.job as Job, e);
+        fil = null;
+      }
+    }
+
     let messageId: string;
     envoiTente = true;
     try {
@@ -1200,6 +1243,7 @@ async function envoyerReponseUnSeulEnvoi<L extends LigneReponse>(
         html: ligne.bodyHtml,
         text: ligne.bodyText,
         replyTo,
+        ...(fil ? fil : {}),
       });
       messageId = resultat.messageId;
     } catch (e) {
@@ -1367,6 +1411,23 @@ function adaptateurSubmissionReply(): AdaptateurReponse<LigneSubmissionReply> {
         where: { id, deliveryStatus: { in: ["pending", "failed"] }, sentAt: { not: null } },
         data: { deliveryStatus: "sent" },
       }),
+    // Lot L4f : dernier `internetMessageId` reçu DE LA PERSONNE à qui l'on répond (jamais une
+    // réponse automatique, jamais un message d'un autre expéditeur de la même fiche).
+    enTetesFil: async (ligne) => {
+      const empreinte = hashEmailForLookup(decryptPii(ligne.toEmail));
+      if (!empreinte) return composerEnTetesFil(ligne.id, null);
+      const recu = await prisma.submissionInboundReply.findFirst({
+        where: {
+          submissionId: ligne.submissionId,
+          auto: false,
+          fromEmailHash: empreinte,
+          internetMessageId: { not: null },
+        },
+        orderBy: { receivedAt: "desc" },
+        select: { internetMessageId: true },
+      });
+      return composerEnTetesFil(ligne.id, recu?.internetMessageId);
+    },
     // `failedAt`/`errorMsg` remis à null : un `sent` tardif efface un « issue inconnue ».
     marquerEnvoye: (ligne, messageId, now) =>
       prisma.$transaction([

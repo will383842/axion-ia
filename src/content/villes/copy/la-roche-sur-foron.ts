@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_ROCHE_SUR_FORON_COPY: VilleCopy = {
   pitchFr:
-    "La Roche-sur-Foron (74), cite medievale et centre du Pays Rochois, est connue pour sa Foire de Haute-Savoie et sa position strategique entre Annecy et Geneve. Tissu TPE/PME agricoles, evenementiel, commerces de bourg et artisanat. Axion-IA y intervient pour tous types d'activites du Pays Rochois.",
+    "La Roche-sur-Foron (74), cite medievale et centre du Pays Rochois, est connue pour sa Foire de Haute-Savoie et sa position strategique entre Annecy et Geneve. Tissu TPE/PME agricoles, evenementiel, commerces de bourg et artisanat. Axion-IA.com y intervient pour tous types d'activites du Pays Rochois.",
   pitchEn:
-    "La Roche-sur-Foron (74), cite medievale et centre du Pays Rochois, est connue pour sa Foire de Haute-Savoie et sa position strategique entre Annecy et Geneve. Tissu TPE/PME agricoles, evenementiel, commerces de bourg et artisanat. Axion-IA y intervient pour tous types d'activites du Pays Rochois.",
+    "La Roche-sur-Foron (74), cite medievale et centre du Pays Rochois, est connue pour sa Foire de Haute-Savoie et sa position strategique entre Annecy et Geneve. Tissu TPE/PME agricoles, evenementiel, commerces de bourg et artisanat. Axion-IA.com y intervient pour tous types d'activites du Pays Rochois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a La Roche-sur-Foron (74). Nous accompagnons TPE et PME : agriculture et elevage du Pays Rochois, evenementiel (Foire de Haute-Savoie), commercants de bourg, artisans et entreprises de services entre Annecy et Geneve. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a La Roche-sur-Foron (74). Nous accompagnons TPE et PME : agriculture et elevage du Pays Rochois, evenementiel (Foire de Haute-Savoie), commercants de bourg, artisans et entreprises de services entre Annecy et Geneve. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a La Roche-sur-Foron (74). Nous accompagnons TPE et PME : agriculture et elevage du Pays Rochois, evenementiel (Foire de Haute-Savoie), commercants de bourg, artisans et entreprises de services entre Annecy et Geneve. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a La Roche-sur-Foron (74). Nous accompagnons TPE et PME : agriculture et elevage du Pays Rochois, evenementiel (Foire de Haute-Savoie), commercants de bourg, artisans et entreprises de services entre Annecy et Geneve. Audit sur place des {{price:audit-flash|flat}}.",
   seoHook: "agriculture elevage & evenementiel",
   ecosystemFr:
     "La Roche-sur-Foron est le chef-lieu du Pays Rochois, entre Annecy (25 min) et Geneve (35 min). Ville a forte identite agricole et evenementielle grace a la Foire de Haute-Savoie (plus grande foire departementale). Tissu de PME de services, commerces de centre historique medieval, artisanat et petite industrie. Carrefour Bonneville-Annecy sur l'axe A41.",
@@ -48,8 +48,8 @@ export const LA_ROCHE_SUR_FORON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a La Roche-sur-Foron et dans le Pays Rochois ?",
-      a: "Oui, Axion-IA intervient a La Roche-sur-Foron et dans tout le Pays Rochois (Reignier-Esery, Saint-Pierre-en-Faucigny, Bonneville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a La Roche-sur-Foron et dans le Pays Rochois ?",
+      a: "Oui, Axion-IA.com intervient a La Roche-sur-Foron et dans tout le Pays Rochois (Reignier-Esery, Saint-Pierre-en-Faucigny, Bonneville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs et eleveurs du Pays Rochois ?",

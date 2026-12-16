@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VAUGNERAY_COPY: VilleCopy = {
   pitchFr:
-    "Vaugneray (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu mixte agriculture et péri-urbain : PME tertiaires, TPE artisans BTP, commerces, agriculture monts du Lyonnais, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Vaugneray (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu mixte agriculture et péri-urbain : PME tertiaires, TPE artisans BTP, commerces, agriculture monts du Lyonnais, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Vaugneray (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu mixte agriculture et péri-urbain : PME tertiaires, TPE artisans BTP, commerces, agriculture monts du Lyonnais, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Vaugneray (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu mixte agriculture et péri-urbain : PME tertiaires, TPE artisans BTP, commerces, agriculture monts du Lyonnais, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaugneray (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, agriculteurs monts du Lyonnais, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaugneray (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, agriculteurs monts du Lyonnais, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaugneray (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, agriculteurs monts du Lyonnais, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vaugneray (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, agriculteurs monts du Lyonnais, TPE artisans BTP, commerçants, professions libérales et services aux entreprises.",
   seoHook: "tertiaires ouest & agriculture monts",
   ecosystemFr:
     "Vaugneray est positionnée en banlieue ouest de Lyon, aux portes des monts du Lyonnais. Tissu mixte péri-urbain et rural : PME tertiaires, agriculture monts du Lyonnais (élevage, cultures), TPE artisanat BTP, commerces, professions libérales.",
@@ -48,8 +48,8 @@ export const VAUGNERAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vaugneray et monts du Lyonnais ?",
-      a: "Oui, Axion-IA intervient à Vaugneray et dans tout l'ouest lyonnais / monts du Lyonnais (Craponne, Brindas, Grézieu-la-Varenne, Yzeron). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vaugneray et monts du Lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Vaugneray et dans tout l'ouest lyonnais / monts du Lyonnais (Craponne, Brindas, Grézieu-la-Varenne, Yzeron). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les agriculteurs monts du Lyonnais ?",

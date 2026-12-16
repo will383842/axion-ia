@@ -7,7 +7,7 @@
  * HAS, INRAE, INAO, Gouvernement.fr, sites officiels acteurs cités).
  * Cas typiques annotés *Scénario représentatif*.
  *
- * Vocabulaire Axion-IA : « intervention » (≠ formation), « audit », «
+ * Vocabulaire Axion-IA.com : « intervention » (≠ formation), « audit », «
  * implémentation ».
  */
 
@@ -26,23 +26,23 @@ export const SANTE_AGRO_KB_ENTRIES: ReadonlyArray<SectorKbEntry> = [
     titleFr: "Méthodologie d'audit IA — Santé & Biotech",
     titleEn: "AI Audit Methodology — Health & Biotech",
     summaryFr:
-      "Cadre opérationnel Axion-IA pour auditer les usages d'intelligence artificielle dans les établissements de santé, biotech et MedTech français, en intégrant les contraintes MDR 2017/745, ANSM, HAS et AI Act.",
+      "Cadre opérationnel Axion-IA.com pour auditer les usages d'intelligence artificielle dans les établissements de santé, biotech et MedTech français, en intégrant les contraintes MDR 2017/745, ANSM, HAS et AI Act.",
     bodyMarkdownFr: `## Contexte sectoriel
 
 Le secteur santé-biotech est l'un des plus intensément réglementés pour l'IA en France et en Europe. Les organisations y déploient l'IA sur trois axes principaux : l'**aide au diagnostic** (lecture d'imagerie médicale, détection de pathologies), la **prédiction clinique** (réhospitalisation, dégradation patient), et l'**accélération de la R&D** (criblage moléculaire, phases d'essais cliniques). À ces usages s'ajoutent des applications opérationnelles : optimisation du bloc opératoire, gestion des flux hospitaliers, pharmacovigilance automatisée.
 
-Ces déploiements sont encadrés par un empilement réglementaire complexe que l'auditeur Axion-IA doit maîtriser avant d'intervenir.
+Ces déploiements sont encadrés par un empilement réglementaire complexe que l'auditeur Axion-IA.com doit maîtriser avant d'intervenir.
 
 ## Cadre réglementaire à intégrer
 
 **Règlement UE 2017/745 (MDR) et IA embarquée dans les DM**
-Depuis mai 2021, tout logiciel IA qui constitue ou intègre un dispositif médical au sens du MDR doit disposer d'un marquage CE de classe adéquate (I à III selon les risques). L'ANSM est l'autorité compétente française pour la désignation des organismes notifiés. Un audit Axion-IA doit cartographier les logiciels IA existants et vérifier si leur qualification en tant que dispositif médical a été évaluée — lacune fréquente dans les établissements adoptant des outils IA SaaS tiers.
+Depuis mai 2021, tout logiciel IA qui constitue ou intègre un dispositif médical au sens du MDR doit disposer d'un marquage CE de classe adéquate (I à III selon les risques). L'ANSM est l'autorité compétente française pour la désignation des organismes notifiés. Un audit Axion-IA.com doit cartographier les logiciels IA existants et vérifier si leur qualification en tant que dispositif médical a été évaluée — lacune fréquente dans les établissements adoptant des outils IA SaaS tiers.
 
 **AI Act (Règlement UE 2024/1689) — systèmes IA à haut risque**
 L'AI Act, applicable par paliers de 2025 à 2028, classe notamment dans la catégorie « haut risque » les systèmes IA utilisés pour le triage des patients en urgence (annexe III, point 5 d) ; l'aide au diagnostic intégrée à un dispositif médical relève de l'annexe I (échéance 2 août 2028). Les obligations sont substantielles : système de gestion des risques documenté, données d'entraînement représentatives et auditées, transparence envers les professionnels de santé, supervision humaine obligatoire. Selon le règlement (UE) 2026/1744, ces obligations s'appliquent à partir du 2 décembre 2027 (annexe III) ou du 2 août 2028 (IA intégrée dans un dispositif médical, annexe I), initialement prévues en août 2026 (annexe III) et août 2027 (annexe I). À vérifier sur EUR-Lex selon votre cas.
 
 **Référentiel HAS sur les logiciels d'aide à la décision médicale (LADM)**
-La Haute Autorité de Santé publie un cadre d'évaluation des LADM (logiciels d'aide à la décision médicale), incluant les LADM à base d'IA. L'évaluation porte sur la pertinence clinique, la sécurité, l'ergonomie et l'impact sur l'organisation des soins. Un audit Axion-IA vérifie l'alignement avec ce référentiel pour tout outil d'aide à la décision en production.
+La Haute Autorité de Santé publie un cadre d'évaluation des LADM (logiciels d'aide à la décision médicale), incluant les LADM à base d'IA. L'évaluation porte sur la pertinence clinique, la sécurité, l'ergonomie et l'impact sur l'organisation des soins. Un audit Axion-IA.com vérifie l'alignement avec ce référentiel pour tout outil d'aide à la décision en production.
 
 **RGPD — données de santé (catégorie spéciale art. 9)**
 Les données de santé sont des données à caractère personnel de catégorie spéciale au sens de l'article 9 du RGPD. Leur traitement est interdit par principe, sauf exceptions strictes : consentement explicite du patient, intérêt vital, intérêt public dans le domaine de la santé, ou finalités de recherche médicale. En France, la CNIL a publié des recommandations spécifiques sur l'IA médicale (délibération 2022-090). Tout traitement IA utilisant des données patients doit faire l'objet d'une Analyse d'Impact relative à la Protection des Données (AIPD) obligatoire selon l'article 35 du RGPD.
@@ -50,7 +50,7 @@ Les données de santé sont des données à caractère personnel de catégorie s
 **Hébergement de Données de Santé (HDS)**
 Toute solution IA traitant des données de santé à caractère personnel en France doit être hébergée chez un opérateur certifié HDS (certification ANS, référentiel v2 depuis 2018). L'audit vérifie la chaîne d'hébergement des modèles IA, y compris les API tiers (fournisseurs de LLM, plateformes d'annotation).
 
-## Phases de l'audit Axion-IA
+## Phases de l'audit Axion-IA.com
 
 ### Phase 1 — Inventaire IA & qualification DM
 
@@ -103,7 +103,7 @@ Pour les systèmes classifiés haut risque (aide au diagnostic, triage) :
 4. **Feuille de route conformité** — priorisée par risque, avec délais réglementaires (AI Act : échéances haut risque reportées, selon le règlement (UE) 2026/1744)
 5. **Recommandations HDS** — audit de la chaîne d'hébergement IA
 
-## Points d'attention spécifiques Axion-IA
+## Points d'attention spécifiques Axion-IA.com
 
 - Ne jamais recommander un outil IA spécifique sans avoir vérifié son statut DM MDR
 - Toujours vérifier que l'hébergeur d'un LLM ou d'une API IA tiers est certifié HDS si des données patients transitent
@@ -331,8 +331,8 @@ Les signes de qualité officiels (IGP, AOP) sont définis par des cahiers des ch
     titleFr: "Cas typique — Audit IA dans une Coopérative Viticole AOC",
     titleEn: "Typical Case — AI Audit at an AOC Wine Cooperative",
     summaryFr:
-      "Scénario représentatif d'un audit IA réalisé par Axion-IA dans une coopérative viticole de 200 adhérents en appellation d'origine contrôlée, couvrant prévision de récolte, gestion des stocks inter-campagnes et conformité AOC.",
-    bodyMarkdownFr: `*Scénario représentatif — Les chiffres, noms d'entreprises et données présentés ci-dessous sont indicatifs et non tirés d'un mandat réel Axion-IA.*
+      "Scénario représentatif d'un audit IA réalisé par Axion-IA.com dans une coopérative viticole de 200 adhérents en appellation d'origine contrôlée, couvrant prévision de récolte, gestion des stocks inter-campagnes et conformité AOC.",
+    bodyMarkdownFr: `*Scénario représentatif — Les chiffres, noms d'entreprises et données présentés ci-dessous sont indicatifs et non tirés d'un mandat réel Axion-IA.com.*
 
 ## Contexte de la coopérative
 
@@ -351,11 +351,11 @@ La coopérative gère simultanément plusieurs millésimes en cuve, avec des dé
 **Problème 3 — Conformité AOC et traçabilité des apports**
 Le cahier des charges de l'appellation impose des contraintes précises sur les cépages, les rendements par parcelle, les pratiques culturales (enherbement, taille) et l'élaboration en cave. Les contrôles sont réalisés par un organisme de contrôle certifié (OC), mais la traçabilité interne des apports parcellaires est partiellement manuelle, générant des risques d'erreur documentaire lors des audits de certification.
 
-## Diagnostic Axion-IA — Phase d'audit (3 à 4 jours sur site)
+## Diagnostic Axion-IA.com — Phase d'audit (3 à 4 jours sur site)
 
 ### Inventaire des données disponibles
 
-L'auditeur Axion-IA cartographie l'ensemble des sources de données exploitables :
+L'auditeur Axion-IA.com cartographie l'ensemble des sources de données exploitables :
 - **Données météo** : 10 ans d'historique Vigicultures (température, précipitations, humidité, rayonnement), accessibles via le réseau INRAE/IFV.
 - **Données parcellaires** : surface, cépage, âge de la vigne, rendements historiques par parcelle et par adhérent (dans l'ERP viticole).
 - **Données de vinification** : volumes entrants par apport, analyses physicochimiques des moûts, journaux de cuve.
@@ -371,7 +371,7 @@ La coopérative n'utilise aucun système IA proprement dit. Elle bénéficie d'a
 - **Cahier des charges AOC** : toute automatisation des décisions d'assemblage ou de qualification des apports doit rester sous la supervision d'un technicien viti-vinicole agréé. L'IA ne peut pas substituer le contrôle humain requis par l'OC.
 - **Interopérabilité ERP** : les solutions IA de prévision devront s'interfacer avec l'ERP existant via API — point de risque technique à évaluer en phase de cadrage projet.
 
-## Solutions IA envisagées par Axion-IA
+## Solutions IA envisagées par Axion-IA.com
 
 ### Module 1 — Prévision de récolte par modélisation agroclimatique
 
@@ -398,7 +398,7 @@ Un module de saisie mobile connecté à l'ERP, avec lecture de QR code parcellai
 
 *Ces estimations sont indicatives et s'appuient sur des benchmarks sectoriels publiés par INRAE et les chambres d'agriculture. Les résultats réels dépendent de la qualité des données historiques et de l'implication des équipes.*
 
-## Livrables de l'audit Axion-IA
+## Livrables de l'audit Axion-IA.com
 
 1. Cartographie des données disponibles et qualité de ces données (complétude, historique)
 2. Évaluation de la maturité numérique de la coopérative (score 0-5)

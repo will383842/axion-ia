@@ -5,6 +5,7 @@
 // « par métier » (9) et « par secteur d'activité » (8). Le séminaire est
 // présenté À PART, la formule mensuelle/bi-mensuelle est conservée. Prix
 // PUBLICS par groupe, dérivés de la matrice pricing.ts (jamais en dur).
+import { partageCarte } from "@/lib/images/cartes";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -102,15 +103,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/formations",
     // Titre court (≤ 60 car) pour éviter la troncature SERP + servir de label
     // sitelink net (audit sitelinks 2026-07-06). TPE/PME/ETI restent dans la
-    // description. Finit par « · Axion-IA » (bypass template).
+    // description. Finit par « · Axion-IA.com » (bypass template).
     title:
       loc === "fr"
-        ? "Formation IA en entreprise, sur vos vrais outils · Axion-IA"
-        : "On-site corporate AI training · Axion-IA",
+        ? "Formation IA en entreprise, sur vos outils · Axion-IA.com"
+        : "On-site corporate AI training · Axion-IA.com",
     description:
       loc === "fr"
         ? "Vos équipes repartent avec des usages concrets de l’IA, travaillés sur leurs tâches et outils. Formations sur site ou à distance, prix par groupe, sur devis."
         : `Corporate AI training on site: general offers plus role-specific and industry-specific programmes, priced per group (${EFFECTIF_PLAGE_EN}). Practical use cases for your teams.`,
+    ...partageCarte("formations-ia", SITE_URL),
   });
 }
 
@@ -170,7 +172,7 @@ export default async function FormationsHub({ params }: Props) {
 
   // JSON-LD ImageObject @graph — construit DEPUIS le manifeste (6 ImageObject :
   // 4 photos grille + 1 quadriptyque `representativeOfPage` + 1 portrait Williams),
-  // license CC BY 4.0, creator/copyrightHolder Axion-IA `#organization`.
+  // license CC BY 4.0, creator/copyrightHolder Axion-IA.com `#organization`.
   const photosImageObjectJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/formations" });
 
   // Les 4 cartes « offres générales » du hub (Will 2026-07-19 : les 2 formats
@@ -241,8 +243,8 @@ export default async function FormationsHub({ params }: Props) {
     locale: loc,
     path: "/formations",
     name: isFr
-      ? "Formations IA équipe · générales, métiers, secteurs · Axion-IA"
-      : "Team AI trainings · general, role and industry offers · Axion-IA",
+      ? "Formations IA · générales, métiers, secteurs · Axion-IA.com"
+      : "Team AI trainings · general, role, industry · Axion-IA.com",
     description: isFr
       ? `Formations IA opérationnelles pour vos équipes (2 à 15 personnes) : ${offresGenerales.length} offres générales, ${metiers.length} formations par métier, ${secteurs.length} formations par secteur d'activité. Prix par groupe, sur devis.`
       : `Operational AI trainings for your teams (2-15 people): general offers plus ${metiers.length} role-specific and ${secteurs.length} industry-specific programmes, priced per group.`,
@@ -260,8 +262,8 @@ export default async function FormationsHub({ params }: Props) {
       ? "Formations IA en entreprise — générales, par métier, par secteur"
       : "Corporate AI trainings — general, by role, by industry",
     description: isFr
-      ? `Hub des formations IA opérationnelles Axion-IA : ${offresGenerales.length} offres générales, ${metiers.length} formations par métier, ${secteurs.length} formations par secteur d'activité, séminaire entreprise et formule mensuelle. Prix par groupe (2 à 15 pers.), sur devis.`
-      : "Hub of Axion-IA operational AI trainings: general offers, role-specific and industry-specific programmes, company seminar and recurring monthly formula. Priced per group (2-15 people).",
+      ? `Hub des formations IA opérationnelles Axion-IA.com : ${offresGenerales.length} offres générales, ${metiers.length} formations par métier, ${secteurs.length} formations par secteur d'activité, séminaire entreprise et formule mensuelle. Prix par groupe (2 à 15 pers.), sur devis.`
+      : "Hub of Axion-IA.com operational AI trainings: general offers, role-specific and industry-specific programmes, company seminar and recurring monthly formula. Priced per group (2-15 people).",
     speakable: true,
     ...(buildPrimaryImageOfPage("/formations")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/formations") } }
@@ -291,7 +293,7 @@ export default async function FormationsHub({ params }: Props) {
   // « Comment réserver » : 3 étapes (réserver → préparation → intervention).
   // Permet aux LLMs (Perplexity, Claude.ai, Google AI Overviews) de citer
   // le process complet pour requêtes « comment se passe une formation IA
-  // Axion-IA ».
+  // Axion-IA.com ».
   const howToReserverJsonLd = buildHowToJsonLd({
     locale: loc,
     path: "/formations",
@@ -328,7 +330,7 @@ export default async function FormationsHub({ params }: Props) {
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: "/formations",
-    name: isFr ? "Catalogue des formations IA Axion-IA" : "Axion-IA AI training catalogue",
+    name: isFr ? "Catalogue des formations IA Axion-IA.com" : "Axion-IA.com AI training catalogue",
     items: [...generales, ...metiers, ...secteurs].map((f, idx) => ({
       position: idx + 1,
       name: f.titreFr,
@@ -730,8 +732,8 @@ export default async function FormationsHub({ params }: Props) {
         titleEm={isFr ? "mensuelle" : "monthly"}
         description={
           isFr
-            ? "Pour les TPE, PME, ETI et grands groupes, un formateur IA expert intervient chez vous régulièrement, sur 6, 12 ou 24 mois. Cas d'usage concrets travaillés à chaque session, automatisations métier déployées progressivement, échanges continus entre les journées de formation pour ne jamais vous laisser seul."
-            : "For SMEs, mid-caps and large companies, an expert AI trainer comes on site regularly, over 6, 12 or 24 months. Practical use cases worked on at each session, business automations rolled out progressively, continuous exchanges between training days so you're never left alone."
+            ? "Pour les entreprises, associations et collectivités, un formateur IA expert intervient chez vous régulièrement, sur 6, 12 ou 24 mois. Cas d'usage concrets travaillés à chaque session, automatisations métier déployées progressivement, échanges continus entre les journées de formation pour ne jamais vous laisser seul."
+            : "For businesses, non-profits and public bodies of every size, an expert AI trainer comes on site regularly, over 6, 12 or 24 months. Practical use cases worked on at each session, business automations rolled out progressively, continuous exchanges between training days so you're never left alone."
         }
         contentClassName={TIGHT_X}
       >
@@ -865,8 +867,8 @@ export default async function FormationsHub({ params }: Props) {
                 </h3>
                 <p className="text-fg-soft mt-3 text-[15px] leading-relaxed">
                   {isFr
-                    ? "1 journée de formation IA tous les 2 mois, sur 6 ou 12 mois — le rythme idéal pour les TPE et équipes chargées qui veulent progresser sans saturer leur agenda."
-                    : "1 day of AI training every 2 months, over 6 or 12 months — the ideal pace for small businesses and busy teams that want to progress without saturating their schedule."}
+                    ? "1 journée de formation IA tous les 2 mois, sur 6 ou 12 mois — le rythme idéal pour les équipes chargées qui veulent progresser sans saturer leur agenda."
+                    : "1 day of AI training every 2 months, over 6 or 12 months — the ideal pace for busy teams that want to progress without saturating their schedule."}
                 </p>
 
                 <ul className="mt-6 space-y-3">
@@ -1120,8 +1122,8 @@ export default async function FormationsHub({ params }: Props) {
               </h2>
               <p className="text-fg-soft mt-7 text-lg leading-relaxed">
                 {isFr
-                  ? "Un collaborateur d’Axion-IA, dédié à votre entreprise, adapte la formation à votre métier, vos outils et vos enjeux."
-                  : "An Axion-IA team member, dedicated to your business, adapts the training to your work, your tools and your stakes."}
+                  ? "Un collaborateur d’Axion-IA.com, dédié à votre entreprise, adapte la formation à votre métier, vos outils et vos enjeux."
+                  : "An Axion-IA.com team member, dedicated to your business, adapts the training to your work, your tools and your stakes."}
               </p>
               <p className="text-fg-soft mt-5 text-lg leading-relaxed">
                 {isFr
@@ -1144,7 +1146,9 @@ export default async function FormationsHub({ params }: Props) {
                   href="/a-propos"
                   className="text-terracotta hover:text-terracotta-deep inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
                 >
-                  {isFr ? "Découvrir l'approche Axion-IA" : "Discover the Axion-IA approach"}
+                  {isFr
+                    ? "Découvrir l'approche Axion-IA.com"
+                    : "Discover the Axion-IA.com approach"}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </p>
@@ -1158,8 +1162,8 @@ export default async function FormationsHub({ params }: Props) {
                     src="/illustrations/william-fondateur-formateur-ia-axion-ia.png"
                     alt={
                       isFr
-                        ? "Williams Jullin, fondateur d'Axion-IA, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
-                        : "Williams, Axion-IA founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French SME, mid-cap and large enterprise teams with a dedicated team of expert trainers."
+                        ? "Williams Jullin, fondateur d'Axion-IA.com, assis sur un muret de pierre en chemise vert sauge, devant un bâtiment en pierres"
+                        : "Williams, Axion-IA.com founder and AI trainer — portrait in front of olive tree, Mediterranean atmosphere. Trains French SME, mid-cap and large enterprise teams with a dedicated team of expert trainers."
                     }
                     width={800}
                     height={1000}
@@ -1174,8 +1178,8 @@ export default async function FormationsHub({ params }: Props) {
                   <p className="text-fg text-lg font-semibold">Williams</p>
                   <p className="text-fg-muted text-sm">
                     {isFr
-                      ? "Fondateur & formateur IA · Axion-IA"
-                      : "Founder & AI trainer · Axion-IA"}
+                      ? "Fondateur & formateur IA · Axion-IA.com"
+                      : "Founder & AI trainer · Axion-IA.com"}
                   </p>
                 </div>
               </div>
@@ -1242,7 +1246,7 @@ export default async function FormationsHub({ params }: Props) {
                   className="text-fg text-2xl font-semibold tracking-tight"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "45 minutes, sans engagement" : "45 minutes, no commitment"}
+                  {isFr ? "Un échange gratuit et sans engagement" : "A free call, no commitment"}
                 </h2>
                 <p className="text-fg-soft mt-2 text-sm leading-relaxed">
                   {isFr ? "Scannez le QR code ou rendez-vous sur :" : "Scan the QR code or go to:"}
@@ -1371,7 +1375,7 @@ export default async function FormationsHub({ params }: Props) {
           alt={
             isFr
               ? "Quatre scènes de formation en entreprise : présentation à l'écran, démonstration sur portable, travail en groupe"
-              : "Axion-IA corporate AI training sequence: tableau presentation, Claude screen demo, collaborative team in hands-on workshop, on-site training room with expert AI trainer."
+              : "Axion-IA.com corporate AI training sequence: tableau presentation, Claude screen demo, collaborative team in hands-on workshop, on-site training room with expert AI trainer."
           }
           width={2400}
           height={800}

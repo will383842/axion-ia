@@ -16,8 +16,8 @@ const rendre = (role: string | null) =>
   renderToStaticMarkup(<LienVoirEspace role={role} adminPrefix="admin-x" apporteurId={ID} />);
 
 describe("LienVoirEspace", () => {
-  it.each(["super_admin", "admin", "responsable_qualite", "secretaire"])(
-    "%s voit le lien vers la route console",
+  it.each(["super_admin", "admin"])(
+    "%s voit le lien vers la route console (« voir en tant que »)",
     (role) => {
       const html = rendre(role);
       expect(html).toContain("Voir son espace");
@@ -25,7 +25,11 @@ describe("LienVoirEspace", () => {
       expect(html).not.toContain("jeton");
     },
   );
-  it.each(["editor", "reader", null])("%s ne voit rien", (role) => {
-    expect(rendre(role)).toBe("");
-  });
+  // « Voir en tant que » (2026-12-11) : réservé aux administrateurs.
+  it.each(["responsable_qualite", "secretaire", "editor", "reader", null])(
+    "%s ne voit rien",
+    (role) => {
+      expect(rendre(role)).toBe("");
+    },
+  );
 });

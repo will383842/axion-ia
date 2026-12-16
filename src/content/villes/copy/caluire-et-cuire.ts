@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
   pitchFr:
-    "Caluire-et-Cuire (69), commune résidentielle aisée de la banlieue nord de Lyon dans la Métropole, mêle services aux entreprises, santé, professions libérales, numérique et commerces de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME caluirardes, les ETI en complément.",
+    "Caluire-et-Cuire (69), commune résidentielle aisée de la banlieue nord de Lyon dans la Métropole, mêle services aux entreprises, santé, professions libérales, numérique et commerces de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME caluirardes, les ETI en complément.",
   pitchEn:
-    "Caluire-et-Cuire (69), commune résidentielle aisée de la banlieue nord de Lyon dans la Métropole, mêle services aux entreprises, santé, professions libérales, numérique et commerces de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME caluirardes, les ETI en complément.",
+    "Caluire-et-Cuire (69), commune résidentielle aisée de la banlieue nord de Lyon dans la Métropole, mêle services aux entreprises, santé, professions libérales, numérique et commerces de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME caluirardes, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services, professions de santé et libérales, agences numériques, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services, professions de santé et libérales, agences numériques, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services, professions de santé et libérales, agences numériques, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services, professions de santé et libérales, agences numériques, commerces et artisans — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "services, santé & numérique nord Lyon",
   ecosystemFr:
     "Caluire-et-Cuire est une commune résidentielle aisée adossée à l'économie lyonnaise : services aux entreprises, santé et professions libérales, numérique et commerces de proximité. Le tissu est dominé par les TPE/PME de services et les indépendants.",
@@ -53,7 +53,7 @@ export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Caluire-et-Cuire, commune résidentielle aisée du nord de la Métropole de Lyon, mêle un tissu de services et de professions libérales de santé à un noyau d'activité ciblé sur la ZI de Perica (258 ha, ~5 000 emplois mutualisés avec Rillieux-la-Pape) et le Parc de Poumeyrol : industrie du caoutchouc technique et de l'équipement automobile (ContiTech Anoflex), télésurveillance (Securitas Alert Services), facility management (ISS), à quoi s'ajoutent l'hôpital gériatrique Dr Dugoujon (HCL) et un commerce de proximité dense. Axion-IA conçoit pour ces structures des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Caluire-et-Cuire, commune résidentielle aisée du nord de la Métropole de Lyon, mêle un tissu de services et de professions libérales de santé à un noyau d'activité ciblé sur la ZI de Perica (258 ha, ~5 000 emplois mutualisés avec Rillieux-la-Pape) et le Parc de Poumeyrol : industrie du caoutchouc technique et de l'équipement automobile (ContiTech Anoflex), télésurveillance (Securitas Alert Services), facility management (ISS), à quoi s'ajoutent l'hôpital gériatrique Dr Dugoujon (HCL) et un commerce de proximité dense. Axion-IA.com conçoit pour ces structures des sites web et plateformes SaaS augmentés par l'IA — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Un noyau industriel et de services concentré sur Perica et Poumeyrol (ContiTech Anoflex en flexibles automobile/poids lourd, Securitas Alert Services en télésurveillance, ISS en facility management) : pour eux on bâtit des portails B2B, catalogues techniques avec recherche sémantique et espaces clients connectés à l'ERP, plutôt que de simples vitrines.",
           "Une forte densité de professions de santé libérales et d'établissements de soins de suite autour de l'hôpital gériatrique Dr Dugoujon : sites de prise de rendez-vous, espaces patients et FAQ intelligentes RGPD, hébergement de santé conforme, sans donnée patient envoyée hors UE.",
@@ -139,7 +139,7 @@ export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
           "Code sur mesure dont vous restez propriétaire, hébergement en Union européenne et conformité RGPD par défaut (consentement, registre, hébergement de données de santé pour les professions médicales). Aucun verrou éditeur : votre site, votre plateforme SaaS et vos données sont transférables à tout prestataire ou repris en interne après notre mission. UX/UI et mobile-first systématiques, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et briques IA intégrées. Devis à partir de 24 à 48 h selon la complexité, grille tarifaire publique.",
       },
       en: {
-        hero: "Caluire-et-Cuire, an affluent residential commune in the northern Lyon Métropole, blends a services and liberal-health-professions fabric with a focused activity core on the Perica industrial estate (258 ha, ~5,000 jobs shared with Rillieux-la-Pape) and the Parc de Poumeyrol: technical rubber and automotive equipment manufacturing (ContiTech Anoflex), remote security (Securitas Alert Services), facility management (ISS), alongside the Dr Dugoujon geriatric hospital (HCL) and a dense neighbourhood retail base. Axion-IA builds AI-augmented websites and SaaS platforms for these organisations — custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Caluire-et-Cuire, an affluent residential commune in the northern Lyon Métropole, blends a services and liberal-health-professions fabric with a focused activity core on the Perica industrial estate (258 ha, ~5,000 jobs shared with Rillieux-la-Pape) and the Parc de Poumeyrol: technical rubber and automotive equipment manufacturing (ContiTech Anoflex), remote security (Securitas Alert Services), facility management (ISS), alongside the Dr Dugoujon geriatric hospital (HCL) and a dense neighbourhood retail base. Axion-IA.com builds AI-augmented websites and SaaS platforms for these organisations — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "An industrial and services core concentrated on Perica and Poumeyrol (ContiTech Anoflex in automotive/heavy-truck hoses, Securitas Alert Services in remote monitoring, ISS in facility management): for them we build B2B portals, technical catalogues with semantic search and client spaces connected to the ERP, rather than plain brochure sites.",
           "A high density of liberal health professions and post-acute care facilities around the Dr Dugoujon geriatric hospital: online booking sites, patient spaces and GDPR-compliant smart FAQs, with health-grade hosting and no patient data sent outside the EU.",
@@ -229,7 +229,7 @@ export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Caluire-et-Cuire et dans la Métropole de Lyon ?",
+      q: "Axion-IA.com intervient-il à Caluire-et-Cuire et dans la Métropole de Lyon ?",
       a: "Oui, Axion IA intervient partout en France, sur site ou à distance, y compris à Caluire-et-Cuire et dans la Métropole de Lyon. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
     },
     {
@@ -245,7 +245,7 @@ export const CALUIRE_ET_CUIRE_COPY: VilleCopy = {
       a: "Oui. Audit sur place à tarif public, intervention d'une journée pour outiller l'équipe et automatisation de la relation client et des tâches administratives.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA à Caluire-et-Cuire ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com à Caluire-et-Cuire ?",
       a: "Non. Notre cœur de cible, ce sont les TPE et PME locales. On démarre petit avec un Audit sur place à tarif public et un ROI quantifié avant tout engagement.",
     },
     {

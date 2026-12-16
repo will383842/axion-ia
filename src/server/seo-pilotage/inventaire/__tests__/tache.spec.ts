@@ -343,4 +343,56 @@ describe("tâche inventaire-urls", () => {
     const urls = (f as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => String(c[0]));
     expect(urls.some((u) => u.includes("images-fr"))).toBe(false);
   });
+
+  it("une panne du registre laisse l'inventaire réussir (motif « erreur »)", async () => {
+    const { prisma, lignes } = fauxPrisma({ routes: [], chemins: [] });
+    const contentGenConfig = {
+      findUnique: vi.fn(async () => {
+        throw new Error("base indisponible");
+      }),
+      upsert: vi.fn(),
+    };
+    const p = Object.assign(prisma, { contentGenConfig }) as never;
+    const r = await tacheInventaireUrls({
+      prisma: p,
+      env: ENV,
+      base: BASE,
+      fetchImpl: fauxReseau(PLAN),
+      maintenant: () => MAINTENANT,
+    });
+    expect(r).toMatchObject({ issue: "fait", registre: { issue: "saute", motif: "erreur" } });
+    expect(lignes.size).toBe(2);
+    expect(contentGenConfig.upsert).not.toHaveBeenCalled();
+  });
+
+  it("registre des disparues : plan en panne = jamais « tout disparu »", async () => {
+    const { prisma, lignes } = fauxPrisma({ routes: [], chemins: [] });
+    let config: unknown = null;
+    const contentGenConfig = {
+      findUnique: vi.fn(async () => (config ? { value: config } : null)),
+      upsert: vi.fn(async (a: { update: { value: unknown } }) => {
+        config = a.update.value;
+        return {};
+      }),
+    };
+    const p = Object.assign(prisma, { contentGenConfig }) as never;
+    const base = { prisma: p, env: ENV, base: BASE, maintenant: () => MAINTENANT };
+    await tacheInventaireUrls({ ...base, fetchImpl: fauxReseau(PLAN) });
+    expect(lignes.size).toBe(2);
+    const r = await tacheInventaireUrls({
+      ...base,
+      fetchImpl: fauxReseau(PLAN, { pagesEnPanne: true }),
+    });
+    expect(r).toMatchObject({
+      issue: "fait",
+      registre: { issue: "saute", motif: "plan_illisible" },
+    });
+    // 1er passage : référence posée ; 2e : seule l'issue « plan illisible » est notée.
+    expect(contentGenConfig.upsert).toHaveBeenCalledTimes(2);
+    expect(config).toMatchObject({
+      dernierTotal: 2,
+      disparues: {},
+      dernierPassage: { issue: "plan_illisible" },
+    });
+  });
 });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARTIN_LE_VINOUX_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Martin-le-Vinoux (38) est une commune du nord-ouest de la métropole grenobloise. Position résidentielle péri-urbaine à proximité immédiate du centre-ville grenoblois, au pied du massif de la Chartreuse. Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "Saint-Martin-le-Vinoux (38) est une commune du nord-ouest de la métropole grenobloise. Position résidentielle péri-urbaine à proximité immédiate du centre-ville grenoblois, au pied du massif de la Chartreuse. Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Saint-Martin-le-Vinoux (38) est une commune du nord-ouest de la métropole grenobloise. Position résidentielle péri-urbaine à proximité immédiate du centre-ville grenoblois, au pied du massif de la Chartreuse. Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y travaille avec les organisations du territoire.",
+    "Saint-Martin-le-Vinoux (38) est une commune du nord-ouest de la métropole grenobloise. Position résidentielle péri-urbaine à proximité immédiate du centre-ville grenoblois, au pied du massif de la Chartreuse. Tissu PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-le-Vinoux (38). Nous accompagnons tous types d'activités : PME tertiaires, TPE artisans BTP, commerçants, professions libérales (médecins, avocats), indépendants et services aux entreprises de la métropole grenobloise en zone nord-ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-le-Vinoux (38). Nous accompagnons tous types d'activités : PME tertiaires, TPE artisans BTP, commerçants, professions libérales (médecins, avocats), indépendants et services aux entreprises de la métropole grenobloise en zone nord-ouest.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-le-Vinoux (38). Nous accompagnons tous types d'activités : PME tertiaires, TPE artisans BTP, commerçants, professions libérales (médecins, avocats), indépendants et services aux entreprises de la métropole grenobloise en zone nord-ouest.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-le-Vinoux (38). Nous accompagnons tous types d'activités : PME tertiaires, TPE artisans BTP, commerçants, professions libérales (médecins, avocats), indépendants et services aux entreprises de la métropole grenobloise en zone nord-ouest.",
   seoHook: "tertiaires services & professions libérales",
   ecosystemFr:
     "Saint-Martin-le-Vinoux est membre de la métropole grenobloise en position nord-ouest, au pied du massif de la Chartreuse (sommet du Néron). Tissu mixte : résidentiel péri-urbain, PME tertiaires et services, TPE artisans BTP, commerces de proximité, professions libérales. Accès rapide au centre via tramway E.",
@@ -46,8 +46,8 @@ export const SAINT_MARTIN_LE_VINOUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Martin-le-Vinoux et nord grenoblois ?",
-      a: "Oui, Axion-IA intervient à Saint-Martin-le-Vinoux et tout le nord grenoblois (Saint-Égrève, La Tronche, Corenc, Le Sappey-en-Chartreuse). Couverture de toute la métropole.",
+      q: "Axion-IA.com intervient-il à Saint-Martin-le-Vinoux et nord grenoblois ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Martin-le-Vinoux et tout le nord grenoblois (Saint-Égrève, La Tronche, Corenc, Le Sappey-en-Chartreuse). Couverture de toute la métropole.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires saint-martinoises ?",

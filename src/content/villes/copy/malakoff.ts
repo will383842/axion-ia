@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const MALAKOFF_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Malakoff (Hauts-de-Seine, environ 30 500 habitants), commune limitrophe des 14e et 15e arrondissements de Paris. Le tissu local s'est largement converti du secteur industriel vers les services tertiaires, avec une forte densité de cabinets professionnels, agences, sièges sociaux de PME et acteurs du numérique. Nous y proposons des audits, formations et implémentations IA en code custom, à destination des dirigeants des Hauts-de-Seine sud.",
+    "Axion-IA.com accompagne les TPE et PME de Malakoff (Hauts-de-Seine, environ 30 500 habitants), commune limitrophe des 14e et 15e arrondissements de Paris. Le tissu local s'est largement converti du secteur industriel vers les services tertiaires, avec une forte densité de cabinets professionnels, agences, sièges sociaux de PME et acteurs du numérique. Nous y proposons des audits, formations et implémentations IA en code custom, à destination des dirigeants des Hauts-de-Seine sud.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Malakoff (Hauts-de-Seine, environ 30 500 habitants), commune limitrophe des 14e et 15e arrondissements de Paris. Le tissu local s'est largement converti du secteur industriel vers les services tertiaires, avec une forte densité de cabinets professionnels, agences, sièges sociaux de PME et acteurs du numérique. Nous y proposons des audits, formations et implémentations IA en code custom, à destination des dirigeants des Hauts-de-Seine sud.",
+    "Axion-IA.com accompagne les TPE et PME de Malakoff (Hauts-de-Seine, environ 30 500 habitants), commune limitrophe des 14e et 15e arrondissements de Paris. Le tissu local s'est largement converti du secteur industriel vers les services tertiaires, avec une forte densité de cabinets professionnels, agences, sièges sociaux de PME et acteurs du numérique. Nous y proposons des audits, formations et implémentations IA en code custom, à destination des dirigeants des Hauts-de-Seine sud.",
   directAnswerFr:
-    "À Malakoff, Axion-IA accompagne les TPE et PME franciliennes dans l'intégration concrète de l'intelligence artificielle, avec un accent fort sur les cabinets professionnels, agences créatives, ESN et PME tertiaires installées autour de la ligne 13 du métro et de la gare Transilien de Vanves-Malakoff. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place, {{price:intervention-4h|flat}} pour une intervention et {{price:intervention-dirigeants|flat}} pour un accompagnement un-à-un. Toutes nos missions sont menées en code custom, en français, par Williams et l'équipe Axion-IA.",
+    "À Malakoff, Axion-IA.com accompagne les TPE et PME franciliennes dans l'intégration concrète de l'intelligence artificielle, avec un accent fort sur les cabinets professionnels, agences créatives, ESN et PME tertiaires installées autour de la ligne 13 du métro et de la gare Transilien de Vanves-Malakoff. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place, {{price:intervention-4h|flat}} pour une intervention et {{price:intervention-dirigeants|flat}} pour un accompagnement un-à-un. Toutes nos missions sont menées en code custom, en français, par Williams et l'équipe Axion-IA.com.",
   directAnswerEn:
-    "À Malakoff, Axion-IA accompagne les TPE et PME franciliennes dans l'intégration concrète de l'intelligence artificielle, avec un accent fort sur les cabinets professionnels, agences créatives, ESN et PME tertiaires installées autour de la ligne 13 du métro et de la gare Transilien de Vanves-Malakoff. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place, {{price:intervention-4h|flat}} pour une intervention et {{price:intervention-dirigeants|flat}} pour un accompagnement un-à-un. Toutes nos missions sont menées en code custom, en français, par Williams et l'équipe Axion-IA.",
+    "À Malakoff, Axion-IA.com accompagne les TPE et PME franciliennes dans l'intégration concrète de l'intelligence artificielle, avec un accent fort sur les cabinets professionnels, agences créatives, ESN et PME tertiaires installées autour de la ligne 13 du métro et de la gare Transilien de Vanves-Malakoff. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place, {{price:intervention-4h|flat}} pour une intervention et {{price:intervention-dirigeants|flat}} pour un accompagnement un-à-un. Toutes nos missions sont menées en code custom, en français, par Williams et l'équipe Axion-IA.com.",
   seoHook: "tertiaire & services aux entreprises",
   ecosystemFr:
     "Malakoff présente une trame urbaine mixte (pavillonnaire et collectif) et un tissu économique tertiarisé depuis la fermeture du site Thomson-CSF en 1993. La commune accueille des cabinets professionnels, agences, ESN, PME tertiaires et sièges sociaux à taille humaine, bénéficiant de la proximité immédiate de Paris. L'environnement reste à dimension humaine, avec quatre stations de la ligne 13, deux axes ferroviaires majeurs (Paris-Versailles et LGV Atlantique), et la frontière directe avec Vanves, Montrouge, Châtillon et Clamart.",
@@ -52,7 +52,7 @@ export const MALAKOFF_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Malakoff, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très particulier : un microcluster audiovisuel et de postproduction dense pour une commune de 30 500 habitants (Malakoff Studio, Time-Line Factory, Black Snow Production, McFly Prod, Teslart, Le Magasin), doublé d'un écosystème coopératif d'indépendants structuré autour du tiers-lieu CASACO et de la démarche MALACOOP. Sur ce terrain post-Thomson-CSF (site fermé en 1993, depuis largement tertiarisé), nous construisons des produits IA-native — portails de gestion d'assets vidéo, outils de dérushage et de sous-titrage assistés, espaces clients pour studios, plateformes mutualisées pour coworkers — en code custom, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "À Malakoff, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu très particulier : un microcluster audiovisuel et de postproduction dense pour une commune de 30 500 habitants (Malakoff Studio, Time-Line Factory, Black Snow Production, McFly Prod, Teslart, Le Magasin), doublé d'un écosystème coopératif d'indépendants structuré autour du tiers-lieu CASACO et de la démarche MALACOOP. Sur ce terrain post-Thomson-CSF (site fermé en 1993, depuis largement tertiarisé), nous construisons des produits IA-native — portails de gestion d'assets vidéo, outils de dérushage et de sous-titrage assistés, espaces clients pour studios, plateformes mutualisées pour coworkers — en code custom, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
           "Filière audiovisuelle/postproduction sur-représentée localement : Malakoff Studio, Time-Line Factory (rue Paul Vaillant-Couturier), Black Snow Production (rue de la Tour), McFly Prod, Teslart et Le Magasin génèrent des besoins très concrets — catalogues d'assets vidéo, transcription/dérushage, sous-titrage et doublage, devis et plannings de tournage — où l'IA apporte un gain mesurable.",
           "Écosystème coopératif et ESS dense : le tiers-lieu CASACO (SCIC, ~45 postes, une centaine de coworkers) et la démarche MALACOOP (CASACO, la Ressourcerie, le tiers-lieu La Tréso artisanat/numérique/fabrication) concentrent indépendants, télétravailleurs et équipes de startups qui ont besoin de plateformes légères et d'outils mutualisés plutôt que d'usines à gaz.",
@@ -83,7 +83,7 @@ export const MALAKOFF_COPY: VilleCopy = {
           {
             step: "Recette, mise en production et passation",
             detail:
-              "Tests d'acceptation avec vos équipes, mise en production, documentation et formation. Vos collaborateurs — ou les coworkers qui mutualisent l'outil — restent autonomes : code, modèles et accès vous appartiennent, transférables à tout intégrateur francilien, sans dépendance contractuelle à Axion-IA.",
+              "Tests d'acceptation avec vos équipes, mise en production, documentation et formation. Vos collaborateurs — ou les coworkers qui mutualisent l'outil — restent autonomes : code, modèles et accès vous appartiennent, transférables à tout intégrateur francilien, sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -135,15 +135,15 @@ export const MALAKOFF_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement Axion-IA à Malakoff : code custom dont vous restez propriétaire, hébergement UE conforme RGPD par défaut, zéro verrou éditeur. Le devis est fourni à partir de 24-48 h selon la complexité, et le périmètre est fixé avant signature — pas de dérive cachée. À la livraison, votre site ou SaaS, ses modèles et sa documentation sont transférables à tout intégrateur francilien ou repris en interne, qu'il s'agisse d'un studio audiovisuel, d'une agence ou d'un tiers-lieu coopératif. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intelligence artificielle.",
+          "Engagement Axion-IA.com à Malakoff : code custom dont vous restez propriétaire, hébergement UE conforme RGPD par défaut, zéro verrou éditeur. Le devis est fourni à partir de 24-48 h selon la complexité, et le périmètre est fixé avant signature — pas de dérive cachée. À la livraison, votre site ou SaaS, ses modèles et sa documentation sont transférables à tout intégrateur francilien ou repris en interne, qu'il s'agisse d'un studio audiovisuel, d'une agence ou d'un tiers-lieu coopératif. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intelligence artificielle.",
       },
       en: {
-        hero: "In Malakoff, Axion-IA designs AI-augmented websites and SaaS platforms for a very specific fabric: a dense audiovisual and post-production microcluster for a town of 30,500 (Malakoff Studio, Time-Line Factory, Black Snow Production, McFly Prod, Teslart, Le Magasin), paired with a cooperative ecosystem of freelancers built around the CASACO third-place and the MALACOOP initiative. On this post-Thomson-CSF ground (the site closed in 1993 and has since become largely tertiary), we build AI-native products — video asset management portals, assisted rough-cut and subtitling tools, client areas for studios, shared platforms for coworkers — in custom code, EU/GDPR hosting, with no vendor lock-in.",
+        hero: "In Malakoff, Axion-IA.com designs AI-augmented websites and SaaS platforms for a very specific fabric: a dense audiovisual and post-production microcluster for a town of 30,500 (Malakoff Studio, Time-Line Factory, Black Snow Production, McFly Prod, Teslart, Le Magasin), paired with a cooperative ecosystem of freelancers built around the CASACO third-place and the MALACOOP initiative. On this post-Thomson-CSF ground (the site closed in 1993 and has since become largely tertiary), we build AI-native products — video asset management portals, assisted rough-cut and subtitling tools, client areas for studios, shared platforms for coworkers — in custom code, EU/GDPR hosting, with no vendor lock-in.",
         whyHere: [
           "Audiovisual/post-production sector over-represented locally: Malakoff Studio, Time-Line Factory (rue Paul Vaillant-Couturier), Black Snow Production (rue de la Tour), McFly Prod, Teslart and Le Magasin generate very concrete needs — video asset catalogues, transcription/rough-cut, subtitling and dubbing, shoot quotes and scheduling — where AI delivers measurable gains.",
           "Dense cooperative and social-economy ecosystem: the CASACO third-place (SCIC, ~45 workstations, around a hundred coworkers) and the MALACOOP initiative (CASACO, the Ressourcerie, the La Tréso craft/digital/fabrication third-place) concentrate freelancers, remote workers and startup teams who need lightweight platforms and shared tools rather than over-engineered systems.",
           "Fabric of very small structures: ~5,800 businesses, mostly sole proprietorships, average headcount around 5; the top business-creation sector in 2024 is 'specialised, scientific and technical activities' — an audience of agencies, practices and freelancers for whom a fast site and a lean SaaS matter more than an oversized showcase site.",
-          "Axion-IA works anywhere in France, on site or remotely, including in Malakoff, Vanves, Montrouge, Châtillon, Clamart, Bagneux and the bordering 14th/15th arrondissements.",
+          "Axion-IA.com works anywhere in France, on site or remotely, including in Malakoff, Vanves, Montrouge, Châtillon, Clamart, Bagneux and the bordering 14th/15th arrondissements.",
         ],
         methodology: [
           {
@@ -169,7 +169,7 @@ export const MALAKOFF_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Acceptance tests with your teams, go-live, documentation and training. Your staff — or the coworkers sharing the tool — stay autonomous: code, models and access belong to you, transferable to any Île-de-France integrator, with no contractual dependency on Axion-IA.",
+              "Acceptance tests with your teams, go-live, documentation and training. Your staff — or the coworkers sharing the tool — stay autonomous: code, models and access belong to you, transferable to any Île-de-France integrator, with no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -221,30 +221,30 @@ export const MALAKOFF_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Axion-IA's commitment in Malakoff: custom code that you own, EU GDPR-compliant hosting by default, zero vendor lock-in. The quote is provided within 24-48 h depending on complexity, and the scope is set before signature — no hidden drift. On delivery, your site or SaaS, its models and its documentation are transferable to any Île-de-France integrator or taken in-house, whether you're an audiovisual studio, an agency or a cooperative third-place. We claim the full chain: UX/UI, mobile, multi-CMS e-commerce and artificial intelligence.",
+          "Axion-IA.com's commitment in Malakoff: custom code that you own, EU GDPR-compliant hosting by default, zero vendor lock-in. The quote is provided within 24-48 h depending on complexity, and the scope is set before signature — no hidden drift. On delivery, your site or SaaS, its models and its documentation are transferable to any Île-de-France integrator or taken in-house, whether you're an audiovisual studio, an agency or a cooperative third-place. We claim the full chain: UX/UI, mobile, multi-CMS e-commerce and artificial intelligence.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Malakoff ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Malakoff ?",
       a: "À Malakoff, nos tarifs publics démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, {{price:intervention-4h|flat}} pour une intervention sur site et {{price:intervention-dirigeants|flat}} pour un accompagnement un-à-un destiné aux dirigeants de TPE et PME.",
     },
     {
       q: "Intervenez-vous à Malakoff ?",
-      a: "Oui. Williams et l'équipe Axion-IA interviennent à Malakoff sous 5 jours ouvrés en moyenne après validation du devis, sur place ou à distance.",
+      a: "Oui. Williams et l'équipe Axion-IA.com interviennent à Malakoff sous 5 jours ouvrés en moyenne après validation du devis, sur place ou à distance.",
     },
     {
       q: "Quels délais pour un audit IA à Malakoff ?",
       a: "Notre Audit sur place de 4 heures peut être planifié sous quelques jours ouvrés à Malakoff. Il fournit un livrable actionnable identifiant les cas d'usage IA prioritaires pour votre TPE ou PME.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à Malakoff ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à Malakoff ?",
       a: "Toutes nos interventions à Malakoff respectent le RGPD : hébergement européen, minimisation des données, registre des traitements et clauses contractuelles dédiées sont systématiquement intégrés à chaque mission.",
     },
     {
-      q: "Axion-IA couvre-t-il les communes autour de Malakoff ?",
+      q: "Axion-IA.com couvre-t-il les communes autour de Malakoff ?",
       a: "Oui, nous intervenons également à Vanves, Montrouge, Châtillon, Clamart, Bagneux et dans les arrondissements limitrophes de Paris (14e et 15e).",
     },
     {

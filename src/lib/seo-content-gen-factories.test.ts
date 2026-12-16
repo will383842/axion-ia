@@ -1,6 +1,6 @@
 // Tests factories JSON-LD content-gen — Pass B S6.1 fix P0-6.
 //
-// Verrouille la présence du champ `speakable` sur QAPage JSON-LD (§ 9bis.11B
+// Verrouille la présence du champ `speakable` sur le JSON-LD Q/R (§ 9bis.11B
 // master prompt v1.7). Sans speakable, Google AI Overviews + Bing AI ne peuvent
 // pas localiser la réponse directe à lire vocalement.
 
@@ -48,7 +48,7 @@ describe("buildQAPageJsonLd — speakable (Pass B P0-6)", () => {
     ]);
   });
 
-  it("émet @type QAPage + mainEntity Question + acceptedAnswer", () => {
+  it("émet @type WebPage + mainEntity Question + acceptedAnswer", () => {
     const out = buildQAPageJsonLd({
       question: "Q",
       answerHtml: "<p>R</p>",
@@ -56,7 +56,7 @@ describe("buildQAPageJsonLd — speakable (Pass B P0-6)", () => {
       locale: "fr",
       publishedAt: FIXED_DATE,
     });
-    expect(out["@type"]).toBe("QAPage");
+    expect(out["@type"]).toBe("WebPage");
     const main = out["mainEntity"] as { "@type": string; acceptedAnswer: { "@type": string } };
     expect(main["@type"]).toBe("Question");
     expect(main.acceptedAnswer["@type"]).toBe("Answer");

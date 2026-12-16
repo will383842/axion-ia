@@ -149,26 +149,33 @@ function CoupeCircuitEtPlafond({
           </p>
         ) : (
           <>
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Indicateur</th>
-                  <th>Attendu</th>
-                  <th>Observé</th>
-                  <th>État</th>
-                </tr>
-              </thead>
-              <tbody>
-                {coupe.relevement.regles.map((r) => (
-                  <tr key={r.code}>
-                    <td>{r.libelle}</td>
-                    <td>{r.attendu}</td>
-                    <td>{r.observe}</td>
-                    <td>{LIBELLE_STATUT_REGLE[r.statut] ?? r.statut}</td>
+            <div
+              className="admin-table-wrapper"
+              tabIndex={0}
+              role="region"
+              aria-label="Indicateurs du relèvement"
+            >
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Indicateur</th>
+                    <th>Attendu</th>
+                    <th>Observé</th>
+                    <th>État</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {coupe.relevement.regles.map((r) => (
+                    <tr key={r.code}>
+                      <td>{r.libelle}</td>
+                      <td>{r.attendu}</td>
+                      <td>{r.observe}</td>
+                      <td>{LIBELLE_STATUT_REGLE[r.statut] ?? r.statut}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <form action={releverPlafondSecuriteAction}>
               <input
                 type="hidden"
@@ -315,28 +322,35 @@ function VueEnsemble({
       </AdminCard>
       <AdminCard>
         <h2 className="admin-h2">Critères et seuils (registre)</h2>
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Critère</th>
-              <th>Règle</th>
-              <th>Famille</th>
-              <th>Gravité</th>
-              <th>Seuil</th>
-            </tr>
-          </thead>
-          <tbody>
-            {vue.criteres.map((c) => (
-              <tr key={c.id}>
-                <td>{c.id}</td>
-                <td>{c.libelle}</td>
-                <td>{c.famille}</td>
-                <td>{LIBELLE_CLASSE[c.classe] ?? c.classe}</td>
-                <td>{c.seuil}</td>
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Critères et seuils"
+        >
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Critère</th>
+                <th>Règle</th>
+                <th>Famille</th>
+                <th>Gravité</th>
+                <th>Seuil</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {vue.criteres.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.id}</td>
+                  <td>{c.libelle}</td>
+                  <td>{c.famille}</td>
+                  <td>{LIBELLE_CLASSE[c.classe] ?? c.classe}</td>
+                  <td>{c.seuil}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </AdminCard>
     </>
   );
@@ -380,52 +394,54 @@ function Contenus({
       {lignes.length === 0 ? (
         <p className="admin-meta-block">Aucun verdict pour ce filtre.</p>
       ) : (
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Contenu</th>
-              <th>Type</th>
-              <th>Note</th>
-              <th>Verdict</th>
-              <th>Critères non satisfaits</th>
-            </tr>
-          </thead>
-          <tbody>
-            {lignes.map((l) => (
-              <tr key={l.id}>
-                <td>{dateLisible(l.creeLe)}</td>
-                <td>
-                  {l.jobId ? (
-                    <Link
-                      href={`/fr/${adminPrefix}/content-gen/jobs/${l.jobId}`}
-                      className="admin-link"
-                    >
-                      {l.titre ?? l.jobId}
-                    </Link>
-                  ) : (
-                    (l.titre ?? "indisponible")
-                  )}
-                </td>
-                <td>{l.type}</td>
-                <td>{nombre(l.note)}</td>
-                <td>{LIBELLE_VERDICT[l.verdict] ?? l.verdict}</td>
-                <td>
-                  <ul>
-                    {l.criteres
-                      .filter((c) => c.statut !== "ok")
-                      .map((c) => (
-                        <li key={c.id}>
-                          {c.id} ({LIBELLE_STATUT[c.statut] ?? c.statut}) : {c.raison ?? "—"}
-                          {c.preuves.length > 0 ? ` — ${c.preuves.slice(0, 3).join(" ; ")}` : ""}
-                        </li>
-                      ))}
-                  </ul>
-                </td>
+        <div className="admin-table-wrapper" tabIndex={0} role="region" aria-label="Contenus notés">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Contenu</th>
+                <th>Type</th>
+                <th>Note</th>
+                <th>Verdict</th>
+                <th>Critères non satisfaits</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {lignes.map((l) => (
+                <tr key={l.id}>
+                  <td>{dateLisible(l.creeLe)}</td>
+                  <td>
+                    {l.jobId ? (
+                      <Link
+                        href={`/fr/${adminPrefix}/content-gen/jobs/${l.jobId}`}
+                        className="admin-link"
+                      >
+                        {l.titre ?? l.jobId}
+                      </Link>
+                    ) : (
+                      (l.titre ?? "indisponible")
+                    )}
+                  </td>
+                  <td>{l.type}</td>
+                  <td>{nombre(l.note)}</td>
+                  <td>{LIBELLE_VERDICT[l.verdict] ?? l.verdict}</td>
+                  <td>
+                    <ul>
+                      {l.criteres
+                        .filter((c) => c.statut !== "ok")
+                        .map((c) => (
+                          <li key={c.id}>
+                            {c.id} ({LIBELLE_STATUT[c.statut] ?? c.statut}) : {c.raison ?? "—"}
+                            {c.preuves.length > 0 ? ` — ${c.preuves.slice(0, 3).join(" ; ")}` : ""}
+                          </li>
+                        ))}
+                    </ul>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </AdminCard>
   );
@@ -462,34 +478,41 @@ function Cohortes({ vue }: { vue: VueCohortes }): React.ReactElement {
           Indisponible : aucun instantané de cohorte enregistré (le worker est éteint par défaut).
         </p>
       ) : (
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Semaine du</th>
-              <th>Publiés</th>
-              <th>Indexés à 7 j</th>
-              <th>Indexés à 14 j</th>
-              <th>Indexés à 28 j</th>
-              <th>Impressions (28 j)</th>
-              <th>Dérogations</th>
-              <th>Note moyenne</th>
-            </tr>
-          </thead>
-          <tbody>
-            {vue.lignes.valeur.map((l) => (
-              <tr key={l.id}>
-                <td>{dateJour(l.semaine)}</td>
-                <td>{nombre(l.publies)}</td>
-                <td>{nombre(l.indexes7j)}</td>
-                <td>{nombre(l.indexes14j)}</td>
-                <td>{nombre(l.indexes28j)}</td>
-                <td>{nombre(l.impressions)}</td>
-                <td>{nombre(l.derogations)}</td>
-                <td>{nombre(l.noteMoyenne)}</td>
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Cohortes hebdomadaires"
+        >
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Semaine du</th>
+                <th>Publiés</th>
+                <th>Indexés à 7 j</th>
+                <th>Indexés à 14 j</th>
+                <th>Indexés à 28 j</th>
+                <th>Impressions (28 j)</th>
+                <th>Dérogations</th>
+                <th>Note moyenne</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {vue.lignes.valeur.map((l) => (
+                <tr key={l.id}>
+                  <td>{dateJour(l.semaine)}</td>
+                  <td>{nombre(l.publies)}</td>
+                  <td>{nombre(l.indexes7j)}</td>
+                  <td>{nombre(l.indexes14j)}</td>
+                  <td>{nombre(l.indexes28j)}</td>
+                  <td>{nombre(l.impressions)}</td>
+                  <td>{nombre(l.derogations)}</td>
+                  <td>{nombre(l.noteMoyenne)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </AdminCard>
   );
@@ -527,33 +550,40 @@ function ReglagesJournal({
           </p>
         ) : null}
         <form action={enregistrerReglagesPorte}>
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Réglage</th>
-                <th>Valeur</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(vue.reglagesPorte).map(([cle, valeur]) => (
-                <tr key={cle}>
-                  <td>
-                    <label htmlFor={`reglage-${cle}`}>{cle}</label>
-                  </td>
-                  <td>
-                    <input
-                      id={`reglage-${cle}`}
-                      name={cle}
-                      type="number"
-                      step={1}
-                      required
-                      defaultValue={valeur}
-                    />
-                  </td>
+          <div
+            className="admin-table-wrapper"
+            tabIndex={0}
+            role="region"
+            aria-label="Réglages de la porte"
+          >
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Réglage</th>
+                  <th>Valeur</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {Object.entries(vue.reglagesPorte).map(([cle, valeur]) => (
+                  <tr key={cle}>
+                    <td>
+                      <label htmlFor={`reglage-${cle}`}>{cle}</label>
+                    </td>
+                    <td>
+                      <input
+                        id={`reglage-${cle}`}
+                        name={cle}
+                        type="number"
+                        step={1}
+                        required
+                        defaultValue={valeur}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <button type="submit" className="admin-button" disabled={!vue.reglagesFiables}>
             Enregistrer les réglages
           </button>
@@ -566,32 +596,39 @@ function ReglagesJournal({
         ) : extra.journal.valeur.length === 0 ? (
           <p className="admin-meta-block">Aucun changement enregistré.</p>
         ) : (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Quand</th>
-                <th>Qui</th>
-                <th>Avant → après</th>
-              </tr>
-            </thead>
-            <tbody>
-              {extra.journal.valeur.map((e) => (
-                <tr key={e.id}>
-                  <td>{dateLisible(e.quand)}</td>
-                  <td>{e.qui}</td>
-                  <td>
-                    <ul>
-                      {e.changements.map((c) => (
-                        <li key={c.cle}>
-                          {c.cle} : {c.avant} → {c.apres}
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
+          <div
+            className="admin-table-wrapper"
+            tabIndex={0}
+            role="region"
+            aria-label="Journal des changements"
+          >
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Quand</th>
+                  <th>Qui</th>
+                  <th>Avant → après</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {extra.journal.valeur.map((e) => (
+                  <tr key={e.id}>
+                    <td>{dateLisible(e.quand)}</td>
+                    <td>{e.qui}</td>
+                    <td>
+                      <ul>
+                        {e.changements.map((c) => (
+                          <li key={c.cle}>
+                            {c.cle} : {c.avant} → {c.apres}
+                          </li>
+                        ))}
+                      </ul>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </AdminCard>
       <AdminCard>
@@ -601,28 +638,30 @@ function ReglagesJournal({
         ) : extra.derogations.valeur.length === 0 ? (
           <p className="admin-meta-block">Aucune dérogation enregistrée.</p>
         ) : (
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Note</th>
-                <th>Décidée par</th>
-                <th>Motif</th>
-              </tr>
-            </thead>
-            <tbody>
-              {extra.derogations.valeur.map((d) => (
-                <tr key={d.id}>
-                  <td>{dateLisible(d.quand)}</td>
-                  <td>{d.type}</td>
-                  <td>{nombre(d.note)}</td>
-                  <td>{d.decidePar}</td>
-                  <td>{d.motif}</td>
+          <div className="admin-table-wrapper" tabIndex={0} role="region" aria-label="Dérogations">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Note</th>
+                  <th>Décidée par</th>
+                  <th>Motif</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {extra.derogations.valeur.map((d) => (
+                  <tr key={d.id}>
+                    <td>{dateLisible(d.quand)}</td>
+                    <td>{d.type}</td>
+                    <td>{nombre(d.note)}</td>
+                    <td>{d.decidePar}</td>
+                    <td>{d.motif}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </AdminCard>
       <AdminCard>

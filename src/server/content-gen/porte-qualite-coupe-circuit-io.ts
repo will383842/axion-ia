@@ -16,6 +16,7 @@ import {
 import { DRAPEAU_POINT_FINAL } from "@/server/content-gen/porte-qualite/point-final";
 import {
   CLE_PLAFOND_SECURITE,
+  pasRelevementDepuisConfig,
   reglagePlafondDepuisConfig,
 } from "@/server/content-gen/porte-qualite";
 import {
@@ -42,6 +43,7 @@ import {
   type EtatCoupeCircuit,
   type IndicateursPilotage,
   type ResultatVerificationCoupeCircuit,
+  type SourceBloquante,
   type VueCoupeCircuit,
 } from "@/server/content-gen/porte-qualite/coupe-circuit";
 import type { Source } from "@/server/content-gen/porte-qualite";
@@ -114,6 +116,30 @@ async function notifierCoupeCircuit(
   return res.ok;
 }
 
+/** Alerte « vérification impossible » : une par jour (clé de dédup datée). */
+async function notifierVerificationIndisponible(
+  sources: ReadonlyArray<SourceBloquante>,
+  jour: string,
+): Promise<boolean> {
+  const res = await notify({
+    category: "MONITORING_ALERT",
+    severity: "warn",
+    payload: {
+      kind: "PORTE_COUPE_CIRCUIT",
+      details: {
+        legacyBody:
+          "Coupe-circuit de la porte qualité : vérification impossible " +
+          `(lecture en erreur : ${sources.join(", ")}). Aucun déclenchement évalué sur ces sources ; ` +
+          "à contrôler dans la console « Porte qualité ».",
+      },
+    },
+    dedupKey: `porte-coupe-circuit-indisponible:${jour}`,
+    dedupTtlSec: 24 * 60 * 60,
+    sync: true,
+  });
+  return res.ok;
+}
+
 /** Évaluation automatique (cron hebdomadaire de `content-monitoring-worker`). */
 export async function verifierCoupeCircuitPorte(): Promise<ResultatVerificationCoupeCircuit> {
   return executerVerificationCoupeCircuit({
@@ -123,6 +149,7 @@ export async function verifierCoupeCircuitPorte(): Promise<ResultatVerificationC
       persistContentGenConfig(cle, valeur, ACTEUR_SYSTEME, description),
     lireCohortes,
     notifier: notifierCoupeCircuit,
+    notifierIndisponible: notifierVerificationIndisponible,
     maintenant: () => new Date(),
     journal,
   });
@@ -153,6 +180,9 @@ async function chargerLecture(): Promise<{
 }> {
   const [coupeLu, actionsBrut, fauteBrut, plafondBrut] = await Promise.all([
     lireCoupeCircuitTolerant(),
+    // Lecture d'AFFICHAGE : en erreur → `null` = indicateur inconnu (« indisponible » à
+    // l'écran, et le relèvement du plafond refuse tout indicateur inconnu). Le cron,
+    // lui, distingue erreur et absence (voir `executerVerificationCoupeCircuit`).
     lireConfig(CLE_ACTIONS_MANUELLES).catch(() => null),
     lireConfig(CLE_FAUTE_DOCTRINE_PUBLIEE).catch(() => null),
     lireConfig(CLE_PLAFOND_SECURITE).catch(() => undefined),
@@ -185,6 +215,7 @@ export async function lireVueCoupeCircuitIo(): Promise<VueCoupeCircuit> {
     indicateurs: lecture.indicateurs,
     plafondActuel: lecture.plafondActuel,
     maintenant: new Date(),
+    pasRelevement: pasRelevementDepuisConfig(lecture.plafondConfig),
   });
 }
 
@@ -235,6 +266,7 @@ export async function releverPlafondSecurite(
     indicateurs,
     plafondActuel: lecture.plafondActuel,
     coupeCircuitActif: false,
+    pas: pasRelevementDepuisConfig(lecture.plafondConfig),
   });
   const config = configPlafondReleve(lecture.plafondConfig, resultat);
   if (!resultat.propose || config === null) {

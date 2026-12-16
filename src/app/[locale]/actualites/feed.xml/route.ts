@@ -125,7 +125,7 @@ export async function GET(req: Request, { params }: RouteContext) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
-    <title>Axion-IA · Actualités ${locale.toUpperCase()}</title>
+    <title>Axion-IA.com · Actualités ${locale.toUpperCase()}</title>
     <link>${SITE_URL}/${locale}/actualites</link>
     <description>${isFr ? "Actualités IA business — analyse opérationnelle, marché, réglementation." : "AI business news — operational analysis, market, regulation."}</description>
     <language>${locale === "fr" ? "fr-FR" : "en-US"}</language>

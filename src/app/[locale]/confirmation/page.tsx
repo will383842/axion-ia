@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: "/confirmation",
-    title: locale === "fr" ? "Confirmation · Axion-IA" : "Confirmation · Axion-IA",
+    title: locale === "fr" ? "Confirmation · Axion-IA.com" : "Confirmation · Axion-IA.com",
     description:
       locale === "fr"
-        ? "Votre demande a bien été reçue par Axion-IA."
-        : "Your request was received by Axion-IA.",
+        ? "Votre demande a bien été reçue par Axion-IA.com."
+        : "Your request was received by Axion-IA.com.",
   });
   return { ...meta, robots: { index: false, follow: false } };
 }
@@ -122,13 +122,15 @@ export default async function ConfirmationPage({ params, searchParams }: Props) 
                 "@context": "https://schema.org",
                 "@type": "Reservation",
                 reservationStatus: "http://schema.org/ReservationConfirmed",
-                name: isFr ? "Réservation confirmée · Axion-IA" : "Booking confirmed · Axion-IA",
+                name: isFr
+                  ? "Réservation confirmée · Axion-IA.com"
+                  : "Booking confirmed · Axion-IA.com",
               }
             : {
                 "@context": "https://schema.org",
                 "@type": "Order",
                 orderStatus: "http://schema.org/OrderProcessing",
-                name: isFr ? "Demande reçue · Axion-IA" : "Request received · Axion-IA",
+                name: isFr ? "Demande reçue · Axion-IA.com" : "Request received · Axion-IA.com",
               }
         }
         scriptId="jsonld-confirmation"

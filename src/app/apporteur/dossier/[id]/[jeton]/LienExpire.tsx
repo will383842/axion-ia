@@ -7,11 +7,42 @@ import { useActionState } from "react";
 
 import { demanderNouveauLien, type EtatNouveauLien } from "./actions-lien-expire";
 
-export function LienExpire({ id, jeton }: { id: string; jeton: string }) {
+export function LienExpire({
+  id,
+  jeton,
+  integre = false,
+}: {
+  id: string;
+  jeton: string;
+  /** Nouveau design : la page (titre, phrase) est posée autour ; ne rend que le bouton et la réponse. */
+  integre?: boolean;
+}) {
   const [etat, action, enCours] = useActionState<EtatNouveauLien | undefined, FormData>(
     demanderNouveauLien,
     undefined,
   );
+  if (integre) {
+    return (
+      <>
+        <form action={action}>
+          <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="jeton" value={jeton} />
+          <button
+            type="submit"
+            disabled={enCours || etat?.envoye === true}
+            className="bg-terracotta hover:bg-terracotta-deep min-h-[56px] w-full rounded-xl px-6 text-[17px] font-bold text-white disabled:opacity-60"
+          >
+            Recevoir le lien de mon espace
+          </button>
+        </form>
+        {etat ? (
+          <p role="status" className="text-fg text-[18px]">
+            {etat.message}
+          </p>
+        ) : null}
+      </>
+    );
+  }
   return (
     <main className="mx-auto max-w-xl px-4 py-16">
       <h1 className="text-2xl font-semibold">Ce lien a expiré</h1>

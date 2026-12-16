@@ -347,22 +347,26 @@ describe("passage", () => {
     expect(p.update).toHaveBeenCalledTimes(1);
   });
 
-  it("au plus 400 inspections par jour, même avec 900 candidats", async () => {
+  it("au plus 300 inspections par jour, même avec 900 candidats", async () => {
     const p = prismaFactice([]);
     p.definir(Array.from({ length: 900 }, (_, i) => cand(i)));
     const d = deps(p);
     const bilan = await tacheInspectionHorsListe(d);
-    expect(bilan).toMatchObject({ issue: "fait", inspectees: 400 });
-    expect(d.inspecter).toHaveBeenCalledTimes(400);
+    expect(bilan).toMatchObject({ issue: "fait", inspectees: 300 });
+    expect(d.inspecter).toHaveBeenCalledTimes(300);
   });
 
-  it("quota du jour déjà consommé (autres usages à 2 000) ⇒ arrêt « quota_jour » sans appel à Google", async () => {
+  it("quota du jour déjà consommé (autres usages au plafond) ⇒ arrêt « quota_jour » sans appel à Google", async () => {
     const p = prismaFactice([]);
     p.definir([cand(1), cand(2)]);
     const m = magasin();
-    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "rotation", 1400, 1400, 2000);
-    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "suivi", 200, 200, 2000);
-    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "manuel", 400, 400, 2000);
+    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "rotation", 700, 700, 1800);
+    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "suivi", 150, 150, 1800);
+    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "manuel", 200, 200, 1800);
+    for (const u of ["verificateur", "enrichis", "diagnostic"]) {
+      await m.reserver(cleQuota(jourPacifique(MAINTENANT)), u as never, 200, 200, 1800);
+    }
+    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "hors_liste", 300, 300, 1800);
     const d = deps(p, { magasinQuota: m });
     expect(await tacheInspectionHorsListe(d)).toMatchObject({
       issue: "fait",

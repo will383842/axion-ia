@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GENNES_VAL_DE_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Gennes-Val-de-Loire (49), commune nouvelle en bords de Loire classée UNESCO, réunit plus de 8 400 habitants entre patrimoine troglodytique et vignoble angevin. Axion-IA opère pour toutes les structures économiques de la commune : tourisme, viticulture, artisanat, commerces et services.",
+    "Gennes-Val-de-Loire (49), commune nouvelle en bords de Loire classée UNESCO, réunit plus de 8 400 habitants entre patrimoine troglodytique et vignoble angevin. Axion-IA.com opère pour toutes les structures économiques de la commune : tourisme, viticulture, artisanat, commerces et services.",
   pitchEn:
-    "Gennes-Val-de-Loire (49), commune nouvelle en bords de Loire classée UNESCO, réunit plus de 8 400 habitants entre patrimoine troglodytique et vignoble angevin. Axion-IA opère pour toutes les structures économiques de la commune : tourisme, viticulture, artisanat, commerces et services.",
+    "Gennes-Val-de-Loire (49), commune nouvelle en bords de Loire classée UNESCO, réunit plus de 8 400 habitants entre patrimoine troglodytique et vignoble angevin. Axion-IA.com opère pour toutes les structures économiques de la commune : tourisme, viticulture, artisanat, commerces et services.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Gennes-Val-de-Loire (49). Nous accompagnons les TPE, PME et acteurs touristiques du Val de Loire angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Gennes-Val-de-Loire (49). Nous accompagnons les TPE, PME et acteurs touristiques du Val de Loire angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Gennes-Val-de-Loire (49). Nous accompagnons les TPE, PME et acteurs touristiques du Val de Loire angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Gennes-Val-de-Loire (49). Nous accompagnons les TPE, PME et acteurs touristiques du Val de Loire angevin dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   seoHook: "tourisme hébergement & viticulture vignoble",
   ecosystemFr:
     "Gennes-Val-de-Loire est au cœur du Val de Loire UNESCO, territoire de troglodytes, de vignobles (AOC Saumur, Anjou) et de tourisme fluvial. Tissu économique : domaines viticoles, hébergements touristiques, artisanat tuffeau, commerces de bourg, agriculture et services de proximité. Site mégalithique du dolmen de Bagneux.",
@@ -48,8 +48,8 @@ export const GENNES_VAL_DE_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gennes-Val-de-Loire ?",
-      a: "Oui, Axion-IA intervient à Gennes-Val-de-Loire et sur tout le Val de Loire angevin (Doué-en-Anjou, Brissac Loire Aubance, Saumur). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Gennes-Val-de-Loire ?",
+      a: "Oui, Axion-IA.com intervient à Gennes-Val-de-Loire et sur tout le Val de Loire angevin (Doué-en-Anjou, Brissac Loire Aubance, Saumur). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Tarifs audit IA à Gennes-Val-de-Loire  : quel budget prévoir ?",
@@ -61,7 +61,7 @@ export const GENNES_VAL_DE_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Gennes-Val-de-Loire ?",
-      a: "Axion-IA accompagne tous types d'activités à Gennes-Val-de-Loire : tourisme Loire, viticulture AOC, artisanat tuffeau, commerce de bourg et agriculture. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Gennes-Val-de-Loire : tourisme Loire, viticulture AOC, artisanat tuffeau, commerce de bourg et agriculture. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission dans le Val de Loire ?",

@@ -1,11 +1,11 @@
 /**
  * Local SEO citations FR (Sprint v7 Phase 14).
  *
- * Catalogue des annuaires FR de référence où Axion-IA doit être listé pour
+ * Catalogue des annuaires FR de référence où Axion-IA.com doit être listé pour
  * maximiser le signal "Local Business" Google + Bing Places + Apple Maps.
  *
  * Cohérence avec doctrine projet :
- *   - Axion-IA = société française avec 1 siège (Paris) + zone de service
+ *   - Axion-IA.com = société française avec 1 siège (Paris) + zone de service
  *     nationale (Service Area Business pattern, cf. P1-1 audit E2E)
  *   - Les annuaires servent à triangulation NAP (Name + Address + Phone)
  *     même si on n'a pas de téléphone publique (cohérence brand : email-first)
@@ -21,7 +21,7 @@ export interface LocalCitationEntry {
   readonly slug: string;
   /** Nom affiché annuaire (PagesJaunes, Mappy…). */
   readonly name: string;
-  /** URL profil Axion-IA sur cet annuaire (null si pas encore listé). */
+  /** URL profil Axion-IA.com sur cet annuaire (null si pas encore listé). */
   readonly listingUrl: string | null;
   /** URL annuaire racine (fallback si listing pas encore créé). */
   readonly directoryUrl: string;
@@ -124,7 +124,7 @@ export const LOCAL_CITATIONS_FR: ReadonlyArray<LocalCitationEntry> = [
 ];
 
 /**
- * Retourne array URLs des annuaires où Axion-IA est effectivement listé
+ * Retourne array URLs des annuaires où Axion-IA.com est effectivement listé
  * (filtré sur listingUrl non-null). Injectable dans LocalBusiness.sameAs.
  *
  * V1 : retourne [] tant que les listings ne sont pas créés.

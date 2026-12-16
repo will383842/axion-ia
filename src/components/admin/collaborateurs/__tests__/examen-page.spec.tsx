@@ -151,6 +151,25 @@ describe("ExamenPage : phrases mot pour mot", () => {
       "Seul le dirigeant peut mettre en ligne une page que la relecture déconseille.",
     );
   });
+  it("photo à valider : phrase exacte, pas « consentement à l'image »", () => {
+    const x = examen({ verdict: "bloquee", codesGardes: ["photo_a_valider"] });
+    const t = texte(rendre("bloquee", x, { peutForcer: true }));
+    expect(t).toContain(
+      "La photo n'est pas encore validée : validez-la (bouton « Photo validée »)",
+    );
+    expect(t).not.toContain("consentement à l'image");
+  });
+  it("raison de section : le titre est résolu, repli « Une section »", () => {
+    const x = examen({
+      raisons: [
+        { code: "seo_sujet_flou", section: "secteur_1_phrase", gravite: "majeur" },
+        { code: "seo_repetition", section: "zzz", gravite: "majeur" },
+      ],
+    });
+    const p = raisonsAffichees(x, "Camille").map((r) => r.phrase);
+    expect(p[0]).toMatch(/^Les secteurs que Camille connaît : /);
+    expect(p[1]).toMatch(/^Une section : /);
+  });
   it("bloquée : raisons de l'étage 0, aucun forçage", () => {
     const x = examen({ verdict: "bloquee", codesGardes: ["siren", "consentement_image"] });
     const h = rendre("bloquee", x, { peutForcer: true });
@@ -255,6 +274,13 @@ describe("ExamenPage : garde-fous", () => {
     expect(nomSection("presentation", "Camille")).toBe("Qui est Camille ?");
     expect(nomSection("inconnue", "Camille")).toBeUndefined();
     expect(nomSection(null, "Camille")).toBeUndefined();
+    // Sections et clés de questions (questionnaire v2) se résolvent toutes.
+    expect(nomSection("secteurs", "Camille")).toBe("Les secteurs que Camille connaît");
+    expect(nomSection("region_aime", "Camille")).toBe("Ce que Camille aime dans sa région");
+    expect(nomSection("terrain", "Camille")).toBe("Ce que Camille entend sur le terrain");
+    expect(nomSection("parcours", "Camille")).toBe("Le parcours de Camille");
+    expect(nomSection("etape_2_texte", "Camille")).toBe("Le parcours de Camille");
+    expect(nomSection("secteur_1_phrase", "Camille")).toBe("Les secteurs que Camille connaît");
   });
   it("codes inconnus ignorés", () => {
     expect(raisonsAffichees(examen({ raisons: [{ code: "zzz" }] }), "Camille")).toEqual([]);

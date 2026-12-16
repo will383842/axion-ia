@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PUY_EN_VELAY_COPY: VilleCopy = {
   pitchFr:
-    "Le Puy-en-Velay (43), préfecture de la Haute-Loire, est une ville patrimoine inscrite UNESCO (cathédrale, rocher Corneille). Réputée pour la dentelle du Puy, la lentille verte AOP et le départ de la Via Podiensis (Compostelle). Tissu tourisme pèlerin, artisanat dentelle, agroalimentaire lentille verte, TPE commerces, PME tertiaires. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Le Puy-en-Velay (43), préfecture de la Haute-Loire, est une ville patrimoine inscrite UNESCO (cathédrale, rocher Corneille). Réputée pour la dentelle du Puy, la lentille verte AOP et le départ de la Via Podiensis (Compostelle). Tissu tourisme pèlerin, artisanat dentelle, agroalimentaire lentille verte, TPE commerces, PME tertiaires. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Le Puy-en-Velay (43), préfecture de la Haute-Loire, est une ville patrimoine inscrite UNESCO (cathédrale, rocher Corneille). Réputée pour la dentelle du Puy, la lentille verte AOP et le départ de la Via Podiensis (Compostelle). Tissu tourisme pèlerin, artisanat dentelle, agroalimentaire lentille verte, TPE commerces, PME tertiaires. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Le Puy-en-Velay (43), préfecture de la Haute-Loire, est une ville patrimoine inscrite UNESCO (cathédrale, rocher Corneille). Réputée pour la dentelle du Puy, la lentille verte AOP et le départ de la Via Podiensis (Compostelle). Tissu tourisme pèlerin, artisanat dentelle, agroalimentaire lentille verte, TPE commerces, PME tertiaires. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Puy-en-Velay (43). Nous accompagnons TPE et PME : acteurs tourisme pèlerin (Via Podiensis Compostelle), artisans dentelle du Puy, producteurs lentille verte AOP, administration préfecture, commerçants centre-ville et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Puy-en-Velay (43). Nous accompagnons TPE et PME : acteurs tourisme pèlerin (Via Podiensis Compostelle), artisans dentelle du Puy, producteurs lentille verte AOP, administration préfecture, commerçants centre-ville et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Puy-en-Velay (43). Nous accompagnons TPE et PME : acteurs tourisme pèlerin (Via Podiensis Compostelle), artisans dentelle du Puy, producteurs lentille verte AOP, administration préfecture, commerçants centre-ville et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Puy-en-Velay (43). Nous accompagnons TPE et PME : acteurs tourisme pèlerin (Via Podiensis Compostelle), artisans dentelle du Puy, producteurs lentille verte AOP, administration préfecture, commerçants centre-ville et services aux entreprises.",
   seoHook: "tourisme pèlerin & artisanat dentelle",
   ecosystemFr:
     "Le Puy-en-Velay est la préfecture de la Haute-Loire, au cœur du Velay (Massif central). Patrimoine UNESCO (cathédrale, statue Notre-Dame de France sur le rocher Corneille). Économie : tourisme pèlerin (départ Via Podiensis), artisanat dentelle du Puy, agroalimentaire (lentille verte du Puy AOP, verveine du Velay), TPE commerces, PME tertiaires.",
@@ -48,8 +48,8 @@ export const LE_PUY_EN_VELAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Puy-en-Velay et en Haute-Loire ?",
-      a: "Oui, Axion-IA intervient au Puy-en-Velay et dans toute la Haute-Loire (Brioude, Yssingeaux, Monistrol-sur-Loire). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il au Puy-en-Velay et en Haute-Loire ?",
+      a: "Oui, Axion-IA.com intervient au Puy-en-Velay et dans toute la Haute-Loire (Brioude, Yssingeaux, Monistrol-sur-Loire). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme pèlerin Compostelle ?",
@@ -64,7 +64,7 @@ export const LE_PUY_EN_VELAY_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA au Puy-en-Velay ?",
+      q: "Comment se déroule une mission Axion-IA.com au Puy-en-Velay ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

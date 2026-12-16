@@ -24,6 +24,7 @@ import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
+import { refusEditeur, type ResultatAction } from "./_roles";
 import { requireAdmin } from "./_auth";
 import { readContentGenConfig, writeContentGenConfig } from "./_settings";
 
@@ -46,8 +47,10 @@ export async function getKillSwitch(): Promise<KillSwitchState> {
   return readContentGenConfig<KillSwitchState>(KEY, { active: false });
 }
 
-export async function activateKillSwitch(reason: string): Promise<void> {
+export async function activateKillSwitch(reason: string): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   try {
     // Sprint Final P1-3 — Zod runtime validation.
     ActivateReasonSchema.parse(reason);
@@ -72,14 +75,17 @@ export async function activateKillSwitch(reason: string): Promise<void> {
       targetId: KEY,
       changes: { reason: reason.slice(0, 280) },
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "activateKillSwitch" } });
     throw e;
   }
 }
 
-export async function deactivateKillSwitch(): Promise<void> {
+export async function deactivateKillSwitch(): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   try {
     await writeContentGenConfig(
       KEY,
@@ -97,6 +103,7 @@ export async function deactivateKillSwitch(): Promise<void> {
       targetType: "ContentGenConfig",
       targetId: KEY,
     });
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "deactivateKillSwitch" } });
     throw e;

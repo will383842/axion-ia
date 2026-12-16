@@ -1,4 +1,4 @@
-// L'écran « Ma page sur le site » (lot 39, PR 4) : absent hors éligibilité, case d'accord non cochée par défaut,
+// L'écran « Ma page web » (lot 39, PR 4) : absent hors éligibilité, case d'accord non cochée par défaut,
 // texte complet de la clause affiché, photo obligatoire annoncée, aucun nom de famille, jamais de LinkedIn.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -57,7 +57,7 @@ beforeEach(() => {
   h.vue = vue();
 });
 
-describe("Ma page sur le site", () => {
+describe("Ma page web", () => {
   it("affiche le formulaire : photo obligatoire, clause complète, case non cochée", async () => {
     const html = await rendre();
     expect(html).toContain("Votre photo (nécessaire pour publier la page)");
@@ -86,7 +86,7 @@ describe("Ma page sur le site", () => {
     h.vue = vue({ eligible: false });
     const html = await rendre();
     expect(html).toContain("pas disponible");
-    expect(html).not.toContain("Envoyer ma page pour relecture");
+    expect(html).not.toContain("Envoyer ma page web pour relecture");
   });
   it.each([
     ["mode restreint", { restreint: true }],
@@ -94,19 +94,19 @@ describe("Ma page sur le site", () => {
   ])("%s : écran neutre", async (_n, over) => {
     h.dossier = dossier(over);
     const html = await rendre();
-    expect(html).not.toContain("Ma page sur le site");
-    expect(html).not.toContain("Envoyer ma page pour relecture");
+    expect(html).not.toContain("Ma page web");
+    expect(html).not.toContain("Envoyer ma page web pour relecture");
   });
   it("lien faux : écran neutre", async () => {
     h.dossier = null;
-    expect(await rendre()).not.toContain("Envoyer ma page pour relecture");
+    expect(await rendre()).not.toContain("Envoyer ma page web pour relecture");
   });
   it("en relecture : l'état est dit, pas de nouveau formulaire, retrait proposé", async () => {
     h.vue = vue({ etat: "en_relecture", aUnePhoto: true });
     const html = await rendre();
     expect(html).toContain("en relecture");
-    expect(html).not.toContain("Envoyer ma page pour relecture");
-    expect(html).toContain("Retirer ma page");
+    expect(html).not.toContain("Envoyer ma page web pour relecture");
+    expect(html).toContain("Retirer ma page web");
   });
   it("en ligne : lien vers la page", async () => {
     h.vue = vue({ etat: "en_ligne", slug: "marie" });
@@ -116,13 +116,13 @@ describe("Ma page sur le site", () => {
     h.vue = vue({ etat: "photo_a_refaire", motifPhoto: "floue" });
     const html = await rendre();
     expect(html).toContain("floue");
-    expect(html).toContain("Envoyer ma page pour relecture");
+    expect(html).toContain("Envoyer ma page web pour relecture");
   });
   it("photo à refaire sans motif (fiche à valider sans photo) : texte générique et formulaire", async () => {
     h.vue = vue({ etat: "photo_a_refaire", motifPhoto: null });
     const html = await rendre();
     expect(html).toContain("Merci d&#x27;envoyer une autre photo.");
-    expect(html).toContain("Envoyer ma page pour relecture");
+    expect(html).toContain("Envoyer ma page web pour relecture");
     expect(html).not.toContain("en relecture. Nous");
   });
 });

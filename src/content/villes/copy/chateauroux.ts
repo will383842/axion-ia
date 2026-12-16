@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAUROUX_COPY: VilleCopy = {
   pitchFr:
-    "Châteauroux (36), préfecture de l'Indre au cœur du Berry, valorise son ancienne base de l'OTAN devenue un pôle logistique et un aéroport de fret reconnu (Châteauroux-Centre). Son tissu mêle logistique, agroalimentaire, industrie et un réseau dense de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME castelroussines pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Châteauroux (36), préfecture de l'Indre au cœur du Berry, valorise son ancienne base de l'OTAN devenue un pôle logistique et un aéroport de fret reconnu (Châteauroux-Centre). Son tissu mêle logistique, agroalimentaire, industrie et un réseau dense de TPE et PME. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME castelroussines pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   pitchEn:
-    "Châteauroux (36), préfecture de l'Indre au cœur du Berry, valorise son ancienne base de l'OTAN devenue un pôle logistique et un aéroport de fret reconnu (Châteauroux-Centre). Son tissu mêle logistique, agroalimentaire, industrie et un réseau dense de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME castelroussines pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Châteauroux (36), préfecture de l'Indre au cœur du Berry, valorise son ancienne base de l'OTAN devenue un pôle logistique et un aéroport de fret reconnu (Châteauroux-Centre). Son tissu mêle logistique, agroalimentaire, industrie et un réseau dense de TPE et PME. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME castelroussines pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteauroux (36, Indre). Nous accompagnons en priorité les TPE, puis les PME du Berry : acteurs de la logistique et du fret aérien autour de l'aéroport Châteauroux-Centre, agroalimentaire, sous-traitants industriels, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteauroux (36, Indre). Nous accompagnons en priorité les TPE, puis les PME du Berry : acteurs de la logistique et du fret aérien autour de l'aéroport Châteauroux-Centre, agroalimentaire, sous-traitants industriels, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteauroux (36, Indre). Nous accompagnons en priorité les TPE, puis les PME du Berry : acteurs de la logistique et du fret aérien autour de l'aéroport Châteauroux-Centre, agroalimentaire, sous-traitants industriels, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châteauroux (36, Indre). Nous accompagnons en priorité les TPE, puis les PME du Berry : acteurs de la logistique et du fret aérien autour de l'aéroport Châteauroux-Centre, agroalimentaire, sous-traitants industriels, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "logistique, fret & agroalimentaire",
   ecosystemFr:
     "Châteauroux a transformé son ancienne base militaire de l'OTAN en un atout économique majeur : l'aéroport Châteauroux-Centre, dédié au fret, à la maintenance aéronautique et au stationnement long-courrier, structure une plateforme logistique de premier plan. Autour gravitent entrepôts, transport et messagerie, un agroalimentaire ancré dans le Berry, des sous-traitants industriels et un commerce de proximité. Ce tissu de TPE et PME cherche à fluidifier ses flux logistiques et administratifs pour gagner en compétitivité.",
@@ -53,7 +53,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Châteauroux, le numérique se construit autour de l'ancienne base OTAN devenue plateforme logistique et aéronautique : l'aéroport Châteauroux-Centre « Marcel Dassault » (fret charter, 25 hectares de stockage pour une cinquantaine d'avions, pôle MRO Dale Aviation, Vallair, Satys, Egide), le parc d'Ozans labellisé site industriel clés en main France 2030 (Soprema Steel, DCB Logistics), Safran Seats à Issoudun et le BPO relation client d'Armatis. Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels — pour les TPE et PME logistiques, aéronautiques, agroalimentaires et de services du Berry, avec un hébergement en Union européenne conforme RGPD.",
+        hero: "À Châteauroux, le numérique se construit autour de l'ancienne base OTAN devenue plateforme logistique et aéronautique : l'aéroport Châteauroux-Centre « Marcel Dassault » (fret charter, 25 hectares de stockage pour une cinquantaine d'avions, pôle MRO Dale Aviation, Vallair, Satys, Egide), le parc d'Ozans labellisé site industriel clés en main France 2030 (Soprema Steel, DCB Logistics), Safran Seats à Issoudun et le BPO relation client d'Armatis. Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels — pour les TPE et PME logistiques, aéronautiques, agroalimentaires et de services du Berry, avec un hébergement en Union européenne conforme RGPD.",
         whyHere: [
           "Logistique et fret aérien comme socle : autour de l'aéroport Châteauroux-Centre et de la plateforme d'Ozans (Soprema Steel, DCB Logistics), nous bâtissons des portails de suivi d'expéditions, des espaces clients transporteurs et des tableaux de bord de flux d'entrepôt connectés à vos outils.",
           "Maintenance aéronautique et sous-traitance industrielle : pour les acteurs MRO du site (peinture, navigabilité, stockage long-courrier) et les sous-traitants de la filière Safran Seats Issoudun, nous développons des applications de gestion documentaire technique, de traçabilité et de planification d'atelier.",
@@ -128,7 +128,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
           },
           {
             q: "Vos sites sont-ils hébergés en France ou en Europe et conformes RGPD ?",
-            a: "Oui. Tous nos déploiements à Châteauroux sont hébergés en Union européenne et conformes RGPD. Vous gardez la propriété du code et la maîtrise de vos données, sans verrou éditeur ni dépendance durable à Axion-IA.",
+            a: "Oui. Tous nos déploiements à Châteauroux sont hébergés en Union européenne et conformes RGPD. Vous gardez la propriété du code et la maîtrise de vos données, sans verrou éditeur ni dépendance durable à Axion-IA.com.",
           },
           {
             q: "Intervenez-vous sur place à Châteauroux et dans l'Indre ?",
@@ -139,7 +139,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
           "Hébergement en Union européenne et conformité RGPD par défaut. Vous restez propriétaire du code source et de vos données, sans verrou éditeur : votre site ou plateforme est maintenable en interne ou par tout prestataire de l'Indre après notre mission. Devis à partir de 24-48 h selon la complexité, périmètre et livrables définis au cadrage. UX/UI, version mobile, e-commerce multi-CMS et briques IA sont calibrés pour votre secteur castelroussin — logistique, aéronautique, agroalimentaire ou relation client — jamais un gabarit générique recyclé.",
       },
       en: {
-        hero: 'In Châteauroux, digital is built around the former NATO base turned logistics and aviation platform: Châteauroux-Centre "Marcel Dassault" airport (charter freight, 25 hectares of aircraft storage for around fifty planes, MRO hub with Dale Aviation, Vallair, Satys, Egide), the Ozans business park labelled a France 2030 turnkey industrial site (Soprema Steel, DCB Logistics), Safran Seats in Issoudun and the Armatis customer-relations BPO. Axion-IA designs AI-augmented websites and SaaS platforms — UX/UI, mobile, multi-CMS e-commerce, conversational agents — for logistics, aviation, agri-food and service SMEs across the Berry region, hosted in the European Union and GDPR-compliant.',
+        hero: 'In Châteauroux, digital is built around the former NATO base turned logistics and aviation platform: Châteauroux-Centre "Marcel Dassault" airport (charter freight, 25 hectares of aircraft storage for around fifty planes, MRO hub with Dale Aviation, Vallair, Satys, Egide), the Ozans business park labelled a France 2030 turnkey industrial site (Soprema Steel, DCB Logistics), Safran Seats in Issoudun and the Armatis customer-relations BPO. Axion-IA.com designs AI-augmented websites and SaaS platforms — UX/UI, mobile, multi-CMS e-commerce, conversational agents — for logistics, aviation, agri-food and service SMEs across the Berry region, hosted in the European Union and GDPR-compliant.',
         whyHere: [
           "Logistics and air freight as the foundation: around Châteauroux-Centre airport and the Ozans platform (Soprema Steel, DCB Logistics), we build shipment-tracking portals, carrier client areas and warehouse-flow dashboards connected to your tools.",
           "Aircraft maintenance and industrial subcontracting: for the site's MRO players (painting, airworthiness, long-haul storage) and subcontractors of the Safran Seats Issoudun supply chain, we develop technical document management, traceability and workshop-planning applications.",
@@ -214,7 +214,7 @@ export const CHATEAUROUX_COPY: VilleCopy = {
           },
           {
             q: "Are your sites hosted in France or Europe and GDPR-compliant?",
-            a: "Yes. All our Châteauroux deployments are hosted in the European Union and GDPR-compliant. You keep ownership of the code and control of your data, with no vendor lock-in or lasting dependency on Axion-IA.",
+            a: "Yes. All our Châteauroux deployments are hosted in the European Union and GDPR-compliant. You keep ownership of the code and control of your data, with no vendor lock-in or lasting dependency on Axion-IA.com.",
           },
           {
             q: "Do you work on site in Châteauroux and the Indre?",
@@ -229,8 +229,8 @@ export const CHATEAUROUX_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châteauroux et dans l'Indre ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Châteauroux et des communes voisines : Déols, Le Poinçonnet, Saint-Maur, Issoudun. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      q: "Axion-IA.com intervient-il à Châteauroux et dans l'Indre ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Châteauroux et des communes voisines : Déols, Le Poinçonnet, Saint-Maur, Issoudun. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les acteurs de la logistique et du fret ?",

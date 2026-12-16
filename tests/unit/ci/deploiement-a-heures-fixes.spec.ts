@@ -3,19 +3,23 @@
  *
  * Avant : chaque fusion sur `main` lançait un build de ~50 min, et une fusion
  * pendant un build en vol l'annulait. Les fusions se faisaient au compte-gouttes.
- * Désormais : 12 h, 17 h et 22 h (heure de Paris), plus trois créneaux de nuit
- * (1 h 07, 3 h 07, 5 h 07 — décision de Will, 2026-10-18), plus un lancement manuel.
+ * 2026-12-10 (Will, « Oui, toutes les heures ») : train horaire (puis, le 2026-12-13, toutes les 10 min :
+ * `3-59/10 * * * *`), un seul cron (UTC), plus un lancement manuel. Les anciens créneaux sont retirés.
  *
  * Ce test verrouille :
- *   · les DOUZE crons (été UTC+2 : 10/15/20 + 23/1/3 ; hiver UTC+1 : 11/16/21 + 0/2/4) ;
- *   · le job `precheck`, qui ne laisse passer que le jeu de la saison en cours
- *     et saute si la prod sert déjà le dernier commit ;
- *   · le refus d'un créneau rejoué plus de 90 min après son cron ;
+ *   · le cron unique (toutes les 10 min) ;
+ *   · le job `precheck`, qui saute si la prod sert déjà le dernier commit
+ *     ou si un autre run du workflow est en cours ;
  *   · le build, qui dépend de `precheck` ;
  *   · la notification, qui se tait quand le build est sauté (aucune fausse alarme).
  *
- * Mutation qui rougit : remettre `push:` → 1er cas ; retirer `needs: precheck`
- * du build → 3e cas ; retirer le filtre `skipped` de `notify` → 4e cas.
+ * 2026-12-13 : GitHub ne déclenchait presque plus les `schedule` (4 passages sur ~490
+ * attendus) : `push` sur `main` devient le déclencheur principal, le cron reste un filet,
+ * et le job `relance` relance un passage si `main` a avancé pendant un run. Les gardes
+ * (un seul déploiement à la fois, jamais de build tué, une seule migration) sont dans `precheck`.
+ *
+ * Mutation qui rougit : retirer `push:` ou `relance` → 1er et 5e cas ; retirer `needs: precheck`
+ * du build → 3e cas ; remettre `deploy_worker` dans `relance` ou dans `precheck` → rouge ; retirer le filtre `skipped` de `notify` → 4e cas.
  */
 
 import { readFileSync } from "node:fs";
@@ -37,50 +41,80 @@ function job(nom: string): string {
 }
 
 describe("🕛 mise en ligne à heures fixes", () => {
-  it("aucun déclencheur push ; créneaux et lancement manuel présents", () => {
+  it("push sur main (principal), cron en filet, lancement manuel présents", () => {
     const on = /\non:\s*\n([\s\S]*?)\npermissions:/.exec(WORKFLOW)?.[1] ?? "";
-    expect(on).not.toMatch(/^\s{2}push:/m);
+    expect(on).toMatch(/^\s{2}push:\s*\n\s{4}branches: \[main\]/m);
+    expect(on).not.toMatch(/paths(-ignore)?:/);
+    expect(on).toMatch(/^\s{6}relance:/m);
     expect(on).toMatch(/^\s{2}workflow_dispatch:/m);
     const crons = [...on.matchAll(/cron:\s*"([^"]+)"/g)].map((m) => m[1]);
-    expect(crons.sort()).toEqual(
-      [
-        "7 10 * * *",
-        "7 11 * * *",
-        "7 15 * * *",
-        "7 16 * * *",
-        "7 20 * * *",
-        "7 21 * * *",
-        "7 23 * * *",
-        "7 0 * * *",
-        "7 1 * * *",
-        "7 2 * * *",
-        "7 3 * * *",
-        "7 4 * * *",
-        "7 6 * * *",
-        "7 7 * * *",
-      ].sort(),
+    // 2026-12-13 (Will) : un seul cron, toutes les 10 minutes (avant : toutes
+    // les heures à la minute 07 UTC, 2026-12-10). `precheck` saute les passages inutiles.
+    expect(crons).toEqual(["3-59/10 * * * *"]);
+  });
+
+  it("precheck : rien de nouveau ou un autre run en cours = rien à faire", () => {
+    const p = job("precheck");
+    // Plus aucun contrôle d'heure de Paris : toute heure est valable.
+    expect(p).not.toContain("TZ=Europe/Paris");
+    expect(p).not.toContain("retard");
+    expect(p).toContain("x-axion-build-sha");
+    // Un autre run de ce workflow en cours ou en file : passage sauté.
+    expect(p).toContain("actions: read");
+    expect(p).toContain("actions/workflows/deploy-coolify.yml/runs");
+    expect(p).toContain(".id != ${RUN_ID}");
+    // Un passage planifié déjà échoué sur ce SHA n'est pas rejoué (pas 24 échecs par jour).
+    expect(p).toContain("event=schedule&status=completed&head_sha=${SHA}");
+    expect(p).toContain('select(.conclusion=="failure")');
+    expect(p).toMatch(/in_progress.*queued/);
+    expect(p).toContain("event=push&status=completed&head_sha=${SHA}");
+    // Seuls les runs plus anciens comptent : deux runs simultanés ne se sautent pas mutuellement.
+    // Les DEUX requêtes (liste des runs, et détail des runs en cours) filtrent sur l'id.
+    expect(p.split(".id < ${RUN_ID}").length - 1).toBe(2);
+    // Un lancement manuel (hors relance automatique) passe toujours.
+    expect(p).toMatch(
+      /if \[ "\$\{EVENT\}" = "workflow_dispatch" \] && \[ "\$\{RELANCE\}" != "true" \]; then\s*\n\s*echo "go=true"/,
     );
   });
 
-  it("precheck : saison, créneau, et rien de nouveau = rien à faire", () => {
+  it("precheck : une seule nouvelle migration par mise en ligne (échec net au-delà)", () => {
     const p = job("precheck");
-    expect(p).toContain("TZ=Europe/Paris date +%z");
+    expect(p).toContain("git/trees/${SHA}:prisma/migrations");
+    expect(p).toContain("git/trees/${prod_complet}:prisma/migrations");
+    expect(p).toMatch(/\[ "\$\{nb:-0\}" -gt 1 \]/);
+    expect(p).toMatch(/nouvelles migrations[\s\S]*exit 1/);
+    // Alerte Telegram avant l'échec (sinon silencieux), et prod illisible laisse passer push/relance.
+    expect(p).toContain("/api/internal/deploy-notify");
+    expect(p).toMatch(/if \[ "\$\{EVENT\}" = "schedule" \]; then\s*\n\s*echo "::notice::Empreinte/);
+  });
+
+  it("relance : après un vrai passage (même échoué), relance si main a avancé", () => {
+    const r = job("relance");
+    expect(r).toMatch(/needs: \[precheck, deploy\]\n/);
+    expect(r).toContain("if: ${{ always() && needs.precheck.outputs.go == 'true' }}");
+    expect(r).toContain('[ "${tete}" = "${SHA}" ]');
+    expect(r).toContain("actions: write");
+    expect(r).toContain("gh workflow run deploy-coolify.yml");
+    expect(r).toContain("-f relance=true");
+    expect(r).toContain("repos/${REPO}/commits/main");
+  });
+
+  it("precheck : seul le job du site retient le passage suivant, plus celui du worker", () => {
+    const p = job("precheck");
     expect(p).toContain(
-      "+0200:10|+0200:15|+0200:20|+0200:23|+0200:0|+0200:1|+0200:3|+0200:6|+0100:11|+0100:16|+0100:21|+0100:0|+0100:1|+0100:2|+0100:4|+0100:7",
+      'select(.name=="Trigger Coolify deploy") | select(.status=="completed")] | length',
     );
-    expect(p).toContain("x-axion-build-sha");
-    // Un créneau rejoué plus de 90 min après l'heure de son cron est refusé
-    // (cron « 7 20 » relancé par GitHub à 23:58 UTC le 2026-10-09).
-    expect(p).toMatch(
-      /if \[ "\$\{retard\}" -gt 90 \]; then\s*\n.*::notice::.*\n\s*echo "go=false"/,
-    );
-    // Créneaux de nuit : le cron de 23:07 UTC (1 h 07 Paris en été) et celui de
-    // 00:07 UTC (1 h 07 en hiver) sont calculés « aujourd'hui, ou hier si le run
-    // a franchi minuit UTC » : la ligne qui recule d'un jour doit rester.
-    expect(p).toContain('if [ "${prevu}" -gt "${maintenant}" ]; then');
-    expect(p).toContain("prevu=$((prevu - 86400))");
-    // Un lancement manuel passe toujours.
-    expect(p).toMatch(/if \[ "\$\{EVENT\}" != "schedule" \]; then\s*\n\s*echo "go=true"/);
+    expect(p).toContain('[ "${fini}" = "1" ] || autres=$((autres + 1))');
+    expect(p).not.toContain("Mise en ligne du worker");
+  });
+
+  it("la concurrence du déploiement reste sans annulation (un build en cours n'est jamais tué)", () => {
+    for (const nom of ["deploy", "deploy_worker"]) {
+      expect(job(nom), nom).toMatch(/group: deploy-coolify\n\s+cancel-in-progress: false/);
+      expect(job(nom), nom).toMatch(/\n {6}queue: max\n/);
+    }
+    // Pas de `concurrency:` au niveau du workflow (il tiendrait le groupe pendant lhci/warm).
+    expect(WORKFLOW).not.toMatch(/^concurrency:/m);
   });
 
   it("le build attend le feu de precheck", () => {

@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CALAIS_COPY: VilleCopy = {
   pitchFr:
-    "Calais, premier port transmanche de passagers et porte du tunnel sous la Manche, vit du fret, de la logistique et d'un héritage textile autour de la célèbre dentelle de Calais. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME — transit, transport, négoce, services portuaires — pour automatiser sans recruter.",
+    "Calais, premier port transmanche de passagers et porte du tunnel sous la Manche, vit du fret, de la logistique et d'un héritage textile autour de la célèbre dentelle de Calais. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME — transit, transport, négoce, services portuaires — pour automatiser sans recruter.",
   pitchEn:
-    "Calais, premier port transmanche de passagers et porte du tunnel sous la Manche, vit du fret, de la logistique et d'un héritage textile autour de la célèbre dentelle de Calais. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME — transit, transport, négoce, services portuaires — pour automatiser sans recruter.",
+    "Calais, premier port transmanche de passagers et porte du tunnel sous la Manche, vit du fret, de la logistique et d'un héritage textile autour de la célèbre dentelle de Calais. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME — transit, transport, négoce, services portuaires — pour automatiser sans recruter.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Calais (62) et sur le littoral du Pas-de-Calais. Nous accompagnons en priorité les TPE puis les PME liées au port transmanche et au tunnel sous la Manche : transitaires, transporteurs routiers, entrepôts logistiques, négoce, services portuaires et ateliers de dentelle. Audit, interventions et implémentation pour automatiser documents douaniers, planning fret, devis et suivi clients, avec des livrables documentés.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Calais (62) et sur le littoral du Pas-de-Calais. Nous accompagnons en priorité les TPE puis les PME liées au port transmanche et au tunnel sous la Manche : transitaires, transporteurs routiers, entrepôts logistiques, négoce, services portuaires et ateliers de dentelle. Audit, interventions et implémentation pour automatiser documents douaniers, planning fret, devis et suivi clients, avec des livrables documentés.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Calais (62) et sur le littoral du Pas-de-Calais. Nous accompagnons en priorité les TPE puis les PME liées au port transmanche et au tunnel sous la Manche : transitaires, transporteurs routiers, entrepôts logistiques, négoce, services portuaires et ateliers de dentelle. Audit, interventions et implémentation pour automatiser documents douaniers, planning fret, devis et suivi clients, avec des livrables documentés.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Calais (62) et sur le littoral du Pas-de-Calais. Nous accompagnons en priorité les TPE puis les PME liées au port transmanche et au tunnel sous la Manche : transitaires, transporteurs routiers, entrepôts logistiques, négoce, services portuaires et ateliers de dentelle. Audit, interventions et implémentation pour automatiser documents douaniers, planning fret, devis et suivi clients, avec des livrables documentés.",
   seoHook: "logistique, transmanche & fret",
   ecosystemFr:
-    "Calais est le grand point de passage transmanche : son port assure un trafic majeur de passagers et de fret routier, tandis que le tunnel sous la Manche, accessible à Coquelles, draine le fret ferroviaire et la navette. Cette position fait de la logistique, du transit douanier et du transport routier l'épine dorsale de l'économie locale, autour des zones d'activités proches du port et du terminal. S'y ajoute l'héritage textile de la dentelle de Calais, illustré par la Cité de la Dentelle et de la Mode. Axion-IA y déploie des chantiers IA pour TPE et PME de la chaîne logistique transmanche.",
+    "Calais est le grand point de passage transmanche : son port assure un trafic majeur de passagers et de fret routier, tandis que le tunnel sous la Manche, accessible à Coquelles, draine le fret ferroviaire et la navette. Cette position fait de la logistique, du transit douanier et du transport routier l'épine dorsale de l'économie locale, autour des zones d'activités proches du port et du terminal. S'y ajoute l'héritage textile de la dentelle de Calais, illustré par la Cité de la Dentelle et de la Mode. Axion-IA.com y déploie des chantiers IA pour TPE et PME de la chaîne logistique transmanche.",
   ecosystemEn:
-    "Calais est le grand point de passage transmanche : son port assure un trafic majeur de passagers et de fret routier, tandis que le tunnel sous la Manche, accessible à Coquelles, draine le fret ferroviaire et la navette. Cette position fait de la logistique, du transit douanier et du transport routier l'épine dorsale de l'économie locale, autour des zones d'activités proches du port et du terminal. S'y ajoute l'héritage textile de la dentelle de Calais, illustré par la Cité de la Dentelle et de la Mode. Axion-IA y déploie des chantiers IA pour TPE et PME de la chaîne logistique transmanche.",
+    "Calais est le grand point de passage transmanche : son port assure un trafic majeur de passagers et de fret routier, tandis que le tunnel sous la Manche, accessible à Coquelles, draine le fret ferroviaire et la navette. Cette position fait de la logistique, du transit douanier et du transport routier l'épine dorsale de l'économie locale, autour des zones d'activités proches du port et du terminal. S'y ajoute l'héritage textile de la dentelle de Calais, illustré par la Cité de la Dentelle et de la Mode. Axion-IA.com y déploie des chantiers IA pour TPE et PME de la chaîne logistique transmanche.",
   distancesFr:
     "Gare de Calais-Fréthun (TGV et Eurostar) à 10 min, Londres en environ 1h par le tunnel sous la Manche. Port de Calais et terminal transmanche au cœur de la ville. Lille à 1h10 par l'A26, Dunkerque à 40 min, Boulogne-sur-Mer à 30 min.",
   distancesEn:
@@ -53,7 +53,7 @@ export const CALAIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit à Calais des sites web et des plateformes SaaS augmentés par l'IA pour une économie tournée vers le transmanche : transitaires et transporteurs branchés sur le Port de Calais (1er port français de voyageurs, un tiers du fret roulant vers le Royaume-Uni) et sur le terminal Eurotunnel de Coquelles, industriels du câble (Alcatel Submarine Networks, Nexans), opérateurs logistiques du parc Transmarck-Turquerie le long de l'A16, dentelliers Leavers et acteurs du tourisme de la Côte d'Opale. Portails de cotation transport, tracking d'expédition, e-commerce bilingue FR-EN, recherche sémantique sur catalogues techniques — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit à Calais des sites web et des plateformes SaaS augmentés par l'IA pour une économie tournée vers le transmanche : transitaires et transporteurs branchés sur le Port de Calais (1er port français de voyageurs, un tiers du fret roulant vers le Royaume-Uni) et sur le terminal Eurotunnel de Coquelles, industriels du câble (Alcatel Submarine Networks, Nexans), opérateurs logistiques du parc Transmarck-Turquerie le long de l'A16, dentelliers Leavers et acteurs du tourisme de la Côte d'Opale. Portails de cotation transport, tracking d'expédition, e-commerce bilingue FR-EN, recherche sémantique sur catalogues techniques — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Le tissu calaisien est structuré par le transmanche : transitaires, transporteurs routiers et entrepôts du parc logistique Transmarck-Turquerie (220 ha, A16, embranchement fer, ~300 000 m² d'entrepôts attendus d'ici 2026) ont besoin de portails de demande de cotation, de suivi d'expédition et d'espaces clients connectés à leur TMS plutôt que de simples sites vitrines.",
           "Les flux passagers britanniques via le Port de Calais et la gare Calais-Fréthun (Eurostar) imposent des sites e-commerce et de réservation réellement bilingues FR-EN : hôtellerie, restauration, commerces et services de la Côte d'Opale gagnent à une plateforme multilingue avec assistant IA capable de répondre aux voyageurs dans les deux langues.",
@@ -84,7 +84,7 @@ export const CALAIS_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos équipes à l'administration du site et des outils IA, remise de la documentation. Vous gardez le code, les accès et les données : reprise possible en interne ou par tout prestataire de la Côte d'Opale, sans dépendance à Axion-IA.",
+              "Formation de vos équipes à l'administration du site et des outils IA, remise de la documentation. Vous gardez le code, les accès et les données : reprise possible en interne ou par tout prestataire de la Côte d'Opale, sans dépendance à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const CALAIS_COPY: VilleCopy = {
           "Devis fourni à partir de 24 à 48 h selon la complexité, sans montant caché. Sites et plateformes mobile-first, optimisés performance et accessibilité, hébergés dans l'Union européenne avec conformité RGPD et AI Act — un point sensible pour les flux de données transfrontaliers du transmanche. Code, accès et données restent à vous : aucun verrou éditeur, reprise possible en interne ou par tout prestataire de la Côte d'Opale. UX/UI, mobile, e-commerce multi-CMS et briques IA sont couverts par nos équipes.",
       },
       en: {
-        hero: "In Calais, Axion-IA designs AI-augmented websites and SaaS platforms for an economy built around cross-Channel trade: freight forwarders and hauliers plugged into the Port of Calais (France's leading passenger port, a third of roll-on freight to the United Kingdom) and the Eurotunnel terminal at Coquelles, cable manufacturers (Alcatel Submarine Networks, Nexans), logistics operators on the Transmarck-Turquerie estate along the A16, Leavers lace makers and Côte d'Opale tourism businesses. Transport quotation portals, shipment tracking, bilingual FR-EN e-commerce, semantic search over technical catalogues — custom code, EU GDPR-compliant hosting, no vendor lock-in.",
+        hero: "In Calais, Axion-IA.com designs AI-augmented websites and SaaS platforms for an economy built around cross-Channel trade: freight forwarders and hauliers plugged into the Port of Calais (France's leading passenger port, a third of roll-on freight to the United Kingdom) and the Eurotunnel terminal at Coquelles, cable manufacturers (Alcatel Submarine Networks, Nexans), logistics operators on the Transmarck-Turquerie estate along the A16, Leavers lace makers and Côte d'Opale tourism businesses. Transport quotation portals, shipment tracking, bilingual FR-EN e-commerce, semantic search over technical catalogues — custom code, EU GDPR-compliant hosting, no vendor lock-in.",
         whyHere: [
           "The Calais economy is structured by cross-Channel flows: freight forwarders, road hauliers and warehouses on the Transmarck-Turquerie logistics estate (220 ha, A16, rail link, ~300,000 sq m of warehousing expected by 2026) need quotation portals, shipment tracking and client areas connected to their TMS rather than plain brochure sites.",
           "British passenger flows via the Port of Calais and Calais-Fréthun station (Eurostar) call for genuinely bilingual FR-EN e-commerce and booking sites: hotels, restaurants, shops and Côte d'Opale services benefit from a multilingual platform with an AI assistant able to answer travellers in both languages.",
@@ -170,7 +170,7 @@ export const CALAIS_COPY: VilleCopy = {
           {
             step: "Handover and autonomy",
             detail:
-              "Training your teams to administer the site and AI tools, documentation handed over. You keep the code, access and data: you can take over in-house or with any Côte d'Opale provider, with no dependence on Axion-IA.",
+              "Training your teams to administer the site and AI tools, documentation handed over. You keep the code, access and data: you can take over in-house or with any Côte d'Opale provider, with no dependence on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -229,8 +229,8 @@ export const CALAIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Calais ?",
-      a: "Oui. Axion-IA se déplace à Calais et sur le littoral du Pas-de-Calais (Coquelles, Marck, Sangatte, Guînes). Nos consultants interviennent sur site, y compris dans les zones logistiques proches du port et du terminal transmanche, ou en visio.",
+      q: "Axion-IA.com intervient-il à Calais ?",
+      a: "Oui. Axion-IA.com se déplace à Calais et sur le littoral du Pas-de-Calais (Coquelles, Marck, Sangatte, Guînes). Nos consultants interviennent sur site, y compris dans les zones logistiques proches du port et du terminal transmanche, ou en visio.",
     },
     {
       q: "Accompagnez-vous les transitaires et transporteurs de Calais ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AMILLY_COPY: VilleCopy = {
   pitchFr:
-    "Amilly (45), commune de l'agglomeration montargoise dans le Loiret, accueille d'importantes zones d'activites commerciales et artisanales du Gatinais. Tissu de TPE et PME du commerce, de la logistique, des services aux entreprises, de l'artisanat et de l'industrie legere. Axion-IA y intervient pour tous types d'activites.",
+    "Amilly (45), commune de l'agglomeration montargoise dans le Loiret, accueille d'importantes zones d'activites commerciales et artisanales du Gatinais. Tissu de TPE et PME du commerce, de la logistique, des services aux entreprises, de l'artisanat et de l'industrie legere. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Amilly (45), commune de l'agglomeration montargoise dans le Loiret, accueille d'importantes zones d'activites commerciales et artisanales du Gatinais. Tissu de TPE et PME du commerce, de la logistique, des services aux entreprises, de l'artisanat et de l'industrie legere. Axion-IA y intervient pour tous types d'activites.",
+    "Amilly (45), commune de l'agglomeration montargoise dans le Loiret, accueille d'importantes zones d'activites commerciales et artisanales du Gatinais. Tissu de TPE et PME du commerce, de la logistique, des services aux entreprises, de l'artisanat et de l'industrie legere. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Amilly (45). Nous accompagnons TPE et PME : commercants, logisticiens, artisans, PME de services et industriels de l'agglomeration montargoise. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Amilly (45). Nous accompagnons TPE et PME : commercants, logisticiens, artisans, PME de services et industriels de l'agglomeration montargoise. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Amilly (45). Nous accompagnons TPE et PME : commercants, logisticiens, artisans, PME de services et industriels de l'agglomeration montargoise. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Amilly (45). Nous accompagnons TPE et PME : commercants, logisticiens, artisans, PME de services et industriels de l'agglomeration montargoise. Audit sur place des {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Amilly est une commune dynamique de l'agglomeration montargoise, dotee de zones d'activites commerciales et artisanales structurantes pour le Gatinais. Son economie repose sur le commerce, la logistique liee au carrefour A77/D943, les services aux entreprises, l'artisanat du batiment et l'industrie legere. Communes voisines : Montargis, Chalette-sur-Loing, Villemandeur, Paucourt, Treilles-en-Gatinais.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const AMILLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Amilly et dans l'agglomeration montargoise ?",
-      a: "Oui, Axion-IA intervient a Amilly et dans toute l'agglomeration montargoise (Montargis, Chalette-sur-Loing, Villemandeur, Paucourt). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Amilly et dans l'agglomeration montargoise ?",
+      a: "Oui, Axion-IA.com intervient a Amilly et dans toute l'agglomeration montargoise (Montargis, Chalette-sur-Loing, Villemandeur, Paucourt). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Amilly ?",

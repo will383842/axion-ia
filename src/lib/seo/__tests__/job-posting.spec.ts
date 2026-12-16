@@ -115,14 +115,30 @@ describe("buildJobPostingJsonLd", () => {
     ).toBeNull();
   });
 
+  it("sans lieu (ni ville, ni distance, ni lieux multiples) → null, alerte seulement sous drapeau", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const offre = makeOffer({ workMode: "on_site", city: null });
+    delete process.env.JSONLD_VALIDATEUR_ENABLED;
+    expect(buildJobPostingJsonLd(offre)).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    process.env.JSONLD_VALIDATEUR_ENABLED = "true";
+    expect(buildJobPostingJsonLd(offre)).toBeNull();
+    expect(warn).toHaveBeenCalledTimes(1);
+    delete process.env.JSONLD_VALIDATEUR_ENABLED;
+    warn.mockRestore();
+  });
+
   it("utilise baseSalary si visible + non commission", () => {
     const j = buildJobPostingJsonLd(makeOffer())!;
     expect(j.baseSalary).toBeTruthy();
     expect(j.incentiveCompensation).toBeUndefined();
   });
 
-  it("une offre 100 % commission non freelance ne donne aucun JobPosting", () => {
-    expect(buildJobPostingJsonLd(makeOffer({ isCommission: true }))).toBeNull();
+  it("une offre à commission donne un JobPosting, sans salaire de base", () => {
+    const j = buildJobPostingJsonLd(makeOffer({ isCommission: true }))!;
+    expect(j["@type"]).toBe("JobPosting");
+    expect(j.baseSalary).toBeUndefined();
+    expect(j.incentiveCompensation).toBe("Commission déplafonnée");
   });
 
   it("omet baseSalary si salaire masqué", () => {

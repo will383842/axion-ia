@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_DIDIER_AU_MONT_D_OR_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Didier-au-Mont-d'Or (69), commune des monts d'Or en banlieue nord-ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position résidentielle prestigieuse en colline. Tissu PME tertiaires, professions libérales, TPE artisans BTP, commerces. Axion-IA collabore avec toutes les structures locales.",
+    "Saint-Didier-au-Mont-d'Or (69), commune des monts d'Or en banlieue nord-ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position résidentielle prestigieuse en colline. Tissu PME tertiaires, professions libérales, TPE artisans BTP, commerces. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Saint-Didier-au-Mont-d'Or (69), commune des monts d'Or en banlieue nord-ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position résidentielle prestigieuse en colline. Tissu PME tertiaires, professions libérales, TPE artisans BTP, commerces. Axion-IA collabore avec toutes les structures locales.",
+    "Saint-Didier-au-Mont-d'Or (69), commune des monts d'Or en banlieue nord-ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position résidentielle prestigieuse en colline. Tissu PME tertiaires, professions libérales, TPE artisans BTP, commerces. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Didier-au-Mont-d'Or (69). Nous accompagnons tous types d'activités : PME tertiaires monts d'Or lyonnais, professions libérales, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Didier-au-Mont-d'Or (69). Nous accompagnons tous types d'activités : PME tertiaires monts d'Or lyonnais, professions libérales, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Didier-au-Mont-d'Or (69). Nous accompagnons tous types d'activités : PME tertiaires monts d'Or lyonnais, professions libérales, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Didier-au-Mont-d'Or (69). Nous accompagnons tous types d'activités : PME tertiaires monts d'Or lyonnais, professions libérales, TPE artisans BTP, commerçants, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires monts & professions libérales",
   ecosystemFr:
     "Saint-Didier-au-Mont-d'Or est intégrée à la Métropole de Lyon, dans les monts d'Or (collines boisées NO de Lyon). Position résidentielle prestigieuse. Tissu PME tertiaires, professions libérales haut de gamme, TPE artisanat BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const SAINT_DIDIER_AU_MONT_D_OR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Didier-au-Mont-d'Or et monts d'Or ?",
-      a: "Oui, Axion-IA intervient à Saint-Didier-au-Mont-d'Or et tous les monts d'Or lyonnais (Limonest, Collonges-au-Mont-d'Or, Saint-Cyr-au-Mont-d'Or). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Didier-au-Mont-d'Or et monts d'Or ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Didier-au-Mont-d'Or et tous les monts d'Or lyonnais (Limonest, Collonges-au-Mont-d'Or, Saint-Cyr-au-Mont-d'Or). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales desidériens ?",

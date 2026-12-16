@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EPERNON_COPY: VilleCopy = {
   pitchFr:
-    "Épernon (28), commune résidentielle d'Eure-et-Loir en vallée de la Drouette entre Chartres et Rambouillet, est un bourg attractif à proximité de l'Île-de-France. Tissu TPE/PME services, artisanat BTP, commerces de proximité, professions libérales et indépendants. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Épernon (28), commune résidentielle d'Eure-et-Loir en vallée de la Drouette entre Chartres et Rambouillet, est un bourg attractif à proximité de l'Île-de-France. Tissu TPE/PME services, artisanat BTP, commerces de proximité, professions libérales et indépendants. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Épernon (28), commune résidentielle d'Eure-et-Loir en vallée de la Drouette entre Chartres et Rambouillet, est un bourg attractif à proximité de l'Île-de-France. Tissu TPE/PME services, artisanat BTP, commerces de proximité, professions libérales et indépendants. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Épernon (28), commune résidentielle d'Eure-et-Loir en vallée de la Drouette entre Chartres et Rambouillet, est un bourg attractif à proximité de l'Île-de-France. Tissu TPE/PME services, artisanat BTP, commerces de proximité, professions libérales et indépendants. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épernon (28). Nous accompagnons tous types d'activités : TPE/PME services, artisans BTP, commerçants de proximité, professions libérales, indépendants et consultants de la vallée de la Drouette, porte de l'Île-de-France.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épernon (28). Nous accompagnons tous types d'activités : TPE/PME services, artisans BTP, commerçants de proximité, professions libérales, indépendants et consultants de la vallée de la Drouette, porte de l'Île-de-France.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épernon (28). Nous accompagnons tous types d'activités : TPE/PME services, artisans BTP, commerçants de proximité, professions libérales, indépendants et consultants de la vallée de la Drouette, porte de l'Île-de-France.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épernon (28). Nous accompagnons tous types d'activités : TPE/PME services, artisans BTP, commerçants de proximité, professions libérales, indépendants et consultants de la vallée de la Drouette, porte de l'Île-de-France.",
   seoHook: "conseil indépendants",
   ecosystemFr:
     "Épernon est un bourg résidentiel attractif de la vallée de la Drouette, à la lisière de l'Eure-et-Loir et des Yvelines, prisé pour sa proximité Paris-Montparnasse (gare TER 1h). L'économie locale repose sur les TPE/PME de services, artisans BTP, commerces de proximité, professions libérales et indépendants.",
@@ -48,8 +48,8 @@ export const EPERNON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Épernon et dans la vallée de la Drouette ?",
-      a: "Oui, Axion-IA intervient à Épernon et toute la vallée de la Drouette (Hanches, Gas, Saint-Martin-de-Nigelles). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Épernon et dans la vallée de la Drouette ?",
+      a: "Oui, Axion-IA.com intervient à Épernon et toute la vallée de la Drouette (Hanches, Gas, Saint-Martin-de-Nigelles). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professions libérales et indépendants d'Épernon ?",

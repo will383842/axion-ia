@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const SOISSONS_COPY: VilleCopy = {
   pitchFr:
-    "Soissons, sous-préfecture de l'Aisne célèbre pour sa cathédrale gothique et le vase de Soissons, vit aujourd'hui d'un tissu de TPE et de PME ancré dans l'agroalimentaire betteravier, le commerce et le BTP. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME pour automatiser sans recruter.",
+    "Soissons, sous-préfecture de l'Aisne célèbre pour sa cathédrale gothique et le vase de Soissons, vit aujourd'hui d'un tissu de TPE et de PME ancré dans l'agroalimentaire betteravier, le commerce et le BTP. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME pour automatiser sans recruter.",
   pitchEn:
-    "Soissons, sous-préfecture de l'Aisne célèbre pour sa cathédrale gothique et le vase de Soissons, vit aujourd'hui d'un tissu de TPE et de PME ancré dans l'agroalimentaire betteravier, le commerce et le BTP. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME pour automatiser sans recruter.",
+    "Soissons, sous-préfecture de l'Aisne célèbre pour sa cathédrale gothique et le vase de Soissons, vit aujourd'hui d'un tissu de TPE et de PME ancré dans l'agroalimentaire betteravier, le commerce et le BTP. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME pour automatiser sans recruter.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Soissons (02) et dans le sud de l'Aisne. Nous accompagnons en priorité les TPE puis les PME du bassin soissonnais : coopératives et industries de la filière sucre-betterave, commerces du centre historique, entreprises du BTP et de services. Audit, interventions et implémentation pour automatiser devis, relances et gestion administrative, avec des livrables documentés et zéro dépendance technique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Soissons (02) et dans le sud de l'Aisne. Nous accompagnons en priorité les TPE puis les PME du bassin soissonnais : coopératives et industries de la filière sucre-betterave, commerces du centre historique, entreprises du BTP et de services. Audit, interventions et implémentation pour automatiser devis, relances et gestion administrative, avec des livrables documentés et zéro dépendance technique imposée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Soissons (02) et dans le sud de l'Aisne. Nous accompagnons en priorité les TPE puis les PME du bassin soissonnais : coopératives et industries de la filière sucre-betterave, commerces du centre historique, entreprises du BTP et de services. Audit, interventions et implémentation pour automatiser devis, relances et gestion administrative, avec des livrables documentés et zéro dépendance technique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Soissons (02) et dans le sud de l'Aisne. Nous accompagnons en priorité les TPE puis les PME du bassin soissonnais : coopératives et industries de la filière sucre-betterave, commerces du centre historique, entreprises du BTP et de services. Audit, interventions et implémentation pour automatiser devis, relances et gestion administrative, avec des livrables documentés et zéro dépendance technique imposée.",
   seoHook: "agroalimentaire, commerce & BTP",
   ecosystemFr:
-    "Soissons, ville d'art et d'histoire dominée par sa cathédrale Saint-Gervais-Saint-Protais et marquée par la légende du vase de Soissons, est aussi un pôle agroalimentaire majeur de l'Aisne. La plaine betteravière environnante alimente sucreries et industries de transformation, autour desquelles gravitent de nombreuses TPE et PME : maintenance, transport, conseil, commerce. Le centre historique concentre commerces et professions libérales. Axion-IA y déploie des chantiers IA calibrés pour des entreprises ancrées dans le territoire, soucieuses d'efficacité plus que de gadgets.",
+    "Soissons, ville d'art et d'histoire dominée par sa cathédrale Saint-Gervais-Saint-Protais et marquée par la légende du vase de Soissons, est aussi un pôle agroalimentaire majeur de l'Aisne. La plaine betteravière environnante alimente sucreries et industries de transformation, autour desquelles gravitent de nombreuses TPE et PME : maintenance, transport, conseil, commerce. Le centre historique concentre commerces et professions libérales. Axion-IA.com y déploie des chantiers IA calibrés pour des entreprises ancrées dans le territoire, soucieuses d'efficacité plus que de gadgets.",
   ecosystemEn:
-    "Soissons, ville d'art et d'histoire dominée par sa cathédrale Saint-Gervais-Saint-Protais et marquée par la légende du vase de Soissons, est aussi un pôle agroalimentaire majeur de l'Aisne. La plaine betteravière environnante alimente sucreries et industries de transformation, autour desquelles gravitent de nombreuses TPE et PME : maintenance, transport, conseil, commerce. Le centre historique concentre commerces et professions libérales. Axion-IA y déploie des chantiers IA calibrés pour des entreprises ancrées dans le territoire, soucieuses d'efficacité plus que de gadgets.",
+    "Soissons, ville d'art et d'histoire dominée par sa cathédrale Saint-Gervais-Saint-Protais et marquée par la légende du vase de Soissons, est aussi un pôle agroalimentaire majeur de l'Aisne. La plaine betteravière environnante alimente sucreries et industries de transformation, autour desquelles gravitent de nombreuses TPE et PME : maintenance, transport, conseil, commerce. Le centre historique concentre commerces et professions libérales. Axion-IA.com y déploie des chantiers IA calibrés pour des entreprises ancrées dans le territoire, soucieuses d'efficacité plus que de gadgets.",
   distancesFr:
     "Gare de Soissons à liaison directe vers Paris-Gare du Nord via Crépy-en-Valois (environ 1h15). Gare TGV Haute-Picardie à 70 km. Aéroport de Paris-Charles-de-Gaulle à 90 km par l'A1. Reims à 60 km, Laon à 35 km, Compiègne à 40 km.",
   distancesEn:
@@ -53,7 +53,7 @@ export const SOISSONS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Soissons (02), l'économie réelle n'est pas celle d'un quartier d'affaires : c'est la filière sucre-betterave (Cristal Union, Tereos) sous pression marché en 2024-2025, la zone d'activités Le Plateau à Courmelles — 180 hectares, près de 580 salariés, labellisée site industriel clés en main par Territoires d'industrie — et un tissu de TPE/PME en logistique, plasturgie, commerce et maraîchage de la vallée de l'Aisne. Axion-IA conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces métiers concrets : prise de commande agroalimentaire, devis B2B de fournitures industrielles, suivi de tournées transport, vitrine du commerce du centre historique. Code sur mesure, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "À Soissons (02), l'économie réelle n'est pas celle d'un quartier d'affaires : c'est la filière sucre-betterave (Cristal Union, Tereos) sous pression marché en 2024-2025, la zone d'activités Le Plateau à Courmelles — 180 hectares, près de 580 salariés, labellisée site industriel clés en main par Territoires d'industrie — et un tissu de TPE/PME en logistique, plasturgie, commerce et maraîchage de la vallée de l'Aisne. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces métiers concrets : prise de commande agroalimentaire, devis B2B de fournitures industrielles, suivi de tournées transport, vitrine du commerce du centre historique. Code sur mesure, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
           "La filière betteravière soissonnaise (Cristal Union, Tereos) traverse une chute des prps du sucre d'environ 40 % et une rémunération betterave passée de 41,44 €/t à une fourchette 30-35 €/t : les coopératives et industries de transformation ont besoin de portails de suivi des contrats, des tonnages livrés et de la traçabilité — pas de gadgets, des outils qui sécurisent la marge.",
           "La ZA Le Plateau à Courmelles concentre des acteurs comme OREXAD (distribution de fournitures industrielles), HBS WICONA (laquage aluminium et logistique), HOUTCT (transport) ou BASTIDE (matériel médical) : autant de besoins e-commerce B2B, de configurateurs de devis et de suivi de livraison que nous savons bâtir avec un moteur IA de recherche produit et de génération de devis.",
@@ -84,7 +84,7 @@ export const SOISSONS_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests d'acceptation à Soissons, mise en production, formation de vos équipes et remise d'une documentation complète. Vous gardez la main sur le code, les contenus et les modèles — aucune dépendance technique imposée à Axion-IA.",
+              "Tests d'acceptation à Soissons, mise en production, formation de vos équipes et remise d'une documentation complète. Vous gardez la main sur le code, les contenus et les modèles — aucune dépendance technique imposée à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const SOISSONS_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le site ?",
-            a: "En Union européenne par défaut, dans le respect du RGPD : minimisation des données, traçabilité des traitements et conformité dès la conception. Vous restez propriétaire du code, des contenus et des modèles, sans verrou éditeur ni dépendance à Axion-IA.",
+            a: "En Union européenne par défaut, dans le respect du RGPD : minimisation des données, traçabilité des traitements et conformité dès la conception. Vous restez propriétaire du code, des contenus et des modèles, sans verrou éditeur ni dépendance à Axion-IA.com.",
           },
         ],
         guarantees:
           "Devis remis à partir de 24 à 48 h selon la complexité, après un kick-off à Soissons. Hébergement en Union européenne conforme RGPD, code et contenus livrés sans verrou éditeur : vous pouvez reprendre la maintenance en interne ou avec tout prestataire de l'Aisne. Nous couvrons l'ensemble de la chaîne — UX/UI, mobile, e-commerce multi-CMS et IA — et les cas d'usage sont ancrés dans le tissu réel du Soissonnais (sucre-betterave, ZA Le Plateau, plasturgie, commerce, maraîchage), jamais des modèles génériques recyclés.",
       },
       en: {
-        hero: "In Soissons (02), the real economy isn't a downtown business district: it's the sugar-beet supply chain (Cristal Union, Tereos) under market pressure in 2024-2025, the Le Plateau business park in Courmelles — 180 hectares, nearly 580 employees, certified a turnkey industrial site by France's Territoires d'industrie programme — and a fabric of micro-businesses and SMEs in logistics, plastics, retail and market gardening across the Aisne valley. Axion-IA designs AI-augmented websites and SaaS platforms for these concrete trades: agri-food order intake, B2B industrial-supply quoting, transport route tracking, and storefronts for the historic-centre retailers. Custom code, EU hosting under GDPR, zero vendor lock-in.",
+        hero: "In Soissons (02), the real economy isn't a downtown business district: it's the sugar-beet supply chain (Cristal Union, Tereos) under market pressure in 2024-2025, the Le Plateau business park in Courmelles — 180 hectares, nearly 580 employees, certified a turnkey industrial site by France's Territoires d'industrie programme — and a fabric of micro-businesses and SMEs in logistics, plastics, retail and market gardening across the Aisne valley. Axion-IA.com designs AI-augmented websites and SaaS platforms for these concrete trades: agri-food order intake, B2B industrial-supply quoting, transport route tracking, and storefronts for the historic-centre retailers. Custom code, EU hosting under GDPR, zero vendor lock-in.",
         whyHere: [
           "The Soissons beet sector (Cristal Union, Tereos) is weathering a roughly 40% drop in sugar prices and a beet price falling from €41.44/t toward a €30-35/t range: cooperatives and processing plants need portals to track contracts, delivered tonnage and traceability — no gadgets, tools that protect the margin.",
           "The Le Plateau park in Courmelles concentrates players such as OREXAD (industrial-supply distribution), HBS WICONA (aluminium lacquering and logistics), HOUTCT (transport) and BASTIDE (medical equipment): B2B e-commerce, quote configurators and delivery tracking that we build with an AI product-search and quote-generation engine.",
@@ -170,7 +170,7 @@ export const SOISSONS_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Acceptance tests in Soissons, production launch, team training and full documentation handover. You keep control of the code, content and models — no imposed technical dependency on Axion-IA.",
+              "Acceptance tests in Soissons, production launch, team training and full documentation handover. You keep control of the code, content and models — no imposed technical dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const SOISSONS_COPY: VilleCopy = {
           },
           {
             q: "Where are the data and site hosted?",
-            a: "In the European Union by default, under GDPR: data minimisation, processing traceability and compliance by design. You own the code, content and models, with no vendor lock-in or dependency on Axion-IA.",
+            a: "In the European Union by default, under GDPR: data minimisation, processing traceability and compliance by design. You own the code, content and models, with no vendor lock-in or dependency on Axion-IA.com.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const SOISSONS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Soissons ?",
-      a: "Oui. Axion-IA se déplace à Soissons et dans le sud de l'Aisne (Villers-Cotterêts, Crépy-en-Valois, Vic-sur-Aisne, Braine). Nos consultants seniors interviennent sur site ou en visio, selon vos contraintes logistiques.",
+      q: "Axion-IA.com intervient-il à Soissons ?",
+      a: "Oui. Axion-IA.com se déplace à Soissons et dans le sud de l'Aisne (Villers-Cotterêts, Crépy-en-Valois, Vic-sur-Aisne, Braine). Nos consultants seniors interviennent sur site ou en visio, selon vos contraintes logistiques.",
     },
     {
       q: "Accompagnez-vous la filière agroalimentaire de Soissons ?",

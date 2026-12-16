@@ -66,6 +66,7 @@ export function jourMoisHeure(iso: string): string {
 const LIBELLES_ACTION: Record<string, string> = {
   texte_modifie_par_axion: "Texte modifié par Axion-IA.com",
   apercu_accepte: "Aperçu accepté par la personne",
+  reprise_par_apporteur: "L'apporteur a repris sa page pendant la relecture",
   publication: "Mise en ligne",
   depublication: "Page retirée",
   refus: "Fiche refusée",

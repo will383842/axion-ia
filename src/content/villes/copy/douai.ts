@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DOUAI_COPY: VilleCopy = {
   pitchFr:
-    "Douai (59), ville du Nord à l'histoire industrielle marquée par le charbon, abrite l'usine automobile Renault et un pôle ferroviaire structurant (Alstom à proximité). Ancienne cité du Parlement de Flandre, son tissu mêle sous-traitance automobile et ferroviaire, logistique, TPE artisanales, commerces et services. Axion-IA accompagne en priorité les TPE puis les PME douaisiennes.",
+    "Douai (59), ville du Nord à l'histoire industrielle marquée par le charbon, abrite l'usine automobile Renault et un pôle ferroviaire structurant (Alstom à proximité). Ancienne cité du Parlement de Flandre, son tissu mêle sous-traitance automobile et ferroviaire, logistique, TPE artisanales, commerces et services. Axion-IA.com accompagne en priorité les TPE puis les PME douaisiennes.",
   pitchEn:
-    "Douai (59), ville du Nord à l'histoire industrielle marquée par le charbon, abrite l'usine automobile Renault et un pôle ferroviaire structurant (Alstom à proximité). Ancienne cité du Parlement de Flandre, son tissu mêle sous-traitance automobile et ferroviaire, logistique, TPE artisanales, commerces et services. Axion-IA accompagne en priorité les TPE puis les PME douaisiennes.",
+    "Douai (59), ville du Nord à l'histoire industrielle marquée par le charbon, abrite l'usine automobile Renault et un pôle ferroviaire structurant (Alstom à proximité). Ancienne cité du Parlement de Flandre, son tissu mêle sous-traitance automobile et ferroviaire, logistique, TPE artisanales, commerces et services. Axion-IA.com accompagne en priorité les TPE puis les PME douaisiennes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Douai (59) auprès des TPE en priorité, puis des PME : sous-traitance automobile gravitant autour de Renault, filière ferroviaire, logistique, artisans du BTP, commerces et services aux entreprises du Douaisis. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Douai (59) auprès des TPE en priorité, puis des PME : sous-traitance automobile gravitant autour de Renault, filière ferroviaire, logistique, artisans du BTP, commerces et services aux entreprises du Douaisis. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Douai (59) auprès des TPE en priorité, puis des PME : sous-traitance automobile gravitant autour de Renault, filière ferroviaire, logistique, artisans du BTP, commerces et services aux entreprises du Douaisis. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Douai (59) auprès des TPE en priorité, puis des PME : sous-traitance automobile gravitant autour de Renault, filière ferroviaire, logistique, artisans du BTP, commerces et services aux entreprises du Douaisis. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   seoHook: "automobile & ferroviaire douaisis",
   ecosystemFr:
     "Douai, ancien bassin minier reconverti, structure son économie autour de l'usine Renault et d'une forte filière ferroviaire (Alstom à proximité de Valenciennes). Le tissu local mêle PME de sous-traitance automobile et ferroviaire, logistique, TPE artisanales du bâtiment, commerces de centre historique et services aux entreprises. Bassin du Douaisis à savoir-faire industriel ancré.",
@@ -53,7 +53,7 @@ export const DOUAI_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Douai, l'économie tourne autour du pôle électrique Renault « Ampere ElectriCity » — l'usine de Lambres-lez-Douai (~2 800 salariés) qui sort la R5 E-TECH, la Mégane E-TECH, la Scénic E-TECH Electric et l'Alpine A290 (156 000 véhicules en 2025), épaulée par la plateforme logistique Goodman de 25 000 m² du parc de l'Ermitage. Autour gravitent une chaîne de sous-traitance automobile, les ~297 entreprises de la ZI de Douai-Dorignies (INEO, Eurofins, Veolia, Logista) sur les échangeurs A1/A21, la sous-traitance ferroviaire du bassin Alstom et les TPE de la cité judiciaire. Axion-IA conçoit à Douai des sites web et plateformes SaaS augmentés par l'IA pour cette industrie : portails fournisseurs, suivi logistique, catalogues techniques et outils métier connectés à vos process.",
+        hero: "À Douai, l'économie tourne autour du pôle électrique Renault « Ampere ElectriCity » — l'usine de Lambres-lez-Douai (~2 800 salariés) qui sort la R5 E-TECH, la Mégane E-TECH, la Scénic E-TECH Electric et l'Alpine A290 (156 000 véhicules en 2025), épaulée par la plateforme logistique Goodman de 25 000 m² du parc de l'Ermitage. Autour gravitent une chaîne de sous-traitance automobile, les ~297 entreprises de la ZI de Douai-Dorignies (INEO, Eurofins, Veolia, Logista) sur les échangeurs A1/A21, la sous-traitance ferroviaire du bassin Alstom et les TPE de la cité judiciaire. Axion-IA.com conçoit à Douai des sites web et plateformes SaaS augmentés par l'IA pour cette industrie : portails fournisseurs, suivi logistique, catalogues techniques et outils métier connectés à vos process.",
         whyHere: [
           "Le pôle VE Renault « Ampere ElectriCity » (Douai-Maubeuge-Ruitz) irrigue une chaîne de sous-traitance automobile qui a besoin de portails fournisseurs, de suivi de cadence et de catalogues de pièces en ligne fiables — pas de site vitrine générique.",
           "Les ~297 entreprises de la ZI de Douai-Dorignies (INEO Hauts-de-France, Eurofins, Veolia, Logista), sur les échangeurs A1/A21, gèrent des flux B2B qui se pilotent mieux avec des plateformes SaaS sur mesure qu'avec des tableurs.",
@@ -128,7 +128,7 @@ export const DOUAI_COPY: VilleCopy = {
           },
           {
             q: "Faites-vous le design (UX/UI) et le mobile, ou seulement la partie IA ?",
-            a: "Les deux. Nous prenons en charge l'UX/UI, le responsive mobile, l'e-commerce multi-CMS et les briques IA (chatbot RAG, recherche sémantique, agents). Un site Axion-IA est conçu pour être beau et utilisable autant qu'augmenté par l'IA.",
+            a: "Les deux. Nous prenons en charge l'UX/UI, le responsive mobile, l'e-commerce multi-CMS et les briques IA (chatbot RAG, recherche sémantique, agents). Un site Axion-IA.com est conçu pour être beau et utilisable autant qu'augmenté par l'IA.",
           },
           {
             q: "Où sont hébergées les données de notre site ou plateforme ?",
@@ -139,7 +139,7 @@ export const DOUAI_COPY: VilleCopy = {
           "Engagement contractuel sur le périmètre défini au cadrage à Douai. Devis à partir de 24-48 h selon la complexité, tarifs clairs sans devis opaque. Hébergement en UE par défaut et conformité RGPD, DPO sur demande. Code et plateforme vous appartiennent : zéro lock-in éditeur, transférable à tout intégrateur des Hauts-de-France ou repris par vos équipes après formation et remise de la documentation. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA — pas une seule de ces briques en moins.",
       },
       en: {
-        hero: "In Douai, the economy revolves around Renault's electric hub \"Ampere ElectriCity\" — the Lambres-lez-Douai plant (~2,800 staff) building the R5 E-TECH, Mégane E-TECH, Scénic E-TECH Electric and Alpine A290 (156,000 vehicles in 2025), backed by Goodman's 25,000 m² logistics platform at the Ermitage park. Around it gravitate an automotive supplier chain, the ~297 companies of the Douai-Dorignies industrial zone (INEO, Eurofins, Veolia, Logista) on the A1/A21 junctions, the rail-supply chain of the Alstom basin and the micro-businesses of the judicial city. In Douai, Axion-IA designs AI-augmented websites and SaaS platforms for this industry: supplier portals, logistics tracking, technical catalogues and business tools connected to your processes.",
+        hero: "In Douai, the economy revolves around Renault's electric hub \"Ampere ElectriCity\" — the Lambres-lez-Douai plant (~2,800 staff) building the R5 E-TECH, Mégane E-TECH, Scénic E-TECH Electric and Alpine A290 (156,000 vehicles in 2025), backed by Goodman's 25,000 m² logistics platform at the Ermitage park. Around it gravitate an automotive supplier chain, the ~297 companies of the Douai-Dorignies industrial zone (INEO, Eurofins, Veolia, Logista) on the A1/A21 junctions, the rail-supply chain of the Alstom basin and the micro-businesses of the judicial city. In Douai, Axion-IA.com designs AI-augmented websites and SaaS platforms for this industry: supplier portals, logistics tracking, technical catalogues and business tools connected to your processes.",
         whyHere: [
           'The Renault EV hub "Ampere ElectriCity" (Douai-Maubeuge-Ruitz) feeds an automotive supplier chain that needs supplier portals, cadence tracking and reliable online parts catalogues — not a generic brochure site.',
           "The ~297 companies of the Douai-Dorignies industrial zone (INEO Hauts-de-France, Eurofins, Veolia, Logista), on the A1/A21 junctions, run B2B flows better managed with bespoke SaaS platforms than with spreadsheets.",
@@ -214,7 +214,7 @@ export const DOUAI_COPY: VilleCopy = {
           },
           {
             q: "Do you handle design (UX/UI) and mobile, or only the AI part?",
-            a: "Both. We cover UX/UI, mobile responsive, multi-CMS e-commerce and the AI bricks (RAG chatbot, semantic search, agents). An Axion-IA site is built to be beautiful and usable as much as AI-augmented.",
+            a: "Both. We cover UX/UI, mobile responsive, multi-CMS e-commerce and the AI bricks (RAG chatbot, semantic search, agents). An Axion-IA.com site is built to be beautiful and usable as much as AI-augmented.",
           },
           {
             q: "Where is our site or platform data hosted?",
@@ -229,8 +229,8 @@ export const DOUAI_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Douai et dans le Douaisis ?",
-      a: "Oui, Axion-IA intervient à Douai et tout le Douaisis (Sin-le-Noble, Waziers, Cuincy, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Douai et dans le Douaisis ?",
+      a: "Oui, Axion-IA.com intervient à Douai et tout le Douaisis (Sin-le-Noble, Waziers, Cuincy, Lambres-lez-Douai). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous la sous-traitance automobile et ferroviaire ?",

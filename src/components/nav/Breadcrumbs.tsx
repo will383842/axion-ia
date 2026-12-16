@@ -88,7 +88,10 @@ export async function Breadcrumbs({ items, emitJsonLd = true, variante = "v1" }:
                     {item.label}
                   </span>
                 ) : (
-                  <Link href={item.href as never} className="hover:text-fg">
+                  <Link
+                    href={item.href as never}
+                    className="hover:text-fg -my-3.5 inline-flex min-h-11 min-w-11 items-center justify-center"
+                  >
                     {item.label}
                   </Link>
                 )}

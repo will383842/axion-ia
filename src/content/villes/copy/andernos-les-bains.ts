@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ANDERNOS_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Andernos-les-Bains (33), station balnéaire du nord du Bassin d'Arcachon, allie tourisme, ostréiculture, commerces saisonniers et tissu résidentiel actif. Axion-IA accompagne tout le tissu professionnel local : TPE ostréicoles, commerces touristiques, PME de services, artisans BTP et professions libérales du Bassin.",
+    "Andernos-les-Bains (33), station balnéaire du nord du Bassin d'Arcachon, allie tourisme, ostréiculture, commerces saisonniers et tissu résidentiel actif. Axion-IA.com accompagne tout le tissu professionnel local : TPE ostréicoles, commerces touristiques, PME de services, artisans BTP et professions libérales du Bassin.",
   pitchEn:
-    "Andernos-les-Bains (33), station balnéaire du nord du Bassin d'Arcachon, allie tourisme, ostréiculture, commerces saisonniers et tissu résidentiel actif. Axion-IA accompagne tout le tissu professionnel local : TPE ostréicoles, commerces touristiques, PME de services, artisans BTP et professions libérales du Bassin.",
+    "Andernos-les-Bains (33), station balnéaire du nord du Bassin d'Arcachon, allie tourisme, ostréiculture, commerces saisonniers et tissu résidentiel actif. Axion-IA.com accompagne tout le tissu professionnel local : TPE ostréicoles, commerces touristiques, PME de services, artisans BTP et professions libérales du Bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andernos-les-Bains (33). Nous accompagnons TPE et PME du Bassin d'Arcachon : ostréiculteurs, hébergeurs touristiques, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andernos-les-Bains (33). Nous accompagnons TPE et PME du Bassin d'Arcachon : ostréiculteurs, hébergeurs touristiques, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andernos-les-Bains (33). Nous accompagnons TPE et PME du Bassin d'Arcachon : ostréiculteurs, hébergeurs touristiques, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Andernos-les-Bains (33). Nous accompagnons TPE et PME du Bassin d'Arcachon : ostréiculteurs, hébergeurs touristiques, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
   seoHook: "station balnéaire",
   ecosystemFr:
     "Andernos-les-Bains est une station balnéaire du nord du Bassin d'Arcachon. Économie mixte : ostréiculture (port ostréicole actif), tourisme balnéaire, commerces saisonniers, artisanat BTP et professions libérales. Marché immobilier dynamique, population en croissance.",
@@ -48,8 +48,8 @@ export const ANDERNOS_LES_BAINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Andernos et sur le Bassin d'Arcachon ?",
-      a: "Oui, Axion-IA intervient à Andernos-les-Bains et sur tout le Bassin d'Arcachon (Arès, Lanton, Audenge, Biganos, Le Teich, Arcachon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Andernos et sur le Bassin d'Arcachon ?",
+      a: "Oui, Axion-IA.com intervient à Andernos-les-Bains et sur tout le Bassin d'Arcachon (Arès, Lanton, Audenge, Biganos, Le Teich, Arcachon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les ostréiculteurs du Bassin ?",

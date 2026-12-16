@@ -95,7 +95,6 @@ describe("allumé", () => {
       "3 actions concrètes",
       "Journée IA",
       "Diagnostic IA",
-      "45 minutes",
     ]) {
       expect(c).toContain(attendu);
     }

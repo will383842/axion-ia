@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ISTRES_COPY: VilleCopy = {
   pitchFr:
-    "Istres (13), ville des Bouches-du-Rhône au bord de l'étang de Berre, abrite la base aérienne 125 et son centre d'essais en vol, cœur de l'aéronautique militaire française. Son tissu mêle PME de sous-traitance aéro et défense, logistique du pourtour de l'étang, TPE artisanales, commerces et services. Axion-IA accompagne en priorité les TPE puis les PME istréennes.",
+    "Istres (13), ville des Bouches-du-Rhône au bord de l'étang de Berre, abrite la base aérienne 125 et son centre d'essais en vol, cœur de l'aéronautique militaire française. Son tissu mêle PME de sous-traitance aéro et défense, logistique du pourtour de l'étang, TPE artisanales, commerces et services. Axion-IA.com accompagne en priorité les TPE puis les PME istréennes.",
   pitchEn:
-    "Istres (13), ville des Bouches-du-Rhône au bord de l'étang de Berre, abrite la base aérienne 125 et son centre d'essais en vol, cœur de l'aéronautique militaire française. Son tissu mêle PME de sous-traitance aéro et défense, logistique du pourtour de l'étang, TPE artisanales, commerces et services. Axion-IA accompagne en priorité les TPE puis les PME istréennes.",
+    "Istres (13), ville des Bouches-du-Rhône au bord de l'étang de Berre, abrite la base aérienne 125 et son centre d'essais en vol, cœur de l'aéronautique militaire française. Son tissu mêle PME de sous-traitance aéro et défense, logistique du pourtour de l'étang, TPE artisanales, commerces et services. Axion-IA.com accompagne en priorité les TPE puis les PME istréennes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Istres (13) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique et défense gravitant autour de la base 125, logistique de l'étang de Berre, artisans du BTP, commerces et services aux entreprises. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Istres (13) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique et défense gravitant autour de la base 125, logistique de l'étang de Berre, artisans du BTP, commerces et services aux entreprises. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Istres (13) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique et défense gravitant autour de la base 125, logistique de l'étang de Berre, artisans du BTP, commerces et services aux entreprises. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Istres (13) auprès des TPE en priorité, puis des PME : sous-traitance aéronautique et défense gravitant autour de la base 125, logistique de l'étang de Berre, artisans du BTP, commerces et services aux entreprises. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   seoHook: "aéronautique défense & logistique",
   ecosystemFr:
     "Istres est structurée par la base aérienne 125 et son centre d'essais en vol, qui irriguent un écosystème de PME de sous-traitance aéronautique et défense. Le pourtour de l'étang de Berre concentre logistique et industrie, tandis que le centre-ville réunit commerces, artisans du BTP et services aux entreprises. Bassin à forte culture technique et industrielle.",
@@ -53,7 +53,7 @@ export const ISTRES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Istres, sur la rive nord de l'étang de Berre, l'économie tourne autour de la Base Aérienne 125 Istres-Le Tubé — plus grande base de l'Armée de l'air et de l'Espace, dotée de la plus longue piste d'Europe, du Centre d'essais en vol de la DGA et de la flotte d'A330 MRTT « Phénix » — et du Technopôle aéronautique Istres Jean Sarrail, où des sous-traitants de Dassault, Thales et Safran et le bombardier d'eau Fregate-F100 d'Hynaéro côtoient la logistique massifiée de la plateforme CLÉSUD. Axion-IA conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA — portails sous-traitance aéro-défense, suivi documentaire d'essais, traçabilité logistique — hébergés en UE, conformes RGPD, sans verrou éditeur.",
+        hero: "À Istres, sur la rive nord de l'étang de Berre, l'économie tourne autour de la Base Aérienne 125 Istres-Le Tubé — plus grande base de l'Armée de l'air et de l'Espace, dotée de la plus longue piste d'Europe, du Centre d'essais en vol de la DGA et de la flotte d'A330 MRTT « Phénix » — et du Technopôle aéronautique Istres Jean Sarrail, où des sous-traitants de Dassault, Thales et Safran et le bombardier d'eau Fregate-F100 d'Hynaéro côtoient la logistique massifiée de la plateforme CLÉSUD. Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA — portails sous-traitance aéro-défense, suivi documentaire d'essais, traçabilité logistique — hébergés en UE, conformes RGPD, sans verrou éditeur.",
         whyHere: [
           "Le tissu istréen est dominé par la sous-traitance aéronautique et défense gravitant autour de la BA 125 et du technopôle Jean Sarrail (7 entreprises, ~1 525 emplois, pôle SAFE) : nous construisons des portails clients industriels, des configurateurs de pièces et des espaces documentaires reliés à vos process qualité et à votre traçabilité dossier de navigabilité.",
           "La proximité du Centre d'essais en vol et des campagnes Dassault/Thales/Safran/DGA impose une gestion documentaire lourde : nous développons des plateformes de recherche sémantique sur comptes rendus d'essais, normes et fiches techniques, avec contrôle d'accès fin et journalisation.",
@@ -84,7 +84,7 @@ export const ISTRES_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos collaborateurs à l'administration du site et des outils IA, remise de la documentation, et plan de maintenance optionnel. Vous gardez la pleine maîtrise du code et des données — aucune dépendance Axion-IA imposée.",
+              "Formation de vos collaborateurs à l'administration du site et des outils IA, remise de la documentation, et plan de maintenance optionnel. Vous gardez la pleine maîtrise du code et des données — aucune dépendance Axion-IA.com imposée.",
           },
         ],
         pricing: [
@@ -136,10 +136,10 @@ export const ISTRES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites web et plateformes SaaS livrés à Istres sont hébergés dans l'Union européenne et conformes au RGPD, avec un soin particulier au cloisonnement des données sensibles pour les acteurs aéro-défense de la BA 125 et du technopôle Jean Sarrail. Vous restez propriétaire du code source et des données, sans verrou éditeur ni dépendance Axion-IA imposée : la solution est reprenable par vos équipes ou tout prestataire. Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis par écrit avant tout démarrage.",
+          "Tous nos sites web et plateformes SaaS livrés à Istres sont hébergés dans l'Union européenne et conformes au RGPD, avec un soin particulier au cloisonnement des données sensibles pour les acteurs aéro-défense de la BA 125 et du technopôle Jean Sarrail. Vous restez propriétaire du code source et des données, sans verrou éditeur ni dépendance Axion-IA.com imposée : la solution est reprenable par vos équipes ou tout prestataire. Devis remis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis par écrit avant tout démarrage.",
       },
       en: {
-        hero: "In Istres, on the northern shore of the Étang de Berre, the local economy revolves around Air Base 125 Istres-Le Tubé — the largest base of the French Air and Space Force, home to Europe's longest runway, the DGA flight-test centre and the A330 MRTT \"Phénix\" fleet — and the Istres Jean Sarrail aeronautics technopark, where subcontractors of Dassault, Thales and Safran and Hynaéro's Fregate-F100 water bomber sit alongside the massified logistics of the CLÉSUD platform. Axion-IA builds AI-augmented websites and SaaS platforms for these players — aero-defence subcontracting portals, flight-test document tracking, logistics traceability — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
+        hero: "In Istres, on the northern shore of the Étang de Berre, the local economy revolves around Air Base 125 Istres-Le Tubé — the largest base of the French Air and Space Force, home to Europe's longest runway, the DGA flight-test centre and the A330 MRTT \"Phénix\" fleet — and the Istres Jean Sarrail aeronautics technopark, where subcontractors of Dassault, Thales and Safran and Hynaéro's Fregate-F100 water bomber sit alongside the massified logistics of the CLÉSUD platform. Axion-IA.com builds AI-augmented websites and SaaS platforms for these players — aero-defence subcontracting portals, flight-test document tracking, logistics traceability — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "The Istres fabric is dominated by aeronautics and defence subcontracting around Air Base 125 and the Jean Sarrail technopark (7 companies, ~1,525 jobs, SAFE cluster): we build industrial client portals, parts configurators and document workspaces linked to your quality processes and airworthiness file traceability.",
           "Proximity to the flight-test centre and to Dassault/Thales/Safran/DGA campaigns means heavy document management: we develop semantic search platforms over test reports, standards and datasheets, with fine-grained access control and logging.",
@@ -170,7 +170,7 @@ export const ISTRES_COPY: VilleCopy = {
           {
             step: "Handover and autonomy",
             detail:
-              "Training your staff to administer the site and AI tools, documentation handover, and an optional maintenance plan. You keep full control of code and data — no imposed Axion-IA dependency.",
+              "Training your staff to administer the site and AI tools, documentation handover, and an optional maintenance plan. You keep full control of code and data — no imposed Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -222,15 +222,15 @@ export const ISTRES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "All websites and SaaS platforms we deliver in Istres are hosted in the European Union and GDPR-compliant, with particular care for the isolation of sensitive data for the aero-defence players of Air Base 125 and the Jean Sarrail technopark. You remain the owner of the source code and data, with no vendor lock-in or imposed Axion-IA dependency: the solution can be taken over by your teams or any provider. Quote issued from 24 to 48 hours depending on complexity, with scope and deliverables defined in writing before any start.",
+          "All websites and SaaS platforms we deliver in Istres are hosted in the European Union and GDPR-compliant, with particular care for the isolation of sensitive data for the aero-defence players of Air Base 125 and the Jean Sarrail technopark. You remain the owner of the source code and data, with no vendor lock-in or imposed Axion-IA.com dependency: the solution can be taken over by your teams or any provider. Quote issued from 24 to 48 hours depending on complexity, with scope and deliverables defined in writing before any start.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Istres et autour de l'étang de Berre ?",
-      a: "Oui, Axion-IA intervient à Istres et tout le pourtour de l'étang de Berre (Martigues, Fos-sur-Mer, Miramas, Saint-Mitre). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Istres et autour de l'étang de Berre ?",
+      a: "Oui, Axion-IA.com intervient à Istres et tout le pourtour de l'étang de Berre (Martigues, Fos-sur-Mer, Miramas, Saint-Mitre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous la sous-traitance aéronautique et défense ?",

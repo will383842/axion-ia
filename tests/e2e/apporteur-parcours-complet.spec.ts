@@ -267,13 +267,18 @@ test.describe("@apporteur parcours complet", () => {
         .getByLabel("Nom de l'entreprise", { exact: false })
         .first()
         .fill("Entreprise Fictive Exemple");
-      await page.locator('input[name="personneNom"]').fill("Dupont Fictif");
+      await page.locator('input[name="adresseRue"]').fill("12 rue des Lilas");
+      await page.locator('input[name="adresseCodePostal"]').fill("69003");
+      await page.locator('input[name="adresseVille"]').fill("Lyon");
+      await page.locator('input[name="personnePrenom"]').fill("Dupont");
+      await page.locator('input[name="personneNomFamille"]').fill("Fictif");
       await page.locator('input[name="personneFonction"]').fill("Directrice");
       await page.locator('input[name="personneEmail"]').fill("contact.fictif@exemple.invalid");
       await page.locator('input[name="personneTelephone"]').fill("0498765432");
       await page
         .locator('input[name="dateContact"]')
         .fill(new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(new Date()));
+      await page.locator('input[name="prevenue"]').check(); // lot 4 : case obligatoire
       await capture(page, "reservation-formulaire");
       await page.getByRole("button", { name: "Déclarer cette entreprise" }).click();
       await expect(page.getByText("Déclaration reçue")).toBeVisible({ timeout: 60_000 });

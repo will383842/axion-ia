@@ -249,9 +249,7 @@ export function OutilsCommunication({
                 checked={accord === a}
                 onChange={() => setAccord(a)}
               />
-              {a === "m"
-                ? "Apporteur d'affaires indépendant"
-                : "Apporteuse d'affaires indépendante"}
+              {a === "m" ? "Collaborateur Axion-IA.com" : "Collaboratrice Axion-IA.com"}
             </label>
           ))}
         </div>

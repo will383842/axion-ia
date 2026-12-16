@@ -67,7 +67,7 @@ import { reporterDepuisLeLien } from "./actions";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Déplacer votre rendez-vous · Axion-IA" },
+  title: { absolute: "Déplacer votre rendez-vous · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 

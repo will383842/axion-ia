@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const EPINAL_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Épinal, préfecture des Vosges et premier pôle économique et commercial du département. La ville s'est construite autour de la papeterie alimentée par la Moselle, de l'imagerie d'Épinal (1796) et d'une tradition textile héritée des industriels alsaciens installés après 1870. Aujourd'hui, le tissu local rassemble PME du bois, de l'imprimerie, du commerce, du tourisme et de la santé. Notre cabinet déploie des outils d'intelligence artificielle pragmatiques au service des dirigeants vosgiens.",
+    "Axion-IA.com accompagne les TPE et PME d'Épinal, préfecture des Vosges et premier pôle économique et commercial du département. La ville s'est construite autour de la papeterie alimentée par la Moselle, de l'imagerie d'Épinal (1796) et d'une tradition textile héritée des industriels alsaciens installés après 1870. Aujourd'hui, le tissu local rassemble PME du bois, de l'imprimerie, du commerce, du tourisme et de la santé. Notre cabinet déploie des outils d'intelligence artificielle pragmatiques au service des dirigeants vosgiens.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Épinal, préfecture des Vosges et premier pôle économique et commercial du département. La ville s'est construite autour de la papeterie alimentée par la Moselle, de l'imagerie d'Épinal (1796) et d'une tradition textile héritée des industriels alsaciens installés après 1870. Aujourd'hui, le tissu local rassemble PME du bois, de l'imprimerie, du commerce, du tourisme et de la santé. Notre cabinet déploie des outils d'intelligence artificielle pragmatiques au service des dirigeants vosgiens.",
+    "Axion-IA.com accompagne les TPE et PME d'Épinal, préfecture des Vosges et premier pôle économique et commercial du département. La ville s'est construite autour de la papeterie alimentée par la Moselle, de l'imagerie d'Épinal (1796) et d'une tradition textile héritée des industriels alsaciens installés après 1870. Aujourd'hui, le tissu local rassemble PME du bois, de l'imprimerie, du commerce, du tourisme et de la santé. Notre cabinet déploie des outils d'intelligence artificielle pragmatiques au service des dirigeants vosgiens.",
   directAnswerFr:
-    "À Épinal, Axion-IA propose aux TPE et PME vosgiennes des audits d'opportunités IA, des formations sur site et des implémentations en code custom adaptées au commerce de détail, à la filière bois-papier, au tourisme, à la santé et aux services. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures et à {{price:intervention-4h|flat}} pour une intervention. Williams et l'équipe se déplacent en français, avec un interlocuteur unique et un livrable concret pour chaque mission menée dans l'agglomération d'Épinal.",
+    "À Épinal, Axion-IA.com propose aux TPE et PME vosgiennes des audits d'opportunités IA, des formations sur site et des implémentations en code custom adaptées au commerce de détail, à la filière bois-papier, au tourisme, à la santé et aux services. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures et à {{price:intervention-4h|flat}} pour une intervention. Williams et l'équipe se déplacent en français, avec un interlocuteur unique et un livrable concret pour chaque mission menée dans l'agglomération d'Épinal.",
   directAnswerEn:
-    "À Épinal, Axion-IA propose aux TPE et PME vosgiennes des audits d'opportunités IA, des formations sur site et des implémentations en code custom adaptées au commerce de détail, à la filière bois-papier, au tourisme, à la santé et aux services. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures et à {{price:intervention-4h|flat}} pour une intervention. Williams et l'équipe se déplacent en français, avec un interlocuteur unique et un livrable concret pour chaque mission menée dans l'agglomération d'Épinal.",
+    "À Épinal, Axion-IA.com propose aux TPE et PME vosgiennes des audits d'opportunités IA, des formations sur site et des implémentations en code custom adaptées au commerce de détail, à la filière bois-papier, au tourisme, à la santé et aux services. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures et à {{price:intervention-4h|flat}} pour une intervention. Williams et l'équipe se déplacent en français, avec un interlocuteur unique et un livrable concret pour chaque mission menée dans l'agglomération d'Épinal.",
   seoHook: "commerce détail & transports terrestres",
   ecosystemFr:
     "Le tissu économique d'Épinal repose sur la papeterie historique (force motrice de la Moselle), l'imagerie d'Épinal toujours active depuis 1796, la filière bois caractéristique des Vosges, et un commerce de détail de centre-ville dynamique. L'Université de Lorraine y maintient un campus délocalisé qui alimente le bassin de compétences. La communauté d'agglomération d'Épinal regroupe une douzaine de communes, dont Golbey, Chantraine, Dinozé, Jeuxey et Thaon-les-Vosges, soit environ 60 000 habitants.",
@@ -52,7 +52,7 @@ export const EPINAL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises d'Épinal et de son agglomération, des TPE du centre-ville aux acteurs industriels de la zone INOVA 3000. Le tissu spinalien est singulier : la filière bois-papier en pleine bascule vers l'écologie industrielle (Norske Skog Golbey, la Green Valley et son Écoparc, Pavatex du groupe Soprema), la mécanique automobile avec l'usine de turbocompresseurs Garrett Motion à Thaon-les-Vosges, le pôle santé du Centre Hospitalier Émile Durkheim, et un commerce héritier de l'Imagerie d'Épinal (1796) qui doit aujourd'hui vendre en ligne. Nous livrons du code custom — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE et conforme RGPD, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises d'Épinal et de son agglomération, des TPE du centre-ville aux acteurs industriels de la zone INOVA 3000. Le tissu spinalien est singulier : la filière bois-papier en pleine bascule vers l'écologie industrielle (Norske Skog Golbey, la Green Valley et son Écoparc, Pavatex du groupe Soprema), la mécanique automobile avec l'usine de turbocompresseurs Garrett Motion à Thaon-les-Vosges, le pôle santé du Centre Hospitalier Émile Durkheim, et un commerce héritier de l'Imagerie d'Épinal (1796) qui doit aujourd'hui vendre en ligne. Nous livrons du code custom — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique — hébergé en UE et conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "La filière bois-papier vosgienne (~159 entreprises bois/meuble, plus de 2 000 emplois) et l'écosystème Green Valley autour de Norske Skog Golbey génèrent des besoins concrets : portails fournisseurs, configurateurs de panneaux et de bois d'œuvre, catalogues techniques interrogeables par IA pour des acteurs comme Pavatex ou la Forestière Docelloise.",
           "L'industrie mécanique de l'INOVA 3000, Garrett Motion en tête, et les sous-traitants de l'agglomération ont besoin d'extranets qualité, de documentation produit multilingue et de portails B2B intégrés à leurs ERP — des plateformes que nous développons en code custom plutôt qu'en thème générique.",
@@ -138,7 +138,7 @@ export const EPINAL_COPY: VilleCopy = {
           "Devis établi à partir de 24-48 h selon la complexité, périmètre et livrables définis avant signature. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception. Code custom livré et documenté : vous restez propriétaire de votre stack, maintenable en interne ou par tout intégrateur du Grand Est, sans verrou éditeur ni dépendance contractuelle imposée. Performances et accessibilité (Web Vitals, mobile-first) validées en recette avant mise en production.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Épinal and its agglomeration, from city-centre micro-businesses to the industrial players of the INOVA 3000 zone. The Épinal fabric is distinctive: a wood-and-paper sector shifting toward industrial ecology (Norske Skog Golbey, the Green Valley and its Écoparc, Pavatex of the Soprema group), automotive engineering with the Garrett Motion turbocharger plant in Thaon-les-Vosges, the healthcare hub of the Émile Durkheim hospital, and retail heir to the Imagerie d'Épinal (1796) that now needs to sell online. We deliver custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU and GDPR-compliant, with no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Épinal and its agglomeration, from city-centre micro-businesses to the industrial players of the INOVA 3000 zone. The Épinal fabric is distinctive: a wood-and-paper sector shifting toward industrial ecology (Norske Skog Golbey, the Green Valley and its Écoparc, Pavatex of the Soprema group), automotive engineering with the Garrett Motion turbocharger plant in Thaon-les-Vosges, the healthcare hub of the Émile Durkheim hospital, and retail heir to the Imagerie d'Épinal (1796) that now needs to sell online. We deliver custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search — hosted in the EU and GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "The Vosges wood-and-paper sector (~159 wood/furniture firms, over 2,000 jobs) and the Green Valley ecosystem around Norske Skog Golbey generate concrete needs: supplier portals, panel and timber configurators, AI-searchable technical catalogues for players like Pavatex or the Forestière Docelloise sawmill.",
           "The mechanical industry of INOVA 3000, led by Garrett Motion, and the agglomeration's subcontractors need quality extranets, multilingual product documentation and B2B portals integrated with their ERPs — platforms we build in custom code rather than off-the-shelf themes.",
@@ -228,27 +228,27 @@ export const EPINAL_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Épinal ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Épinal ?",
       a: "À Épinal, nos tarifs publics démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, {{price:intervention-4h|flat}} pour une intervention sur site et {{price:intervention-dirigeants|flat}} pour un accompagnement un-à-un dédié aux dirigeants de TPE et PME.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes autour d'Épinal ?",
+      q: "Axion-IA.com intervient-elle dans les communes autour d'Épinal ?",
       a: "Oui, nous couvrons l'agglomération d'Épinal et notamment Golbey, Chantraine, Dinozé, Jeuxey, Thaon-les-Vosges, Charmes et Remiremont, en déplacement sur site.",
     },
     {
-      q: "Quel est le délai d'intervention d'Axion-IA à Épinal ?",
-      a: "Williams et l'équipe Axion-IA se déplacent sur site à Épinal sous 5 jours ouvrés en moyenne après validation du devis, et plus rapidement pour les Audits Sur place de 4 heures.",
+      q: "Quel est le délai d'intervention d'Axion-IA.com à Épinal ?",
+      a: "Williams et l'équipe Axion-IA.com se déplacent sur site à Épinal sous 5 jours ouvrés en moyenne après validation du devis, et plus rapidement pour les Audits Sur place de 4 heures.",
     },
     {
-      q: "Comment Axion-IA assure la conformité RGPD à Épinal ?",
-      a: "Toutes nos missions à Épinal intègrent les exigences RGPD : hébergement européen, minimisation des données, registre des traitements et clauses contractuelles dédiées entre Axion-IA et le client vosgien.",
+      q: "Comment Axion-IA.com assure la conformité RGPD à Épinal ?",
+      a: "Toutes nos missions à Épinal intègrent les exigences RGPD : hébergement européen, minimisation des données, registre des traitements et clauses contractuelles dédiées entre Axion-IA.com et le client vosgien.",
     },
     {
       q: "Quels secteurs locaux servez-vous à Épinal ?",
       a: "Nous accompagnons en priorité les TPE et PME du commerce de détail, de la filière bois et papier, de l'imprimerie, du tourisme, de la santé et des services professionnels présents à Épinal et dans les Vosges.",
     },
     {
-      q: "Quels formats de formation propose Axion-IA à Épinal ?",
+      q: "Quels formats de formation propose Axion-IA.com à Épinal ?",
       a: "Nous proposons des formations IA sur site à Épinal et en distanciel, en demi-journées ou journées complètes, avec ateliers pratiques sur outils réels pour dirigeants et équipes opérationnelles.",
     },
   ],

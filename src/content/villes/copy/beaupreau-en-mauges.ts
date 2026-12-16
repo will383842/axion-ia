@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUPREAU_EN_MAUGES_COPY: VilleCopy = {
   pitchFr:
-    "Beaupréau-en-Mauges (49), commune nouvelle au cœur des Mauges, conjugue un héritage industriel chaussure-textile, un solide tissu agroalimentaire et de nombreuses TPE et PME familiales d'artisanat, de transformation et de commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME mauclésiennes, plus rarement les ETI, pour déployer une IA opérationnelle qui sert les métiers de terrain sans complexité inutile ni dépendance technique.",
+    "Beaupréau-en-Mauges (49), commune nouvelle au cœur des Mauges, conjugue un héritage industriel chaussure-textile, un solide tissu agroalimentaire et de nombreuses TPE et PME familiales d'artisanat, de transformation et de commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME mauclésiennes, plus rarement les ETI, pour déployer une IA opérationnelle qui sert les métiers de terrain sans complexité inutile ni dépendance technique.",
   pitchEn:
-    "Beaupréau-en-Mauges (49), commune nouvelle au cœur des Mauges, conjugue un héritage industriel chaussure-textile, un solide tissu agroalimentaire et de nombreuses TPE et PME familiales d'artisanat, de transformation et de commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME mauclésiennes, plus rarement les ETI, pour déployer une IA opérationnelle qui sert les métiers de terrain sans complexité inutile ni dépendance technique.",
+    "Beaupréau-en-Mauges (49), commune nouvelle au cœur des Mauges, conjugue un héritage industriel chaussure-textile, un solide tissu agroalimentaire et de nombreuses TPE et PME familiales d'artisanat, de transformation et de commerce. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME mauclésiennes, plus rarement les ETI, pour déployer une IA opérationnelle qui sert les métiers de terrain sans complexité inutile ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaupréau-en-Mauges (49) auprès des TPE et PME des Mauges : ateliers chaussure et textile, agroalimentaire, artisanat, industrie et commerce. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaupréau-en-Mauges (49) auprès des TPE et PME des Mauges : ateliers chaussure et textile, agroalimentaire, artisanat, industrie et commerce. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaupréau-en-Mauges (49) auprès des TPE et PME des Mauges : ateliers chaussure et textile, agroalimentaire, artisanat, industrie et commerce. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaupréau-en-Mauges (49) auprès des TPE et PME des Mauges : ateliers chaussure et textile, agroalimentaire, artisanat, industrie et commerce. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "chaussure-textile & agroalimentaire",
   ecosystemFr:
     "Beaupréau-en-Mauges, commune nouvelle issue de la fusion de plusieurs bourgs des Mauges, s'appuie sur un héritage industriel chaussure et textile reconverti, un agroalimentaire dynamique et de petites industries familiales. Les zones d'activité locales accueillent des TPE et PME de transformation, de mécanique, de logistique et de commerce. Ce tissu rural-industriel, dense et tourné vers l'export régional, constitue un terrain idéal pour une IA appliquée à la production, à la qualité et à la gestion.",
@@ -53,7 +53,7 @@ export const BEAUPREAU_EN_MAUGES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Beaupréau-en-Mauges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, catalogues B2B, e-commerce, chatbot RAG ancré sur vos fiches produits, recherche sémantique, agents et automatisations. Pensé pour une économie mauclésienne née de la chaussure et du textile — la mémoire d'Éram et d'Humeau-Beaupréau, façonniers depuis cinq générations — désormais portée par un agroalimentaire dense et une myriade de TPE et PME familiales d'artisanat, de mécanique et de transformation sur les ZA Anjou Actiparc, la Grande Lande et Èvre et Loire. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Beaupréau, itérations à distance — à 30 min de Cholet et 45 min d'Angers.",
+        hero: "Axion-IA.com conçoit et augmente à Beaupréau-en-Mauges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, catalogues B2B, e-commerce, chatbot RAG ancré sur vos fiches produits, recherche sémantique, agents et automatisations. Pensé pour une économie mauclésienne née de la chaussure et du textile — la mémoire d'Éram et d'Humeau-Beaupréau, façonniers depuis cinq générations — désormais portée par un agroalimentaire dense et une myriade de TPE et PME familiales d'artisanat, de mécanique et de transformation sur les ZA Anjou Actiparc, la Grande Lande et Èvre et Loire. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Beaupréau, itérations à distance — à 30 min de Cholet et 45 min d'Angers.",
         whyHere: [
           "Héritage chaussure et textile reconverti, encore vivant avec Éram et Humeau-Beaupréau (120 ans, cinq générations de façonniers) : pour les ateliers et sous-traitants cuir-textile des Mauges, on bâtit des catalogues B2B en ligne, des configurateurs de commandes et des moteurs de devis automatisés qui valorisent le savoir-faire sans alourdir l'atelier.",
           "Agroalimentaire dense et tourné vers l'export régional — près de trente unités de transformation recensées dans la commune nouvelle : nos plateformes intègrent traçabilité, fiches produits enrichies et recherche sémantique multilingue, calibrées pour les transformateurs et négociants des Mauges qui vendent au-delà du Choletais.",
@@ -110,7 +110,7 @@ export const BEAUPREAU_EN_MAUGES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux du Choletais et des Mauges : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux du Choletais et des Mauges : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const BEAUPREAU_EN_MAUGES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de commandes. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Solution transférable à tout prestataire des Pays de la Loire ou reprise en interne par vos équipes à Beaupréau.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Beaupréau-en-Mauges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, catalogues B2B, e-commerce, chatbot RAG ancré sur vos fiches produits, recherche sémantique, agents et automatisations. Pensé pour une économie mauclésienne née de la chaussure et du textile — la mémoire d'Éram et d'Humeau-Beaupréau, façonniers depuis cinq générations — désormais portée par un agroalimentaire dense et une myriade de TPE et PME familiales d'artisanat, de mécanique et de transformation sur les ZA Anjou Actiparc, la Grande Lande et Èvre et Loire. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Beaupréau, itérations à distance — à 30 min de Cholet et 45 min d'Angers.",
+        hero: "Axion-IA.com conçoit et augmente à Beaupréau-en-Mauges des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, catalogues B2B, e-commerce, chatbot RAG ancré sur vos fiches produits, recherche sémantique, agents et automatisations. Pensé pour une économie mauclésienne née de la chaussure et du textile — la mémoire d'Éram et d'Humeau-Beaupréau, façonniers depuis cinq générations — désormais portée par un agroalimentaire dense et une myriade de TPE et PME familiales d'artisanat, de mécanique et de transformation sur les ZA Anjou Actiparc, la Grande Lande et Èvre et Loire. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Beaupréau, itérations à distance — à 30 min de Cholet et 45 min d'Angers.",
         whyHere: [
           "Héritage chaussure et textile reconverti, encore vivant avec Éram et Humeau-Beaupréau (120 ans, cinq générations de façonniers) : pour les ateliers et sous-traitants cuir-textile des Mauges, on bâtit des catalogues B2B en ligne, des configurateurs de commandes et des moteurs de devis automatisés qui valorisent le savoir-faire sans alourdir l'atelier.",
           "Agroalimentaire dense et tourné vers l'export régional — près de trente unités de transformation recensées dans la commune nouvelle : nos plateformes intègrent traçabilité, fiches produits enrichies et recherche sémantique multilingue, calibrées pour les transformateurs et négociants des Mauges qui vendent au-delà du Choletais.",
@@ -196,7 +196,7 @@ export const BEAUPREAU_EN_MAUGES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux du Choletais et des Mauges : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux du Choletais et des Mauges : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const BEAUPREAU_EN_MAUGES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beaupréau-en-Mauges ?",
-      a: "Oui, Axion-IA intervient à Beaupréau-en-Mauges et dans les Mauges (Cholet, Chemillé, Montrevault, Sèvremoine). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
+      q: "Axion-IA.com intervient-il à Beaupréau-en-Mauges ?",
+      a: "Oui, Axion-IA.com intervient à Beaupréau-en-Mauges et dans les Mauges (Cholet, Chemillé, Montrevault, Sèvremoine). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Beaupréau-en-Mauges ?",
@@ -245,7 +245,7 @@ export const BEAUPREAU_EN_MAUGES_COPY: VilleCopy = {
       a: "Pour les ateliers textile et chaussure : automatisation des devis et du planning, assistance à la conception, gestion des stocks et catalogues en ligne enrichis par l'IA, sans toucher au savoir-faire.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
       a: "Non. Nous priorisons les TPE puis les PME des Mauges ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {

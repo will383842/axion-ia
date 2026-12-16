@@ -19,6 +19,14 @@ vi.mock("@/lib/email/templates/apporteur-demarrage", () => ({
   VARIABLES_DU_GABARIT: { "apporteur-kbis-a-deposer": ["{prenom}"] },
   texteParDefautEnVariables: () => "Texte",
 }));
+vi.mock("@/features/apporteurs-reseau/modeles-changement-adresse", () => ({
+  lireApercusChangementAdresse: async () => [{ gabarit: "apporteur-email-change" }],
+}));
+vi.mock("@/components/admin/apporteurs/modeles/ModelesChangementAdresse", () => ({
+  ModelesChangementAdresse: ({ apercus }: { apercus: unknown[] }) => (
+    <p>{apercus.length} e-mails du changement d&apos;adresse (texte fixe)</p>
+  ),
+}));
 vi.mock("@/server/email/outbox-policy", () => ({ libelleTemplateEmail: () => "Kbis" }));
 
 import Page from "../page";
@@ -32,6 +40,12 @@ describe("Modèles d'e-mails (page)", () => {
     const el = await Page({ params: Promise.resolve({ adminPrefix: "x" }) });
     const html = renderToStaticMarkup(el as ReactElement);
     expect(html).toContain("1 modèles");
+  });
+  it("montre aussi les e-mails du changement d'adresse, en lecture seule", async () => {
+    const el = await Page({ params: Promise.resolve({ adminPrefix: "x" }) });
+    expect(renderToStaticMarkup(el as ReactElement)).toContain(
+      "1 e-mails du changement d&#x27;adresse (texte fixe)",
+    );
   });
   it("refuse un rôle qui ne peut pas contresigner", async () => {
     h.role = "responsable_qualite";

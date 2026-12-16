@@ -87,6 +87,8 @@ const COPY = {
     // moitié du défaut : un bouton qui annonce autre chose que ce qu'il ouvre.
     next: "Pour les sujets urgents (intervention sous 7 jours), réservez directement un appel avec nous.",
     cta: "Réserver un appel",
+    // Lot L3b : un accusé automatique tombe parfois dans les indésirables.
+    indesirables: "Si vous ne voyez pas notre réponse, vérifiez vos indésirables.",
     // Ajout du 2026-11-06 (ordre de Will) : le formulaire accepte n'importe quelle
     // adresse ; si quelqu'un a saisi celle d'un tiers, ce tiers sait quoi faire.
     pasVous:
@@ -99,6 +101,7 @@ const COPY = {
     body: "Your message has arrived. We will get back to you.",
     next: "For urgent topics (session within 7 days), book a call with us directly.",
     cta: "Book a call",
+    indesirables: "If you do not see our reply, please check your spam folder.",
     pasVous:
       "If you did not send this message, please ignore it or reply to us: we will erase your data.",
     refRow: (id: string) => `Reference: ${id}`,
@@ -161,6 +164,7 @@ export function ContactConfirmedEmail({
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {t.refRow(p.submissionId)}
       </Text>
+      <Text style={emailStyles.paragraphStyle}>{t.indesirables}</Text>
       <Text style={emailStyles.paragraphStyle}>
         {salutation(p, locale)}
         <br />

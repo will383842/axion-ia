@@ -51,6 +51,7 @@ export async function BlocAmeliorationTextes({
                   name="pageMoisUsd"
                   step="0.1"
                   min="0.1"
+                  max="10"
                   defaultValue={donnees.pageMoisUsd}
                 />
               </label>
@@ -61,6 +62,7 @@ export async function BlocAmeliorationTextes({
                   name="moisUsd"
                   step="0.1"
                   min="0.1"
+                  max="1000"
                   defaultValue={donnees.moisUsd}
                 />
               </label>
@@ -106,12 +108,13 @@ export async function lireAmeliorationsDesFiches(
     const lignes = await prisma.teamPageAmelioration.findMany({
       where: { memberId: { in: ids } },
       orderBy: { creeLe: "desc" },
-      select: { memberId: true, etat: true, coutUsd: true, creeLe: true },
+      select: { memberId: true, nature: true, etat: true, coutUsd: true, creeLe: true },
     });
     const debut = debutDuMoisParis(maintenant);
     for (const l of lignes) {
       const s = sortie[l.memberId]!;
-      if (s.etat === null) s.etat = l.etat;
+      // L'analyse locale (lot 8) n'est pas l'état de la rédaction : son coût compte, son état non.
+      if (s.etat === null && l.nature !== "analyse_locale") s.etat = l.etat;
       if (l.creeLe >= debut) s.coutMois += Number(l.coutUsd);
     }
   } catch {

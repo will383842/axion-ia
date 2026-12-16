@@ -13,13 +13,19 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { decryptPii } from "@/lib/pii-crypto";
+import { envoyerEmailPageRefusee } from "@/features/apporteurs-reseau/envois";
 import { NOTE_PREUVE_MIN, champsFicheSchema, idSchema } from "@/lib/equipe/console/schemas";
 import {
   MESSAGE_PHOTO_A_VALIDER,
   photoBloquePublication,
 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
-import { refusMiseEnLigne } from "@/server/equipe/publier";
+import {
+  adresseContientLaVilleNonConsentie,
+  MESSAGE_SLUG_VILLE_NON_CONSENTIE,
+  refusMiseEnLigne,
+} from "@/server/equipe/publier";
 import { lireEtatExamen, refusExamen } from "@/server/equipe/examen/refus";
 
 import {
@@ -160,6 +166,10 @@ export async function validerEtPublier(
   }
   const refusEnLigne = refusMiseEnLigne(p.m);
   if (refusEnLigne) return { ok: false, erreur: refusEnLigne };
+  // B1 : même garde que `publierFicheEquipe`, AVANT toute écriture (pas de `modifierCollaborateur` puis refus).
+  if (adresseContientLaVilleNonConsentie(p.m)) {
+    return { ok: false, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
+  }
   // RED-4i : même refus que `publierFicheEquipe` (une seule source), AVANT toute écriture.
   const refusDeLExamen = refusExamen(await lireEtatExamen(p.id));
   if (refusDeLExamen) return { ok: false, erreur: refusDeLExamen };
@@ -203,11 +213,45 @@ export async function refuserFiche(
     });
     if (r.count !== 1) return false;
     await tx.teamMemberEvent.create({
-      data: { memberId: p.id, action: "refus", actor: p.admin.userId, details: { note: texte } },
+      data: {
+        memberId: p.id,
+        action: "refus",
+        actor: p.admin.userId,
+        details: { note: texte, envoyeALaPersonne: true },
+      },
     });
     return true;
   });
   if (!ok) return { ok: false, erreur: "La fiche a changé entre-temps, rechargez la page." };
   await clore(p.id, "refusee", texte);
+  await prevenirApporteurDuRefus(p.m, texte);
   return { ok: true };
+}
+
+/**
+ * Fiche liée à un apporteur : UN e-mail « Votre page : elle n'a pas été retenue en l'état », avec le mot de
+ * l'administrateur. Sans apporteur (fiche de la console) : rien ne part. La décision est prise : un échec d'envoi
+ * ne la défait pas (le journal d'envoi le montre). Clé d'idempotence : la fiche et sa version refusée.
+ */
+async function prevenirApporteurDuRefus(m: Fiche, note: string): Promise<void> {
+  const apporteurId = m.apporteurReseauId;
+  if (!apporteurId) return;
+  try {
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { email: true },
+    });
+    const adresse = a ? (decryptPii(a.email)?.trim() ?? "") : "";
+    if (!adresse) return;
+    await envoyerEmailPageRefusee({
+      apporteurId,
+      memberId: m.id,
+      destinataire: adresse,
+      prenom: m.firstName,
+      note,
+      refuseLe: m.updatedAt,
+    });
+  } catch {
+    /* la décision est prise */
+  }
 }

@@ -4,7 +4,7 @@
  *
  * Fusion 2026-06-01 (Will) — calqué sur `AuditWhyAudit` (template /audit) :
  * bande de preuves + opposition « tout refaire de zéro » ❌ vs « la méthode
- * Axion-IA » ✅ (carte mise en avant). Message : on greffe l'IA sur votre
+ * Axion-IA.com » ✅ (carte mise en avant). Message : on greffe l'IA sur votre
  * existant — ou on construit IA-native — sans payer une refonte à l'aveugle.
  *
  * Server Component pur, zéro JS (budget Web Vitals). FR canonique — EN = miroir
@@ -46,7 +46,7 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
     { icon: Workflow, label: isFr ? "Du widget à la plateforme" : "From widget to platform" },
   ];
 
-  // « Tout refaire de zéro » — le coût de l'impasse (voix Axion-IA).
+  // « Tout refaire de zéro » — le coût de l'impasse (voix Axion-IA.com).
   const risks: ReadonlyArray<Pick<Row, "title" | "sub">> = [
     {
       title: isFr ? "Des mois de refonte" : "Months of rebuild",
@@ -68,7 +68,7 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
     },
   ];
 
-  // « La méthode Axion-IA » — ce qu'on verrouille (voix Axion-IA).
+  // « La méthode Axion-IA.com » — ce qu'on verrouille (voix Axion-IA.com).
   const wins: ReadonlyArray<Row> = [
     {
       icon: Bot,
@@ -190,7 +190,7 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
         })}
       </ul>
 
-      {/* Opposition visuelle — « tout refaire » ❌ vs « Axion-IA » ✅ */}
+      {/* Opposition visuelle — « tout refaire » ❌ vs « Axion-IA.com » ✅ */}
       <div className="relative mx-auto grid max-w-4xl gap-5 lg:grid-cols-2 lg:gap-6">
         <div
           aria-hidden="true"
@@ -228,7 +228,7 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
           </ul>
         </div>
 
-        {/* Colonne CHAUDE — la méthode Axion-IA */}
+        {/* Colonne CHAUDE — la méthode Axion-IA.com */}
         <div className="border-terracotta bg-paper shadow-card relative rounded-3xl border-2 p-5 sm:p-6">
           <span className="bg-terracotta text-mocha-fg absolute -top-3 right-6 rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.14em] uppercase">
             {isFr ? "La méthode Axion-IA.com" : "The Axion-IA.com method"}

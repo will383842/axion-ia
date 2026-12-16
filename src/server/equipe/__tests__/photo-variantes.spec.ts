@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
+import { urlLicenceDesImages } from "@/lib/licence-images";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({
@@ -207,4 +208,26 @@ describe("purges", () => {
     ecriture.impl = vrai;
     expect(readdirSync(pub)).toHaveLength(avant);
   }, 60_000);
+});
+
+describe("XMP des variantes publiques", () => {
+  it("relu dans le WebP et l'AVIF produits, avec et sans logo", async () => {
+    const t = await traiterPhoto(await source());
+    if (!t.ok) throw new Error("photo refusée");
+    expect(t.variantes.length).toBe(12);
+    for (const v of t.variantes) {
+      const nom = v.nom("a".repeat(32));
+      const meta = await sharp(v.octets).metadata();
+      expect(meta.xmp, nom).toBeDefined();
+      const xmp = meta.xmp!.toString("utf8");
+      expect(xmp, nom).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+      expect(xmp, nom).toContain("© Axion-IA.com");
+      expect(xmp, nom).toContain("réutilisation sur demande");
+      expect(xmp, nom).toContain(
+        `<xmpRights:WebStatement>${urlLicenceDesImages()}</xmpRights:WebStatement>`,
+      );
+      expect(xmp, nom).toContain("<plus:LicensorURL>");
+      expect(xmp, nom).toContain("/fr/contact</plus:LicensorURL>");
+    }
+  }, 120_000);
 });

@@ -3,6 +3,8 @@
  * de refus, la forme de la preuve. Module sans import serveur.
  */
 
+import { MESSAGE_SIGNATURE_EMPRUNT } from "../emprunt/message-signature";
+
 /** La case de l'acceptation, mot pour mot. */
 export const CASE_AVENANT_PAGE = {
   cle: "avenant_page_lu_accepte",
@@ -14,7 +16,12 @@ export const PHRASE_FACULTATIF_AVENANT_PAGE =
   "Cet avenant est facultatif. Ne pas l'accepter n'a aucune conséquence : votre page reste en ligne et votre contrat ne change pas.";
 
 export type RefusAvenantPage =
-  "non_eligible" | "rien_a_accepter" | "case" | "texte_modifie" | "statut_final";
+  | "non_eligible"
+  | "rien_a_accepter"
+  | "case"
+  | "texte_modifie"
+  | "statut_final"
+  | "signature_emprunt";
 
 export const LIBELLE_REFUS_AVENANT_PAGE: Readonly<Record<RefusAvenantPage, string>> = {
   non_eligible: "Cet avenant n'est plus disponible pour votre contrat.",
@@ -23,6 +30,8 @@ export const LIBELLE_REFUS_AVENANT_PAGE: Readonly<Record<RefusAvenantPage, strin
   texte_modifie:
     "Le texte de l'avenant a été mis à jour depuis l'affichage de cette page. Rechargez la page, relisez-le, puis acceptez.",
   statut_final: "Vous avez déjà répondu à cet avenant.",
+  // « Voir en tant que » sur un apporteur réel (décision de Will, N1, 2026-12-11).
+  signature_emprunt: MESSAGE_SIGNATURE_EMPRUNT,
 };
 
 /** La preuve d'acceptation rangée dans `team_page_avenants.preuve` (IP hachée, navigateur, case, empreintes). */

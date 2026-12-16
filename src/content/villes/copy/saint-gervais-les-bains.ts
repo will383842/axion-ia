@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GERVAIS_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Gervais-les-Bains (74), station thermale et de ski au pied du Mont-Blanc en Haute-Savoie, conjugue tourisme quatre saisons et thermalisme. Tissu TPE hôtellerie-restauration, PME tourisme et bien-être, commerces saisonniers, professions libérales et prestataires montagne. Axion-IA y déploie son expertise pour toutes les organisations du Val Montjoie.",
+    "Saint-Gervais-les-Bains (74), station thermale et de ski au pied du Mont-Blanc en Haute-Savoie, conjugue tourisme quatre saisons et thermalisme. Tissu TPE hôtellerie-restauration, PME tourisme et bien-être, commerces saisonniers, professions libérales et prestataires montagne. Axion-IA.com y déploie son expertise pour toutes les organisations du Val Montjoie.",
   pitchEn:
-    "Saint-Gervais-les-Bains (74), station thermale et de ski au pied du Mont-Blanc en Haute-Savoie, conjugue tourisme quatre saisons et thermalisme. Tissu TPE hôtellerie-restauration, PME tourisme et bien-être, commerces saisonniers, professions libérales et prestataires montagne. Axion-IA y déploie son expertise pour toutes les organisations du Val Montjoie.",
+    "Saint-Gervais-les-Bains (74), station thermale et de ski au pied du Mont-Blanc en Haute-Savoie, conjugue tourisme quatre saisons et thermalisme. Tissu TPE hôtellerie-restauration, PME tourisme et bien-être, commerces saisonniers, professions libérales et prestataires montagne. Axion-IA.com y déploie son expertise pour toutes les organisations du Val Montjoie.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gervais-les-Bains (74). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration, PME tourisme et thermalisme, commerces saisonniers, indépendants, professions libérales et prestataires montagne du Val Montjoie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gervais-les-Bains (74). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration, PME tourisme et thermalisme, commerces saisonniers, indépendants, professions libérales et prestataires montagne du Val Montjoie.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gervais-les-Bains (74). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration, PME tourisme et thermalisme, commerces saisonniers, indépendants, professions libérales et prestataires montagne du Val Montjoie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Gervais-les-Bains (74). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration, PME tourisme et thermalisme, commerces saisonniers, indépendants, professions libérales et prestataires montagne du Val Montjoie.",
   seoHook: "station thermale",
   ecosystemFr:
     "Saint-Gervais-les-Bains est une station thermale et de ski réputée au pied du Mont-Blanc, dans le Val Montjoie. Économie portée par le tourisme quatre saisons, le thermalisme (Thermes du Fayet), le tramway du Mont-Blanc et les remontées mécaniques. TPE hôtellerie-restauration, PME tourisme, commerces, professions libérales et prestataires montagne.",
@@ -48,8 +48,8 @@ export const SAINT_GERVAIS_LES_BAINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Gervais-les-Bains et au Val Montjoie ?",
-      a: "Oui, Axion-IA intervient à Saint-Gervais-les-Bains et dans tout le Val Montjoie (Les Contamines-Montjoie, Megève, Combloux, Passy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Gervais-les-Bains et au Val Montjoie ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Gervais-les-Bains et dans tout le Val Montjoie (Les Contamines-Montjoie, Megève, Combloux, Passy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA à Saint-Gervais-les-Bains ?",

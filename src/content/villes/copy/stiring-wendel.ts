@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const STIRING_WENDEL_COPY: VilleCopy = {
   pitchFr:
-    "Stiring-Wendel (57), commune frontalière de 10 956 habitants en Moselle dans l'agglomération de Sarrebruck-Forbach, est ancrée dans l'héritage du bassin houiller lorrain et limitrophe de la Sarre allemande. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces, artisanat, services. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Stiring-Wendel (57), commune frontalière de 10 956 habitants en Moselle dans l'agglomération de Sarrebruck-Forbach, est ancrée dans l'héritage du bassin houiller lorrain et limitrophe de la Sarre allemande. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces, artisanat, services. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Stiring-Wendel (57), commune frontalière de 10 956 habitants en Moselle dans l'agglomération de Sarrebruck-Forbach, est ancrée dans l'héritage du bassin houiller lorrain et limitrophe de la Sarre allemande. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces, artisanat, services. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Stiring-Wendel (57), commune frontalière de 10 956 habitants en Moselle dans l'agglomération de Sarrebruck-Forbach, est ancrée dans l'héritage du bassin houiller lorrain et limitrophe de la Sarre allemande. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces, artisanat, services. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Stiring-Wendel (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie et logistique transfrontalière, artisans, commerces de proximité, professions de services et acteurs du bassin Sarrebruck-Forbach.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Stiring-Wendel (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie et logistique transfrontalière, artisans, commerces de proximité, professions de services et acteurs du bassin Sarrebruck-Forbach.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Stiring-Wendel (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie et logistique transfrontalière, artisans, commerces de proximité, professions de services et acteurs du bassin Sarrebruck-Forbach.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Stiring-Wendel (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie et logistique transfrontalière, artisans, commerces de proximité, professions de services et acteurs du bassin Sarrebruck-Forbach.",
   ecosystemFr:
     "Stiring-Wendel est une commune frontalière du bassin houiller lorrain dans l'agglomération de Sarrebruck-Forbach, limitrophe de l'Allemagne. Tissu TPE/PME industrie reconvertie, logistique transfrontalière, commerces de proximité, artisanat, services aux entreprises et particuliers.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const STIRING_WENDEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Stiring-Wendel ?",
-      a: "Oui, Axion-IA intervient à Stiring-Wendel et dans l'agglomération Sarrebruck-Forbach (Forbach, Petite-Rosselle, Behren-lès-Forbach).",
+      q: "Axion-IA.com intervient-il à Stiring-Wendel ?",
+      a: "Oui, Axion-IA.com intervient à Stiring-Wendel et dans l'agglomération Sarrebruck-Forbach (Forbach, Petite-Rosselle, Behren-lès-Forbach).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME industrielles et logistiques ?",

@@ -22,7 +22,7 @@
  * module ne renvoie rien).
  */
 
-import { imagePartageRapatriee } from "@/content/og-blog-manifest";
+import { urlIllustrationArticle } from "@/lib/seo/illustration-article";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 
 /** Ce qu'une source d'article sait de ses images, sans supposer de backend. */
@@ -40,6 +40,8 @@ export interface SourcesImageArticle {
    * étape et le comportement est celui d'avant le rapatriement.
    */
   readonly slug?: string | null;
+  /** Slug de catégorie : choisit l'illustration de rubrique de l'image de partage. */
+  readonly categorySlug?: string | null;
 }
 
 /**
@@ -89,29 +91,12 @@ export function resoudreImagePartageArticle(
     };
   }
 
-  // 2. L'image rapatriée, si elle existe. C'est la hero de l'article recadrée
-  //    en 1200×675 et servie depuis notre domaine — donc au-dessus du seuil
-  //    LinkedIn, et sans dépendance à un tiers. Ses dimensions sont connues par
-  //    construction : le script vérifie chaque fichier produit avant de
-  //    l'inscrire au manifeste.
-  const rapatriee = sources.slug ? imagePartageRapatriee(sources.slug) : null;
-  if (rapatriee) {
-    return {
-      ogImage: absolutiser(rapatriee, origine),
-      ogImageWidth: OG_IMAGE_LARGEUR,
-      ogImageHeight: OG_IMAGE_HAUTEUR,
-    };
-  }
-
-  // 3. À défaut, la hero de l'article. Ses dimensions ne sont pas connues ici
-  //    — les heros Unsplash hotlinkées sont servies en 1080 de large, pas en
-  //    1200 (mesuré le 2026-08-17). On ne déclare donc rien.
-  const hero = sources.featuredImage?.trim();
-  if (hero) {
-    return { ogImage: absolutiser(hero, origine) };
-  }
-
-  // 4. Rien de propre à l'article : `buildProductMetadata` posera la carte
-  //    `/api/og`, dont les dimensions, elles, sont connues.
-  return {};
+  // 2. Sinon l'illustration verte de la rubrique, servie depuis notre domaine en 1200×675
+  //    (dimensions connues par construction). Plus de hero Unsplash hotlinkée ni d'image
+  //    rapatriée : `og-blog-manifest.ts` n'est plus lu (retrait 30 jours après la bascule).
+  return {
+    ogImage: absolutiser(urlIllustrationArticle(sources.categorySlug), origine),
+    ogImageWidth: OG_IMAGE_LARGEUR,
+    ogImageHeight: OG_IMAGE_HAUTEUR,
+  };
 }

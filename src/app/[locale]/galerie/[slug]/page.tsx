@@ -110,7 +110,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     // G2 (D1) — `<title>` propre : ni doublon, ni suffixe de gabarit. `absolute`
-    // évite le `template: "%s · Axion-IA"` du layout, qui rallongeait le titre
+    // évite le `template: "%s · Axion-IA.com"` du layout, qui rallongeait le titre
     // au-delà des ~60 signes utiles.
     title: { absolute: cleanImageTitle(tr.metaTitle ?? tr.title) },
     description: tr.metaDescription ?? tr.caption ?? tr.alt,

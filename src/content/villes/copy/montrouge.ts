@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTROUGE_COPY: VilleCopy = {
   pitchFr:
-    "Montrouge (92), commune de 46 324 habitants au sud-ouest de Paris, limitrophe du 14ᵉ arrondissement. Densité 22 379 hab/km² sur 2,07 km², desservie par M4 (Mairie de Montrouge, Barbara) et M13 (Châtillon-Montrouge). Siège social du Crédit Agricole SA, présence d'Orange et de nombreuses ETI, PME et TPE tertiaires. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne dirigeants TPE, gérants PME et cabinets libéraux du Grand Paris avec des solutions IA codées sur mesure.",
+    "Montrouge (92), commune de 46 324 habitants au sud-ouest de Paris, limitrophe du 14ᵉ arrondissement. Densité 22 379 hab/km² sur 2,07 km², desservie par M4 (Mairie de Montrouge, Barbara) et M13 (Châtillon-Montrouge). Siège social du Crédit Agricole SA, présence d'Orange et de nombreuses ETI, PME et TPE tertiaires. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne dirigeants TPE, gérants PME et cabinets libéraux du Grand Paris avec des solutions IA codées sur mesure.",
   pitchEn:
-    "Montrouge (92), commune de 46 324 habitants au sud-ouest de Paris, limitrophe du 14ᵉ arrondissement. Densité 22 379 hab/km² sur 2,07 km², desservie par M4 (Mairie de Montrouge, Barbara) et M13 (Châtillon-Montrouge). Siège social du Crédit Agricole SA, présence d'Orange et de nombreuses ETI, PME et TPE tertiaires. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne dirigeants TPE, gérants PME et cabinets libéraux du Grand Paris avec des solutions IA codées sur mesure.",
+    "Montrouge (92), commune de 46 324 habitants au sud-ouest de Paris, limitrophe du 14ᵉ arrondissement. Densité 22 379 hab/km² sur 2,07 km², desservie par M4 (Mairie de Montrouge, Barbara) et M13 (Châtillon-Montrouge). Siège social du Crédit Agricole SA, présence d'Orange et de nombreuses ETI, PME et TPE tertiaires. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne dirigeants TPE, gérants PME et cabinets libéraux du Grand Paris avec des solutions IA codées sur mesure.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Montrouge (92) pour accompagner TPE, PME et professions libérales. Présence directe à Montrouge : nous intervenons chez les commerçants, agences de services, cabinets libéraux et PME tertiaires du sud du Grand Paris, incluant Arcueil, Bagneux, Châtillon, Gentilly et Malakoff limitrophes. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Montrouge (92) pour accompagner TPE, PME et professions libérales. Présence directe à Montrouge : nous intervenons chez les commerçants, agences de services, cabinets libéraux et PME tertiaires du sud du Grand Paris, incluant Arcueil, Bagneux, Châtillon, Gentilly et Malakoff limitrophes. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Montrouge (92) pour accompagner TPE, PME et professions libérales. Présence directe à Montrouge : nous intervenons chez les commerçants, agences de services, cabinets libéraux et PME tertiaires du sud du Grand Paris, incluant Arcueil, Bagneux, Châtillon, Gentilly et Malakoff limitrophes. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Montrouge (92) pour accompagner TPE, PME et professions libérales. Présence directe à Montrouge : nous intervenons chez les commerçants, agences de services, cabinets libéraux et PME tertiaires du sud du Grand Paris, incluant Arcueil, Bagneux, Châtillon, Gentilly et Malakoff limitrophes. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
   seoHook: "TPE & PME tertiaires · sud Grand Paris",
   ecosystemFr:
     "Montrouge est une commune dense (46 324 hab. sur 2,07 km²) des Hauts-de-Seine, sud-ouest de Paris, limitrophe du 14ᵉ arrondissement, d'Arcueil, Bagneux, Châtillon, Gentilly et Malakoff. Métropole du Grand Paris depuis 2016. Tissu économique riche : siège social du Crédit Agricole SA (Évergreen Campus), siège historique d'Orange (Bridge Campus à Châtillon-Montrouge), nombreuses agences de services, cabinets de conseil, TPE commerce et professions libérales. Desserte exceptionnelle métro M4 (terminus Mairie de Montrouge depuis 2013, prolongement Bagneux 2022) et M13 (Châtillon-Montrouge), tramway T6 à proximité.",
@@ -49,7 +49,7 @@ export const MONTROUGE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Montrouge concentre sur 2,07 km² une densité de sièges sociaux rare en première couronne : le Campus Évergreen du Crédit Agricole SA (8 ha, ~12 000 salariés, bâtiments Aqua, Terra, Eole, Lumen, Silvae), STMicroelectronics, Edenred France (siège relocalisé rue François Ory début 2025), Bayard Presse et Chronopost, aux côtés de la startup green-cloud Qarnot Computing et d'un tissu de ~9 434 entreprises dont 76 % de tertiaire. Axion-IA conçoit à Montrouge des sites web et plateformes SaaS augmentés par l'IA — du portail métier des directions Évergreen au site e-commerce des commerçants du centre-ville — en code sur mesure, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "Montrouge concentre sur 2,07 km² une densité de sièges sociaux rare en première couronne : le Campus Évergreen du Crédit Agricole SA (8 ha, ~12 000 salariés, bâtiments Aqua, Terra, Eole, Lumen, Silvae), STMicroelectronics, Edenred France (siège relocalisé rue François Ory début 2025), Bayard Presse et Chronopost, aux côtés de la startup green-cloud Qarnot Computing et d'un tissu de ~9 434 entreprises dont 76 % de tertiaire. Axion-IA.com conçoit à Montrouge des sites web et plateformes SaaS augmentés par l'IA — du portail métier des directions Évergreen au site e-commerce des commerçants du centre-ville — en code sur mesure, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
           "La proximité immédiate du Campus Évergreen du Crédit Agricole SA et de directions bancaires/assurance impose un niveau de rigueur élevé : nos plateformes SaaS pour ce tissu intègrent authentification forte, traçabilité et hébergement souverain UE — adaptés aux contraintes de confidentialité des données financières montrougiennes.",
           "Montrouge mêle éditeurs et médias (Bayard Presse, rue Barbès), industriels (STMicroelectronics), titres-services (Edenred France, rue François Ory) et green IT (Qarnot Computing) : nous construisons des portails, espaces abonnés, configurateurs et chatbots RAG calibrés sur chacun de ces métiers, pas un template générique recyclé.",
@@ -128,14 +128,14 @@ export const MONTROUGE_COPY: VilleCopy = {
           },
           {
             q: "Le code et les modèles IA restent-ils notre propriété ?",
-            a: "Oui, intégralement. Code sur mesure, modèles et documentation runbook vous appartiennent et sont transférables à tout prestataire d'Île-de-France ou repris par vos équipes. Pas de no-code verrouillé, pas de SaaS éditeur propriétaire imposé, pas de dépendance contractuelle à Axion-IA après la mise en ligne.",
+            a: "Oui, intégralement. Code sur mesure, modèles et documentation runbook vous appartiennent et sont transférables à tout prestataire d'Île-de-France ou repris par vos équipes. Pas de no-code verrouillé, pas de SaaS éditeur propriétaire imposé, pas de dépendance contractuelle à Axion-IA.com après la mise en ligne.",
           },
         ],
         guarantees:
           "Engagement contractuel sur le périmètre fixé à la signature, avec devis à partir de 24-48 h selon la complexité. UX/UI desktop et mobile, e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et briques IA (chatbot RAG, search sémantique, agents) sont tous dans notre champ. Hébergement en UE par défaut, conformité RGPD, DPA sur demande — adapté à un territoire dense en données sensibles (banque Évergreen, éditeurs, titres-services). Le code et les modèles restent votre propriété, sans verrou éditeur : votre plateforme est maintenable en interne ou par tout intégrateur d'Île-de-France après la mise en ligne.",
       },
       en: {
-        hero: "Montrouge packs a rare density of corporate headquarters into 2.07 km²: Crédit Agricole SA's Évergreen Campus (8 ha, ~12,000 staff, buildings Aqua, Terra, Eole, Lumen, Silvae), STMicroelectronics, Edenred France (HQ relocated to rue François Ory in early 2025), Bayard Presse and Chronopost, alongside green-cloud startup Qarnot Computing and a fabric of ~9,434 businesses, 76% of them services. In Montrouge, Axion-IA builds AI-augmented websites and SaaS platforms — from business portals for the Évergreen directorates to e-commerce sites for town-centre retailers — in custom code, EU/GDPR hosting, with no vendor lock-in.",
+        hero: "Montrouge packs a rare density of corporate headquarters into 2.07 km²: Crédit Agricole SA's Évergreen Campus (8 ha, ~12,000 staff, buildings Aqua, Terra, Eole, Lumen, Silvae), STMicroelectronics, Edenred France (HQ relocated to rue François Ory in early 2025), Bayard Presse and Chronopost, alongside green-cloud startup Qarnot Computing and a fabric of ~9,434 businesses, 76% of them services. In Montrouge, Axion-IA.com builds AI-augmented websites and SaaS platforms — from business portals for the Évergreen directorates to e-commerce sites for town-centre retailers — in custom code, EU/GDPR hosting, with no vendor lock-in.",
         whyHere: [
           "The immediate proximity of Crédit Agricole SA's Évergreen Campus and of banking/insurance directorates demands a high level of rigour: our SaaS platforms for this fabric embed strong authentication, traceability and sovereign EU hosting — fit for the confidentiality constraints around Montrouge's financial data.",
           "Montrouge blends publishers and media (Bayard Presse, rue Barbès), industrials (STMicroelectronics), employee-benefits (Edenred France, rue François Ory) and green IT (Qarnot Computing): we build portals, subscriber areas, configurators and RAG chatbots calibrated to each of these trades, not a recycled generic template.",
@@ -206,7 +206,7 @@ export const MONTROUGE_COPY: VilleCopy = {
           },
           {
             q: "Do you work on site in Montrouge and the neighbouring communes?",
-            a: "Yes. Axion-IA works anywhere in France, on site or remotely. Kick-off and acceptance can happen on site in Montrouge — Évergreen district, rue Barbès, town centre — as well as in Paris 14th, Arcueil, Bagneux, Châtillon, Gentilly and Malakoff. Development iterations run hybrid on-site/remote.",
+            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely. Kick-off and acceptance can happen on site in Montrouge — Évergreen district, rue Barbès, town centre — as well as in Paris 14th, Arcueil, Bagneux, Châtillon, Gentilly and Malakoff. Development iterations run hybrid on-site/remote.",
           },
           {
             q: "How long for a website or SaaS platform quote in Montrouge?",
@@ -214,7 +214,7 @@ export const MONTROUGE_COPY: VilleCopy = {
           },
           {
             q: "Do the code and AI models remain our property?",
-            a: "Yes, entirely. Custom code, models and runbook documentation belong to you and are transferable to any Île-de-France provider or taken over by your teams. No locked no-code, no imposed proprietary vendor SaaS, no contractual dependency on Axion-IA after go-live.",
+            a: "Yes, entirely. Custom code, models and runbook documentation belong to you and are transferable to any Île-de-France provider or taken over by your teams. No locked no-code, no imposed proprietary vendor SaaS, no contractual dependency on Axion-IA.com after go-live.",
           },
         ],
         guarantees:
@@ -225,11 +225,11 @@ export const MONTROUGE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montrouge ?",
-      a: "Oui, Axion-IA intervient à Montrouge et dans tout le sud du Grand Paris. Nous nous déplaçons aussi à Arcueil, Bagneux, Châtillon, Gentilly et Malakoff, communes limitrophes.",
+      q: "Axion-IA.com intervient-il à Montrouge ?",
+      a: "Oui, Axion-IA.com intervient à Montrouge et dans tout le sud du Grand Paris. Nous nous déplaçons aussi à Arcueil, Bagneux, Châtillon, Gentilly et Malakoff, communes limitrophes.",
     },
     {
-      q: "Quels sont les tarifs Axion-IA à Montrouge ?",
+      q: "Quels sont les tarifs Axion-IA.com à Montrouge ?",
       a: "Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, formation collective sur site à {{price:intervention-4h|flat}}, Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Pas de devis opaque.",
     },
     {
@@ -237,15 +237,15 @@ export const MONTROUGE_COPY: VilleCopy = {
       a: "Nous nous déplaçons sur site à Montrouge sous 5 jours ouvrés pour démarrer une mission. L'Audit sur place 4 h est planifiable en moins d'une semaine. Les implémentations IA s'étalent généralement sur 4 à 8 semaines selon le périmètre fonctionnel.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD à Montrouge ?",
+      q: "Axion-IA.com respecte-t-il le RGPD à Montrouge ?",
       a: "Oui. Toutes nos interventions à Montrouge sont conformes RGPD : hébergement EU, registre des traitements, DPA contractuel. Particulièrement adapté à un écosystème dense en services financiers, télécoms et cabinets de conseil où la confidentialité données est critique.",
     },
     {
-      q: "Quels secteurs Axion-IA accompagne à Montrouge ?",
+      q: "Quels secteurs Axion-IA.com accompagne à Montrouge ?",
       a: "Cœur de cible à Montrouge : TPE commerce et restauration de proximité, PME tertiaires (conseil, services aux entreprises), professions libérales (droit, comptabilité, santé), structures gravitant autour de l'écosystème financier et télécoms local.",
     },
     {
-      q: "Faut-il être basé à Montrouge pour travailler avec Axion-IA ?",
+      q: "Faut-il être basé à Montrouge pour travailler avec Axion-IA.com ?",
       a: "Non. Nous intervenons aussi à Paris 14ᵉ, Arcueil, Bagneux, Châtillon, Gentilly, Malakoff et sur l'ensemble du Grand Paris. Coaching 1-to-1 disponible en visio si vous préférez le distanciel.",
     },
   ],

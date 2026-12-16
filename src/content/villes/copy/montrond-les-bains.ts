@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTROND_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Montrond-les-Bains (42), commune de la plaine du Forez dans la Loire, est une station thermale historique (sources thermales, casino). Tissu thermal et hôtelier, PME tertiaires, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA y conduit ses missions auprès des entreprises locales foréziennes.",
+    "Montrond-les-Bains (42), commune de la plaine du Forez dans la Loire, est une station thermale historique (sources thermales, casino). Tissu thermal et hôtelier, PME tertiaires, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA.com y conduit ses missions auprès des entreprises locales foréziennes.",
   pitchEn:
-    "Montrond-les-Bains (42), commune de la plaine du Forez dans la Loire, est une station thermale historique (sources thermales, casino). Tissu thermal et hôtelier, PME tertiaires, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA y conduit ses missions auprès des entreprises locales foréziennes.",
+    "Montrond-les-Bains (42), commune de la plaine du Forez dans la Loire, est une station thermale historique (sources thermales, casino). Tissu thermal et hôtelier, PME tertiaires, TPE artisans BTP, commerces, agriculture périphérique. Axion-IA.com y conduit ses missions auprès des entreprises locales foréziennes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montrond-les-Bains (42). Nous accompagnons tous types d'activités : acteurs thermalisme et hôtellerie (sources thermales, casino), PME tertiaires Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs périphériques et services aux entreprises foréziennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montrond-les-Bains (42). Nous accompagnons tous types d'activités : acteurs thermalisme et hôtellerie (sources thermales, casino), PME tertiaires Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs périphériques et services aux entreprises foréziennes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montrond-les-Bains (42). Nous accompagnons tous types d'activités : acteurs thermalisme et hôtellerie (sources thermales, casino), PME tertiaires Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs périphériques et services aux entreprises foréziennes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montrond-les-Bains (42). Nous accompagnons tous types d'activités : acteurs thermalisme et hôtellerie (sources thermales, casino), PME tertiaires Loire Forez Agglo, TPE artisans BTP, commerçants, agriculteurs périphériques et services aux entreprises foréziennes.",
   seoHook: "thermalisme casino & hôtellerie cure",
   ecosystemFr:
     "Montrond-les-Bains est une station thermale historique de la plaine du Forez, dotée de sources thermales et d'un casino. Tissu thermal et hôtelier (établissement thermal, hôtels de cure, casino), PME tertiaires et services, TPE artisanat BTP, agriculture périphérique. Intégrée à Loire Forez Agglo.",
@@ -48,7 +48,7 @@ export const MONTROND_LES_BAINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montrond-les-Bains et plaine Forez ?",
+      q: "Axion-IA.com intervient-il à Montrond-les-Bains et plaine Forez ?",
       a: "Oui. Nous intervenons à Montrond-les-Bains et dans toute la plaine du Forez (Saint-Galmier, Andrézieux-Bouthéon, Sury-le-Comtal, Feurs), sur le territoire de Loire Forez Agglo.",
     },
     {
@@ -64,7 +64,7 @@ export const MONTROND_LES_BAINS_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Montrond-les-Bains, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, classification photos.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Montrond-les-Bains ?",
+      q: "Comment se déroule une mission Axion-IA.com à Montrond-les-Bains ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

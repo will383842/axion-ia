@@ -28,6 +28,7 @@ import {
 // échecs (module pur partagé avec la reprise automatique) : permet de voir d'un
 // coup d'œil ce que la reprise relancera seule et ce qui demande une intervention.
 import { classifyFailure } from "@/server/content-gen/recovery/failure-classifier";
+import { lireJour } from "@/server/content-gen/shared/jobs-period";
 import { formatDateFr } from "@/lib/format-date-fr";
 import { listTemplates } from "@/server/actions/content-gen/templates";
 import { libelleInstructionIA } from "@/components/admin/content-gen/template-labels";
@@ -51,8 +52,14 @@ import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 const STATUSES: ReadonlyArray<ContentGenJobStatus> = [
   "queued",
   "running",
+  // Journal complet : les étapes intermédiaires et « approuvé » manquaient au
+  // filtre, impossible d'isoler un job coincé à l'une de ces étapes.
+  "generating_text",
+  "generating_image",
+  "running_qa",
   "quality_improving",
   "needs_review",
+  "approved",
   "publishing",
   "published",
   "failed",
@@ -91,6 +98,9 @@ export async function JobsListV2({
   searchParams: sp,
 }: Props): Promise<React.ReactElement> {
   const page = sp["page"] ? parseInt(sp["page"], 10) : 1;
+  // Une date invalide est ignorée plutôt que de casser la page.
+  const dateDebut = lireJour(sp["dateDebut"]) ? sp["dateDebut"] : undefined;
+  const dateFin = lireJour(sp["dateFin"]) ? sp["dateFin"] : undefined;
   // Fix 2026-08-15 (E3) — `deletableCount` alimente la confirmation chiffrée de
   // la suppression définitive (l'admin doit retaper ce nombre exact).
   const [result, templates, deletableCount] = await Promise.all([
@@ -101,6 +111,8 @@ export async function JobsListV2({
       ...(sp["serviceSector"] ? { serviceSector: sp["serviceSector"] as ServiceSector } : {}),
       ...(sp["anchorVilleSlug"] ? { anchorVilleSlug: sp["anchorVilleSlug"] } : {}),
       ...(sp["search"] ? { search: sp["search"] } : {}),
+      ...(dateDebut ? { dateDebut } : {}),
+      ...(dateFin ? { dateFin } : {}),
       page,
     }),
     listTemplates({ isActive: true }),
@@ -313,6 +325,30 @@ export async function JobsListV2({
               </select>
             </div>
             <div className="admin-field">
+              <label htmlFor="dateDebut" className="admin-label">
+                Du
+              </label>
+              <input
+                id="dateDebut"
+                name="dateDebut"
+                type="date"
+                defaultValue={sp["dateDebut"] ?? ""}
+                className="admin-input"
+              />
+            </div>
+            <div className="admin-field">
+              <label htmlFor="dateFin" className="admin-label">
+                Au (inclus)
+              </label>
+              <input
+                id="dateFin"
+                name="dateFin"
+                type="date"
+                defaultValue={sp["dateFin"] ?? ""}
+                className="admin-input"
+              />
+            </div>
+            <div className="admin-field">
               <label htmlFor="templateId" className="admin-label">
                 Instruction IA
               </label>
@@ -406,6 +442,8 @@ export async function JobsListV2({
             serviceSector: sp["serviceSector"],
             anchorVilleSlug: sp["anchorVilleSlug"],
             search: sp["search"],
+            dateDebut: sp["dateDebut"],
+            dateFin: sp["dateFin"],
           }}
         />
       </AdminCard>

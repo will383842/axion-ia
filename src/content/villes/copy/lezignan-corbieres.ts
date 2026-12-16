@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LEZIGNAN_CORBIERES_COPY: VilleCopy = {
   pitchFr:
-    "Lézignan-Corbières (11), commune au coeur des Corbières dans l'Aude, est un pôle viticole et commercial majeur du département. Tissu TPE artisans, PME viticoles et caves coopératives, commerces et zones d'activités, agriculture (vigne, olivier), logistique. Axion-IA opère pour toutes les structures économiques de la commune du bassin lézignanais et des Corbières.",
+    "Lézignan-Corbières (11), commune au coeur des Corbières dans l'Aude, est un pôle viticole et commercial majeur du département. Tissu TPE artisans, PME viticoles et caves coopératives, commerces et zones d'activités, agriculture (vigne, olivier), logistique. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin lézignanais et des Corbières.",
   pitchEn:
-    "Lézignan-Corbières (11), commune au coeur des Corbières dans l'Aude, est un pôle viticole et commercial majeur du département. Tissu TPE artisans, PME viticoles et caves coopératives, commerces et zones d'activités, agriculture (vigne, olivier), logistique. Axion-IA opère pour toutes les structures économiques de la commune du bassin lézignanais et des Corbières.",
+    "Lézignan-Corbières (11), commune au coeur des Corbières dans l'Aude, est un pôle viticole et commercial majeur du département. Tissu TPE artisans, PME viticoles et caves coopératives, commerces et zones d'activités, agriculture (vigne, olivier), logistique. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin lézignanais et des Corbières.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lézignan-Corbières (11), pôle viticole des Corbières audoises. Nous accompagnons TPE artisans, PME viticoles et caves coopératives, commerçants, agriculteurs et acteurs logistique du bassin lézignanais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lézignan-Corbières (11), pôle viticole des Corbières audoises. Nous accompagnons TPE artisans, PME viticoles et caves coopératives, commerçants, agriculteurs et acteurs logistique du bassin lézignanais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lézignan-Corbières (11), pôle viticole des Corbières audoises. Nous accompagnons TPE artisans, PME viticoles et caves coopératives, commerçants, agriculteurs et acteurs logistique du bassin lézignanais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lézignan-Corbières (11), pôle viticole des Corbières audoises. Nous accompagnons TPE artisans, PME viticoles et caves coopératives, commerçants, agriculteurs et acteurs logistique du bassin lézignanais. Audit sur place sur mesure.",
   seoHook: "viticulture caves & commerce zones",
   ecosystemFr:
     "Lézignan-Corbières est un pôle viticole et commercial au coeur des Corbières audoises. L'économie est dominée par la viticulture (AOC Corbières, plus grande appellation du Languedoc), les caves coopératives, le négoce vin. Zones d'activités commerciales et artisanales dynamiques, agriculture diversifiée (vigne, olivier, miel), logistique (carrefour routier A61/D6113). Tourisme viticole croissant.",
@@ -48,8 +48,8 @@ export const LEZIGNAN_CORBIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lézignan-Corbières ?",
-      a: "Oui, Axion-IA intervient à Lézignan-Corbières et dans tout le vignoble des Corbières (Fabrezan, Ferrals-les-Corbières, Boutenac, Lagrasse). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Lézignan-Corbières ?",
+      a: "Oui, Axion-IA.com intervient à Lézignan-Corbières et dans tout le vignoble des Corbières (Fabrezan, Ferrals-les-Corbières, Boutenac, Lagrasse). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les caves coopératives et viticulteurs AOC Corbières ?",

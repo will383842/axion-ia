@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BADEN_COPY: VilleCopy = {
   pitchFr:
-    "Baden (56), commune du golfe du Morbihan face à l'île Gavrinis, est un pôle de tourisme nautique et résidentiel. TPE artisans, PME tertiaires, commerces, ostréiculture, tourisme nautique et patrimonial. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Baden (56), commune du golfe du Morbihan face à l'île Gavrinis, est un pôle de tourisme nautique et résidentiel. TPE artisans, PME tertiaires, commerces, ostréiculture, tourisme nautique et patrimonial. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Baden (56), commune du golfe du Morbihan face à l'île Gavrinis, est un pôle de tourisme nautique et résidentiel. TPE artisans, PME tertiaires, commerces, ostréiculture, tourisme nautique et patrimonial. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Baden (56), commune du golfe du Morbihan face à l'île Gavrinis, est un pôle de tourisme nautique et résidentiel. TPE artisans, PME tertiaires, commerces, ostréiculture, tourisme nautique et patrimonial. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baden (56). Nous accompagnons TPE artisans, PME tertiaires, ostréiculteurs, acteurs du tourisme nautique et patrimonial (île Gavrinis), commerçants et toutes les activités du golfe du Morbihan. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baden (56). Nous accompagnons TPE artisans, PME tertiaires, ostréiculteurs, acteurs du tourisme nautique et patrimonial (île Gavrinis), commerçants et toutes les activités du golfe du Morbihan. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baden (56). Nous accompagnons TPE artisans, PME tertiaires, ostréiculteurs, acteurs du tourisme nautique et patrimonial (île Gavrinis), commerçants et toutes les activités du golfe du Morbihan. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baden (56). Nous accompagnons TPE artisans, PME tertiaires, ostréiculteurs, acteurs du tourisme nautique et patrimonial (île Gavrinis), commerçants et toutes les activités du golfe du Morbihan. Audit sur place sur mesure.",
   seoHook: "tourisme nautique & ostréiculture golfe",
   ecosystemFr:
     "Baden est une commune résidentielle et touristique du golfe du Morbihan, point de départ vers l'île Gavrinis (cairn néolithique). Tissu de TPE artisans, PME tertiaires, ostréiculture, tourisme nautique et patrimonial, commerces de proximité. Proximité immédiate Vannes et Auray.",
@@ -48,8 +48,8 @@ export const BADEN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Baden et dans le golfe du Morbihan ?",
-      a: "Oui, Axion-IA intervient à Baden et sur tout le golfe du Morbihan (Vannes, Auray, Arradon, Larmor-Baden, Île-aux-Moines). Nous intervenons partout en France, sur place ou à distance. Couverture complète du bassin morbihannais.",
+      q: "Axion-IA.com intervient-il à Baden et dans le golfe du Morbihan ?",
+      a: "Oui, Axion-IA.com intervient à Baden et sur tout le golfe du Morbihan (Vannes, Auray, Arradon, Larmor-Baden, Île-aux-Moines). Nous intervenons partout en France, sur place ou à distance. Couverture complète du bassin morbihannais.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme nautique ?",

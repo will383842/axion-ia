@@ -62,6 +62,27 @@ export function chapoDeRepli(
   return (metaDescription ?? "").trim();
 }
 
+/**
+ * Texte lisible du début d'un corps (repli de la « Réponse rapide » sans `directAnswer`) : un corps
+ * HTML ne doit jamais faire afficher ses balises. Les titres, tableaux, figures et scripts sont
+ * écartés (un H2 sans point final se collerait à la phrase suivante) ; un corps sans balise
+ * est rendu tel quel.
+ */
+export function texteDuCorps(corps: string): string {
+  if (!corps.includes("<")) return corps;
+  return corps
+    .replace(/<(script|style|h[1-6]|table|figure|nav|aside)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Nombre de mots du TEXTE d'un corps HTML (balises et entités ignorées). */
 export function compterMotsTexte(html: string): number {
   const texte = html

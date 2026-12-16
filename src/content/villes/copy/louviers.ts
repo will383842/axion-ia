@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LOUVIERS_COPY: VilleCopy = {
   pitchFr:
-    "Louviers (27), sous-préfecture de l'Eure en Normandie, ville historique du textile et du drap. Tissu TPE artisans, PME industrie et agroalimentaire vallée de l'Eure, commerces centre-ville, services aux entreprises, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Louviers (27), sous-préfecture de l'Eure en Normandie, ville historique du textile et du drap. Tissu TPE artisans, PME industrie et agroalimentaire vallée de l'Eure, commerces centre-ville, services aux entreprises, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Louviers (27), sous-préfecture de l'Eure en Normandie, ville historique du textile et du drap. Tissu TPE artisans, PME industrie et agroalimentaire vallée de l'Eure, commerces centre-ville, services aux entreprises, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Louviers (27), sous-préfecture de l'Eure en Normandie, ville historique du textile et du drap. Tissu TPE artisans, PME industrie et agroalimentaire vallée de l'Eure, commerces centre-ville, services aux entreprises, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Louviers (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et agroalimentaire vallée de l'Eure, commerces centre-ville, professions libérales, indépendants et services aux entreprises de l'agglomération Seine-Eure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Louviers (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et agroalimentaire vallée de l'Eure, commerces centre-ville, professions libérales, indépendants et services aux entreprises de l'agglomération Seine-Eure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Louviers (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et agroalimentaire vallée de l'Eure, commerces centre-ville, professions libérales, indépendants et services aux entreprises de l'agglomération Seine-Eure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Louviers (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et agroalimentaire vallée de l'Eure, commerces centre-ville, professions libérales, indépendants et services aux entreprises de l'agglomération Seine-Eure.",
   seoHook: "vallée eure",
   ecosystemFr:
     "Louviers est une sous-préfecture de l'Eure, ville historique du textile normand (draps de Louviers) reconvertie vers l'industrie, l'agroalimentaire et les services. Position stratégique vallée de l'Eure entre Rouen (30 min) et Évreux (25 min). Agglomération Seine-Eure dynamique, tissu TPE/PME diversifié, zones d'activité industrielles.",
@@ -48,8 +48,8 @@ export const LOUVIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Louviers et dans l'agglomération Seine-Eure ?",
-      a: "Oui, Axion-IA intervient à Louviers et dans toute l'agglomération Seine-Eure (Val-de-Reuil, Pont-de-l'Arche, Acquigny, Gaillon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Louviers et dans l'agglomération Seine-Eure ?",
+      a: "Oui, Axion-IA.com intervient à Louviers et dans toute l'agglomération Seine-Eure (Val-de-Reuil, Pont-de-l'Arche, Acquigny, Gaillon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et agroalimentaires de l'Eure ?",
@@ -64,7 +64,7 @@ export const LOUVIERS_COPY: VilleCopy = {
       a: "Pour les TPE artisans à Louviers, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, planning chantier, classification photos, gestion facturation.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Louviers ?",
+      q: "Comment se déroule une mission Axion-IA.com à Louviers ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

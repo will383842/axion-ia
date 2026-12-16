@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const PORT_JEROME_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Port-Jerome-sur-Seine (76), commune nouvelle de Seine-Maritime en bord de Seine, reunit pres de 10 620 habitants. Pole petrochimique et de raffinage majeur, elle accueille des TPE sous-traitantes, des PME industrielles, des commerces et des prestataires de services lies a l'industrie. Axion-IA y intervient pour tous types d'activites.",
+    "Port-Jerome-sur-Seine (76), commune nouvelle de Seine-Maritime en bord de Seine, reunit pres de 10 620 habitants. Pole petrochimique et de raffinage majeur, elle accueille des TPE sous-traitantes, des PME industrielles, des commerces et des prestataires de services lies a l'industrie. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Port-Jerome-sur-Seine (76), commune nouvelle de Seine-Maritime en bord de Seine, reunit pres de 10 620 habitants. Pole petrochimique et de raffinage majeur, elle accueille des TPE sous-traitantes, des PME industrielles, des commerces et des prestataires de services lies a l'industrie. Axion-IA y intervient pour tous types d'activites.",
+    "Port-Jerome-sur-Seine (76), commune nouvelle de Seine-Maritime en bord de Seine, reunit pres de 10 620 habitants. Pole petrochimique et de raffinage majeur, elle accueille des TPE sous-traitantes, des PME industrielles, des commerces et des prestataires de services lies a l'industrie. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "petrochimie, industrie & sous-traitance",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Port-Jerome-sur-Seine (76). Nous accompagnons les TPE, PME et sous-traitants du pole petrochimique : maintenance industrielle, services, artisans, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Port-Jerome-sur-Seine (76). Nous accompagnons les TPE, PME et sous-traitants du pole petrochimique : maintenance industrielle, services, artisans, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Port-Jerome-sur-Seine (76). Nous accompagnons les TPE, PME et sous-traitants du pole petrochimique : maintenance industrielle, services, artisans, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Port-Jerome-sur-Seine (76). Nous accompagnons les TPE, PME et sous-traitants du pole petrochimique : maintenance industrielle, services, artisans, commercants et professions liberales. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Port-Jerome-sur-Seine est une commune nouvelle issue de la fusion de Notre-Dame-de-Gravenchon, Auberville-la-Campagne et Touffreville-la-Cable. Pole petrochimique de premier plan (raffinage, chimie), l'economie locale repose sur les sous-traitants industriels, TPE de maintenance, PME de services et commerces.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PORT_JEROME_SUR_SEINE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Port-Jerome-sur-Seine et dans le pole petrochimique ?",
-      a: "Oui, Axion-IA intervient a Port-Jerome-sur-Seine et sur tout le pole petrochimique de la basse Seine (Lillebonne, Gonfreville-l'Orcher, Grand-Couronne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Port-Jerome-sur-Seine et dans le pole petrochimique ?",
+      a: "Oui, Axion-IA.com intervient a Port-Jerome-sur-Seine et sur tout le pole petrochimique de la basse Seine (Lillebonne, Gonfreville-l'Orcher, Grand-Couronne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les sous-traitants industriels de Port-Jerome ?",

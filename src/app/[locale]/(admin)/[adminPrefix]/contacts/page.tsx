@@ -16,6 +16,7 @@ import type { LucideIcon } from "lucide-react";
 import { auth } from "@/auth";
 import { listInbox } from "@/features/admin-inbox/queries";
 import { clientsParEmail } from "@/server/qualiopi/crm/entrees";
+import { etatCommercial } from "@/features/dossier-client/etat-commercial";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 
 import {
@@ -30,6 +31,7 @@ import {
   AdminTable,
   AdminPagination,
   AdminEmptyState,
+  AdminBadge,
 } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { gardePage } from "@/server/auth/garde-page";
@@ -251,20 +253,25 @@ export default async function InboxPage({
       // ailleurs l'union appels + messages que cette page fait déjà — quatre
       // portes pour un seul geste (UNE-SEULE-PORTE.md). Il redirige désormais ici.
       key: "client",
-      header: "Client",
+      header: "Fiche",
       hiddenBelow: "lg",
       cell: (r) => {
         const client = r.contactEmail
           ? (clientsCrm.get(r.contactEmail.trim().toLowerCase()) ?? null)
           : null;
         return client ? (
-          <Link
-            href={`/fr/${adminPrefix}/qualiopi/clients/${client.id}`}
-            className="whitespace-nowrap text-[color:var(--color-admin-accent)] hover:underline"
-            title={client.raisonSociale}
-          >
-            {client.numero}
-          </Link>
+          <span className="flex flex-col items-start gap-1">
+            <AdminBadge tone={etatCommercial(client.statut).ton}>
+              {etatCommercial(client.statut).libelle}
+            </AdminBadge>
+            <Link
+              href={`/fr/${adminPrefix}/qualiopi/clients/${client.id}`}
+              className="whitespace-nowrap text-[color:var(--color-admin-accent)] hover:underline"
+              title={client.raisonSociale}
+            >
+              {client.numero}
+            </Link>
+          </span>
         ) : (
           <span className="text-[color:var(--color-admin-fg-muted)]">—</span>
         );

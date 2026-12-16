@@ -39,6 +39,7 @@ vi.mock("@/server/equipe/page-exemple-serveur", () => ({
 vi.mock("./actions", () => ({ demanderMaPageAction: vi.fn() }));
 vi.mock("./actions-v2", () => ({
   enregistrerBrouillonAction: vi.fn(),
+  enregistrerBrouillonAutoAction: vi.fn(),
   preparerMaPageAction: vi.fn(),
   refuserMaPageAction: vi.fn(),
   annulerRefusAction: vi.fn(),
@@ -99,7 +100,7 @@ describe("« Je ne souhaite pas de page »", () => {
     expect(html).toContain(
       "Vous avez indiqué ne pas souhaiter de page le 05/12/2026. Nous ne vous en reparlerons pas.",
     );
-    expect(html).toMatch(/<button[^>]*>Finalement, je souhaite créer ma page<\/button>/);
+    expect(html).toMatch(/<button[^>]*>Finalement, je souhaite créer ma page web<\/button>/);
     expect(html).not.toContain("groupe-photo");
     expect(html).not.toContain("refus=1");
   });

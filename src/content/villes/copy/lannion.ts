@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const LANNION_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA se déplace à Lannion, sous-préfecture des Côtes-d'Armor de 20 315 habitants et capitale historique du Trégor. Pôle télécoms et photonique français, Lannion accueille Orange Labs (ex-CNET), Nokia et plus de cent PME-PMI dans la technopole Anticipa, le pôle de compétitivité Images et Réseaux ainsi que le cluster Photonics Bretagne. Nous y accompagnons en priorité les TPE et PME des télécoms, de l'optique, de l'agroalimentaire et des industries marines, avec du code custom adapté à leurs outils métiers.",
+    "Axion-IA.com se déplace à Lannion, sous-préfecture des Côtes-d'Armor de 20 315 habitants et capitale historique du Trégor. Pôle télécoms et photonique français, Lannion accueille Orange Labs (ex-CNET), Nokia et plus de cent PME-PMI dans la technopole Anticipa, le pôle de compétitivité Images et Réseaux ainsi que le cluster Photonics Bretagne. Nous y accompagnons en priorité les TPE et PME des télécoms, de l'optique, de l'agroalimentaire et des industries marines, avec du code custom adapté à leurs outils métiers.",
   pitchEn:
-    "Axion-IA se déplace à Lannion, sous-préfecture des Côtes-d'Armor de 20 315 habitants et capitale historique du Trégor. Pôle télécoms et photonique français, Lannion accueille Orange Labs (ex-CNET), Nokia et plus de cent PME-PMI dans la technopole Anticipa, le pôle de compétitivité Images et Réseaux ainsi que le cluster Photonics Bretagne. Nous y accompagnons en priorité les TPE et PME des télécoms, de l'optique, de l'agroalimentaire et des industries marines, avec du code custom adapté à leurs outils métiers.",
+    "Axion-IA.com se déplace à Lannion, sous-préfecture des Côtes-d'Armor de 20 315 habitants et capitale historique du Trégor. Pôle télécoms et photonique français, Lannion accueille Orange Labs (ex-CNET), Nokia et plus de cent PME-PMI dans la technopole Anticipa, le pôle de compétitivité Images et Réseaux ainsi que le cluster Photonics Bretagne. Nous y accompagnons en priorité les TPE et PME des télécoms, de l'optique, de l'agroalimentaire et des industries marines, avec du code custom adapté à leurs outils métiers.",
   directAnswerFr:
-    "Axion-IA est un cabinet IA qui intervient à Lannion (Côtes-d'Armor, 20 315 habitants), au cœur de Lannion-Trégor Communauté. Nous auditons, intervenons et implémentons sur site auprès des TPE et PME présentes dans la technopole Anticipa (plus de 100 PME-PMI), autour d'Orange Labs et de Nokia, et dans les filières photonique (Photonics Bretagne), images et réseaux, agroalimentaire et industries marines. L'audit sur place démarre à {{price:audit-flash|flat}} et les interventions code custom à {{price:intervention-4h|flat}}.",
+    "Axion-IA.com est un cabinet IA qui intervient à Lannion (Côtes-d'Armor, 20 315 habitants), au cœur de Lannion-Trégor Communauté. Nous auditons, intervenons et implémentons sur site auprès des TPE et PME présentes dans la technopole Anticipa (plus de 100 PME-PMI), autour d'Orange Labs et de Nokia, et dans les filières photonique (Photonics Bretagne), images et réseaux, agroalimentaire et industries marines. L'audit sur place démarre à {{price:audit-flash|flat}} et les interventions code custom à {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet IA qui intervient à Lannion (Côtes-d'Armor, 20 315 habitants), au cœur de Lannion-Trégor Communauté. Nous auditons, intervenons et implémentons sur site auprès des TPE et PME présentes dans la technopole Anticipa (plus de 100 PME-PMI), autour d'Orange Labs et de Nokia, et dans les filières photonique (Photonics Bretagne), images et réseaux, agroalimentaire et industries marines. L'audit sur place démarre à {{price:audit-flash|flat}} et les interventions code custom à {{price:intervention-4h|flat}}.",
+    "Axion-IA.com est un cabinet IA qui intervient à Lannion (Côtes-d'Armor, 20 315 habitants), au cœur de Lannion-Trégor Communauté. Nous auditons, intervenons et implémentons sur site auprès des TPE et PME présentes dans la technopole Anticipa (plus de 100 PME-PMI), autour d'Orange Labs et de Nokia, et dans les filières photonique (Photonics Bretagne), images et réseaux, agroalimentaire et industries marines. L'audit sur place démarre à {{price:audit-flash|flat}} et les interventions code custom à {{price:intervention-4h|flat}}.",
   seoHook: "TPE & PME · télécoms, photonique, agroalimentaire",
   ecosystemFr:
     "Lannion est un écosystème technologique unique en Bretagne : Orange Labs (héritier du CNET), Nokia, la technopole Anticipa et son vivier de plus de cent PME-PMI, le pôle de compétitivité Images et Réseaux et le cluster Photonics Bretagne y cohabitent avec 95 entreprises TIC, 20 sociétés d'optique-photonique et 31 acteurs des industries marines. La ville est aussi point d'atterrage des câbles sous-marins APOLLO et WASACE Nord.",
@@ -51,7 +51,7 @@ export const LANNION_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Lannion des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Trégor et son écosystème télécoms et photonique unique en Bretagne, où la technopole Anticipa réunit près de 360 entreprises et 8 000 emplois autour d'Orange Labs (héritier du CNET), de Nokia, d'Ekinops et de Lumibird, à côté du cluster Photonics Bretagne, des filières images et réseaux, agroalimentaire et industries marines. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lannion, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lannion des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Trégor et son écosystème télécoms et photonique unique en Bretagne, où la technopole Anticipa réunit près de 360 entreprises et 8 000 emplois autour d'Orange Labs (héritier du CNET), de Nokia, d'Ekinops et de Lumibird, à côté du cluster Photonics Bretagne, des filières images et réseaux, agroalimentaire et industries marines. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lannion, itérations à distance.",
         whyHere: [
           "Pôle télécoms et photonique de rang national : autour d'Orange Labs, de Nokia, d'Ekinops (transport optique, coté en Bourse) et de Lumibird (lasers, ~200 salariés), les PME R&D ont besoin de portails techniques, de documentations interactives et d'agents IA branchés sur leurs outils métiers et leurs bases de mesure — c'est exactement ce qu'on développe en code custom (Python, TypeScript, SQL).",
           "Technopole Anticipa et son vivier de près de 360 entreprises sur le Pôle Pégase et le Photonics Park : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on construit une plateforme SaaS IA-native pour des acteurs comme IDIL Fibres Optiques et les jeunes pousses de l'optique, des images et des réseaux.",
@@ -108,7 +108,7 @@ export const LANNION_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs du pôle Images et Réseaux et de la filière photonique : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et IA.",
+              "Programmes pluriannuels pour les grands employeurs du pôle Images et Réseaux et de la filière photonique : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et IA.",
           },
         ],
         faq: [
@@ -134,10 +134,10 @@ export const LANNION_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre et le prix avant de démarrer. Mise en ligne sans downtime quand on augmente un site déjà en exploitation. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, zéro lock-in. L'ensemble est transférable à tout prestataire de Lannion-Trégor Communauté ou repris en interne par vos équipes, sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre et le prix avant de démarrer. Mise en ligne sans downtime quand on augmente un site déjà en exploitation. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, zéro lock-in. L'ensemble est transférable à tout prestataire de Lannion-Trégor Communauté ou repris en interne par vos équipes, sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Lannion des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Trégor et son écosystème télécoms et photonique unique en Bretagne, où la technopole Anticipa réunit près de 360 entreprises et 8 000 emplois autour d'Orange Labs (héritier du CNET), de Nokia, d'Ekinops et de Lumibird, à côté du cluster Photonics Bretagne, des filières images et réseaux, agroalimentaire et industries marines. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lannion, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lannion des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Trégor et son écosystème télécoms et photonique unique en Bretagne, où la technopole Anticipa réunit près de 360 entreprises et 8 000 emplois autour d'Orange Labs (héritier du CNET), de Nokia, d'Ekinops et de Lumibird, à côté du cluster Photonics Bretagne, des filières images et réseaux, agroalimentaire et industries marines. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Lannion, itérations à distance.",
         whyHere: [
           "Pôle télécoms et photonique de rang national : autour d'Orange Labs, de Nokia, d'Ekinops (transport optique, coté en Bourse) et de Lumibird (lasers, ~200 salariés), les PME R&D ont besoin de portails techniques, de documentations interactives et d'agents IA branchés sur leurs outils métiers et leurs bases de mesure — c'est exactement ce qu'on développe en code custom (Python, TypeScript, SQL).",
           "Technopole Anticipa et son vivier de près de 360 entreprises sur le Pôle Pégase et le Photonics Park : on greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse, ou on construit une plateforme SaaS IA-native pour des acteurs comme IDIL Fibres Optiques et les jeunes pousses de l'optique, des images et des réseaux.",
@@ -194,7 +194,7 @@ export const LANNION_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs du pôle Images et Réseaux et de la filière photonique : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, gouvernance data et IA.",
+              "Programmes pluriannuels pour les grands employeurs du pôle Images et Réseaux et de la filière photonique : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, gouvernance data et IA.",
           },
         ],
         faq: [
@@ -220,14 +220,14 @@ export const LANNION_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre et le prix avant de démarrer. Mise en ligne sans downtime quand on augmente un site déjà en exploitation. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, zéro lock-in. L'ensemble est transférable à tout prestataire de Lannion-Trégor Communauté ou repris en interne par vos équipes, sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre et le prix avant de démarrer. Mise en ligne sans downtime quand on augmente un site déjà en exploitation. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, zéro lock-in. L'ensemble est transférable à tout prestataire de Lannion-Trégor Communauté ou repris en interne par vos équipes, sans dépendance à Axion-IA.com.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs d'Axion-IA pour une intervention à Lannion ?",
+      q: "Quels sont les tarifs d'Axion-IA.com pour une intervention à Lannion ?",
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h sur site). Les interventions de développement code custom démarrent à {{price:intervention-4h|flat}}. Les sessions un-à-un dirigeants débutent à {{price:intervention-dirigeants|flat}}. Grille publiée sur axion-ia.com.",
     },
     {
@@ -248,7 +248,7 @@ export const LANNION_COPY: VilleCopy = {
     },
     {
       q: "Faites-vous du no-code pour les entreprises lannionnaises ?",
-      a: "Non. Axion-IA développe exclusivement en code custom (Python, TypeScript, SQL) pour garantir la maintenabilité et l'intégration fine avec vos environnements télécoms et R&D existants.",
+      a: "Non. Axion-IA.com développe exclusivement en code custom (Python, TypeScript, SQL) pour garantir la maintenabilité et l'intégration fine avec vos environnements télécoms et R&D existants.",
     },
   ],
 };

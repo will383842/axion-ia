@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OIGNIES_COPY: VilleCopy = {
   pitchFr:
-    "Oignies (62), commune du bassin minier du Pas-de-Calais inscrit UNESCO, s'est reconvertie vers le tertiaire et la logistique. TPE artisanales, PME de services, commerces et professions libérales. Axion-IA collabore avec toutes les structures locales du bassin minier.",
+    "Oignies (62), commune du bassin minier du Pas-de-Calais inscrit UNESCO, s'est reconvertie vers le tertiaire et la logistique. TPE artisanales, PME de services, commerces et professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin minier.",
   pitchEn:
-    "Oignies (62), commune du bassin minier du Pas-de-Calais inscrit UNESCO, s'est reconvertie vers le tertiaire et la logistique. TPE artisanales, PME de services, commerces et professions libérales. Axion-IA collabore avec toutes les structures locales du bassin minier.",
+    "Oignies (62), commune du bassin minier du Pas-de-Calais inscrit UNESCO, s'est reconvertie vers le tertiaire et la logistique. TPE artisanales, PME de services, commerces et professions libérales. Axion-IA.com collabore avec toutes les structures locales du bassin minier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oignies (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oignies (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oignies (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oignies (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "logistique transports & commerce détail",
   ecosystemFr:
     "Oignies fait partie du bassin minier du Nord-Pas-de-Calais inscrit au patrimoine mondial UNESCO. Ancienne ville minière reconvertie, elle accueille la scène culturelle du 9-9bis et un tissu de TPE artisanales, PME de services, commerces et professions libérales. Proximité de la plateforme logistique Delta 3.",
@@ -48,12 +48,12 @@ export const OIGNIES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Oignies et dans le bassin minier ?",
-      a: "Oui, Axion-IA intervient à Oignies et dans tout le bassin minier (Courrières, Hénin-Beaumont, Carvin, Libercourt, Dourges). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Oignies et dans le bassin minier ?",
+      a: "Oui, Axion-IA.com intervient à Oignies et dans tout le bassin minier (Courrières, Hénin-Beaumont, Carvin, Libercourt, Dourges). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Oignies  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les entreprises logistiques près d'Oignies ?",

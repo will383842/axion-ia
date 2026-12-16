@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ERDRE_EN_ANJOU_COPY: VilleCopy = {
   pitchFr:
-    "Erdre-en-Anjou (49), commune nouvelle du Maine-et-Loire au nord d'Angers entre vallée de l'Erdre et Segréen, réunit un tissu de TPE artisans, PME agricoles et agroalimentaires, commerces ruraux, exploitations d'élevage et prestataires de services. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Erdre-en-Anjou (49), commune nouvelle du Maine-et-Loire au nord d'Angers entre vallée de l'Erdre et Segréen, réunit un tissu de TPE artisans, PME agricoles et agroalimentaires, commerces ruraux, exploitations d'élevage et prestataires de services. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Erdre-en-Anjou (49), commune nouvelle du Maine-et-Loire au nord d'Angers entre vallée de l'Erdre et Segréen, réunit un tissu de TPE artisans, PME agricoles et agroalimentaires, commerces ruraux, exploitations d'élevage et prestataires de services. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Erdre-en-Anjou (49), commune nouvelle du Maine-et-Loire au nord d'Angers entre vallée de l'Erdre et Segréen, réunit un tissu de TPE artisans, PME agricoles et agroalimentaires, commerces ruraux, exploitations d'élevage et prestataires de services. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Erdre-en-Anjou (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et agroalimentaires, éleveurs, commerçants de bourg, professions libérales, prestataires de services et acteurs du tourisme rural entre Erdre et Segréen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Erdre-en-Anjou (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et agroalimentaires, éleveurs, commerçants de bourg, professions libérales, prestataires de services et acteurs du tourisme rural entre Erdre et Segréen.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Erdre-en-Anjou (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et agroalimentaires, éleveurs, commerçants de bourg, professions libérales, prestataires de services et acteurs du tourisme rural entre Erdre et Segréen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Erdre-en-Anjou (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et agroalimentaires, éleveurs, commerçants de bourg, professions libérales, prestataires de services et acteurs du tourisme rural entre Erdre et Segréen.",
   seoHook: "agriculture élevage & agroalimentaire",
   ecosystemFr:
     "Erdre-en-Anjou est une commune nouvelle née de la fusion de Brain-sur-l'Authion, Gené, L'Hôtellerie-de-Flée, Vern-d'Anjou et Gene. Située au nord d'Angers dans la vallée de l'Erdre, son économie repose sur l'agriculture (élevage, polyculture), l'agroalimentaire, l'artisanat BTP et les commerces de proximité.",
@@ -48,8 +48,8 @@ export const ERDRE_EN_ANJOU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Erdre-en-Anjou et dans le nord angevin ?",
-      a: "Oui, Axion-IA intervient à Erdre-en-Anjou et dans tout le nord angevin (Vern-d'Anjou, Gené, Segré, Candé). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Erdre-en-Anjou et dans le nord angevin ?",
+      a: "Oui, Axion-IA.com intervient à Erdre-en-Anjou et dans tout le nord angevin (Vern-d'Anjou, Gené, Segré, Candé). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles du nord d'Angers ?",

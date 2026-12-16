@@ -30,6 +30,8 @@ export interface AppelModele {
   schema?: Record<string, unknown>;
   /** Image jointe, placée AVANT le texte. */
   image?: { mediaType: "image/webp"; base64: string };
+  /** Délai de l'appel en ms (hors corps de la requête). Absent : 60 000, comportement inchangé. */
+  delaiMs?: number;
 }
 
 export interface ReponseModele {
@@ -66,7 +68,7 @@ function construireCorps(a: AppelModele): string {
 
 export async function appelerModele(a: AppelModele): Promise<ReponseModele> {
   const controleur = new AbortController();
-  const minuteur = setTimeout(() => controleur.abort(), DELAI_MS);
+  const minuteur = setTimeout(() => controleur.abort(), a.delaiMs ?? DELAI_MS);
   try {
     const r = await appelerAnthropicAvecCles(async (cle) => {
       const rep = await fetch(URL_API, {

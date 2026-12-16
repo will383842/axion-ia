@@ -81,5 +81,5 @@ export const MERCI = {
 } as const;
 
 export const PIED = {
-  ligne: "Axion-IA · organisme de formation IA pour les entreprises",
+  ligne: "Axion-IA.com · organisme de formation IA pour les entreprises",
 } as const;

@@ -29,6 +29,18 @@ import {
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
 import {
+  lireProspectsObjectifs,
+  type ProspectsObjectifs,
+} from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
+import {
+  lireIaGenerative,
+  type IaGenerative,
+} from "@/server/seo-pilotage/lecture-unique/ia-generative";
+import {
+  lireCalendrierGoogle,
+  type CalendrierGoogle,
+} from "@/server/seo-pilotage/lecture-unique/calendrier-google";
+import {
   lireRequeteProspect,
   type EstimationRequeteProspect,
 } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
@@ -36,6 +48,7 @@ import {
   lireOpportunitesParValeur,
   type OpportunitePageValeur,
 } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
+import { lireEtalonnage } from "@/server/seo-pilotage/lecture-unique/etalonnage-indexation";
 import {
   lireMotifs,
   lireJournalMotifs,
@@ -128,7 +141,7 @@ export async function chargerAujourdhui(
 ): Promise<VueAujourdhui> {
   await requireAdmin();
   const maintenant = new Date();
-  const [decisions, indexation, maj, changements, depenses, taches, journalMotifs] =
+  const [decisions, indexation, maj, changements, depenses, taches, etalonnage, journalMotifs] =
     await Promise.all([
       lireDecisions(prisma),
       chargerIndexationSeo().catch(() => null),
@@ -151,6 +164,7 @@ export async function chargerAujourdhui(
           await file.close().catch(() => undefined);
         }
       }),
+      lireEtalonnage(prisma, maintenant),
       lireJournalMotifs(prisma),
     ]);
   return construireAujourdhui({
@@ -166,14 +180,23 @@ export async function chargerAujourdhui(
     taches,
     indexation,
     depenses,
+    etalonnage,
   });
 }
 
 /** Onglet « IA et Bing » : chaque source est lue séparément (`null` = illisible). Lecture seule. */
 export interface DonneesIaBing {
+  /** G7 : imports « IA générative » (Google) et « AI Performance » (Bing). */
+  readonly iaGenerative?: IaGenerative;
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
+}
+
+/** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
+export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
+  await requireAdmin();
+  return lireCalendrierGoogle(prisma, new Date());
 }
 
 /** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */
@@ -200,10 +223,17 @@ export async function chargerObjectifs(): Promise<VueObjectifs> {
 export async function chargerIaBing(): Promise<DonneesIaBing> {
   await requireAdmin();
   const maintenant = new Date();
-  const [robots, bing, indexNow] = await Promise.all([
+  const [robots, bing, indexNow, iaGenerative] = await Promise.all([
     lireRobotsIa(prisma, maintenant),
     lireBingSemaines(prisma, maintenant),
     lireIndexNowJours(prisma, maintenant),
+    lireIaGenerative(prisma, maintenant),
   ]);
-  return { robots, bing, indexNow };
+  return { robots, bing, indexNow, iaGenerative };
+}
+
+/** Onglet « Prospects » (G1) : conversions par page d'arrivée × objectif. `null` = illisible. Lecture seule. */
+export async function chargerProspectsObjectifs(): Promise<ProspectsObjectifs | null> {
+  await requireAdmin();
+  return lireProspectsObjectifs(prisma, new Date());
 }

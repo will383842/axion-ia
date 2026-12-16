@@ -65,8 +65,8 @@ export const INTROS_SECTIONS_FR: Readonly<Record<string, string>> = {
     "Accueillir un client, suivre une demande, ne perdre aucun contact.",
   "tableaux-de-bord-suivi": "Réunir les données et préparer un rapport chaque semaine.",
   infographies: "Des schémas clairs pour expliquer l'IA en réunion.",
-  propositions: "Ce que propose Axion-IA aux dirigeants, présenté en images.",
-  "logo-identite": "Le logo et l'identité d'Axion-IA, à télécharger avec leur crédit.",
+  propositions: "Ce que propose Axion-IA.com aux dirigeants, présenté en images.",
+  "logo-identite": "Le logo et l'identité d'Axion-IA.com, à télécharger avec leur crédit.",
   villes: "Les images liées à une ville, rangées par région. Nous intervenons partout en France.",
 };
 
@@ -122,9 +122,9 @@ export const LIEN_VILLES = { href: LIENS.implantations, nom: "Voir nos implantat
 export const HUB_GENERAL_FR: ContenuHub = {
   h1: "Banque d’images sur l’IA : libres de droits, licence CC BY",
   titre: "Banque d'images sur l'IA pour TPE et PME, licence CC BY",
-  meta: "Des visuels pour expliquer l’IA à votre équipe : Journée IA, audit, formations. CC BY, auteur à citer, sauf logos Axion-IA et images à droits réservés.",
+  meta: "Des visuels pour expliquer l’IA à votre équipe : Journée IA, audit, formations. CC BY, à créditer, sauf logos Axion-IA.com et images à droits réservés.",
   intro:
-    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, start-up française. Avec ses collaborateurs, elle accompagne les TPE et les PME partout en France. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY, sauf les logos d'Axion-IA et les images à droits réservés. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
+    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, start-up française. Avec ses collaborateurs, elle accompagne les TPE et les PME partout en France. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY, sauf les logos d'Axion-IA.com et les images à droits réservés. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
   faq: [
     {
       question: "Puis-je utiliser ces images pour mon entreprise ?",
@@ -148,7 +148,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   audits: {
     h1: "Audit IA : les images pour voir où part votre temps",
     titre: "Audit IA en images pour TPE et PME, licence CC BY",
-    meta: "Où votre équipe perd-elle du temps ? Parcourez les visuels sur l'audit IA d'Axion-IA, pensés pour les TPE et PME, à créditer, hors images à droits réservés.",
+    meta: "Où votre équipe perd-elle du temps ? Parcourez les visuels sur l'audit IA d'Axion-IA.com, pensés pour les TPE et PME, à créditer, hors images à droits réservés.",
     intro:
       "Vos journées filent entre les devis, les relances et les papiers, sans savoir quoi alléger d'abord ? Les visuels de cette rubrique expliquent la démarche d'un audit IA. On regarde comment votre équipe travaille, tâche par tâche. On repère ensuite les pistes où l'IA peut l'aider, puis on les classe par priorité. Le rapport estime ce que chaque piste peut vous faire gagner, d'après votre entreprise. Rien de technique à préparer : vous racontez votre quotidien, avec vos mots. Réutilisez ces images pour présenter la démarche à vos associés ou à votre équipe, en citant l'auteur. Les images à droits réservés font exception.",
     faq: [
@@ -218,7 +218,7 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   "un-a-un": {
     h1: "Coaching individuel IA : les images pour le dirigeant",
     titre: "Coaching individuel IA en images, licence CC BY",
-    meta: "Vous voulez apprendre à votre rythme, sur vos propres sujets ? Les visuels du coaching individuel Axion-IA, à créditer, hors images à droits réservés.",
+    meta: "Vous voulez apprendre à votre rythme, sur vos propres sujets ? Les visuels du coaching individuel Axion-IA.com, à créditer, hors images à droits réservés.",
     intro:
       "Vous préférez poser vos questions au calme, sans votre équipe, avant de décider quoi que ce soit ? Cette rubrique rassemble les images consacrées au coaching individuel. En tête à tête, on part de vos dossiers du moment. Un courrier délicat, une offre à préparer, des chiffres à relire. Vous essayez, vous corrigez, puis vous retenez les gestes qui vous servent vraiment. L'IA vient en appui, la décision reste la vôtre. Pour en parler autour de vous, reprenez ces visuels sous licence Creative Commons CC BY, avec leur crédit. Les images à droits réservés font exception.",
     faq: [
@@ -264,11 +264,11 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
     ],
   },
   logo: {
-    h1: "Le logo Axion-IA, prêt à télécharger",
-    titre: "Télécharger le logo Axion-IA, tous droits réservés",
-    meta: "Vous citez Axion-IA dans un article ou un programme ? Téléchargez ici le logo de l'entreprise, en plusieurs formats. Logo Axion IA : tous droits réservés.",
+    h1: "Le logo Axion-IA.com, prêt à télécharger",
+    titre: "Télécharger le logo Axion-IA.com, tous droits réservés",
+    meta: "Vous citez Axion-IA.com dans un article ou un programme ? Téléchargez ici le logo de l'entreprise, en plusieurs formats. Logo Axion IA : tous droits réservés.",
     intro:
-      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une start-up française. Avec ses collaborateurs, elle aide les TPE et les PME à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Logo Axion IA : tous droits réservés. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
+      "Vous préparez un article, une annonce ou un programme qui mentionne Axion-IA.com et il vous faut le bon logo ? Cette rubrique rassemble les logos de la marque. Axion IA SAS est une start-up française. Avec ses collaborateurs, elle aide les TPE et les PME à passer à l'IA. Prenez de préférence le fichier tel quel, sans l'étirer, pour que chacun le reconnaisse. Logo Axion IA : tous droits réservés. Ajouter ce logo à votre support ne signifie pas qu'Axion-IA.com approuve son contenu. En cas de doute sur un usage, écrivez-nous avant de publier.",
     faq: [
       {
         question: "Puis-je réutiliser le logo ?",
@@ -288,9 +288,9 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   proposition: {
     h1: "Ce que nous proposons aux TPE et PME, en images",
     titre: "Nos propositions en images pour les dirigeants",
-    meta: "Que propose Axion-IA aux dirigeants ? Journée IA, audit, formations, mise en place et coaching présentés en images, à créditer, hors images à droits réservés.",
+    meta: "Que propose Axion-IA.com aux dirigeants ? Journée IA, audit, formations, mise en place et coaching en images, à créditer, hors images à droits réservés.",
     intro:
-      "Qu'est-ce qu'une entreprise comme la vôtre peut attendre, concrètement, d'un accompagnement sur l'IA ? Cette rubrique résume en images ce qu'Axion-IA propose. La Journée IA réunit un audit le matin et la formation de vos équipes l'après-midi, dans vos locaux. Elle est pensée pour les TPE et les PME de 2 à 250 salariés. Les autres prestations existent seules : audit, formations, mise en place sur mesure ou coaching individuel. Le but : moins de tâches répétitives et plus de temps pour votre métier. Reprenez ces visuels pour en discuter avec vos associés, en citant leur auteur. Les images à droits réservés font exception.",
+      "Qu'est-ce qu'une entreprise comme la vôtre peut attendre, concrètement, d'un accompagnement sur l'IA ? Cette rubrique résume en images ce qu'Axion-IA.com propose. La Journée IA réunit un audit le matin et la formation de vos équipes l'après-midi, dans vos locaux. Elle est pensée pour les TPE et les PME de 2 à 250 salariés. Les autres prestations existent seules : audit, formations, mise en place sur mesure ou coaching individuel. Le but : moins de tâches répétitives et plus de temps pour votre métier. Reprenez ces visuels pour en discuter avec vos associés, en citant leur auteur. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Faut-il prendre toutes les prestations ?",
@@ -360,7 +360,7 @@ export const CONTEXTE_MODULE_FR: Readonly<
     href: LIENS.coaching,
     label: "Coaching individuel",
     blurb:
-      "Ce visuel se rattache au coaching individuel : un collaborateur d'Axion-IA avance avec vous, à votre rythme, sur vos sujets.",
+      "Ce visuel se rattache au coaching individuel : un collaborateur d'Axion-IA.com avance avec vous, à votre rythme, sur vos sujets.",
     cta: "Voir le coaching individuel",
   },
 };

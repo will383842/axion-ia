@@ -167,7 +167,17 @@ export type ActeEngageant =
    * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL. `admin` ne voit ni le
    * formulaire ni le bouton « Attribuer ».
    */
-  | "affecter_de_force";
+  | "affecter_de_force"
+  /**
+   * Publier un challenge d'apporteurs, ou l'archiver (fiche R-06). Publier fige le règlement et
+   * ouvre un droit à prime : de l'argent ; archiver clôt ce droit.
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL. Écrire ou modifier un
+   * brouillon reste sous `facturer` (admin y compris) : un brouillon n'engage rien.
+   */
+  | "publier_challenge"
+  /** A0-01 : retirer la photo d'un apporteur de la page publique (console). */
+  | "retirer_photo_apporteur";
 
 /**
  * Les rôles du produit, du plus au moins étendu.
@@ -348,6 +358,9 @@ export const HABILITATIONS: Readonly<Record<ActeEngageant, ReadonlyArray<RoleAdm
   decider_annonce: ["super_admin"],
   ajouter_cartes_affiche: ["super_admin"],
   affecter_de_force: ["super_admin"],
+  publier_challenge: ["super_admin"],
+  // A0-01 : retirer la photo d'un apporteur de la page publique. Réservé à la direction (matrice 21 § 3.2).
+  retirer_photo_apporteur: ["super_admin", "admin"],
 };
 
 /**
@@ -402,6 +415,12 @@ export const MOTIF_REFUS: Readonly<Record<ActeEngageant, string>> = {
   affecter_de_force:
     "Attribuer une entreprise à un collaborateur ouvre droit à une commission : " +
     "acte réservé au rôle le plus élevé (super administrateur).",
+  publier_challenge:
+    "Publier ou archiver un challenge fige son règlement et engage une prime : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  retirer_photo_apporteur:
+    "Retirer la photo d'un apporteur change sa page publique et ce que le réseau voit de lui : " +
+    "acte réservé à la direction (administrateur).",
 };
 
 /**
@@ -513,14 +532,16 @@ export function peutLireContratEtPiecesApporteur(role: string | null | undefined
 }
 
 /**
- * Droit de « Voir son espace » : afficher dans la console l'espace d'un apporteur tel qu'il le
- * voit, en LECTURE SEULE (plan `docs/plans/ACCES-ESPACE-APPORTEUR-ET-HISTORIQUE-CONNEXIONS-2026-12-04.md`,
- * § 2.3). Décision de Williams : `responsable_qualite` et `secretaire` y ont droit, comme pour
- * les données personnelles de la fiche. Fonction à part pour pouvoir diverger sans toucher
- * aux écrans ; elle vaut aujourd'hui `peutOuvrirDossierApporteur`.
+ * Droit de « Voir son espace » : ouvrir l'espace d'un apporteur COMME LUI (« voir en tant que »,
+ * session d'emprunt, vrais écrans et liens actifs — demande de Will du 2026-12-11).
+ *
+ * Administrateurs seulement (`super_admin`, `admin`) : « aucun accès pour un rôle non
+ * administrateur ». Cela REMPLACE la décision du plan ACCES-ESPACE-APPORTEUR (§ 2.3), qui ouvrait
+ * l'ancienne vue en lecture seule à `responsable_qualite` et `secretaire` : ces deux rôles gardent
+ * la fiche (contrat, pièces, connexions), plus l'espace. Refus par défaut.
  */
 export function peutVoirEspaceApporteur(role: string | null | undefined): boolean {
-  return peutOuvrirDossierApporteur(role);
+  return role === "super_admin" || role === "admin";
 }
 
 /**

@@ -70,7 +70,9 @@ async function verifier(page: Page, url: string, nom: string): Promise<void> {
     ).toBeVisible();
     await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
     await capturer(page, `p17-${nom}`);
-    const axe = await new AxeBuilder({ page }).analyze();
+    // Les aperçus d'e-mails sont isolés (`sandbox=""`, aucun script) : axe ne peut pas s'y injecter et Chromium
+    // journalise chaque essai. Leur contenu est le HTML de l'e-mail, pas l'interface de la console.
+    const axe = await new AxeBuilder({ page }).exclude("iframe[sandbox]").analyze();
     const graves = axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
     expect(
       graves.map((v) => `${v.id} (${v.impact}) × ${v.nodes.length}`),

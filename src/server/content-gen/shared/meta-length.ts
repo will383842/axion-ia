@@ -26,7 +26,7 @@ export const META_LENGTH = {
   /** metaDescription : fourchette anti-troncature SERP. */
   metaDescription: { min: 140, max: 160 },
   /** directAnswer (réponse directe AEO citable) : en MOTS. */
-  directAnswerWords: { min: 40, max: 80 },
+  directAnswerWords: { min: 40, max: 60 },
 } as const;
 
 /**

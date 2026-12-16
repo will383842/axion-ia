@@ -1,0 +1,26 @@
+/**
+ * Textes visibles de « Mes entreprises » et de « Demandes de rappel » dans le nouveau design (V10).
+ * Un seul endroit. Aucun décompte (« encore », « plus que »), aucun point d'exclamation. Les textes
+ * de fond des demandes (ce que fait Axion-IA.com, à quelle heure) restent ceux de
+ * `demandes/textes-demandes.ts`, réemployés tels quels.
+ */
+export const TEXTES_ENTREPRISES = {
+  titre: "Mes entreprises",
+  etiquetteOnglets: "Dans cette rubrique",
+  ongletDeclarations: "Mes déclarations",
+  ongletDemandes: "Demandes de rappel",
+
+  declarer: "Déclarer une entreprise",
+  etiquetteResume: "Résumé de mes entreprises",
+  tuileSuivre: "À suivre en ce moment",
+  tuileProtegees: "Protégées",
+  tuileTerminees: "Terminées",
+  voirToutes: "Voir toutes mes entreprises",
+  filtreVide: "Aucune entreprise dans cette liste pour l'instant.",
+
+  videPhrase: "Déclarez votre première entreprise",
+
+  demandesTitre: "Demandes de rappel",
+  /** « À rappeler avant 14 h 05 » ou « À rappeler avant demain 10 h 05 » : une heure limite, jamais un décompte. */
+  aRappelerAvant: (quand: string) => `À rappeler avant ${quand}`,
+} as const;

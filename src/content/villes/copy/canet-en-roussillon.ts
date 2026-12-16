@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CANET_EN_ROUSSILLON_COPY: VilleCopy = {
   pitchFr:
-    "Canet-en-Roussillon (66), station balnéaire majeure de la côte méditerranéenne catalane, fait partie de Perpignan Méditerranée Métropole. Tissu TPE tourisme, PME nautisme et hôtellerie-restauration, commerces saisonniers, activités portuaires. Axion-IA y intervient pour tous types d'activités du littoral roussillonnais.",
+    "Canet-en-Roussillon (66), station balnéaire majeure de la côte méditerranéenne catalane, fait partie de Perpignan Méditerranée Métropole. Tissu TPE tourisme, PME nautisme et hôtellerie-restauration, commerces saisonniers, activités portuaires. Axion-IA.com y intervient pour tous types d'activités du littoral roussillonnais.",
   pitchEn:
-    "Canet-en-Roussillon (66), station balnéaire majeure de la côte méditerranéenne catalane, fait partie de Perpignan Méditerranée Métropole. Tissu TPE tourisme, PME nautisme et hôtellerie-restauration, commerces saisonniers, activités portuaires. Axion-IA y intervient pour tous types d'activités du littoral roussillonnais.",
+    "Canet-en-Roussillon (66), station balnéaire majeure de la côte méditerranéenne catalane, fait partie de Perpignan Méditerranée Métropole. Tissu TPE tourisme, PME nautisme et hôtellerie-restauration, commerces saisonniers, activités portuaires. Axion-IA.com y intervient pour tous types d'activités du littoral roussillonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Canet-en-Roussillon (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces saisonniers, activités nautiques et portuaires, indépendants et professions libérales du littoral catalan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Canet-en-Roussillon (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces saisonniers, activités nautiques et portuaires, indépendants et professions libérales du littoral catalan.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Canet-en-Roussillon (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces saisonniers, activités nautiques et portuaires, indépendants et professions libérales du littoral catalan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Canet-en-Roussillon (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces saisonniers, activités nautiques et portuaires, indépendants et professions libérales du littoral catalan.",
   seoHook: "station balnéaire",
   ecosystemFr:
     "Canet-en-Roussillon est une station balnéaire méditerranéenne de Perpignan Méditerranée Métropole, dotée d'un port de plaisance et d'une longue plage. Économie touristique dominante : hôtellerie, campings, restauration, nautisme, commerces saisonniers. TPE et PME tertiaires, services aux entreprises côté village.",
@@ -48,8 +48,8 @@ export const CANET_EN_ROUSSILLON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Canet-en-Roussillon et sur le littoral catalan ?",
-      a: "Oui, Axion-IA intervient à Canet-en-Roussillon et tout le littoral catalan (Saint-Cyprien, Argelès-sur-Mer, Le Barcarès, Sainte-Marie-la-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Canet-en-Roussillon et sur le littoral catalan ?",
+      a: "Oui, Axion-IA.com intervient à Canet-en-Roussillon et tout le littoral catalan (Saint-Cyprien, Argelès-sur-Mer, Le Barcarès, Sainte-Marie-la-Mer). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme balnéaire ?",

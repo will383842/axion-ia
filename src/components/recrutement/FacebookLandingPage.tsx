@@ -67,7 +67,7 @@ export async function FacebookLandingPage({ params }: Props) {
   void isQualiopiCertificationObtenue();
 
   return (
-    <TunnelFacebookShell sousTitre="Apporteurs d'affaires">
+    <TunnelFacebookShell sousTitre="Apporteurs d'affaires" avecMenuDuSite>
       <ShellLanding landing={LANDING_MESURE} variante="pub">
         <SectionsPub p={chiffresApporteurs()} />
       </ShellLanding>

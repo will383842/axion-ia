@@ -16,10 +16,10 @@ export const PATH = "/prix-audit-ia";
 
 export { DATE_MISE_A_JOUR_PRIX_AUDIT_IA };
 
-export const TITRE = "Combien coûte un audit IA pour une TPE ou une PME ? · Axion-IA";
+export const TITRE = "Combien coûte un audit IA pour une PME ? · Axion-IA.com";
 
 /** Réponse directe en trois phrases : première ligne de la page, de la meta description et de l'extrait. */
-export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises de 2 à 250 salariés ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin (2 à 4 h selon la structuration de l’entreprise), la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
+export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA.com est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises de 2 à 250 salariés ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin (2 à 4 h selon la structuration de l’entreprise), la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
 
 export const DESCRIPTION_META =
   "Un audit IA pour une TPE ou une PME : {{PRIX}}, prix unique, compris dans la Journée IA (audit pour 2 à 250 salariés, formation de l’après-midi jusqu’à 15 personnes). Formation et automatisation : sur devis écrit.";
@@ -85,7 +85,7 @@ export const TEXTES = {
   liens: {
     titre: "Pour aller plus loin",
     tarifs: "Tous nos tarifs : la Journée IA, le reste sur devis écrit",
-    audit: "L’audit IA d’Axion-IA",
+    audit: "L’audit IA d’Axion-IA.com",
     journee: "La Journée IA, en détail",
     diagnostic: "Réserver un Diagnostic IA de 45 minutes",
   },

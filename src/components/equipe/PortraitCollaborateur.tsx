@@ -27,7 +27,7 @@ export function PortraitCollaborateur({
   decoratif?: boolean;
   /** Cartes et mini-fiches : variante carrée 256 px (avec `variantes` seulement). */
   carre?: boolean;
-  /** Arche des maquettes (haut en demi-cercle, bas arrondi) ; la photo garde son cadre 4:5. */
+  /** Arche des maquettes (haut en demi-cercle, bas arrondi) ; l'arche porte le ratio (cadre `h-full w-full`, sans `aspect-ratio`). */
   arche?: boolean;
 }) {
   const photo =
@@ -45,7 +45,12 @@ export function PortraitCollaborateur({
       type: "image/avif",
     });
   }
-  const forme = photo && variantes && !carre ? "aspect-[4/5]" : "aspect-square";
+  // Dans l'arche, c'est l'arche qui porte le ratio : un `aspect-ratio` ici ferait ignorer `inset:0` (cadre plus haut que l'arche, photo coupée).
+  const forme = arche
+    ? "h-full w-full"
+    : photo && variantes && !carre
+      ? "aspect-[4/5]"
+      : "aspect-square";
   return (
     <div
       className={`relative ${forme} overflow-hidden ${arche ? "rounded-[999px_999px_2rem_2rem]" : "rounded-3xl"}${className ? ` ${className}` : ""}`}

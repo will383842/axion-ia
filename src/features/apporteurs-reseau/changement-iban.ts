@@ -42,6 +42,8 @@ import {
   quatreDerniersCaracteres,
   seuilExpiration,
 } from "./changement-iban-regles";
+import { oppositionSansRetourActive, dernierChangementAdresse } from "./changement-email-blocages";
+import { BLOCAGE_IBAN_APRES_EMAIL_MS, dateLisible, ibanPermisA } from "./changement-email-regles";
 import { changementIbanActif, secretEmpreinteDisponible } from "./interrupteur-changement-iban";
 import {
   lienBloquerDemande,
@@ -185,6 +187,31 @@ async function ficheOuverteAuChangement(
   return !(await retraitDe(apporteurId));
 }
 
+/**
+ * Un changement d'adresse e-mail EFFECTIF depuis moins de 7 jours (confirmé, ou remis en arrière : le retour est
+ * daté par l'opposition, pas par la confirmation) bloque la demande d'IBAN. Rend la date à partir de laquelle la
+ * demande est permise, ou `null` s'il n'y a pas de blocage. Table absente (P2021, fenêtre app/worker) : pas de
+ * blocage, il n'y a alors aucun changement d'adresse.
+ *
+ * Une demande d'IBAN ouverte depuis la CONSOLE n'est pas bloquée par une correction d'adresse faite par la
+ * console elle-même (l'équipe a vérifié l'identité) : seuls les changements faits depuis l'ESPACE la bloquent.
+ */
+async function ibanBloqueParChangementEmail(
+  apporteurId: string,
+  maintenant: Date,
+  origine: "espace" | "console",
+): Promise<Date | null> {
+  const dernier = await dernierChangementAdresse(
+    apporteurId,
+    new Date(maintenant.getTime() - BLOCAGE_IBAN_APRES_EMAIL_MS),
+    origine === "console" ? { origines: ["espace"] } : undefined,
+  );
+  return dernier ? ibanPermisA(dernier) : null;
+}
+
+/** La fiche a changé d'adresse entre la lecture et la création de la demande : rien n'est écrit. */
+class AdresseChangeeEntreTemps extends Error {}
+
 export async function demanderChangementIban(
   e: EntreeDemande,
 ): Promise<Succes<{ demandeId: string; fin4: string }> | Refus> {
@@ -207,6 +234,7 @@ export async function demanderChangementIban(
     select: {
       statut: true,
       email: true,
+      emailHash: true,
       telephone: true,
       iban: true,
       prenom: true,
@@ -216,6 +244,23 @@ export async function demanderChangementIban(
   });
   if (!fiche || !(await ficheOuverteAuChangement(fiche, e.apporteurId, origine))) {
     return refus("Cette demande n'est pas possible pour ce dossier.");
+  }
+  // ARGENT : l'adresse e-mail reçoit la confirmation de ce changement. Changée depuis moins de 7 jours
+  // (changement confirmé, ou remis en arrière par « Ce n'est pas moi », daté par l'opposition), elle ne vaut pas
+  // encore preuve : la demande est refusée jusqu'à la fin du blocage (plan changement d'adresse e-mail, lot 2).
+  const permisA = await ibanBloqueParChangementEmail(e.apporteurId, maintenant, origine);
+  if (permisA) {
+    return refus(
+      `Votre adresse e-mail vient de changer. Par sécurité, le changement de compte bancaire sera possible à partir du ${dateLisible(permisA)}.`,
+    );
+  }
+  // Une opposition « sans retour » est active (accès coupé, adresse de la fiche douteuse) : depuis l'ESPACE, le
+  // compte bancaire ne se change plus tant que l'équipe n'a pas corrigé l'adresse par la console (ce qui lève la
+  // marque). Une demande ouverte par la console n'est jamais bloquée par la marque.
+  if (origine === "espace" && (await oppositionSansRetourActive(e.apporteurId))) {
+    return refus(
+      "Par sécurité, le changement de compte bancaire passe par notre équipe. Écrivez-nous.",
+    );
   }
   if (!decryptPii(fiche.telephone)?.trim()) {
     return refus("Votre fiche n'a pas de numéro de téléphone. Écrivez-nous.");
@@ -278,6 +323,17 @@ export async function demanderChangementIban(
 
   try {
     await prisma.$transaction(async (tx) => {
+      // Verrou de ligne sur la fiche, SANS changer de valeur métier (`increment: 0`) et conditionné à l'empreinte lue plus haut :
+      // un changement d'adresse qui se confirme en même temps passe avant ou après, jamais au milieu (aucun
+      // `SELECT … FOR UPDATE` brut : la garde statique l'interdit). Fiche déjà changée : `count` vaut 0.
+      // Effet connu : Prisma avance `majAt` (@updatedAt) même pour un incrément nul ; le seul lecteur qui s'en sert,
+      // `kbis-auto.ts` (verrou optimiste `majAt` du marqueur « registre indisponible »), voit alors son écriture
+      // ignorée (`count` 0) et la rejoue au passage suivant : inoffensif.
+      const verrou = await tx.apporteurReseau.updateMany({
+        where: { id: e.apporteurId, emailHash: fiche.emailHash },
+        data: { versionLien: { increment: 0 } },
+      });
+      if (verrou.count !== 1) throw new AdresseChangeeEntreTemps();
       // « Expirer avant d'insérer » : une demande jamais confirmée ne bloque pas l'apporteur à vie.
       await tx.apporteurChangementIban.updateMany({
         where: {
@@ -315,6 +371,9 @@ export async function demanderChangementIban(
     });
   } catch (err) {
     if (tableAbsente(err)) return FERME;
+    if (err instanceof AdresseChangeeEntreTemps) {
+      return refus("Votre adresse e-mail vient de changer. Réessayez dans un instant.");
+    }
     if ((err as { code?: unknown })?.code === "P2002") {
       return refus("Vous avez déjà une demande en cours.");
     }

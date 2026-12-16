@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CHRISTOL_LEZ_ALES_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Christol-lez-Alès (30), commune de l'agglomération d'Alès en Cévennes gardoises. Tissu TPE/PME services aux entreprises, commerces zone commerciale, artisanat BTP, professions libérales et sous-traitance industrielle Alès Agglomération. Axion-IA y intervient pour tous types d'activités du bassin alésien.",
+    "Saint-Christol-lez-Alès (30), commune de l'agglomération d'Alès en Cévennes gardoises. Tissu TPE/PME services aux entreprises, commerces zone commerciale, artisanat BTP, professions libérales et sous-traitance industrielle Alès Agglomération. Axion-IA.com y intervient pour tous types d'activités du bassin alésien.",
   pitchEn:
-    "Saint-Christol-lez-Alès (30), commune de l'agglomération d'Alès en Cévennes gardoises. Tissu TPE/PME services aux entreprises, commerces zone commerciale, artisanat BTP, professions libérales et sous-traitance industrielle Alès Agglomération. Axion-IA y intervient pour tous types d'activités du bassin alésien.",
+    "Saint-Christol-lez-Alès (30), commune de l'agglomération d'Alès en Cévennes gardoises. Tissu TPE/PME services aux entreprises, commerces zone commerciale, artisanat BTP, professions libérales et sous-traitance industrielle Alès Agglomération. Axion-IA.com y intervient pour tous types d'activités du bassin alésien.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Christol-lez-Alès (30). Nous accompagnons les TPE, PME et ETI locales : entreprises industrielles, commerçants, artisans BTP, professions libérales et services aux entreprises du bassin alésien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Christol-lez-Alès (30). Nous accompagnons les TPE, PME et ETI locales : entreprises industrielles, commerçants, artisans BTP, professions libérales et services aux entreprises du bassin alésien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Christol-lez-Alès (30). Nous accompagnons les TPE, PME et ETI locales : entreprises industrielles, commerçants, artisans BTP, professions libérales et services aux entreprises du bassin alésien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Saint-Christol-lez-Alès (30). Nous accompagnons les TPE, PME et ETI locales : entreprises industrielles, commerçants, artisans BTP, professions libérales et services aux entreprises du bassin alésien. Audit sur place sur mesure.",
   seoHook: "commerce zone & artisanat",
   ecosystemFr:
     "Saint-Christol-lez-Alès (~7 300 hab) fait partie d'Alès Agglomération, aux portes des Cévennes. Zone commerciale dynamique, services aux entreprises, sous-traitance industrielle (héritage minier reconverti), artisanat BTP, professions libérales et commerces de proximité.",
@@ -48,8 +48,8 @@ export const SAINT_CHRISTOL_LEZ_ALES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Christol-lez-Alès ?",
-      a: "Oui, Axion-IA intervient à Saint-Christol-lez-Alès et dans toute l'agglomération d'Alès (Alès, Saint-Privat-des-Vieux, Saint-Martin-de-Valgalgues). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Christol-lez-Alès ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Christol-lez-Alès et dans toute l'agglomération d'Alès (Alès, Saint-Privat-des-Vieux, Saint-Martin-de-Valgalgues). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Christol-lez-Alès  ?",

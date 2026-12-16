@@ -58,7 +58,8 @@ describe("candidatures muettes", () => {
       (c) => GROUPES_COUPES.has(telegramGroupFor(c)) && !EXCEPTIONS_PROTECTRICES.includes(c),
     ).sort();
     expect([...CATEGORIES_SANS_ALERTE].sort()).toEqual(attendues);
-    expect(CATEGORIES_SANS_ALERTE.size).toBe(11);
+    expect(CATEGORIES_SANS_ALERTE.size).toBe(10);
+    expect(CATEGORIES_SANS_ALERTE.has("APPORTEUR_REPLIED")).toBe(false);
   });
 
   it("les deux alertes protectrices gardent leur route", () => {

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUIPRY_MESSAC_COPY: VilleCopy = {
   pitchFr:
-    "Guipry-Messac (35), commune nouvelle rurale en Ille-et-Vilaine au sud de Rennes, est située sur les bords de la Vilaine. Tissu TPE artisans, PME agricoles et agroalimentaires, commerces de proximité et services. Axion-IA accompagne tout le tissu professionnel local du sud rennais et du Pays de Redon.",
+    "Guipry-Messac (35), commune nouvelle rurale en Ille-et-Vilaine au sud de Rennes, est située sur les bords de la Vilaine. Tissu TPE artisans, PME agricoles et agroalimentaires, commerces de proximité et services. Axion-IA.com accompagne tout le tissu professionnel local du sud rennais et du Pays de Redon.",
   pitchEn:
-    "Guipry-Messac (35), commune nouvelle rurale en Ille-et-Vilaine au sud de Rennes, est située sur les bords de la Vilaine. Tissu TPE artisans, PME agricoles et agroalimentaires, commerces de proximité et services. Axion-IA accompagne tout le tissu professionnel local du sud rennais et du Pays de Redon.",
+    "Guipry-Messac (35), commune nouvelle rurale en Ille-et-Vilaine au sud de Rennes, est située sur les bords de la Vilaine. Tissu TPE artisans, PME agricoles et agroalimentaires, commerces de proximité et services. Axion-IA.com accompagne tout le tissu professionnel local du sud rennais et du Pays de Redon.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guipry-Messac (35). Nous accompagnons TPE artisans, PME agricoles et agroalimentaires, commerçants et indépendants du sud rennais et du Pays de Redon. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guipry-Messac (35). Nous accompagnons TPE artisans, PME agricoles et agroalimentaires, commerçants et indépendants du sud rennais et du Pays de Redon. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guipry-Messac (35). Nous accompagnons TPE artisans, PME agricoles et agroalimentaires, commerçants et indépendants du sud rennais et du Pays de Redon. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guipry-Messac (35). Nous accompagnons TPE artisans, PME agricoles et agroalimentaires, commerçants et indépendants du sud rennais et du Pays de Redon. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "agriculture élevage & agroalimentaire",
   ecosystemFr:
     "Guipry-Messac, commune nouvelle née de la fusion de Guipry et Messac en 2016, est implantée sur les bords de la Vilaine au sud de Rennes. Tissu TPE artisans BTP, PME agricoles (élevage, céréales), agroalimentaire, commerces de bourg, tourisme fluvial Vilaine et services aux particuliers. Territoire rural dynamique entre Rennes et Redon.",
@@ -48,8 +48,8 @@ export const GUIPRY_MESSAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Guipry-Messac et dans le sud rennais ?",
-      a: "Oui, Axion-IA intervient à Guipry-Messac et dans tout le sud rennais jusqu'au Pays de Redon (Bain-de-Bretagne, Pipriac, Grand-Fougeray). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Guipry-Messac et dans le sud rennais ?",
+      a: "Oui, Axion-IA.com intervient à Guipry-Messac et dans tout le sud rennais jusqu'au Pays de Redon (Bain-de-Bretagne, Pipriac, Grand-Fougeray). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Guipry-Messac  ?",

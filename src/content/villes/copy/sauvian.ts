@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAUVIAN_COPY: VilleCopy = {
   pitchFr:
-    "Sauvian (34), commune résidentielle de l'agglomération de Béziers, entre vignoble et littoral. Forte croissance démographique, proximité Sérignan et Valras-Plage. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Sauvian (34), commune résidentielle de l'agglomération de Béziers, entre vignoble et littoral. Forte croissance démographique, proximité Sérignan et Valras-Plage. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Sauvian (34), commune résidentielle de l'agglomération de Béziers, entre vignoble et littoral. Forte croissance démographique, proximité Sérignan et Valras-Plage. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Sauvian (34), commune résidentielle de l'agglomération de Béziers, entre vignoble et littoral. Forte croissance démographique, proximité Sérignan et Valras-Plage. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sauvian (34). Nous accompagnons TPE commerçants, PME viticoles, artisans BTP, professions libérales et entreprises de l'agglomération biterroise. Audit sur place dès {{price:audit-flash|flat}}, code source souverain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sauvian (34). Nous accompagnons TPE commerçants, PME viticoles, artisans BTP, professions libérales et entreprises de l'agglomération biterroise. Audit sur place dès {{price:audit-flash|flat}}, code source souverain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sauvian (34). Nous accompagnons TPE commerçants, PME viticoles, artisans BTP, professions libérales et entreprises de l'agglomération biterroise. Audit sur place dès {{price:audit-flash|flat}}, code source souverain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sauvian (34). Nous accompagnons TPE commerçants, PME viticoles, artisans BTP, professions libérales et entreprises de l'agglomération biterroise. Audit sur place dès {{price:audit-flash|flat}}, code source souverain.",
   ecosystemFr:
     "Sauvian est une commune résidentielle en forte croissance de l'agglomération de Béziers, entre vignoble et littoral (Sérignan-Plage et Valras-Plage à 10 min). Vignoble AOC Languedoc, tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAUVIAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sauvian ?",
-      a: "Oui, Axion-IA intervient à Sauvian et dans toute l'agglomération biterroise (Béziers, Sérignan, Villeneuve-lès-Béziers, Servian). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sauvian ?",
+      a: "Oui, Axion-IA.com intervient à Sauvian et dans toute l'agglomération biterroise (Béziers, Sérignan, Villeneuve-lès-Béziers, Servian). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous un audit IA pour les viticulteurs ?",

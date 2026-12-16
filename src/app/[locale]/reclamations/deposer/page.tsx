@@ -16,7 +16,7 @@ import { DepotReclamationBloc } from "@/components/qualiopi/DepotReclamationBloc
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Déposer une réclamation · Axion-IA",
+  title: "Déposer une réclamation · Axion-IA.com",
   description:
     "Stagiaire, entreprise, formateur ou financeur : déposez une réclamation. Accusé de réception immédiat, réponse écrite sous 15 jours ouvrés.",
   robots: { index: false, follow: true },

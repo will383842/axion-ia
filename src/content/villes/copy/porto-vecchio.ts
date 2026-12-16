@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PORTO_VECCHIO_COPY: VilleCopy = {
   pitchFr:
-    "Porto-Vecchio (2A), troisième ville de Corse sur la côte sud-est, est un pôle majeur du tourisme balnéaire prestige (plages de Palombaggia et Santa Giulia). Port de plaisance, citadelle génoise, salines historiques. Tissu TPE/PME tourisme haut de gamme, hôtellerie-restauration, nautisme, commerce saisonnier, immobilier. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Porto-Vecchio (2A), troisième ville de Corse sur la côte sud-est, est un pôle majeur du tourisme balnéaire prestige (plages de Palombaggia et Santa Giulia). Port de plaisance, citadelle génoise, salines historiques. Tissu TPE/PME tourisme haut de gamme, hôtellerie-restauration, nautisme, commerce saisonnier, immobilier. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Porto-Vecchio (2A), troisième ville de Corse sur la côte sud-est, est un pôle majeur du tourisme balnéaire prestige (plages de Palombaggia et Santa Giulia). Port de plaisance, citadelle génoise, salines historiques. Tissu TPE/PME tourisme haut de gamme, hôtellerie-restauration, nautisme, commerce saisonnier, immobilier. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Porto-Vecchio (2A), troisième ville de Corse sur la côte sud-est, est un pôle majeur du tourisme balnéaire prestige (plages de Palombaggia et Santa Giulia). Port de plaisance, citadelle génoise, salines historiques. Tissu TPE/PME tourisme haut de gamme, hôtellerie-restauration, nautisme, commerce saisonnier, immobilier. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Porto-Vecchio (2A). Nous accompagnons tous types d'activités : TPE/PME tourisme balnéaire prestige, hôtellerie-restauration haut de gamme, nautisme et port de plaisance, commerces saisonniers, agences immobilières, artisans BTP, indépendants et services aux entreprises du sud-est corse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Porto-Vecchio (2A). Nous accompagnons tous types d'activités : TPE/PME tourisme balnéaire prestige, hôtellerie-restauration haut de gamme, nautisme et port de plaisance, commerces saisonniers, agences immobilières, artisans BTP, indépendants et services aux entreprises du sud-est corse.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Porto-Vecchio (2A). Nous accompagnons tous types d'activités : TPE/PME tourisme balnéaire prestige, hôtellerie-restauration haut de gamme, nautisme et port de plaisance, commerces saisonniers, agences immobilières, artisans BTP, indépendants et services aux entreprises du sud-est corse.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Porto-Vecchio (2A). Nous accompagnons tous types d'activités : TPE/PME tourisme balnéaire prestige, hôtellerie-restauration haut de gamme, nautisme et port de plaisance, commerces saisonniers, agences immobilières, artisans BTP, indépendants et services aux entreprises du sud-est corse.",
   seoHook: "TPE & PME · IA opérationnelle",
   ecosystemFr:
     "Porto-Vecchio est la troisième ville de Corse, pôle touristique balnéaire prestige de la côte sud-est. Plages iconiques de Palombaggia et Santa Giulia, port de plaisance, citadelle génoise (XVIe siècle), salines historiques. Économie fortement saisonnière : hôtellerie-restauration haut de gamme, nautisme, locations de vacances, commerces, immobilier, BTP. Tissu TPE/PME adapté au tourisme premium international.",
@@ -48,8 +48,8 @@ export const PORTO_VECCHIO_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Porto-Vecchio et sud-est Corse ?",
-      a: "Oui, Axion-IA intervient à Porto-Vecchio et tout le sud-est corse (Bonifacio, Zonza, Lecci, Sainte-Lucie-de-Porto-Vecchio). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Porto-Vecchio et sud-est Corse ?",
+      a: "Oui, Axion-IA.com intervient à Porto-Vecchio et tout le sud-est corse (Bonifacio, Zonza, Lecci, Sainte-Lucie-de-Porto-Vecchio). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les hôteliers et restaurateurs haut de gamme ?",

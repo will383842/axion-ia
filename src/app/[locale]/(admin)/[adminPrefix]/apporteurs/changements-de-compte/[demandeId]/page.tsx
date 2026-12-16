@@ -18,6 +18,7 @@ import {
   refuserChangementCompteAction,
   validerChangementCompteAction,
 } from "@/features/apporteurs-reseau/actions-changement-iban";
+import { dateLisible } from "@/features/apporteurs-reseau/changement-email-regles";
 import { lireDetailDemande } from "@/features/apporteurs-reseau/requetes-changements-iban";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
@@ -49,7 +50,7 @@ export default async function DetailChangementPage({
   if (!UUID.test(demandeId)) notFound();
   const detail = await lireDetailDemande(demandeId.toLowerCase());
   if (!detail) notFound();
-  const { demande: d, alertes } = detail;
+  const { demande: d, alertes, adresseChangeeLe, accesCoupeApresContestation } = detail;
   const peutDecider = peutEngager(acces.role, "valider_changement_iban");
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte/${d.id}`;
   const sp = await searchParams;
@@ -91,6 +92,24 @@ export default async function DetailChangementPage({
       {sp.erreur ? (
         <p role="alert" className="admin-alert admin-alert-error">
           {sp.erreur.slice(0, 200)}
+        </p>
+      ) : null}
+      {accesCoupeApresContestation ? (
+        <p role="alert" className="admin-alert admin-alert-error">
+          <strong>
+            Accès à l&apos;espace coupé après contestation : à vérifier avant de valider.
+          </strong>{" "}
+          L&apos;apporteur a contesté un changement d&apos;adresse e-mail et l&apos;adresse de sa
+          fiche n&apos;a pas été revérifiée depuis : rappelez-le au numéro de sa fiche, puis
+          utilisez « Adresse vérifiée par appel » sur sa fiche.
+        </p>
+      ) : null}
+      {adresseChangeeLe ? (
+        <p role="alert" className="admin-alert admin-alert-warning">
+          <strong>Adresse e-mail changée le {dateLisible(adresseChangeeLe)}</strong> (il y a moins
+          de 30 jours). La confirmation de cette demande est partie à une adresse récente : rappelez
+          l&apos;apporteur au numéro de sa fiche, et pas à celui d&apos;un message reçu, avant de
+          valider.
         </p>
       ) : null}
       {alertes.map((a) => (

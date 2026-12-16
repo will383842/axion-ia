@@ -8,7 +8,7 @@
  *      Anthropic a été retiré du chaînage texte, avec un commentaire interdisant
  *      de l'y remettre sans accord. Les articles sont écrits par GPT-4o.
  *
- *   2. Elle promettait une relecture « par l'équipe Axion-IA avant
+ *   2. Elle promettait une relecture « par l'équipe Axion-IA.com avant
  *      publication ». Le worker de publication porte pourtant :
  *      « décision Will "full auto" — publication automatique de TOUS les types
  *      de contenu, SANS relecture humaine ». Le seul filtre est un juge LLM.

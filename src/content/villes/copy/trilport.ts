@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TRILPORT_COPY: VilleCopy = {
   pitchFr:
-    "Trilport (77), commune des bords de Marne dans l'agglomération de Meaux, conjugue cadre résidentiel verdoyant et tissu local de TPE/PME. Activité économique mixte : artisanat, commerces de proximité, professions libérales, services aux entreprises, BTP. Axion-IA y mène ses missions auprès des organisations locales du Pays de Meaux.",
+    "Trilport (77), commune des bords de Marne dans l'agglomération de Meaux, conjugue cadre résidentiel verdoyant et tissu local de TPE/PME. Activité économique mixte : artisanat, commerces de proximité, professions libérales, services aux entreprises, BTP. Axion-IA.com y mène ses missions auprès des organisations locales du Pays de Meaux.",
   pitchEn:
-    "Trilport (77), commune des bords de Marne dans l'agglomération de Meaux, conjugue cadre résidentiel verdoyant et tissu local de TPE/PME. Activité économique mixte : artisanat, commerces de proximité, professions libérales, services aux entreprises, BTP. Axion-IA y mène ses missions auprès des organisations locales du Pays de Meaux.",
+    "Trilport (77), commune des bords de Marne dans l'agglomération de Meaux, conjugue cadre résidentiel verdoyant et tissu local de TPE/PME. Activité économique mixte : artisanat, commerces de proximité, professions libérales, services aux entreprises, BTP. Axion-IA.com y mène ses missions auprès des organisations locales du Pays de Meaux.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trilport (77). Nous accompagnons tous types d'activités : TPE artisans et commerçants des bords de Marne, PME tertiaires du bassin de Meaux, professions libérales, indépendants, entreprises BTP et prestataires de services locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trilport (77). Nous accompagnons tous types d'activités : TPE artisans et commerçants des bords de Marne, PME tertiaires du bassin de Meaux, professions libérales, indépendants, entreprises BTP et prestataires de services locaux.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trilport (77). Nous accompagnons tous types d'activités : TPE artisans et commerçants des bords de Marne, PME tertiaires du bassin de Meaux, professions libérales, indépendants, entreprises BTP et prestataires de services locaux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trilport (77). Nous accompagnons tous types d'activités : TPE artisans et commerçants des bords de Marne, PME tertiaires du bassin de Meaux, professions libérales, indépendants, entreprises BTP et prestataires de services locaux.",
   seoHook: "artisanat & logistique transport",
   ecosystemFr:
     "Trilport est une commune résidentielle des bords de Marne, intégrée à la communauté d'agglomération du Pays de Meaux. Tissu économique de proximité : TPE artisanat et BTP, commerces du centre-bourg, professions libérales installées, PME de services aux entreprises, activité logistique liée à l'axe Meaux-Paris. Cadre de vie attractif entre Marne et campagne briarde.",
@@ -48,8 +48,8 @@ export const TRILPORT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trilport et dans le Pays de Meaux ?",
-      a: "Oui, Axion-IA intervient à Trilport et dans toute l'agglomération de Meaux (Meaux, Villenoy, Nanteuil-lès-Meaux, Crégy-lès-Meaux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Trilport et dans le Pays de Meaux ?",
+      a: "Oui, Axion-IA.com intervient à Trilport et dans toute l'agglomération de Meaux (Meaux, Villenoy, Nanteuil-lès-Meaux, Crégy-lès-Meaux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Trilport ?",

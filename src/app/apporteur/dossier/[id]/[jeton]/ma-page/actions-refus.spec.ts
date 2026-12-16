@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  *
- * Actions « Je ne souhaite pas de page » et « Finalement… » : mêmes contrôles que le reste de « Ma page » v2
+ * Actions « Je ne souhaite pas de page » et « Finalement… » : mêmes contrôles que le reste de « Ma page web » v2
  * (lien, dossier signé, éligibilité, interrupteur), aucune écriture sinon, aucun e-mail.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -69,14 +69,14 @@ beforeEach(() => {
 });
 
 describe("actions de refus", () => {
-  it("refuser : écrit le refus (source espace) et revient sur « Ma page »", async () => {
+  it("refuser : écrit le refus (source espace) et revient sur « Ma page web »", async () => {
     expect(await aller(refuserMaPageAction, fd())).toBe(
       `REDIRECT:/apporteur/dossier/${ID}/jeton/ma-page`,
     );
     expect(m.enregistrer).toHaveBeenCalledWith(ID, "espace");
   });
 
-  it("annuler : pose l'annulation et revient sur « Ma page »", async () => {
+  it("annuler : pose l'annulation et revient sur « Ma page web »", async () => {
     expect(await aller(annulerRefusAction, fd())).toBe(
       `REDIRECT:/apporteur/dossier/${ID}/jeton/ma-page`,
     );

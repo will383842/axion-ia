@@ -3,13 +3,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PRADET_COPY: VilleCopy = {
   pitchFr:
-    "Le Pradet (83, Var), commune littorale de l'agglomération toulonnaise (Métropole Toulon-Provence-Méditerranée), accueille TPE artisanales, PME de services, commerces, professions libérales, hôtellerie-restauration et activités balnéaires. Axion-IA y intervient pour tous types d'activités de l'agglo toulonnaise est.",
+    "Le Pradet (83, Var), commune littorale de l'agglomération toulonnaise (Métropole Toulon-Provence-Méditerranée), accueille TPE artisanales, PME de services, commerces, professions libérales, hôtellerie-restauration et activités balnéaires. Axion-IA.com y intervient pour tous types d'activités de l'agglo toulonnaise est.",
   pitchEn:
-    "Le Pradet (83, Var), commune littorale de l'agglomération toulonnaise (Métropole Toulon-Provence-Méditerranée), accueille TPE artisanales, PME de services, commerces, professions libérales, hôtellerie-restauration et activités balnéaires. Axion-IA y intervient pour tous types d'activités de l'agglo toulonnaise est.",
+    "Le Pradet (83, Var), commune littorale de l'agglomération toulonnaise (Métropole Toulon-Provence-Méditerranée), accueille TPE artisanales, PME de services, commerces, professions libérales, hôtellerie-restauration et activités balnéaires. Axion-IA.com y intervient pour tous types d'activités de l'agglo toulonnaise est.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pradet (83). Nous accompagnons TPE artisanales, PME de services, commerces, professions libérales et hôtellerie-restauration de l'agglo toulonnaise est. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pradet (83). Nous accompagnons TPE artisanales, PME de services, commerces, professions libérales et hôtellerie-restauration de l'agglo toulonnaise est. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pradet (83). Nous accompagnons TPE artisanales, PME de services, commerces, professions libérales et hôtellerie-restauration de l'agglo toulonnaise est. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pradet (83). Nous accompagnons TPE artisanales, PME de services, commerces, professions libérales et hôtellerie-restauration de l'agglo toulonnaise est. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "hôtellerie restauration & tourisme activités",
   ecosystemFr:
     "Le Pradet est une commune littorale à l'est de Toulon, membre de la Métropole Toulon-Provence-Méditerranée. Tissu résidentiel et touristique : TPE artisanales, PME de services, commerces, professions libérales, hôtellerie-restauration, activités balnéaires (plages de la Garonne, Pin de Galle, Bonnettes) et musée de la Mine.",
@@ -46,12 +46,12 @@ export const LE_PRADET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Pradet et dans l'agglomération toulonnaise est ?",
-      a: "Oui, Axion-IA intervient au Pradet et dans toute l'agglo toulonnaise est (La Garde, Carqueiranne, Hyères, La Crau, La Valette-du-Var). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il au Pradet et dans l'agglomération toulonnaise est ?",
+      a: "Oui, Axion-IA.com intervient au Pradet et dans toute l'agglo toulonnaise est (La Garde, Carqueiranne, Hyères, La Crau, La Valette-du-Var). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Pradet ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les commerces et l'hôtellerie au Pradet ?",

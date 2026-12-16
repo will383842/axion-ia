@@ -54,9 +54,9 @@ export const GALLERY_LABEL = { fr: "Galerie", en: "Gallery" } as const;
 export const DEFAULT_LICENSE_TYPE = "cc-by-4.0";
 export const DEFAULT_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 /** Entité juridique française. */
-export const DEFAULT_COPYRIGHT_HOLDER = "Axion-IA";
+export const DEFAULT_COPYRIGHT_HOLDER = "Axion-IA.com";
 /** Credit text (CC BY 4.0 attribution short form). */
-export const DEFAULT_CREDIT_TEXT = "Axion-IA";
+export const DEFAULT_CREDIT_TEXT = "Axion-IA.com";
 
 /**
  * Normalise un copyright holder pour l'affichage/JSON-LD (2026-06-14).
@@ -69,6 +69,8 @@ export const DEFAULT_CREDIT_TEXT = "Axion-IA";
 export function resolveCopyrightHolder(raw?: string | null): string {
   if (!raw) return DEFAULT_COPYRIGHT_HOLDER;
   const cleaned = raw.replace(/\s*OÜ/gi, "").trim();
+  // Lot 1b : l'ancien défaut « Axion-IA » (lignes en base, `@default` du schéma) vaut le nouveau.
+  if (cleaned === "Axion-IA") return DEFAULT_COPYRIGHT_HOLDER;
   return cleaned || DEFAULT_COPYRIGHT_HOLDER;
 }
 

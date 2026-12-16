@@ -3,10 +3,11 @@
  *
  * Les textes publics d'un hub (libellé public, titre, phrase, Q/R) passent la garde lexicale du chantier :
  * jamais « réseau », « apporteur », « indépendant », « freelance », « gratuit », « Aucun gain garanti »,
- * aucun prix (€), aucune ville nommée par défaut (« Grenoble »), « Axion-IA » toujours suivi de « .com ».
+ * aucun prix (€), aucune ville nommée par défaut (« Grenoble »), « Axion-IA » sans « .com » est corrigé automatiquement en « Axion-IA.com » (jamais refusé).
  */
 import { z } from "zod";
 
+import { normaliserMarque } from "../normaliser-marque";
 import { FAQ_HUB_MAX, FORMES_TYPE, JETONS_TYPE } from "../types-collaborateur";
 import { SLUG_CATEGORIE } from "./schemas";
 
@@ -22,7 +23,6 @@ const INTERDITS: ReadonlyArray<[RegExp, string]> = [
   [/aucun gain garanti/i, "« Aucun gain garanti »"],
   [/€|\beuros?\b|\d+\s?%/i, "un prix ou un pourcentage"],
   [/grenoble/i, "« Grenoble »"],
-  [/axion-ia(?!\.com)/i, "« Axion-IA » sans « .com »"],
 ];
 
 /** Premier motif interdit trouvé dans un texte public, ou `null`. */
@@ -37,13 +37,18 @@ const textePublic = (min: number, max: number) =>
   z
     .string()
     .trim()
-    .min(min)
     .max(max)
-    .regex(SANS_HTML, "Pas de HTML")
-    .superRefine((v, ctx) => {
-      const m = motInterditPublic(v);
-      if (m) ctx.addIssue({ code: "custom", message: `Texte public : ${m} est interdit.` });
-    });
+    .transform(normaliserMarque)
+    .pipe(
+      z
+        .string()
+        .min(min)
+        .regex(SANS_HTML, "Pas de HTML")
+        .superRefine((v, ctx) => {
+          const m = motInterditPublic(v);
+          if (m) ctx.addIssue({ code: "custom", message: `Texte public : ${m} est interdit.` });
+        }),
+    );
 
 export const champsTypeSchema = z
   .object({

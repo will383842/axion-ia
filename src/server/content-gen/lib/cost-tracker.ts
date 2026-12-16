@@ -244,6 +244,34 @@ export interface CostTrackingArgs {
   readonly tokensInput: number;
   readonly tokensOutput: number;
   readonly costUsd: number;
+  /**
+   * Montant déjà réservé par `reserveCostCap` pour cet appel : le compteur n'est
+   * alors incrémenté que de la différence (coût arrondi − réservé, négative si
+   * l'appel a coûté moins que l'estimation).
+   */
+  readonly reservedUsd?: number;
+}
+
+/**
+ * Arrondi au centime SUPÉRIEUR (même règle que `auCentimeSuperieur` de
+ * blog-claude-ledger). `currentMonthSpentUsd` est en Decimal(10,2) : sans cela,
+ * tout appel sous 0,005 $ (chatbot, résumés) ajoutait 0 au compteur du plafond.
+ * Le détour par 1e6 écarte le bruit flottant (0,12 reste 0,12).
+ */
+function auCentimeSuperieur(v: number): number {
+  if (!Number.isFinite(v) || v <= 0) return 0;
+  return Math.ceil(Math.round(v * 1e6) / 1e4) / 100;
+}
+
+/** Un plafond à 0 ne veut « gratuit » que pour Unsplash ; ailleurs c'est une erreur de config. */
+function plafondZeroAutorise(provider: ProviderKey): boolean {
+  return provider === "unsplash";
+}
+
+function estProductionReelle(): boolean {
+  return (
+    process.env.NODE_ENV === "production" && !process.env.DATABASE_URL?.includes("stub.invalid")
+  );
 }
 
 /**
@@ -275,6 +303,16 @@ export async function assertCostCapAvailable(
       // logique d'observabilité que les bypass DB-down ci-dessous. Aucun bruit
       // hors prod (stub/build/test → warn no-op).
       warnCostGuardBypassed(provider, "provider absent de ProviderConfig (non seedé)");
+      // 2026-12-16 (audit CG-complétude, constat 10) — en production réelle, plus de
+      // génération SANS plafond sur une configuration manquante : refus net, non retryable.
+      if (estProductionReelle() && !plafondZeroAutorise(provider)) {
+        throw new ProviderError(
+          `Plafond de coût introuvable pour '${provider}' (ProviderConfig absente) : appel refusé avant dépense`,
+          "cost_cap_reached",
+          provider,
+          false,
+        );
+      }
       return;
     }
     if (!config.enabled) {
@@ -287,8 +325,15 @@ export async function assertCostCapAvailable(
     }
     const cap = Number(config.monthlyCapUsd);
     if (cap <= 0) {
-      // Cap = 0 → provider gratuit (Unsplash). Pas de check cost.
-      return;
+      // Cap = 0 → provider gratuit, ACCEPTÉ pour Unsplash seulement. Ailleurs, saisir 0
+      // « pour couper » ouvrait le plafond (audit CG-complétude, constat 10) : on refuse.
+      if (plafondZeroAutorise(provider)) return;
+      throw new ProviderError(
+        `Plafond de coût à 0 $ pour '${provider}' : appel refusé (désactivez le provider pour le couper)`,
+        "cost_cap_reached",
+        provider,
+        false,
+      );
     }
     const spent = Number(config.currentMonthSpentUsd);
     // P1-17 fix audit opérationnel 2026-05-14 — warning à 80% pour anticiper
@@ -419,6 +464,71 @@ function warnCostGuardBypassed(provider: ProviderKey, reason: string): void {
 }
 
 /**
+ * Réserve ATOMIQUEMENT `estimatedCostUsd` sur le compteur du plafond avant un appel :
+ * un seul UPDATE conditionnel (`… WHERE dépensé + estimation <= plafond`), donc deux
+ * appels parallèles ne passent plus le même contrôle « lire puis dépenser ».
+ * Rend le montant réservé (arrondi au centime supérieur), à solder via
+ * `trackCost({ reservedUsd })` ou à rendre via `releaseCostReservation`.
+ * Rend 0 sans rien réserver quand le garde est contourné (table absente, base
+ * inaccessible, provider sans ligne hors production).
+ */
+export async function reserveCostCap(
+  provider: ProviderKey,
+  estimatedCostUsd: number,
+): Promise<number> {
+  const montant = auCentimeSuperieur(estimatedCostUsd);
+  if (montant <= 0) return 0;
+  try {
+    const touches = await prisma.$executeRaw`
+      UPDATE provider_config
+      SET "currentMonthSpentUsd" = "currentMonthSpentUsd" + ${montant}
+      WHERE provider = ${provider}::"ProviderKey"
+        AND ("monthlyCapUsd" <= 0 OR "currentMonthSpentUsd" + ${montant} <= "monthlyCapUsd")`;
+    if (touches > 0) return montant;
+    const ligne = await prisma.providerConfig.findUnique({
+      where: { provider },
+      select: { monthlyCapUsd: true, currentMonthSpentUsd: true },
+    });
+    if (!ligne) return 0; // `assertCostCapAvailable` a déjà tranché ce cas.
+    throw new ProviderError(
+      `Cost cap reached for ${provider}: $${Number(ligne.currentMonthSpentUsd).toFixed(2)}/$${Number(ligne.monthlyCapUsd).toFixed(2)} (+ $${montant.toFixed(2)} réservés)`,
+      "cost_cap_reached",
+      provider,
+      false,
+    );
+  } catch (err) {
+    if (err instanceof ProviderError) throw err;
+    const code = err instanceof Error && "code" in err ? (err as { code: string }).code : "";
+    // P2021 seul : P2010 (requête brute échouée) peut être une vraie panne SQL, à ne pas taire.
+    if (code === "P2021") {
+      warnCostGuardBypassed(provider, "reserveCostCap: table absente");
+      return 0;
+    }
+    if (err instanceof Error && err.constructor.name === "PrismaClientInitializationError") {
+      warnCostGuardBypassed(provider, "reserveCostCap: DB inaccessible");
+      return 0;
+    }
+    throw err;
+  }
+}
+
+/** Rend au compteur une réservation dont l'appel n'a rien coûté (échec avant le flux). Best-effort. */
+export async function releaseCostReservation(
+  provider: ProviderKey,
+  reservedUsd: number,
+): Promise<void> {
+  if (reservedUsd <= 0) return;
+  try {
+    await prisma.$executeRaw`
+      UPDATE provider_config
+      SET "currentMonthSpentUsd" = GREATEST("currentMonthSpentUsd" - ${reservedUsd}, 0)
+      WHERE provider = ${provider}::"ProviderKey"`;
+  } catch {
+    // best-effort : au pire le compteur reste trop haut (côté sûr).
+  }
+}
+
+/**
  * Enregistre un row CostLedger + incrémente ProviderConfig.currentMonthSpentUsd
  * dans la même transaction atomic (pas de désynchro possible).
  *
@@ -439,7 +549,11 @@ export async function trackCost(args: CostTrackingArgs): Promise<void> {
       await tx.costLedger.create({ data, select: { id: true } });
       await tx.providerConfig.update({
         where: { provider: args.provider },
-        data: { currentMonthSpentUsd: { increment: args.costUsd } },
+        data: {
+          currentMonthSpentUsd: {
+            increment: auCentimeSuperieur(args.costUsd) - (args.reservedUsd ?? 0),
+          },
+        },
       });
     });
   } catch (err) {
