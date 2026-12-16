@@ -21,6 +21,7 @@ import type {
   ContentType,
   ServiceSector,
 } from "../../../../prisma/generated/client";
+import { periodeVersBornes } from "@/server/content-gen/shared/jobs-period";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 // Fix 2026-08-15 (audit e2e) — options par défaut partagées : sans elles, les
 // files ad-hoc créées ici héritaient du défaut BullMQ (1 seule tentative).
@@ -85,6 +86,8 @@ const JobsListFiltersSchema = z
     serviceSector: ServiceSectorSchema.optional(),
     anchorVilleSlug: z.string().min(1).max(120).optional(),
     search: z.string().max(500).optional(),
+    dateDebut: z.string().max(10).optional(),
+    dateFin: z.string().max(10).optional(),
     page: z.number().int().min(1).max(100_000).optional(),
   })
   .strict();
@@ -143,6 +146,9 @@ export interface JobsListFilters {
   readonly serviceSector?: ServiceSector;
   readonly anchorVilleSlug?: string;
   readonly search?: string;
+  /** Période (AAAA-MM-JJ, bornes incluses) sur la date de création. */
+  readonly dateDebut?: string;
+  readonly dateFin?: string;
   readonly page?: number;
 }
 
@@ -184,7 +190,9 @@ export async function listJobs(filters: JobsListFilters = {}): Promise<JobsListR
   // Sprint Final P1-3 — Zod runtime validation.
   JobsListFiltersSchema.parse(filters);
   const page = Math.max(1, filters.page ?? 1);
+  const periode = periodeVersBornes(filters.dateDebut, filters.dateFin);
   const where = {
+    ...(periode.gte || periode.lt ? { createdAt: periode } : {}),
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.contentType ? { contentType: filters.contentType } : {}),
     ...(filters.templateId ? { templateId: filters.templateId } : {}),
