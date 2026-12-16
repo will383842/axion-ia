@@ -55,6 +55,8 @@ for (const root of ROOTS) {
       continue;
     // Hub équipe : arches, pilules et grands arrondis de la maquette validée (gabarit/final/maquette-hub.html).
     // Décision de Will du 08/12/2026 : les maquettes validées font foi, y compris sur les rayons.
+    // En-tête et pied v2027 : rayons des maquettes validées par Williams (décision de Will du 08/12/2026).
+    if (file.endsWith("nav-2027.css")) continue;
     if (file.endsWith("hub-maquette.css") || file.endsWith("hub-maquette-css.ts")) continue;
     // Aperçu « Ma page » de l'espace apporteur : cadre de téléphone (coque 44 px, écran 32 px)
     // dessiné autour de l'iframe mobile. Ce n'est pas un composant du site public mais la

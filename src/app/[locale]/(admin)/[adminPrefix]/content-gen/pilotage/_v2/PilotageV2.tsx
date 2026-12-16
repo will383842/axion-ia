@@ -36,6 +36,7 @@ import { Aujourdhui } from "./Aujourdhui";
 import { Exploration } from "./Exploration";
 import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { SanteFeux } from "./SanteFeux";
 import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
 import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
@@ -521,6 +522,8 @@ interface Props {
   readonly prospectsAutorise?: boolean | undefined;
   /** Onglet « Dépenses » : lecture déjà faite, ou `"reserve"` pour un éditeur. */
   readonly depenses?: DonneesDepenses | undefined;
+  /** Onglet « Santé » : journal des dépenses de l'équipe pour son feu (`null` = illisible, absent = non chargé ou rôle sans accès). */
+  readonly depensesEquipeSante?: JournalEquipe | null | undefined;
   /** Onglet « Dépenses » : instant de la lecture (ISO). */
   readonly depensesLueLe?: string | undefined;
   /** Onglet « Prospects » : conversions par page d'arrivée × objectif (`null` = illisible, absent = non chargé). */
@@ -585,6 +588,7 @@ export function PilotageV2({
   prospectsAutorise = false,
   depenses,
   depensesLueLe,
+  depensesEquipeSante,
   indexNowConfigure = false,
   iaBing = null,
   prospectsObjectifs,
@@ -666,6 +670,7 @@ export function PilotageV2({
                   maintenant={maintenantIso}
                   opportunites={opportunitesValeur}
                   inventaire={inventaire}
+                  depensesEquipe={depensesEquipeSante}
                 />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>

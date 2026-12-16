@@ -44,6 +44,8 @@ interface Props {
   action: (prev: UnifiedContactState, fd: FormData) => Promise<UnifiedContactState>;
   prenom: string;
   accord: AccordPersonne;
+  /** Promesse des 4 heures permise : ajoute la précision sous le champ SIRET. */
+  promesse?: boolean;
   depuisAppel: string;
 }
 
@@ -83,7 +85,13 @@ function Champ({
   );
 }
 
-export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props) {
+export function FormulaireEcrireA({
+  action,
+  prenom,
+  accord,
+  promesse = false,
+  depuisAppel,
+}: Props) {
   const [erreurs, setErreurs] = React.useState<Erreurs>({});
   const [envoi, setEnvoi] = React.useState(false);
   const [erreurServeur, setErreurServeur] = React.useState<string | null>(null);
@@ -189,7 +197,7 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
         id="ecrire-siret"
         label="SIRET (facultatif)"
         erreur={erreurs.siret}
-        aide="14 chiffres. Pas de SIRET ? Le nom de l'entreprise suffit."
+        aide={`14 chiffres. Pas de SIRET ? Le nom de l'entreprise suffit.${promesse ? ` Avec votre SIRET, ${prenom} peut vous répondre directement.` : ""}`}
       >
         <Input
           id="ecrire-siret"

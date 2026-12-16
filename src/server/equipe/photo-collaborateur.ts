@@ -23,6 +23,7 @@ import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN, idSchema } from "@/lib/equipe/console/schemas";
+import { textesLibresContiennentFamille } from "@/lib/equipe/regles";
 import { getCvStorageBasePath } from "@/server/careers/cv-storage";
 import { getReviewMediaBasePath } from "@/server/reviews/photo-storage";
 import {
@@ -307,6 +308,22 @@ export async function deposerPhotoCollaborateur(
     .replace(/\s+/g, " ")
     .trim();
   if (alt.length > 200) return { ok: false, erreur: "Le texte alternatif dépasse 200 caractères." };
+  // E3 : le texte alternatif est public ; il ne porte jamais le nom de famille du dossier (le nom n'est pas cité).
+  if (alt !== "" && avant.apporteurReseauId) {
+    const dossier = await prisma.apporteurReseau.findUnique({
+      where: { id: avant.apporteurReseauId },
+      select: { prenom: true, nom: true },
+    });
+    if (
+      dossier &&
+      textesLibresContiennentFamille([alt], avant.firstName, `${dossier.prenom} ${dossier.nom}`)
+    ) {
+      return {
+        ok: false,
+        erreur: "Le texte alternatif contient le nom de famille de la personne : retirez-le.",
+      };
+    }
+  }
 
   const t = await traiterPhoto(depot.octets);
   if (!t.ok) return t;
