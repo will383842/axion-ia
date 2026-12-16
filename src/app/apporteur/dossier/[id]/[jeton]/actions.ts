@@ -21,6 +21,7 @@ import * as Sentry from "@sentry/nextjs";
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE } from "@/server/pieces/depot-controle";
 import { lireRegistre } from "@/features/apporteurs-reseau/annuaire";
 import { checkSiretFormat, sirenDuSiret } from "@/lib/siret";
@@ -362,7 +363,19 @@ export async function signerAction(fd: FormData): Promise<Resultat> {
       .filter((v): v is string => typeof v === "string")
       .slice(0, 20);
   try {
+    // Case facultative « page provisoire » : ignorée si l'interrupteur est éteint (même si le navigateur l'envoie).
+    const pageProvisoire =
+      fd.get("pageProvisoire") === "1" &&
+      (await interrupteurEquipeActif(CLES_EQUIPE.accordProvisoireSignature))
+        ? {
+            accepte: true,
+            departementCode: champ(fd, "provisoireDepartement", 3),
+            commune: champ(fd, "provisoireCommune", 120),
+            afficherVille: fd.get("provisoireVille") === "1",
+          }
+        : null;
     const r = await signerContrat({
+      pageProvisoire,
       apporteurId: lien(fd.get("id")),
       jeton: lien(fd.get("jeton")),
       nomTape: champ(fd, "nomTape", 200),

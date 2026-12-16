@@ -13,7 +13,11 @@
  *  · D8  90 jours au plus sans « Ma page » validée ;
  *  · D19 les personnes déjà signées, sans la case, n'ont pas de page provisoire automatique.
  */
-import { duDepartement, nomDepartementSansArticle } from "@/lib/equipe/departements";
+import {
+  duDepartement,
+  NOMS_DEPARTEMENTS,
+  nomDepartementSansArticle,
+} from "@/lib/equipe/departements";
 import { PHOTO_OBLIGATOIRE_POUR_PUBLIER } from "./page-equipe-regles";
 
 /** D1 : l'avatar suffit pour la provisoire. Constante SÉPARÉE : la définitive garde la photo réelle validée. */
@@ -226,4 +230,11 @@ export function gabaritProvisoire(
     robots: "noindex, follow",
     blocs,
   };
+}
+
+/** Départements proposés à la signature (code et nom sans article), dans l'ordre des codes. */
+export function departementsProposes(): Array<{ code: string; nom: string }> {
+  return Object.keys(NOMS_DEPARTEMENTS)
+    .sort()
+    .map((code) => ({ code, nom: nomDepartementSansArticle(code) ?? code }));
 }

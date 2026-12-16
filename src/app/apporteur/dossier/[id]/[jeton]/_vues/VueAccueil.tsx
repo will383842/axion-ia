@@ -75,6 +75,8 @@ import {
   LienReglementsPassesConsole,
 } from "./ChallengeConsole";
 import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
+import { departementsProposes } from "@/features/apporteurs-reseau/page-provisoire-regles";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { LienInerte } from "./LienInerte";
 import { PieceEtat } from "./PieceEtat";
 import { TEXTES_VUES_CONSOLE } from "./textes-vues-console";
@@ -953,10 +955,17 @@ export async function VueAccueil({
   // Empreinte du texte AFFICHÉ, renvoyée à la signature : si le contrat change entre-temps,
   // le serveur refuse au lieu de faire signer un texte que la personne n'a pas lu.
   const empreinteLue = empreinte(texte);
+  // Case facultative « page sur le site dès la signature » : proposée seulement si l'interrupteur est allumé.
+  const departementsPageProvisoire = (await interrupteurEquipeActif(
+    CLES_EQUIPE.accordProvisoireSignature,
+  ))
+    ? departementsProposes()
+    : undefined;
 
   return (
     <Coquille titre={titre}>
       <DossierEnLigne
+        {...(departementsPageProvisoire ? { departementsPageProvisoire } : {})}
         dossier={publicDossier}
         etapeInitiale={etapeInitiale}
         contrat={<ContratLisible texte={texte} />}

@@ -57,6 +57,11 @@ import {
   verifierAvantSignature,
 } from "./signature-regles";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
+import {
+  enregistrerAccordProvisoire,
+  validerLieuProvisoire,
+  type ChoixProvisoire,
+} from "./page-provisoire-accord";
 import { JETON_EMPRUNT } from "./emprunt/jeton-emprunt";
 import { MESSAGE_SIGNATURE_EMPRUNT } from "./emprunt/message-signature";
 
@@ -113,6 +118,12 @@ export async function signerContrat(e: {
    * jamais lu.
    */
   empreinteLue: string;
+  /**
+   * Case FACULTATIVE « page provisoire » et lieu public choisi. `null` = non proposée (interrupteur éteint) ou non
+   * cochée : rien n'est écrit et la signature se passe comme avant. Cochée avec un lieu invalide : refus AVANT la
+   * signature (la personne corrige ou décoche), jamais une signature sans le lieu qu'elle a choisi.
+   */
+  pageProvisoire?: ChoixProvisoire | null;
   maintenant?: Date;
 }): Promise<ResultatSignature> {
   // « Voir en tant que » sur un apporteur RÉEL : jamais de signature, même en « Agir comme lui »
@@ -167,6 +178,13 @@ export async function signerContrat(e: {
         registreConfirme = true;
       }
     }
+  }
+
+  // Page provisoire (facultative) : le lieu est validé AVANT toute signature ; l'accord s'écrit après.
+  let lieuProvisoire: Awaited<ReturnType<typeof validerLieuProvisoire>> | null = null;
+  if (e.pageProvisoire?.accepte) {
+    lieuProvisoire = await validerLieuProvisoire(e.pageProvisoire);
+    if (!lieuProvisoire.ok) return { ok: false, raison: "refus", message: lieuProvisoire.message };
   }
 
   const maintenant = e.maintenant ?? new Date();
@@ -231,6 +249,21 @@ export async function signerContrat(e: {
     await sortirCandidatDeLaCorbeille(prisma, dossier.id);
   } catch (err) {
     signalerErreurReseau("signature : fiche candidate non sortie de la corbeille", err);
+  }
+  // Accord facultatif de la page provisoire : jamais bloquant, la signature est actée. Un échec est signalé ;
+  // sans accord enregistré, aucune page provisoire n'est créée (D19), la personne passe par « Ma page ».
+  if (lieuProvisoire?.ok) {
+    try {
+      await enregistrerAccordProvisoire({
+        apporteurId: dossier.id,
+        lieu: lieuProvisoire,
+        ipHash: e.ipHash,
+        userAgent: e.userAgent,
+        maintenant,
+      });
+    } catch (err) {
+      signalerErreurReseau("signature : accord page provisoire non enregistré", err);
+    }
   }
   // La signature est actée et le dossier est « à vérifier » : un échec de l'enregistrement des
   // déclarations ne doit ni faire voir une erreur à l'apporteur ni retarder l'alerte à Williams.

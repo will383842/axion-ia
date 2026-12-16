@@ -42,6 +42,12 @@ import {
   type ResultatRecherche,
 } from "./actions";
 import { COCHE, icone } from "./Coquille";
+import {
+  CasePageProvisoire,
+  CHOIX_PAGE_PROVISOIRE_VIDE,
+  choixPageProvisoireComplet,
+  type ChoixPageProvisoire,
+} from "./CasePageProvisoire";
 import { DepotPiece, type PieceAffichee } from "./DepotPiece";
 import { ADRESSE_CONTACT, ETAPES, TEXTES } from "./textes";
 
@@ -137,7 +143,10 @@ export function DossierEnLigne({
   contrat,
   empreinteLue,
   urlPdf,
+  departementsPageProvisoire,
 }: {
+  /** Liste des départements proposés pour la case facultative « page sur le site » ; absente = case non proposée. */
+  departementsPageProvisoire?: ReadonlyArray<{ code: string; nom: string }>;
   dossier: DossierPublic;
   etapeInitiale: 1 | 2 | 3 | 4;
   /** Le contrat rempli, déjà rendu en HTML par le serveur. */
@@ -167,6 +176,9 @@ export function DossierEnLigne({
   const [numeroTva, setNumeroTva] = useState(dossier.numeroTva ?? "");
   const [iban, setIban] = useState("");
   // Étape 4
+  const [pageProvisoire, setPageProvisoire] = useState<ChoixPageProvisoire>(
+    CHOIX_PAGE_PROVISOIRE_VIDE,
+  );
   const [declarations, setDeclarations] = useState<string[]>([]);
   const [acceptations, setAcceptations] = useState<string[]>([]);
 
@@ -344,6 +356,7 @@ export function DossierEnLigne({
   const peutSigner =
     manques.length === 0 &&
     casesCompletes(declarations, acceptations) &&
+    choixPageProvisoireComplet(pageProvisoire) &&
     nomTapeCorrespond(signataire, dossier.prenom, dossier.nom);
 
   function signer() {
@@ -355,6 +368,15 @@ export function DossierEnLigne({
     fd.set("empreinteLue", empreinteLue);
     declarations.forEach((c) => fd.append("declarations", c));
     acceptations.forEach((c) => fd.append("acceptations", c));
+    // Case facultative : rien n'est envoyé si elle n'est pas proposée ou pas cochée.
+    if (departementsPageProvisoire && pageProvisoire.accepte) {
+      fd.set("pageProvisoire", "1");
+      fd.set("provisoireDepartement", pageProvisoire.departement);
+      if (pageProvisoire.ville) {
+        fd.set("provisoireVille", "1");
+        fd.set("provisoireCommune", pageProvisoire.commune);
+      }
+    }
     demarrer(async () => {
       try {
         const r = await signerAction(fd);
@@ -881,6 +903,15 @@ export function DossierEnLigne({
               </span>
             </label>
           ))}
+
+          {departementsPageProvisoire ? (
+            <CasePageProvisoire
+              choix={pageProvisoire}
+              onChange={setPageProvisoire}
+              departements={departementsPageProvisoire}
+              carte={carte}
+            />
+          ) : null}
 
           <div className={`${carte} mt-4`}>
             <p className="text-fg-soft text-[15px]">{TEXTES.signataireTitre}</p>
