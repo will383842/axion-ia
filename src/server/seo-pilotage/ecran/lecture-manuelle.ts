@@ -24,6 +24,9 @@ export const CLES_LIGNES = [
   "signaux_web",
   "https",
   "ameliorations",
+  // P-gsc-11 : gestes mensuels sans API, AJOUTÉS EN FIN (une fiche ancienne les lit « non lu »).
+  "valider_correction",
+  "parametres_exploration",
 ] as const;
 export type CleLigne = (typeof CLES_LIGNES)[number];
 
@@ -42,6 +45,8 @@ export const LIBELLES_LIGNES: Readonly<Record<CleLigne, string>> = {
   signaux_web: "Signaux Web essentiels (Search Console)",
   https: "HTTPS (Search Console)",
   ameliorations: "Améliorations (données structurées, liens, extraits)",
+  valider_correction: "Valider la correction (rapport Pages, Search Console)",
+  parametres_exploration: "Paramètres (propriétaires, exploration, hôte)",
 };
 
 /**

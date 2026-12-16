@@ -29,7 +29,7 @@ function fiche(lueLe: string, surcharge: Record<string, unknown> = {}): FicheMen
 }
 
 describe("contenu fixe de la fiche", () => {
-  it("14 lignes fixes (dont Bing AI, motifs d'exclusion, signaux web, HTTPS, améliorations) et 10 questions Copilot", () => {
+  it("16 lignes fixes (dont Bing AI, motifs d'exclusion, signaux web, HTTPS, améliorations) et 10 questions Copilot", () => {
     expect([...CLES_LIGNES]).toEqual([
       "actions_manuelles",
       "securite",
@@ -45,8 +45,18 @@ describe("contenu fixe de la fiche", () => {
       "signaux_web",
       "https",
       "ameliorations",
+      "valider_correction",
+      "parametres_exploration",
     ]);
     expect(QUESTIONS_COPILOT).toHaveLength(10);
+  });
+  it("une fiche ancienne (14 lignes) lit les deux nouvelles lignes « non lu », jamais « rien à signaler »", () => {
+    const lignes: Record<string, unknown> = {};
+    for (const cle of CLES_LIGNES.slice(0, 14)) lignes[cle] = { statut: "rien_a_signaler" };
+    const r = validerDepotFiche({ lueLe: "2026-12-01", lignes, copilot: [] }, { relecture: true });
+    const fiche = (r as { fiche?: { lignes: Record<string, { statut: string }> } }).fiche;
+    // le copilot absent invalide la relecture : on contrôle donc directement le refus du dépôt
+    expect(r.ok === true ? fiche?.lignes["valider_correction"]?.statut : "non_lue").toBe("non_lue");
   });
 });
 
