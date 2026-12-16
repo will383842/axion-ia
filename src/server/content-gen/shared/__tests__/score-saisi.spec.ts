@@ -22,3 +22,19 @@ describe("lireScoreSaisi", () => {
     expect(lireScoreSaisi(new File([""], "x.txt"))).toBeNull();
   });
 });
+
+import { lireNombreSaisi } from "../score-saisi";
+
+describe("lireNombreSaisi", () => {
+  it("lit un nombre, virgule comprise", () => {
+    expect(lireNombreSaisi("4", 9)).toBe(4);
+    expect(lireNombreSaisi("0,3", 9)).toBe(0.3);
+    expect(lireNombreSaisi("0", 9)).toBe(0);
+  });
+  it("un champ vide ou illisible garde la valeur en vigueur, jamais 0", () => {
+    expect(lireNombreSaisi("", 5)).toBe(5);
+    expect(lireNombreSaisi("  ", 5)).toBe(5);
+    expect(lireNombreSaisi("abc", 5)).toBe(5);
+    expect(lireNombreSaisi(null, 5)).toBe(5);
+  });
+});

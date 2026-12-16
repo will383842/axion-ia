@@ -16,3 +16,19 @@ export function lireScoreSaisi(valeur: FormDataEntryValue | null | undefined): n
   if (!Number.isFinite(n) || n < 0 || n > 100) return null;
   return n;
 }
+
+/**
+ * Nombre saisi dans un formulaire de réglages ; champ vide ou illisible → `repli` (la valeur en
+ * vigueur), jamais 0. `Number("")` vaut 0 : un champ « max d'actualités par jour » laissé vide
+ * mettait silencieusement les actualités en pause (0 = pause), un seuil de plagiat vide le coupait.
+ */
+export function lireNombreSaisi(
+  valeur: FormDataEntryValue | null | undefined,
+  repli: number,
+): number {
+  if (typeof valeur !== "string") return repli;
+  const texte = valeur.trim().replace(",", ".");
+  if (texte === "") return repli;
+  const n = Number(texte);
+  return Number.isFinite(n) ? n : repli;
+}

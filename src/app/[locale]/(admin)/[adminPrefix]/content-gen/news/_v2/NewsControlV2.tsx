@@ -5,6 +5,7 @@
 // "policies"` que /settings/policies (SSOT unique) — on préserve les autres champs
 // via closure sur `cfg` (aucun reset).
 
+import { lireNombreSaisi } from "@/server/content-gen/shared/score-saisi";
 import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -54,8 +55,8 @@ export function NewsControlV2({
     const resultat = await updatePolicies({
       ...cfg,
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
-      rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? cfg.rssMaxPerDay),
-      rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? cfg.rssMaxAgeDays),
+      rssMaxPerDay: lireNombreSaisi(formData.get("rssMaxPerDay"), cfg.rssMaxPerDay),
+      rssMaxAgeDays: lireNombreSaisi(formData.get("rssMaxAgeDays"), cfg.rssMaxAgeDays),
     });
     if (!resultat.ok) return resultat;
     // Feedback visible : `updatePolicies` revalide la page Policies (SSOT), pas

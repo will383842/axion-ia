@@ -2,6 +2,7 @@
 //
 // Policies settings V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { lireNombreSaisi } from "@/server/content-gen/shared/score-saisi";
 import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
@@ -56,14 +57,29 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
   async function save(formData: FormData) {
     "use server";
     return updatePolicies({
-      rssAutoPublishMinScore: Number(formData.get("rssAutoPublishMinScore") ?? 0),
-      plagiarismJaccardInternal: Number(formData.get("plagiarismJaccardInternal") ?? 0),
-      plagiarismJaccardRss: Number(formData.get("plagiarismJaccardRss") ?? 0),
-      tier3RetentionDays: Number(formData.get("tier3RetentionDays") ?? 0),
+      rssAutoPublishMinScore: lireNombreSaisi(
+        formData.get("rssAutoPublishMinScore"),
+        cfg.rssAutoPublishMinScore,
+      ),
+      plagiarismJaccardInternal: lireNombreSaisi(
+        formData.get("plagiarismJaccardInternal"),
+        cfg.plagiarismJaccardInternal,
+      ),
+      plagiarismJaccardRss: lireNombreSaisi(
+        formData.get("plagiarismJaccardRss"),
+        cfg.plagiarismJaccardRss,
+      ),
+      tier3RetentionDays: lireNombreSaisi(
+        formData.get("tier3RetentionDays"),
+        cfg.tier3RetentionDays,
+      ),
       factoryAutoPublishAllBlogTypes: formData.get("factoryAutoPublishAllBlogTypes") === "on",
-      factoryAutoPromoteTier1MinScore: Number(formData.get("factoryAutoPromoteTier1MinScore") ?? 0),
-      rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? 20),
-      rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? 3),
+      factoryAutoPromoteTier1MinScore: lireNombreSaisi(
+        formData.get("factoryAutoPromoteTier1MinScore"),
+        cfg.factoryAutoPromoteTier1MinScore,
+      ),
+      rssMaxPerDay: lireNombreSaisi(formData.get("rssMaxPerDay"), cfg.rssMaxPerDay),
+      rssMaxAgeDays: lireNombreSaisi(formData.get("rssMaxAgeDays"), cfg.rssMaxAgeDays),
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       publicationSansRelectureAutorisee: formData.get("publicationSansRelectureAutorisee") === "on",
     });
