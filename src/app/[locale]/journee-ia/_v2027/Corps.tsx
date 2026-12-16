@@ -244,7 +244,11 @@ export async function CorpsJourneeIA2027() {
           </ol>
         </nav>
         {DEROULE.chapitres.map((c) => (
-          <article key={c.id} className={`jia-chap${c.inverse ? "jia-inv" : ""}`} id={c.id}>
+          <article
+            key={c.id}
+            className={["jia-chap", c.inverse ? "jia-inv" : ""].join(" ").trim()}
+            id={c.id}
+          >
             <div className="jia-chap-s">
               <Image
                 src={`${BASE}/${c.scene}.svg`}
@@ -305,7 +309,7 @@ export async function CorpsJourneeIA2027() {
           <ol className="jia-etapes" aria-label="Avant la signature, puis le rapport">
             {AVANT.etapes.map((e) => (
               <li key={e.libelle} className="jia-pas">
-                <span className={`jia-nd${e.icone ? "" : "jia-sg"}`}>
+                <span className={["jia-nd", e.icone ? "" : "jia-sg"].join(" ").trim()}>
                   {e.icone ? <Pic id={e.icone} /> : <i aria-hidden="true" />}
                 </span>
                 <p className="jia-h3">{e.libelle}</p>
