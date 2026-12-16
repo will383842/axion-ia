@@ -86,6 +86,10 @@ const MOTIFS: ReadonlyArray<readonly [string, RegExp]> = [
     /[àa]\s+l['’]étranger|\babroad\b|purely abroad|based abroad/i,
   ],
   [
+    "promesse de visibilité retirée (podcast, coup de projecteur, bonus)",
+    /podcast (?:du )?dirigeant|executive(?: or employee)? podcast|interviews (?:des )?participants|coup de projecteur|spotlight on your|visibility, as a bonus/i,
+  ],
+  [
     "« outre-mer compris » (zone : Partout en France)",
     /outre-mer compris|overseas[^.]{0,20}included/i,
   ],

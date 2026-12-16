@@ -291,11 +291,6 @@ export default async function FormationsEntreprise({ params }: Props) {
       body: isFr ? "Sur votre site, ou à distance." : "At your site, or remotely.",
     },
     {
-      icon: Mic,
-      title: isFr ? "Interviews & podcast" : "Interviews & podcast",
-      body: isFr ? "On valorise vos participants." : "We spotlight your participants.",
-    },
-    {
       icon: Globe,
       title: isFr ? "Votre présentation sur Axion-IA.com" : "Your presentation on Axion-IA.com",
       body: isFr
@@ -758,8 +753,8 @@ export default async function FormationsEntreprise({ params }: Props) {
           </h2>
           <p className="text-fg-soft mt-4 text-lg leading-relaxed md:hidden">
             {isFr
-              ? "De la prise de contact au coup de projecteur sur votre entreprise : on s'occupe de tout, y compris du dossier de financement."
-              : "From first contact to the spotlight on your company: we handle everything, including the funding file."}
+              ? "De la prise de contact à la présentation de votre entreprise sur Axion-IA.com : on s'occupe de tout, y compris du dossier de financement."
+              : "From first contact to the presentation of your company on Axion-IA.com: we handle everything, including the funding file."}
           </p>
         </header>
 
@@ -865,7 +860,7 @@ export default async function FormationsEntreprise({ params }: Props) {
         </Section>
       ) : null}
 
-      {/* ── LES PLUS (léger : 3 avantages + infographie visibilité) ──────── */}
+      {/* ── LES PLUS (léger : 3 avantages) ──────── */}
       <FormationsLesPlus isFr={isFr} ofPublic={ofPublic} />
 
       {/* ── SECTEURS + MÉTIERS ───────────────────────────────────────────── */}

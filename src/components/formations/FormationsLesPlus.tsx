@@ -1,11 +1,9 @@
 // Section « Les plus Axion-IA.com » — version LÉGÈRE (dé-boxée) : 3 avantages compacts
-// (icône + titre + ligne) côté texte, infographie visibilité côté visuel. Server
+// (icône + titre + ligne) côté texte. Server
 // Component. Remplace les 3 gros bandeaux image empilés (trop « blocosse »).
 //
 // ⚠️ Avantage financement OPCO GATÉ Phase B (`ofPublic`) : OPCO cité en TEXTE,
 // jamais le logo (financing.ts) ; registre « en tout ou partie / selon situation ».
-// L'infographie visibilité est locale (référencée dans page-images.ts → JSON-LD
-// ImageObject + sitemap-images / Google Images).
 
 import type { ReactNode } from "react";
 import { ArrowRight, Globe, Wallet, Zap } from "lucide-react";
@@ -51,8 +49,8 @@ export function FormationsLesPlus({
       icon: Globe,
       accent: "bg-primary-soft text-primary",
       title: isFr
-        ? "La visibilité de votre entreprise, en bonus"
-        : "Your company's visibility, as a bonus",
+        ? "Votre entreprise présentée sur Axion-IA.com"
+        : "Your company presented on Axion-IA.com",
       body: isFr
         ? "Votre entreprise présentée sur Axion-IA.com, avec un lien vers votre site (accord écrit)."
         : "Your company presented on Axion-IA.com, with a link to your website (written agreement).",
@@ -67,8 +65,8 @@ export function FormationsLesPlus({
       titleEm={isFr ? "personne n'offre" : "no one else offers"}
       description={
         isFr
-          ? "Bien plus qu'une formation : des résultats immédiats, un financement optimisé et un vrai coup de projecteur sur votre entreprise."
-          : "Far more than a training: immediate results, optimised funding and real exposure for your company."
+          ? "Bien plus qu'une formation : des résultats immédiats, un financement optimisé et votre entreprise présentée sur Axion-IA.com."
+          : "Far more than a training: immediate results, optimised funding and your company presented on Axion-IA.com."
       }
     >
       <div className="grid grid-cols-1 items-center gap-10">

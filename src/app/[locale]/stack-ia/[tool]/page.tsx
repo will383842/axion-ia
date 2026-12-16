@@ -412,9 +412,7 @@ export default async function StackToolPage({ params }: Props) {
         title={isFr ? "Là où on" : "Where we"}
         titleEm={isFr ? "le sort en entreprise" : "reach for it in companies"}
         description={
-          isFr
-            ? "Sélection de scénarios concrets."
-            : "A selection of concrete scenarios observed in missions. Client verbatims (coming soon) will round out each case."
+          isFr ? "Sélection de scénarios concrets." : "A selection of concrete scenarios."
         }
         contentClassName={TIGHT_X}
       >
