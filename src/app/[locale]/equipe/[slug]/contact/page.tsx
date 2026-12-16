@@ -195,7 +195,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
       </Container>
       <Container className="max-w-2xl py-10 sm:py-14">
         <h1
-          className={`text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl${c.provisoire ? "mb-8" : ""}`}
+          className={`text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl ${c.provisoire ? "mb-8" : ""}`}
           style={{ fontFamily: "var(--font-serif)" }}
         >
           Écrire à {c.prenom}
