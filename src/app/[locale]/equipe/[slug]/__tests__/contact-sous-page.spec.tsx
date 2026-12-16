@@ -146,7 +146,9 @@ describe("sous-page de contact [E1b]", () => {
     ]) {
       expect(html).toContain(libelle);
     }
-    expect(html.match(/<li>Votre message arrive|<ol class="text-fg-soft/g)?.length).toBeGreaterThan(0);
+    expect(html.match(/<li>Votre message arrive|<ol class="text-fg-soft/g)?.length).toBeGreaterThan(
+      0,
+    );
     const ligne =
       "Les collaborateurs d&#x27;Axion-IA.com exercent sous leur propre statut professionnel.";
     expect(html.split(ligne).length - 1).toBe(1);
