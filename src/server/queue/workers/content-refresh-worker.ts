@@ -19,10 +19,12 @@
  * par le pipeline content-gen (déclenché par Will), pas par ce scan.
  *
  * Activation : env CONTENT_REFRESH_ENABLED=true (désactivé par défaut).
- * Cron suggéré : hebdomadaire (ex. lundi 04h00 UTC).
+ * Planification : env CONTENT_REFRESH_SCHEDULE_ENABLED=true sur le worker (éteinte par
+ * défaut) pose un travail hebdomadaire, lundi 04h00 UTC, en signalement seul
+ * (aucune tâche d'équipe, donc aucune mise à jour), 25 articles au plus.
  */
 
-import { Worker, type Job } from "bullmq";
+import { Queue, Worker, type Job } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { SITE_URL } from "@/lib/site-url";
@@ -75,6 +77,41 @@ export interface ContentRefreshResult {
 }
 
 const ENABLED_ENV = process.env.CONTENT_REFRESH_ENABLED === "true";
+
+export const CONTENT_REFRESH_SCHEDULE_PATTERN = "0 4 * * 1"; // lundi 04h00 UTC
+export const CONTENT_REFRESH_SCHEDULE_JOB_ID = "content-refresh-weekly";
+export const CONTENT_REFRESH_SCHEDULE_MAX_PER_RUN = 25;
+
+/**
+ * Source de travaux du scan hebdomadaire. Éteinte par défaut : demande
+ * CONTENT_REFRESH_SCHEDULE_ENABLED=true (sur le worker) EN PLUS de CONTENT_REFRESH_ENABLED.
+ * Signalement seul : pas de `tache`, donc ni mise à jour ni tâche d'équipe.
+ * Idempotent : le jobId est fixe et l'ancienne entrée répétable est retirée avant la pose.
+ */
+export async function planifierContentRefresh(): Promise<boolean> {
+  if (process.env.CONTENT_REFRESH_SCHEDULE_ENABLED !== "true" || !ENABLED_ENV) return false;
+  const redisUrl = process.env.REDIS_URL;
+  if (!redisUrl) return false;
+  const queue = new Queue<RefreshJobData>(QUEUE_NAME, { connection: { url: redisUrl } });
+  try {
+    await queue.removeRepeatable(
+      "cron-weekly",
+      { pattern: CONTENT_REFRESH_SCHEDULE_PATTERN, tz: "UTC" },
+      CONTENT_REFRESH_SCHEDULE_JOB_ID,
+    );
+    await queue.add(
+      "cron-weekly",
+      { trigger: "cron-weekly", maxPerRun: CONTENT_REFRESH_SCHEDULE_MAX_PER_RUN },
+      {
+        repeat: { pattern: CONTENT_REFRESH_SCHEDULE_PATTERN, tz: "UTC" },
+        jobId: CONTENT_REFRESH_SCHEDULE_JOB_ID,
+      },
+    );
+    return true;
+  } finally {
+    await queue.close();
+  }
+}
 
 function envInt(name: string, fallback: number): number {
   const raw = process.env[name];
@@ -461,6 +498,9 @@ export function startContentRefreshWorker(): Worker<RefreshJobData> {
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-refresh-worker] job ${job?.id} failed:`, err);
     captureWorkerError("content-refresh", QUEUE_NAME, job, err);
+  });
+  planifierContentRefresh().catch((err) => {
+    console.error("[content-refresh-worker] planification hebdomadaire impossible :", err);
   });
   return workerInstance;
 }
