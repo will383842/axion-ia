@@ -6,6 +6,10 @@ import {
   lireCsvDepose,
   lireGrapheInterneReel,
   lireLiensEntrantsBingReel,
+  lirePageReelle,
+  lirePlanReel,
+  stockageEtatLiensReel,
+  CLE_CONFIG_ETAT_LIENS,
 } from "../sources";
 
 describe("liens/sources — extraction des liens internes", () => {
@@ -100,5 +104,49 @@ describe("liens/sources — liens entrants Bing", () => {
   });
   it("source indisponible → null", async () => {
     expect(await lireLiensEntrantsBingReel({ lire: async () => null })).toBeNull();
+  });
+});
+
+describe("liens/sources — rotation : plan, page, stockage", () => {
+  it("plan complet sans borne de 300 ; null si aucune route", async () => {
+    const findMany = vi.fn(async (a: Record<string, unknown>) => {
+      expect(a).not.toHaveProperty("take");
+      return [{ pathRendered: "/fr" }, { pathRendered: "/fr/a" }, { pathRendered: "/fr/a" }];
+    });
+    expect(await lirePlanReel({ prisma: { siteRoute: { findMany } } as never })).toEqual([
+      "/fr",
+      "/fr/a",
+    ]);
+    expect(
+      await lirePlanReel({ prisma: { siteRoute: { findMany: async () => [] } } as never }),
+    ).toBeNull();
+  });
+
+  it("page : statut 200 avec liens normalisés, 301 / 404 rendus tels quels, 5xx et réseau = null", async () => {
+    const attendre = async () => {};
+    const avec = (status: number, html: string | null) => ({
+      lire: async () => ({ status, html }),
+      attendre,
+    });
+    expect(
+      await lirePageReelle("/fr", avec(200, '<a href="https://axion-ia.com/fr/b/?x=1#h">b</a>')),
+    ).toEqual({ statut: 200, liens: ["/fr/b"] });
+    expect(await lirePageReelle("/fr/x", avec(301, null))).toEqual({ statut: 301, liens: [] });
+    expect(await lirePageReelle("/fr/x", avec(404, null))).toEqual({ statut: 404, liens: [] });
+    expect(await lirePageReelle("/fr/x", avec(503, null))).toBeNull();
+    expect(await lirePageReelle("/fr/x", { lire: async () => null, attendre })).toBeNull();
+  });
+
+  it("stockage : lit et écrit sous la clé dédiée", async () => {
+    const upsert = vi.fn(async () => ({}));
+    const findUnique = vi.fn(async () => ({ value: { v: 2 } }));
+    const s = stockageEtatLiensReel({
+      prisma: { contentGenConfig: { findUnique, upsert } } as never,
+    });
+    expect(await s.lire()).toEqual({ v: 2 });
+    await s.ecrire({ v: 2, c: null, t: [], p: [], h: [], i: [], d: null, n: 0, e: 0 });
+    expect(upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { key: CLE_CONFIG_ETAT_LIENS } }),
+    );
   });
 });

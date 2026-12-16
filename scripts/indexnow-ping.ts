@@ -57,15 +57,15 @@ async function main(): Promise<void> {
   }
 
   // 🔴 2026-12-07 — PLUS de villes ni de galerie ici. Ce ping part à CHAQUE mise en ligne
-  // (jusqu'à 6 créneaux/jour) : y renvoyer ~1 800 villes + 1 000 images revenait à
-  // re-soumettre en masse l'inchangé (constat Bing Webmaster : ~6 000-7 000 URL/jour,
-  // 606 500 depuis septembre). Les villes, la galerie et tout le reste sont signalés par
+  // (plusieurs fois par jour) : y renvoyer toutes les villes et toute la galerie revenait à
+  // re-soumettre en masse l'inchangé (constat Bing Webmaster : volume quotidien très
+  // supérieur aux changements réels). Les villes, la galerie et tout le reste sont signalés par
   // `daily-indexnow-resubmit.ts`, UNE fois par valeur de `lastmod`, sous plafond quotidien.
   // Ici : uniquement les pages stratégiques (une quinzaine).
 
   // Cascade d'endpoints (SSOT `src/lib/indexnow.ts`) : `api.indexnow.org`
-  // renvoie 403 `UserForbiddedToAccessSite` pour ce domaine — problème back-end
-  // Microsoft, pas un défaut de notre clé (cf. le commentaire du SSOT).
+  // renvoie 403 `UserForbiddedToAccessSite` pour ce domaine — cause non
+  // établie, pas un défaut établi de notre clé (cf. le commentaire du SSOT).
   //
   // M11 : l'API Bing directe part AUSSI, quoi que dise IndexNow (Yandex qui accepte ne prouve rien
   // pour Bing), et le job devient ROUGE quand aucune des deux portes n'a pris les URLs : avant,
@@ -112,4 +112,10 @@ function warn(message: string): void {
   );
 }
 
-void main();
+main().then(
+  () => process.exit(process.exitCode ?? 0),
+  (e) => {
+    console.error(e);
+    process.exit(1);
+  },
+);

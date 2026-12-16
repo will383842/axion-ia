@@ -181,10 +181,9 @@ export async function actualitesPourLlms(): Promise<ReadonlyArray<ArticleBlogLlm
 /** Section « ## Actualités » ; chaîne vide sans actualité publiée. Même filtre `propreLlms` que le blog. */
 export function sectionActualitesLlms(
   actualites: ReadonlyArray<ArticleBlogLlms>,
-  siteUrl: string,
+  _siteUrl: string,
   court = false,
 ): string {
-  const site = siteUrl.replace(/\/+$/, "");
   const propres = actualites
     .map((a) => ({
       ...a,
@@ -195,6 +194,7 @@ export function sectionActualitesLlms(
     .slice(0, court ? ACTUALITES_LLMS_COURT_MAX : ACTUALITES_LLMS_MAX);
   if (propres.length === 0) return "";
   const lignes = propres.map((a) => `- [${a.titre}](${a.url})${a.resume ? `: ${a.resume}` : ""}`);
-  const entete = `- [Toutes les actualités](${site}/fr/actualites): la veille IA d’Axion-IA.com pour les dirigeants.`;
-  return auFormatNorme(`## Actualités\n\n${[entete, ...lignes].join("\n")}\n\n`);
+  // Pas d'en-tête « Toutes les actualités » : ce lien est déjà dans « Ressources de référence »
+  // (llms.txt) et dans llms-full.txt ; le répéter violerait le contrat « aucun doublon ».
+  return auFormatNorme(`## Actualités\n\n${lignes.join("\n")}\n\n`);
 }

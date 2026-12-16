@@ -19,6 +19,12 @@ describe("ping IndexNow post-déploiement", () => {
   it("sort en code 1 quand aucune porte n'a accepté", () => {
     expect(lire("scripts/indexnow-ping.ts")).toMatch(/process\.exitCode\s*=\s*1/);
   });
+  it("termine par une sortie explicite : l'alerte ouvre un client Redis qui garderait le processus vivant", () => {
+    const s = lire("scripts/indexnow-ping.ts");
+    expect(s).toMatch(/main\(\)\.then\(/);
+    expect(s).toMatch(/process\.exit\(process\.exitCode \?\? 0\)/);
+    expect(s).not.toMatch(/^void main\(\);/m);
+  });
   it("le workflow ne masque plus l'échec par `|| true`", () => {
     const w = lire(".github/workflows/deploy-coolify.yml");
     expect(w).toMatch(/pnpm exec tsx scripts\/indexnow-ping\.ts\s*$/m);
