@@ -13,3 +13,8 @@ export {
   type DepsInventaire,
   type IssueInventaire,
 } from "./tache";
+export {
+  CLE_REGISTRE_DISPARUES,
+  majRegistreDisparues,
+  type RegistreDisparues,
+} from "./registre-disparues";

@@ -13,6 +13,7 @@
 
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
@@ -160,7 +161,7 @@ ${factsContext}
       blogClaudeRole: "court",
       systemPrompt,
       userPrompt,
-      maxTokens: 800,
+      maxTokens: maxTokensChemin("landing_ville", 800, 2_000),
       temperature: iteration === 0 ? 0.5 : 0.3,
       // Option B (2026-06-27) — OpenAI primaire ; Claude reste fallback automatique
       // via le chaînage role:"text" ([openai, anthropic]) du provider-router.

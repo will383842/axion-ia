@@ -91,13 +91,13 @@ describe("affiche Journée IA : route", () => {
     expect(h.modeles).toHaveLength(1);
   }, 60_000);
 
-  it("?sortie=imprimeur : 216 × 303 mm", async () => {
+  it("?sortie=imprimeur : 213 × 300 mm", async () => {
     h.actif = true;
     const r = await appel("sortie=imprimeur&dl=1");
     expect(r.headers.get("content-disposition")).toMatch(/^attachment/);
     const m = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(
       Buffer.from(await r.arrayBuffer()).toString("latin1"),
     );
-    expect(Number(m?.[1])).toBeCloseTo((216 * 72) / 25.4, 1);
+    expect(Number(m?.[1])).toBeCloseTo((213 * 72) / 25.4, 1);
   }, 60_000);
 });

@@ -30,6 +30,8 @@ import { z } from "zod";
 import { notify } from "@/server/notifications";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ipDepuisEntetes } from "@/lib/client-ip";
+import { prisma } from "@/lib/prisma";
+import { enregistrerDeploiement } from "@/server/deploiement/journal";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,6 +50,14 @@ const BodySchema = z.object({
   deployResult: z.string().max(40).optional(),
   /** Lien vers le run GitHub Actions. */
   runUrl: z.string().url().max(500).optional(),
+  /** P-obs-3a — journal : cible déployée (`site`, `worker`…), identifiant du run, PR du lot. `.catch(undefined)` : un champ mal formé ne fait jamais perdre l'alerte. */
+  cible: z.string().max(40).optional().catch(undefined),
+  runId: z
+    .string()
+    .regex(/^\d{1,20}$/)
+    .optional()
+    .catch(undefined),
+  prs: z.array(z.number().int().positive().max(1_000_000)).max(100).optional().catch(undefined),
 });
 
 /** Comparaison constante-temps (anti-timing), longueurs égalisées par SHA-256. */
@@ -105,6 +115,31 @@ export async function POST(req: NextRequest): Promise<Response> {
     dedupKey: `deploy-${d.success ? "ok" : "ko"}-${d.sha ?? "unknown"}`,
     dedupTtlSec: 600,
   });
+
+  // P-obs-3a : journal en base, derrière SEO_JOURNAL_DEPLOIEMENTS_ENABLED (éteint). Idempotent ; jamais bloquant.
+  // Ne sont pas des déploiements : l'alerte du job `warm` (sha suffixé « -warm ») et l'alerte du
+  // précontrôle « plusieurs migrations » (deploy-coolify.yml, jobs `warm` et `precheck`).
+  // Un run `skip_deploy` rend success:true + deployResult « skipped » : rien n'a été déployé.
+  const estDeploiement =
+    !!d.sha &&
+    !d.sha.endsWith("-warm") &&
+    d.deployResult !== "plusieurs migrations" &&
+    d.deployResult !== "skipped";
+  if (d.sha && estDeploiement) {
+    try {
+      await enregistrerDeploiement(prisma, {
+        sha: d.sha,
+        success: d.success,
+        cible: d.cible,
+        runId: d.runId,
+        prs: d.prs,
+        branch: d.branch,
+      });
+    } catch {
+      // le journal ne doit jamais faire échouer la notification ; aucune donnée dans le message
+      console.warn("[deploy-notify] journal des déploiements indisponible");
+    }
+  }
 
   return Response.json({ ok: true, notified: category });
 }

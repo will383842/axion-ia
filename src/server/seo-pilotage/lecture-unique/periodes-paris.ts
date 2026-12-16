@@ -15,6 +15,8 @@ export interface PeriodesDepenses {
   readonly debutSemaine: Date;
   /** Étiquette ISO de cette semaine, ex. « 2026-W50 » (celle des rapports de l'équipe). */
   readonly semaineIso: string;
+  /** Minuit (Paris) du jour en cours : un jour de 23 h ou de 25 h lors des changements d'heure. */
+  readonly debutJour: Date;
   /** Le 1er du mois à 00:00 (Paris). */
   readonly debutMois: Date;
   /** Étiquette du mois, ex. « 2026-12 ». */
@@ -79,6 +81,7 @@ export function periodesDepenses(maintenant: Date): PeriodesDepenses {
     depuis7j: new Date(maintenant.getTime() - 7 * 24 * 60 * 60 * 1000),
     debutSemaine: minuitParis(lundi.getUTCFullYear(), lundi.getUTCMonth() + 1, lundi.getUTCDate()),
     semaineIso: semaineIsoDe(p.a, p.m, p.j),
+    debutJour: minuitParis(p.a, p.m, p.j),
     debutMois: minuitParis(p.a, p.m, 1),
     moisParis: `${p.a}-${String(p.m).padStart(2, "0")}`,
   };

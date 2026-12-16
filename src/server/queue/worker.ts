@@ -247,24 +247,31 @@ async function main() {
         // Mesure d'effet J+21 / J+28 (P15, lot 4) : retour arrière seulement si `retour_auto`.
         mesureEffets: async (d) =>
           (await import("@/server/seo-pilotage/actions/mesure-tache")).tacheMesureEffets(d),
-        // Lot 21 : liens branchés. Sources réelles (graphe interne borné, CSV GSC déposé, liens
-        // entrants Bing), importées paresseusement. Éteint par `LIENS_PILOTAGE_ENABLED`.
-        sourcesLiens: {
-          lireGrapheInterne: async () => {
+        // R9 : maillage par lots tournants de 300 pages (plan complet, page lue avec son statut réel,
+        // état dans ContentGenConfig), importé paresseusement. Éteint par `LIENS_PILOTAGE_ENABLED`.
+        liensRotation: {
+          lirePlan: async () => {
             const { prisma } = await import("@/lib/prisma");
-            return (await import("@/server/seo-pilotage/liens/sources")).lireGrapheInterneReel({
-              prisma,
-            });
+            return (await import("@/server/seo-pilotage/liens/sources")).lirePlanReel({ prisma });
           },
-          lireCsv: async () => {
-            const { prisma } = await import("@/lib/prisma");
-            return (await import("@/server/seo-pilotage/liens/sources")).lireCsvDepose({ prisma });
+          lirePage: async (chemin) =>
+            (await import("@/server/seo-pilotage/liens/sources")).lirePageReelle(chemin),
+          stockage: {
+            lire: async () => {
+              const { prisma } = await import("@/lib/prisma");
+              return (await import("@/server/seo-pilotage/liens/sources"))
+                .stockageEtatLiensReel({ prisma })
+                .lire();
+            },
+            ecrire: async (etat) => {
+              const { prisma } = await import("@/lib/prisma");
+              await (
+                await import("@/server/seo-pilotage/liens/sources")
+              )
+                .stockageEtatLiensReel({ prisma })
+                .ecrire(etat);
+            },
           },
-          lireLiensEntrantsBing: async () =>
-            (await import("@/server/seo-pilotage/liens/sources")).lireLiensEntrantsBingReel({
-              lire: async () =>
-                (await import("@/server/content-gen/seo/bing-wmt-client")).bingWmtGetLinkCounts(),
-            }),
         },
         // Lots 2 et 5 SEO-GSC : propositions (P14, Claude par la porte de coût P0) puis mode
         // automatique borné (P16). Éteint par défaut : mode `observation`, rien n'est lu ni appelé.

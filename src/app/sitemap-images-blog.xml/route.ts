@@ -8,7 +8,8 @@
 // Référencé dans `app/sitemap-index.xml` (CUSTOM_SITEMAPS).
 //
 // Portée : MÊMES articles que `sitemap-blog.xml` (filtre et contrôle d'honnêteté des études de
-// cas partagés, `lib/seo/indexabilite-plan.ts`), ayant une featuredImage : une URL de page
+// cas partagés, `lib/seo/indexabilite-plan.ts`), avec leur photo (anciens articles) ou l'illustration de rubrique (nouveaux) ;
+// `image:title` et `image:caption` (dépréciées par Google) ne sont plus émises : une URL de page
 // absente du plan blog ne doit pas figurer ici (07/12/2026 : 28 études de cas `noindex`). FR
 // uniquement (EN désactivé 301→FR). Route par type : guide-* → /guides, sinon
 // /blog (parité avec le routage href du reste du site). Image absolue : URL
@@ -29,6 +30,7 @@ import {
 } from "@/lib/seo/indexabilite-plan";
 import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-io";
 import { SITE_URL } from "@/lib/seo";
+import { urlIllustrationArticle } from "@/lib/seo/illustration-article";
 import { escapeXml } from "@/lib/xml";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +39,7 @@ export const revalidate = 3600;
 const MAX_URLS = 1000;
 
 interface Row {
+  category: { slug: string } | null;
   featuredImage: string | null;
   featuredImageAltFr: string | null;
   updatedAt: Date;
@@ -51,9 +54,9 @@ async function fetchArticles(): Promise<Row[]> {
     return await prisma.article.findMany({
       where: {
         ...ARTICLE_PLAN_BLOG_WHERE,
-        featuredImage: { not: null },
       },
       select: {
+        category: { select: { slug: true } },
         featuredImage: true,
         featuredImageAltFr: true,
         updatedAt: true,
@@ -106,6 +109,68 @@ function absoluteImage(src: string): string {
   return `${SITE_URL}/_next/image?url=${encodeURIComponent(src)}&w=${LARGEUR_DECLAREE}&q=75`;
 }
 
+/** Actualités indexables (même fenêtre que `sitemap-news-evergreen.xml`, ~90 jours). */
+const FENETRE_ACTUALITES_MS = 90 * 24 * 60 * 60 * 1000;
+
+interface LigneActualite {
+  slug: string;
+  article: {
+    featuredImage: string | null;
+    updatedAt: Date;
+    publishedAt: Date | null;
+    category: { slug: string } | null;
+  };
+}
+
+/**
+ * Actualités (`isNews`), exclues du plan blog mais indexables : leur image d'en-tête (photo des
+ * anciennes, illustration de rubrique des nouvelles) est déclarée ici aussi (audit P10).
+ * Lecture par la traduction, pour ne pas toucher à la requête du plan blog ci-dessus.
+ */
+async function fetchActualites(): Promise<LigneActualite[]> {
+  if (process.env["DATABASE_URL"]?.includes("stub.invalid")) return [];
+  try {
+    return await prisma.articleTranslation.findMany({
+      where: {
+        locale: "fr",
+        article: {
+          status: "published",
+          isNews: true,
+          indexationTier: "tier_1_indexable",
+          publishedAt: { gte: new Date(Date.now() - FENETRE_ACTUALITES_MS) },
+        },
+      },
+      select: {
+        slug: true,
+        article: {
+          select: {
+            featuredImage: true,
+            updatedAt: true,
+            publishedAt: true,
+            category: { select: { slug: true } },
+          },
+        },
+      },
+      orderBy: { article: { publishedAt: "desc" } },
+      take: MAX_URLS,
+    });
+  } catch {
+    return [];
+  }
+}
+
+function blocUrl(pageUrl: string, lastmod: string, imageUrl: string): string {
+  return `  <url>
+    <loc>${pageUrl}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <image:image>
+      <image:loc>${escapeXml(imageUrl)}</image:loc>
+    </image:image>
+  </url>`;
+}
+
 export async function GET(): Promise<Response> {
   let rows: Awaited<ReturnType<typeof fetchArticles>>;
   try {
@@ -117,32 +182,32 @@ export async function GET(): Promise<Response> {
     }
     throw err;
   }
+  const actualites = await fetchActualites();
   const casMasques = await slugsCasNonConformes();
   const urlBlocks: string[] = [];
 
   for (const a of rows) {
     const tr = a.translations[0];
-    if (!tr?.slug || !a.featuredImage) continue;
+    if (!tr?.slug) continue;
     if (!articleEstAuPlanBlog(tr.slug, casMasques)) continue;
     const segment = segmentArticleAuPlan(tr.slug, a.templateVariant);
     const pageUrl = `${SITE_URL}/fr/${segment}/${tr.slug}`;
-    const imageUrl = absoluteImage(a.featuredImage);
+    // Ancien article : sa photo. Nouvel article (sans photo) : l'illustration de sa rubrique,
+    // la même que l'en-tête, l'og:image et le JSON-LD (une seule image par article, audit M1).
+    const imageUrl = a.featuredImage
+      ? absoluteImage(a.featuredImage)
+      : absoluteImage(urlIllustrationArticle(a.category?.slug));
     const lastmod = (a.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
-    const title = escapeXml(a.featuredImageAltFr ?? tr.title);
 
-    urlBlocks.push(
-      `  <url>
-    <loc>${pageUrl}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <image:image>
-      <image:loc>${escapeXml(imageUrl)}</image:loc>
-      <image:title>${title}</image:title>
-      <image:caption>${title}</image:caption>
-    </image:image>
-  </url>`,
-    );
+    urlBlocks.push(blocUrl(pageUrl, lastmod, imageUrl));
+  }
+
+  for (const t of actualites) {
+    if (!t.slug || t.slug.includes("/")) continue;
+    const a = t.article;
+    const imageUrl = absoluteImage(a.featuredImage ?? urlIllustrationArticle(a.category?.slug));
+    const lastmod = (a.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();
+    urlBlocks.push(blocUrl(`${SITE_URL}/fr/actualites/${t.slug}`, lastmod, imageUrl));
   }
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>

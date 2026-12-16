@@ -23,7 +23,7 @@ export async function afficheJourneeIaActive(): Promise<boolean> {
 }
 
 /**
- * Le modèle de l'affiche de CET apporteur : nom, téléphone, photo déposée, QR de SA page web (sinon SA carte, sinon aucun QR), couleurs d'après `presenteeComme`. Toute lecture en échec donne une valeur neutre : jamais de plantage.
+ * Le modèle de l'affiche de CET apporteur : nom, téléphone, photo déposée, QR de SON lien court `/c/<code>` (sinon SA page web, sinon aucun QR), couleurs d'après `presenteeComme`. Toute lecture en échec donne une valeur neutre : jamais de plantage.
  */
 export async function lireModeleAffiche(dossier: {
   id: string;
@@ -56,16 +56,16 @@ export async function lireModeleAffiche(dossier: {
     photo = null;
   }
   const enLigne = pageEnLigne && slug !== null;
+  // Le QR mène au lien court `/c/<code>` quand il existe : il suit la page si elle est en ligne et retombe sur
+  // l'accueil si elle est retirée (jamais une 404 sur une affiche collée). Sans code : la page, si elle est en ligne.
   let urlQr = "";
-  if (enLigne && slug) urlQr = `${SITE_URL}/fr/equipe/${slug}`;
-  else {
-    try {
-      const code = await assurerCodeCarte(dossier.id);
-      urlQr = code ? urlCarte(code) : "";
-    } catch {
-      urlQr = "";
-    }
+  try {
+    const code = await assurerCodeCarte(dossier.id);
+    urlQr = code ? urlCarte(code) : "";
+  } catch {
+    urlQr = "";
   }
+  if (urlQr === "" && enLigne && slug) urlQr = `${SITE_URL}/fr/equipe/${slug}`;
   return modeleAffiche({
     prenom: dossier.prenom,
     nom: dossier.nom,

@@ -114,7 +114,7 @@ export const NUMERO_DECLARATION_ACTIVITE = "84381100438";
 export const MENTION_DECLARATION_OF = `Enregistré sous le numéro ${NUMERO_DECLARATION_ACTIVITE}. Cet enregistrement ne vaut pas agrément de l’État.`;
 
 /** Le bloc « En bref » de l'accueil (le prix est un jeton). */
-export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre ces gains en heures et en euros. Premier pas possible : un Diagnostic IA, un échange gratuit et sans engagement, en visio ou par téléphone.`;
+export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre ces gains en heures et en euros. Premier pas possible : un échange gratuit et sans engagement, en visio ou par téléphone.`;
 
 /**
  * La présentation officielle d'Axion-IA.com (décision du dirigeant, 20/11/2026). SOURCE UNIQUE :
@@ -155,6 +155,13 @@ export const EN_BREF_JOURNEE_IA_PARAGRAPHES = [
  * sur aucune page formations. Le prix est le jeton, remplacé par `remplacerJetons()`.
  */
 export const DEDUCTION_JOURNEE_IA = `Si, dans les ${DELAI_DEDUCTION_JOURS} jours après la journée, vous signez un devis de mise en place d'une automatisation ou d'une intégration recommandée dans votre rapport, et que son prix de mise en place atteint au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT (hors abonnements, hébergement et maintenance), les {{PRIX}} de la journée sont déduits de ce devis. Une seule fois. Les formations et les audits ne sont pas concernés. Pas de déduction si la journée vous a été remboursée.`;
+
+/**
+ * Les conditions de la déduction (CGV art. 47.7), en une phrase courte pour les supports imprimés (affiche) :
+ * mêmes conditions que `DEDUCTION_JOURNEE_IA`, sans le prix (qui varie : France métropolitaine, outre-mer).
+ * Le non-cumul avec le remboursement y figure. Un test compare les deux phrases.
+ */
+export const CONDITIONS_DEDUCTION_COURT = `Déduction (CGV art. 47.7)\u202f: devis de mise en place d'une automatisation ou d'une intégration recommandée dans le rapport, signé sous ${DELAI_DEDUCTION_JOURS} jours, d'au moins ${formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true })} HT (hors abonnements, hébergement, maintenance) ; prix de la journée déduit une seule fois, jamais si la journée est remboursée.`;
 
 /** Le chemin de la landing (préfixé par la locale au rendu : `/fr/journee-ia`). */
 export const CHEMIN_JOURNEE_IA = "/journee-ia";

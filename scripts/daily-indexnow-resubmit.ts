@@ -2,9 +2,9 @@
 //
 // Cron daily 02:00 UTC qui signale à IndexNow les URLs dont le contenu a RÉELLEMENT changé.
 //
-// 🔴 2026-12-07 — Bing Webmaster : ~6 000-7 000 URL/jour soumises (606 500 depuis septembre)
-// pour peu de changements réels. Avant : toute URL au `lastmod` < 7 jours repartait CHAQUE
-// jour (7 envois par modification). Désormais : une URL part UNE fois par valeur de `lastmod`
+// 🔴 2026-12-07 — Bing Webmaster : trop d'URL soumises chaque jour pour peu de changements
+// réels. Avant : toute URL au `lastmod` récent repartait CHAQUE
+// jour (plusieurs envois par modification). Désormais : une URL part UNE fois par valeur de `lastmod`
 // (empreinte conservée dans un fichier d'état, cache du runner), jamais en masse, avec un
 // plafond quotidien et un journal. Logique pure : `src/lib/seo/indexnow-delta.ts`.
 
@@ -25,7 +25,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { submitToIndexNow, type IndexNowResult } from "../src/lib/indexnow";
+import { ENDPOINTS_MICROSOFT, submitToIndexNow, type IndexNowResult } from "../src/lib/indexnow";
 import {
   PLAFOND_QUOTIDIEN,
   appliquerEnvoi,
@@ -37,6 +37,8 @@ import {
 
 /** L'endpoint Microsoft (agrégateur) : le premier de la cascade de `src/lib/indexnow.ts`. */
 export const ENDPOINT_MICROSOFT = "https://api.indexnow.org/indexnow";
+/** Second point d'accès Microsoft de la cascade. */
+export const ENDPOINT_BING = "https://www.bing.com/indexnow";
 
 /**
  * Audit GEO du 2026-11-11 — le refus de Microsoft était invisible : la cascade bascule sur
@@ -50,13 +52,24 @@ export function alerteRefusMicrosoft(
   nbUrls: number,
   gha: boolean,
 ): string | null {
-  const tentative = result.attempts.find((a) => a.startsWith(ENDPOINT_MICROSOFT));
-  if (result.accepted === ENDPOINT_MICROSOFT) return null;
-  const detail = tentative ?? `${ENDPOINT_MICROSOFT} → non tenté`;
+  const refus403 = (result.echecs ?? []).filter(
+    (e) => e.statut === 403 && ENDPOINTS_MICROSOFT.includes(e.endpoint),
+  );
+  if (refus403.length === 0) return null;
+  const detail = refus403
+    .map((e) => `${e.endpoint} → 403${e.errorCode ? ` ${e.errorCode}` : ""}`)
+    .join(" ; ");
   const repli = result.accepted
-    ? `repli accepté par ${result.accepted}`
-    : "aucun repli n'a accepté";
-  const message = `Microsoft (Bing, Copilot) refuse la soumission IndexNow de ${nbUrls} URLs — ${detail} ; ${repli}.`;
+    ? `accepté par ${result.accepted}`
+    : "aucun point d'accès n'a accepté";
+  const refusBing = refus403.some((e) => e.endpoint === ENDPOINT_BING);
+  // Bing / Copilot ne sont nommés que si le point Bing direct a vraiment répondu 403.
+  // Sinon seul l'agrégateur a refusé : on ne dit jamais que Bing refuse.
+  const message = refusBing
+    ? `Microsoft (Bing, Copilot) refuse la soumission IndexNow de ${nbUrls} URLs — ${detail} ; ${repli}.`
+    : result.accepted === ENDPOINT_BING
+      ? `L'agrégateur IndexNow refuse la soumission de ${nbUrls} URLs, Bing direct accepte — ${detail} ; ${repli}.`
+      : `L'agrégateur IndexNow refuse la soumission de ${nbUrls} URLs (Bing direct n'a pas répondu 403) — ${detail} ; ${repli}.`;
   return gha
     ? `::warning title=IndexNow Microsoft refuse::${message}`
     : `[daily-indexnow-resubmit] ${message}`;
@@ -145,10 +158,18 @@ async function collectSitemapUrls(siteUrl: string): Promise<SitemapUrl[]> {
 async function pingBatch(urls: string[], host: string, key: string): Promise<string | null> {
   if (urls.length === 0) return null;
   // Cascade d'endpoints (SSOT `src/lib/indexnow.ts`) : `api.indexnow.org` refuse
-  // ce domaine (403 `UserForbiddedToAccessSite`, back-end Microsoft). Sans la
+  // ce domaine (403 `UserForbiddedToAccessSite`, cause non établie). Sans la
   // bascule, ce cron re-soumettait dans le vide tous les jours, en silence.
   const result = await submitToIndexNow(host, key, urls);
   const gha = process.env["GITHUB_ACTIONS"] === "true";
+  // Journal par point d'accès : {endpoint, statut, errorCode}, jamais la clé.
+  for (const j of result.journal ?? []) {
+    console.log(
+      `[daily-indexnow-resubmit] ${j.endpoint} → ${j.statut ?? "pas de réponse"}` +
+        (j.errorCode ? ` (${j.errorCode})` : "") +
+        (j.statut === 202 ? " — 202 = clé en attente de validation" : ""),
+    );
+  }
   const alerte = alerteRefusMicrosoft(result, urls.length, gha);
   if (alerte) {
     console.warn(alerte);
