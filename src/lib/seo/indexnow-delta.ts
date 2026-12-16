@@ -50,6 +50,13 @@ export interface EtatEnvois {
   /** Jours UTC → nombre d'URLs soumises ce jour-là (garde-fou du plafond). */
   readonly quota: Record<string, number>;
   readonly journal: ReadonlyArray<JournalEnvoi>;
+  /**
+   * Plan du site d'hier (liste des adresses), pour repérer les retirées. Absent = pas de
+   * référence : aucune retirée n'est signalée (cache évincé ou premier passage).
+   */
+  readonly planPrecedent?: ReadonlyArray<string> | undefined;
+  /** Adresse retirée → jour UTC de son signalement (une seule fois par adresse). */
+  readonly retireesEnvoyees?: Record<string, string> | undefined;
 }
 
 export function etatVide(): EtatEnvois {
@@ -69,6 +76,13 @@ export function lireEtat(brut: string | null | undefined): EtatEnvois | null {
       empreintes: o.empreintes as Record<string, string>,
       quota: typeof o.quota === "object" && o.quota !== null ? o.quota : {},
       journal: Array.isArray(o.journal) ? o.journal : [],
+      planPrecedent: Array.isArray(o.planPrecedent)
+        ? o.planPrecedent.filter((u): u is string => typeof u === "string")
+        : undefined,
+      retireesEnvoyees:
+        typeof o.retireesEnvoyees === "object" && o.retireesEnvoyees !== null
+          ? o.retireesEnvoyees
+          : undefined,
     };
   } catch {
     return null;
@@ -194,6 +208,9 @@ export function appliquerEnvoi(
     empreintes,
     quota: quotaRecent,
     journal: [...base.journal, entree].slice(-JOURNAL_MAX),
+    // Conserve la mémoire des retirées : `appliquerRetirees` la met à jour.
+    planPrecedent: base.planPrecedent,
+    retireesEnvoyees: base.retireesEnvoyees,
   };
 }
 
@@ -204,4 +221,105 @@ export function ligneJournal(j: JournalEnvoi): string {
     ` · trop anciennes ${j.tropAnciennes} · reportées (plafond) ${j.plafonnees}` +
     ` · ${j.accepteePar ? `acceptées par ${j.accepteePar}` : "aucune acceptation"}`
   );
+}
+
+// ─── Adresses retirées du plan du site (P-bing-4) ────────────────────────────────────────
+// Bing doit apprendre qu'une page a disparu (404, 410) ou déménagé (301). On compare le plan
+// d'hier à celui d'aujourd'hui, on vérifie le code HTTP ACTUEL de chaque retirée, et on
+// n'envoie que 404, 410 ou 301, une seule fois par adresse.
+
+/** Plafond de retirées signalées par jour (elles partent avant les pages modifiées). */
+export const PLAFOND_RETIREES = 300;
+
+/** Chute du plan au-delà de laquelle on n'envoie rien (plan tronqué = panne, pas retrait). */
+export const SEUIL_CHUTE_PLAN = 0.2;
+
+/** Codes HTTP qui justifient de signaler une retirée. */
+export const CODES_RETIREE: ReadonlyArray<number> = [404, 410, 301];
+
+/** Adresses présentes dans `precedent` et absentes de `courant` (triées, sans doublon). */
+export function adressesRetirees(
+  precedent: ReadonlyArray<string>,
+  courant: ReadonlyArray<string>,
+): string[] {
+  const present = new Set(courant);
+  return [...new Set(precedent)].filter((u) => !present.has(u)).sort();
+}
+
+/** Vrai si le plan a perdu plus de 20 % de ses adresses (ou si hier était vide : rien à juger). */
+export function chuteDuPlan(precedent: number, courant: number): boolean {
+  if (precedent <= 0) return false;
+  return (precedent - courant) / precedent > SEUIL_CHUTE_PLAN;
+}
+
+export interface ChoixRetirees {
+  /** Retirées à signaler aujourd'hui, au plus `plafond`. */
+  readonly aSignaler: ReadonlyArray<string>;
+  /** Plan en chute de plus de 20 % : rien n'est envoyé, il faut alerter. */
+  readonly chute: boolean;
+  /** Pas d'état d'hier (cache évincé) : aucune retirée envoyée. */
+  readonly sansReference: boolean;
+  /** Retirées candidates (hors déjà signalées), avant vérification HTTP. */
+  readonly candidates: ReadonlyArray<string>;
+}
+
+/** Retirées encore à vérifier : exclut celles déjà signalées ; vide si chute ou sans référence. */
+export function choisirRetirees(
+  etat: EtatEnvois | null,
+  courant: ReadonlyArray<string>,
+): ChoixRetirees {
+  const precedent = etat?.planPrecedent;
+  if (!precedent) return { aSignaler: [], chute: false, sansReference: true, candidates: [] };
+  const uniques = new Set(courant).size;
+  if (chuteDuPlan(new Set(precedent).size, uniques)) {
+    return { aSignaler: [], chute: true, sansReference: false, candidates: [] };
+  }
+  const deja = etat?.retireesEnvoyees ?? {};
+  const candidates = adressesRetirees(precedent, courant).filter((u) => !(u in deja));
+  return { aSignaler: [], chute: false, sansReference: false, candidates };
+}
+
+/**
+ * Parmi les candidates, garde celles dont le code HTTP actuel est 404, 410 ou 301 (une
+ * adresse revenue en 200, ou en erreur serveur, n'est PAS signalée), bornées à `plafond`.
+ */
+export function retenirParCodeHttp(
+  candidates: ReadonlyArray<string>,
+  codes: ReadonlyMap<string, number>,
+  plafond: number = PLAFOND_RETIREES,
+): string[] {
+  return candidates
+    .filter((u) => CODES_RETIREE.includes(codes.get(u) ?? -1))
+    .slice(0, Math.max(0, plafond));
+}
+
+/**
+ * Mémoire et plan après un passage : le plan d'aujourd'hui devient celui de référence (sauf en
+ * cas de chute : on garde l'ancien, le plan tronqué n'est pas une base fiable) ; les retirées
+ * signalées (lot accepté) sont mémorisées ; toute adresse revenue au plan est oubliée ; le
+ * quota du jour compte les retirées.
+ */
+export function appliquerRetirees(
+  etat: EtatEnvois,
+  courant: ReadonlyArray<string>,
+  signalees: ReadonlyArray<string>,
+  acceptee: boolean,
+  chute: boolean,
+  maintenant: Date,
+): EtatEnvois {
+  const jour = jourUtc(maintenant);
+  const present = new Set(courant);
+  const memoire: Record<string, string> = {};
+  for (const [u, j] of Object.entries(etat.retireesEnvoyees ?? {})) {
+    if (!present.has(u)) memoire[u] = j;
+  }
+  if (acceptee) for (const u of signalees) memoire[u] = jour;
+  const quota = { ...etat.quota };
+  if (acceptee) quota[jour] = (quota[jour] ?? 0) + signalees.length;
+  return {
+    ...etat,
+    quota,
+    planPrecedent: chute ? etat.planPrecedent : [...new Set(courant)].sort(),
+    retireesEnvoyees: memoire,
+  };
 }

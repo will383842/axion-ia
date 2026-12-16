@@ -28,8 +28,12 @@ import path from "node:path";
 import { submitToIndexNow, type IndexNowResult } from "../src/lib/indexnow";
 import {
   PLAFOND_QUOTIDIEN,
+  PLAFOND_RETIREES,
   appliquerEnvoi,
+  appliquerRetirees,
+  choisirRetirees,
   choisirUrlsAEnvoyer,
+  retenirParCodeHttp,
   lireEtat,
   ligneJournal,
   type UrlSitemap,
@@ -188,6 +192,42 @@ async function pingBatch(urls: string[], host: string, key: string): Promise<str
   }
 }
 
+/** Code HTTP actuel d'une adresse, sans suivre les redirections (un 301 doit rester un 301). */
+async function codeHttp(url: string): Promise<number> {
+  try {
+    const res = await fetch(url, {
+      method: "HEAD",
+      redirect: "manual",
+      headers: { "User-Agent": "axion-ia-indexnow-resubmit-bot/1.0" },
+    });
+    return res.status;
+  } catch {
+    return -1;
+  }
+}
+
+/** Vérifie les candidates par petits groupes ; s'arrête dès que le plafond de retenues est atteint. */
+async function verifierRetirees(
+  candidates: ReadonlyArray<string>,
+  host: string,
+): Promise<string[]> {
+  const codes = new Map<string, number>();
+  const sures = candidates.filter((u) => {
+    try {
+      return new URL(u).host === host;
+    } catch {
+      return false;
+    }
+  });
+  for (let i = 0; i < sures.length; i += 10) {
+    const groupe = sures.slice(i, i + 10);
+    const rendus = await Promise.all(groupe.map((u) => codeHttp(u)));
+    groupe.forEach((u, k) => codes.set(u, rendus[k] ?? -1));
+    if (retenirParCodeHttp(sures, codes, PLAFOND_RETIREES + 1).length > PLAFOND_RETIREES) break;
+  }
+  return retenirParCodeHttp(sures, codes, PLAFOND_RETIREES);
+}
+
 function chargerEtat() {
   try {
     return existsSync(FICHIER_ETAT) ? lireEtat(readFileSync(FICHIER_ETAT, "utf8")) : null;
@@ -219,7 +259,32 @@ async function main(): Promise<void> {
 
   const maintenant = new Date();
   const etat = chargerEtat();
-  const choix = choisirUrlsAEnvoyer(candidates, etat, maintenant);
+  // Retirées du plan (hier → aujourd'hui) : elles partent AVANT les pages modifiées et
+  // comptent dans le plafond commun du jour.
+  const planCourant = candidates.map((u) => u.loc);
+  const retirees = choisirRetirees(etat, planCourant);
+  const retenues =
+    retirees.candidates.length > 0 ? await verifierRetirees(retirees.candidates, host) : [];
+  if (retirees.chute) {
+    const message = `le plan du site a perdu plus de 20 % de ses adresses depuis hier (${etat?.planPrecedent?.length ?? 0} → ${new Set(planCourant).size}) : aucune adresse retirée n'est signalée, plan d'hier conservé comme référence. À vérifier (sitemap tronqué ?).`;
+    console.warn(
+      process.env["GITHUB_ACTIONS"] === "true"
+        ? `::warning title=IndexNow chute du plan::${message}`
+        : `[daily-indexnow-resubmit] ${message}`,
+    );
+  } else if (retirees.sansReference) {
+    console.log("[daily-indexnow-resubmit] pas de plan d'hier en cache : aucune retirée signalée.");
+  } else {
+    console.log(
+      `[daily-indexnow-resubmit] retirées : ${retirees.candidates.length} candidates · à signaler ${retenues.length} (404/410/301, plafond ${PLAFOND_RETIREES})`,
+    );
+  }
+  const choix = choisirUrlsAEnvoyer(
+    candidates,
+    etat,
+    maintenant,
+    PLAFOND_QUOTIDIEN - retenues.length,
+  );
   console.log(
     `[daily-indexnow-resubmit] ${candidates.length} URLs au sitemap · à signaler ${choix.aEnvoyer.length}` +
       ` · déjà signalées ${choix.dejaSignalees} · trop anciennes ${choix.tropAnciennes}` +
@@ -230,10 +295,18 @@ async function main(): Promise<void> {
   );
 
   // Un seul lot : le plafond quotidien (1 000) tient dans un lot IndexNow.
-  const urls = choix.aEnvoyer.map((u) => u.loc);
+  const urls = [...retenues, ...choix.aEnvoyer.map((u) => u.loc)];
   const acceptee = urls.length > 0 ? await pingBatch(urls, host, key) : null;
 
-  const nouvelEtat = appliquerEnvoi(etat, candidates, choix, acceptee, maintenant);
+  const apresEnvoi = appliquerEnvoi(etat, candidates, choix, acceptee, maintenant);
+  const nouvelEtat = appliquerRetirees(
+    apresEnvoi,
+    planCourant,
+    retenues,
+    acceptee !== null,
+    retirees.chute,
+    maintenant,
+  );
   try {
     mkdirSync(path.dirname(FICHIER_ETAT), { recursive: true });
     writeFileSync(FICHIER_ETAT, JSON.stringify(nouvelEtat));
