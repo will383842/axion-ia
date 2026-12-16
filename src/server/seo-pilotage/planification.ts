@@ -75,5 +75,8 @@ export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";
 /** Inspection hors liste (V2-4 b) : tous les jours à 07 h 52 à Paris, derrière l'`inspection` de 07 h 00 dans la même voie ; jamais sur la minute 0. Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`. */
 export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";
 
+/** Veille documentaire de Google (G2-2) : le 1er de chaque mois à 08 h 22 à Paris. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
+export const PATTERN_SEO_VEILLE_DOCS_GOOGLE = "22 8 1 * *";
+
 /** Veille des incidents Google (G2-1) : tous les jours à 07 h 12 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`. */
 export const PATTERN_SEO_VEILLE_GOOGLE = "12 7 * * *";

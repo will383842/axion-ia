@@ -104,6 +104,8 @@ export const TACHES_SEO_PILOTAGE = [
   // G2-1 : veille des incidents Google (fil public, sans clé), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`.
   "veille-google",
+  // G2-2 : veille documentaire mensuelle de Google, À LA FIN. Même interrupteur que G2-1.
+  "veille-docs-google",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -565,6 +567,34 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), arrêt ${b.arret}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "veille-docs-google") {
+      // Interrupteur `SEO_VEILLE_GOOGLE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { tacheVeilleDocsGoogle } = await import("@/server/seo-pilotage/veille-docs-google");
+      const { notify } = await import("@/server/notifications");
+      const b = await tacheVeilleDocsGoogle({
+        prisma,
+        alerter: async (a) => {
+          const r = await notify({
+            category: "MONITORING_ALERT",
+            payload: {
+              kind: "seo_veille_docs_google",
+              details: { titre: a.titre, detail: a.detail },
+            },
+            dedupKey: a.cle,
+          });
+          return Object.values(r.channels).includes("sent");
+        },
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] veille-docs-google sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement.
+      console.log(
+        `[seo-pilotage-worker] veille-docs-google (${mode}) : ${b.entrees} entrée(s), ${b.nouvelles} nouvelle(s), ${b.touchent} touchent nos tables`,
       );
       return { issue: "fait", tache };
     }

@@ -32,6 +32,7 @@ import {
   PATTERN_SEO_APPARENCES,
   PATTERN_SEO_HOTE,
   PATTERN_SEO_VEILLE_GOOGLE,
+  PATTERN_SEO_VEILLE_DOCS_GOOGLE,
   PATTERN_SEO_TENDANCES,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
@@ -2143,6 +2144,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       },
       // G2-1 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`.
       { tache: "veille-google", pattern: PATTERN_SEO_VEILLE_GOOGLE, tz: FUSEAU_SEO_PILOTAGE },
+      // G2-2 : mensuelle, à la FIN. Même interrupteur que G2-1.
+      {
+        tache: "veille-docs-google",
+        pattern: PATTERN_SEO_VEILLE_DOCS_GOOGLE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(
