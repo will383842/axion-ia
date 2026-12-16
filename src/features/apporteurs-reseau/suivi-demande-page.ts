@@ -1,0 +1,349 @@
+/**
+ * [Partie B, PR 12] Suivi d'une demande de page par la personne, et lectures de la console.
+ *
+ * Règles pures : `affectation-demande-regles.ts`. Ici : écriture du geste (une ligne `team_member_suivis`), relecture de
+ * l'affectation, listes de la console. Aucune mesure de la personne : pas de durée de réaction, pas de comparaison.
+ * La priorité de 4 heures ouvrées est une possibilité, jamais une obligation.
+ *
+ * Pas de tâche planifiée : les échéances (`perdue` après la priorité sans geste) sont réévaluées à l'ouverture des écrans
+ * (`reevaluerEcheances`, borné) et à chaque geste.
+ */
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+
+import {
+  alerteSuiviSansSuite,
+  finPriorite,
+  validerSuivi,
+  type Affectation,
+  type GesteSuivi,
+  type MotifGesteRefuse,
+} from "./affectation-demande-regles";
+import { evaluerEtAppliquerAffectation } from "./affectation-demande-page";
+import { checkSiretFormat } from "@/lib/siret";
+
+/** Choix proposés à la personne (codes figés ; la liste est tenue ici, la colonne n'est pas une énumération). */
+export const CHOIX_SUIVI: Readonly<Record<string, string>> = {
+  rdv_pris: "Un rendez-vous est pris",
+  devis_demande: "L'entreprise attend un devis",
+  a_rappeler: "À recontacter plus tard",
+  messagerie: "Message laissé sur la messagerie",
+  pas_de_reponse: "Pas de réponse",
+  pas_interesse: "L'entreprise n'est pas intéressée",
+  autre: "Autre",
+};
+
+export const LIBELLE_GESTE: Readonly<Record<GesteSuivi, string>> = {
+  joint: "J'ai joint l'entreprise",
+  pas_joint: "Je n'ai pas pu joindre l'entreprise",
+  prevu: "Je rappellerai l'entreprise",
+};
+
+export const LIBELLE_AFFECTATION: Readonly<Record<Affectation, string>> = {
+  provisoire: "Cette entreprise vous est réservée.",
+  gardee: "Cette entreprise vous reste réservée.",
+  perdue: "Cette entreprise n'est plus réservée pour vous.",
+  a_trancher: "Axion-IA.com vérifie encore si cette entreprise peut vous être réservée.",
+  aucune: "",
+};
+
+export const LIBELLE_REFUS_SUIVI: Readonly<
+  Record<MotifGesteRefuse | "siret_invalide" | "interdit", string>
+> = {
+  geste_inconnu: "Geste inconnu.",
+  rappel_manquant: "Indiquez la date à laquelle vous rappellerez l'entreprise.",
+  rappel_dans_le_passe: "La date de rappel doit être dans le futur.",
+  choix_invalide: "Choix inconnu.",
+  note_trop_longue: "La note fait 280 caractères au plus.",
+  siret_invalide: "Numéro SIRET invalide : vérifiez les 14 chiffres, ou laissez le champ vide.",
+  interdit: "Cette demande n'est pas la vôtre.",
+};
+
+export interface GesteLu {
+  id: string;
+  geste: GesteSuivi;
+  gesteAt: Date;
+  choix: string | null;
+  note: string | null;
+  rappelPrevuAt: Date | null;
+}
+
+export interface SuiviEspace {
+  affectation: Affectation;
+  siret: string | null;
+  recueAt: Date;
+  /** Fin de la priorité de 4 heures ouvrées : une possibilité, jamais une obligation. */
+  finPriorite: Date;
+  gestes: GesteLu[];
+}
+
+export async function suiviAllume(): Promise<boolean> {
+  try {
+    return await interrupteurEquipeActif(CLES_EQUIPE.suiviDemandePage);
+  } catch {
+    return false;
+  }
+}
+
+function gesteDe(v: string): GesteSuivi | null {
+  return v === "joint" || v === "pas_joint" || v === "prevu" ? v : null;
+}
+
+/** Lecture groupée pour l'espace de la personne. Jamais d'exception : en cas de doute, aucun suivi. */
+export async function lireSuivis(
+  apporteurId: string,
+  demandeIds: readonly string[],
+): Promise<Map<string, SuiviEspace>> {
+  const sortie = new Map<string, SuiviEspace>();
+  if (demandeIds.length === 0) return sortie;
+  try {
+    const [demandes, gestes] = await Promise.all([
+      prisma.teamMemberDemande.findMany({
+        where: { id: { in: [...demandeIds] }, apporteurId, affectation: { not: null } },
+        select: { id: true, affectation: true, siret: true, creeAt: true },
+      }),
+      prisma.teamMemberSuivi.findMany({
+        where: { demandeId: { in: [...demandeIds] }, apporteurId },
+        orderBy: { gesteAt: "asc" },
+        select: {
+          id: true,
+          demandeId: true,
+          geste: true,
+          gesteAt: true,
+          choix: true,
+          note: true,
+          rappelPrevuAt: true,
+          siret: true,
+        },
+        take: 500,
+      }),
+    ]);
+    for (const d of demandes) {
+      if (!d.affectation || d.affectation === "aucune") continue;
+      const siens = gestes.filter((g) => g.demandeId === d.id);
+      sortie.set(d.id, {
+        affectation: d.affectation as Affectation,
+        siret: d.siret ?? [...siens].reverse().find((g) => g.siret)?.siret ?? null,
+        recueAt: d.creeAt,
+        finPriorite: finPriorite(d.creeAt),
+        gestes: siens.flatMap((g) => {
+          const geste = gesteDe(g.geste);
+          return geste
+            ? [
+                {
+                  id: g.id,
+                  geste,
+                  gesteAt: g.gesteAt,
+                  choix: g.choix,
+                  note: g.note,
+                  rappelPrevuAt: g.rappelPrevuAt,
+                },
+              ]
+            : [];
+        }),
+      });
+    }
+  } catch {
+    return new Map();
+  }
+  return sortie;
+}
+
+export interface SaisieGeste {
+  demandeId: string;
+  apporteurId: string;
+  geste: string;
+  choix?: string | null;
+  note?: string | null;
+  rappelPrevuAt?: Date | null;
+  /** Facultatif ; seulement s'il est valable. */
+  siret?: string | null;
+  maintenant?: Date;
+}
+
+export type ResultatGeste =
+  | { ok: true; affectation: Affectation | null }
+  | { ok: false; motif: keyof typeof LIBELLE_REFUS_SUIVI };
+
+/** Écrit UN geste, puis réévalue l'affectation. La demande doit être celle de la personne. */
+export async function enregistrerGeste(s: SaisieGeste): Promise<ResultatGeste> {
+  const maintenant = s.maintenant ?? new Date();
+  const v = validerSuivi({
+    geste: s.geste,
+    gesteAt: maintenant,
+    choix: s.choix || null,
+    note: s.note,
+    rappelPrevuAt: s.rappelPrevuAt ?? null,
+  });
+  if (!v.ok) return { ok: false, motif: v.motif };
+  if (v.suivi.choix && !(v.suivi.choix in CHOIX_SUIVI))
+    return { ok: false, motif: "choix_invalide" };
+  let siret: string | null = null;
+  if (s.siret && s.siret.trim()) {
+    const c = checkSiretFormat(s.siret);
+    if (!c.ok) return { ok: false, motif: "siret_invalide" };
+    siret = c.value;
+  }
+  const d = await prisma.teamMemberDemande.findFirst({
+    where: { id: s.demandeId, apporteurId: s.apporteurId, affectation: { not: null } },
+    select: { id: true, memberId: true },
+  });
+  if (!d) return { ok: false, motif: "interdit" };
+  await prisma.teamMemberSuivi.create({
+    data: {
+      demandeId: d.id,
+      memberId: d.memberId,
+      apporteurId: s.apporteurId,
+      geste: v.suivi.geste,
+      gesteAt: maintenant,
+      choix: v.suivi.choix,
+      note: v.suivi.note,
+      rappelPrevuAt: v.suivi.rappelPrevuAt,
+      siret,
+    },
+  });
+  try {
+    await prisma.teamMemberEvent.create({
+      data: {
+        memberId: d.memberId,
+        action: "demande.suivi",
+        actor: "collaborateur",
+        // Jamais la note : seulement le fait.
+        details: { demandeId: d.id, geste: v.suivi.geste },
+      },
+    });
+  } catch {
+    // La trace manque, le geste est écrit.
+  }
+  let affectation: Affectation | null = null;
+  try {
+    const r = await evaluerEtAppliquerAffectation(d.id, { maintenant });
+    if (r.ok) affectation = r.affectation;
+  } catch {
+    affectation = null;
+  }
+  return { ok: true, affectation };
+}
+
+/** Réévalue les demandes dont la priorité a pu s'achever (bornée ; jamais d'exception). */
+export async function reevaluerEcheances(maintenant: Date, apporteurId?: string): Promise<number> {
+  try {
+    const lignes = await prisma.teamMemberDemande.findMany({
+      where: {
+        affectation: "provisoire",
+        creeAt: { lt: new Date(maintenant.getTime() - 4 * 3_600_000) },
+        ...(apporteurId ? { apporteurId } : {}),
+      },
+      select: { id: true },
+      orderBy: { creeAt: "asc" },
+      take: 50,
+    });
+    let n = 0;
+    for (const l of lignes) {
+      const r = await evaluerEtAppliquerAffectation(l.id, { maintenant });
+      if (r.ok && r.affectation !== "provisoire") n += 1;
+    }
+    return n;
+  } catch {
+    return 0;
+  }
+}
+
+/* ───────────────────────── Console ───────────────────────── */
+
+export interface LigneSuiviConsole {
+  demandeId: string;
+  prenom: string | null;
+  recueAt: Date;
+  affectation: Affectation;
+  siret: string | null;
+  presentationId: string | null;
+  /** Date d'alerte : 5 jours ouvrés après le rappel annoncé, sans suite notée. */
+  alerteDepuis: Date | null;
+  note: string | null;
+}
+
+export interface VueSuiviConsole {
+  alertes: LigneSuiviConsole[];
+  siretACompleter: LigneSuiviConsole[];
+  aTrancher: LigneSuiviConsole[];
+}
+
+/** Lecture seule de la console : alertes de suite, SIRET à compléter, cas à trancher. Aucun nom de personne présentée. */
+export async function lireVueSuiviConsole(maintenant: Date): Promise<VueSuiviConsole> {
+  const vide: VueSuiviConsole = { alertes: [], siretACompleter: [], aTrancher: [] };
+  try {
+    const demandes = await prisma.teamMemberDemande.findMany({
+      where: { affectation: { in: ["provisoire", "gardee", "a_trancher"] } },
+      orderBy: { creeAt: "desc" },
+      take: 300,
+      select: {
+        id: true,
+        apporteurId: true,
+        siret: true,
+        creeAt: true,
+        affectation: true,
+        presentationId: true,
+      },
+    });
+    if (demandes.length === 0) return vide;
+    const gestes = await prisma.teamMemberSuivi.findMany({
+      where: { demandeId: { in: demandes.map((d) => d.id) } },
+      orderBy: { gesteAt: "asc" },
+      select: { demandeId: true, geste: true, gesteAt: true, rappelPrevuAt: true, note: true },
+      take: 3000,
+    });
+    const apporteurs = await prisma.apporteurReseau.findMany({
+      where: {
+        id: { in: [...new Set(demandes.flatMap((d) => (d.apporteurId ? [d.apporteurId] : [])))] },
+      },
+      select: { id: true, prenom: true },
+    });
+    const { decryptPii } = await import("@/lib/pii-crypto");
+    const prenoms = new Map(apporteurs.map((a) => [a.id, a.prenom ? decryptPii(a.prenom) : null]));
+    for (const d of demandes) {
+      const siens = gestes.flatMap((g) => {
+        const geste = gesteDe(g.geste);
+        return geste
+          ? [{ geste, gesteAt: g.gesteAt, rappelPrevuAt: g.rappelPrevuAt, note: g.note }]
+          : [];
+      });
+      const a = alerteSuiviSansSuite(siens, maintenant);
+      const ligne: LigneSuiviConsole = {
+        demandeId: d.id,
+        prenom: d.apporteurId ? (prenoms.get(d.apporteurId) ?? null) : null,
+        recueAt: d.creeAt,
+        affectation: d.affectation as Affectation,
+        siret: d.siret,
+        presentationId: d.presentationId,
+        alerteDepuis: a.alerte ? a.echeance : null,
+        note: [...siens].reverse().find((g) => g.note)?.note ?? null,
+      };
+      if (a.alerte) vide.alertes.push(ligne);
+      if (!d.siret && d.affectation !== "a_trancher") vide.siretACompleter.push(ligne);
+      if (d.affectation === "a_trancher") vide.aTrancher.push(ligne);
+    }
+    return vide;
+  } catch {
+    return { alertes: [], siretACompleter: [], aTrancher: [] };
+  }
+}
+
+/** Console : complète le SIRET d'une demande ; la réservation naît datée de la RÉCEPTION (D13 révisée). */
+export async function completerSiretConsole(
+  demandeId: string,
+  siretBrut: string,
+  parId: string,
+  maintenant: Date = new Date(),
+): Promise<{ ok: true; affectation: Affectation } | { ok: false; message: string }> {
+  const c = checkSiretFormat(siretBrut);
+  if (!c.ok) return { ok: false, message: LIBELLE_REFUS_SUIVI.siret_invalide };
+  const r = await evaluerEtAppliquerAffectation(demandeId, {
+    maintenant,
+    siretConsole: c.value,
+    parId,
+  });
+  return r.ok ? { ok: true, affectation: r.affectation } : { ok: false, message: r.message };
+}

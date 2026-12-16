@@ -9,6 +9,12 @@ import type { MotifReprise } from "@/lib/equipe/etat-rappel";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
+import {
+  lireSuivis,
+  reevaluerEcheances,
+  suiviAllume,
+} from "@/features/apporteurs-reseau/suivi-demande-page";
+
 import type { AccueilDemandes, DemandeEspace } from "./types";
 
 const MAX = 50;
@@ -54,6 +60,9 @@ export async function lireDemandesPourEspace(
   apporteurId: string,
   maintenant: Date,
 ): Promise<DemandeEspace[]> {
+  // Partie B : interrupteur éteint = aucun effet. Les échéances s'évaluent à l'ouverture de l'écran.
+  const avecSuivi = await suiviAllume();
+  if (avecSuivi) await reevaluerEcheances(maintenant, apporteurId);
   const lignes = await prisma.teamMemberDemande.findMany({
     where: { apporteurId, transmiseAt: { not: null } },
     orderBy: { creeAt: "desc" },
@@ -79,6 +88,12 @@ export async function lireDemandesPourEspace(
     },
   });
   if (lignes.length === 0) return [];
+  const suivis = avecSuivi
+    ? await lireSuivis(
+        apporteurId,
+        lignes.map((l) => l.id),
+      )
+    : new Map();
 
   const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
   const submissions = avec.length
@@ -154,6 +169,7 @@ export async function lireDemandesPourEspace(
       ville: chaine(d.ville),
       message: chaine(d.message),
       rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
+      suivi: suivis.get(l.id) ?? null,
     };
   });
 }

@@ -1,0 +1,279 @@
+// [Partie B, PR 12] Suivi d'une demande par la personne : un geste, une note de 280 caractères, jamais une mesure.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
+const h = vi.hoisted(() => ({
+  interrupteur: vi.fn(),
+  demandeFindFirst: vi.fn(),
+  demandeFindMany: vi.fn(),
+  suiviCreate: vi.fn(),
+  suiviFindMany: vi.fn(),
+  eventCreate: vi.fn(),
+  apporteurs: vi.fn(),
+  evaluer: vi.fn(),
+}));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    teamMemberDemande: {
+      findFirst: (...a: unknown[]) => h.demandeFindFirst(...a),
+      findMany: (...a: unknown[]) => h.demandeFindMany(...a),
+    },
+    teamMemberSuivi: {
+      create: (...a: unknown[]) => h.suiviCreate(...a),
+      findMany: (...a: unknown[]) => h.suiviFindMany(...a),
+    },
+    teamMemberEvent: { create: (...a: unknown[]) => h.eventCreate(...a) },
+    apporteurReseau: { findMany: (...a: unknown[]) => h.apporteurs(...a) },
+  },
+}));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { suiviDemandePage: "equipe.suivi_demande_page" },
+  interrupteurEquipeActif: (...a: unknown[]) => h.interrupteur(...a),
+}));
+vi.mock("../affectation-demande-page", () => ({
+  evaluerEtAppliquerAffectation: (...a: unknown[]) => h.evaluer(...a),
+}));
+
+import {
+  completerSiretConsole,
+  enregistrerGeste,
+  lireVueSuiviConsole,
+  reevaluerEcheances,
+} from "../suivi-demande-page";
+
+const NOW = new Date("2026-12-15T10:00:00Z");
+const SIRET = "73282932000074";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.interrupteur.mockResolvedValue(true);
+  h.demandeFindFirst.mockResolvedValue({ id: "d1", memberId: "m1" });
+  h.evaluer.mockResolvedValue({ ok: true, affectation: "gardee" });
+});
+
+describe("enregistrerGeste", () => {
+  it("un geste « pas joint » est écrit puis l'affectation est réévaluée", async () => {
+    const r = await enregistrerGeste({
+      demandeId: "d1",
+      apporteurId: "a1",
+      geste: "pas_joint",
+      choix: "messagerie",
+      note: "  Message laissé  ",
+      maintenant: NOW,
+    });
+    expect(r).toEqual({ ok: true, affectation: "gardee" });
+    expect(h.suiviCreate.mock.calls[0][0].data).toMatchObject({
+      geste: "pas_joint",
+      note: "Message laissé",
+      rappelPrevuAt: null,
+      apporteurId: "a1",
+    });
+    expect(h.evaluer).toHaveBeenCalledWith("d1", { maintenant: NOW });
+  });
+
+  it("la trace n'emporte jamais la note", async () => {
+    await enregistrerGeste({
+      demandeId: "d1",
+      apporteurId: "a1",
+      geste: "joint",
+      note: "secret de la note",
+      maintenant: NOW,
+    });
+    expect(JSON.stringify(h.eventCreate.mock.calls[0][0])).not.toContain("secret");
+  });
+
+  it("note de 281 caractères : refusée, jamais coupée", async () => {
+    const r = await enregistrerGeste({
+      demandeId: "d1",
+      apporteurId: "a1",
+      geste: "joint",
+      note: "x".repeat(281),
+      maintenant: NOW,
+    });
+    expect(r).toEqual({ ok: false, motif: "note_trop_longue" });
+    expect(h.suiviCreate).not.toHaveBeenCalled();
+  });
+
+  it("note de 280 caractères : acceptée", async () => {
+    const r = await enregistrerGeste({
+      demandeId: "d1",
+      apporteurId: "a1",
+      geste: "joint",
+      note: "x".repeat(280),
+      maintenant: NOW,
+    });
+    expect(r.ok).toBe(true);
+  });
+
+  it("« je rappellerai » exige une date de rappel future", async () => {
+    expect(
+      await enregistrerGeste({
+        demandeId: "d1",
+        apporteurId: "a1",
+        geste: "prevu",
+        maintenant: NOW,
+      }),
+    ).toEqual({ ok: false, motif: "rappel_manquant" });
+    expect(
+      await enregistrerGeste({
+        demandeId: "d1",
+        apporteurId: "a1",
+        geste: "prevu",
+        rappelPrevuAt: new Date("2026-12-14T10:00:00Z"),
+        maintenant: NOW,
+      }),
+    ).toEqual({ ok: false, motif: "rappel_dans_le_passe" });
+  });
+
+  it("choix hors liste et SIRET invalide : refusés", async () => {
+    expect(
+      await enregistrerGeste({
+        demandeId: "d1",
+        apporteurId: "a1",
+        geste: "joint",
+        choix: "zzz",
+        maintenant: NOW,
+      }),
+    ).toEqual({ ok: false, motif: "choix_invalide" });
+    expect(
+      await enregistrerGeste({
+        demandeId: "d1",
+        apporteurId: "a1",
+        geste: "joint",
+        siret: "123",
+        maintenant: NOW,
+      }),
+    ).toEqual({ ok: false, motif: "siret_invalide" });
+  });
+
+  it("SIRET valable saisi par la personne : gardé sur la ligne de suivi", async () => {
+    await enregistrerGeste({
+      demandeId: "d1",
+      apporteurId: "a1",
+      geste: "joint",
+      siret: SIRET,
+      maintenant: NOW,
+    });
+    expect(h.suiviCreate.mock.calls[0][0].data.siret).toBe(SIRET);
+  });
+
+  it("demande d'une autre personne ou non affectée : refus, aucune écriture", async () => {
+    h.demandeFindFirst.mockResolvedValue(null);
+    const r = await enregistrerGeste({
+      demandeId: "d9",
+      apporteurId: "a1",
+      geste: "joint",
+      maintenant: NOW,
+    });
+    expect(r).toEqual({ ok: false, motif: "interdit" });
+    expect(h.suiviCreate).not.toHaveBeenCalled();
+    expect(h.demandeFindFirst.mock.calls[0][0].where).toMatchObject({ apporteurId: "a1" });
+  });
+
+  it("une réévaluation qui échoue ne défait pas le geste écrit", async () => {
+    h.evaluer.mockRejectedValue(new Error("panne"));
+    const r = await enregistrerGeste({
+      demandeId: "d1",
+      apporteurId: "a1",
+      geste: "joint",
+      maintenant: NOW,
+    });
+    expect(r).toEqual({ ok: true, affectation: null });
+  });
+});
+
+describe("console", () => {
+  it("alerte : rappel annoncé il y a plus de 5 jours ouvrés, sans suite", async () => {
+    h.demandeFindMany.mockResolvedValue([
+      {
+        id: "d1",
+        apporteurId: "a1",
+        siret: SIRET,
+        creeAt: new Date("2026-11-30T09:00:00Z"),
+        affectation: "gardee",
+        presentationId: "p1",
+      },
+    ]);
+    h.suiviFindMany.mockResolvedValue([
+      {
+        demandeId: "d1",
+        geste: "prevu",
+        gesteAt: new Date("2026-11-30T10:00:00Z"),
+        rappelPrevuAt: new Date("2026-12-01T10:00:00Z"),
+        note: null,
+      },
+    ]);
+    h.apporteurs.mockResolvedValue([{ id: "a1", prenom: "Marie" }]);
+    const v = await lireVueSuiviConsole(NOW);
+    expect(v.alertes).toHaveLength(1);
+    expect(v.alertes[0].prenom).toBe("Marie");
+  });
+
+  it("pas d'alerte quand un geste « joint » suit l'annonce ; SIRET manquant listé", async () => {
+    h.demandeFindMany.mockResolvedValue([
+      {
+        id: "d1",
+        apporteurId: "a1",
+        siret: null,
+        creeAt: new Date("2026-11-30T09:00:00Z"),
+        affectation: "provisoire",
+        presentationId: null,
+      },
+    ]);
+    h.suiviFindMany.mockResolvedValue([
+      {
+        demandeId: "d1",
+        geste: "prevu",
+        gesteAt: new Date("2026-11-30T10:00:00Z"),
+        rappelPrevuAt: new Date("2026-12-01T10:00:00Z"),
+        note: null,
+      },
+      {
+        demandeId: "d1",
+        geste: "joint",
+        gesteAt: new Date("2026-12-02T10:00:00Z"),
+        rappelPrevuAt: null,
+        note: null,
+      },
+    ]);
+    h.apporteurs.mockResolvedValue([{ id: "a1", prenom: "Marie" }]);
+    const v = await lireVueSuiviConsole(NOW);
+    expect(v.alertes).toHaveLength(0);
+    expect(v.siretACompleter).toHaveLength(1);
+  });
+
+  it("lecture en panne : vue vide, jamais d'exception", async () => {
+    h.demandeFindMany.mockRejectedValue(new Error("db"));
+    expect(await lireVueSuiviConsole(NOW)).toEqual({
+      alertes: [],
+      siretACompleter: [],
+      aTrancher: [],
+    });
+  });
+
+  it("SIRET de la console : refusé s'il est invalide, sinon transmis à l'affectation", async () => {
+    expect((await completerSiretConsole("d1", "12", "admin1", NOW)).ok).toBe(false);
+    h.evaluer.mockResolvedValue({ ok: true, affectation: "provisoire" });
+    const r = await completerSiretConsole("d1", SIRET, "admin1", NOW);
+    expect(r).toEqual({ ok: true, affectation: "provisoire" });
+    expect(h.evaluer).toHaveBeenCalledWith("d1", {
+      maintenant: NOW,
+      siretConsole: SIRET,
+      parId: "admin1",
+    });
+  });
+
+  it("échéances : ne réévalue que les provisoires dont la priorité a pu s'achever", async () => {
+    h.demandeFindMany.mockResolvedValue([{ id: "d1" }, { id: "d2" }]);
+    h.evaluer
+      .mockResolvedValueOnce({ ok: true, affectation: "perdue" })
+      .mockResolvedValueOnce({ ok: true, affectation: "provisoire" });
+    expect(await reevaluerEcheances(NOW)).toBe(1);
+    const w = h.demandeFindMany.mock.calls[0][0].where;
+    expect(w.affectation).toBe("provisoire");
+    expect(w.creeAt.lt).toEqual(new Date("2026-12-15T06:00:00Z"));
+  });
+});

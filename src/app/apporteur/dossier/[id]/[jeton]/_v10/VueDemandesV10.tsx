@@ -8,6 +8,7 @@ import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { etatRappel, type EtatRappel } from "@/lib/equipe/etat-rappel";
 
 import { BoutonRappel } from "../demandes/BoutonRappel";
+import { SuiviDemande } from "../demandes/SuiviDemande";
 import { hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "../demandes/format";
 import { TEXTES_DEMANDES as D } from "../demandes/textes-demandes";
 import type { DemandeEspace } from "../demandes/types";
@@ -70,6 +71,9 @@ function CarteDemande({
       <li>
         <Carte>
           <p className="text-[18px]">{D.sansCoordonnees(jjmm(d.creeAt))}</p>
+          {contexte.mode === "apporteur" ? (
+            <SuiviDemande d={d} id={dossierId} jeton={contexte.jeton} />
+          ) : null}
         </Carte>
       </li>
     );
@@ -94,6 +98,9 @@ function CarteDemande({
             entreprise={entreprise}
             retour={lienOnglet(contexte, "/demandes")}
           />
+        ) : null}
+        {contexte.mode === "apporteur" ? (
+          <SuiviDemande d={d} id={dossierId} jeton={contexte.jeton} />
         ) : null}
         <div className="mt-4 space-y-1 text-[18px]">
           {d.contactNom ? <p>{D.contact(d.contactNom)}</p> : null}

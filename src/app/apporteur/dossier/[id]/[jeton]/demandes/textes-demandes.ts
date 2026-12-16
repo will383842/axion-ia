@@ -48,3 +48,31 @@ export const TEXTES_DEMANDES = {
   nonDisponible: "Cette fonction n'est pas disponible.",
   refus: "Cette action n'est pas disponible.",
 } as const;
+
+/**
+ * Partie B : suivi d'une demande affectée. TEXTES À VALIDER par le propriétaire (voir la description de la PR).
+ * Ils ne sont affichés que si `equipe.suivi_demande_page` est allumé ET que la demande est affectée.
+ */
+export const TEXTES_SUIVI = {
+  titre: "Où en est cette entreprise ?",
+  priorite: (jour: string, heure: string) =>
+    `Si vous le souhaitez, vous avez la priorité pour la rappeler jusqu'à ${jour} à ${heure}. Ce n'est pas une obligation : ne pas la rappeler n'a aucune conséquence.`,
+  unSeulGeste:
+    "Un seul geste suffit : joint ou pas joint, l'entreprise reste réservée pour vous. Un rappel seulement prévu ne la garde pas.",
+  sansCoordonnees:
+    "L'entreprise vous est réservée à la date de sa demande. Axion-IA.com lui répond et vous tient informé(e).",
+  gestes: "Ce que vous avez noté",
+  rappelPrevu: (jour: string) => `rappel prévu le ${jour}`,
+  geste: "Votre geste",
+  choix: "Où en êtes-vous ? (facultatif)",
+  choixVide: "— Choisir —",
+  rappelLabel: "Date du rappel prévu (si vous rappellerez plus tard)",
+  noteLabel: "Une note pour vous (280 caractères au plus, facultatif)",
+  noteAide:
+    "Des faits utiles au suivi seulement : pas d'avis sur la personne, rien sur sa santé, sa vie privée ou ses opinions. Elle est effacée à la fin de votre contrat.",
+  siretLabel: "SIRET de l'entreprise (facultatif)",
+  siretAide: "Si vous le connaissez. Sinon, Axion-IA.com le complète.",
+  enregistrer: "Noter",
+  alerteInfo:
+    "Axion-IA.com vous écrit si aucune suite n'est notée 5 jours ouvrés après le rappel annoncé.",
+} as const;

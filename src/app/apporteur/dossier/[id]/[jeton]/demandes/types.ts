@@ -1,4 +1,5 @@
 // [DEM-1e] Ce que la rubrique « Demandes reçues » lit : des faits, jamais une mesure de la personne.
+import type { SuiviEspace } from "@/features/apporteurs-reseau/suivi-demande-page";
 import type { LigneRappel } from "@/lib/equipe/etat-rappel";
 
 export interface DemandeEspace {
@@ -16,6 +17,8 @@ export interface DemandeEspace {
   ville: string | null;
   message: string | null;
   rappelSouhaite: boolean;
+  /** Partie B : affectation et gestes notés ; absent interrupteur éteint ou demande non affectée. */
+  suivi?: SuiviEspace | null;
 }
 
 /** Pour l'accueil : un lien et un encart neutre, jamais un nombre. */

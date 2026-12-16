@@ -6,6 +6,7 @@ import { fromParisLocalInput } from "@/lib/calendar-grid";
 import { BoutonRappel } from "./BoutonRappel";
 import { CompteARebours } from "./CompteARebours";
 import { dureeCourte, hhmm, jjmm, jourLong, jourRelatif, numeroJourParis } from "./format";
+import { SuiviDemande } from "./SuiviDemande";
 import { TEXTES_DEMANDES as T } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 
@@ -83,6 +84,7 @@ function Carte({
     return (
       <li className="bg-paper border-border rounded-2xl border p-4">
         <p className="text-[17px]">{T.sansCoordonnees(jjmm(d.creeAt))}</p>
+        <SuiviDemande d={d} id={id} jeton={jeton} />
       </li>
     );
   }
@@ -104,6 +106,7 @@ function Carte({
           retour={`${base}/demandes`}
         />
       ) : null}
+      <SuiviDemande d={d} id={id} jeton={jeton} />
       <div className="mt-4 space-y-1 text-[17px]">
         {d.contactNom ? <p>{T.contact(d.contactNom)}</p> : null}
         {d.telephone ? (
