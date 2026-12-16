@@ -10,17 +10,25 @@
 import { test, expect, type Page } from "@playwright/test";
 
 const LARGEURS = [360, 412] as const;
+// Largeurs du correctif des métriques de repli (2026-12-16) : 340 à 412 px.
+const LARGEURS_REPLI = [340, 360, 390, 412] as const;
 const TOLERANCE = 1;
 
 async function mesurer(page: Page, selecteurs: string[]) {
   return page.evaluate((sels) => {
+    const decalage = window.scrollY;
     const boites = sels.map((s) => {
       const el = [...document.querySelectorAll("a")].find((a) =>
         new RegExp(s).test(a.textContent ?? ""),
       );
       if (!el) throw new Error(`bouton introuvable : ${s}`);
       const r = el.getBoundingClientRect();
-      return { top: r.top, bottom: r.bottom, height: r.height, width: r.width };
+      return {
+        top: r.top + decalage,
+        bottom: r.bottom + decalage,
+        height: r.height,
+        width: r.width,
+      };
     });
     return { boites, ecart: boites[1]!.top - boites[0]!.bottom };
   }, selecteurs);
@@ -40,9 +48,15 @@ const CAS = [
     boutons: ["réserve un appel", "Découvrir la Journée IA"],
     pleineLargeur: false,
   },
+  {
+    nom: "/appel",
+    url: "/fr/appel",
+    boutons: ["Réserver mon Diagnostic IA", "Réserver un appel"],
+    pleineLargeur: false,
+  },
 ] as const;
 
-for (const largeur of LARGEURS) {
+for (const largeur of LARGEURS_REPLI) {
   for (const cas of CAS) {
     test(`${cas.nom} @${largeur} px : hauteurs et écart des boutons stables sans la police`, async ({
       browser,
@@ -65,6 +79,11 @@ for (const largeur of LARGEURS) {
         );
       }
       expect(Math.abs(sans.ecart - avec.ecart)).toBeLessThanOrEqual(TOLERANCE);
+      // Position absolue : c'est elle que le CLS mesure. Elle tient si le texte au-dessus garde
+      // le même nombre de lignes au swap (métriques de la police de repli, globals.css).
+      for (const i of [0, 1]) {
+        expect(Math.abs(sans.boites[i]!.top - avec.boites[i]!.top)).toBeLessThanOrEqual(TOLERANCE);
+      }
     });
   }
 }
