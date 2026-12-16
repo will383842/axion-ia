@@ -38,7 +38,7 @@ export interface CalendrierGoogle {
   readonly clics: ReadonlyArray<number>;
   readonly evenements: ReadonlyArray<EvenementVisibilite>;
   readonly baisses: ReadonlyArray<
-    BaisseDetectee & { readonly phrase: string; readonly provisoire: boolean }
+    BaisseDetectee & { readonly phrase: string; readonly provisoire?: boolean }
   >;
   /** Jour de la dernière relecture de la liste des mises à jour de Google. */
   readonly listeVerifieeLe: string;
