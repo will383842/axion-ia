@@ -19,6 +19,10 @@ export const FRAICHEUR_IMPORT_PAGES_JOURS = 35;
 /** Écart (en points de pourcentage) au-delà duquel l'échantillon est jugé mal étalonné. */
 export const ECART_ETALONNAGE_POINTS = 10;
 const MS_JOUR = 86_400_000;
+/** Écart maximal (jours) entre le dernier point de série et l'instantané des motifs. */
+export const FENETRE_MOTIFS_JOURS = 7;
+/** La somme des motifs doit valoir `non_indexe` à ce rapport près (quelques %). */
+export const TOLERANCE_SOMME_MOTIFS = 0.05;
 
 /**
  * % de pages INDEXABLES (tout sauf les exclusions voulues : noindex, doublon, canonique ailleurs)
@@ -165,28 +169,42 @@ export async function lireImportPages(
     });
     const parJour = new Map<
       string,
-      { indexe?: number; non_indexe?: number; motifs: number; exclus: number }
+      { indexe?: number; non_indexe?: number; motifs: number; somme: number; exclus: number }
     >();
     for (const l of lignes) {
       const j = l.date.toISOString().slice(0, 10);
-      const v = parJour.get(j) ?? { motifs: 0, exclus: 0 };
+      const v = parJour.get(j) ?? { motifs: 0, somme: 0, exclus: 0 };
       if (l.motif === "indexe") v.indexe = l.nombre;
       else if (l.motif === "non_indexe") v.non_indexe = l.nombre;
       else {
         // Motifs d'exclusion du même import (une ligne par motif et par jour).
         v.motifs += 1;
+        v.somme += l.nombre;
         if (estExclusionVoulue(l.motif)) v.exclus += l.nombre;
       }
       parJour.set(j, v);
     }
+    const joursMotifs = [...parJour.keys()].filter((j) => parJour.get(j)!.motifs > 0).sort();
     for (const j of [...parJour.keys()].sort().reverse()) {
       const v = parJour.get(j)!;
       if (v.indexe === undefined || v.non_indexe === undefined) continue;
       const total = v.indexe + v.non_indexe;
       if (total <= 0) continue;
-      // Motifs importés : on retire les exclusions voulues du dénominateur, comme l'échantillon.
-      if (v.motifs > 0 && v.exclus <= v.non_indexe) {
-        const indexables = total - v.exclus;
+      // Les motifs sont datés du jour de l'import, la série du graphique Google, en retard de
+      // quelques jours : instantané des motifs le plus proche, à date égale ou postérieure.
+      const limite = new Date(Date.parse(j) + FENETRE_MOTIFS_JOURS * MS_JOUR)
+        .toISOString()
+        .slice(0, 10);
+      const jm = joursMotifs.find((d) => d >= j && d <= limite);
+      const m = jm === undefined ? undefined : parJour.get(jm);
+      // Comparable seulement si les motifs couvrent à peu près tout le « non indexé ».
+      if (
+        m !== undefined &&
+        v.non_indexe > 0 &&
+        Math.abs(m.somme - v.non_indexe) <= v.non_indexe * TOLERANCE_SOMME_MOTIFS &&
+        m.exclus <= v.non_indexe
+      ) {
+        const indexables = total - m.exclus;
         if (indexables > 0) return { part: (v.indexe / indexables) * 100, jour: j };
         continue;
       }

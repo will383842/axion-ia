@@ -113,6 +113,7 @@ describe("dénominateur de l'export comparable à l'échantillon", () => {
       { date: "2026-12-10", motif: "indexe", nombre: 100 },
       { date: "2026-12-10", motif: "non_indexe", nombre: 100 },
       { date: "2026-12-10", motif: "noindex", nombre: 80 },
+      { date: "2026-12-10", motif: "explore_non_indexe", nombre: 20 },
     ]);
     const i = await lireImportPages(db, MAINTENANT);
     expect(Math.round(i!.part)).toBe(83);
@@ -123,6 +124,7 @@ describe("dénominateur de l'export comparable à l'échantillon", () => {
       { date: "2026-12-10", motif: "indexe", nombre: 100 },
       { date: "2026-12-10", motif: "non_indexe", nombre: 100 },
       { date: "2026-12-10", motif: "canonique_ok", nombre: 80 },
+      { date: "2026-12-10", motif: "explore_non_indexe", nombre: 20 },
     ]);
     expect(Math.round((await lireImportPages(db, MAINTENANT))!.part)).toBe(83);
   });
@@ -134,8 +136,44 @@ describe("dénominateur de l'export comparable à l'échantillon", () => {
       { date: "2026-12-10", motif: "indexe", nombre: 30 },
       { date: "2026-12-10", motif: "non_indexe", nombre: 100 },
       { date: "2026-12-10", motif: "noindex", nombre: 30 },
+      { date: "2026-12-10", motif: "explore_non_indexe", nombre: 70 },
     ]);
     expect((await lireEtalonnage(db, MAINTENANT))?.ecartPoints).toBe(30);
+  });
+  it("série à J-3, motifs à J : l'instantané postérieur le plus proche est utilisé", async () => {
+    const db = dbImport([
+      { date: "2026-12-07", motif: "indexe", nombre: 100 },
+      { date: "2026-12-07", motif: "non_indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "noindex", nombre: 80 },
+      { date: "2026-12-10", motif: "explore_non_indexe", nombre: 20 },
+    ]);
+    const i = await lireImportPages(db, MAINTENANT);
+    expect(i?.comparable).toBeUndefined();
+    expect(Math.round(i!.part)).toBe(83);
+  });
+  it("motifs trop tardifs (> 7 jours) ou antérieurs à la série : non comparable", async () => {
+    const tard = dbImport([
+      { date: "2026-12-01", motif: "indexe", nombre: 100 },
+      { date: "2026-12-01", motif: "non_indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "noindex", nombre: 100 },
+    ]);
+    expect((await lireImportPages(tard, MAINTENANT))?.comparable).toBe(false);
+    const avant = dbImport([
+      { date: "2026-12-10", motif: "indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "non_indexe", nombre: 100 },
+      { date: "2026-12-05", motif: "noindex", nombre: 100 },
+    ]);
+    expect((await lireImportPages(avant, MAINTENANT))?.comparable).toBe(false);
+  });
+  it("un seul motif importé qui ne couvre pas non_indexe : non comparable", async () => {
+    const db = dbImport([
+      { date: "2026-12-10", motif: "indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "non_indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "noindex", nombre: 30 },
+    ]);
+    const i = await lireImportPages(db, MAINTENANT);
+    expect(i).toEqual({ part: 50, jour: "2026-12-10", comparable: false });
+    expect(await lireEtalonnage(db, MAINTENANT)).toBeNull();
   });
   it("sans motifs importés : deux valeurs affichées, pas d'alerte", async () => {
     const db = dbImport([

@@ -36,14 +36,20 @@ describe("alertesSitemaps", () => {
     expect(un({ derniereLecture: "2026-12-08T09:00:00Z" })[0]?.niveau).toBe("alerte");
     expect(un({ derniereLecture: "2026-12-10T10:00:00Z" })).toEqual([]);
   });
-  it("une seule alerte par plan, clé du jour", () => {
+  it("une seule alerte par plan, clé sans le jour", () => {
     const r = un({ erreurs: 1, avertissements: 2, derniereLecture: "2026-11-01T00:00:00Z" });
     expect(r).toHaveLength(1);
-    expect(r[0]?.cle).toContain("2026-12-16");
+    expect(r[0]?.cle).toBe("sitemap:https://axion-ia.com/sitemap-index.xml");
+    expect(r[0]?.cle).not.toContain("2026");
   });
   it("date illisible ou absente : aucune fausse alerte", () => {
     expect(un({ derniereLecture: "pas une date", enAttente: true })).toEqual([]);
-    expect(un({ derniereLecture: null, enAttente: true })).toEqual([]);
+    expect(un({ derniereLecture: null, enAttente: false })).toEqual([]);
+  });
+  it("plan en attente jamais lu : alerte", () => {
+    const r = un({ derniereLecture: null, enAttente: true });
+    expect(r[0]?.niveau).toBe("alerte");
+    expect(r[0]?.quoi).toContain("jamais lu");
   });
   it("compteurs null : rien", () => {
     expect(un({ erreurs: null, avertissements: null })).toEqual([]);

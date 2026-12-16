@@ -165,8 +165,8 @@ export interface SitemapLu {
 }
 
 /**
- * Plans du site déclarés à Google. UNE alerte par plan et par jour (la clé porte le jour), qui
- * réunit ses problèmes. `enAttente` n'a pas de date propre : on la date par la dernière lecture.
+ * Plans du site déclarés à Google. UNE alerte par plan (clé sans le jour : l'anti-répétition ne la
+ * renvoie pas chaque jour), qui réunit ses problèmes. `enAttente` n'a pas de date propre : on la date par la dernière lecture.
  * Date illisible ou absente : le critère de durée se tait, jamais de fausse alerte.
  */
 export function alertesSitemaps(
@@ -174,7 +174,6 @@ export function alertesSitemaps(
   maintenant: Date,
 ): Alerte[] {
   if (!sitemaps) return [];
-  const jour = maintenant.toISOString().slice(0, 10);
   const sortie: Alerte[] = [];
   for (const s of sitemaps) {
     const t = s.derniereLecture ? Date.parse(s.derniereLecture) : NaN;
@@ -183,6 +182,9 @@ export function alertesSitemaps(
     if (s.erreurs !== null && s.erreurs > 0) graves.push(`${s.erreurs} erreur(s)`);
     if (s.enAttente && ageH !== null && ageH > SITEMAP_ATTENTE_HEURES) {
       graves.push(`en attente depuis plus de ${SITEMAP_ATTENTE_HEURES} h`);
+    }
+    if (s.enAttente && s.derniereLecture === null) {
+      graves.push("en attente, jamais lu par Google");
     }
     if (ageH !== null && ageH > SITEMAP_LECTURE_JOURS * 24) {
       graves.push(`pas relu par Google depuis plus de ${SITEMAP_LECTURE_JOURS} jours`);
@@ -195,7 +197,7 @@ export function alertesSitemaps(
     const alerte = graves.length > 0;
     const chemin = s.chemin.replace(/[^A-Za-z0-9._~:/-]/g, "_").slice(0, 200);
     sortie.push({
-      cle: `sitemap:${chemin}:${jour}`,
+      cle: `sitemap:${chemin}`,
       titre: alerte
         ? "Un plan du site pose problème à Google"
         : "Un plan du site a des avertissements",
