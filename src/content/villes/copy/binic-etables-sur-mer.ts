@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BINIC_ETABLES_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Binic-Étables-sur-Mer (22), commune nouvelle littorale des Côtes-d'Armor créée en 2016, est réputée pour son port de plaisance et son tourisme balnéaire sur la baie de Saint-Brieuc. TPE du nautisme, PME de l'hôtellerie-restauration, commerces saisonniers, artisans du bâtiment et professions libérales animent son économie. Axion-IA y conduit ses missions auprès des entreprises locales du littoral briochin.",
+    "Binic-Étables-sur-Mer (22), commune nouvelle littorale des Côtes-d'Armor créée en 2016, est réputée pour son port de plaisance et son tourisme balnéaire sur la baie de Saint-Brieuc. TPE du nautisme, PME de l'hôtellerie-restauration, commerces saisonniers, artisans du bâtiment et professions libérales animent son économie. Axion-IA.com y conduit ses missions auprès des entreprises locales du littoral briochin.",
   pitchEn:
-    "Binic-Étables-sur-Mer (22), commune nouvelle littorale des Côtes-d'Armor créée en 2016, est réputée pour son port de plaisance et son tourisme balnéaire sur la baie de Saint-Brieuc. TPE du nautisme, PME de l'hôtellerie-restauration, commerces saisonniers, artisans du bâtiment et professions libérales animent son économie. Axion-IA y conduit ses missions auprès des entreprises locales du littoral briochin.",
+    "Binic-Étables-sur-Mer (22), commune nouvelle littorale des Côtes-d'Armor créée en 2016, est réputée pour son port de plaisance et son tourisme balnéaire sur la baie de Saint-Brieuc. TPE du nautisme, PME de l'hôtellerie-restauration, commerces saisonniers, artisans du bâtiment et professions libérales animent son économie. Axion-IA.com y conduit ses missions auprès des entreprises locales du littoral briochin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Binic-Étables-sur-Mer (22). Nous accompagnons tous types d'activités : TPE du nautisme et de la plaisance, PME hôtelières et restaurateurs de la côte, commerces saisonniers, artisans BTP, professions libérales et prestataires touristiques du littoral briochin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Binic-Étables-sur-Mer (22). Nous accompagnons tous types d'activités : TPE du nautisme et de la plaisance, PME hôtelières et restaurateurs de la côte, commerces saisonniers, artisans BTP, professions libérales et prestataires touristiques du littoral briochin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Binic-Étables-sur-Mer (22). Nous accompagnons tous types d'activités : TPE du nautisme et de la plaisance, PME hôtelières et restaurateurs de la côte, commerces saisonniers, artisans BTP, professions libérales et prestataires touristiques du littoral briochin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Binic-Étables-sur-Mer (22). Nous accompagnons tous types d'activités : TPE du nautisme et de la plaisance, PME hôtelières et restaurateurs de la côte, commerces saisonniers, artisans BTP, professions libérales et prestataires touristiques du littoral briochin.",
   seoHook: "tourisme balnéaire & nautisme port",
   ecosystemFr:
     "Binic-Étables-sur-Mer est une commune nouvelle littorale née en 2016 de la fusion de Binic et Étables-sur-Mer, sur la baie de Saint-Brieuc. L'économie locale repose sur le tourisme balnéaire, le port de plaisance, l'hôtellerie-restauration saisonnière, le commerce de proximité, l'artisanat BTP et les services aux résidents. Saint-Brieuc est à 15 minutes.",
@@ -48,8 +48,8 @@ export const BINIC_ETABLES_SUR_MER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Binic-Étables-sur-Mer et sur le littoral briochin ?",
-      a: "Oui, Axion-IA intervient à Binic-Étables-sur-Mer et sur tout le littoral de la baie de Saint-Brieuc (Pordic, Saint-Quay-Portrieux, Plérin, Tréveneuc).",
+      q: "Axion-IA.com intervient-il à Binic-Étables-sur-Mer et sur le littoral briochin ?",
+      a: "Oui, Axion-IA.com intervient à Binic-Étables-sur-Mer et sur tout le littoral de la baie de Saint-Brieuc (Pordic, Saint-Quay-Portrieux, Plérin, Tréveneuc).",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme à Binic-Étables-sur-Mer ?",

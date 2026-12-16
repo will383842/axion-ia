@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARS_DU_DESERT_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Mars-du-Désert (44), commune résidentielle du nord-est de l'agglomération nantaise en Loire-Atlantique, sur l'axe Nantes-Ancenis. Tissu TPE artisans et commerçants, PME tertiaires, exploitations agricoles, professions libérales, services de proximité. Axion-IA y conduit ses missions auprès des entreprises locales du nord-est nantais.",
+    "Saint-Mars-du-Désert (44), commune résidentielle du nord-est de l'agglomération nantaise en Loire-Atlantique, sur l'axe Nantes-Ancenis. Tissu TPE artisans et commerçants, PME tertiaires, exploitations agricoles, professions libérales, services de proximité. Axion-IA.com y conduit ses missions auprès des entreprises locales du nord-est nantais.",
   pitchEn:
-    "Saint-Mars-du-Désert (44), commune résidentielle du nord-est de l'agglomération nantaise en Loire-Atlantique, sur l'axe Nantes-Ancenis. Tissu TPE artisans et commerçants, PME tertiaires, exploitations agricoles, professions libérales, services de proximité. Axion-IA y conduit ses missions auprès des entreprises locales du nord-est nantais.",
+    "Saint-Mars-du-Désert (44), commune résidentielle du nord-est de l'agglomération nantaise en Loire-Atlantique, sur l'axe Nantes-Ancenis. Tissu TPE artisans et commerçants, PME tertiaires, exploitations agricoles, professions libérales, services de proximité. Axion-IA.com y conduit ses missions auprès des entreprises locales du nord-est nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mars-du-Désert (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, exploitations agricoles, professions libérales et services de proximité du nord-est de l'agglomération nantaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mars-du-Désert (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, exploitations agricoles, professions libérales et services de proximité du nord-est de l'agglomération nantaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mars-du-Désert (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, exploitations agricoles, professions libérales et services de proximité du nord-est de l'agglomération nantaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Mars-du-Désert (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, exploitations agricoles, professions libérales et services de proximité du nord-est de l'agglomération nantaise.",
   seoHook: "artisanat commerce & tertiaires services",
   ecosystemFr:
     "Saint-Mars-du-Désert est une commune résidentielle dynamique au nord-est de Nantes, sur l'axe Nantes-Ancenis. Agriculture, artisanat, commerces de proximité. Tissu TPE artisans, commerçants, PME tertiaires, exploitations agricoles et professions libérales. Croissance démographique soutenue.",
@@ -48,8 +48,8 @@ export const SAINT_MARS_DU_DESERT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Mars-du-Désert et nord-est Nantes ?",
-      a: "Oui, Axion-IA intervient à Saint-Mars-du-Désert et tout le nord-est nantais (Carquefou, Petit-Mars, Sucé-sur-Erdre, Ligné). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord-est Loire-Atlantique.",
+      q: "Axion-IA.com intervient-il à Saint-Mars-du-Désert et nord-est Nantes ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Mars-du-Désert et tout le nord-est nantais (Carquefou, Petit-Mars, Sucé-sur-Erdre, Ligné). Nous intervenons partout en France, sur place ou à distance. Couverture complète nord-est Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires du nord-est nantais ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JOUY_EN_JOSAS_COPY: VilleCopy = {
   pitchFr:
-    "Jouy-en-Josas (78), commune emblématique de la vallée de la Bièvre dans les Yvelines, accueille HEC Paris, le musée de la Toile de Jouy et un tissu de TPE tertiaires, cabinets conseil, professions libérales et PME technologiques. Axion-IA y intervient pour tous types d'activités du sud-ouest francilien.",
+    "Jouy-en-Josas (78), commune emblématique de la vallée de la Bièvre dans les Yvelines, accueille HEC Paris, le musée de la Toile de Jouy et un tissu de TPE tertiaires, cabinets conseil, professions libérales et PME technologiques. Axion-IA.com y intervient pour tous types d'activités du sud-ouest francilien.",
   pitchEn:
-    "Jouy-en-Josas (78), commune emblématique de la vallée de la Bièvre dans les Yvelines, accueille HEC Paris, le musée de la Toile de Jouy et un tissu de TPE tertiaires, cabinets conseil, professions libérales et PME technologiques. Axion-IA y intervient pour tous types d'activités du sud-ouest francilien.",
+    "Jouy-en-Josas (78), commune emblématique de la vallée de la Bièvre dans les Yvelines, accueille HEC Paris, le musée de la Toile de Jouy et un tissu de TPE tertiaires, cabinets conseil, professions libérales et PME technologiques. Axion-IA.com y intervient pour tous types d'activités du sud-ouest francilien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jouy-en-Josas (78). Nous accompagnons TPE et PME : cabinets conseil vallée de la Bièvre, startups et PME technologiques proches HEC, professions libérales, commerçants et artisans de cette commune résidentielle entre Versailles et Vélizy.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jouy-en-Josas (78). Nous accompagnons TPE et PME : cabinets conseil vallée de la Bièvre, startups et PME technologiques proches HEC, professions libérales, commerçants et artisans de cette commune résidentielle entre Versailles et Vélizy.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jouy-en-Josas (78). Nous accompagnons TPE et PME : cabinets conseil vallée de la Bièvre, startups et PME technologiques proches HEC, professions libérales, commerçants et artisans de cette commune résidentielle entre Versailles et Vélizy.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jouy-en-Josas (78). Nous accompagnons TPE et PME : cabinets conseil vallée de la Bièvre, startups et PME technologiques proches HEC, professions libérales, commerçants et artisans de cette commune résidentielle entre Versailles et Vélizy.",
   seoHook: "enseignement supérieur & conseil services",
   ecosystemFr:
     "Jouy-en-Josas est une commune résidentielle verdoyante de la vallée de la Bièvre, entre Versailles et Vélizy-Villacoublay. Présence marquante d'HEC Paris (école de commerce, incubateur, startups). Tissu économique : TPE conseil et services aux entreprises, professions libérales, PME technologiques, artisans et commerces de proximité. Patrimoine industriel historique (toile de Jouy).",
@@ -48,7 +48,7 @@ export const JOUY_EN_JOSAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Jouy-en-Josas et dans la vallée de la Bièvre ?",
+      q: "Axion-IA.com intervient-il à Jouy-en-Josas et dans la vallée de la Bièvre ?",
       a: "Oui. Nous intervenons à Jouy-en-Josas et dans toute la vallée de la Bièvre (Vélizy-Villacoublay, Versailles, Bièvres, Les Loges-en-Josas). Nous couvrons le sud-ouest des Yvelines, sur place ou à distance.",
     },
     {
@@ -57,7 +57,7 @@ export const JOUY_EN_JOSAS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Jouy-en-Josas  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée de la Bièvre, il identifie les cas d'usage IA à fort ROI pour votre activité (conseil, tech, santé, commerce). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée de la Bièvre, il identifie les cas d'usage IA à fort ROI pour votre activité (conseil, tech, santé, commerce). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les professions libérales de Jouy-en-Josas ?",

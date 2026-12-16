@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SOUSTONS_COPY: VilleCopy = {
   pitchFr:
-    "Soustons (40), « l'isle verte » des Landes, bénéficie d'un cadre naturel exceptionnel avec 5 lacs et étangs et une plage océane de 6 km sur la côte d'Argent. Forêt landaise, tourisme nature, agriculture, TPE hébergement, commerces, artisans. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Soustons (40), « l'isle verte » des Landes, bénéficie d'un cadre naturel exceptionnel avec 5 lacs et étangs et une plage océane de 6 km sur la côte d'Argent. Forêt landaise, tourisme nature, agriculture, TPE hébergement, commerces, artisans. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Soustons (40), « l'isle verte » des Landes, bénéficie d'un cadre naturel exceptionnel avec 5 lacs et étangs et une plage océane de 6 km sur la côte d'Argent. Forêt landaise, tourisme nature, agriculture, TPE hébergement, commerces, artisans. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Soustons (40), « l'isle verte » des Landes, bénéficie d'un cadre naturel exceptionnel avec 5 lacs et étangs et une plage océane de 6 km sur la côte d'Argent. Forêt landaise, tourisme nature, agriculture, TPE hébergement, commerces, artisans. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soustons (40). Nous accompagnons TPE et PME du tourisme nature et lacustre, campings, hébergeurs, agriculteurs, commerçants, artisans BTP et professions libérales de la côte d'Argent landaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soustons (40). Nous accompagnons TPE et PME du tourisme nature et lacustre, campings, hébergeurs, agriculteurs, commerçants, artisans BTP et professions libérales de la côte d'Argent landaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soustons (40). Nous accompagnons TPE et PME du tourisme nature et lacustre, campings, hébergeurs, agriculteurs, commerçants, artisans BTP et professions libérales de la côte d'Argent landaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Soustons (40). Nous accompagnons TPE et PME du tourisme nature et lacustre, campings, hébergeurs, agriculteurs, commerçants, artisans BTP et professions libérales de la côte d'Argent landaise.",
   seoHook: "tourisme nature, lacs & forêt landaise",
   ecosystemFr:
     "Soustons est surnommée « l'isle verte » grâce à ses 5 lacs et étangs (lac de Soustons, étang de Hardy, étang Blanc, étang Noir, étang de Pinsolle) et sa plage océane de 6 km. La commune est connue pour le domaine de Latche, résidence de François Mitterrand. Économie portée par le tourisme nature et lacustre, campings, hébergements, agriculture (maïs, élevage), TPE artisans, commerces de proximité.",
@@ -48,8 +48,8 @@ export const SOUSTONS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Soustons et alentours ?",
-      a: "Oui, Axion-IA intervient à Soustons et les communes voisines de la côte d'Argent (Azur, Messanges, Vieux-Boucau, Tosse, Seignosse) : lacs, plage et bourg. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Soustons et alentours ?",
+      a: "Oui, Axion-IA.com intervient à Soustons et les communes voisines de la côte d'Argent (Azur, Messanges, Vieux-Boucau, Tosse, Seignosse) : lacs, plage et bourg. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour les campings et hébergeurs ?",

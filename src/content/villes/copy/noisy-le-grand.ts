@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const NOISY_LE_GRAND_COPY: VilleCopy = {
   pitchFr:
-    "Noisy-le-Grand (93), ville de Seine-Saint-Denis à l'entrée ouest de Marne-la-Vallée, abrite l'un des grands quartiers d'affaires de l'est francilien autour du Mont d'Est (Arche de Noisy, immeubles tertiaires) et bénéficie du RER A. Son économie est avant tout tertiaire : services aux entreprises, informatique, professions libérales, commerces. Le tissu repose d'abord sur les TPE et les indépendants, puis sur des PME de services et de programmation informatique. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME noiséennes pour intégrer concrètement l'intelligence artificielle dans leurs opérations, du bureau du Mont d'Est au commerce de quartier.",
+    "Noisy-le-Grand (93), ville de Seine-Saint-Denis à l'entrée ouest de Marne-la-Vallée, abrite l'un des grands quartiers d'affaires de l'est francilien autour du Mont d'Est (Arche de Noisy, immeubles tertiaires) et bénéficie du RER A. Son économie est avant tout tertiaire : services aux entreprises, informatique, professions libérales, commerces. Le tissu repose d'abord sur les TPE et les indépendants, puis sur des PME de services et de programmation informatique. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME noiséennes pour intégrer concrètement l'intelligence artificielle dans leurs opérations, du bureau du Mont d'Est au commerce de quartier.",
   pitchEn:
-    "Noisy-le-Grand (93), ville de Seine-Saint-Denis à l'entrée ouest de Marne-la-Vallée, abrite l'un des grands quartiers d'affaires de l'est francilien autour du Mont d'Est (Arche de Noisy, immeubles tertiaires) et bénéficie du RER A. Son économie est avant tout tertiaire : services aux entreprises, informatique, professions libérales, commerces. Le tissu repose d'abord sur les TPE et les indépendants, puis sur des PME de services et de programmation informatique. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME noiséennes pour intégrer concrètement l'intelligence artificielle dans leurs opérations, du bureau du Mont d'Est au commerce de quartier.",
+    "Noisy-le-Grand (93), ville de Seine-Saint-Denis à l'entrée ouest de Marne-la-Vallée, abrite l'un des grands quartiers d'affaires de l'est francilien autour du Mont d'Est (Arche de Noisy, immeubles tertiaires) et bénéficie du RER A. Son économie est avant tout tertiaire : services aux entreprises, informatique, professions libérales, commerces. Le tissu repose d'abord sur les TPE et les indépendants, puis sur des PME de services et de programmation informatique. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE et PME noiséennes pour intégrer concrètement l'intelligence artificielle dans leurs opérations, du bureau du Mont d'Est au commerce de quartier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Grand (93). Nous accompagnons en priorité les TPE puis les PME : indépendants et professions libérales, PME tertiaires et de services aux entreprises, agences informatiques du quartier d'affaires du Mont d'Est, commerçants. Diagnostic, formation et implémentation sur site, grille tarifaire publique. L'accompagnement des ETI reste marginal.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Grand (93). Nous accompagnons en priorité les TPE puis les PME : indépendants et professions libérales, PME tertiaires et de services aux entreprises, agences informatiques du quartier d'affaires du Mont d'Est, commerçants. Diagnostic, formation et implémentation sur site, grille tarifaire publique. L'accompagnement des ETI reste marginal.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Grand (93). Nous accompagnons en priorité les TPE puis les PME : indépendants et professions libérales, PME tertiaires et de services aux entreprises, agences informatiques du quartier d'affaires du Mont d'Est, commerçants. Diagnostic, formation et implémentation sur site, grille tarifaire publique. L'accompagnement des ETI reste marginal.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Grand (93). Nous accompagnons en priorité les TPE puis les PME : indépendants et professions libérales, PME tertiaires et de services aux entreprises, agences informatiques du quartier d'affaires du Mont d'Est, commerçants. Diagnostic, formation et implémentation sur site, grille tarifaire publique. L'accompagnement des ETI reste marginal.",
   seoHook: "tertiaire & informatique Mont d'Est",
   ecosystemFr:
-    "Noisy-le-Grand structure son économie autour du quartier d'affaires du Mont d'Est (Arche de Noisy, immeubles tertiaires) à l'entrée de Marne-la-Vallée, desservi par le RER A. L'activité est très majoritairement tertiaire : services aux entreprises, programmation informatique, professions libérales, commerces. Le tissu local est avant tout composé de TPE et d'indépendants, complétés par des PME de services et de technologie. Axion-IA cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
+    "Noisy-le-Grand structure son économie autour du quartier d'affaires du Mont d'Est (Arche de Noisy, immeubles tertiaires) à l'entrée de Marne-la-Vallée, desservi par le RER A. L'activité est très majoritairement tertiaire : services aux entreprises, programmation informatique, professions libérales, commerces. Le tissu local est avant tout composé de TPE et d'indépendants, complétés par des PME de services et de technologie. Axion-IA.com cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
   ecosystemEn:
-    "Noisy-le-Grand structure son économie autour du quartier d'affaires du Mont d'Est (Arche de Noisy, immeubles tertiaires) à l'entrée de Marne-la-Vallée, desservi par le RER A. L'activité est très majoritairement tertiaire : services aux entreprises, programmation informatique, professions libérales, commerces. Le tissu local est avant tout composé de TPE et d'indépendants, complétés par des PME de services et de technologie. Axion-IA cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
+    "Noisy-le-Grand structure son économie autour du quartier d'affaires du Mont d'Est (Arche de Noisy, immeubles tertiaires) à l'entrée de Marne-la-Vallée, desservi par le RER A. L'activité est très majoritairement tertiaire : services aux entreprises, programmation informatique, professions libérales, commerces. Le tissu local est avant tout composé de TPE et d'indépendants, complétés par des PME de services et de technologie. Axion-IA.com cible d'abord ces TPE et PME, l'accompagnement des ETI restant marginal.",
   distancesFr:
     "Paris à 20 min (RER A, Noisy-le-Grand–Mont d'Est). La Défense à 35 min. Gare TGV de Marne-la-Vallée–Chessy à 20 min. Aéroport Paris-CDG à 40 min. Marne-la-Vallée à proximité immédiate.",
   distancesEn:
@@ -53,7 +53,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Noisy-le-Grand site web et plateforme SaaS augmentés par l'IA : Axion-IA conçoit des sites et applications métier IA-native pour le tissu tertiaire du Mont d'Est et de Marne-la-Vallée. Le quartier d'affaires concentre des back-offices financiers et d'assurance (RCI Banque / Mobilize Financial Services avenue du Pavé Neuf, Groupama Paris Val de Loire), du marketing agroalimentaire (Lactalis Nestlé Ultra-Frais) et une direction régionale d’un organisme public, sur fond d'un tissu à 70 % d'entreprises individuelles — 1 159 créations d'EI sur les 1 655 établissements ouverts en 2024. Pour ces structures, nous construisons des plateformes sur mesure : agents conversationnels RAG, automatisation du suivi client B2B, prise de RDV et portails self-service, avec hébergement en Union européenne et conformité RGPD. UX/UI, mobile, e-commerce multi-CMS et IA dans la même mission.",
+        hero: "Noisy-le-Grand site web et plateforme SaaS augmentés par l'IA : Axion-IA.com conçoit des sites et applications métier IA-native pour le tissu tertiaire du Mont d'Est et de Marne-la-Vallée. Le quartier d'affaires concentre des back-offices financiers et d'assurance (RCI Banque / Mobilize Financial Services avenue du Pavé Neuf, Groupama Paris Val de Loire), du marketing agroalimentaire (Lactalis Nestlé Ultra-Frais) et une direction régionale d’un organisme public, sur fond d'un tissu à 70 % d'entreprises individuelles — 1 159 créations d'EI sur les 1 655 établissements ouverts en 2024. Pour ces structures, nous construisons des plateformes sur mesure : agents conversationnels RAG, automatisation du suivi client B2B, prise de RDV et portails self-service, avec hébergement en Union européenne et conformité RGPD. UX/UI, mobile, e-commerce multi-CMS et IA dans la même mission.",
         whyHere: [
           "Le Mont d'Est est d'abord un quartier de back-offices financiers et d'assurance : RCI Banque / Mobilize Financial Services (avenue du Pavé Neuf) et Groupama Paris Val de Loire y opèrent des fonctions support à fort volume documentaire, terrain naturel pour des portails B2B et des agents IA de qualification et de traitement de dossiers.",
           "Le tissu économique noiséen est massivement composé de TPE et d'indépendants : 1 159 des 1 655 établissements créés en 2024 sont des entreprises individuelles (70 %). Nous livrons à ces structures des sites vitrines et e-commerce avec assistant IA intégré, sans budget de scale-up.",
@@ -84,7 +84,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           {
             step: "Autonomie",
             detail:
-              "Documentation runbook remise. Code, données et accès restent chez vous, repris par vos équipes ou tout prestataire de Marne-la-Vallée — aucun verrou Axion-IA.",
+              "Documentation runbook remise. Code, données et accès restent chez vous, repris par vos équipes ou tout prestataire de Marne-la-Vallée — aucun verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -136,10 +136,10 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, grille tarifaire publique. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception, ce qui compte pour les back-offices financiers et d'assurance du Mont d'Est. Le code, les données et les accès restent intégralement chez vous : votre site ou votre SaaS est repris par vos équipes ou par tout prestataire de Marne-la-Vallée, sans verrou Axion-IA.",
+          "Devis à partir de 24-48 h selon la complexité, grille tarifaire publique. Hébergement en Union européenne par défaut et conformité RGPD intégrée dès la conception, ce qui compte pour les back-offices financiers et d'assurance du Mont d'Est. Le code, les données et les accès restent intégralement chez vous : votre site ou votre SaaS est repris par vos équipes ou par tout prestataire de Marne-la-Vallée, sans verrou Axion-IA.com.",
       },
       en: {
-        hero: "Noisy-le-Grand AI-augmented websites and SaaS platforms: Axion-IA builds AI-native sites and business applications for the tertiary fabric of the Mont d'Est district and Marne-la-Vallée. This business hub concentrates financial and insurance back-offices (RCI Banque / Mobilize Financial Services on avenue du Pavé Neuf, Groupama Paris Val de Loire), food-industry marketing (Lactalis Nestlé Ultra-Frais) and a public-agency regional directorate, against a fabric that is 70% sole proprietorships — 1,159 individual-business registrations out of 1,655 establishments opened in 2024. For these organisations we build bespoke platforms: RAG conversational agents, B2B client-follow-up automation, online booking and self-service portals, with European Union hosting and GDPR compliance. UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement.",
+        hero: "Noisy-le-Grand AI-augmented websites and SaaS platforms: Axion-IA.com builds AI-native sites and business applications for the tertiary fabric of the Mont d'Est district and Marne-la-Vallée. This business hub concentrates financial and insurance back-offices (RCI Banque / Mobilize Financial Services on avenue du Pavé Neuf, Groupama Paris Val de Loire), food-industry marketing (Lactalis Nestlé Ultra-Frais) and a public-agency regional directorate, against a fabric that is 70% sole proprietorships — 1,159 individual-business registrations out of 1,655 establishments opened in 2024. For these organisations we build bespoke platforms: RAG conversational agents, B2B client-follow-up automation, online booking and self-service portals, with European Union hosting and GDPR compliance. UX/UI, mobile, multi-CMS e-commerce and AI in a single engagement.",
         whyHere: [
           "The Mont d'Est is first and foremost a district of financial and insurance back-offices: RCI Banque / Mobilize Financial Services (avenue du Pavé Neuf) and Groupama Paris Val de Loire run document-heavy support functions there — a natural fit for B2B portals and AI agents for case qualification and processing.",
           "The Noisy-le-Grand fabric is overwhelmingly micro-businesses and freelancers: 1,159 of the 1,655 establishments created in 2024 are sole proprietorships (70%). We deliver showcase and e-commerce sites with an embedded AI assistant to these structures, without a scale-up budget.",
@@ -170,7 +170,7 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           {
             step: "Autonomy",
             detail:
-              "Runbook documentation handed over. Code, data and access stay with you, taken over by your teams or any Marne-la-Vallée provider — no Axion-IA lock-in.",
+              "Runbook documentation handed over. Code, data and access stay with you, taken over by your teams or any Marne-la-Vallée provider — no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -218,19 +218,19 @@ export const NOISY_LE_GRAND_COPY: VilleCopy = {
           },
           {
             q: "Where is data hosted and how do you operate in Noisy-le-Grand?",
-            a: "European Union hosting by default, GDPR compliance built in from the design stage. Axion-IA works anywhere in France, on site or remotely, including at your Mont d'Est, Pavé Neuf or town-centre offices. The kick-off is always in person.",
+            a: "European Union hosting by default, GDPR compliance built in from the design stage. Axion-IA.com works anywhere in France, on site or remotely, including at your Mont d'Est, Pavé Neuf or town-centre offices. The kick-off is always in person.",
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, public pricing grid. European Union hosting by default and GDPR compliance built in from the design stage, which matters for the Mont d'Est financial and insurance back-offices. Code, data and access stay entirely with you: your site or SaaS is taken over by your teams or any Marne-la-Vallée provider, with no Axion-IA lock-in.",
+          "Quote from 24-48 h depending on complexity, public pricing grid. European Union hosting by default and GDPR compliance built in from the design stage, which matters for the Mont d'Est financial and insurance back-offices. Code, data and access stay entirely with you: your site or SaaS is taken over by your teams or any Marne-la-Vallée provider, with no Axion-IA.com lock-in.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Noisy-le-Grand et à Marne-la-Vallée ?",
-      a: "Oui, Axion-IA intervient à Noisy-le-Grand et dans tout l'est francilien (Marne-la-Vallée, Bry-sur-Marne, Champs-sur-Marne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Noisy-le-Grand et à Marne-la-Vallée ?",
+      a: "Oui, Axion-IA.com intervient à Noisy-le-Grand et dans tout l'est francilien (Marne-la-Vallée, Bry-sur-Marne, Champs-sur-Marne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires du quartier du Mont d'Est ?",

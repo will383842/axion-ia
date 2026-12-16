@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const BRUZ_COPY: VilleCopy = {
   pitchFr:
-    "Bruz (35), commune dynamique du sud de Rennes Métropole, accueille le campus de l'ÉNS Rennes et de CentraleSupélec ainsi que plusieurs zones d'activités tertiaires et technologiques. TPE et PME tech, start-up deeptech, artisans, commerces et professions libérales composent son économie. Axion-IA collabore avec toutes les structures locales du sud rennais.",
+    "Bruz (35), commune dynamique du sud de Rennes Métropole, accueille le campus de l'ÉNS Rennes et de CentraleSupélec ainsi que plusieurs zones d'activités tertiaires et technologiques. TPE et PME tech, start-up deeptech, artisans, commerces et professions libérales composent son économie. Axion-IA.com collabore avec toutes les structures locales du sud rennais.",
   pitchEn:
-    "Bruz (35), commune dynamique du sud de Rennes Métropole, accueille le campus de l'ÉNS Rennes et de CentraleSupélec ainsi que plusieurs zones d'activités tertiaires et technologiques. TPE et PME tech, start-up deeptech, artisans, commerces et professions libérales composent son économie. Axion-IA collabore avec toutes les structures locales du sud rennais.",
+    "Bruz (35), commune dynamique du sud de Rennes Métropole, accueille le campus de l'ÉNS Rennes et de CentraleSupélec ainsi que plusieurs zones d'activités tertiaires et technologiques. TPE et PME tech, start-up deeptech, artisans, commerces et professions libérales composent son économie. Axion-IA.com collabore avec toutes les structures locales du sud rennais.",
   seoHook: "tech, deeptech & campus ENS-Supélec",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruz (35). Nous accompagnons tous types d'activités : TPE et PME tech, start-up deeptech du campus ÉNS Rennes-CentraleSupélec, artisans, commerçants et professions libérales du sud de Rennes Métropole. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruz (35). Nous accompagnons tous types d'activités : TPE et PME tech, start-up deeptech du campus ÉNS Rennes-CentraleSupélec, artisans, commerçants et professions libérales du sud de Rennes Métropole. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruz (35). Nous accompagnons tous types d'activités : TPE et PME tech, start-up deeptech du campus ÉNS Rennes-CentraleSupélec, artisans, commerçants et professions libérales du sud de Rennes Métropole. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bruz (35). Nous accompagnons tous types d'activités : TPE et PME tech, start-up deeptech du campus ÉNS Rennes-CentraleSupélec, artisans, commerçants et professions libérales du sud de Rennes Métropole. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Bruz est la quatrième ville de Rennes Métropole, positionnée au sud de Rennes sur l'axe Nantes. Elle héberge le campus de Ker Lann (ÉNS Rennes, CentraleSupélec, ESIR, IGN-ENSG) et plusieurs zones d'activités (Cicé-Blossac, ZA des Gressinières). L'économie locale mêle PME tech et deeptech, services numériques, sous-traitance industrielle, artisanat, commerce résidentiel et professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BRUZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bruz et dans le sud de Rennes Métropole ?",
-      a: "Oui, Axion-IA intervient à Bruz, au campus Ker Lann et dans tout le sud de Rennes Métropole (Chartres-de-Bretagne, Noyal-Châtillon, Pont-Péan, Orgères). Nos consultants couvrent l'ensemble de l'agglomération rennaise.",
+      q: "Axion-IA.com intervient-il à Bruz et dans le sud de Rennes Métropole ?",
+      a: "Oui, Axion-IA.com intervient à Bruz, au campus Ker Lann et dans tout le sud de Rennes Métropole (Chartres-de-Bretagne, Noyal-Châtillon, Pont-Péan, Orgères). Nos consultants couvrent l'ensemble de l'agglomération rennaise.",
     },
     {
       q: "Accompagnez-vous les start-up deeptech et PME tech du campus Ker Lann ?",
@@ -57,14 +57,14 @@ export const BRUZ_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bruz  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME et start-up bruzéennes, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE, PME et start-up bruzéennes, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Quels services IA pour les artisans et commerçants de Bruz ?",
       a: "Pour les artisans et commerçants bruzéens, nous proposons : Audit sur place {{price:audit-flash|flat}}, intervention formation 1 journée, coaching 1-to-1. Cas typiques : agents IA prise de rendez-vous, automatisation devis, gestion stocks et fidélisation client augmentée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Bruz ?",
+      q: "Comment se déroule une mission Axion-IA.com à Bruz ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Bruz (campus Ker Lann ou ZA) ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],

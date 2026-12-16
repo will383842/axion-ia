@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SEPTEMES_LES_VALLONS_COPY: VilleCopy = {
   pitchFr:
-    "Septèmes-les-Vallons (13), commune résidentielle au nord de Marseille dans les Bouches-du-Rhône, bénéficie de la proximité de la métropole et des zones d'activités de Plan de Campagne et des Pennes-Mirabeau. TPE artisans, PME services, commerces de quartier et professions libérales. Axion-IA y intervient pour tous types d'activités du nord marseillais.",
+    "Septèmes-les-Vallons (13), commune résidentielle au nord de Marseille dans les Bouches-du-Rhône, bénéficie de la proximité de la métropole et des zones d'activités de Plan de Campagne et des Pennes-Mirabeau. TPE artisans, PME services, commerces de quartier et professions libérales. Axion-IA.com y intervient pour tous types d'activités du nord marseillais.",
   pitchEn:
-    "Septèmes-les-Vallons (13), commune résidentielle au nord de Marseille dans les Bouches-du-Rhône, bénéficie de la proximité de la métropole et des zones d'activités de Plan de Campagne et des Pennes-Mirabeau. TPE artisans, PME services, commerces de quartier et professions libérales. Axion-IA y intervient pour tous types d'activités du nord marseillais.",
+    "Septèmes-les-Vallons (13), commune résidentielle au nord de Marseille dans les Bouches-du-Rhône, bénéficie de la proximité de la métropole et des zones d'activités de Plan de Campagne et des Pennes-Mirabeau. TPE artisans, PME services, commerces de quartier et professions libérales. Axion-IA.com y intervient pour tous types d'activités du nord marseillais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Septèmes-les-Vallons (13). Nous accompagnons TPE artisans et commerçants, PME de services du nord de Marseille, professions libérales et entreprises des zones d'activités proches. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Septèmes-les-Vallons (13). Nous accompagnons TPE artisans et commerçants, PME de services du nord de Marseille, professions libérales et entreprises des zones d'activités proches. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Septèmes-les-Vallons (13). Nous accompagnons TPE artisans et commerçants, PME de services du nord de Marseille, professions libérales et entreprises des zones d'activités proches. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Septèmes-les-Vallons (13). Nous accompagnons TPE artisans et commerçants, PME de services du nord de Marseille, professions libérales et entreprises des zones d'activités proches. Audit sur place sur mesure, sans engagement.",
   seoHook: "résidentiel & services nord Marseille",
   ecosystemFr:
     "Septèmes-les-Vallons est une commune résidentielle du nord de Marseille, proche des zones commerciales de Plan de Campagne et des zones d'activités des Pennes-Mirabeau. TPE artisans, commerçants, PME services et professions libérales. Accès rapide A7 et L2 nord vers le centre de Marseille.",
@@ -48,7 +48,7 @@ export const SEPTEMES_LES_VALLONS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Septèmes-les-Vallons ?",
+      q: "Axion-IA.com intervient-il à Septèmes-les-Vallons ?",
       a: "Oui. Axion IA intervient partout en France, sur site ou à distance, y compris à Septèmes-les-Vallons et dans tout le nord de Marseille. Couverture complète métropole nord.",
     },
     {

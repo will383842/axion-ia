@@ -32,7 +32,7 @@ import { CONDITIONS, DEFINITION, FAQ, META, NOM_DU_TOUR, PROMESSE } from "./cont
  * VISIBLE de la page (`DEFINITION`), précédée de la seule phrase de nom du
  * tour — aucune promesse que la page ne fait pas.
  */
-export const DESCRIPTION_DU_SERVICE = `Le Tour France IA d’Axion-IA, d’une ville à l’autre. ${DEFINITION}`;
+export const DESCRIPTION_DU_SERVICE = `Le Tour France IA d’Axion-IA.com, d’une ville à l’autre. ${DEFINITION}`;
 
 /** L'offre : la promesse et les conditions VISIBLES (retenues, podcast, 5 demandes), mot pour mot. */
 export const DESCRIPTION_DE_L_OFFRE = `${PROMESSE} En intra-entreprise et en présentiel. ${CONDITIONS}`;

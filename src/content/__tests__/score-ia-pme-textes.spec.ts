@@ -88,7 +88,7 @@ describe("T-7 — mots interdits", () => {
   it("le nom public est « Score IA TPE-PME » (H1, titre, définition)", () => {
     expect(textes.NOM_PUBLIC).toBe("Score IA TPE-PME");
     expect(textes.H1).toBe("Score IA TPE-PME : où en est votre entreprise avec l'IA ?");
-    expect(textes.TITRE_PAGE).toBe("Score IA TPE-PME : test de maturité IA gratuit · Axion-IA");
+    expect(textes.TITRE_PAGE).toBe("Score IA TPE-PME : test de maturité gratuit · Axion-IA.com");
     expect(textes.DEFINITION.startsWith("Le Score IA TPE-PME est")).toBe(true);
   });
 

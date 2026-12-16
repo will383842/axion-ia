@@ -102,7 +102,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isFr = locale === "fr";
   const copy = getCopy(entry, locale as Locale);
   // Intention de recherche / CTR : la question EST la requête (H1 = title). La marque
-  // « · Axion-IA » est ajoutée UNE fois par le gabarit du layout (seo.ts) ; une question
+  // « · Axion-IA.com » est ajoutée UNE fois par le gabarit du layout (seo.ts) ; une question
   // qui la contient déjà sort en absolu. Ne jamais ajouter la marque à la main ici.
   // Titre propre à l'entrée (français seul, `metaTitleFr`) : sinon la question.
   const title = isFr && entry.metaTitleFr ? entry.metaTitleFr : copy.question;
@@ -359,8 +359,8 @@ export default async function FaqEntryPage({ params }: Props) {
         titleEm={t.em}
         description={
           isFr
-            ? "Réponse directe d’Axion-IA, pensée pour être citée par les moteurs de recherche et les IA."
-            : "Direct Axion-IA answer — short, sourced, built to be cited by search engines and AI assistants."
+            ? "Réponse directe d’Axion-IA.com, pensée pour être citée par les moteurs de recherche et les IA."
+            : "Direct Axion-IA.com answer — short, sourced, built to be cited by search engines and AI assistants."
         }
         media={<FaqHeroImage slot={entry.category} isFr={isFr} priority />}
       >
@@ -471,7 +471,7 @@ export default async function FaqEntryPage({ params }: Props) {
               ) : null}
 
               {/* E-E-A-T — signataire/relecteur humain visible (auteur = équipe
-                  Axion-IA). Renforce le signal « qui répond » pour Google/AEO. */}
+                  Axion-IA.com). Renforce le signal « qui répond » pour Google/AEO. */}
               <div className="border-border mt-8 flex items-start gap-3 rounded-xl border border-dashed p-4">
                 <ShieldCheck
                   aria-hidden="true"
@@ -484,7 +484,7 @@ export default async function FaqEntryPage({ params }: Props) {
                       <>
                         Réponse rédigée avec assistance IA et{" "}
                         <strong className="text-fg font-medium">
-                          relue par l&apos;équipe Axion-IA
+                          relue par l&apos;équipe Axion-IA.com
                         </strong>{" "}
                         avant publication.
                       </>
@@ -492,7 +492,7 @@ export default async function FaqEntryPage({ params }: Props) {
                       <>
                         Answer drafted with AI assistance and{" "}
                         <strong className="text-fg font-medium">
-                          reviewed by the Axion-IA team
+                          reviewed by the Axion-IA.com team
                         </strong>{" "}
                         before publication.
                       </>
@@ -504,7 +504,7 @@ export default async function FaqEntryPage({ params }: Props) {
                         href={`/${locale}/a-propos`}
                         className="text-terracotta-deep font-medium underline underline-offset-2 hover:no-underline"
                       >
-                        équipe Axion-IA
+                        équipe Axion-IA.com
                       </a>
                       , spécialiste français de l&apos;IA opérationnelle —{" "}
                       {new Date(reviewedAt).toLocaleDateString("fr-FR", {
@@ -520,7 +520,7 @@ export default async function FaqEntryPage({ params }: Props) {
                         href={`/${locale}/a-propos`}
                         className="text-terracotta-deep font-medium underline underline-offset-2 hover:no-underline"
                       >
-                        Axion-IA team
+                        Axion-IA.com team
                       </a>
                       , a French operational AI consultancy —{" "}
                       {new Date(reviewedAt).toLocaleDateString("en-US", {

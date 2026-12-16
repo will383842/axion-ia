@@ -188,7 +188,7 @@ export default async function Home({ params }: HomeProps) {
                 src="/illustrations/home-hero-equipe.avif"
                 aspectRatio="3:2"
                 filenameTarget="public/illustrations/home-hero-equipe.avif"
-                caption="L'équipe Axion-IA — l'IA au service de l'humain"
+                caption="L'équipe Axion-IA.com — l'IA au service de l'humain"
                 alt="Une douzaine de personnes souriantes en pulls terracotta, réunies sur un canapé sous l'enseigne Axion-IA.com"
                 priority
                 // Audit SEO 2026-11-11 (I5) : seule image LCP de l'accueil (desktop).

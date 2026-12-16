@@ -85,7 +85,7 @@ export function FacetReviewsPage({
       <CtaBlock
         title="Vous aussi,"
         titleEm="partagez votre avis"
-        description="Aidez d'autres dirigeants à se décider en partageant votre expérience avec Axion-IA."
+        description="Aidez d'autres dirigeants à se décider en partageant votre expérience avec Axion-IA.com."
         tone="mocha"
         cta={
           <Cta href="/avis/deposer" variant="primary">

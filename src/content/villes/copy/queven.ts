@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const QUEVEN_COPY: VilleCopy = {
   pitchFr:
-    "Quéven (56), commune résidentielle de l'agglomération de Lorient, bénéficie de la dynamique économique du deuxième pôle urbain du Morbihan. TPE de services, PME technologiques, artisans, commerces de proximité et professions libérales composent son tissu économique. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération lorientaise.",
+    "Quéven (56), commune résidentielle de l'agglomération de Lorient, bénéficie de la dynamique économique du deuxième pôle urbain du Morbihan. TPE de services, PME technologiques, artisans, commerces de proximité et professions libérales composent son tissu économique. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération lorientaise.",
   pitchEn:
-    "Quéven (56), commune résidentielle de l'agglomération de Lorient, bénéficie de la dynamique économique du deuxième pôle urbain du Morbihan. TPE de services, PME technologiques, artisans, commerces de proximité et professions libérales composent son tissu économique. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération lorientaise.",
+    "Quéven (56), commune résidentielle de l'agglomération de Lorient, bénéficie de la dynamique économique du deuxième pôle urbain du Morbihan. TPE de services, PME technologiques, artisans, commerces de proximité et professions libérales composent son tissu économique. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération lorientaise.",
   seoHook: "technologie, services & artisanat",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quéven (56). Nous accompagnons tous types d'activités : TPE de services, PME technologiques, artisans, commerçants, professions libérales et indépendants de l'agglomération lorientaise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quéven (56). Nous accompagnons tous types d'activités : TPE de services, PME technologiques, artisans, commerçants, professions libérales et indépendants de l'agglomération lorientaise. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quéven (56). Nous accompagnons tous types d'activités : TPE de services, PME technologiques, artisans, commerçants, professions libérales et indépendants de l'agglomération lorientaise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quéven (56). Nous accompagnons tous types d'activités : TPE de services, PME technologiques, artisans, commerçants, professions libérales et indépendants de l'agglomération lorientaise. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Quéven est une commune résidentielle dynamique de l'agglomération lorientaise, avec un tissu économique diversifié. L'économie locale bénéficie du pôle naval et défense de Lorient, des zones d'activités intercommunales, de PME technologiques et de services. L'artisanat BTP, le commerce de proximité et les professions libérales complètent le tissu entrepreneurial. La qualité de vie résidentielle attire cadres et indépendants.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const QUEVEN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Quéven et dans l'agglomération de Lorient ?",
-      a: "Oui, Axion-IA intervient à Quéven et dans toute l'agglomération lorientaise (Lorient, Lanester, Hennebont, Ploemeur, Larmor-Plage, Guidel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Quéven et dans l'agglomération de Lorient ?",
+      a: "Oui, Axion-IA.com intervient à Quéven et dans toute l'agglomération lorientaise (Lorient, Lanester, Hennebont, Ploemeur, Larmor-Plage, Guidel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME technologiques de Quéven ?",
@@ -57,14 +57,14 @@ export const QUEVEN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Quéven  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME quévenoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME quévenoises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Quels services IA pour les artisans et professions libérales à Quéven ?",
       a: "Pour les artisans et professions libérales, nous proposons : Audit sur place {{price:audit-flash|flat}}, intervention formation 1 journée, coaching 1-to-1. Cas typiques : automatisation devis et factures, gestion planning, CRM intelligent, comptabilité augmentée et marketing local.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Quéven ?",
+      q: "Comment se déroule une mission Axion-IA.com à Quéven ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Quéven ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EAUNES_COPY: VilleCopy = {
   pitchFr:
-    "Eaunes (31), commune du sud de Toulouse avec plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de la couronne sud de Toulouse.",
+    "Eaunes (31), commune du sud de Toulouse avec plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la couronne sud de Toulouse.",
   pitchEn:
-    "Eaunes (31), commune du sud de Toulouse avec plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales de la couronne sud de Toulouse.",
+    "Eaunes (31), commune du sud de Toulouse avec plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la couronne sud de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eaunes (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eaunes (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eaunes (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eaunes (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
     "Eaunes est une commune résidentielle du sud de Toulouse, entre Muret et Labarthe-sur-Lèze. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Croissance démographique liée à l'attractivité du sud toulousain.",
@@ -48,8 +48,8 @@ export const EAUNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Eaunes ?",
-      a: "Oui, Axion-IA intervient à Eaunes et dans tout le sud de Toulouse (Muret, Labarthe-sur-Lèze, Seysses). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Eaunes ?",
+      a: "Oui, Axion-IA.com intervient à Eaunes et dans tout le sud de Toulouse (Muret, Labarthe-sur-Lèze, Seysses). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Eaunes ?",

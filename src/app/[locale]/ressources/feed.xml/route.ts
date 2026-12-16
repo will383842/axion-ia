@@ -34,10 +34,10 @@ export async function GET(req: Request, { params }: RouteContext) {
   const xml = buildRssXml({
     items,
     locale: loc,
-    channelTitle: `Axion-IA · ${isFr ? "Ressources" : "Resources"} ${locale.toUpperCase()}`,
+    channelTitle: `Axion-IA.com · ${isFr ? "Ressources" : "Resources"} ${locale.toUpperCase()}`,
     channelDescription: isFr
-      ? "Articles, FAQ, cas concrets, glossaire IA, guides — toutes les ressources Axion-IA."
-      : "Articles, FAQ, case studies, AI glossary, guides — all Axion-IA resources.",
+      ? "Articles, FAQ, cas concrets, glossaire IA, guides — toutes les ressources Axion-IA.com."
+      : "Articles, FAQ, case studies, AI glossary, guides — all Axion-IA.com resources.",
     channelLink: `${SITE_URL}/${locale}/ressources`,
     selfLink: `${SITE_URL}/${locale}/ressources/feed.xml`,
   });

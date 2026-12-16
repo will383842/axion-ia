@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ANTONY_COPY: VilleCopy = {
   pitchFr:
-    "Antony (92), sous-préfecture des Hauts-de-Seine, compte 64 263 habitants au carrefour de trois départements (92, 91, 94). Ville desservie par cinq stations du RER B, le RER C et le tramway T10, traversée par l'A86 et la RD 920. Tissu de TPE de proximité, PME tertiaires, professions libérales et établissements de santé privé. Axion-IA accompagne ces entreprises locales dans leur transition vers l'intelligence artificielle.",
+    "Antony (92), sous-préfecture des Hauts-de-Seine, compte 64 263 habitants au carrefour de trois départements (92, 91, 94). Ville desservie par cinq stations du RER B, le RER C et le tramway T10, traversée par l'A86 et la RD 920. Tissu de TPE de proximité, PME tertiaires, professions libérales et établissements de santé privé. Axion-IA.com accompagne ces entreprises locales dans leur transition vers l'intelligence artificielle.",
   pitchEn:
-    "Antony (92), sous-préfecture des Hauts-de-Seine, compte 64 263 habitants au carrefour de trois départements (92, 91, 94). Ville desservie par cinq stations du RER B, le RER C et le tramway T10, traversée par l'A86 et la RD 920. Tissu de TPE de proximité, PME tertiaires, professions libérales et établissements de santé privé. Axion-IA accompagne ces entreprises locales dans leur transition vers l'intelligence artificielle.",
+    "Antony (92), sous-préfecture des Hauts-de-Seine, compte 64 263 habitants au carrefour de trois départements (92, 91, 94). Ville desservie par cinq stations du RER B, le RER C et le tramway T10, traversée par l'A86 et la RD 920. Tissu de TPE de proximité, PME tertiaires, professions libérales et établissements de santé privé. Axion-IA.com accompagne ces entreprises locales dans leur transition vers l'intelligence artificielle.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Antony et dans tout le sud des Hauts-de-Seine. Nos consultants se déplacent sur site pour accompagner TPE commerçantes, PME tertiaires, professions libérales, cliniques privées et établissements d'enseignement. Audit sur place à partir de {{price:audit-flash|flat}}, interventions à partir de {{price:intervention-4h|flat}}, sur tarifs publics et sans devis opaque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Antony et dans tout le sud des Hauts-de-Seine. Nos consultants se déplacent sur site pour accompagner TPE commerçantes, PME tertiaires, professions libérales, cliniques privées et établissements d'enseignement. Audit sur place à partir de {{price:audit-flash|flat}}, interventions à partir de {{price:intervention-4h|flat}}, sur tarifs publics et sans devis opaque.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Antony et dans tout le sud des Hauts-de-Seine. Nos consultants se déplacent sur site pour accompagner TPE commerçantes, PME tertiaires, professions libérales, cliniques privées et établissements d'enseignement. Audit sur place à partir de {{price:audit-flash|flat}}, interventions à partir de {{price:intervention-4h|flat}}, sur tarifs publics et sans devis opaque.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Antony et dans tout le sud des Hauts-de-Seine. Nos consultants se déplacent sur site pour accompagner TPE commerçantes, PME tertiaires, professions libérales, cliniques privées et établissements d'enseignement. Audit sur place à partir de {{price:audit-flash|flat}}, interventions à partir de {{price:intervention-4h|flat}}, sur tarifs publics et sans devis opaque.",
   seoHook: "TPE & PME tertiaires sud des Hauts-de-Seine",
   ecosystemFr:
     "Antony s'organise autour d'un tissu de services tertiaires, de commerces de proximité et de professions libérales. La ville accueille l'Institution Sainte-Marie (l'un des plus grands établissements privés d'enseignement de France) et l'un des plus importants pôles privés de santé d'Île-de-France. Le secteur Antonypole, futur arrêt de la ligne 18 du Grand Paris Express en 2027, et la zone Croix de Berny concentrent les bureaux. Antony Habitat gère 5 330 logements sociaux soit environ 20 % du parc.",
@@ -51,7 +51,7 @@ export const ANTONY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Antony (92) n'est pas une ville-dortoir tertiaire générique : c'est l'un des pôles biopharma et dispositifs médicaux du sud francilien. Le parc d'Antonypôle (61,92 ha, ~378 entreprises) concentre Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria ou Diasorin, et la filière santé/biotech pèse à elle seule ~3 800 emplois (15,5 % de l'emploi local). Axion-IA conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ces laboratoires, fabricants de dispositifs médicaux, opticiens (Essilor, Atol) et PME tertiaires de La Croix-de-Berny — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Antony (92) n'est pas une ville-dortoir tertiaire générique : c'est l'un des pôles biopharma et dispositifs médicaux du sud francilien. Le parc d'Antonypôle (61,92 ha, ~378 entreprises) concentre Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria ou Diasorin, et la filière santé/biotech pèse à elle seule ~3 800 emplois (15,5 % de l'emploi local). Axion-IA.com conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour ces laboratoires, fabricants de dispositifs médicaux, opticiens (Essilor, Atol) et PME tertiaires de La Croix-de-Berny — code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Antonypôle est dominé par la santé réglementée : un site ou un SaaS pour Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria ou Diasorin doit gérer traçabilité dispositif médical, notices multilingues et données patients — nous concevons des plateformes IA-native avec ces contraintes intégrées dès le départ, pas en rustine.",
           "La filière optique locale (Essilor, Atol) et les opticiens du bassin ont des besoins e-commerce spécifiques : configurateurs de verres, prise de mesure assistée, parcours mutuelle/tiers-payant — autant de cas où l'IA (recommandation, OCR ordonnance) crée de la valeur sur un site marchand, multi-CMS (Shopify, WooCommerce, headless).",
@@ -137,7 +137,7 @@ export const ANTONY_COPY: VilleCopy = {
           "Engagement contractuel clair : périmètre, livrables et calendrier fixés à la signature, devis à partir de 24-48 h selon la complexité. Hébergement en UE par défaut et conformité RGPD — indispensable pour les laboratoires et fabricants de dispositifs médicaux d'Antonypôle comme pour les cabinets libéraux. Code source et modèles IA livrés et transférables : aucun lock-in éditeur, vos équipes restent autonomes après la mission. Nous revendiquons l'ensemble de la chaîne — UX/UI, développement mobile, e-commerce multi-CMS et IA — sans sous-traiter le cœur du projet.",
       },
       en: {
-        hero: "Antony (92) is not a generic tertiary commuter town: it is one of southern Île-de-France's biopharma and medical-device hubs. The Antonypôle park (61.92 ha, ~378 companies) concentrates Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria and Diasorin, and the health/biotech sector alone accounts for ~3,800 jobs (15.5% of local employment). Axion-IA designs on site AI-augmented websites and SaaS platforms for these laboratories, medical-device makers, opticians (Essilor, Atol) and tertiary SMEs around La Croix-de-Berny — custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Antony (92) is not a generic tertiary commuter town: it is one of southern Île-de-France's biopharma and medical-device hubs. The Antonypôle park (61.92 ha, ~378 companies) concentrates Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria and Diasorin, and the health/biotech sector alone accounts for ~3,800 jobs (15.5% of local employment). Axion-IA.com designs on site AI-augmented websites and SaaS platforms for these laboratories, medical-device makers, opticians (Essilor, Atol) and tertiary SMEs around La Croix-de-Berny — custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Antonypôle is dominated by regulated health: a website or SaaS for Stallergenes Greer, Air Liquide Medical Systems, Dräger Medical, Moria or Diasorin must handle medical-device traceability, multilingual leaflets and patient data — we build AI-native platforms with these constraints designed in from the start, not bolted on.",
           "The local optical sector (Essilor, Atol) and area opticians have specific e-commerce needs: lens configurators, assisted measurement, insurance/third-party-payer journeys — all cases where AI (recommendation, prescription OCR) adds value on a multi-CMS storefront (Shopify, WooCommerce, headless).",
@@ -227,11 +227,11 @@ export const ANTONY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Antony ?",
-      a: "Oui, Axion-IA intervient à Antony et dans tout le sud des Hauts-de-Seine (Sceaux, Bourg-la-Reine, Châtenay-Malabry) ainsi que les communes limitrophes de l'Essonne (Massy, Verrières-le-Buisson) et du Val-de-Marne (Fresnes, L'Haÿ-les-Roses).",
+      q: "Axion-IA.com intervient-il à Antony ?",
+      a: "Oui, Axion-IA.com intervient à Antony et dans tout le sud des Hauts-de-Seine (Sceaux, Bourg-la-Reine, Châtenay-Malabry) ainsi que les communes limitrophes de l'Essonne (Massy, Verrières-le-Buisson) et du Val-de-Marne (Fresnes, L'Haÿ-les-Roses).",
     },
     {
-      q: "Quels sont les tarifs Axion-IA pour une mission à Antony ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une mission à Antony ?",
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, les interventions sur site à partir de {{price:intervention-4h|flat}}. Tarifs publics affichés, pas de devis opaque. Implémentation et coaching 1-to-1 sur devis selon périmètre.",
     },
     {
@@ -243,7 +243,7 @@ export const ANTONY_COPY: VilleCopy = {
       a: "Nous intervenons sur site à Antony sous 5 jours ouvrés après validation.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à Antony ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à Antony ?",
       a: "Nous intégrons systématiquement les exigences RGPD et AI Act dans chaque mission : hébergement UE, contrats de sous-traitance, DPIA si nécessaire. Aucune donnée client n'est envoyée hors Europe sans clause explicite.",
     },
     {

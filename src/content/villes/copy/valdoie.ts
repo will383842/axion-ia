@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VALDOIE_COPY: VilleCopy = {
   pitchFr:
-    "Valdoie (90), commune du Territoire de Belfort intégrée à l'agglomération belfortaine, est principalement résidentielle avec un tissu de TPE artisans, commerces de proximité et services. Proximité industries Belfort-Montbéliard (énergie, transport ferroviaire, automobile). Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Valdoie (90), commune du Territoire de Belfort intégrée à l'agglomération belfortaine, est principalement résidentielle avec un tissu de TPE artisans, commerces de proximité et services. Proximité industries Belfort-Montbéliard (énergie, transport ferroviaire, automobile). Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Valdoie (90), commune du Territoire de Belfort intégrée à l'agglomération belfortaine, est principalement résidentielle avec un tissu de TPE artisans, commerces de proximité et services. Proximité industries Belfort-Montbéliard (énergie, transport ferroviaire, automobile). Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Valdoie (90), commune du Territoire de Belfort intégrée à l'agglomération belfortaine, est principalement résidentielle avec un tissu de TPE artisans, commerces de proximité et services. Proximité industries Belfort-Montbéliard (énergie, transport ferroviaire, automobile). Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valdoie (90). Nous accompagnons TPE et PME : TPE artisans, commerces de proximité, services valdoyens, PME sous-traitantes industries Belfort (énergie, ferroviaire, automobile). Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valdoie (90). Nous accompagnons TPE et PME : TPE artisans, commerces de proximité, services valdoyens, PME sous-traitantes industries Belfort (énergie, ferroviaire, automobile). Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valdoie (90). Nous accompagnons TPE et PME : TPE artisans, commerces de proximité, services valdoyens, PME sous-traitantes industries Belfort (énergie, ferroviaire, automobile). Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valdoie (90). Nous accompagnons TPE et PME : TPE artisans, commerces de proximité, services valdoyens, PME sous-traitantes industries Belfort (énergie, ferroviaire, automobile). Audit sur place sur mesure.",
   seoHook: "TPE & PME Territ. Belfort",
   ecosystemFr:
     "Valdoie est positionnée dans l'agglomération belfortaine, en première couronne nord. Commune principalement résidentielle. Économie : TPE artisanat, commerces de proximité, services, PME sous-traitantes des industries Belfort-Montbéliard (énergie GE/Alstom, ferroviaire, automobile PSA).",
@@ -48,8 +48,8 @@ export const VALDOIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Valdoie et agglo Belfort ?",
-      a: "Oui, Axion-IA intervient à Valdoie et toute l'agglomération belfortaine (Belfort, Offemont, Bavilliers, Cravanche). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Valdoie et agglo Belfort ?",
+      a: "Oui, Axion-IA.com intervient à Valdoie et toute l'agglomération belfortaine (Belfort, Offemont, Bavilliers, Cravanche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME sous-traitantes industries Belfort ?",

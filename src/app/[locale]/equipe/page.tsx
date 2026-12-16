@@ -1,5 +1,5 @@
 /**
- * Hub `/fr/equipe` — « L'équipe d'Axion-IA ».
+ * Hub `/fr/equipe` — « L'équipe d'Axion-IA.com ».
  *
  * Liste les personnes par catégorie (une catégorie vide n'a pas de section) : Williams
  * (statique, toujours en tête de Direction) puis les collaborateurs publiés en base. La carte
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/equipe",
-    // Le titre porte la marque : pas de second « · Axion-IA » apposé.
+    // Le titre porte la marque : pas de second « · Axion-IA.com » apposé.
     title: HUB_META_TITRE,
     description: HUB_META_DESCRIPTION,
     alternates: { fr: "/equipe" },

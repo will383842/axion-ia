@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ERQUINGHEM_LYS_COPY: VilleCopy = {
   pitchFr:
-    "Erquinghem-Lys (59), commune des bords de la Lys dans l'agglomération d'Armentières, compte 5 341 habitants. Tissu TPE artisans, PME textiles et agroalimentaires, commerces de proximité, professions libérales et exploitations agricoles périurbaines. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Erquinghem-Lys (59), commune des bords de la Lys dans l'agglomération d'Armentières, compte 5 341 habitants. Tissu TPE artisans, PME textiles et agroalimentaires, commerces de proximité, professions libérales et exploitations agricoles périurbaines. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Erquinghem-Lys (59), commune des bords de la Lys dans l'agglomération d'Armentières, compte 5 341 habitants. Tissu TPE artisans, PME textiles et agroalimentaires, commerces de proximité, professions libérales et exploitations agricoles périurbaines. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Erquinghem-Lys (59), commune des bords de la Lys dans l'agglomération d'Armentières, compte 5 341 habitants. Tissu TPE artisans, PME textiles et agroalimentaires, commerces de proximité, professions libérales et exploitations agricoles périurbaines. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Erquinghem-Lys (59). Nous accompagnons tous types d'activités : TPE artisans, PME textiles et agroalimentaires héritées du val de Lys, commerçants, professions libérales, exploitants agricoles périurbains et services aux entreprises du bassin armentiérois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Erquinghem-Lys (59). Nous accompagnons tous types d'activités : TPE artisans, PME textiles et agroalimentaires héritées du val de Lys, commerçants, professions libérales, exploitants agricoles périurbains et services aux entreprises du bassin armentiérois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Erquinghem-Lys (59). Nous accompagnons tous types d'activités : TPE artisans, PME textiles et agroalimentaires héritées du val de Lys, commerçants, professions libérales, exploitants agricoles périurbains et services aux entreprises du bassin armentiérois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Erquinghem-Lys (59). Nous accompagnons tous types d'activités : TPE artisans, PME textiles et agroalimentaires héritées du val de Lys, commerçants, professions libérales, exploitants agricoles périurbains et services aux entreprises du bassin armentiérois.",
   seoHook: "artisanat services & textile agroalimentaire",
   ecosystemFr:
     "Erquinghem-Lys est sur les bords de la Lys, dans la communauté de communes Flandre Lys, à la lisière de la métropole lilloise. Héritage textile et agroalimentaire reconverti en PME tertiaires et logistiques. TPE artisanat, commerces, professions libérales et agriculture périurbaine complètent le tissu local.",
@@ -48,8 +48,8 @@ export const ERQUINGHEM_LYS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Erquinghem-Lys et dans le val de Lys ?",
-      a: "Oui, Axion-IA intervient à Erquinghem-Lys et tout le bassin armentiérois (Armentières, Nieppe, Bois-Grenier, La Chapelle-d'Armentières). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Erquinghem-Lys et dans le val de Lys ?",
+      a: "Oui, Axion-IA.com intervient à Erquinghem-Lys et tout le bassin armentiérois (Armentières, Nieppe, Bois-Grenier, La Chapelle-d'Armentières). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME textiles et agroalimentaires du val de Lys ?",

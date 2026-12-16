@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SARREBOURG_COPY: VilleCopy = {
   pitchFr:
-    "Sarrebourg (57), sous-préfecture de 12 170 habitants en Moselle, carrefour historique sur la Sarre entre Metz, Nancy et Strasbourg, est connue pour ses vitraux Chagall et son héritage cristallier (cristallerie Saint-Louis à proximité). Tissu TPE/PME industrie, cristallerie, commerces, services, tourisme culturel. Axion-IA y intervient pour tous types d'activités.",
+    "Sarrebourg (57), sous-préfecture de 12 170 habitants en Moselle, carrefour historique sur la Sarre entre Metz, Nancy et Strasbourg, est connue pour ses vitraux Chagall et son héritage cristallier (cristallerie Saint-Louis à proximité). Tissu TPE/PME industrie, cristallerie, commerces, services, tourisme culturel. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Sarrebourg (57), sous-préfecture de 12 170 habitants en Moselle, carrefour historique sur la Sarre entre Metz, Nancy et Strasbourg, est connue pour ses vitraux Chagall et son héritage cristallier (cristallerie Saint-Louis à proximité). Tissu TPE/PME industrie, cristallerie, commerces, services, tourisme culturel. Axion-IA y intervient pour tous types d'activités.",
+    "Sarrebourg (57), sous-préfecture de 12 170 habitants en Moselle, carrefour historique sur la Sarre entre Metz, Nancy et Strasbourg, est connue pour ses vitraux Chagall et son héritage cristallier (cristallerie Saint-Louis à proximité). Tissu TPE/PME industrie, cristallerie, commerces, services, tourisme culturel. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarrebourg (57). Nous accompagnons tous types d'activités : TPE/PME industrie et cristallerie, artisans verriers, commerces du centre, professions de services, administrations sous-préfectorales et acteurs du tourisme culturel sarrebourgeois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarrebourg (57). Nous accompagnons tous types d'activités : TPE/PME industrie et cristallerie, artisans verriers, commerces du centre, professions de services, administrations sous-préfectorales et acteurs du tourisme culturel sarrebourgeois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarrebourg (57). Nous accompagnons tous types d'activités : TPE/PME industrie et cristallerie, artisans verriers, commerces du centre, professions de services, administrations sous-préfectorales et acteurs du tourisme culturel sarrebourgeois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarrebourg (57). Nous accompagnons tous types d'activités : TPE/PME industrie et cristallerie, artisans verriers, commerces du centre, professions de services, administrations sous-préfectorales et acteurs du tourisme culturel sarrebourgeois.",
   ecosystemFr:
     "Sarrebourg est une sous-préfecture carrefour sur la Sarre, entre Metz, Nancy et Strasbourg. Tissu TPE/PME industrie, cristallerie (Saint-Louis à proximité), artisanat verrier, commerces de centre-ville, services, tourisme culturel (vitraux Chagall, patrimoine médiéval).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SARREBOURG_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sarrebourg ?",
-      a: "Oui, Axion-IA intervient à Sarrebourg et dans son arrondissement (Phalsbourg, Saverne à proximité). Position carrefour entre Metz, Nancy, Strasbourg.",
+      q: "Axion-IA.com intervient-il à Sarrebourg ?",
+      a: "Oui, Axion-IA.com intervient à Sarrebourg et dans son arrondissement (Phalsbourg, Saverne à proximité). Position carrefour entre Metz, Nancy, Strasbourg.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et cristalliers ?",

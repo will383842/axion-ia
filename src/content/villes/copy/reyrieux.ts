@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const REYRIEUX_COPY: VilleCopy = {
   pitchFr:
-    "Reyrieux (01), commune du val de Saône dans l'Ain, est posée aux portes de la Dombes au nord de Lyon. Tissu périurbain : TPE artisans du BTP, commerces de proximité, professions libérales, PME tertiaires et agriculture dombiste. Axion-IA accompagne en priorité les TPE puis les PME du val de Saône.",
+    "Reyrieux (01), commune du val de Saône dans l'Ain, est posée aux portes de la Dombes au nord de Lyon. Tissu périurbain : TPE artisans du BTP, commerces de proximité, professions libérales, PME tertiaires et agriculture dombiste. Axion-IA.com accompagne en priorité les TPE puis les PME du val de Saône.",
   pitchEn:
-    "Reyrieux (01), commune du val de Saône dans l'Ain, est posée aux portes de la Dombes au nord de Lyon. Tissu périurbain : TPE artisans du BTP, commerces de proximité, professions libérales, PME tertiaires et agriculture dombiste. Axion-IA accompagne en priorité les TPE puis les PME du val de Saône.",
+    "Reyrieux (01), commune du val de Saône dans l'Ain, est posée aux portes de la Dombes au nord de Lyon. Tissu périurbain : TPE artisans du BTP, commerces de proximité, professions libérales, PME tertiaires et agriculture dombiste. Axion-IA.com accompagne en priorité les TPE puis les PME du val de Saône.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reyrieux (01) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, professions libérales, PME tertiaires du val de Saône et exploitants agricoles de la Dombes. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reyrieux (01) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, professions libérales, PME tertiaires du val de Saône et exploitants agricoles de la Dombes. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reyrieux (01) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, professions libérales, PME tertiaires du val de Saône et exploitants agricoles de la Dombes. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reyrieux (01) auprès des TPE en priorité, puis des PME : artisans du BTP, commerces de proximité, professions libérales, PME tertiaires du val de Saône et exploitants agricoles de la Dombes. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes et transférons les compétences à vos équipes, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   seoHook: "tertiaire & agriculture dombes",
   ecosystemFr:
     "Reyrieux s'inscrit dans le val de Saône Ain, aux portes du plateau de la Dombes et dans l'aire d'influence de Lyon. Le tissu local mêle TPE artisanales du bâtiment, commerces de proximité, professions libérales, PME de services aux entreprises et exploitations agricoles dombistes (étangs, élevage, cultures). Zone résidentielle dynamique en forte croissance périurbaine.",
@@ -52,8 +52,8 @@ export const REYRIEUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Reyrieux et dans le val de Saône Ain ?",
-      a: "Oui, Axion-IA intervient à Reyrieux et dans tout le val de Saône Ain (Trévoux, Jassans-Riottier, Villefranche). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Reyrieux et dans le val de Saône Ain ?",
+      a: "Oui, Axion-IA.com intervient à Reyrieux et dans tout le val de Saône Ain (Trévoux, Jassans-Riottier, Villefranche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans et commerces de Reyrieux ?",

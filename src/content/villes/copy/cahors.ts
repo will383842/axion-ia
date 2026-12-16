@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CAHORS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Cahors, préfecture du Lot (20 050 habitants, 2023) installée sur une presqu'île formée par un méandre du Lot. L'écosystème local mêle viticulture AOC Cahors, commerce de centre-ville, restauration touristique (UNESCO : pont Valentré, cathédrale Saint-Étienne) et services administratifs liés au statut de préfecture. Williams intervient sur place ou à distance pour automatiser devis, relances clients, suivi de stock et reporting comptable, avec du code Python/TypeScript sur mesure — pas de no-code à l'année. La gratuité des transports urbains depuis novembre 2019 facilite les rendez-vous in situ chez les commerçants du Vieux-Cahors.",
+    "Axion-IA.com accompagne les TPE et PME de Cahors, préfecture du Lot (20 050 habitants, 2023) installée sur une presqu'île formée par un méandre du Lot. L'écosystème local mêle viticulture AOC Cahors, commerce de centre-ville, restauration touristique (UNESCO : pont Valentré, cathédrale Saint-Étienne) et services administratifs liés au statut de préfecture. Williams intervient sur place ou à distance pour automatiser devis, relances clients, suivi de stock et reporting comptable, avec du code Python/TypeScript sur mesure — pas de no-code à l'année. La gratuité des transports urbains depuis novembre 2019 facilite les rendez-vous in situ chez les commerçants du Vieux-Cahors.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Cahors, préfecture du Lot (20 050 habitants, 2023) installée sur une presqu'île formée par un méandre du Lot. L'écosystème local mêle viticulture AOC Cahors, commerce de centre-ville, restauration touristique (UNESCO : pont Valentré, cathédrale Saint-Étienne) et services administratifs liés au statut de préfecture. Williams intervient sur place ou à distance pour automatiser devis, relances clients, suivi de stock et reporting comptable, avec du code Python/TypeScript sur mesure — pas de no-code à l'année. La gratuité des transports urbains depuis novembre 2019 facilite les rendez-vous in situ chez les commerçants du Vieux-Cahors.",
+    "Axion-IA.com accompagne les TPE et PME de Cahors, préfecture du Lot (20 050 habitants, 2023) installée sur une presqu'île formée par un méandre du Lot. L'écosystème local mêle viticulture AOC Cahors, commerce de centre-ville, restauration touristique (UNESCO : pont Valentré, cathédrale Saint-Étienne) et services administratifs liés au statut de préfecture. Williams intervient sur place ou à distance pour automatiser devis, relances clients, suivi de stock et reporting comptable, avec du code Python/TypeScript sur mesure — pas de no-code à l'année. La gratuité des transports urbains depuis novembre 2019 facilite les rendez-vous in situ chez les commerçants du Vieux-Cahors.",
   directAnswerFr:
-    "Axion-IA est un cabinet IA basé en France qui sert les TPE et PME de Cahors et du Grand Cahors (24 478 habitants sur l'agglomération). Williams intervient sur site dans le Lot pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : devis viticoles, relances restauration, reporting commerce) et Implémentation longue (intégration code dans la stack existante). Tous les tarifs sont publics. Conformité RGPD assurée par contrat DPA, données hébergées en UE.",
+    "Axion-IA.com est un cabinet IA basé en France qui sert les TPE et PME de Cahors et du Grand Cahors (24 478 habitants sur l'agglomération). Williams intervient sur site dans le Lot pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : devis viticoles, relances restauration, reporting commerce) et Implémentation longue (intégration code dans la stack existante). Tous les tarifs sont publics. Conformité RGPD assurée par contrat DPA, données hébergées en UE.",
   directAnswerEn:
-    "Axion-IA est un cabinet IA basé en France qui sert les TPE et PME de Cahors et du Grand Cahors (24 478 habitants sur l'agglomération). Williams intervient sur site dans le Lot pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : devis viticoles, relances restauration, reporting commerce) et Implémentation longue (intégration code dans la stack existante). Tous les tarifs sont publics. Conformité RGPD assurée par contrat DPA, données hébergées en UE.",
+    "Axion-IA.com est un cabinet IA basé en France qui sert les TPE et PME de Cahors et du Grand Cahors (24 478 habitants sur l'agglomération). Williams intervient sur site dans le Lot pour livrer trois prestations : Audit sur place 4h à {{price:audit-flash|flat}} (cartographie des processus automatisables), Formation 4 h à {{price:intervention-4h|flat}} (automatisation d'un workflow ciblé : devis viticoles, relances restauration, reporting commerce) et Implémentation longue (intégration code dans la stack existante). Tous les tarifs sont publics. Conformité RGPD assurée par contrat DPA, données hébergées en UE.",
   seoHook: "viticulture AOC, commerce et restauration touristique",
   ecosystemFr:
     "Cahors structure son économie autour de l'AOC Cahors (vin rouge historique exporté depuis le Moyen Âge), du commerce de proximité dans le secteur sauvegardé UNESCO, de la restauration alimentée par le tourisme estival, et des services publics liés à la préfecture du Lot. L'aérodrome Cahors-Lalbenque dessert l'aviation d'affaires ; l'A20 connecte la ville à Toulouse (1h30) et Brive (1h). Les domaines viticoles du vignoble de Cahors (Côtes du Lot) sont des PME-cibles classiques pour des automatisations de gestion de cave et de e-commerce.",
@@ -50,7 +50,7 @@ export const CAHORS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Cahors des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe de vin, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de préfecture du Lot bâtie sur une presqu'île formée par un méandre du Lot, où l'AOC Cahors, le commerce du secteur sauvegardé UNESCO autour du pont Valentré, la restauration touristique et les zones d'activité de Regourd et Cahors Sud font tourner un tissu dense de TPE viticoles, artisanales et de services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cahors, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cahors des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe de vin, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de préfecture du Lot bâtie sur une presqu'île formée par un méandre du Lot, où l'AOC Cahors, le commerce du secteur sauvegardé UNESCO autour du pont Valentré, la restauration touristique et les zones d'activité de Regourd et Cahors Sud font tourner un tissu dense de TPE viticoles, artisanales et de services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cahors, itérations à distance.",
         whyHere: [
           "Vignoble AOC Cahors historique (vin rouge de Malbec exporté depuis le Moyen Âge), animé par l'Union interprofessionnelle des vins de Cahors et la Villa Malbec allées Fénelon : un terrain idéal pour des boutiques e-commerce de domaine, des systèmes d'allocation de cuvées, de la gestion de cave et des fiches produit multilingues optimisées pour l'export vers l'Europe du Nord et l'Amérique.",
           "Centre sauvegardé UNESCO et clientèle touristique estivale (pont Valentré, cathédrale Saint-Étienne, route vers Saint-Cirq-Lapopie classé Plus Beaux Villages, festival Cahors Juin Jardins) : nos chatbots et agents conversationnels sont multilingues par défaut, calibrés pour la restauration, l'hôtellerie et le commerce du Vieux-Cahors, avec réservation et conciergerie automatisées.",
@@ -107,7 +107,7 @@ export const CAHORS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et institutions du territoire (établissements de santé, collectivités du Grand Cahors, groupes viticoles) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et institutions du territoire (établissements de santé, collectivités du Grand Cahors, groupes viticoles) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const CAHORS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pic touristique estival ou en pleine campagne de primeurs. Web Vitals (LCP, INP, CLS nul) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire local du Lot ou d'Occitanie ou repris en interne par vos équipes du Grand Cahors.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Cahors des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe de vin, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de préfecture du Lot bâtie sur une presqu'île formée par un méandre du Lot, où l'AOC Cahors, le commerce du secteur sauvegardé UNESCO autour du pont Valentré, la restauration touristique et les zones d'activité de Regourd et Cahors Sud font tourner un tissu dense de TPE viticoles, artisanales et de services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cahors, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cahors des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe de vin, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de préfecture du Lot bâtie sur une presqu'île formée par un méandre du Lot, où l'AOC Cahors, le commerce du secteur sauvegardé UNESCO autour du pont Valentré, la restauration touristique et les zones d'activité de Regourd et Cahors Sud font tourner un tissu dense de TPE viticoles, artisanales et de services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cahors, itérations à distance.",
         whyHere: [
           "Vignoble AOC Cahors historique (vin rouge de Malbec exporté depuis le Moyen Âge), animé par l'Union interprofessionnelle des vins de Cahors et la Villa Malbec allées Fénelon : un terrain idéal pour des boutiques e-commerce de domaine, des systèmes d'allocation de cuvées, de la gestion de cave et des fiches produit multilingues optimisées pour l'export vers l'Europe du Nord et l'Amérique.",
           "Centre sauvegardé UNESCO et clientèle touristique estivale (pont Valentré, cathédrale Saint-Étienne, route vers Saint-Cirq-Lapopie classé Plus Beaux Villages, festival Cahors Juin Jardins) : nos chatbots et agents conversationnels sont multilingues par défaut, calibrés pour la restauration, l'hôtellerie et le commerce du Vieux-Cahors, avec réservation et conciergerie automatisées.",
@@ -193,7 +193,7 @@ export const CAHORS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et institutions du territoire (établissements de santé, collectivités du Grand Cahors, groupes viticoles) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et institutions du territoire (établissements de santé, collectivités du Grand Cahors, groupes viticoles) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -226,7 +226,7 @@ export const CAHORS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs pour une mission Axion-IA à Cahors ?",
+      q: "Quels sont les tarifs pour une mission Axion-IA.com à Cahors ?",
       a: "Audit sur place 4h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, Implémentation sur devis. Tous les tarifs sont publics sur axion-ia.com — pas de package opaque ni d'abonnement caché.",
     },
     {
@@ -234,15 +234,15 @@ export const CAHORS_COPY: VilleCopy = {
       a: "Williams intervient à Cahors sous 5 à 10 jours ouvrés après signature, y compris pour les domaines viticoles des alentours (Luzech, Puy-l'Évêque).",
     },
     {
-      q: "Axion-IA intervient-il dans le vignoble de Cahors et les communes du Lot proches ?",
+      q: "Axion-IA.com intervient-il dans le vignoble de Cahors et les communes du Lot proches ?",
       a: "Oui — outre Cahors intra-muros, nous couvrons Pradines, Mercuès, Cabrerets, Saint-Cirq-Lapopie et l'ensemble du Grand Cahors. Au-delà.",
     },
     {
-      q: "Comment Axion-IA assure la conformité RGPD pour une PME viticole de Cahors ?",
+      q: "Comment Axion-IA.com assure la conformité RGPD pour une PME viticole de Cahors ?",
       a: "Contrat DPA signé avant toute mission, données hébergées en Union européenne (OVHcloud, Scaleway), traitement minimisé et journalisé. Aucune donnée client n'alimente d'entraînement de modèle tiers.",
     },
     {
-      q: "Pour quels secteurs locaux Axion-IA est-il pertinent à Cahors ?",
+      q: "Pour quels secteurs locaux Axion-IA.com est-il pertinent à Cahors ?",
       a: "Domaines viticoles AOC Cahors (e-commerce, gestion de cave, allocations), restauration touristique (réservations, gestion menu), commerce de centre-ville UNESCO (fidélisation), et professions libérales (comptables, notaires, avocats) du Lot.",
     },
     {

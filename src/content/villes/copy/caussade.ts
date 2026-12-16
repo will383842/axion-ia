@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CAUSSADE_COPY: VilleCopy = {
   pitchFr:
-    "Caussade (82), capitale historique de la chapellerie en Quercy blanc, près de 7 000 habitants. Tissu TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et agriculture. Axion-IA opère sur l'ensemble des activités professionnelles locales du bassin caussadais.",
+    "Caussade (82), capitale historique de la chapellerie en Quercy blanc, près de 7 000 habitants. Tissu TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et agriculture. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du bassin caussadais.",
   pitchEn:
-    "Caussade (82), capitale historique de la chapellerie en Quercy blanc, près de 7 000 habitants. Tissu TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et agriculture. Axion-IA opère sur l'ensemble des activités professionnelles locales du bassin caussadais.",
+    "Caussade (82), capitale historique de la chapellerie en Quercy blanc, près de 7 000 habitants. Tissu TPE artisans, PME agroalimentaires et industrielles, commerces, professions libérales et agriculture. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du bassin caussadais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Caussade (82). Nous accompagnons TPE artisans, PME agroalimentaires et industrielles, commerçants, exploitants agricoles et professions libérales du Quercy blanc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Caussade (82). Nous accompagnons TPE artisans, PME agroalimentaires et industrielles, commerçants, exploitants agricoles et professions libérales du Quercy blanc. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Caussade (82). Nous accompagnons TPE artisans, PME agroalimentaires et industrielles, commerçants, exploitants agricoles et professions libérales du Quercy blanc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Caussade (82). Nous accompagnons TPE artisans, PME agroalimentaires et industrielles, commerçants, exploitants agricoles et professions libérales du Quercy blanc. Audit sur place sur mesure.",
   seoHook: "agriculture melon & commerce détail",
   ecosystemFr:
     "Caussade (6 803 hab) est la capitale historique de la chapellerie de paille, en Quercy blanc. Économie diversifiée : agriculture (melon, lavande, élevage), agroalimentaire, chapellerie résiduelle et artisanat, commerces de bourg, services et professions libérales. Sur l'axe A20 Montauban-Cahors. Proximité Montauban (25 min), Cahors (40 min).",
@@ -48,8 +48,8 @@ export const CAUSSADE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Caussade et en Quercy blanc ?",
-      a: "Oui, Axion-IA intervient à Caussade et dans tout le Quercy blanc tarn-et-garonnais (Septfonds, Molières, Puylaroque, Montpezat-de-Quercy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Caussade et en Quercy blanc ?",
+      a: "Oui, Axion-IA.com intervient à Caussade et dans tout le Quercy blanc tarn-et-garonnais (Septfonds, Molières, Puylaroque, Montpezat-de-Quercy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Caussade ?",
@@ -57,7 +57,7 @@ export const CAUSSADE_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle aider les exploitants agricoles du Quercy ?",
-      a: "Oui, l'IA optimise gestion parcellaire, prévision récoltes melon, traçabilité, automatisation comptabilité, suivi PAC et relation coopérative. Axion-IA adapte chaque solution au contexte agricole quercynois.",
+      a: "Oui, l'IA optimise gestion parcellaire, prévision récoltes melon, traçabilité, automatisation comptabilité, suivi PAC et relation coopérative. Axion-IA.com adapte chaque solution au contexte agricole quercynois.",
     },
     {
       q: "Quels services pour les commerçants de Caussade ?",

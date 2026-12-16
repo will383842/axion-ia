@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLARD_BONNOT_COPY: VilleCopy = {
   pitchFr:
-    "Villard-Bonnot (38), commune de la vallée du Grésivaudan en Isère, conserve un héritage industriel et papetier historique. Tissu PME industrielles, TPE artisans BTP, commerces, professions libérales et services. Axion-IA répond aux besoins des activités professionnelles présentes du Grésivaudan.",
+    "Villard-Bonnot (38), commune de la vallée du Grésivaudan en Isère, conserve un héritage industriel et papetier historique. Tissu PME industrielles, TPE artisans BTP, commerces, professions libérales et services. Axion-IA.com répond aux besoins des activités professionnelles présentes du Grésivaudan.",
   pitchEn:
-    "Villard-Bonnot (38), commune de la vallée du Grésivaudan en Isère, conserve un héritage industriel et papetier historique. Tissu PME industrielles, TPE artisans BTP, commerces, professions libérales et services. Axion-IA répond aux besoins des activités professionnelles présentes du Grésivaudan.",
+    "Villard-Bonnot (38), commune de la vallée du Grésivaudan en Isère, conserve un héritage industriel et papetier historique. Tissu PME industrielles, TPE artisans BTP, commerces, professions libérales et services. Axion-IA.com répond aux besoins des activités professionnelles présentes du Grésivaudan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villard-Bonnot (38). Nous accompagnons tous types d'activités : PME industrielles du Grésivaudan, TPE artisans BTP, commerçants, indépendants, professions libérales, agriculteurs périphériques et services aux entreprises de la vallée Grésivaudan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villard-Bonnot (38). Nous accompagnons tous types d'activités : PME industrielles du Grésivaudan, TPE artisans BTP, commerçants, indépendants, professions libérales, agriculteurs périphériques et services aux entreprises de la vallée Grésivaudan.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villard-Bonnot (38). Nous accompagnons tous types d'activités : PME industrielles du Grésivaudan, TPE artisans BTP, commerçants, indépendants, professions libérales, agriculteurs périphériques et services aux entreprises de la vallée Grésivaudan.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villard-Bonnot (38). Nous accompagnons tous types d'activités : PME industrielles du Grésivaudan, TPE artisans BTP, commerçants, indépendants, professions libérales, agriculteurs périphériques et services aux entreprises de la vallée Grésivaudan.",
   seoHook: "industrielles & industrie diversifiée",
   ecosystemFr:
     "Villard-Bonnot est positionnée dans la vallée du Grésivaudan, au nord-est de l'agglomération grenobloise. Tradition industrielle papetière historique sur la commune (sites industriels successifs), tissu PME industrielles diversifiées, TPE artisanat BTP, commerces, professions libérales installées dans le bassin résidentiel grenoblois péri-urbain.",
@@ -48,8 +48,8 @@ export const VILLARD_BONNOT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villard-Bonnot et Grésivaudan ?",
-      a: "Oui, Axion-IA intervient à Villard-Bonnot et toute la vallée du Grésivaudan (Brignoud, Crolles, Bernin, Saint-Ismier, Montbonnot-Saint-Martin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villard-Bonnot et Grésivaudan ?",
+      a: "Oui, Axion-IA.com intervient à Villard-Bonnot et toute la vallée du Grésivaudan (Brignoud, Crolles, Bernin, Saint-Ismier, Montbonnot-Saint-Martin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Grésivaudan ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_MONTAGNE_COPY: VilleCopy = {
   pitchFr:
-    "La Montagne (44), commune de l'agglomération nantaise sud-ouest en Loire-Atlantique, en bords de Loire face à Indre. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA accompagne tout le tissu professionnel local du sud-ouest nantais.",
+    "La Montagne (44), commune de l'agglomération nantaise sud-ouest en Loire-Atlantique, en bords de Loire face à Indre. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA.com accompagne tout le tissu professionnel local du sud-ouest nantais.",
   pitchEn:
-    "La Montagne (44), commune de l'agglomération nantaise sud-ouest en Loire-Atlantique, en bords de Loire face à Indre. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA accompagne tout le tissu professionnel local du sud-ouest nantais.",
+    "La Montagne (44), commune de l'agglomération nantaise sud-ouest en Loire-Atlantique, en bords de Loire face à Indre. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA.com accompagne tout le tissu professionnel local du sud-ouest nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Montagne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises du sud-ouest de l'agglomération nantaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Montagne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises du sud-ouest de l'agglomération nantaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Montagne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises du sud-ouest de l'agglomération nantaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Montagne (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises du sud-ouest de l'agglomération nantaise.",
   seoHook: "artisanat commerce & tertiaires services",
   ecosystemFr:
     "La Montagne est une commune résidentielle en bords de Loire, au sud-ouest de Nantes Métropole. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et services à la personne. Proximité Bouguenais et zones d'activités sud-ouest.",
@@ -48,8 +48,8 @@ export const LA_MONTAGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Montagne et sud-ouest Nantes ?",
-      a: "Oui, Axion-IA intervient à La Montagne et tout le sud-ouest nantais (Bouguenais, Saint-Jean-de-Boiseau, Indre, Le Pellerin). Nous intervenons partout en France, sur place ou à distance. Couverture complète sud-ouest métropole.",
+      q: "Axion-IA.com intervient-il à La Montagne et sud-ouest Nantes ?",
+      a: "Oui, Axion-IA.com intervient à La Montagne et tout le sud-ouest nantais (Bouguenais, Saint-Jean-de-Boiseau, Indre, Le Pellerin). Nous intervenons partout en France, sur place ou à distance. Couverture complète sud-ouest métropole.",
     },
     {
       q: "Accompagnez-vous les professions libérales de La Montagne ?",

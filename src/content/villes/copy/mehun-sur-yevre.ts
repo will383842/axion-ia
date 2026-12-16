@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MEHUN_SUR_YEVRE_COPY: VilleCopy = {
   pitchFr:
-    "Mehun-sur-Yèvre (18), commune du Cher en Berry, est célèbre pour son château de Charles VII (ruines classées) et sa tradition porcelainière historique. Tissu TPE artisanat porcelaine/céramique, PME industrielles, commerces de proximité, services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Mehun-sur-Yèvre (18), commune du Cher en Berry, est célèbre pour son château de Charles VII (ruines classées) et sa tradition porcelainière historique. Tissu TPE artisanat porcelaine/céramique, PME industrielles, commerces de proximité, services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Mehun-sur-Yèvre (18), commune du Cher en Berry, est célèbre pour son château de Charles VII (ruines classées) et sa tradition porcelainière historique. Tissu TPE artisanat porcelaine/céramique, PME industrielles, commerces de proximité, services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Mehun-sur-Yèvre (18), commune du Cher en Berry, est célèbre pour son château de Charles VII (ruines classées) et sa tradition porcelainière historique. Tissu TPE artisanat porcelaine/céramique, PME industrielles, commerces de proximité, services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mehun-sur-Yèvre (18). Nous accompagnons tous types d'activités : TPE artisans porcelaine/céramique, PME industrielles Berry, commerçants, acteurs tourisme patrimonial (château Charles VII), services aux entreprises du bassin berruyer.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mehun-sur-Yèvre (18). Nous accompagnons tous types d'activités : TPE artisans porcelaine/céramique, PME industrielles Berry, commerçants, acteurs tourisme patrimonial (château Charles VII), services aux entreprises du bassin berruyer.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mehun-sur-Yèvre (18). Nous accompagnons tous types d'activités : TPE artisans porcelaine/céramique, PME industrielles Berry, commerçants, acteurs tourisme patrimonial (château Charles VII), services aux entreprises du bassin berruyer.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mehun-sur-Yèvre (18). Nous accompagnons tous types d'activités : TPE artisans porcelaine/céramique, PME industrielles Berry, commerçants, acteurs tourisme patrimonial (château Charles VII), services aux entreprises du bassin berruyer.",
   seoHook: "artisanat porcelaine & industrielles berry",
   ecosystemFr:
     "Mehun-sur-Yèvre est une commune du Berry (Cher) au patrimoine remarquable : château de Charles VII (ruines classées MH), tradition porcelainière séculaire. Tissu TPE artisanat porcelaine/céramique, PME industrielles, commerces de proximité, services tertiaires le long de l'Yèvre.",
@@ -48,7 +48,7 @@ export const MEHUN_SUR_YEVRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mehun-sur-Yèvre et Berry ?",
+      q: "Axion-IA.com intervient-il à Mehun-sur-Yèvre et Berry ?",
       a: "Oui. Nous intervenons à Mehun-sur-Yèvre et dans tout le bassin berruyer (Bourges, Vierzon), sur place ou à distance.",
     },
     {
@@ -64,7 +64,7 @@ export const MEHUN_SUR_YEVRE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Formats adaptés aux petites structures.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Mehun-sur-Yèvre ?",
+      q: "Comment se déroule une mission Axion-IA.com à Mehun-sur-Yèvre ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

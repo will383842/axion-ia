@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONT_SAINT_MARTIN_COPY: VilleCopy = {
   pitchFr:
-    "Pont-Saint-Martin (44), commune résidentielle du sud de l'agglomération nantaise en Loire-Atlantique, au bord du lac de Grand-Lieu. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA y intervient pour tous types d'activités du sud Nantes.",
+    "Pont-Saint-Martin (44), commune résidentielle du sud de l'agglomération nantaise en Loire-Atlantique, au bord du lac de Grand-Lieu. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA.com y intervient pour tous types d'activités du sud Nantes.",
   pitchEn:
-    "Pont-Saint-Martin (44), commune résidentielle du sud de l'agglomération nantaise en Loire-Atlantique, au bord du lac de Grand-Lieu. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA y intervient pour tous types d'activités du sud Nantes.",
+    "Pont-Saint-Martin (44), commune résidentielle du sud de l'agglomération nantaise en Loire-Atlantique, au bord du lac de Grand-Lieu. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA.com y intervient pour tous types d'activités du sud Nantes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Saint-Martin (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises résidentielles du sud de l'agglomération nantaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Saint-Martin (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises résidentielles du sud de l'agglomération nantaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Saint-Martin (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises résidentielles du sud de l'agglomération nantaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Saint-Martin (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises résidentielles du sud de l'agglomération nantaise.",
   seoHook: "artisanat commerce & tertiaires services",
   ecosystemFr:
     "Pont-Saint-Martin est une commune résidentielle du sud de Nantes Métropole, proche du lac de Grand-Lieu. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et services à la personne. Cadre de vie attractif entre ville et nature.",
@@ -48,8 +48,8 @@ export const PONT_SAINT_MARTIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pont-Saint-Martin et sud Nantes ?",
-      a: "Oui, Axion-IA intervient à Pont-Saint-Martin et tout le sud nantais (Rezé, Bouguenais, La Chevrolière, Vertou). Nous intervenons partout en France, sur place ou à distance. Couverture complète Nantes Métropole sud.",
+      q: "Axion-IA.com intervient-il à Pont-Saint-Martin et sud Nantes ?",
+      a: "Oui, Axion-IA.com intervient à Pont-Saint-Martin et tout le sud nantais (Rezé, Bouguenais, La Chevrolière, Vertou). Nous intervenons partout en France, sur place ou à distance. Couverture complète Nantes Métropole sud.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Pont-Saint-Martin ?",

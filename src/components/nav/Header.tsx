@@ -25,7 +25,7 @@ import { AI_ACT_NAV, PRESTATIONS_NAV, type IconePrestation } from "./prestations
 // par Williams (`_chantier-entete-pied/maquette-entete-pied.html`, décisions du
 // 08/11/2026 dans `CONSIGNES-WILLIAMS-ACCUEIL.md`) :
 //
-//   [Axion-IA · Partenaire IA des PME et TPE]  Accueil  (• La Journée IA)  Nos prestations ▾  Tarifs     (loupe) [Nous écrire] [Réserver un appel]
+//   [Axion-IA.com · Partenaire IA des PME et TPE]  Accueil  (• La Journée IA)  Nos prestations ▾  Tarifs     (loupe) [Nous écrire] [Réserver un appel]
 //
 // - 4 onglets au lieu de 7 : « Ressources » sort de l'en-tête et va au pied de page ;
 //   les cinq services passent dans le méga-menu « Nos prestations ».

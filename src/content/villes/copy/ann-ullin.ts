@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ANN_ULLIN_COPY: VilleCopy = {
   pitchFr:
-    "Annœullin (59), commune du Nord en agglomération Lille sud, est issue du bassin minier reconverti. Tissu mixte : TPE artisans BTP, PME industrielles reconverties, commerces de proximité, professions libérales, services péri-urbains. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Annœullin (59), commune du Nord en agglomération Lille sud, est issue du bassin minier reconverti. Tissu mixte : TPE artisans BTP, PME industrielles reconverties, commerces de proximité, professions libérales, services péri-urbains. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Annœullin (59), commune du Nord en agglomération Lille sud, est issue du bassin minier reconverti. Tissu mixte : TPE artisans BTP, PME industrielles reconverties, commerces de proximité, professions libérales, services péri-urbains. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Annœullin (59), commune du Nord en agglomération Lille sud, est issue du bassin minier reconverti. Tissu mixte : TPE artisans BTP, PME industrielles reconverties, commerces de proximité, professions libérales, services péri-urbains. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Annœullin (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles reconverties, commerçants de proximité, professions libérales, indépendants et services aux entreprises du sud lillois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Annœullin (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles reconverties, commerçants de proximité, professions libérales, indépendants et services aux entreprises du sud lillois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Annœullin (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles reconverties, commerçants de proximité, professions libérales, indépendants et services aux entreprises du sud lillois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Annœullin (59). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrielles reconverties, commerçants de proximité, professions libérales, indépendants et services aux entreprises du sud lillois.",
   seoHook: "agglomération lille",
   ecosystemFr:
     "Annœullin est intégrée à l'agglomération lilloise sud, dans l'ancien bassin minier reconverti. Tissu péri-urbain : TPE artisanat BTP, PME industrielles reconverties (sous-traitance auto, plasturgie, métallurgie légère), commerces de proximité, professions libérales, logistique.",
@@ -48,8 +48,8 @@ export const ANN_ULLIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Annœullin et sud lillois ?",
-      a: "Oui, Axion-IA intervient à Annœullin et tout le sud lillois (Seclin, Carvin, Wattignies, Faches-Thumesnil). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Annœullin et sud lillois ?",
+      a: "Oui, Axion-IA.com intervient à Annœullin et tout le sud lillois (Seclin, Carvin, Wattignies, Faches-Thumesnil). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP annœullinois ?",

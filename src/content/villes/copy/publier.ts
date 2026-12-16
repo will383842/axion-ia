@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PUBLIER_COPY: VilleCopy = {
   pitchFr:
-    "Publier (74), commune du Chablais sur les rives du lac Léman, accueille la station thermale d'Amphion-les-Bains et un tissu économique tourné vers le thermalisme, le tourisme lacustre et l'hôtellerie. Croissance démographique soutenue (+2,5 %/an). Axion-IA opère pour toutes les structures économiques de la commune du bassin lémanique haut-savoyard.",
+    "Publier (74), commune du Chablais sur les rives du lac Léman, accueille la station thermale d'Amphion-les-Bains et un tissu économique tourné vers le thermalisme, le tourisme lacustre et l'hôtellerie. Croissance démographique soutenue (+2,5 %/an). Axion-IA.com opère pour toutes les structures économiques de la commune du bassin lémanique haut-savoyard.",
   pitchEn:
-    "Publier (74), commune du Chablais sur les rives du lac Léman, accueille la station thermale d'Amphion-les-Bains et un tissu économique tourné vers le thermalisme, le tourisme lacustre et l'hôtellerie. Croissance démographique soutenue (+2,5 %/an). Axion-IA opère pour toutes les structures économiques de la commune du bassin lémanique haut-savoyard.",
+    "Publier (74), commune du Chablais sur les rives du lac Léman, accueille la station thermale d'Amphion-les-Bains et un tissu économique tourné vers le thermalisme, le tourisme lacustre et l'hôtellerie. Croissance démographique soutenue (+2,5 %/an). Axion-IA.com opère pour toutes les structures économiques de la commune du bassin lémanique haut-savoyard.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Publier (74). Nous accompagnons TPE et PME : établissements thermaux d'Amphion-les-Bains, hôteliers et restaurateurs du lac Léman, commerces touristiques, prestataires de loisirs nautiques et entreprises de services du Chablais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Publier (74). Nous accompagnons TPE et PME : établissements thermaux d'Amphion-les-Bains, hôteliers et restaurateurs du lac Léman, commerces touristiques, prestataires de loisirs nautiques et entreprises de services du Chablais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Publier (74). Nous accompagnons TPE et PME : établissements thermaux d'Amphion-les-Bains, hôteliers et restaurateurs du lac Léman, commerces touristiques, prestataires de loisirs nautiques et entreprises de services du Chablais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Publier (74). Nous accompagnons TPE et PME : établissements thermaux d'Amphion-les-Bains, hôteliers et restaurateurs du lac Léman, commerces touristiques, prestataires de loisirs nautiques et entreprises de services du Chablais.",
   seoHook: "thermalisme bien-être & tourisme lacustre",
   ecosystemFr:
     "Publier bénéficie d'une situation privilégiée sur la rive sud du lac Léman, entre Thonon-les-Bains et Évian-les-Bains. Le thermalisme d'Amphion-les-Bains, le tourisme lacustre (plaisance, plages, sports nautiques) et l'hôtellerie-restauration structurent l'économie locale. Croissance résidentielle forte alimentée par la proximité genevoise (40 min). TPE commerces et services complètent le tissu.",
@@ -48,8 +48,8 @@ export const PUBLIER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Publier et dans le Chablais ?",
-      a: "Oui, Axion-IA intervient à Publier et sur tout le Chablais lémanique (Thonon-les-Bains, Évian-les-Bains, Sciez, Douvaine). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Publier et dans le Chablais ?",
+      a: "Oui, Axion-IA.com intervient à Publier et sur tout le Chablais lémanique (Thonon-les-Bains, Évian-les-Bains, Sciez, Douvaine). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les établissements thermaux d'Amphion ?",
@@ -61,7 +61,7 @@ export const PUBLIER_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Publier  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Chablais, il identifie les cas d'usage IA à fort ROI pour votre activité (thermalisme, tourisme, hôtellerie, commerce). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Chablais, il identifie les cas d'usage IA à fort ROI pour votre activité (thermalisme, tourisme, hôtellerie, commerce). Tarifs publics, sans engagement.",
     },
     {
       q: "Comment se déroule une mission IA à Publier ?",

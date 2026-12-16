@@ -24,7 +24,7 @@ export const INDUSTRIE_KB_ENTRIES: ReadonlyArray<SectorKbEntry> = [
     titleFr: "Méthodologie d'audit IA — Chimie & Pharmacie",
     titleEn: "AI Audit Methodology — Chemical & Pharmaceutical Industry",
     summaryFr:
-      "Cadre d'intervention Axion-IA pour évaluer la maturité IA d'un acteur chimie ou pharma : périmètre applicatif, contraintes réglementaires GxP/21 CFR Part 11, phases d'audit et livrables attendus.",
+      "Cadre d'intervention Axion-IA.com pour évaluer la maturité IA d'un acteur chimie ou pharma : périmètre applicatif, contraintes réglementaires GxP/21 CFR Part 11, phases d'audit et livrables attendus.",
     bodyMarkdownFr: `## Périmètre applicatif IA dans la chimie-pharmacie
 
 Les cas d'usage IA dans le secteur pharmaceutique et chimique se regroupent en quatre grandes familles :
@@ -59,7 +59,7 @@ Les systèmes IA utilisés dans des dispositifs médicaux de classe IIa/IIb/III 
 
 ---
 
-## Phases de l'audit Axion-IA
+## Phases de l'audit Axion-IA.com
 
 ### Phase 1 — Cadrage réglementaire et cartographie des processus (J1–J2)
 - Identification des processus GxP et non-GxP
@@ -122,7 +122,7 @@ Les systèmes IA utilisés dans des dispositifs médicaux de classe IIa/IIb/III 
     titleFr: "Méthodologie d'audit IA — Industrie Manufacturière",
     titleEn: "AI Audit Methodology — Manufacturing Industry",
     summaryFr:
-      "Cadre structuré pour auditer la maturité IA d'un site industriel manufacturier : usages typiques (maintenance prédictive, contrôle qualité vision, ordonnancement), évaluation OT/IT, gestion des risques cybersécurité OT et livrables de la mission Axion-IA.",
+      "Cadre structuré pour auditer la maturité IA d'un site industriel manufacturier : usages typiques (maintenance prédictive, contrôle qualité vision, ordonnancement), évaluation OT/IT, gestion des risques cybersécurité OT et livrables de la mission Axion-IA.com.",
     bodyMarkdownFr: `## Usages IA typiques dans l'industrie manufacturière
 
 ### Maintenance prédictive
@@ -136,7 +136,7 @@ Les algorithmes d'optimisation combinatoire (programmation par contraintes, mét
 
 ---
 
-## Phases de l'audit Axion-IA
+## Phases de l'audit Axion-IA.com
 
 ### Phase 1 — État des lieux OT/IT (J1–J3)
 L'audit démarre par un inventaire exhaustif du paysage technologique du site :
@@ -178,7 +178,7 @@ Livrable : backlog priorisé de 5 à 8 cas d'usage.
 ### Phase 5 — Synthèse et feuille de route (J11–J12)
 - Rapport d'audit complet avec scorecard de maturité globale
 - Feuille de route IA 18 mois (quick wins + projets structurants)
-- Estimation du ROI global et des investissements nécessaires (infrastructure edge, licences, intervention Axion-IA)
+- Estimation du ROI global et des investissements nécessaires (infrastructure edge, licences, intervention Axion-IA.com)
 - Recommandations de gouvernance données industrielles`,
     sources: [
       "https://www.entreprises.gouv.fr/fr/industrie/politique-industrielle/industrie-du-futur",
@@ -244,7 +244,7 @@ La norme de certification des logiciels embarqués aéronautiques (DO-178C / ED-
 Les équipements destinés à des forces armées de l'OTAN doivent respecter les STANAG (Standardization Agreements), dont certains encadrent les systèmes d'armes autonomes et les systèmes IA à usage militaire.
 
 ### Habilitations Secret Défense
-Les travaux sur des projets à caractère classifié impliquent que les personnels et les locaux soient habilités Secret Défense ou Très Secret Défense. Axion-IA ne dispose pas, en l'état, d'habilitations classifiées : les missions sur périmètre défense se limitent au domaine civil / dual-use non classifié.
+Les travaux sur des projets à caractère classifié impliquent que les personnels et les locaux soient habilités Secret Défense ou Très Secret Défense. Axion-IA.com ne dispose pas, en l'état, d'habilitations classifiées : les missions sur périmètre défense se limitent au domaine civil / dual-use non classifié.
 
 ### Réglementation dual-use (Règlement UE 2021/821)
 De nombreuses technologies IA à fort potentiel aérospatial (vision artificielle, traitement du signal RF, navigation autonome) sont soumises à contrôle export au titre du règlement européen dual-use. Tout transfert de technologie vers des entités hors UE/OTAN requiert une autorisation préalable.`,
@@ -312,7 +312,7 @@ Les PME de mécanique de précision font face à une barrière d'investissement 
 - Réduction du temps de réglage CNC : 15 à 30 min gagnées par changement de série, multipliées par la fréquence des changements (parfois 5–10/jour), génèrent une capacité productive additionnelle significative.
 
 ### Priorité à l'interopérabilité GPAO
-Avant de déployer une couche IA, les PME doivent s'assurer que leurs GPAO (Gestion de Production Assistée par Ordinateur) sont capables d'exporter les données de production dans des formats standards (API REST, OPC-UA). Cette condition préalable est systématiquement vérifiée lors de l'audit Axion-IA.`,
+Avant de déployer une couche IA, les PME doivent s'assurer que leurs GPAO (Gestion de Production Assistée par Ordinateur) sont capables d'exporter les données de production dans des formats standards (API REST, OPC-UA). Cette condition préalable est systématiquement vérifiée lors de l'audit Axion-IA.com.`,
     sources: [
       "https://www.fim.net/les-industries-mecaniques-en-france",
       "https://www.minalogic.com/",
@@ -352,7 +352,7 @@ Avant de déployer une couche IA, les PME doivent s'assurer que leurs GPAO (Gest
 
 Le service de pharmacovigilance de Pharmalex Therapeutics emploie 4 personnes (2 pharmacovigilants seniors, 2 juniors) chargées du traitement des **Individual Case Safety Reports (ICSR)** — rapports individuels de cas de sécurité — relatifs aux effets indésirables signalés sur ses médicaments commercialisés.
 
-### Points de douleur identifiés lors de l'audit Axion-IA
+### Points de douleur identifiés lors de l'audit Axion-IA.com
 
 1. **Volume et hétérogénéité des sources** : les ICSR parviennent sous des formes très diverses — courriers manuscrits numérisés de médecins et pharmaciens, formulaires papier remplis par les patients, e-mails libres, notifications issues du portail de l'ANSM, rapports de partenaires distributeurs en Espagne et Belgique (en espagnol et néerlandais), signaux extraits de bases de données EudraVigilance.
 
@@ -365,7 +365,7 @@ Le service de pharmacovigilance de Pharmalex Therapeutics emploie 4 personnes (2
 ## Solution IA déployée
 
 ### Architecture technique
-L'intervention Axion-IA a conduit à la sélection et à l'implémentation d'un pipeline NLP structuré en trois modules :
+L'intervention Axion-IA.com a conduit à la sélection et à l'implémentation d'un pipeline NLP structuré en trois modules :
 
 **Module 1 — Ingestion et OCR intelligent**
 Les courriers manuscrits et formulaires papier numérisés sont traités par un moteur OCR (reconnaissance optique de caractères) couplé à un modèle de correction contextuelle entraîné sur le vocabulaire médico-pharmaceutique français. Le taux de reconnaissance sur courriers de professionnels de santé atteint 94–96 % après correction contextuelle.

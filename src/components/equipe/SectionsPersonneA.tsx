@@ -150,7 +150,9 @@ export function SectionsPersonneA({
           <div className={aEtapes && v2.arrivee !== undefined ? "pg" : "pg pg1"}>
             {aEtapes ? (
               <div className="rv">
-                <h3>Avant Axion-IA.com</h3>
+                <h3>
+                  Avant <span className="whitespace-nowrap">Axion-IA.com</span>
+                </h3>
                 <BasculeMobile libelle="Voir le parcours" />
                 <ol className="frise sup">
                   {v2.etapes.map((e, i) => (

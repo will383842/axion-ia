@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const DRAGUIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
+    "Axion-IA.com accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
+    "Axion-IA.com accompagne les TPE et PME de Draguignan, sous-préfecture du Var (40 826 habitants en 2023) et deuxième ville administrative du département après Toulon. Cabinet IA francophone basé en France, nous intervenons sur site auprès des artisans du BTP, commerçants du centre-ville dracénois, professionnels de santé libéraux et acteurs touristiques de la Dracénie. Notre approche développe du code custom — pas de no-code générique — adapté aux contraintes des structures locales situées entre Lorgues, Flayosc et Trans-en-Provence.",
   directAnswerFr:
-    "Axion-IA se déplace à Draguignan pour accompagner les TPE et PME de la Dracénie dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — artisans du BTP, commerces de détail du centre dracénois, cabinets de santé libéraux, hôtels et restaurants — avant les rares ETI du territoire. Nos prestations incluent un Audit sur place à partir de {{price:audit-flash|flat}}, des interventions sur site à partir de {{price:intervention-4h|flat}} et des sessions un-à-un dirigeant. Tarifs publics consultables.",
+    "Axion-IA.com se déplace à Draguignan pour accompagner les TPE et PME de la Dracénie dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — artisans du BTP, commerces de détail du centre dracénois, cabinets de santé libéraux, hôtels et restaurants — avant les rares ETI du territoire. Nos prestations incluent un Audit sur place à partir de {{price:audit-flash|flat}}, des interventions sur site à partir de {{price:intervention-4h|flat}} et des sessions un-à-un dirigeant. Tarifs publics consultables.",
   directAnswerEn:
-    "Axion-IA se déplace à Draguignan pour accompagner les TPE et PME de la Dracénie dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — artisans du BTP, commerces de détail du centre dracénois, cabinets de santé libéraux, hôtels et restaurants — avant les rares ETI du territoire. Nos prestations incluent un Audit sur place à partir de {{price:audit-flash|flat}}, des interventions sur site à partir de {{price:intervention-4h|flat}} et des sessions un-à-un dirigeant. Tarifs publics consultables.",
+    "Axion-IA.com se déplace à Draguignan pour accompagner les TPE et PME de la Dracénie dans l'adoption de l'intelligence artificielle. Nous priorisons les TPE et PME locales — artisans du BTP, commerces de détail du centre dracénois, cabinets de santé libéraux, hôtels et restaurants — avant les rares ETI du territoire. Nos prestations incluent un Audit sur place à partir de {{price:audit-flash|flat}}, des interventions sur site à partir de {{price:intervention-4h|flat}} et des sessions un-à-un dirigeant. Tarifs publics consultables.",
   seoHook: "TPE PME Dracénie : BTP, commerce, santé, tourisme",
   ecosystemFr:
     "Draguignan, chef-lieu d'arrondissement du Var, structure un bassin économique autour de l'administration sous-préfectorale, du commerce de proximité, du BTP, de la santé libérale et du tourisme de la Dracénie. La ville accueille aussi l'École de l'infanterie et l'École de l'artillerie de l'armée de terre — héritage qui lui vaut le surnom de capitale de l'Artillerie — avec le camp militaire de Canjuers à proximité. Les TPE et PME locales évoluent dans un tissu où dominent les très petites structures de moins de 10 salariés.",
@@ -50,7 +50,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Draguignan, sous-préfecture du Var et chef-lieu de la Dracénie, l'activité se concentre sur le commerce du centre historique (plus de 400 boutiques, vacance ramenée de 15 % à moins de 6 % en trois ans), le négoce et le BTP de la Z.I. Saint-Hermentaire, la santé autour du Centre Hospitalier de la Dracénie, la garnison des Écoles Militaires (artillerie et infanterie) et la viticulture AOC Côtes de Provence de la plaine de la Nartuby. Axion-IA conçoit pour ces structures dracénoises des sites web et plateformes SaaS augmentés par l'IA — code custom, hébergement UE conforme RGPD, sans dépendance no-code.",
+        hero: "À Draguignan, sous-préfecture du Var et chef-lieu de la Dracénie, l'activité se concentre sur le commerce du centre historique (plus de 400 boutiques, vacance ramenée de 15 % à moins de 6 % en trois ans), le négoce et le BTP de la Z.I. Saint-Hermentaire, la santé autour du Centre Hospitalier de la Dracénie, la garnison des Écoles Militaires (artillerie et infanterie) et la viticulture AOC Côtes de Provence de la plaine de la Nartuby. Axion-IA.com conçoit pour ces structures dracénoises des sites web et plateformes SaaS augmentés par l'IA — code custom, hébergement UE conforme RGPD, sans dépendance no-code.",
         whyHere: [
           "Commerce de centre-ville et négoce : nous outillons les commerçants des rues dracénoises et les enseignes de la Z.I. Saint-Hermentaire (autour de l'hypermarché Carrefour Le Salamendrier, de Matériaux SIMC) avec des sites e-commerce multi-CMS, click-and-collect et catalogues synchronisés stock-magasin.",
           "Santé et services : pour les cabinets libéraux gravitant autour du Centre Hospitalier de la Dracénie, nous développons prise de rendez-vous en ligne, portails patients et chatbots de tri conformes RGPD, hébergés en UE.",
@@ -136,7 +136,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
           "Devis à partir de 24 à 48 h selon la complexité. Développement en code custom, hébergement dans l'Union européenne et conformité RGPD par défaut (minimisation, registre des traitements). Nous revendiquons la chaîne complète : UX/UI, responsive mobile, e-commerce multi-CMS et briques IA. Vous gardez la maîtrise pleine de votre site ou plateforme — code, contenus et données transférables, sans verrou éditeur ni dépendance no-code.",
       },
       en: {
-        hero: "In Draguignan, sub-prefecture of the Var and capital of the Dracénie, activity centres on the historic-centre retail (over 400 shops, commercial vacancy cut from 15% to under 6% in three years), the trade and construction businesses of the Saint-Hermentaire industrial zone, healthcare around the Centre Hospitalier de la Dracénie, the Military Schools garrison (artillery and infantry) and the AOC Côtes de Provence vineyards of the Nartuby plain. Axion-IA builds AI-augmented websites and SaaS platforms for these Dracénie organisations — custom code, EU GDPR-compliant hosting, no no-code lock-in.",
+        hero: "In Draguignan, sub-prefecture of the Var and capital of the Dracénie, activity centres on the historic-centre retail (over 400 shops, commercial vacancy cut from 15% to under 6% in three years), the trade and construction businesses of the Saint-Hermentaire industrial zone, healthcare around the Centre Hospitalier de la Dracénie, the Military Schools garrison (artillery and infantry) and the AOC Côtes de Provence vineyards of the Nartuby plain. Axion-IA.com builds AI-augmented websites and SaaS platforms for these Dracénie organisations — custom code, EU GDPR-compliant hosting, no no-code lock-in.",
         whyHere: [
           "Town-centre retail and trade: we equip Draguignan high-street shops and Saint-Hermentaire industrial-zone retailers (around the Carrefour Le Salamendrier hypermarket and Matériaux SIMC) with multi-CMS e-commerce, click-and-collect and stock-synced catalogues.",
           "Healthcare and services: for the private practices around the Centre Hospitalier de la Dracénie, we develop online booking, patient portals and GDPR-compliant triage chatbots, hosted in the EU.",
@@ -226,11 +226,11 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une mission à Draguignan ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une mission à Draguignan ?",
       a: "Audit sur place à partir de {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, session un-à-un dirigeant sur devis. Tarifs publics affichés sur le site.",
     },
     {
-      q: "Sous quel délai Axion-IA peut intervenir à Draguignan ?",
+      q: "Sous quel délai Axion-IA.com peut intervenir à Draguignan ?",
       a: "Nous nous engageons à intervenir sur site à Draguignan dans un délai de 5 jours ouvrés après validation de la demande.",
     },
     {
@@ -238,7 +238,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
       a: "Nous nous déplaçons dans toute la Dracénie : Trans-en-Provence, Les Arcs, La Motte, Flayosc, Lorgues, Ampus, Châteaudouble, Figanières et Taradeau notamment.",
     },
     {
-      q: "Comment Axion-IA assure la conformité RGPD à Draguignan ?",
+      q: "Comment Axion-IA.com assure la conformité RGPD à Draguignan ?",
       a: "Les solutions IA déployées chez nos clients dracénois respectent le RGPD : hébergement UE, minimisation des données, registre des traitements documenté. Nous fournissons les annexes pour votre DPO ou référent.",
     },
     {
@@ -246,7 +246,7 @@ export const DRAGUIGNAN_COPY: VilleCopy = {
       a: "Nos TPE et PME clientes en Dracénie se concentrent dans le BTP, le commerce de détail du centre-ville, la santé libérale et l'hébergement-restauration touristique du Var intérieur.",
     },
     {
-      q: "Pourquoi Axion-IA fait du code custom et pas du no-code à Draguignan ?",
+      q: "Pourquoi Axion-IA.com fait du code custom et pas du no-code à Draguignan ?",
       a: "Nous développons des solutions IA en code custom pour garantir aux TPE et PME de Draguignan l'indépendance vis-à-vis des plateformes no-code (coûts récurrents, lock-in, limites techniques). Notre approche pérennise l'investissement local.",
     },
   ],

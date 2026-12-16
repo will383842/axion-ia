@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const APT_COPY: VilleCopy = {
   pitchFr:
-    "Apt (84), sous-préfecture du Vaucluse et capitale du Luberon, conjugue patrimoine industriel (fruits confits, ocres), tourisme nature et tissu artisanal-agricole structuré. TPE artisans et producteurs, PME agroalimentaires (confiseries), tourisme rural, viticulture Luberon, commerces et services publics. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Apt (84), sous-préfecture du Vaucluse et capitale du Luberon, conjugue patrimoine industriel (fruits confits, ocres), tourisme nature et tissu artisanal-agricole structuré. TPE artisans et producteurs, PME agroalimentaires (confiseries), tourisme rural, viticulture Luberon, commerces et services publics. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Apt (84), sous-préfecture du Vaucluse et capitale du Luberon, conjugue patrimoine industriel (fruits confits, ocres), tourisme nature et tissu artisanal-agricole structuré. TPE artisans et producteurs, PME agroalimentaires (confiseries), tourisme rural, viticulture Luberon, commerces et services publics. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Apt (84), sous-préfecture du Vaucluse et capitale du Luberon, conjugue patrimoine industriel (fruits confits, ocres), tourisme nature et tissu artisanal-agricole structuré. TPE artisans et producteurs, PME agroalimentaires (confiseries), tourisme rural, viticulture Luberon, commerces et services publics. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Apt (84). Nous accompagnons TPE artisans, PME agroalimentaires (confiseries, fruits confits), viticulteurs Luberon, acteurs touristiques et commerces de la sous-préfecture. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Apt (84). Nous accompagnons TPE artisans, PME agroalimentaires (confiseries, fruits confits), viticulteurs Luberon, acteurs touristiques et commerces de la sous-préfecture. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Apt (84). Nous accompagnons TPE artisans, PME agroalimentaires (confiseries, fruits confits), viticulteurs Luberon, acteurs touristiques et commerces de la sous-préfecture. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Apt (84). Nous accompagnons TPE artisans, PME agroalimentaires (confiseries, fruits confits), viticulteurs Luberon, acteurs touristiques et commerces de la sous-préfecture. Audit sur place sur mesure.",
   seoHook: "agroalimentaire & tourisme rural",
   ecosystemFr:
     "Apt est sous-préfecture du Vaucluse, positionnée au cœur du Parc Naturel Régional du Luberon. Son économie repose sur l'agroalimentaire historique (confiseries de fruits confits, capitale mondiale du fruit confit), les TPE artisans (BTP, métiers d'art, poteries d'ocre), les PME tourisme rural et hôtellerie, la viticulture AOC Luberon, les commerces et services administratifs de sous-préfecture.",
@@ -48,8 +48,8 @@ export const APT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Apt et dans le Luberon ?",
-      a: "Oui, Axion-IA intervient à Apt et dans tout le Luberon (Roussillon, Gordes, Bonnieux, Cavaillon). Axion IA intervient partout en France, sur site ou à distance.",
+      q: "Axion-IA.com intervient-il à Apt et dans le Luberon ?",
+      a: "Oui, Axion-IA.com intervient à Apt et dans tout le Luberon (Roussillon, Gordes, Bonnieux, Cavaillon). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Apt  ?",

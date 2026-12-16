@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GENAS_COPY: VilleCopy = {
   pitchFr:
-    "Genas (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position entre Lyon et aéroport Saint-Exupéry. Tissu PME tertiaires et logistiques, zones d'activités, TPE artisans BTP, commerces. Axion-IA y travaille avec les organisations du territoire de l'est lyonnais.",
+    "Genas (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position entre Lyon et aéroport Saint-Exupéry. Tissu PME tertiaires et logistiques, zones d'activités, TPE artisans BTP, commerces. Axion-IA.com y travaille avec les organisations du territoire de l'est lyonnais.",
   pitchEn:
-    "Genas (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position entre Lyon et aéroport Saint-Exupéry. Tissu PME tertiaires et logistiques, zones d'activités, TPE artisans BTP, commerces. Axion-IA y travaille avec les organisations du territoire de l'est lyonnais.",
+    "Genas (69), commune en banlieue est de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position entre Lyon et aéroport Saint-Exupéry. Tissu PME tertiaires et logistiques, zones d'activités, TPE artisans BTP, commerces. Axion-IA.com y travaille avec les organisations du territoire de l'est lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Genas (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Genas (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Genas (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Genas (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques est lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires logistiques & zones d'activités",
   ecosystemFr:
     "Genas est intégrée à la Métropole de Lyon, en banlieue est (axe Lyon-Saint-Exupéry). Position de transit : zones d'activités notables, proximité aéroport. Tissu PME tertiaires et logistiques, TPE artisanat BTP, commerces, professions libérales, agriculture résiduelle.",
@@ -48,8 +48,8 @@ export const GENAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Genas et est lyonnais ?",
-      a: "Oui, Axion-IA intervient à Genas et dans tout l'est lyonnais (Chassieu limitrophe, Bron, Saint-Priest). Nous intervenons sur place à Genas, comme partout en France, ou à distance.",
+      q: "Axion-IA.com intervient-il à Genas et est lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Genas et dans tout l'est lyonnais (Chassieu limitrophe, Bron, Saint-Priest). Nous intervenons sur place à Genas, comme partout en France, ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME zones d'activités ?",

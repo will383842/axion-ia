@@ -22,9 +22,9 @@ import type { VilleCopy } from "./types";
 
 export const MONTREUIL_COPY: VilleCopy = {
   pitchFr:
-    "Montreuil (93) concentre le siège mondial d'Ubisoft, le siège de l'AFD et de BNP Paribas Personal Finance, un site Capgemini majeur et un tissu numérique dense dans le Bas-Montreuil. Axion-IA intervient sur site dans cette 4e ville d'Île-de-France, des TPE créatives aux grandes directions numériques et financières.",
+    "Montreuil (93) concentre le siège mondial d'Ubisoft, le siège de l'AFD et de BNP Paribas Personal Finance, un site Capgemini majeur et un tissu numérique dense dans le Bas-Montreuil. Axion-IA.com intervient sur site dans cette 4e ville d'Île-de-France, des TPE créatives aux grandes directions numériques et financières.",
   pitchEn:
-    "Montreuil (93) is home to Ubisoft's global HQ, AFD and BNP Paribas Personal Finance headquarters, a major Capgemini site and a dense digital fabric in the Bas-Montreuil district. Axion-IA delivers on site in this 4th largest Île-de-France city, from creative micro-businesses to large digital and financial leadership teams.",
+    "Montreuil (93) is home to Ubisoft's global HQ, AFD and BNP Paribas Personal Finance headquarters, a major Capgemini site and a dense digital fabric in the Bas-Montreuil district. Axion-IA.com delivers on site in this 4th largest Île-de-France city, from creative micro-businesses to large digital and financial leadership teams.",
 
   servicesContext: {
     audit: {
@@ -36,23 +36,23 @@ export const MONTREUIL_COPY: VilleCopy = {
       en: "AI sessions in Montreuil: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools installed on their workstations, configured for their real work.",
     },
     implementation: {
-      fr: "Implémentation IA à Montreuil : on déploie l'IA dans vos outils existants (CRM, ERP, outils métier jeu vidéo, banque) avec ROI chiffré contractuel. Vos équipes gardent la main, aucune dépendance Axion-IA.",
-      en: "AI implementation in Montreuil: we deploy AI into your existing tools (CRM, ERP, gaming tools, banking systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA à Montreuil : on déploie l'IA dans vos outils existants (CRM, ERP, outils métier jeu vidéo, banque) avec ROI chiffré contractuel. Vos équipes gardent la main, aucune dépendance Axion-IA.com.",
+      en: "AI implementation in Montreuil: we deploy AI into your existing tools (CRM, ERP, gaming tools, banking systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
       fr: "Coaching IA individuel 1-to-1 à Montreuil : accompagnement dirigeant ou manager sur vos cas d'usage réels — jeu vidéo, finance, numérique, conseil. Sessions sur site ou à distance, rythme ajusté à votre agenda.",
       en: "Individual 1-to-1 AI coaching in Montreuil: executive or manager support on your real use cases — gaming, finance, digital, consulting. On-site or remote sessions, pace adjusted to your schedule.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI montreuilloises — site vitrine premium pour studios jeu vidéo et acteurs ESS du Bas-Montreuil, espace client interactif pour banque et finance (AFD, BNP PF), dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Montreuil SMEs/mid-caps — premium showcase site for Bas-Montreuil gaming studios and social-economy players, interactive customer space for banking and finance (AFD, BNP PF), business dashboard connected to your CRM/ERP. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI montreuilloises — site vitrine premium pour studios jeu vidéo et acteurs ESS du Bas-Montreuil, espace client interactif pour banque et finance (AFD, BNP PF), dashboard métier connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Montreuil SMEs/mid-caps — premium showcase site for Bas-Montreuil gaming studios and social-economy players, interactive customer space for banking and finance (AFD, BNP PF), business dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montreuil (93) sur site — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil et communes limitrophes (Paris 20e, Bagnolet, Vincennes). Nous accompagnons TPE, PME, ETI et grandes entreprises montreuillaises (numérique, jeu vidéo, banque, conseil, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montreuil (93) sur site — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil et communes limitrophes (Paris 20e, Bagnolet, Vincennes). Nous accompagnons TPE, PME, ETI et grandes entreprises montreuillaises (numérique, jeu vidéo, banque, conseil, ESS) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Montreuil (93) on site — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil and neighbouring communes (Paris 20th, Bagnolet, Vincennes). We support Montreuil micro-businesses, SMEs, mid-caps and large enterprises (digital, gaming, banking, consulting, social economy) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that intervenes in Montreuil (93) on site — Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil and neighbouring communes (Paris 20th, Bagnolet, Vincennes). We support Montreuil micro-businesses, SMEs, mid-caps and large enterprises (digital, gaming, banking, consulting, social economy) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "numérique, jeu & banque, finance",
   topSectorsNaf: [
@@ -67,7 +67,7 @@ export const MONTREUIL_COPY: VilleCopy = {
   distancesFr:
     "Axion IA intervient partout en France, sur site ou à distance, y compris à Montreuil, dans le cœur de ville, le Bas-Montreuil et aux portes de Paris 20e.",
   distancesEn:
-    "Axion-IA works anywhere in France, on site or remotely, including in Montreuil, the town centre, Bas-Montreuil and the edge of Paris 20th arrondissement.",
+    "Axion-IA.com works anywhere in France, on site or remotely, including in Montreuil, the town centre, Bas-Montreuil and the edge of Paris 20th arrondissement.",
 
   ecosystemFr:
     "Tissu B2B sectorisé sur un périmètre dense — 4e ville d'Île-de-France (~111 000 hab). Bas-Montreuil : siège mondial Ubisoft (2 200+ employés), siège AFD, siège BNP Paribas Personal Finance, site majeur Capgemini. Écosystème numérique Cap Digital Paris-Région. Incubateur La Pousse (ESS). IUT Montreuil (Sorbonne Paris Nord). ZAC Boissière-Acacia en développement.",
@@ -107,14 +107,14 @@ export const MONTREUIL_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre organisation montreuilloise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des studios indépendants et agences numériques du Bas-Montreuil aux grandes directions financières et IT de Montreuil.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation montreuilloise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des studios indépendants et agences numériques du Bas-Montreuil aux grandes directions financières et IT de Montreuil.",
         whyHere: [
           "Montreuil concentre un tissu B2B sectorisé exceptionnel pour sa taille : numérique (Ubisoft, Capgemini), finance (AFD, BNP Paribas Personal Finance), conseil IT et ESS — tous secteurs pour lesquels l'IA opérationnelle génère un ROI mesurable rapide.",
           "Le Bas-Montreuil est notre zone d'intervention principale en Seine-Saint-Denis : nos consultants connaissent les contraintes des équipes créatives (jeu vidéo, médias), des directions IT et des back-offices financiers présents dans ce quartier.",
           "Nos consultants se déplacent sur l'ensemble de la commune et des communes limitrophes : Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil, Bagnolet, Vincennes, Rosny-sous-Bois, Fontenay-sous-Bois.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux montreuillois, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
           "Aucun jeu de devis opaque : tarifs publics affichés, vous savez exactement ce que vous payez avant de signer.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -171,7 +171,7 @@ export const MONTREUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Montreuil ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Montreuil ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
           },
           {
@@ -199,14 +199,14 @@ export const MONTREUIL_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Montreuil organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from independent Bas-Montreuil studios to large financial and IT leadership teams.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Montreuil organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from independent Bas-Montreuil studios to large financial and IT leadership teams.",
         whyHere: [
           "Montreuil packs an exceptional sectorised B2B fabric for its size: digital (Ubisoft, Capgemini), finance (AFD, BNP Paribas Personal Finance), IT consulting and social economy — all sectors where operational AI delivers measurable ROI fast.",
           "Bas-Montreuil is our primary intervention zone in Seine-Saint-Denis: our consultants are familiar with the constraints of creative teams (gaming, media), IT departments and financial back-offices present in this district.",
           "We work across the full commune and neighbouring areas: Bas-Montreuil, Croix de Chavaux, Mairie de Montreuil, Bagnolet, Vincennes, Rosny-sous-Bois, Fontenay-sous-Bois.",
           "Read-outs always in person: ideation workshops at your Montreuil offices, deliverable walk-through with your leadership, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
-          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -263,7 +263,7 @@ export const MONTREUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Montreuil?",
+            q: "How long does an Axion-IA.com AI audit take in Montreuil?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
           },
           {
@@ -293,9 +293,9 @@ export const MONTREUIL_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Montreuil se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — dans un studio jeu vidéo, une direction financière, une équipe conseil ou un back-office IT.",
+        hero: "Les interventions IA Axion-IA.com à Montreuil se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — dans un studio jeu vidéo, une direction financière, une équipe conseil ou un back-office IT.",
         whyHere: [
-          "Montreuil est un terrain d'intervention régulier pour Axion-IA en banlieue est de Paris : équipes numériques Bas-Montreuil, directions financières, équipes IT et structures ESS représentent une part significative de nos sessions.",
+          "Montreuil est un terrain d'intervention régulier pour Axion-IA.com en banlieue est de Paris : équipes numériques Bas-Montreuil, directions financières, équipes IT et structures ESS représentent une part significative de nos sessions.",
           "Toute la commune et les communes limitrophes couvertes en présentiel : Bas-Montreuil, Croix de Chavaux, Bagnolet, Vincennes, Romainville, Rosny-sous-Bois, Fontenay-sous-Bois.",
           "Le format collectif (1 journée) est calibré pour les structures montreuillaises de quelques personnes à une centaine de collaborateurs — studios créatifs, agences digitales, PME de services.",
           "Le format Conférence convient aux plénières d'entreprise (auditoriums grands groupes, espaces de conférence Bas-Montreuil, incubateurs).",
@@ -357,7 +357,7 @@ export const MONTREUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Montreuil ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Montreuil ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi (2 jours) sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -366,7 +366,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur jeu vidéo ou aux métiers créatifs ?",
@@ -385,9 +385,9 @@ export const MONTREUIL_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et démos ajustés à votre secteur montreuillois — jeu vidéo, finance, numérique, ESS — aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Montreuil come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in a gaming studio, a financial directorate, a consulting team or an IT back-office.",
+        hero: "Axion-IA.com's AI sessions in Montreuil come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in a gaming studio, a financial directorate, a consulting team or an IT back-office.",
         whyHere: [
-          "Montreuil is a regular intervention ground for Axion-IA in Paris eastern suburbs: Bas-Montreuil digital teams, financial directorates, IT teams and social economy structures represent a significant share of our sessions.",
+          "Montreuil is a regular intervention ground for Axion-IA.com in Paris eastern suburbs: Bas-Montreuil digital teams, financial directorates, IT teams and social economy structures represent a significant share of our sessions.",
           "Full commune and neighbouring areas covered in person: Bas-Montreuil, Croix de Chavaux, Bagnolet, Vincennes, Romainville, Rosny-sous-Bois, Fontenay-sous-Bois.",
           "The one-day format is calibrated for Montreuil structures from a few people to about a hundred staff — creative studios, digital agencies, service SMEs.",
           "The Talk format suits corporate plenaries (large-group auditoriums, Bas-Montreuil conference spaces, incubators).",
@@ -449,7 +449,7 @@ export const MONTREUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Montreuil take?",
+            q: "How long does an Axion-IA.com session in Montreuil take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -458,7 +458,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to the gaming sector or creative jobs?",
@@ -479,7 +479,7 @@ export const MONTREUIL_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Montreuil met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux montreuillois — Bas-Montreuil, Croix de Chavaux ou commune limitrophe.",
+        hero: "L'implémentation IA Axion-IA.com à Montreuil met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux montreuillois — Bas-Montreuil, Croix de Chavaux ou commune limitrophe.",
         whyHere: [
           "Montreuil concentre une part croissante de nos missions d'implémentation, principalement dans le numérique (studios créatifs, éditeurs logiciels), les services financiers (AFD, BNP Paribas Personal Finance) et le conseil IT (Capgemini).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux montreuillois : alignement des équipes, accès aux données de production ou aux dossiers métier, validation des intégrations CRM/ERP/outils métier.",
@@ -533,12 +533,12 @@ export const MONTREUIL_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes pour grands comptes montreuillois : cas d'usage cascadés multi-services, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes pour grands comptes montreuillois : cas d'usage cascadés multi-services, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Montreuil ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Montreuil ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -566,7 +566,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Montreuil brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Montreuil offices — Bas-Montreuil, Croix de Chavaux or a neighbouring commune.",
+        hero: "Axion-IA.com's AI implementation in Montreuil brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Montreuil offices — Bas-Montreuil, Croix de Chavaux or a neighbouring commune.",
         whyHere: [
           "Montreuil hosts a growing share of our implementation missions, primarily in digital (creative studios, software publishers), financial services (AFD, BNP Paribas Personal Finance) and IT consulting (Capgemini).",
           "Kick-off always happens in person at your Montreuil offices: team alignment, access to production data or business files, CRM/ERP/business tool integration validation.",
@@ -620,12 +620,12 @@ export const MONTREUIL_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Programs for Montreuil large accounts: cascaded multi-department use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Programs for Montreuil large accounts: cascaded multi-department use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Montreuil take?",
+            q: "How long does an Axion-IA.com implementation in Montreuil take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -655,7 +655,7 @@ export const MONTREUIL_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement 1-to-1 Axion-IA à Montreuil est conçu pour les dirigeants, managers et experts qui veulent maîtriser l'IA sur leurs cas d'usage réels — sans passer par un dispositif collectif. Sessions individuelles sur site à Montreuil ou à distance, rythme et profondeur adaptés à votre agenda et à votre secteur : jeu vidéo, finance, numérique, ESS.",
+        hero: "L'accompagnement 1-to-1 Axion-IA.com à Montreuil est conçu pour les dirigeants, managers et experts qui veulent maîtriser l'IA sur leurs cas d'usage réels — sans passer par un dispositif collectif. Sessions individuelles sur site à Montreuil ou à distance, rythme et profondeur adaptés à votre agenda et à votre secteur : jeu vidéo, finance, numérique, ESS.",
         whyHere: [
           "Montreuil concentre des profils dirigeants et managers aux profils très variés — studio jeu vidéo, direction financière, équipe IT, ESS — pour lesquels un format individuel est souvent plus efficace qu'un collectif.",
           "La confidentialité est totale : vos données, vos projets et vos enjeux stratégiques restent dans le cadre de la session. Confidentialité stricte avant chaque accompagnement.",
@@ -719,7 +719,7 @@ export const MONTREUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Qu'est-ce que l'accompagnement 1-to-1 Axion-IA à Montreuil ?",
+            q: "Qu'est-ce que l'accompagnement 1-to-1 Axion-IA.com à Montreuil ?",
             a: "C'est un coaching IA individuel sur vos cas d'usage réels : vos documents, vos emails, vos projets. Sessions sur site à Montreuil ou à distance, rythme adapté à votre agenda. Vous repartez avec des outils opérationnels et des pratiques directement réutilisables.",
           },
           {
@@ -743,7 +743,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           "Confidentialité totale garantie par Confidentialité assurée à chaque parcours. Sessions opérationnelles : vous repartez avec des outils actifs sur votre poste dès la première session. Pas de contenu générique recyclé : chaque session travaille sur vos vrais documents et vos vrais projets. Si l'IA ne vous apporte pas de valeur concrète après la première session, pas de facturation pour la suite.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 coaching in Montreuil is designed for executives, managers and experts who want to master AI on their real use cases — without going through a group format. Individual sessions on site in Montreuil or remote, pace and depth adapted to your schedule and sector: gaming, finance, digital, social economy.",
+        hero: "Axion-IA.com's 1-to-1 coaching in Montreuil is designed for executives, managers and experts who want to master AI on their real use cases — without going through a group format. Individual sessions on site in Montreuil or remote, pace and depth adapted to your schedule and sector: gaming, finance, digital, social economy.",
         whyHere: [
           "Montreuil concentrates executives and managers with very diverse profiles — gaming studio, financial directorate, IT team, social economy — for whom an individual format is often more effective than a group one.",
           "Full confidentiality: your data, your projects and your strategic issues stay within the session framework. Strict confidentiality before each engagement.",
@@ -807,7 +807,7 @@ export const MONTREUIL_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "What is Axion-IA's 1-to-1 coaching in Montreuil?",
+            q: "What is Axion-IA.com's 1-to-1 coaching in Montreuil?",
             a: "It's individual AI coaching on your real use cases: your documents, your emails, your projects. Sessions on site in Montreuil or remote, pace adapted to your schedule. You leave with operational tools and practices directly reusable.",
           },
           {
@@ -833,7 +833,7 @@ export const MONTREUIL_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Montreuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Montreuil, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montreuil des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Montreuil, itérations à distance.",
         whyHere: [
           "Projets web & SaaS montreuillois : jeux vidéo (siège Ubisoft), finance & développement (AFD, BNP Paribas Personal Finance), numérique (Capgemini, Bas-Montreuil), TPE créatives — 4e ville d'Île-de-France.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -890,7 +890,7 @@ export const MONTREUIL_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -919,7 +919,7 @@ export const MONTREUIL_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région parisienne ou repris en interne.",
       },
       en: {
-        hero: "In Montreuil, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Montreuil kick-off, remote iterations.",
+        hero: "In Montreuil, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Montreuil kick-off, remote iterations.",
         whyHere: [
           "Montreuil web & SaaS projects: video games (Ubisoft HQ), finance & development (AFD, BNP Paribas Personal Finance), digital (Capgemini, Bas-Montreuil), creative micro-businesses — Île-de-France's 4th city.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -976,7 +976,7 @@ export const MONTREUIL_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [

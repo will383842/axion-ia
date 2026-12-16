@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUCAIRE_COPY: VilleCopy = {
   pitchFr:
-    "Beaucaire (30), ville historique du Gard rhodanien face à Tarascon, héritière de la célèbre foire de la Madeleine. Tissu TPE/PME logistique vallée du Rhône, viticulture Costières de Nîmes, commerces, artisanat BTP et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune du Gard rhodanien.",
+    "Beaucaire (30), ville historique du Gard rhodanien face à Tarascon, héritière de la célèbre foire de la Madeleine. Tissu TPE/PME logistique vallée du Rhône, viticulture Costières de Nîmes, commerces, artisanat BTP et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune du Gard rhodanien.",
   pitchEn:
-    "Beaucaire (30), ville historique du Gard rhodanien face à Tarascon, héritière de la célèbre foire de la Madeleine. Tissu TPE/PME logistique vallée du Rhône, viticulture Costières de Nîmes, commerces, artisanat BTP et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune du Gard rhodanien.",
+    "Beaucaire (30), ville historique du Gard rhodanien face à Tarascon, héritière de la célèbre foire de la Madeleine. Tissu TPE/PME logistique vallée du Rhône, viticulture Costières de Nîmes, commerces, artisanat BTP et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune du Gard rhodanien.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Beaucaire (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique Rhône, viticulteurs Costières de Nîmes, commerçants, artisans BTP, professions libérales et acteurs touristiques du Gard rhodanien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Beaucaire (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique Rhône, viticulteurs Costières de Nîmes, commerçants, artisans BTP, professions libérales et acteurs touristiques du Gard rhodanien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Beaucaire (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique Rhône, viticulteurs Costières de Nîmes, commerçants, artisans BTP, professions libérales et acteurs touristiques du Gard rhodanien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Beaucaire (30). Nous accompagnons les TPE, PME et ETI locales : entreprises logistique Rhône, viticulteurs Costières de Nîmes, commerçants, artisans BTP, professions libérales et acteurs touristiques du Gard rhodanien. Audit sur place sur mesure.",
   seoHook: "logistique vallée & viticulture costières",
   ecosystemFr:
     "Beaucaire (~15 700 hab) est une ville historique du Gard rhodanien, face à Tarascon (Bouches-du-Rhône). Carrefour logistique vallée du Rhône, viticulture Costières de Nîmes, commerces, artisanat BTP, tourisme patrimonial (château, canal du Rhône à Sète) et services aux entreprises.",
@@ -48,8 +48,8 @@ export const BEAUCAIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beaucaire et dans le Gard rhodanien ?",
-      a: "Oui, Axion-IA intervient à Beaucaire et dans tout le Gard rhodanien (Bellegarde, Saint-Gilles, Jonquières-Saint-Vincent). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Beaucaire et dans le Gard rhodanien ?",
+      a: "Oui, Axion-IA.com intervient à Beaucaire et dans tout le Gard rhodanien (Bellegarde, Saint-Gilles, Jonquières-Saint-Vincent). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Beaucaire  ?",

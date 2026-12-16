@@ -55,8 +55,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/faq",
     title:
       locale === "fr"
-        ? "Questions fréquentes sur l’IA en entreprise · Axion-IA"
-        : "AI FAQ · Frequently asked questions · Axion-IA",
+        ? "Questions fréquentes sur l’IA en entreprise · Axion-IA.com"
+        : "AI FAQ · Frequently asked questions · Axion-IA.com",
     description:
       locale === "fr"
         ? "Combien ça coûte, où vont mes données, par où commencer ? Les réponses aux questions fréquentes sur l’IA en entreprise, courtes et sans jargon."
@@ -165,10 +165,10 @@ export default async function FaqPage({ params }: Props) {
     path: "/faq",
     name: isFr
       ? "Questions fréquentes sur l’IA en entreprise"
-      : "Axion-IA FAQ — frequently asked questions about AI for business",
+      : "Axion-IA.com FAQ — frequently asked questions about AI for business",
     description: isFr
       ? "Combien ça coûte, où vont mes données, par où commencer ? Les réponses aux questions fréquentes sur l’IA en entreprise, courtes et sans jargon."
-      : "All Axion-IA answers: AI sessions and training, audit, implementation, pricing, GDPR, coaching. Short, sourced, AI-citable answers.",
+      : "All Axion-IA.com answers: AI sessions and training, audit, implementation, pricing, GDPR, coaching. Short, sourced, AI-citable answers.",
     speakable: true,
     extra: {
       about: { "@id": `${SITE_URL}/#organization` },
@@ -180,7 +180,7 @@ export default async function FaqPage({ params }: Props) {
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: "/faq",
-    name: isFr ? "Thématiques de la FAQ Axion-IA" : "Axion-IA FAQ topics",
+    name: isFr ? "Thématiques de la FAQ Axion-IA.com" : "Axion-IA.com FAQ topics",
     items: categoryCards.map((c, i) => ({
       position: i + 1,
       name: c.label,

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const WISSOUS_COPY: VilleCopy = {
   pitchFr:
-    "Wissous (91), commune de l'Essonne aux portes de l'aéroport Paris-Orly, conjugue tradition maraîchère et zone d'activités économiques. Serres historiques, logistique aéroportuaire, TPE artisans, PME transport et services. Axion-IA accompagne entreprises et indépendants.",
+    "Wissous (91), commune de l'Essonne aux portes de l'aéroport Paris-Orly, conjugue tradition maraîchère et zone d'activités économiques. Serres historiques, logistique aéroportuaire, TPE artisans, PME transport et services. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Wissous (91), commune de l'Essonne aux portes de l'aéroport Paris-Orly, conjugue tradition maraîchère et zone d'activités économiques. Serres historiques, logistique aéroportuaire, TPE artisans, PME transport et services. Axion-IA accompagne entreprises et indépendants.",
+    "Wissous (91), commune de l'Essonne aux portes de l'aéroport Paris-Orly, conjugue tradition maraîchère et zone d'activités économiques. Serres historiques, logistique aéroportuaire, TPE artisans, PME transport et services. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wissous (91). Nous accompagnons TPE et PME : entreprises logistiques proches d'Orly, exploitants de serres maraîchères, artisans BTP, commerces de proximité, PME transport et services aux entreprises de la zone d'activités. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wissous (91). Nous accompagnons TPE et PME : entreprises logistiques proches d'Orly, exploitants de serres maraîchères, artisans BTP, commerces de proximité, PME transport et services aux entreprises de la zone d'activités. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wissous (91). Nous accompagnons TPE et PME : entreprises logistiques proches d'Orly, exploitants de serres maraîchères, artisans BTP, commerces de proximité, PME transport et services aux entreprises de la zone d'activités. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wissous (91). Nous accompagnons TPE et PME : entreprises logistiques proches d'Orly, exploitants de serres maraîchères, artisans BTP, commerces de proximité, PME transport et services aux entreprises de la zone d'activités. Audit sur place sur mesure.",
   seoHook: "logistique transport & maraîchage serres",
   ecosystemFr:
     "Wissous est une commune résidentielle et économique de l'Essonne, limitrophe de l'aéroport Paris-Orly. Tradition maraîchère sous serres (fraises, tomates), zone d'activités logistiques et tertiaires. TPE artisans, PME transport et logistique aéroportuaire, commerces de proximité, professions libérales.",
@@ -48,8 +48,8 @@ export const WISSOUS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Wissous et autour d'Orly ?",
-      a: "Oui. Axion-IA intervient à Wissous et dans tout le secteur Orly-Rungis, notamment à Antony et à Massy.",
+      q: "Axion-IA.com intervient-il à Wissous et autour d'Orly ?",
+      a: "Oui. Axion-IA.com intervient à Wissous et dans tout le secteur Orly-Rungis, notamment à Antony et à Massy.",
     },
     {
       q: "Accompagnez-vous les entreprises logistiques proches d'Orly ?",

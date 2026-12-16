@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_COLLE_SUR_LOUP_COPY: VilleCopy = {
   pitchFr:
-    "La Colle-sur-Loup (06), dans l'arrière-pays de Saint-Paul-de-Vence entre Nice et Cannes, est une commune résidentielle et touristique traversée par le Loup. Tissu TPE/PME tourisme, artisanat, commerces, professions libérales et services aux entreprises du moyen-pays azuréen. Axion-IA collabore avec toutes les structures locales.",
+    "La Colle-sur-Loup (06), dans l'arrière-pays de Saint-Paul-de-Vence entre Nice et Cannes, est une commune résidentielle et touristique traversée par le Loup. Tissu TPE/PME tourisme, artisanat, commerces, professions libérales et services aux entreprises du moyen-pays azuréen. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "La Colle-sur-Loup (06), dans l'arrière-pays de Saint-Paul-de-Vence entre Nice et Cannes, est une commune résidentielle et touristique traversée par le Loup. Tissu TPE/PME tourisme, artisanat, commerces, professions libérales et services aux entreprises du moyen-pays azuréen. Axion-IA collabore avec toutes les structures locales.",
+    "La Colle-sur-Loup (06), dans l'arrière-pays de Saint-Paul-de-Vence entre Nice et Cannes, est une commune résidentielle et touristique traversée par le Loup. Tissu TPE/PME tourisme, artisanat, commerces, professions libérales et services aux entreprises du moyen-pays azuréen. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Colle-sur-Loup (06). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration, artisans, commerçants, professions libérales, PME services et acteurs tourisme de l'arrière-pays Saint-Paul-de-Vence.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Colle-sur-Loup (06). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration, artisans, commerçants, professions libérales, PME services et acteurs tourisme de l'arrière-pays Saint-Paul-de-Vence.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Colle-sur-Loup (06). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration, artisans, commerçants, professions libérales, PME services et acteurs tourisme de l'arrière-pays Saint-Paul-de-Vence.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Colle-sur-Loup (06). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration, artisans, commerçants, professions libérales, PME services et acteurs tourisme de l'arrière-pays Saint-Paul-de-Vence.",
   seoHook: "pays de saint-paul-de-vence",
   ecosystemFr:
     "La Colle-sur-Loup est une commune résidentielle et touristique de l'arrière-pays azuréen, voisine de Saint-Paul-de-Vence (village d'art et de galeries). Traversée par le Loup, la commune offre un cadre provençal préservé. Économie portée par le tourisme, l'hôtellerie-restauration, l'artisanat, les commerces de proximité et les professions libérales. Accès rapide à Nice et Cagnes-sur-Mer.",
@@ -48,8 +48,8 @@ export const LA_COLLE_SUR_LOUP_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Colle-sur-Loup et Saint-Paul-de-Vence ?",
-      a: "Oui, Axion-IA intervient à La Colle-sur-Loup, Saint-Paul-de-Vence et tout l'arrière-pays azuréen (Villeneuve-Loubet, Roquefort-les-Pins, Tourrettes-sur-Loup).",
+      q: "Axion-IA.com intervient-il à La Colle-sur-Loup et Saint-Paul-de-Vence ?",
+      a: "Oui, Axion-IA.com intervient à La Colle-sur-Loup, Saint-Paul-de-Vence et tout l'arrière-pays azuréen (Villeneuve-Loubet, Roquefort-les-Pins, Tourrettes-sur-Loup).",
     },
     {
       q: "Travaillez-vous avec les hôtels et restaurants de l'arrière-pays ?",
@@ -64,7 +64,7 @@ export const LA_COLLE_SUR_LOUP_COPY: VilleCopy = {
       a: "Pour les professions libérales du moyen-pays azuréen (avocats, médecins, architectes, consultants), nous proposons : automatisation secrétariat, transcription, classification documents, agents IA prise de RDV. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à La Colle-sur-Loup ?",
+      q: "Comment se déroule une mission Axion-IA.com à La Colle-sur-Loup ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],

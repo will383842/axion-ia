@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CROSNE_COPY: VilleCopy = {
   pitchFr:
-    "Crosne (91), commune résidentielle de l'est de l'Essonne aux bords de l'Yerres et de la Seine, accueille un tissu de TPE artisans, commerces de proximité, professions libérales et PME de services. Axion-IA y intervient pour tous types d'activités de l'est essonnien.",
+    "Crosne (91), commune résidentielle de l'est de l'Essonne aux bords de l'Yerres et de la Seine, accueille un tissu de TPE artisans, commerces de proximité, professions libérales et PME de services. Axion-IA.com y intervient pour tous types d'activités de l'est essonnien.",
   pitchEn:
-    "Crosne (91), commune résidentielle de l'est de l'Essonne aux bords de l'Yerres et de la Seine, accueille un tissu de TPE artisans, commerces de proximité, professions libérales et PME de services. Axion-IA y intervient pour tous types d'activités de l'est essonnien.",
+    "Crosne (91), commune résidentielle de l'est de l'Essonne aux bords de l'Yerres et de la Seine, accueille un tissu de TPE artisans, commerces de proximité, professions libérales et PME de services. Axion-IA.com y intervient pour tous types d'activités de l'est essonnien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Crosne (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité des bords de l'Yerres, professions libérales, indépendants, PME tertiaires et services de l'est Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Crosne (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité des bords de l'Yerres, professions libérales, indépendants, PME tertiaires et services de l'est Essonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Crosne (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité des bords de l'Yerres, professions libérales, indépendants, PME tertiaires et services de l'est Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Crosne (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité des bords de l'Yerres, professions libérales, indépendants, PME tertiaires et services de l'est Essonne. Audit sur place sur mesure.",
   seoHook: "professions libérales & services bureaux",
   ecosystemFr:
     "Crosne est une commune résidentielle de l'est de l'Essonne, en bordure de l'Yerres et de la Seine, à la lisière du Val-de-Marne. Tissu économique de proximité : TPE artisans BTP, commerces, professions libérales de santé, PME services et bureaux d'études. Proximité d'Orly et de la zone économique de Villeneuve-Saint-Georges.",
@@ -48,8 +48,8 @@ export const CROSNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Crosne et dans l'est de l'Essonne ?",
-      a: "Oui, Axion-IA intervient à Crosne et dans tout l'est de l'Essonne (Yerres, Brunoy, Montgeron, Vigneux-sur-Seine, Draveil). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Crosne et dans l'est de l'Essonne ?",
+      a: "Oui, Axion-IA.com intervient à Crosne et dans tout l'est de l'Essonne (Yerres, Brunoy, Montgeron, Vigneux-sur-Seine, Draveil). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans crosnois ?",

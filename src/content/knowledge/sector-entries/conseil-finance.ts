@@ -1,5 +1,5 @@
 /**
- * KB Axion-IA — Entries sectorielles : Conseil aux Affaires & Banque-Finance
+ * KB Axion-IA.com — Entries sectorielles : Conseil aux Affaires & Banque-Finance
  * Sprint S+5 Phase B3 — 2026-05-20
  *
  * CONTRAT ABSOLU : aucune invention. Chaque fact est vérifiable via les sources listées.
@@ -20,7 +20,7 @@ export const CONSEIL_FINANCE_KB_ENTRIES: ReadonlyArray<SectorKbEntry> = [
     titleFr: "Méthodologie d'audit IA — Banque & Finance",
     titleEn: "[EN] AI Audit Methodology — Banking & Finance",
     summaryFr:
-      "Cadre opérationnel Axion-IA pour conduire un audit IA dans un établissement bancaire ou financier en France, depuis l'inventaire des modèles jusqu'aux recommandations de gouvernance, en conformité avec DORA, EBA et ACPR.",
+      "Cadre opérationnel Axion-IA.com pour conduire un audit IA dans un établissement bancaire ou financier en France, depuis l'inventaire des modèles jusqu'aux recommandations de gouvernance, en conformité avec DORA, EBA et ACPR.",
     bodyMarkdownFr: `
 ## Périmètre couvert
 
@@ -47,7 +47,7 @@ Le Règlement UE sur l'IA (AI Act, UE 2024/1689) classe les systèmes de scoring
 
 ---
 
-## Phases de l'audit Axion-IA
+## Phases de l'audit Axion-IA.com
 
 ### Phase 1 — Inventaire IA (2 à 3 jours)
 
@@ -77,7 +77,7 @@ Rapport structuré en deux volets :
 
 ---
 
-## Livrables Axion-IA
+## Livrables Axion-IA.com
 
 | Livrable | Format | Destinataire |
 |---|---|---|
@@ -272,7 +272,7 @@ Les cabinets de taille moyenne sont en position favorable pour capter de la vale
     titleFr: "Méthodologie d'audit IA — Cabinet de Conseil",
     titleEn: "[EN] AI Audit Methodology — Management Consulting Firm",
     summaryFr:
-      "Cadre opérationnel Axion-IA pour auditer l'adoption de l'IA dans un cabinet de conseil : particularités liées à la confidentialité client, aux modèles de connaissance, aux LLM internes, et à la gouvernance des usages consultants.",
+      "Cadre opérationnel Axion-IA.com pour auditer l'adoption de l'IA dans un cabinet de conseil : particularités liées à la confidentialité client, aux modèles de connaissance, aux LLM internes, et à la gouvernance des usages consultants.",
     bodyMarkdownFr: `
 ## Particularités du secteur qui conditionnent la méthode
 
@@ -300,7 +300,7 @@ L'audit évalue la maturité de cette décision et ses implications contractuell
 
 ---
 
-## Phases de l'audit Axion-IA
+## Phases de l'audit Axion-IA.com
 
 ### Phase 1 — Cartographie des usages IA réels (1 à 2 jours)
 
@@ -338,7 +338,7 @@ Rapport structuré en trois niveaux de priorité :
 
 ---
 
-## Livrables Axion-IA
+## Livrables Axion-IA.com
 
 | Livrable | Contenu principal |
 |---|---|
@@ -370,17 +370,17 @@ Rapport structuré en trois niveaux de priorité :
     titleFr: "FAQ — Tarifs d'un audit IA pour TPE, PME et ETI",
     titleEn: "[EN] FAQ — AI Audit Pricing for SMEs and Mid-Market Companies",
     summaryFr:
-      "Réponses aux questions les plus fréquentes des dirigeants de TPE, PME et ETI sur le coût (sur devis), le contenu et le retour sur investissement d'un audit IA réalisé par Axion-IA.",
+      "Réponses aux questions les plus fréquentes des dirigeants de TPE, PME et ETI sur le coût (sur devis), le contenu et le retour sur investissement d'un audit IA réalisé par Axion-IA.com.",
     bodyMarkdownFr: `
 ## Q : Combien coûte un audit IA ?
 
-**R :** Un audit IA Axion-IA est **sur devis** : l'effort dépend de la taille de l'entreprise auditée, du nombre de directions couvertes, de la complexité des systèmes IA en place et des exigences de conformité réglementaire (AI Act, DORA pour le secteur financier). Parlons-en lors d'un premier échange gratuit et sans engagement : il sert précisément à cadrer ce périmètre.
+**R :** Un audit IA Axion-IA.com est **sur devis** : l'effort dépend de la taille de l'entreprise auditée, du nombre de directions couvertes, de la complexité des systèmes IA en place et des exigences de conformité réglementaire (AI Act, DORA pour le secteur financier). Parlons-en lors d'un premier échange gratuit et sans engagement : il sert précisément à cadrer ce périmètre.
 
 ---
 
-## Q : Qu'est-ce qui est inclus dans un audit IA Axion-IA ?
+## Q : Qu'est-ce qui est inclus dans un audit IA Axion-IA.com ?
 
-**R :** Un audit IA Axion-IA standard comprend systématiquement :
+**R :** Un audit IA Axion-IA.com standard comprend systématiquement :
 
 - **Phase de cadrage** : définition du périmètre, collecte documentaire préalable (organigramme, liste des outils utilisés, politique IT existante)
 - **Entretiens semi-directifs** avec les directions métier, technique et conformité (5 à 20 entretiens selon la taille)
@@ -401,7 +401,7 @@ Ne sont pas inclus par défaut : les interventions de correction ou de mise en �
 
 **Audit de conformité IA** : vérifie l'alignement avec des cadres réglementaires précis (AI Act, RGPD pour les traitements automatisés, DORA pour le secteur financier, recommandations ACPR). Il produit une analyse d'écarts (gap analysis) et un plan de mise en conformité. C'est l'approche nécessaire pour les organisations déjà avancées dans leur déploiement IA ou soumises à des obligations réglementaires formelles.
 
-En pratique, les deux approches sont souvent combinées : l'audit de maturité fournit le contexte, l'audit de conformité le détail réglementaire. Axion-IA propose les deux sous une même mission intégrée pour les budgets qui le permettent.
+En pratique, les deux approches sont souvent combinées : l'audit de maturité fournit le contexte, l'audit de conformité le détail réglementaire. Axion-IA.com propose les deux sous une même mission intégrée pour les budgets qui le permettent.
 
 ---
 
@@ -423,7 +423,7 @@ Les organisations ayant réalisé un audit de maturité avant de lancer un proje
 
 **R :**
 
-**Modalités de paiement** : Axion-IA facture en deux ou trois acomptes selon l'ampleur de la mission (par exemple 50 % à la commande et 50 % à la remise du rapport final, ou 30 % / 40 % / 30 % pour une mission plus longue) ; l'échéancier est précisé dans le devis.
+**Modalités de paiement** : Axion-IA.com facture en deux ou trois acomptes selon l'ampleur de la mission (par exemple 50 % à la commande et 50 % à la remise du rapport final, ou 30 % / 40 % / 30 % pour une mission plus longue) ; l'échéancier est précisé dans le devis.
 
 **Délais** :
 - Audit PME (périmètre restreint) : **3 à 6 semaines** du kick-off à la remise du rapport

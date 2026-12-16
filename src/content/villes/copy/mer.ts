@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MER_COPY: VilleCopy = {
   pitchFr:
-    "Mer (41), bourg dynamique du Loir-et-Cher entre Beauce et Val de Loire, est un carrefour logistique et industriel avec zones d'activités, TPE artisans, PME logistique et agroalimentaire, commerces de centre-bourg. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord blésois.",
+    "Mer (41), bourg dynamique du Loir-et-Cher entre Beauce et Val de Loire, est un carrefour logistique et industriel avec zones d'activités, TPE artisans, PME logistique et agroalimentaire, commerces de centre-bourg. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord blésois.",
   pitchEn:
-    "Mer (41), bourg dynamique du Loir-et-Cher entre Beauce et Val de Loire, est un carrefour logistique et industriel avec zones d'activités, TPE artisans, PME logistique et agroalimentaire, commerces de centre-bourg. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord blésois.",
+    "Mer (41), bourg dynamique du Loir-et-Cher entre Beauce et Val de Loire, est un carrefour logistique et industriel avec zones d'activités, TPE artisans, PME logistique et agroalimentaire, commerces de centre-bourg. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord blésois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mer (41). Nous accompagnons TPE artisans, PME logistique et agroalimentaire, commerces et services. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mer (41). Nous accompagnons TPE artisans, PME logistique et agroalimentaire, commerces et services. Audit sur place sur mesure, démarrage sous 10 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mer (41). Nous accompagnons TPE artisans, PME logistique et agroalimentaire, commerces et services. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mer (41). Nous accompagnons TPE artisans, PME logistique et agroalimentaire, commerces et services. Audit sur place sur mesure, démarrage sous 10 jours.",
   seoHook: "logistique transport & agroalimentaire beauce",
   ecosystemFr:
     "Mer est situé entre Beauce et Val de Loire, le long de l'axe A10/RN152. Zones d'activités logistique et industrielles, PME agroalimentaire, entreprises de transport, TPE artisanat BTP et commerces de centre-bourg.",
@@ -48,8 +48,8 @@ export const MER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mer dans le Loir-et-Cher ?",
-      a: "Oui, Axion-IA intervient à Mer et dans tout le nord blésois. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Mer dans le Loir-et-Cher ?",
+      a: "Oui, Axion-IA.com intervient à Mer et dans tout le nord blésois. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Mer  ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ACIGNE_COPY: VilleCopy = {
   pitchFr:
-    "Acigné (35), commune résidentielle de la vallée de la Vilaine à l'est de Rennes en Ille-et-Vilaine, fait partie de Rennes Métropole. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA accompagne entreprises et indépendants de l'est rennais.",
+    "Acigné (35), commune résidentielle de la vallée de la Vilaine à l'est de Rennes en Ille-et-Vilaine, fait partie de Rennes Métropole. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com accompagne entreprises et indépendants de l'est rennais.",
   pitchEn:
-    "Acigné (35), commune résidentielle de la vallée de la Vilaine à l'est de Rennes en Ille-et-Vilaine, fait partie de Rennes Métropole. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA accompagne entreprises et indépendants de l'est rennais.",
+    "Acigné (35), commune résidentielle de la vallée de la Vilaine à l'est de Rennes en Ille-et-Vilaine, fait partie de Rennes Métropole. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com accompagne entreprises et indépendants de l'est rennais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Acigné (35). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'est rennais, vallée de la Vilaine. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Acigné (35). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'est rennais, vallée de la Vilaine. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Acigné (35). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'est rennais, vallée de la Vilaine. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Acigné (35). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'est rennais, vallée de la Vilaine. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "artisanat & professions libérales",
   ecosystemFr:
     "Acigné est une commune résidentielle attractive de Rennes Métropole, dans la vallée de la Vilaine à l'est de Rennes. Tissu TPE artisans BTP, PME de services aux entreprises, commerces de bourg, professions libérales (santé, juridique, conseil) et indépendants. Cadre de vie prisé avec proximité immédiate du pôle économique rennais (Cesson-Sévigné, Chantepie).",
@@ -48,8 +48,8 @@ export const ACIGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Acigné et dans l'est rennais ?",
-      a: "Oui, Axion-IA intervient à Acigné et dans tout l'est de Rennes Métropole (Cesson-Sévigné, Noyal-sur-Vilaine, Thorigné-Fouillard, Chantepie). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Acigné et dans l'est rennais ?",
+      a: "Oui, Axion-IA.com intervient à Acigné et dans tout l'est de Rennes Métropole (Cesson-Sévigné, Noyal-sur-Vilaine, Thorigné-Fouillard, Chantepie). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Acigné  : quel budget prévoir ?",
@@ -64,7 +64,7 @@ export const ACIGNE_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Acigné ?",
+      q: "Comment se passe une mission Axion-IA.com à Acigné ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

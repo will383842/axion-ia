@@ -1,4 +1,4 @@
-// Catalogue typé requêtable des offres Axion-IA (T-33, ADR-CB-11, doc 16 §7 G-1).
+// Catalogue typé requêtable des offres Axion-IA.com (T-33, ADR-CB-11, doc 16 §7 G-1).
 //
 // Dérive de `PRICING_CATEGORIES` (SSOT pricing.ts) un tableau PLAT `Offer`
 // requêtable par facettes (prix, durée, effectif, format, sujet, vertical) pour

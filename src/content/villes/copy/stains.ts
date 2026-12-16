@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const STAINS_COPY: VilleCopy = {
   pitchFr:
-    "Stains, ville du nord de la Seine-Saint-Denis (93), concentre PME services, économie sociale et solidaire, logistique de proximité et tissu artisanal. Axion-IA y intervient pour les TPE/PME franciliennes, structures de l'ESS et entreprises de services du bassin Plaine Commune.",
+    "Stains, ville du nord de la Seine-Saint-Denis (93), concentre PME services, économie sociale et solidaire, logistique de proximité et tissu artisanal. Axion-IA.com y intervient pour les TPE/PME franciliennes, structures de l'ESS et entreprises de services du bassin Plaine Commune.",
   pitchEn:
-    "Stains, ville du nord de la Seine-Saint-Denis (93), concentre PME services, économie sociale et solidaire, logistique de proximité et tissu artisanal. Axion-IA y intervient pour les TPE/PME franciliennes, structures de l'ESS et entreprises de services du bassin Plaine Commune.",
+    "Stains, ville du nord de la Seine-Saint-Denis (93), concentre PME services, économie sociale et solidaire, logistique de proximité et tissu artisanal. Axion-IA.com y intervient pour les TPE/PME franciliennes, structures de l'ESS et entreprises de services du bassin Plaine Commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Stains (93) en banlieue nord parisienne. Nous accompagnons les TPE/PME stanoises, structures d'économie sociale et solidaire, entreprises de logistique et services aux entreprises sur leurs cas IA — diagnostic chiffré, démos sur données réelles, plan d'action concret sans verrou technologique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Stains (93) en banlieue nord parisienne. Nous accompagnons les TPE/PME stanoises, structures d'économie sociale et solidaire, entreprises de logistique et services aux entreprises sur leurs cas IA — diagnostic chiffré, démos sur données réelles, plan d'action concret sans verrou technologique.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Stains (93) en banlieue nord parisienne. Nous accompagnons les TPE/PME stanoises, structures d'économie sociale et solidaire, entreprises de logistique et services aux entreprises sur leurs cas IA — diagnostic chiffré, démos sur données réelles, plan d'action concret sans verrou technologique.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Stains (93) en banlieue nord parisienne. Nous accompagnons les TPE/PME stanoises, structures d'économie sociale et solidaire, entreprises de logistique et services aux entreprises sur leurs cas IA — diagnostic chiffré, démos sur données réelles, plan d'action concret sans verrou technologique.",
   seoHook: "services aux & économie sociale",
   ecosystemFr:
     "Stains s'intègre au territoire Plaine Commune (Saint-Denis, Aubervilliers, Pierrefitte), un des pôles économiques majeurs de Seine-Saint-Denis. Tissu d'artisans, PME de services, structures d'économie sociale (associations, entreprises d'insertion), logistique métropolitaine. Proximité immédiate avec le pôle tertiaire de La Plaine-Saint-Denis.",
@@ -49,7 +49,7 @@ export const STAINS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Stains des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous adressons aussi bien les structures de l'économie sociale et solidaire du pôle Thorez (Clos Saint-Lazare) que les PME des zones d'activité de la Cerisaie, des Tartres et Gambetta. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Stains, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Stains des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous adressons aussi bien les structures de l'économie sociale et solidaire du pôle Thorez (Clos Saint-Lazare) que les PME des zones d'activité de la Cerisaie, des Tartres et Gambetta. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Stains, itérations à distance.",
         whyHere: [
           "Projets web & SaaS stanois : structures ESS du pôle Thorez (associations, entreprises d'insertion), acteurs de l'agriculture urbaine type Novaedia (Ferme des Possibles) ou Les Alchimistes, et PME des Z.A. de la Cerisaie, Tartres Nord et Gambetta.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA ; budgets calibrés pour des TPE/PME et des structures à but non lucratif.",
@@ -106,7 +106,7 @@ export const STAINS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit pour les grands employeurs et opérateurs du nord francilien.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit pour les grands employeurs et opérateurs du nord francilien.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const STAINS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à toute structure ou prestataire de Stains, de Plaine Commune ou d'Île-de-France, ou repris en interne.",
       },
       en: {
-        hero: "In Stains, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We serve both the social and solidarity economy organisations of the Thorez hub (Clos Saint-Lazare) and the SMEs of the Cerisaie, Tartres and Gambetta business zones. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Stains kick-off, remote iterations.",
+        hero: "In Stains, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We serve both the social and solidarity economy organisations of the Thorez hub (Clos Saint-Lazare) and the SMEs of the Cerisaie, Tartres and Gambetta business zones. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Stains kick-off, remote iterations.",
         whyHere: [
           "Stains web & SaaS projects: social-economy organisations of the Thorez hub (nonprofits, work-integration enterprises), urban-farming players such as Novaedia (Ferme des Possibles) or Les Alchimistes, and SMEs of the Cerisaie, Tartres Nord and Gambetta business zones.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick; budgets calibrated for very small businesses and nonprofit structures.",
@@ -192,7 +192,7 @@ export const STAINS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA team in product mode for the large employers and operators of the northern Paris area.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com team in product mode for the large employers and operators of the northern Paris area.",
           },
         ],
         faq: [
@@ -225,15 +225,15 @@ export const STAINS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Stains et dans Plaine Commune ?",
-      a: "Oui, Axion-IA intervient à Stains et dans tout le territoire Plaine Commune (Saint-Denis, Aubervilliers, Pierrefitte-sur-Seine, La Courneuve, Saint-Ouen).",
+      q: "Axion-IA.com intervient-il à Stains et dans Plaine Commune ?",
+      a: "Oui, Axion-IA.com intervient à Stains et dans tout le territoire Plaine Commune (Saint-Denis, Aubervilliers, Pierrefitte-sur-Seine, La Courneuve, Saint-Ouen).",
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Stains ?",
       a: "Nous accompagnons à Stains les TPE/PME services aux entreprises, structures d'économie sociale et solidaire (associations, coopératives, entreprises d'insertion), entreprises logistiques et artisans-commerçants. Tarifs adaptés à toutes les tailles d'organisations.",
     },
     {
-      q: "Quels services Axion-IA propose-t-il à Stains ?",
+      q: "Quels services Axion-IA.com propose-t-il à Stains ?",
       a: "5 services à Stains : audit IA (Sur place à Stratégique), interventions sur site (formations équipes), implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et développement de plateformes web/SaaS IA sur mesure.",
     },
     {

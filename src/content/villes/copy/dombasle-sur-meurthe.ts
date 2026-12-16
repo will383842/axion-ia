@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DOMBASLE_SUR_MEURTHE_COPY: VilleCopy = {
   pitchFr:
-    "Dombasle-sur-Meurthe (54), commune industrielle de Meurthe-et-Moselle sur les bords de la Meurthe, est historiquement liée à l'industrie chimique et saline (site Solvay). Tissu TPE/PME chimie, maintenance industrielle, services aux entreprises, artisans BTP, commerces de proximité. Axion-IA y intervient pour tous types d'activités.",
+    "Dombasle-sur-Meurthe (54), commune industrielle de Meurthe-et-Moselle sur les bords de la Meurthe, est historiquement liée à l'industrie chimique et saline (site Solvay). Tissu TPE/PME chimie, maintenance industrielle, services aux entreprises, artisans BTP, commerces de proximité. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Dombasle-sur-Meurthe (54), commune industrielle de Meurthe-et-Moselle sur les bords de la Meurthe, est historiquement liée à l'industrie chimique et saline (site Solvay). Tissu TPE/PME chimie, maintenance industrielle, services aux entreprises, artisans BTP, commerces de proximité. Axion-IA y intervient pour tous types d'activités.",
+    "Dombasle-sur-Meurthe (54), commune industrielle de Meurthe-et-Moselle sur les bords de la Meurthe, est historiquement liée à l'industrie chimique et saline (site Solvay). Tissu TPE/PME chimie, maintenance industrielle, services aux entreprises, artisans BTP, commerces de proximité. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dombasle-sur-Meurthe (54). Nous accompagnons tous types d'activités : TPE/PME industrielles et chimiques, sous-traitants maintenance, artisans BTP, commerçants et services aux entreprises du bassin salifère lorrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dombasle-sur-Meurthe (54). Nous accompagnons tous types d'activités : TPE/PME industrielles et chimiques, sous-traitants maintenance, artisans BTP, commerçants et services aux entreprises du bassin salifère lorrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dombasle-sur-Meurthe (54). Nous accompagnons tous types d'activités : TPE/PME industrielles et chimiques, sous-traitants maintenance, artisans BTP, commerçants et services aux entreprises du bassin salifère lorrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Dombasle-sur-Meurthe (54). Nous accompagnons tous types d'activités : TPE/PME industrielles et chimiques, sous-traitants maintenance, artisans BTP, commerçants et services aux entreprises du bassin salifère lorrain.",
   ecosystemFr:
     "Dombasle-sur-Meurthe est une commune industrielle du bassin salifère lorrain, historiquement marquée par l'industrie chimique et la soude (site Solvay). Son tissu économique repose sur la chimie, la maintenance industrielle, les services aux entreprises, l'artisanat BTP et le commerce de proximité. Proximité immédiate de Nancy et du Lunévillois.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const DOMBASLE_SUR_MEURTHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Dombasle-sur-Meurthe et alentours ?",
-      a: "Oui, Axion-IA intervient à Dombasle-sur-Meurthe et tout le bassin salifère lorrain (Saint-Nicolas-de-Port, Varangéville, Rosières-aux-Salines). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Dombasle-sur-Meurthe et alentours ?",
+      a: "Oui, Axion-IA.com intervient à Dombasle-sur-Meurthe et tout le bassin salifère lorrain (Saint-Nicolas-de-Port, Varangéville, Rosières-aux-Salines). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et chimiques de Dombasle ?",

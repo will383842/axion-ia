@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const LE_CREUSOT_COPY: VilleCopy = {
   pitchFr:
-    "Le Creusot (71200, Saône-et-Loire), 20 509 habitants, est un pôle industriel historique de Bourgogne-Franche-Comté forgé par la dynastie Schneider de 1837 à 1960. Membre de la Communauté urbaine Le Creusot Montceau-lès-Mines (CUCM), la ville concentre encore aujourd'hui ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE et PME sous-traitantes de ces grands donneurs d'ordre — mécanique de précision, métallurgie, maintenance industrielle — ainsi que les ETI du Technoparc.",
+    "Le Creusot (71200, Saône-et-Loire), 20 509 habitants, est un pôle industriel historique de Bourgogne-Franche-Comté forgé par la dynastie Schneider de 1837 à 1960. Membre de la Communauté urbaine Le Creusot Montceau-lès-Mines (CUCM), la ville concentre encore aujourd'hui ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE et PME sous-traitantes de ces grands donneurs d'ordre — mécanique de précision, métallurgie, maintenance industrielle — ainsi que les ETI du Technoparc.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Creusot (71200, CUCM). Nous accompagnons en priorité les TPE et PME sous-traitantes des grands donneurs d'ordre locaux (ArcelorMittal Industeel, Framatome, Alstom, Safran, General Electric) — mécanique, métallurgie, maintenance industrielle — puis les ETI du Technoparc. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Creusot (71200, CUCM). Nous accompagnons en priorité les TPE et PME sous-traitantes des grands donneurs d'ordre locaux (ArcelorMittal Industeel, Framatome, Alstom, Safran, General Electric) — mécanique, métallurgie, maintenance industrielle — puis les ETI du Technoparc. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
   seoHook: "sous-traitance industrielle & maintenance prédictive",
   ecosystemFr:
     "Le Creusot constitue le cœur industriel de la CUCM, structuré autour de cinq donneurs d'ordre majeurs : ArcelorMittal Industeel (aciers spéciaux), Framatome (composants nucléaires), Alstom (bogies TGV et métros), Safran/Snecma (disques moteurs aéronautiques) et General Electric (compresseurs, turbines). Le Technoparc accueille TPE et PME sous-traitantes en mécanique de précision, métallurgie, automatisme et maintenance industrielle. L'héritage Schneider (jusqu'à 20 000 ouvriers durant la Première Guerre mondiale) imprègne encore le tissu local : forges, fonderies, ateliers mécaniques. Communes voisines : Marmagne, Saint-Sernin-du-Bois, Saint-Firmin, Le Breuil, Montcenis, Torcy.",
@@ -43,7 +43,7 @@ export const LE_CREUSOT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente au Creusot des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails fournisseurs, configurateurs techniques, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur industriel de la Communauté urbaine Le Creusot Montceau (CUCM), où la sous-traitance de précision gravite autour d'ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric, où l'Espace Coriolis aligne 90 hectares d'activité au pied de la gare TGV, et où le Technoparc héberge bureaux d'études et ateliers mécaniques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Creusot, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Creusot des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails fournisseurs, configurateurs techniques, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur industriel de la Communauté urbaine Le Creusot Montceau (CUCM), où la sous-traitance de précision gravite autour d'ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric, où l'Espace Coriolis aligne 90 hectares d'activité au pied de la gare TGV, et où le Technoparc héberge bureaux d'études et ateliers mécaniques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Creusot, itérations à distance.",
         whyHere: [
           "Tissu de TPE/PME sous-traitantes de la mécanique de précision et de la métallurgie, héritières des forges Schneider et des aciers spéciaux d'ArcelorMittal Industeel : on greffe l'IA sur l'existant (extranet, ERP, GMAO) pour des portails fournisseurs, des configurateurs de pièces usinées et des moteurs de réponse aux appels d'offres, sans refonte coûteuse.",
           "Donneurs d'ordre exigeants — Framatome en composants nucléaires, Alstom sur les bogies TGV, Safran sur les disques moteurs aéronautiques — imposant ISO 9001 et EN 9100 : nos applications gèrent la traçabilité documentaire, la classification de plans et de comptes-rendus techniques par recherche sémantique, et la consolidation des dossiers de fabrication.",
@@ -100,7 +100,7 @@ export const LE_CREUSOT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands donneurs d'ordre de la CUCM (composants nucléaires, ferroviaire, aéronautique) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, conforme aux exigences nucléaires et ferroviaires.",
+              "Programmes pluriannuels pour les grands donneurs d'ordre de la CUCM (composants nucléaires, ferroviaire, aéronautique) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, conforme aux exigences nucléaires et ferroviaires.",
           },
         ],
         faq: [
@@ -129,7 +129,7 @@ export const LE_CREUSOT_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente un extranet ou un portail déjà en production sur votre SI industriel. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Tout est transférable à un prestataire local de Bourgogne-Franche-Comté ou repris en interne par vos équipes méthodes et qualité.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente au Creusot des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails fournisseurs, configurateurs techniques, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur industriel de la Communauté urbaine Le Creusot Montceau (CUCM), où la sous-traitance de précision gravite autour d'ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric, où l'Espace Coriolis aligne 90 hectares d'activité au pied de la gare TGV, et où le Technoparc héberge bureaux d'études et ateliers mécaniques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Creusot, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Creusot des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, portails fournisseurs, configurateurs techniques, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le cœur industriel de la Communauté urbaine Le Creusot Montceau (CUCM), où la sous-traitance de précision gravite autour d'ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric, où l'Espace Coriolis aligne 90 hectares d'activité au pied de la gare TGV, et où le Technoparc héberge bureaux d'études et ateliers mécaniques. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Creusot, itérations à distance.",
         whyHere: [
           "Tissu de TPE/PME sous-traitantes de la mécanique de précision et de la métallurgie, héritières des forges Schneider et des aciers spéciaux d'ArcelorMittal Industeel : on greffe l'IA sur l'existant (extranet, ERP, GMAO) pour des portails fournisseurs, des configurateurs de pièces usinées et des moteurs de réponse aux appels d'offres, sans refonte coûteuse.",
           "Donneurs d'ordre exigeants — Framatome en composants nucléaires, Alstom sur les bogies TGV, Safran sur les disques moteurs aéronautiques — imposant ISO 9001 et EN 9100 : nos applications gèrent la traçabilité documentaire, la classification de plans et de comptes-rendus techniques par recherche sémantique, et la consolidation des dossiers de fabrication.",
@@ -186,7 +186,7 @@ export const LE_CREUSOT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands donneurs d'ordre de la CUCM (composants nucléaires, ferroviaire, aéronautique) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, conforme aux exigences nucléaires et ferroviaires.",
+              "Programmes pluriannuels pour les grands donneurs d'ordre de la CUCM (composants nucléaires, ferroviaire, aéronautique) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, conforme aux exigences nucléaires et ferroviaires.",
           },
         ],
         faq: [
@@ -219,11 +219,11 @@ export const LE_CREUSOT_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Creusot ?",
-      a: "Oui, Axion-IA intervient au Creusot (71200) et dans toute la Communauté urbaine Le Creusot Montceau-lès-Mines : Montceau-les-Mines, Le Breuil, Torcy, Montcenis, Marmagne, Saint-Sernin-du-Bois.",
+      q: "Axion-IA.com intervient-il au Creusot ?",
+      a: "Oui, Axion-IA.com intervient au Creusot (71200) et dans toute la Communauté urbaine Le Creusot Montceau-lès-Mines : Montceau-les-Mines, Le Breuil, Torcy, Montcenis, Marmagne, Saint-Sernin-du-Bois.",
     },
     {
-      q: "Quels sont les tarifs Axion-IA au Creusot ?",
+      q: "Quels sont les tarifs Axion-IA.com au Creusot ?",
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Les interventions sur site débutent à {{price:intervention-4h|flat}}. L'implémentation industrielle (maintenance prédictive, vision contrôle qualité) et le coaching 1-to-1 sont sur devis. Tarifs publics, pas de devis opaque.",
     },
     {
@@ -231,7 +231,7 @@ export const LE_CREUSOT_COPY: VilleCopy = {
       a: "Audit sur place livré sous 5 jours ouvrés. Interventions sur site planifiées sous 2 à 3 semaines. Implémentations industrielles (maintenance prédictive, vision) sur 6 à 12 semaines selon complexité et contraintes qualité nucléaire/ferroviaire.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD au Creusot ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD au Creusot ?",
       a: "Toutes nos solutions déployées au Creusot respectent le RGPD et l'AI Act européen : hébergement UE, registre des traitements, DPIA pour usages à risque, contrats sous-traitants article 28. Pour les contextes nucléaires (Framatome) et ferroviaires (Alstom), respect des exigences ISO 27001 et cybersécurité industrielle.",
     },
     {
@@ -245,9 +245,9 @@ export const LE_CREUSOT_COPY: VilleCopy = {
   ],
   // EN mirror FR (Will rule 2026-05-22 : NE JAMAIS traduire EN pour villes).
   pitchEn:
-    "Le Creusot (71200, Saône-et-Loire), 20 509 habitants, est un pôle industriel historique de Bourgogne-Franche-Comté forgé par la dynastie Schneider de 1837 à 1960. Membre de la Communauté urbaine Le Creusot Montceau-lès-Mines (CUCM), la ville concentre encore aujourd'hui ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE et PME sous-traitantes de ces grands donneurs d'ordre — mécanique de précision, métallurgie, maintenance industrielle — ainsi que les ETI du Technoparc.",
+    "Le Creusot (71200, Saône-et-Loire), 20 509 habitants, est un pôle industriel historique de Bourgogne-Franche-Comté forgé par la dynastie Schneider de 1837 à 1960. Membre de la Communauté urbaine Le Creusot Montceau-lès-Mines (CUCM), la ville concentre encore aujourd'hui ArcelorMittal Industeel, Framatome, Alstom, Safran et General Electric. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ici en priorité les TPE et PME sous-traitantes de ces grands donneurs d'ordre — mécanique de précision, métallurgie, maintenance industrielle — ainsi que les ETI du Technoparc.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Creusot (71200, CUCM). Nous accompagnons en priorité les TPE et PME sous-traitantes des grands donneurs d'ordre locaux (ArcelorMittal Industeel, Framatome, Alstom, Safran, General Electric) — mécanique, métallurgie, maintenance industrielle — puis les ETI du Technoparc. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Creusot (71200, CUCM). Nous accompagnons en priorité les TPE et PME sous-traitantes des grands donneurs d'ordre locaux (ArcelorMittal Industeel, Framatome, Alstom, Safran, General Electric) — mécanique, métallurgie, maintenance industrielle — puis les ETI du Technoparc. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}. Code custom sur mesure, pas de no-code, conformité RGPD et AI Act garantie.",
   ecosystemEn:
     "Le Creusot constitue le cœur industriel de la CUCM, structuré autour de cinq donneurs d'ordre majeurs : ArcelorMittal Industeel (aciers spéciaux), Framatome (composants nucléaires), Alstom (bogies TGV et métros), Safran/Snecma (disques moteurs aéronautiques) et General Electric (compresseurs, turbines). Le Technoparc accueille TPE et PME sous-traitantes en mécanique de précision, métallurgie, automatisme et maintenance industrielle. L'héritage Schneider (jusqu'à 20 000 ouvriers durant la Première Guerre mondiale) imprègne encore le tissu local : forges, fonderies, ateliers mécaniques. Communes voisines : Marmagne, Saint-Sernin-du-Bois, Saint-Firmin, Le Breuil, Montcenis, Torcy.",
   distancesEn:

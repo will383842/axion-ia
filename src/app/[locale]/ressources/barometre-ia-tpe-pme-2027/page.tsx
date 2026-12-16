@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: BAROMETRE_PATH,
-    title: `${BAROMETRE_TITRE_META} · Axion-IA`,
+    title: `${BAROMETRE_TITRE_META} · Axion-IA.com`,
     description: BAROMETRE_DESCRIPTION,
     ogType: "article",
   });

@@ -56,8 +56,8 @@ export async function buildKbListingMetadata(locale: string, page: number): Prom
     path: kbPagePath(page),
     title:
       page > 1
-        ? `Base de connaissances IA${suffixe} · Axion-IA`
-        : "Base de connaissances IA pour les décideurs · Axion-IA",
+        ? `Base de connaissances IA${suffixe} · Axion-IA.com`
+        : "Base de connaissances IA pour les décideurs · Axion-IA.com",
     description:
       "Articles, méthodes et comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand groupe. Des réponses simples, sans jargon.",
     alternates: { fr: kbPagePath(page), en: kbPagePath(page) },
@@ -126,8 +126,8 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     id: `${SITE_URL}/fr${cheminCourant}#collection`,
     name:
       page > 1
-        ? `Base de connaissances IA — Axion-IA (page ${page})`
-        : "Base de connaissances IA — Axion-IA",
+        ? `Base de connaissances IA — Axion-IA.com (page ${page})`
+        : "Base de connaissances IA — Axion-IA.com",
     inLanguage: "fr-FR",
     isPartOf: { "@id": `${SITE_URL}/fr#website` },
     description:
@@ -144,7 +144,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Base de connaissances IA · Axion-IA",
+    name: "Base de connaissances IA · Axion-IA.com",
     numberOfItems: items.length,
     // La position est ABSOLUE dans la collection, pas relative à la page :
     // repartir de 1 à chaque page dirait au moteur que la fiche 49 est la
@@ -189,7 +189,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
               data-aeo="kb-intro"
               className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
             >
-              La base de connaissances d’Axion-IA rassemble des articles, des méthodes et des
+              La base de connaissances d’Axion-IA.com rassemble des articles, des méthodes et des
               comparatifs sur l’IA en entreprise, pour tous les décideurs, de l’artisan au grand
               groupe. Chaque fiche traite un sujet précis, en mots simples. Choisissez un sujet ou
               parcourez les fiches les plus récentes.

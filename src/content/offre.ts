@@ -1,4 +1,4 @@
-// L'offre d'Axion-IA, en source unique : La Journée IA et le rendez-vous gratuit qui y mène.
+// L'offre d'Axion-IA.com, en source unique : La Journée IA et le rendez-vous gratuit qui y mène.
 //
 // Ce fichier rassemble les FAITS de l'offre (prix, déroulé, cible, durée du rendez-vous,
 // mention de l'article 4, garantie) pour que les textes publics, les prompts de génération,
@@ -72,7 +72,7 @@ export interface OffreJourneeIa {
     readonly seuilGainsEur: number;
     /** Délai, après la remise du rapport, pour demander par écrit (jours). */
     readonly delaiDemandeJours: number;
-    /** Délai de réponse écrite d'Axion-IA (jours). */
+    /** Délai de réponse écrite d'Axion-IA.com (jours). */
     readonly delaiReponseJours: number;
     /** Délai du virement après acceptation (jours). */
     readonly delaiVirementJours: number;

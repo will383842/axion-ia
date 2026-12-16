@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   return {
-    title: { absolute: `${VSL_MERCI.title} — Axion-IA` },
+    title: { absolute: `${VSL_MERCI.title} — Axion-IA.com` },
     description: VSL_MERCI.description,
     robots: { index: false, follow: false },
   };

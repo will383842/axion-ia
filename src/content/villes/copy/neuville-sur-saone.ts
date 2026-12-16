@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NEUVILLE_SUR_SAONE_COPY: VilleCopy = {
   pitchFr:
-    "Neuville-sur-Saône (69), commune du val de Saône nord dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine nord : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du nord lyonnais.",
+    "Neuville-sur-Saône (69), commune du val de Saône nord dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine nord : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du nord lyonnais.",
   pitchEn:
-    "Neuville-sur-Saône (69), commune du val de Saône nord dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine nord : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du nord lyonnais.",
+    "Neuville-sur-Saône (69), commune du val de Saône nord dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine nord : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du nord lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-sur-Saône (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-sur-Saône (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-sur-Saône (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-sur-Saône (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires nord & agriculture résiduelle",
   ecosystemFr:
     "Neuville-sur-Saône est intégrée à la Métropole de Lyon, en banlieue nord (val de Saône). Tissu péri-urbain : PME tertiaires, TPE artisanat BTP, commerces de proximité, professions libérales installées, agriculture résiduelle val de Saône.",
@@ -48,8 +48,8 @@ export const NEUVILLE_SUR_SAONE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Neuville-sur-Saône et nord lyonnais ?",
-      a: "Oui, Axion-IA intervient à Neuville-sur-Saône et tout le nord lyonnais (Fontaines-sur-Saône limitrophe, Rillieux-la-Pape, Caluire-et-Cuire). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Neuville-sur-Saône et nord lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Neuville-sur-Saône et tout le nord lyonnais (Fontaines-sur-Saône limitrophe, Rillieux-la-Pape, Caluire-et-Cuire). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales neuvillois ?",

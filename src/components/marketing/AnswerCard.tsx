@@ -38,7 +38,7 @@ interface AnswerCardProps {
    */
   readonly question?: string;
   /**
-   * Label source visible (ex. « Source : doctrine Axion-IA », « INSEE 2024 »).
+   * Label source visible (ex. « Source : doctrine Axion-IA.com », « INSEE 2024 »).
    * Requis pour citations LLM E-E-A-T 2026 — si la TL;DR cite un chiffre,
    * la source doit être présente sinon Perplexity la flag « unsourced ».
    */

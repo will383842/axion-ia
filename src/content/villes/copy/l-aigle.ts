@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const L_AIGLE_COPY: VilleCopy = {
   pitchFr:
-    "L'Aigle (61), commune du Pays d'Ouche dans l'Orne, est connue pour la chute de météorite de 1803 (première attestation scientifique) et son industrie historique de l'aiguille et de l'épingle. Tissu TPE artisans, PME métallurgiques reconverties, commerces, professions libérales. Axion-IA opère pour entreprises et indépendants du secteur du Pays d'Ouche.",
+    "L'Aigle (61), commune du Pays d'Ouche dans l'Orne, est connue pour la chute de météorite de 1803 (première attestation scientifique) et son industrie historique de l'aiguille et de l'épingle. Tissu TPE artisans, PME métallurgiques reconverties, commerces, professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur du Pays d'Ouche.",
   pitchEn:
-    "L'Aigle (61), commune du Pays d'Ouche dans l'Orne, est connue pour la chute de météorite de 1803 (première attestation scientifique) et son industrie historique de l'aiguille et de l'épingle. Tissu TPE artisans, PME métallurgiques reconverties, commerces, professions libérales. Axion-IA opère pour entreprises et indépendants du secteur du Pays d'Ouche.",
+    "L'Aigle (61), commune du Pays d'Ouche dans l'Orne, est connue pour la chute de météorite de 1803 (première attestation scientifique) et son industrie historique de l'aiguille et de l'épingle. Tissu TPE artisans, PME métallurgiques reconverties, commerces, professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur du Pays d'Ouche.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Aigle (61). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME métallurgiques reconverties, professions libérales, services aux entreprises du Pays d'Ouche. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Aigle (61). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME métallurgiques reconverties, professions libérales, services aux entreprises du Pays d'Ouche. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Aigle (61). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME métallurgiques reconverties, professions libérales, services aux entreprises du Pays d'Ouche. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Aigle (61). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME métallurgiques reconverties, professions libérales, services aux entreprises du Pays d'Ouche. Audit sur place sur mesure.",
   seoHook: "métallurgie reconvertie & Pays d'Ouche",
   ecosystemFr:
     "L'Aigle est la ville-centre du Pays d'Ouche ornais, entre Verneuil-sur-Avre et Mortagne-au-Perche. Industrie historique de l'aiguille et de l'épingle reconvertie vers la mécanique de précision. Tissu TPE artisans, PME métallurgiques, commerces de centre-ville.",
@@ -48,8 +48,8 @@ export const L_AIGLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à L'Aigle et dans le Pays d'Ouche ?",
-      a: "Oui, Axion-IA intervient à L'Aigle et dans tout le Pays d'Ouche (Verneuil-sur-Avre, Mortagne-au-Perche, Rugles).",
+      q: "Axion-IA.com intervient-il à L'Aigle et dans le Pays d'Ouche ?",
+      a: "Oui, Axion-IA.com intervient à L'Aigle et dans tout le Pays d'Ouche (Verneuil-sur-Avre, Mortagne-au-Perche, Rugles).",
     },
     {
       q: "Travaillez-vous avec les PME métallurgiques de L'Aigle ?",
@@ -60,7 +60,7 @@ export const L_AIGLE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans BTP et commerçants de L'Aigle sur des cas IA pratiques : automatisation devis, agents IA prise de RDV, gestion administrative simplifiée. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à L'Aigle ?",
+      q: "Comment se déroule une mission Axion-IA.com à L'Aigle ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
     {

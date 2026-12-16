@@ -413,7 +413,7 @@ const FR: TextesPageGuide = {
       ["Titre", "Guide IA entreprise 2026"],
       ["Édition", "Septembre 2026 · version 1"],
       ["Rythme", "Mise à jour semestrielle"],
-      ["Éditeur", "Axion-IA · France"],
+      ["Éditeur", "Axion-IA.com · France"],
       ["Format", `PDF · ${GUIDE_IA_PAGES} pages · en français`],
       ["Accès", "Gratuit, envoyé par e-mail"],
     ],
@@ -465,7 +465,7 @@ const FR: TextesPageGuide = {
       {
         question: "Puis-je le partager avec mes équipes ?",
         answer:
-          "Oui. La reproduction et la diffusion sont autorisées, en tout ou partie, à condition de citer la source : « Axion-IA, Guide IA entreprise 2026 ».",
+          "Oui. La reproduction et la diffusion sont autorisées, en tout ou partie, à condition de citer la source : « Axion-IA.com, Guide IA entreprise 2026 ».",
       },
       {
         question: "Le guide est-il mis à jour ?",
@@ -510,7 +510,7 @@ const EN: TextesPageGuide = {
     envoi: "Sent to you by email within minutes, free.",
     reperes: ["13 ready-to-use tools", "Public sources cited", "SMEs, mid-caps, large groups"],
     altCouverture:
-      "Cover of Axion-IA's Enterprise AI guide, September 2026 edition, for SMEs, mid-caps and large groups (in French).",
+      "Cover of Axion-IA.com's Enterprise AI guide, September 2026 edition, for SMEs, mid-caps and large groups (in French).",
   },
   ensuite: {
     titre: "What happens next",
@@ -627,7 +627,7 @@ const EN: TextesPageGuide = {
       ["Title", "Guide IA entreprise 2026"],
       ["Edition", "September 2026 · version 1"],
       ["Updates", "Every six months"],
-      ["Publisher", "Axion-IA · France"],
+      ["Publisher", "Axion-IA.com · France"],
       ["Format", `PDF · ${GUIDE_IA_PAGES} pages · in French`],
       ["Access", "Free, sent by email"],
     ],
@@ -679,7 +679,7 @@ const EN: TextesPageGuide = {
       {
         question: "Can I share it with my teams?",
         answer:
-          "Yes. Reproduction and sharing are allowed, in whole or in part, with credit to the source: “Axion-IA, Guide IA entreprise 2026”.",
+          "Yes. Reproduction and sharing are allowed, in whole or in part, with credit to the source: “Axion-IA.com, Guide IA entreprise 2026”.",
       },
       {
         question: "Is the guide updated?",

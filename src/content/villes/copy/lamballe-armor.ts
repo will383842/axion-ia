@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LAMBALLE_ARMOR_COPY: VilleCopy = {
   pitchFr:
-    "Lamballe-Armor (22), commune nouvelle créée en 2019 regroupant Lamballe, Meslin, Morieux et Planguenoual, est un pôle agroalimentaire et patrimonial des Côtes-d'Armor abritant le Haras national. TPE artisanat et services, PME agroalimentaires (filière porcine, volaille, transformation), commerces de centre-bourg, professions libérales, hôtellerie-restauration et tourisme littoral. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Lamballe-Armor (22), commune nouvelle créée en 2019 regroupant Lamballe, Meslin, Morieux et Planguenoual, est un pôle agroalimentaire et patrimonial des Côtes-d'Armor abritant le Haras national. TPE artisanat et services, PME agroalimentaires (filière porcine, volaille, transformation), commerces de centre-bourg, professions libérales, hôtellerie-restauration et tourisme littoral. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Lamballe-Armor (22), commune nouvelle créée en 2019 regroupant Lamballe, Meslin, Morieux et Planguenoual, est un pôle agroalimentaire et patrimonial des Côtes-d'Armor abritant le Haras national. TPE artisanat et services, PME agroalimentaires (filière porcine, volaille, transformation), commerces de centre-bourg, professions libérales, hôtellerie-restauration et tourisme littoral. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Lamballe-Armor (22), commune nouvelle créée en 2019 regroupant Lamballe, Meslin, Morieux et Planguenoual, est un pôle agroalimentaire et patrimonial des Côtes-d'Armor abritant le Haras national. TPE artisanat et services, PME agroalimentaires (filière porcine, volaille, transformation), commerces de centre-bourg, professions libérales, hôtellerie-restauration et tourisme littoral. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lamballe-Armor (22). Nous accompagnons TPE et PME : artisans et prestataires de services, PME agroalimentaires (filière porcine, volaille, transformation), commerçants de centre-bourg, professions libérales, hôteliers-restaurateurs et acteurs du tourisme littoral. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lamballe-Armor (22). Nous accompagnons TPE et PME : artisans et prestataires de services, PME agroalimentaires (filière porcine, volaille, transformation), commerçants de centre-bourg, professions libérales, hôteliers-restaurateurs et acteurs du tourisme littoral. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lamballe-Armor (22). Nous accompagnons TPE et PME : artisans et prestataires de services, PME agroalimentaires (filière porcine, volaille, transformation), commerçants de centre-bourg, professions libérales, hôteliers-restaurateurs et acteurs du tourisme littoral. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lamballe-Armor (22). Nous accompagnons TPE et PME : artisans et prestataires de services, PME agroalimentaires (filière porcine, volaille, transformation), commerçants de centre-bourg, professions libérales, hôteliers-restaurateurs et acteurs du tourisme littoral. Audit sur place sur mesure.",
   seoHook: "agroalimentaires & artisanat",
   ecosystemFr:
     "Lamballe-Armor est une commune nouvelle des Côtes-d'Armor créée le 1er janvier 2019 (fusion Lamballe, Meslin, Morieux, Planguenoual), entre Saint-Brieuc et Dinan, avec une façade littorale baie de Saint-Brieuc. Tissu TPE artisanat et services, PME agroalimentaires (filière porcine, volaille, transformation), commerce de centre-bourg, professions libérales, hôtellerie-restauration et tourisme littoral, patrimoine équestre Haras national.",
@@ -48,8 +48,8 @@ export const LAMBALLE_ARMOR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lamballe-Armor et baie de Saint-Brieuc ?",
-      a: "Oui, Axion-IA intervient à Lamballe-Armor (ex-Lamballe, Meslin, Morieux, Planguenoual) et dans tout le bassin baie de Saint-Brieuc (Saint-Brieuc, Dinan).",
+      q: "Axion-IA.com intervient-il à Lamballe-Armor et baie de Saint-Brieuc ?",
+      a: "Oui, Axion-IA.com intervient à Lamballe-Armor (ex-Lamballe, Meslin, Morieux, Planguenoual) et dans tout le bassin baie de Saint-Brieuc (Saint-Brieuc, Dinan).",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires de Lamballe-Armor ?",
@@ -64,7 +64,7 @@ export const LAMBALLE_ARMOR_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, gestion réservations IA, optimisation avis clients et e-réputation, fidélisation, reporting saisonnalité, marketing autour du Haras national et de la baie de Saint-Brieuc.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Lamballe-Armor ?",
+      q: "Comment se déroule une mission Axion-IA.com à Lamballe-Armor ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

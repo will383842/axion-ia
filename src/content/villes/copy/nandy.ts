@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NANDY_COPY: VilleCopy = {
   pitchFr:
-    "Nandy (77), commune résidentielle de l'agglomération Grand Paris Sud en Seine-et-Marne, accueille un tissu de TPE artisans, commerces de proximité, PME tertiaires du pôle de Sénart, professions libérales et prestataires de services. Axion-IA y déploie son expertise pour toutes les organisations du sud francilien.",
+    "Nandy (77), commune résidentielle de l'agglomération Grand Paris Sud en Seine-et-Marne, accueille un tissu de TPE artisans, commerces de proximité, PME tertiaires du pôle de Sénart, professions libérales et prestataires de services. Axion-IA.com y déploie son expertise pour toutes les organisations du sud francilien.",
   pitchEn:
-    "Nandy (77), commune résidentielle de l'agglomération Grand Paris Sud en Seine-et-Marne, accueille un tissu de TPE artisans, commerces de proximité, PME tertiaires du pôle de Sénart, professions libérales et prestataires de services. Axion-IA y déploie son expertise pour toutes les organisations du sud francilien.",
+    "Nandy (77), commune résidentielle de l'agglomération Grand Paris Sud en Seine-et-Marne, accueille un tissu de TPE artisans, commerces de proximité, PME tertiaires du pôle de Sénart, professions libérales et prestataires de services. Axion-IA.com y déploie son expertise pour toutes les organisations du sud francilien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nandy (77). Nous accompagnons TPE et PME : artisans, commerçants, PME tertiaires de l'agglomération Grand Paris Sud — Sénart, professions libérales et prestataires de services du sud Seine-et-Marne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nandy (77). Nous accompagnons TPE et PME : artisans, commerçants, PME tertiaires de l'agglomération Grand Paris Sud — Sénart, professions libérales et prestataires de services du sud Seine-et-Marne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nandy (77). Nous accompagnons TPE et PME : artisans, commerçants, PME tertiaires de l'agglomération Grand Paris Sud — Sénart, professions libérales et prestataires de services du sud Seine-et-Marne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nandy (77). Nous accompagnons TPE et PME : artisans, commerçants, PME tertiaires de l'agglomération Grand Paris Sud — Sénart, professions libérales et prestataires de services du sud Seine-et-Marne.",
   seoHook: "artisanat bâtiment & commerce proximité",
   ecosystemFr:
     "Nandy est une commune résidentielle de l'agglomération Grand Paris Sud, au sein du pôle urbain de Sénart en Seine-et-Marne. Tissu économique : TPE artisanat bâtiment et services, commerces de centre-ville, PME tertiaires implantées dans les zones d'activités de Sénart, professions libérales (santé, juridique). Proximité de Melun pour les échanges logistiques.",
@@ -48,12 +48,12 @@ export const NANDY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nandy et dans le sud Seine-et-Marne ?",
-      a: "Oui, Axion-IA intervient à Nandy et dans toute l'agglomération Grand Paris Sud (Sénart, Cesson, Savigny-le-Temple, Melun). Nous couvrons le sud Seine-et-Marne et l'Essonne.",
+      q: "Axion-IA.com intervient-il à Nandy et dans le sud Seine-et-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Nandy et dans toute l'agglomération Grand Paris Sud (Sénart, Cesson, Savigny-le-Temple, Melun). Nous couvrons le sud Seine-et-Marne et l'Essonne.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Nandy  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'agglomération Grand Paris Sud, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'agglomération Grand Paris Sud, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les TPE artisans à Nandy ?",

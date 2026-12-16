@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CUINCY_COPY: VilleCopy = {
   pitchFr:
-    "Cuincy (59), commune résidentielle de 6 467 habitants de l'agglomération de Douai dans le Nord, intégrée à la Communauté d'Agglomération du Douaisis. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants du bassin douaisien. Axion-IA y mène ses missions auprès des organisations locales du Douaisis.",
+    "Cuincy (59), commune résidentielle de 6 467 habitants de l'agglomération de Douai dans le Nord, intégrée à la Communauté d'Agglomération du Douaisis. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants du bassin douaisien. Axion-IA.com y mène ses missions auprès des organisations locales du Douaisis.",
   pitchEn:
-    "Cuincy (59), commune résidentielle de 6 467 habitants de l'agglomération de Douai dans le Nord, intégrée à la Communauté d'Agglomération du Douaisis. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants du bassin douaisien. Axion-IA y mène ses missions auprès des organisations locales du Douaisis.",
+    "Cuincy (59), commune résidentielle de 6 467 habitants de l'agglomération de Douai dans le Nord, intégrée à la Communauté d'Agglomération du Douaisis. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants du bassin douaisien. Axion-IA.com y mène ses missions auprès des organisations locales du Douaisis.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cuincy (59). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'agglomération de Douai. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cuincy (59). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'agglomération de Douai. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cuincy (59). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'agglomération de Douai. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cuincy (59). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants de l'agglomération de Douai. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "artisanat & professions libérales",
   ecosystemFr:
     "Cuincy est une commune résidentielle attractive de la Communauté d'Agglomération du Douaisis, en proche périphérie ouest de Douai. Tissu TPE artisans BTP, PME de services aux entreprises, commerces de bourg, professions libérales (santé, juridique, conseil) et indépendants. Cadre de vie résidentiel avec proximité immédiate du pôle économique douaisien et accès rapide à la métropole lilloise.",
@@ -48,8 +48,8 @@ export const CUINCY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cuincy et dans l'agglomération de Douai ?",
-      a: "Oui, Axion-IA intervient à Cuincy et dans toute la Communauté d'Agglomération du Douaisis (Douai, Lambres-lez-Douai, Flers-en-Escrebieux, Sin-le-Noble). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Cuincy et dans l'agglomération de Douai ?",
+      a: "Oui, Axion-IA.com intervient à Cuincy et dans toute la Communauté d'Agglomération du Douaisis (Douai, Lambres-lez-Douai, Flers-en-Escrebieux, Sin-le-Noble). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Cuincy  ?",
@@ -64,7 +64,7 @@ export const CUINCY_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Cuincy ?",
+      q: "Comment se passe une mission Axion-IA.com à Cuincy ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

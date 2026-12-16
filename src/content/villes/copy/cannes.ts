@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CANNES_COPY: VilleCopy = {
   pitchFr:
-    "Cannes (06), station mondiale Côte d'Azur célèbre pour son Festival international du film, son Palais des Festivals et la Croisette, concentre un tissu unique : hôtellerie de prestige, événementiel international, yachting et croisières, commerce de luxe, immobilier haut de gamme, et proximité immédiate du technopôle Sophia Antipolis. Axion-IA y intervient pour tous types d'activités.",
+    "Cannes (06), station mondiale Côte d'Azur célèbre pour son Festival international du film, son Palais des Festivals et la Croisette, concentre un tissu unique : hôtellerie de prestige, événementiel international, yachting et croisières, commerce de luxe, immobilier haut de gamme, et proximité immédiate du technopôle Sophia Antipolis. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Cannes (06), station mondiale Côte d'Azur célèbre pour son Festival international du film, son Palais des Festivals et la Croisette, concentre un tissu unique : hôtellerie de prestige, événementiel international, yachting et croisières, commerce de luxe, immobilier haut de gamme, et proximité immédiate du technopôle Sophia Antipolis. Axion-IA y intervient pour tous types d'activités.",
+    "Cannes (06), station mondiale Côte d'Azur célèbre pour son Festival international du film, son Palais des Festivals et la Croisette, concentre un tissu unique : hôtellerie de prestige, événementiel international, yachting et croisières, commerce de luxe, immobilier haut de gamme, et proximité immédiate du technopôle Sophia Antipolis. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons TPE et PME : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons TPE et PME : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons TPE et PME : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cannes (06). Nous accompagnons TPE et PME : hôtellerie de prestige (Croisette, Suquet), événementiel international (Festival, MIPIM, MIPCOM, Cannes Lions), yachting et brokers maritimes, retail luxe et bijouterie, immobilier haut de gamme, restaurateurs et tech entreprises proches Sophia Antipolis.",
   seoHook: "tourisme prestige, événementiel & yachting",
   ecosystemFr:
     "Cannes est l'une des stations balnéaires les plus prestigieuses au monde, structurée autour de la Croisette, du Palais des Festivals et du Vieux-Port. Tissu économique : hôtellerie 4/5 étoiles (Carlton, Majestic, Martinez), restauration gastronomique, événementiel B2B (12+ salons internationaux/an), yachting (Vieux-Port + Port Canto), retail luxe (rue d'Antibes), immobilier de prestige. Proximité immédiate Sophia Antipolis (15 km) — premier technopôle européen IT/biotech.",
@@ -49,7 +49,7 @@ export const CANNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Cannes est la seule ville française où l'industrie audiovisuelle, l'événementiel B2B mondial et l'IA générative se croisent au même endroit : le Palais des Festivals accueille les six marchés RX France (MIPIM, MIPTV, MIPCOM, MAPIC, ILTM) et, depuis 2025, le World AI Film Festival (WAIFF) co-organisé par la Maison de l'IA et l'Institut EuropIA. Axion-IA y conçoit des sites web et des plateformes SaaS augmentés par l'IA pour cet écosystème précis — sociétés de production et post-production du Campus Bastide Rouge (La Bocca), agences d'accréditation et d'événementiel, brokers et chantiers yachting du Vieux-Port et de Port Pierre Canto, hôtellerie de prestige de la Croisette — avec code sur mesure, UX/UI, mobile, e-commerce multi-CMS et hébergement en Union européenne conforme RGPD.",
+        hero: "Cannes est la seule ville française où l'industrie audiovisuelle, l'événementiel B2B mondial et l'IA générative se croisent au même endroit : le Palais des Festivals accueille les six marchés RX France (MIPIM, MIPTV, MIPCOM, MAPIC, ILTM) et, depuis 2025, le World AI Film Festival (WAIFF) co-organisé par la Maison de l'IA et l'Institut EuropIA. Axion-IA.com y conçoit des sites web et des plateformes SaaS augmentés par l'IA pour cet écosystème précis — sociétés de production et post-production du Campus Bastide Rouge (La Bocca), agences d'accréditation et d'événementiel, brokers et chantiers yachting du Vieux-Port et de Port Pierre Canto, hôtellerie de prestige de la Croisette — avec code sur mesure, UX/UI, mobile, e-commerce multi-CMS et hébergement en Union européenne conforme RGPD.",
         whyHere: [
           "Le Palais des Festivals enchaîne 79 événements professionnels et 380 000 accrédités par an : nous construisons des portails d'accréditation, billetterie et matchmaking exposants/visiteurs IA pour les organisateurs et prestataires gravitant autour de MIPIM, MIPCOM, MAPIC et ILTM, avec recherche sémantique multilingue (FR/EN/IT/AR).",
           "La filière image cannoise — Campus Georges Méliès et studios Bastide Rouge à La Bocca, 1 200 étudiants formés avec Vivendi, Canal+, Banijay et l'INA — et le World AI Film Festival font de Cannes un terrain naturel pour les plateformes SaaS de production audiovisuelle IA-native : pipelines de génération assistée, catalogues VOD, espaces de pré-vente de droits.",
@@ -106,7 +106,7 @@ export const CANNES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit IA-native",
             detail:
-              "Pour grands comptes et plateformes à fort volume — billetterie et accréditation des 380 000 visiteurs du Palais, plateformes audiovisuelles type WAIFF, places de marché yachting internationales : gouvernance données, montée en charge, équipe Axion-IA dédiée.",
+              "Pour grands comptes et plateformes à fort volume — billetterie et accréditation des 380 000 visiteurs du Palais, plateformes audiovisuelles type WAIFF, places de marché yachting internationales : gouvernance données, montée en charge, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const CANNES_COPY: VilleCopy = {
           "Code sur mesure ou CMS justifié selon votre besoin, jamais imposé. Hébergement en Union européenne par défaut, conformité RGPD vérifiée — critique pour les données nominatives des publics internationaux accrédités au Palais des Festivals. Vous gardez la maîtrise pleine du code, des modèles IA et de l'hébergement : aucun verrou éditeur, déploiement repris en interne ou par tout intégrateur de la Côte d'Azur. UX/UI, performance mobile et Web Vitals validés avant mise en production. Devis transmis à partir de 24 à 48 h selon la complexité.",
       },
       en: {
-        hero: "Cannes is the only French city where the audiovisual industry, global B2B trade shows and generative AI converge in one place: the Palais des Festivals hosts the six RX France markets (MIPIM, MIPTV, MIPCOM, MAPIC, ILTM) and, since 2025, the World AI Film Festival (WAIFF), co-organised by the Maison de l'IA and Institut EuropIA. Axion-IA designs AI-augmented websites and SaaS platforms for this specific ecosystem — production and post-production firms at the Bastide Rouge campus (La Bocca), accreditation and events agencies, yachting brokers and shipyards at the Vieux-Port and Port Pierre Canto, prestige Croisette hospitality — with custom code, UX/UI, mobile, multi-CMS e-commerce and EU-based GDPR-compliant hosting.",
+        hero: "Cannes is the only French city where the audiovisual industry, global B2B trade shows and generative AI converge in one place: the Palais des Festivals hosts the six RX France markets (MIPIM, MIPTV, MIPCOM, MAPIC, ILTM) and, since 2025, the World AI Film Festival (WAIFF), co-organised by the Maison de l'IA and Institut EuropIA. Axion-IA.com designs AI-augmented websites and SaaS platforms for this specific ecosystem — production and post-production firms at the Bastide Rouge campus (La Bocca), accreditation and events agencies, yachting brokers and shipyards at the Vieux-Port and Port Pierre Canto, prestige Croisette hospitality — with custom code, UX/UI, mobile, multi-CMS e-commerce and EU-based GDPR-compliant hosting.",
         whyHere: [
           "The Palais des Festivals runs 79 professional events and 380,000 accredited attendees a year: we build accreditation portals, ticketing and AI exhibitor/visitor matchmaking for the organisers and providers around MIPIM, MIPCOM, MAPIC and ILTM, with multilingual semantic search (FR/EN/IT/AR).",
           "Cannes' image industry — the Campus Georges Méliès and Bastide Rouge studios in La Bocca, 1,200 students trained with Vivendi, Canal+, Banijay and INA — and the World AI Film Festival make Cannes a natural ground for AI-native audiovisual SaaS platforms: assisted-generation pipelines, VOD catalogues, rights pre-sale spaces.",
@@ -192,7 +192,7 @@ export const CANNES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "AI-native product program",
             detail:
-              "For large accounts and high-volume platforms — ticketing and accreditation for the Palais' 380,000 visitors, WAIFF-style audiovisual platforms, international yachting marketplaces: data governance, scaling, dedicated Axion-IA team.",
+              "For large accounts and high-volume platforms — ticketing and accreditation for the Palais' 380,000 visitors, WAIFF-style audiovisual platforms, international yachting marketplaces: data governance, scaling, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const CANNES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cannes et sur la Côte d'Azur ?",
-      a: "Oui, Axion-IA intervient à Cannes et toute la Côte d'Azur (Mougins, Mandelieu, Antibes, Sophia Antipolis, Nice). Nous intervenons partout en France, sur place ou à distance. Période Festival (mai) : interventions sur site possibles selon disponibilité hôtelière.",
+      q: "Axion-IA.com intervient-il à Cannes et sur la Côte d'Azur ?",
+      a: "Oui, Axion-IA.com intervient à Cannes et toute la Côte d'Azur (Mougins, Mandelieu, Antibes, Sophia Antipolis, Nice). Nous intervenons partout en France, sur place ou à distance. Période Festival (mai) : interventions sur site possibles selon disponibilité hôtelière.",
     },
     {
       q: "Accompagnez-vous l'hôtellerie de prestige et la restauration cannoise ?",

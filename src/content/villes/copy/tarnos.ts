@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TARNOS_COPY: VilleCopy = {
   pitchFr:
-    "Tarnos (40), commune industrielle du sud des Landes aux portes du Pays basque, fait partie de l'agglomération de Bayonne. Cinquième commune du département. Zone industrielle et logistique, chimie, métallurgie, TPE artisans, PME sous-traitance industrielle, commerces. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Tarnos (40), commune industrielle du sud des Landes aux portes du Pays basque, fait partie de l'agglomération de Bayonne. Cinquième commune du département. Zone industrielle et logistique, chimie, métallurgie, TPE artisans, PME sous-traitance industrielle, commerces. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Tarnos (40), commune industrielle du sud des Landes aux portes du Pays basque, fait partie de l'agglomération de Bayonne. Cinquième commune du département. Zone industrielle et logistique, chimie, métallurgie, TPE artisans, PME sous-traitance industrielle, commerces. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Tarnos (40), commune industrielle du sud des Landes aux portes du Pays basque, fait partie de l'agglomération de Bayonne. Cinquième commune du département. Zone industrielle et logistique, chimie, métallurgie, TPE artisans, PME sous-traitance industrielle, commerces. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tarnos (40). Nous accompagnons TPE et PME de l'industrie (chimie, métallurgie), entreprises logistiques, sous-traitants industriels, artisans BTP, commerçants et prestataires de services du sud des Landes et de l'agglomération bayonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tarnos (40). Nous accompagnons TPE et PME de l'industrie (chimie, métallurgie), entreprises logistiques, sous-traitants industriels, artisans BTP, commerçants et prestataires de services du sud des Landes et de l'agglomération bayonnaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tarnos (40). Nous accompagnons TPE et PME de l'industrie (chimie, métallurgie), entreprises logistiques, sous-traitants industriels, artisans BTP, commerçants et prestataires de services du sud des Landes et de l'agglomération bayonnaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tarnos (40). Nous accompagnons TPE et PME de l'industrie (chimie, métallurgie), entreprises logistiques, sous-traitants industriels, artisans BTP, commerçants et prestataires de services du sud des Landes et de l'agglomération bayonnaise.",
   seoHook: "industrie, logistique & agglo Bayonne",
   ecosystemFr:
     "Tarnos est une commune industrielle historique du sud des Landes, intégrée à l'agglomération Pays Basque (ex-agglomération Bayonne). Zone industrielle importante : chimie, métallurgie, logistique portuaire (proximité port de Bayonne), sous-traitance aéronautique. Tissu TPE artisans BTP, PME services industriels, commerces. Accès A63, proche frontière espagnole.",
@@ -48,8 +48,8 @@ export const TARNOS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tarnos et dans l'agglomération de Bayonne ?",
-      a: "Oui, Axion-IA intervient à Tarnos et toute l'agglomération bayonnaise côté Landes (Ondres, Labenne, Saint-Martin-de-Seignanx). Couverture également Bayonne, Anglet, Biarritz côté Pyrénées-Atlantiques.",
+      q: "Axion-IA.com intervient-il à Tarnos et dans l'agglomération de Bayonne ?",
+      a: "Oui, Axion-IA.com intervient à Tarnos et toute l'agglomération bayonnaise côté Landes (Ondres, Labenne, Saint-Martin-de-Seignanx). Couverture également Bayonne, Anglet, Biarritz côté Pyrénées-Atlantiques.",
     },
     {
       q: "Proposez-vous des audits IA pour les PME industrielles tarnosiennes ?",

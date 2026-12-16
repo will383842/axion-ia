@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const PUTEAUX_COPY: VilleCopy = {
   pitchFr:
-    "Puteaux (92800, 44 002 habitants en 2023) est une commune des Hauts-de-Seine située sur la rive gauche de la Seine, qui accueille une partie significative du quartier d'affaires de La Défense (Grande Arche, CNIT, Les Quatre Temps). Si les sièges des grands groupes y dominent l'image, le territoire concentre aussi un tissu dense de TPE et PME : cabinets de conseil, prestataires de services aux entreprises, commerces, restaurants, artisans, agences spécialisées. Axion-IA accompagne ces structures avec du code custom Python/Node — pas de no-code, pas de dépendance plateforme. Williams intervient sur site à Puteaux, Courbevoie, Nanterre, Suresnes ou Neuilly-sur-Seine.",
+    "Puteaux (92800, 44 002 habitants en 2023) est une commune des Hauts-de-Seine située sur la rive gauche de la Seine, qui accueille une partie significative du quartier d'affaires de La Défense (Grande Arche, CNIT, Les Quatre Temps). Si les sièges des grands groupes y dominent l'image, le territoire concentre aussi un tissu dense de TPE et PME : cabinets de conseil, prestataires de services aux entreprises, commerces, restaurants, artisans, agences spécialisées. Axion-IA.com accompagne ces structures avec du code custom Python/Node — pas de no-code, pas de dépendance plateforme. Williams intervient sur site à Puteaux, Courbevoie, Nanterre, Suresnes ou Neuilly-sur-Seine.",
   pitchEn:
-    "Puteaux (92800, 44 002 habitants en 2023) est une commune des Hauts-de-Seine située sur la rive gauche de la Seine, qui accueille une partie significative du quartier d'affaires de La Défense (Grande Arche, CNIT, Les Quatre Temps). Si les sièges des grands groupes y dominent l'image, le territoire concentre aussi un tissu dense de TPE et PME : cabinets de conseil, prestataires de services aux entreprises, commerces, restaurants, artisans, agences spécialisées. Axion-IA accompagne ces structures avec du code custom Python/Node — pas de no-code, pas de dépendance plateforme. Williams intervient sur site à Puteaux, Courbevoie, Nanterre, Suresnes ou Neuilly-sur-Seine.",
+    "Puteaux (92800, 44 002 habitants en 2023) est une commune des Hauts-de-Seine située sur la rive gauche de la Seine, qui accueille une partie significative du quartier d'affaires de La Défense (Grande Arche, CNIT, Les Quatre Temps). Si les sièges des grands groupes y dominent l'image, le territoire concentre aussi un tissu dense de TPE et PME : cabinets de conseil, prestataires de services aux entreprises, commerces, restaurants, artisans, agences spécialisées. Axion-IA.com accompagne ces structures avec du code custom Python/Node — pas de no-code, pas de dépendance plateforme. Williams intervient sur site à Puteaux, Courbevoie, Nanterre, Suresnes ou Neuilly-sur-Seine.",
   directAnswerFr:
-    "Axion-IA intervient à Puteaux (Hauts-de-Seine, 92800) sur site, dans le quartier d'affaires de La Défense et au-delà, auprès des TPE et PME — cabinets de conseil, prestataires de services, agences, commerces, restaurants. Nous intervenons partout en France, sur place ou à distance. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom, RGPD et AI Act.",
+    "Axion-IA.com intervient à Puteaux (Hauts-de-Seine, 92800) sur site, dans le quartier d'affaires de La Défense et au-delà, auprès des TPE et PME — cabinets de conseil, prestataires de services, agences, commerces, restaurants. Nous intervenons partout en France, sur place ou à distance. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom, RGPD et AI Act.",
   directAnswerEn:
-    "Axion-IA intervient à Puteaux (Hauts-de-Seine, 92800) sur site, dans le quartier d'affaires de La Défense et au-delà, auprès des TPE et PME — cabinets de conseil, prestataires de services, agences, commerces, restaurants. Nous intervenons partout en France, sur place ou à distance. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom, RGPD et AI Act.",
+    "Axion-IA.com intervient à Puteaux (Hauts-de-Seine, 92800) sur site, dans le quartier d'affaires de La Défense et au-delà, auprès des TPE et PME — cabinets de conseil, prestataires de services, agences, commerces, restaurants. Nous intervenons partout en France, sur place ou à distance. Nous proposons un Audit sur place de 4 heures dès {{price:audit-flash|flat}} pour cartographier vos processus, une Formation 4 h dès {{price:intervention-4h|flat}} pour automatiser un flux métier (devis, relances, reporting), et un accompagnement 1-to-1 dirigeant dès {{price:intervention-dirigeants|flat}}. Code custom, RGPD et AI Act.",
   seoHook: "TPE & PME La Défense · IA opérationnelle sur site",
   ecosystemFr:
     "Puteaux héberge une partie majeure de La Défense (premier quartier d'affaires européen, partagé avec Courbevoie, Nanterre et La Garenne-Colombes) : Grande Arche, CNIT, Les Quatre Temps. Autour des grandes tours gravite un tissu dense de TPE et PME : cabinets de conseil, prestataires de services aux entreprises, agences digitales, commerces, restaurants, artisans. Les communes voisines (Courbevoie, Nanterre, Suresnes, Neuilly-sur-Seine, Bois de Boulogne) prolongent ce bassin d'affaires francilien densément desservi par le RER A, la ligne 1, le T2 et les Transilien L et U.",
@@ -52,7 +52,7 @@ export const PUTEAUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Puteaux concentre une réalité économique double : ~3 299 sièges sociaux et ~103 000 personnes y travaillent chaque jour autour des tours de La Défense (Société Générale — Chassagne, Alicante, Granite et les salles de marché Basalte —, Tour Eqho, et l'environnement TotalEnergies, Engie, EDF, AXA IM, Allianz), mais 67 % des ~8 293 établissements actifs emploient moins de 10 salariés et 641 commerces de détail irriguent la ville. Axion-IA conçoit sur site des sites web et plateformes SaaS augmentés par l'IA pour ce tissu putéolien : prestataires de services financiers et d'assurance riverains des tours, agences digitales, e-commerçants, cabinets et commerces de l'Île de Puteaux au centre-ville — code custom, hébergement UE/RGPD, zéro dépendance plateforme.",
+        hero: "Puteaux concentre une réalité économique double : ~3 299 sièges sociaux et ~103 000 personnes y travaillent chaque jour autour des tours de La Défense (Société Générale — Chassagne, Alicante, Granite et les salles de marché Basalte —, Tour Eqho, et l'environnement TotalEnergies, Engie, EDF, AXA IM, Allianz), mais 67 % des ~8 293 établissements actifs emploient moins de 10 salariés et 641 commerces de détail irriguent la ville. Axion-IA.com conçoit sur site des sites web et plateformes SaaS augmentés par l'IA pour ce tissu putéolien : prestataires de services financiers et d'assurance riverains des tours, agences digitales, e-commerçants, cabinets et commerces de l'Île de Puteaux au centre-ville — code custom, hébergement UE/RGPD, zéro dépendance plateforme.",
         whyHere: [
           "Puteaux superpose des directions de grands groupes (Société Générale dans les tours Chassagne, Alicante et Granite ; TotalEnergies, Engie, EDF, AXA IM, Allianz à La Défense) et un tissu dense de TPE/PME — finance, assurance, énergie et services — ce qui appelle des sites web et SaaS IA aussi exigeants côté compliance que côté time-to-market.",
           "Le secteur dominant local — services financiers, assurance, conseil aux entreprises — impose des plateformes IA traçables : portails clients sécurisés, RAG documentaire sur contrats et notes réglementaires, agents de qualification, le tout auditable et hébergé en UE.",
@@ -83,7 +83,7 @@ export const PUTEAUX_COPY: VilleCopy = {
           {
             step: "Recette + passation",
             detail:
-              "Tests d'acceptation dans vos locaux putéoliens, mise en production, formation de vos équipes et remise de la documentation. Vous gardez le code, les modèles et la main : aucun lock-in Axion-IA.",
+              "Tests d'acceptation dans vos locaux putéoliens, mise en production, formation de vos équipes et remise de la documentation. Vous gardez le code, les modèles et la main : aucun lock-in Axion-IA.com.",
           },
         ],
         pricing: [
@@ -131,19 +131,19 @@ export const PUTEAUX_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et restons-nous propriétaires du code ?",
-            a: "Hébergement en France ou dans l'Union européenne par défaut, conforme RGPD et AI Act. Vous conservez l'intégralité du code, des modèles et des intégrations : la plateforme est reprenable en interne ou par tout intégrateur, sans verrou Axion-IA ni dépendance no-code.",
+            a: "Hébergement en France ou dans l'Union européenne par défaut, conforme RGPD et AI Act. Vous conservez l'intégralité du code, des modèles et des intégrations : la plateforme est reprenable en interne ou par tout intégrateur, sans verrou Axion-IA.com ni dépendance no-code.",
           },
         ],
         guarantees:
-          "Devis chiffré à partir de 24-48 h selon la complexité. Conception UX/UI, développement web et mobile, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, recommandation, agents) en code custom. Hébergement en France ou en UE par défaut, conformité RGPD et AI Act, données auditables — essentiel pour les prestataires financiers et d'assurance de La Défense. Vous gardez le code, les modèles et la main : aucun lock-in Axion-IA, plateforme reprenable en interne ou par tout intégrateur. Déplacement sur site à Puteaux et dans les communes limitrophes (Courbevoie, Nanterre, Suresnes, Neuilly-sur-Seine).",
+          "Devis chiffré à partir de 24-48 h selon la complexité. Conception UX/UI, développement web et mobile, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, recommandation, agents) en code custom. Hébergement en France ou en UE par défaut, conformité RGPD et AI Act, données auditables — essentiel pour les prestataires financiers et d'assurance de La Défense. Vous gardez le code, les modèles et la main : aucun lock-in Axion-IA.com, plateforme reprenable en interne ou par tout intégrateur. Déplacement sur site à Puteaux et dans les communes limitrophes (Courbevoie, Nanterre, Suresnes, Neuilly-sur-Seine).",
       },
       en: {
-        hero: "Puteaux carries a twofold economic reality: ~3,299 head offices and ~103,000 people work there every day around the La Défense towers (Société Générale — Chassagne, Alicante, Granite and the Basalte trading floors —, Tour Eqho, alongside TotalEnergies, Engie, EDF, AXA IM, Allianz), yet 67% of its ~8,293 active establishments employ fewer than 10 staff and 641 retail businesses serve the town. Axion-IA designs on-site AI-augmented websites and SaaS platforms for this Puteaux fabric: financial and insurance services providers next to the towers, digital agencies, e-merchants, firms and shops from the Île de Puteaux to the town centre — custom code, EU/GDPR hosting, zero platform lock-in.",
+        hero: "Puteaux carries a twofold economic reality: ~3,299 head offices and ~103,000 people work there every day around the La Défense towers (Société Générale — Chassagne, Alicante, Granite and the Basalte trading floors —, Tour Eqho, alongside TotalEnergies, Engie, EDF, AXA IM, Allianz), yet 67% of its ~8,293 active establishments employ fewer than 10 staff and 641 retail businesses serve the town. Axion-IA.com designs on-site AI-augmented websites and SaaS platforms for this Puteaux fabric: financial and insurance services providers next to the towers, digital agencies, e-merchants, firms and shops from the Île de Puteaux to the town centre — custom code, EU/GDPR hosting, zero platform lock-in.",
         whyHere: [
           "Puteaux layers large-group leadership (Société Générale in the Chassagne, Alicante and Granite towers; TotalEnergies, Engie, EDF, AXA IM, Allianz at La Défense) over a dense fabric of micro-businesses and SMEs — finance, insurance, energy and services — calling for websites and AI SaaS as demanding on compliance as on time-to-market.",
           "The dominant local sector — financial services, insurance, business consulting — requires traceable AI platforms: secure client portals, documentary RAG over contracts and regulatory notes, qualification agents, all auditable and EU-hosted.",
           "At the foot of the towers, 641 retail businesses and a digital-agency ecosystem make e-commerce and mobile a daily need: multi-CMS online stores, order taking, click-and-collect, enriched with AI recommendation and semantic search.",
-          "We work at your offices in Puteaux as well as in the La Défense towers. Axion-IA works anywhere in France, on site or remotely, including in Puteaux.",
+          "We work at your offices in Puteaux as well as in the La Défense towers. Axion-IA.com works anywhere in France, on site or remotely, including in Puteaux.",
         ],
         methodology: [
           {
@@ -169,7 +169,7 @@ export const PUTEAUX_COPY: VilleCopy = {
           {
             step: "Acceptance + handover",
             detail:
-              "Acceptance tests at your Puteaux offices, go-live, team training and documentation handover. You keep the code, the models and control: no Axion-IA lock-in.",
+              "Acceptance tests at your Puteaux offices, go-live, team training and documentation handover. You keep the code, the models and control: no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -213,22 +213,22 @@ export const PUTEAUX_COPY: VilleCopy = {
           },
           {
             q: "Do you travel to the La Défense towers and Puteaux town centre?",
-            a: "Yes. Kick-off and acceptance happen on site, at your offices in Puteaux (92800), including in the La Défense towers, as well as in the town centre or near the Île de Puteaux. Axion-IA works anywhere in France, on site or remotely.",
+            a: "Yes. Kick-off and acceptance happen on site, at your offices in Puteaux (92800), including in the La Défense towers, as well as in the town centre or near the Île de Puteaux. Axion-IA.com works anywhere in France, on site or remotely.",
           },
           {
             q: "Where is data hosted and do we own the code?",
-            a: "Hosting in France or the European Union by default, GDPR and AI Act compliant. You keep all the code, models and integrations: the platform can be taken over in-house or by any integrator, with no Axion-IA lock-in and no no-code dependency.",
+            a: "Hosting in France or the European Union by default, GDPR and AI Act compliant. You keep all the code, models and integrations: the platform can be taken over in-house or by any integrator, with no Axion-IA.com lock-in and no no-code dependency.",
           },
         ],
         guarantees:
-          "Costed quote from 24-48 h depending on complexity. UX/UI design, web and mobile development, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, recommendation, agents) in custom code. Hosting in France or the EU by default, GDPR and AI Act compliance, auditable data — essential for the financial and insurance providers of La Défense. You keep the code, the models and control: no Axion-IA lock-in, platform recoverable in-house or by any integrator. On-site travel to Puteaux and neighbouring communes (Courbevoie, Nanterre, Suresnes, Neuilly-sur-Seine).",
+          "Costed quote from 24-48 h depending on complexity. UX/UI design, web and mobile development, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, recommendation, agents) in custom code. Hosting in France or the EU by default, GDPR and AI Act compliance, auditable data — essential for the financial and insurance providers of La Défense. You keep the code, the models and control: no Axion-IA.com lock-in, platform recoverable in-house or by any integrator. On-site travel to Puteaux and neighbouring communes (Courbevoie, Nanterre, Suresnes, Neuilly-sur-Seine).",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Puteaux ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Puteaux ?",
       a: "À Puteaux, l'Audit sur place débute à {{price:audit-flash|flat}} (4 heures sur site), la Formation 4 h à {{price:intervention-4h|flat}} et l'accompagnement 1-to-1 dirigeant à {{price:intervention-dirigeants|flat}}. Tarifs publics consultables sur axion-ia.com.",
     },
     {
@@ -236,19 +236,19 @@ export const PUTEAUX_COPY: VilleCopy = {
       a: "Oui, nous intervenons dans vos locaux à Puteaux (92800), y compris dans les tours de La Défense, comme partout en France, sur place ou à distance.",
     },
     {
-      q: "Sous quel délai Axion-IA intervient à Puteaux ?",
+      q: "Sous quel délai Axion-IA.com intervient à Puteaux ?",
       a: `Pour une TPE, PME ou ETI implantée à Puteaux, l'Audit sur place est planifiable sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Couvrez-vous les communes proches de Puteaux ?",
-      a: "Oui : Axion-IA se déplace également à Courbevoie, Nanterre, Suresnes et Neuilly-sur-Seine, communes limitrophes de Puteaux dans les Hauts-de-Seine.",
+      a: "Oui : Axion-IA.com se déplace également à Courbevoie, Nanterre, Suresnes et Neuilly-sur-Seine, communes limitrophes de Puteaux dans les Hauts-de-Seine.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Puteaux ?",
       a: "TPE et PME du bassin La Défense : cabinets de conseil, services aux entreprises, agences digitales, prestataires IT, commerces, restaurants, artisans, professions libérales et structures intermédiaires.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à Puteaux ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à Puteaux ?",
       a: "Chaque intervention à Puteaux respecte le RGPD et l'AI Act : données hébergées en France ou UE, code custom auditable, registre des traitements, pas de transfert hors UE par défaut.",
     },
   ],

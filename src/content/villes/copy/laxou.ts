@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LAXOU_COPY: VilleCopy = {
   pitchFr:
-    "Laxou (54), commune de Meurthe-et-Moselle intégrée à la Métropole du Grand Nancy, conjugue zones résidentielles, parcs d'activités et tissu tertiaire en plein essor. TPE et PME tertiaires, ESN, cabinets conseil, commerces de zone et de proximité, services aux entreprises, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Laxou (54), commune de Meurthe-et-Moselle intégrée à la Métropole du Grand Nancy, conjugue zones résidentielles, parcs d'activités et tissu tertiaire en plein essor. TPE et PME tertiaires, ESN, cabinets conseil, commerces de zone et de proximité, services aux entreprises, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Laxou (54), commune de Meurthe-et-Moselle intégrée à la Métropole du Grand Nancy, conjugue zones résidentielles, parcs d'activités et tissu tertiaire en plein essor. TPE et PME tertiaires, ESN, cabinets conseil, commerces de zone et de proximité, services aux entreprises, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Laxou (54), commune de Meurthe-et-Moselle intégrée à la Métropole du Grand Nancy, conjugue zones résidentielles, parcs d'activités et tissu tertiaire en plein essor. TPE et PME tertiaires, ESN, cabinets conseil, commerces de zone et de proximité, services aux entreprises, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laxou (54). Nous accompagnons TPE et PME : sociétés tertiaires des zones d'activités, ESN, cabinets conseil, commerçants de zone, services aux entreprises, professions libérales de la Métropole Grand Nancy. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laxou (54). Nous accompagnons TPE et PME : sociétés tertiaires des zones d'activités, ESN, cabinets conseil, commerçants de zone, services aux entreprises, professions libérales de la Métropole Grand Nancy. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laxou (54). Nous accompagnons TPE et PME : sociétés tertiaires des zones d'activités, ESN, cabinets conseil, commerçants de zone, services aux entreprises, professions libérales de la Métropole Grand Nancy. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laxou (54). Nous accompagnons TPE et PME : sociétés tertiaires des zones d'activités, ESN, cabinets conseil, commerçants de zone, services aux entreprises, professions libérales de la Métropole Grand Nancy. Audit sur place sur mesure.",
   seoHook: "tertiaires & esn services",
   ecosystemFr:
     "Laxou est une commune résidentielle et tertiaire de la Métropole du Grand Nancy (Meurthe-et-Moselle). Tissu TPE/PME tertiaires, ESN, cabinets conseil, commerces de zone et de proximité, services aux entreprises, professions libérales adossés au bassin économique nancéien.",
@@ -48,8 +48,8 @@ export const LAXOU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Laxou et Métropole Grand Nancy ?",
-      a: "Oui, Axion-IA intervient à Laxou et toute la Métropole du Grand Nancy. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Laxou et Métropole Grand Nancy ?",
+      a: "Oui, Axion-IA.com intervient à Laxou et toute la Métropole du Grand Nancy. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Laxou  : quel budget prévoir ?",

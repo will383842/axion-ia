@@ -1,5 +1,5 @@
 // Server Component — schéma visuel du hero /a-propos.
-// Stack 3 mini-cards illustrant les 3 piliers Axion-IA : opérationnel
+// Stack 3 mini-cards illustrant les 3 piliers Axion-IA.com : opérationnel
 // d'abord, ROI mesurable, souveraineté UE. Pattern hérité de BlogHeroSchema /
 // ContactHeroSchema — accent terracotta éditorial, .hero-schema cap 36rem v3.2.
 //

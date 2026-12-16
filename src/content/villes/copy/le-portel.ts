@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PORTEL_COPY: VilleCopy = {
   pitchFr:
-    "Le Portel (62), station balnéaire de la Côte d'Opale dans le Pas-de-Calais, associe tourisme côtier, pêche artisanale, TPE commerciales et services de proximité. Axion-IA opère sur l'ensemble des activités professionnelles locales du littoral boulonnais.",
+    "Le Portel (62), station balnéaire de la Côte d'Opale dans le Pas-de-Calais, associe tourisme côtier, pêche artisanale, TPE commerciales et services de proximité. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du littoral boulonnais.",
   pitchEn:
-    "Le Portel (62), station balnéaire de la Côte d'Opale dans le Pas-de-Calais, associe tourisme côtier, pêche artisanale, TPE commerciales et services de proximité. Axion-IA opère sur l'ensemble des activités professionnelles locales du littoral boulonnais.",
+    "Le Portel (62), station balnéaire de la Côte d'Opale dans le Pas-de-Calais, associe tourisme côtier, pêche artisanale, TPE commerciales et services de proximité. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du littoral boulonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Portel (62). Nous accompagnons TPE du tourisme côtier, commerçants, artisans, PME de services et professions libérales du littoral boulonnais. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Portel (62). Nous accompagnons TPE du tourisme côtier, commerçants, artisans, PME de services et professions libérales du littoral boulonnais. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Portel (62). Nous accompagnons TPE du tourisme côtier, commerçants, artisans, PME de services et professions libérales du littoral boulonnais. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Portel (62). Nous accompagnons TPE du tourisme côtier, commerçants, artisans, PME de services et professions libérales du littoral boulonnais. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "côte d'opale",
   ecosystemFr:
     "Le Portel est une station balnéaire populaire de la Côte d'Opale, limitrophe de Boulogne-sur-Mer. Économie tournée vers le tourisme saisonnier, la pêche artisanale, les commerces de bord de mer, l'hôtellerie-restauration et les services aux résidents. Plage de sable et tradition maritime.",
@@ -48,12 +48,12 @@ export const LE_PORTEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Portel ?",
-      a: "Oui, Axion-IA intervient au Portel et sur tout le littoral boulonnais (Boulogne-sur-Mer, Saint-Martin-Boulogne, Outreau, Wimereux). Déplacements sur site ou visio.",
+      q: "Axion-IA.com intervient-il au Portel ?",
+      a: "Oui, Axion-IA.com intervient au Portel et sur tout le littoral boulonnais (Boulogne-sur-Mer, Saint-Martin-Boulogne, Outreau, Wimereux). Déplacements sur site ou visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Portel ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du littoral boulonnais. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du littoral boulonnais. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les entreprises touristiques du Portel ?",

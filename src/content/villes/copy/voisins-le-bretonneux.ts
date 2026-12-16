@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VOISINS_LE_BRETONNEUX_COPY: VilleCopy = {
   pitchFr:
-    "Voisins-le-Bretonneux (78), commune du technopôle Saint-Quentin-en-Yvelines au sud-ouest de Paris, compte plus de 10 600 habitants. PME tech et ingénierie, TPE conseil et services B2B, commerces de centre-ville, professions libérales, restauration. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Voisins-le-Bretonneux (78), commune du technopôle Saint-Quentin-en-Yvelines au sud-ouest de Paris, compte plus de 10 600 habitants. PME tech et ingénierie, TPE conseil et services B2B, commerces de centre-ville, professions libérales, restauration. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Voisins-le-Bretonneux (78), commune du technopôle Saint-Quentin-en-Yvelines au sud-ouest de Paris, compte plus de 10 600 habitants. PME tech et ingénierie, TPE conseil et services B2B, commerces de centre-ville, professions libérales, restauration. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Voisins-le-Bretonneux (78), commune du technopôle Saint-Quentin-en-Yvelines au sud-ouest de Paris, compte plus de 10 600 habitants. PME tech et ingénierie, TPE conseil et services B2B, commerces de centre-ville, professions libérales, restauration. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Voisins-le-Bretonneux (78). Nous accompagnons TPE et PME : PME tech et ingénierie du technopôle SQY, TPE conseil et services B2B, commerçants de centre-ville, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Voisins-le-Bretonneux (78). Nous accompagnons TPE et PME : PME tech et ingénierie du technopôle SQY, TPE conseil et services B2B, commerçants de centre-ville, professions libérales, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Voisins-le-Bretonneux (78). Nous accompagnons TPE et PME : PME tech et ingénierie du technopôle SQY, TPE conseil et services B2B, commerçants de centre-ville, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Voisins-le-Bretonneux (78). Nous accompagnons TPE et PME : PME tech et ingénierie du technopôle SQY, TPE conseil et services B2B, commerçants de centre-ville, professions libérales, restaurateurs. Audit sur place sur mesure.",
   seoHook: "tech ingénierie & conseil services",
   ecosystemFr:
     "Voisins-le-Bretonneux fait partie de la communauté d'agglomération Saint-Quentin-en-Yvelines (SQY), technopôle majeur d'Île-de-France avec le siège de nombreuses entreprises tech et ingénierie. Tissu PME tech, TPE conseil B2B, commerces de centre-ville, professions libérales.",
@@ -48,8 +48,8 @@ export const VOISINS_LE_BRETONNEUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Voisins-le-Bretonneux et Saint-Quentin-en-Yvelines ?",
-      a: "Oui. Axion-IA intervient à Voisins-le-Bretonneux et sur tout le technopôle de Saint-Quentin-en-Yvelines, notamment à Versailles.",
+      q: "Axion-IA.com intervient-il à Voisins-le-Bretonneux et Saint-Quentin-en-Yvelines ?",
+      a: "Oui. Axion-IA.com intervient à Voisins-le-Bretonneux et sur tout le technopôle de Saint-Quentin-en-Yvelines, notamment à Versailles.",
     },
     {
       q: "Travaillez-vous avec les PME tech et ingénierie du technopôle SQY ?",

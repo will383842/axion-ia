@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/centre-aide/${slug}`,
-    title: `${copy.title} · ${locale === "fr" ? "Aide Axion-IA" : "Axion-IA help"}`,
+    title: `${copy.title} · ${locale === "fr" ? "Aide Axion-IA.com" : "Axion-IA.com help"}`,
     description: copy.excerpt,
     alternates: { fr: `/centre-aide/${slug}`, en: `/help/${slug}` },
     ogType: "article", // VIS-05/SEO-05

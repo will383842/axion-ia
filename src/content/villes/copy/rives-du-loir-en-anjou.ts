@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RIVES_DU_LOIR_EN_ANJOU_COPY: VilleCopy = {
   pitchFr:
-    "Rives-du-Loir-en-Anjou (49), commune nouvelle du Maine-et-Loire entre Angers et La Flèche le long du Loir, rassemble un tissu de TPE artisans, PME agricoles et viticoles, commerces ruraux, exploitations maraîchères et prestataires de services du bassin du Loir. Axion-IA accompagne tout le tissu professionnel local.",
+    "Rives-du-Loir-en-Anjou (49), commune nouvelle du Maine-et-Loire entre Angers et La Flèche le long du Loir, rassemble un tissu de TPE artisans, PME agricoles et viticoles, commerces ruraux, exploitations maraîchères et prestataires de services du bassin du Loir. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Rives-du-Loir-en-Anjou (49), commune nouvelle du Maine-et-Loire entre Angers et La Flèche le long du Loir, rassemble un tissu de TPE artisans, PME agricoles et viticoles, commerces ruraux, exploitations maraîchères et prestataires de services du bassin du Loir. Axion-IA accompagne tout le tissu professionnel local.",
+    "Rives-du-Loir-en-Anjou (49), commune nouvelle du Maine-et-Loire entre Angers et La Flèche le long du Loir, rassemble un tissu de TPE artisans, PME agricoles et viticoles, commerces ruraux, exploitations maraîchères et prestataires de services du bassin du Loir. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rives-du-Loir-en-Anjou (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et viticoles, maraîchers, commerçants de bourg, professions libérales et prestataires de services du bassin du Loir entre Angers et La Flèche.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rives-du-Loir-en-Anjou (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et viticoles, maraîchers, commerçants de bourg, professions libérales et prestataires de services du bassin du Loir entre Angers et La Flèche.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rives-du-Loir-en-Anjou (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et viticoles, maraîchers, commerçants de bourg, professions libérales et prestataires de services du bassin du Loir entre Angers et La Flèche.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rives-du-Loir-en-Anjou (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et viticoles, maraîchers, commerçants de bourg, professions libérales et prestataires de services du bassin du Loir entre Angers et La Flèche.",
   seoHook: "agriculture polyculture-élevage & viticulture",
   ecosystemFr:
     "Rives-du-Loir-en-Anjou est une commune nouvelle issue de la fusion de Lézigné, Seiches-sur-le-Loir et Matheflon, le long du Loir entre Angers et La Flèche. Économie rurale diversifiée : agriculture (polyculture, élevage), viticulture, maraîchage, artisanat, commerces de proximité.",
@@ -48,8 +48,8 @@ export const RIVES_DU_LOIR_EN_ANJOU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rives-du-Loir-en-Anjou ?",
-      a: "Oui, Axion-IA intervient à Rives-du-Loir-en-Anjou et dans tout le bassin du Loir (Seiches, Lézigné, Jarzé, Durtal). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rives-du-Loir-en-Anjou ?",
+      a: "Oui, Axion-IA.com intervient à Rives-du-Loir-en-Anjou et dans tout le bassin du Loir (Seiches, Lézigné, Jarzé, Durtal). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles et viticoles du Loir ?",
@@ -64,8 +64,8 @@ export const RIVES_DU_LOIR_EN_ANJOU_COPY: VilleCopy = {
       a: "Oui, nos interventions forment vos équipes aux outils IA adaptés à l'agriculture : prédiction météo/récoltes, classification images parcelles, automatisation gestion stocks et traçabilité. Sur site ou visio.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD ?",
-      a: "Axion-IA intègre la conformité RGPD dans toutes ses missions à Rives-du-Loir-en-Anjou : audit des données, recommandations de mise en conformité, protocoles stricts et hébergement souverain.",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD ?",
+      a: "Axion-IA.com intègre la conformité RGPD dans toutes ses missions à Rives-du-Loir-en-Anjou : audit des données, recommandations de mise en conformité, protocoles stricts et hébergement souverain.",
     },
   ],
 };

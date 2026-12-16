@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LUTTERBACH_COPY: VilleCopy = {
   pitchFr:
-    "Lutterbach (68), commune de la banlieue nord-ouest de Mulhouse au sein de Mulhouse Alsace Agglomération. Tissu TPE artisanat et commerce, PME industrie et services, professions libérales, commerçants de proximité et indépendants de l'agglomération mulhousienne. Axion-IA y intervient pour tous types d'activités.",
+    "Lutterbach (68), commune de la banlieue nord-ouest de Mulhouse au sein de Mulhouse Alsace Agglomération. Tissu TPE artisanat et commerce, PME industrie et services, professions libérales, commerçants de proximité et indépendants de l'agglomération mulhousienne. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Lutterbach (68), commune de la banlieue nord-ouest de Mulhouse au sein de Mulhouse Alsace Agglomération. Tissu TPE artisanat et commerce, PME industrie et services, professions libérales, commerçants de proximité et indépendants de l'agglomération mulhousienne. Axion-IA y intervient pour tous types d'activités.",
+    "Lutterbach (68), commune de la banlieue nord-ouest de Mulhouse au sein de Mulhouse Alsace Agglomération. Tissu TPE artisanat et commerce, PME industrie et services, professions libérales, commerçants de proximité et indépendants de l'agglomération mulhousienne. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lutterbach (68). Nous accompagnons tous types d'activités : TPE artisanat et commerce, PME industrie et services, professions libérales, commerçants et indépendants de l'agglomération mulhousienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lutterbach (68). Nous accompagnons tous types d'activités : TPE artisanat et commerce, PME industrie et services, professions libérales, commerçants et indépendants de l'agglomération mulhousienne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lutterbach (68). Nous accompagnons tous types d'activités : TPE artisanat et commerce, PME industrie et services, professions libérales, commerçants et indépendants de l'agglomération mulhousienne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lutterbach (68). Nous accompagnons tous types d'activités : TPE artisanat et commerce, PME industrie et services, professions libérales, commerçants et indépendants de l'agglomération mulhousienne. Audit sur place sur mesure.",
   seoHook: "industrie manufacturière & artisanat commerce",
   ecosystemFr:
     "Lutterbach est une commune dynamique de la banlieue nord-ouest de Mulhouse, intégrée à Mulhouse Alsace Agglomération (m2A). Son tissu économique mêle TPE artisanat et commerce, PME industrie et services, commerces de proximité, professions libérales et entreprises du tertiaire. Proximité directe avec Mulhouse, Wittenheim, Pfastatt et Reiningue.",
@@ -48,8 +48,8 @@ export const LUTTERBACH_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lutterbach dans le Haut-Rhin ?",
-      a: "Oui, Axion-IA intervient à Lutterbach et dans toute l'agglomération mulhousienne (Mulhouse, Wittenheim, Pfastatt, Reiningue, Cernay). Nos consultants interviennent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Lutterbach dans le Haut-Rhin ?",
+      a: "Oui, Axion-IA.com intervient à Lutterbach et dans toute l'agglomération mulhousienne (Mulhouse, Wittenheim, Pfastatt, Reiningue, Cernay). Nos consultants interviennent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Lutterbach ?",
