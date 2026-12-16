@@ -11,6 +11,12 @@
 import { createHash } from "node:crypto";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import type { Alerte } from "../alertes/detecteurs";
+import {
+  analyserRobots,
+  estAutorise,
+  type GroupeRobots,
+  type RegleRobots,
+} from "../hote/robots-txt";
 import { HOTE_PAR_DEFAUT, requeteBornee, texteBorne, type Fetcher } from "./http";
 
 export const CLE_ROBOTS_DERNIER = "seo:robots:dernier";
@@ -23,56 +29,14 @@ export const robotsDiffActif = (
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): boolean => env["SEO_ROBOTS_DIFF_ENABLED"] === "true";
 
-export interface RegleRobots {
-  readonly type: "allow" | "disallow";
-  readonly motif: string;
-}
-export interface GroupeRobots {
-  readonly agents: ReadonlyArray<string>;
-  readonly regles: ReadonlyArray<RegleRobots>;
-}
+export type { GroupeRobots, RegleRobots };
 
-/** Groupes `User-agent` du fichier. Les lignes inconnues (Sitemap, Crawl-delay) sont ignorées. */
+/**
+ * Groupes `User-agent` du fichier : parseur commun du pilotage (`hote/robots-txt.ts`), pas un second.
+ * Une ligne inconnue (`Crawl-delay`, `Sitemap`…) entre deux `User-agent` ne coupe pas le groupe.
+ */
 export function parserRobots(texte: string): GroupeRobots[] {
-  const groupes: Array<{ agents: string[]; regles: RegleRobots[] }> = [];
-  let courant: { agents: string[]; regles: RegleRobots[] } | null = null;
-  let enTete = false;
-  for (const brute of texte.split(/\r?\n/)) {
-    const ligne = brute.split("#")[0]!.trim();
-    if (!ligne) continue;
-    const i = ligne.indexOf(":");
-    if (i < 0) continue;
-    const champ = ligne.slice(0, i).trim().toLowerCase();
-    const valeur = ligne.slice(i + 1).trim();
-    if (champ === "user-agent") {
-      if (!courant || !enTete) {
-        courant = { agents: [], regles: [] };
-        groupes.push(courant);
-      }
-      courant.agents.push(valeur.toLowerCase());
-      enTete = true;
-    } else if (champ === "allow" || champ === "disallow") {
-      enTete = false;
-      if (courant && valeur !== "") courant.regles.push({ type: champ, motif: valeur });
-    } else {
-      enTete = false;
-    }
-  }
-  return groupes;
-}
-
-function correspond(motif: string, chemin: string): boolean {
-  const ancre = motif.endsWith("$");
-  const corps = ancre ? motif.slice(0, -1) : motif;
-  const re = new RegExp(
-    "^" +
-      corps
-        .split("*")
-        .map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-        .join(".*") +
-      (ancre ? "$" : ""),
-  );
-  return re.test(chemin);
+  return analyserRobots(texte).groupes;
 }
 
 /** Vrai si `agent` peut explorer `chemin` (RFC 9309 : groupe le plus précis, motif le plus long, Allow à égalité). */
@@ -81,29 +45,15 @@ export function cheminAutorise(
   agent: string,
   chemin: string,
 ): boolean {
-  const a = agent.toLowerCase();
-  const propres = groupes.filter((g) => g.agents.includes(a));
-  const retenus = propres.length > 0 ? propres : groupes.filter((g) => g.agents.includes("*"));
-  let meilleure: RegleRobots | null = null;
-  for (const g of retenus) {
-    for (const r of g.regles) {
-      if (!correspond(r.motif, chemin)) continue;
-      if (
-        !meilleure ||
-        r.motif.length > meilleure.motif.length ||
-        (r.motif.length === meilleure.motif.length && r.type === "allow")
-      ) {
-        meilleure = r;
-      }
-    }
-  }
-  return !meilleure || meilleure.type === "allow";
+  return estAutorise(groupes, agent, chemin);
 }
 
-/** Règles normalisées « agent|type|motif », triées : base de la comparaison jour sur jour. */
+/** Règles normalisées « agent|type|motif » (et « sitemap||url »), triées : base de la comparaison jour sur jour. */
 export function reglesNormalisees(texte: string): string[] {
   const sortie = new Set<string>();
-  for (const g of parserRobots(texte)) {
+  const { groupes, sitemaps } = analyserRobots(texte);
+  for (const s of sitemaps) sortie.add(`sitemap||${s}`);
+  for (const g of groupes) {
     for (const agent of g.agents) {
       for (const r of g.regles) sortie.add(`${agent}|${r.type}|${r.motif}`);
       if (g.regles.length === 0) sortie.add(`${agent}|aucune|`);
@@ -223,7 +173,8 @@ export async function etapeRobotsDiff(d: DepsRobotsDiff): Promise<Alerte[]> {
     const cheminsPlan = urls.flatMap((u) => {
       try {
         const x = new URL(u);
-        return x.hostname === HOTE_PAR_DEFAUT ? [x.pathname] : [];
+        // Avec la requête : un `Disallow: /*?…` s'applique aussi aux adresses du plan.
+        return x.hostname === HOTE_PAR_DEFAUT ? [`${x.pathname}${x.search}`] : [];
       } catch {
         return [];
       }

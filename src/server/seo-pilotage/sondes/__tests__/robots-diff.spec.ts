@@ -28,6 +28,12 @@ describe("robots.txt — parseur et correspondance", () => {
     expect(cheminAutorise(g, "googlebot", "/fr")).toBe(true);
     expect(cheminAutorise(g, "autre", "/fr")).toBe(false);
   });
+  it("une ligne inconnue entre deux User-agent ne coupe pas le groupe (Crawl-delay)", () => {
+    const g = parserRobots(
+      "User-agent: Googlebot\nCrawl-delay: 1\nUser-agent: Bingbot\nDisallow: /fr/\n",
+    );
+    expect(cheminAutorise(g, "googlebot", "/fr/carrieres")).toBe(false);
+  });
   it("Disallow vide = aucune restriction", () => {
     expect(cheminAutorise(parserRobots("User-agent: *\nDisallow:\n"), "googlebot", "/fr")).toBe(
       true,
@@ -76,6 +82,10 @@ describe("alertes robots.txt (O1-r)", () => {
     expect(a.map((x) => x.cle)).toEqual(["robots-plan-bloque"]);
     expect(a[0]!.quoi).toContain("/fr/carrieres");
   });
+  it("ligne Sitemap retirée → « changé »", () => {
+    const sans = SAIN.replace("Sitemap: https://exemple.test/sitemap.xml\n", "");
+    expect(diffRobots(SAIN, sans).retirees).toEqual(["sitemap||https://exemple.test/sitemap.xml"]);
+  });
   it("lecture impossible → « illisible », jamais « changé »", () => {
     const a = alertesRobotsDiff({
       lecture: { etat: "illisible", motif: "réponse 503" },
@@ -122,6 +132,14 @@ describe("étape du passage quotidien", () => {
     const a = await etapeRobotsDiff(deps(f, { SEO_ROBOTS_DIFF_ENABLED: "true" }));
     expect(a).toHaveLength(1);
     expect(f.upsert).toHaveBeenCalledTimes(1);
+  });
+  it("la requête de l'adresse du plan compte : Disallow: /*?page= la bloque", async () => {
+    const f = fabrique(SAIN + "Disallow: /*?page=\n");
+    const a = await etapeRobotsDiff({
+      ...deps(f, { SEO_ROBOTS_DIFF_ENABLED: "true" }),
+      urlsPlan: async () => ["https://axion-ia.com/fr/blog?page=2"],
+    });
+    expect(a.map((x) => x.cle)).toContain("robots-plan-bloque");
   });
   it("5xx : alerte « illisible » et la référence n'est PAS écrasée", async () => {
     const f = fabrique("erreur", 503);
