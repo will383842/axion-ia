@@ -249,7 +249,10 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
     if (deps.prisma.contentGenConfig) {
       try {
         registre = await majRegistreDisparues(
-          deps.prisma as Parameters<typeof majRegistreDisparues>[0],
+          {
+            seoUrlConnue: deps.prisma.seoUrlConnue,
+            contentGenConfig: deps.prisma.contentGenConfig,
+          },
           { adressesPlan, jour },
         );
       } catch {

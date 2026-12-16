@@ -50,7 +50,10 @@ export type IssueRegistre =
       readonly total: number;
     };
 
-export type PrismaRegistre = Pick<PrismaClient, "seoUrlConnue" | "contentGenConfig">;
+export interface PrismaRegistre {
+  readonly seoUrlConnue: Pick<PrismaClient["seoUrlConnue"], "findMany">;
+  readonly contentGenConfig: Pick<PrismaClient["contentGenConfig"], "findUnique" | "upsert">;
+}
 
 const iso = (d: Date): string => d.toISOString().slice(0, 10);
 
