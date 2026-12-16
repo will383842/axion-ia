@@ -1251,3 +1251,16 @@
   font-weight: 400;
   letter-spacing: -0.01em;
 }
+
+/* #conditions est dans un <details> fermé : une ancre l'ouvre sans JavaScript. */
+.p27 .jia-repli:has(:target)::details-content {
+  content-visibility: visible;
+}
+/* Fil d'Ariane masqué au téléphone : visible dès qu'il reçoit le focus clavier. */
+.p27 .jia-hero .p27-fil:focus-within {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+}

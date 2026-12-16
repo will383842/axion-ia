@@ -87,14 +87,14 @@ export const H1 = {
 } as const;
 
 /** Une seule phrase, lue à voix haute et par les robots (`speakable` : `[data-en-bref]`). */
-export const EN_BREF = `La Journée IA, c’est Axion-IA.com dans vos locaux, partout en France, pour les entreprises, associations, collectivités et administrations : audit le matin, équipes formées l’après-midi. Elle coûte ${PRIX_HT}, remboursée si moins de ${SEUIL_HT} de gains identifiés par an.`;
+export const EN_BREF = `La Journée IA, c’est Axion-IA.com dans vos locaux, partout en France, pour les entreprises, associations, collectivités et administrations : audit le matin, équipes formées l’après-midi. Elle coûte ${PRIX_HT}, remboursée si moins de ${SEUIL_HT} de gains identifiés par an, sur demande écrite (conditions : CGV art. 47.10).`;
 
 export const PILIERS = [
   {
     id: "p1",
     icone: "j-euro",
-    gros: SEUIL_EUR,
-    court: "HT par an, sinon remboursée",
+    gros: `Au moins ${SEUIL_EUR}`,
+    court: "HT de gains identifiés par an, sinon remboursée",
     long: null,
     conditions: true,
   },
@@ -259,9 +259,12 @@ export const AVANT = {
     { libelle: "Vous signez", icone: null },
     { libelle: "Votre rapport", icone: "j-rapport" },
   ],
-  bas: { etiquette: `Moins de ${SEUIL_HT} par an`, texte: "Journée remboursée." },
+  bas: {
+    etiquette: `Moins de ${SEUIL_HT} de gains identifiés par an`,
+    texte: "Journée remboursée, sur demande écrite.",
+  },
   haut: {
-    etiquette: `${SEUIL_HT} par an ou plus`,
+    etiquette: `${SEUIL_HT} de gains identifiés par an ou plus`,
     texte: `Vous nous confiez une automatisation ou une intégration dans les ${DELAI_DEDUCTION_JOURS} jours ? Vos ${PRIX_HT} sont déduits.`,
   },
 } as const;
@@ -270,20 +273,20 @@ export const AVANT = {
 function exempleCalcul(): string {
   const gain =
     HEURES_EXEMPLE_SEMAINE * EXEMPLE_TYPE.semainesTravaillees * EXEMPLE_TYPE.tauxHoraireEur;
-  return `Exemple, pas le vôtre. Chiffres fictifs : ${HEURES_EXEMPLE_SEMAINE} h identifiées par semaine au total × ${EXEMPLE_TYPE.semainesTravaillees} semaines × ${EXEMPLE_TYPE.tauxHoraireEur} €/h = ${eur(gain)} par an, avant déduction des abonnements. Les vôtres sont dans votre rapport, tâche par tâche, abonnements déduits.`;
+  return `Exemple, pas le vôtre. Chiffres fictifs : ${HEURES_EXEMPLE_SEMAINE} h identifiées par semaine au total × ${EXEMPLE_TYPE.semainesTravaillees} semaines × ${EXEMPLE_TYPE.tauxHoraireEur} €/h = ${eur(gain)} HT par an, avant déduction des abonnements. Les vôtres sont dans votre rapport, tâche par tâche, abonnements déduits.`;
 }
 
 export const CONDITIONS = {
   resume: "Conditions",
   paragraphes: [
-    `Dans votre rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, nous chiffrons ce que votre entreprise peut gagner en 12 mois en appliquant le plan : pour chaque tâche retenue, les heures gagnées par semaine × ${EXEMPLE_TYPE.semainesTravaillees} semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n’est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT} %. Nous retirons seulement le coût des abonnements et licences des outils nécessaires.`,
+    `Dans votre rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, nous chiffrons ce que votre entreprise peut gagner sur une année pleine en appliquant le plan : pour chaque tâche retenue, les heures gagnées par semaine × ${EXEMPLE_TYPE.semainesTravaillees} semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n’est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT} %, sauf pour les heures de bénévoles d’une association, comptées au coût que vous déclarez. Nous retirons seulement le coût des abonnements et licences des outils nécessaires.`,
     exempleCalcul(),
     "Nous n’annonçons jamais un gain à l’avance.",
   ],
   simulateur: { href: "/fr/roi", libelle: "Calculez vos gains avec le simulateur" },
   regle: REGLE_REMBOURSEMENT.phrase,
   condition: CONDITION_GARANTIE,
-  etoile: `* Gains chiffrés dans votre rapport, non encaissés. Demande écrite dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport ; sans réponse de notre part sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours, votre demande de remboursement est acceptée ; un remboursement par entreprise ou par groupe.`,
+  etoile: `* Gains chiffrés dans votre rapport, non encaissés. Demande écrite dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport ; sans réponse de notre part sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours, votre demande de remboursement est acceptée ; une seule fois par entreprise et par groupe.`,
   deduction: `** ${remplacerJetons(DEDUCTION_JOURNEE_IA)}`,
   liens: [
     {
@@ -319,7 +322,7 @@ export const BRAS_DROIT = {
   alt: "Un espace de travail auquel s’ajoutent des briques, au fil du temps.",
   evolutif:
     "Une base mise à disposition de tous nos clients : de nouveaux outils s’y ajoutent au fil du temps.",
-  lien: { href: "/fr#bras-droit", libelle: "Découvrir le Bras droit IA" },
+  lien: { href: "/fr", libelle: "Découvrir le Bras droit IA" },
 } as const;
 
 // ── Qui vient chez vous (la carte est celle du site : membres publiés seulement) ────────────────────────────────────

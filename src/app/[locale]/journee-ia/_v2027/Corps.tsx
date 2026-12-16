@@ -149,14 +149,7 @@ export async function CorpsJourneeIA2027() {
                 <small aria-hidden="true">{PRIX_HERO.petit}</small>
               </p>
               <a className="jia-tampon" href="#conditions" aria-label={PRIX_HERO.tamponAlt}>
-                <Image
-                  src={`${BASE}/tampon.svg`}
-                  width={140}
-                  height={140}
-                  alt=""
-                  unoptimized
-                  priority
-                />
+                <Image src={`${BASE}/tampon.svg`} width={140} height={140} alt="" unoptimized />
               </a>
               <div className="jia-hero-act">
                 <BoutonAppel depuis="journee-ia-heros" />
@@ -441,6 +434,8 @@ export async function CorpsJourneeIA2027() {
                   avecListe={false}
                   jsonLd={false}
                   idListe="carte-journee-ia"
+                  outreMer={false}
+                  appelHref="/fr/appel?depuis=journee-ia-carte"
                 />
               </HubShell>
             </div>

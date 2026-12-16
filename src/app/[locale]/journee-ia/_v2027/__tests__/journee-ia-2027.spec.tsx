@@ -123,7 +123,7 @@ describe("rendu du corps", () => {
     expect(t).toContain("sur demande écrite");
     expect(t).toMatch(/sans réponse de notre part sous 15 jours/);
     expect(t).toMatch(/Demande écrite dans les 30 jours/);
-    expect(t).toMatch(/un remboursement par entreprise ou par groupe/);
+    expect(t).toMatch(/une seule fois par entreprise et par groupe/);
   });
 
   it("le Bras droit IA : la phrase validée, aucune fonction, aucun prix ni durée", async () => {
@@ -215,6 +215,18 @@ describe("rendu du corps", () => {
       expect(img, s).toBeDefined();
       expect(img, s).not.toMatch(/alt=""/);
     }
+  });
+});
+
+describe("classes et carte", () => {
+  it("classes composées bien séparées ; carte sans outre-mer et avec appel daté", async () => {
+    const html = await rendu();
+    expect(html).toContain("jia-chap jia-inv");
+    expect(html).toContain("jia-nd jia-sg");
+    expect(html).not.toMatch(/jia-chapjia|jia-ndjia/);
+    const src = lire("Corps.tsx");
+    expect(src).toContain("outreMer={false}");
+    expect(src).toContain("depuis=journee-ia-carte");
   });
 });
 

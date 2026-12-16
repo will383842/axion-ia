@@ -84,6 +84,14 @@ test.describe("Journée IA v2027, aperçu allumé", () => {
       );
       expect(deformees).toEqual([]);
 
+      // La feuille de la page est réellement chargée (une 404 sur le CSS passerait sinon inaperçue).
+      const feuille = await page.evaluate(() =>
+        [...document.styleSheets].some(
+          (s) => (s.href ?? "").includes("journee-ia.css") && s.cssRules.length > 0,
+        ),
+      );
+      expect(feuille).toBe(true);
+
       await axeSansErreur(page);
 
       // Chaque lien interne de <main> répond (200 ou redirection suivie).
