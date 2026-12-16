@@ -297,6 +297,7 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
       const f = fabrique({ env, apparences: relevé(new Date(MAINTENANT.getTime() - 3_600_000)) });
       const r = await tacheAlertes(f.deps);
       expect(r).toMatchObject({ issue: "fait" });
+      expect((r as { detectees: number }).detectees).toBeGreaterThanOrEqual(1);
     });
     it("donnée de plus de 48 h : silence", async () => {
       const f = fabrique({

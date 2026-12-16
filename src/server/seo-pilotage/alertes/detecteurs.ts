@@ -349,7 +349,7 @@ export function alertesApparences(valeur: ValeurApparences | null): Alerte[] {
     for (const x of c.lignes) if (x.date && (!dernier || x.date > dernier)) dernier = x.date;
     const finComplet = court.premierJourIncomplet
       ? ajouterJours(court.premierJourIncomplet, -1)
-      : dernier && dernier <= court.fin
+      : dernier && dernier > j3 && dernier <= court.fin
         ? dernier
         : j3;
     const debutRecents = ajouterJours(finComplet, -(JOURS_APPARENCES_RECENTS - 1));
