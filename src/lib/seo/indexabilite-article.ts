@@ -23,8 +23,13 @@ export const BARRIERE_NOTE_DEPUIS = new Date("2026-12-09T00:00:00.000Z");
  * V5-4 — date propre du volet RESSEMBLANCE (distincte de `BARRIERE_NOTE_DEPUIS`, déjà en ligne avec #3293) :
  * un article publié AVANT n'est jamais mis en noindex pour ressemblance, même s'il est publié après la date
  * de la note. Postérieure à la mise en ligne de V5-4 (créneau qui suit la fusion).
+ *
+ * ⚠️ Repoussée du 11/12 au 23/12/2026 00:00 UTC (reprise du 16/12) : le 11/12 était déjà dépassé, donc tout
+ * article publié depuis serait passé en noindex au déploiement si sa ressemblance dépasse 0,30 (règle
+ * « jamais de noindex sur un article déjà publié »). Si la fusion et la mise en ligne glissent au-delà
+ * du 23/12, REPOUSSER cette date dans la même PR AVANT de fusionner (lendemain du créneau de mise en ligne).
  */
-export const BARRIERE_RESSEMBLANCE_DEPUIS = new Date("2026-12-11T00:00:00.000Z");
+export const BARRIERE_RESSEMBLANCE_DEPUIS = new Date("2026-12-23T00:00:00.000Z");
 
 /** Plancher de qualité du plan blog (lot 9, audit 24/10/2026). */
 export const BLOG_SITEMAP_MIN_QUALITY_SCORE = 70;

@@ -7,6 +7,8 @@
  * plan ; un article publié AVANT n'est JAMAIS touché (décision ferme) ; une ressemblance non mesurée ne pénalise pas.
  * Le plan (requête) et la page (fonction) doivent dire la même chose.
  */
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -83,5 +85,23 @@ describe("V5-4 · ressemblance des nouveaux articles", () => {
     expect(ress).toContainEqual({ publishedAt: { lt: BARRIERE_RESSEMBLANCE_DEPUIS } });
     expect(ress).toContainEqual({ plagiarismScore: null });
     expect(ress).toContainEqual({ plagiarismScore: { lte: BARRIERE_RESSEMBLANCE_MAX } });
+  });
+});
+
+describe("V5-4 : jamais de noindex sur un article déjà publié", () => {
+  it("la barrière est postérieure à la reprise du 16/12/2026 (jamais déjà dépassée à la mise en ligne)", () => {
+    expect(BARRIERE_RESSEMBLANCE_DEPUIS.getTime()).toBeGreaterThanOrEqual(
+      Date.parse("2026-12-17T00:00:00.000Z"),
+    );
+  });
+  it("le rafraîchissement d'un article (update) ne recopie pas plagiarismScore : la première publication fait foi", () => {
+    const src = readFileSync("src/server/queue/workers/content-publish-worker.ts", "utf8");
+    const debut = src.indexOf("await tx.article.update({");
+    const fin = src.indexOf(": await tx.article.create({");
+    expect(debut).toBeGreaterThan(0);
+    expect(fin).toBeGreaterThan(debut);
+    expect(src.slice(debut, fin)).not.toMatch(/plagiarismScore\s*:/);
+    // la création, elle, l'écrit une fois
+    expect(src.slice(fin, fin + 6000)).toMatch(/plagiarismScore/);
   });
 });
