@@ -13,6 +13,12 @@
 
 import { prisma } from "@/lib/prisma";
 
+import {
+  apresDateCroissante,
+  demanderPageConsole,
+  secretCurseurConsole,
+} from "@/lib/admin/curseur-console";
+import { construirePage, type PageCurseur, type RequetePage } from "@/lib/admin/liste-curseur";
 import { alerteInterne } from "./alerte-interne";
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { argentEnJeu } from "./retrait";
@@ -230,13 +236,41 @@ export async function controlerRegistreApporteurs(maintenant: Date): Promise<num
 
 /** Pour la page console : les apporteurs dont l'état n'est pas `active`. */
 export async function listerRegistreEnDefaut(): Promise<LigneControle[]> {
+  const { requete } = demanderPageConsole(undefined);
+  return (await listerRegistreEnDefautPage(requete)).lignes;
+}
+
+/** Une page du registre en défaut (IMP-20c) : curseur sur `(etatDepuis, apporteurId)`, la page dit s'il y a une suite. */
+export async function listerRegistreEnDefautPage(
+  requete: RequetePage,
+): Promise<PageCurseur<LigneControle>> {
   try {
-    return (await prisma.apporteurControleRegistre.findMany({
-      where: { etat: { not: "active" } },
-      orderBy: { etatDepuis: "asc" },
+    const apres = apresDateCroissante("etatDepuis", requete.apres, "apporteurId");
+    const lues = (await prisma.apporteurControleRegistre.findMany({
+      where: apres
+        ? { AND: [{ etat: { not: "active" } }, { OR: apres }] }
+        : { etat: { not: "active" } },
+      orderBy: [{ etatDepuis: "asc" }, { apporteurId: "asc" }],
+      take: requete.take,
     })) as LigneControle[];
+    return construirePage(
+      lues,
+      requete,
+      (l) => ({ cle: l.etatDepuis.getTime(), id: l.apporteurId }),
+      secretCurseurConsole(),
+    );
   } catch (err) {
-    if (tableAbsente(err)) return [];
+    if (tableAbsente(err)) return { lignes: [], suite: false, curseurSuivant: null };
+    throw err;
+  }
+}
+
+/** Nombre total d'apporteurs en défaut (pour dire « N sur M »). */
+export async function compterRegistreEnDefaut(): Promise<number> {
+  try {
+    return await prisma.apporteurControleRegistre.count({ where: { etat: { not: "active" } } });
+  } catch (err) {
+    if (tableAbsente(err)) return 0;
     throw err;
   }
 }

@@ -13,7 +13,7 @@
 
 // ⚠️ Atteint par le WORKER (passage quotidien, tsx hors Next) : aucun `server-only` ici.
 
-import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
+import { paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
   LIBELLE_PRIME_PAR_DEFAUT,
@@ -793,12 +793,17 @@ export async function lireCommissions(
   const numero = new Map(factures.map((f) => [f.id, f.numero]));
   const paye = new Map(factures.map((f) => [f.id, f.paidAt]));
   // Une seule source pour l'échéance de 30 jours : le paiement intégral de la commande.
-  const integral = new Map<string, Date | null>();
-  for (const l of lignes) {
-    if (estPrimeChallenge(l)) continue;
-    if (l.statut !== "due" || !l.autofactureNumero || integral.has(l.factureId)) continue;
-    integral.set(l.factureId, await paiementIntegralLe([l.factureId]));
-  }
+  // IMP-20b : UNE lecture pour toute la page (c'était une requête par ligne : N+1).
+  const aIntegrer = [
+    ...new Set(
+      lignes
+        .filter((l) => !estPrimeChallenge(l) && l.statut === "due" && l.autofactureNumero)
+        .map((l) => l.factureId),
+    ),
+  ];
+  const integral = aIntegrer.length
+    ? await paiementsIntegrauxParFacture(aIntegrer)
+    : new Map<string, Date | null>();
   return lignes.map((l) => ({
     id: l.id,
     apporteurId: l.apporteurId,
