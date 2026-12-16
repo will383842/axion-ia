@@ -108,6 +108,7 @@ describe("worker seo-pilotage", () => {
       "sondeur-robots",
       "alertes",
       "etalonnage-marque",
+      "echantillon-familles",
     ]) {
       expect(await runSeoPilotageJob(job(t))).toEqual({
         issue: "saute",

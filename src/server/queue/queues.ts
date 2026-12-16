@@ -30,6 +30,7 @@ import {
   PATTERN_SEO_META_STATIQUES,
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_APPARENCES,
+  PATTERN_SEO_ECHANTILLON_FAMILLES,
   PATTERN_SEO_ETALONNAGE_MARQUE,
   PATTERN_SEO_HOTE,
   PATTERN_SEO_TENDANCES,
@@ -2145,6 +2146,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "etalonnage-marque",
         pattern: PATTERN_SEO_ETALONNAGE_MARQUE,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // P-dc-7 : à la FIN (un ancien worker ignore le nom). Éteint par `INSPECTION_FAMILLES_ENABLED`.
+      {
+        tache: "echantillon-familles",
+        pattern: PATTERN_SEO_ECHANTILLON_FAMILLES,
         tz: FUSEAU_SEO_PILOTAGE,
       },
     ] as const;
