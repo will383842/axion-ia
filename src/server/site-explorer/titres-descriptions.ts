@@ -123,7 +123,38 @@ const MOTS_OUTILS: ReadonlySet<string> = new Set([
   "from",
 ]);
 
-const propre = (s: string | null): string => (s ?? "").replace(/\s+/g, " ").trim();
+/** Entités nommées les plus courantes ; les numériques (`&#x27;`, `&#39;`) sont décodées à part. */
+const ENTITES: Readonly<Record<string, string>> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+};
+
+/**
+ * Texte servi tel que l'inspecteur l'a relevé dans le HTML BRUT (`site-route-inspector-worker.ts`) :
+ * les entités ne sont pas décodées. React écrit `l&#x27;IA` pour « l'IA » : sans décodage, chaque
+ * apostrophe compterait 6 caractères et gonflerait la longueur du titre.
+ */
+export function decoderEntites(s: string): string {
+  return s.replace(/&(#[0-9]+|#x[0-9a-f]+|[a-z]+);/gi, (tout, corps: string) => {
+    if (corps[0] === "#") {
+      const n =
+        corps[1] === "x" || corps[1] === "X"
+          ? parseInt(corps.slice(2), 16)
+          : parseInt(corps.slice(1), 10);
+      return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : tout;
+    }
+    return ENTITES[corps.toLowerCase()] ?? tout;
+  });
+}
+
+const propre = (s: string | null): string =>
+  decoderEntites(s ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
 const longueur = (s: string): number => [...s].length;
 
 /** Mots d'un texte, en minuscules, accents retirés (« Lyon » et « lyon » sont le même mot). */
@@ -151,10 +182,16 @@ export function estBourre(texte: string | null): boolean {
 /**
  * Année périmée : une année (2000-2099) strictement antérieure à `annee` dans le titre. Une plage qui
  * se termine sur l'année en cours ou après (« 2025-2027 ») n'est pas périmée.
+ * Un NUMÉRO de texte n'est pas une année : « Règlement 2016/679 », « loi n° 2018-771 » (suivi d'un
+ * numéro qui n'est pas une année), « ISO/IEC 42001:2023 » (précédé d'un numéro de norme).
  */
 export function anneePerimee(titre: string | null, annee: number): boolean {
-  const ans = [...propre(titre).matchAll(/(?<![0-9])(20[0-9]{2})(?![0-9])/g)].map((m) =>
-    Number(m[1]),
+  const ans = [
+    ...propre(titre).matchAll(/(?<![0-9]|[0-9][:/.])(20[0-9]{2})(?![0-9])(?:[-/–]([0-9]+))?/g),
+  ].flatMap((m) =>
+    m[2] !== undefined && !/^20[0-9]{2}$/.test(m[2])
+      ? []
+      : [Number(m[1]), ...(m[2] !== undefined ? [Number(m[2])] : [])],
   );
   if (ans.length === 0) return false;
   return Math.max(...ans) < annee;
@@ -281,6 +318,18 @@ export function analyserTitresDescriptions(
 
 /** Clé `ContentGenConfig` de l'instantané (pas de migration : même table que les autres relevés). */
 export const CLE_TITRES_DESCRIPTIONS = "seo:titres-descriptions";
+/** Au-delà, l'instantané (relevé chaque jour) ne dit plus rien de l'état actuel : il n'est pas lu. */
+export const FRAICHEUR_ETAT_TITRES_JOURS = 3;
+
+/** Vrai si l'instantané a été calculé il y a au plus `FRAICHEUR_ETAT_TITRES_JOURS` jours. */
+export function etatTitresFrais(
+  e: Pick<EtatTitresDescriptions, "calculeLe">,
+  maintenant: Date,
+): boolean {
+  const t = Date.parse(e.calculeLe);
+  const age = maintenant.getTime() - t;
+  return Number.isFinite(t) && age >= 0 && age <= FRAICHEUR_ETAT_TITRES_JOURS * 86_400_000;
+}
 
 /** Relecture défensive de l'instantané : `null` si absent ou d'une forme inconnue (jamais deviné). */
 export function lireEtatTitres(v: unknown): EtatTitresDescriptions | null {

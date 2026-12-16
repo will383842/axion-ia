@@ -3,6 +3,8 @@ import { describe, it, expect } from "vitest";
 import {
   analyserTitresDescriptions,
   anneePerimee,
+  decoderEntites,
+  etatTitresFrais,
   CLE_TITRES_DESCRIPTIONS,
   estBourre,
   lireEtatTitres,
@@ -68,6 +70,14 @@ describe("anneePerimee et estBourre", () => {
     expect(anneePerimee("Modèle 12025 ou réf 20251", 2026)).toBe(false);
     expect(anneePerimee(null, 2026)).toBe(false);
   });
+  it("un numéro de texte n'est pas une année (règlement, loi, norme) ; une plage reste une année", () => {
+    expect(anneePerimee("Règlement (UE) 2016/679 expliqué simplement", 2026)).toBe(false);
+    expect(anneePerimee("Règlement (UE) 2024/1689 : ce qui change", 2026)).toBe(false);
+    expect(anneePerimee("Loi n° 2018-771 et formation inventée", 2026)).toBe(false);
+    expect(anneePerimee("Norme ISO/IEC 42001:2023 en pratique", 2026)).toBe(false);
+    expect(anneePerimee("Bilan 2024/2025 d'un projet inventé", 2026)).toBe(true);
+    expect(anneePerimee("Calendrier 2025–2027 inventé", 2026)).toBe(false);
+  });
   it("même mot répété 3 fois (accents et casse ignorés) → bourrage ; mots outils ignorés", () => {
     expect(estBourre("Formation IA, formation Lyon, FORMATION pas chère")).toBe(true);
     expect(estBourre("Éligible, eligible et éligible")).toBe(true);
@@ -125,10 +135,34 @@ describe("analyserTitresDescriptions", () => {
     expect(e.gabarits[0]!.exemples).toHaveLength(5);
   });
 
+  it("entités HTML décodées avant de compter (titre relevé dans le HTML brut)", () => {
+    expect(decoderEntites("L&#x27;IA d&#39;un &quot;outil&quot; &amp; co&nbsp;!")).toBe(
+      "L'IA d'un \"outil\" & co !",
+    );
+    expect(decoderEntites("&inconnue; &#0; &#xFFFFFFF;")).toBe("&inconnue; &#0; &#xFFFFFFF;");
+    // 57 caractères lus : sous la borne de 65. Brut, les 5 apostrophes en `&#x27;` en font 82.
+    const titre =
+      "L&#x27;IA d&#x27;entreprise : l&#x27;atelier d&#x27;un jour à l&#x27;essai inventé";
+    expect(decoderEntites(titre)).toHaveLength(57);
+    const e = analyserTitresDescriptions([page("ent", { titre })], VIDE, NOW);
+    expect(e.familles["contenu"]!.defauts).toEqual({});
+  });
+
   it("page saine → aucun défaut", () => {
     const e = analyserTitresDescriptions([page("ok")], VIDE, NOW);
     expect(e.familles["contenu"]!.defauts).toEqual({});
     expect(e.gabarits).toEqual([]);
+  });
+
+  it("instantané frais jusqu'à 3 jours ; périmé, futur ou date illisible → non", () => {
+    const calcule = (h: number) => ({
+      calculeLe: new Date(NOW.getTime() - h * 3_600_000).toISOString(),
+    });
+    expect(etatTitresFrais(calcule(1), NOW)).toBe(true);
+    expect(etatTitresFrais(calcule(72), NOW)).toBe(true);
+    expect(etatTitresFrais(calcule(73), NOW)).toBe(false);
+    expect(etatTitresFrais(calcule(-2), NOW)).toBe(false);
+    expect(etatTitresFrais({ calculeLe: "x" }, NOW)).toBe(false);
   });
 
   it("aller-retour JSON : lireEtatTitres relit l'instantané ; forme inconnue → null", () => {

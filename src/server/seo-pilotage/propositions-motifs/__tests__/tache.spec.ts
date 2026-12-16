@@ -104,6 +104,34 @@ describe("tachePropositionsMotifs", () => {
     expect(l.semaine.toISOString().slice(0, 10)).toBe("2026-12-14");
   });
 
+  it("R10 : gabarits de titre proposés seulement si l'instantané est frais (≤ 3 jours)", async () => {
+    const instantane = (joursAvant: number) => ({
+      version: 1,
+      calculeLe: new Date(NOW.getTime() - joursAvant * 86_400_000).toISOString(),
+      annee: 2026,
+      pagesAnalysees: 6,
+      familles: {},
+      gabarits: [
+        {
+          famille: "villes",
+          gabarit: "/fr/gabarit-invente/[ville]",
+          modele: "Formation inventée à … | Exemple",
+          pages: 6,
+          exemples: ["/fr/gabarit-invente/brissac"],
+        },
+      ],
+    });
+    const titres = async (joursAvant: number) => {
+      const f = faux([]);
+      f.prisma.contentGenConfig.findUnique = async () =>
+        ({ value: instantane(joursAvant) }) as never;
+      await tachePropositionsMotifs({ prisma: f.prisma as never, env: ENV, maintenant: () => NOW });
+      return f.lignes.map((l) => l.cible);
+    };
+    expect(await titres(1)).toEqual(["reecrire_titres:/fr/gabarit-invente/[ville]"]);
+    expect(await titres(10)).toEqual([]);
+  });
+
   it("une décision humaine survit au recalcul (l'état n'est jamais réécrit)", async () => {
     const f = faux([ligne("/fr/faq/a")]);
     const d = { prisma: f.prisma as never, env: ENV, maintenant: () => NOW };

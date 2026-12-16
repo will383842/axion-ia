@@ -13,6 +13,7 @@ import { CLE_CONFIG_COHERENCE, type EtatCoherence } from "../coherence-plan/tach
 import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
 import {
   CLE_TITRES_DESCRIPTIONS,
+  etatTitresFrais,
   lireEtatTitres,
 } from "@/server/site-explorer/titres-descriptions";
 import { LIBELLES_CAUSE, RECETTES } from "../diagnostic/recettes";
@@ -173,10 +174,12 @@ export async function tachePropositionsMotifs(
       (await prisma.contentGenConfig.findUnique({ where: { key: CLE_TITRES_DESCRIPTIONS } }))
         ?.value ?? null,
     );
+    // Instantané périmé (worker arrêté, interrupteur éteint) : pas de proposition sur un état ancien.
+    const titresFrais = titres && etatTitresFrais(titres, maintenant) ? titres : null;
     const propositions = [
       ...proposerCorrections(adresses, ctx),
       ...proposerReecrituresTitres(
-        titres?.gabarits ?? [],
+        titresFrais?.gabarits ?? [],
         LIBELLES_CAUSE.titre_gabarit,
         RECETTES.titre_gabarit.etapes,
       ),
