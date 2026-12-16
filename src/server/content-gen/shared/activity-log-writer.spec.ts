@@ -192,3 +192,31 @@ describe("ecrireJournalActivite — le chemin du système", () => {
     erreur.mockRestore();
   });
 });
+
+describe("ecrireJournalActivite — cible qui n'est pas un UUID (cuid de la file de relecture)", () => {
+  it("n'écrit pas le cuid dans target_id (colonne uuid) : il part dans changes.cibleId", async () => {
+    await ecrireJournalActivite(
+      { adminUserId: ADMIN },
+      {
+        action: "content-gen.review.approve",
+        targetType: "ReviewQueue",
+        targetId: "cmj1x2y3z0000abcdefghijkl",
+        changes: { transition: "pending→approved" },
+      },
+    );
+    expect(dernier().targetId).toBeNull();
+    expect(dernier().changes).toEqual({
+      transition: "pending→approved",
+      cibleId: "cmj1x2y3z0000abcdefghijkl",
+    });
+  });
+
+  it("garde un UUID tel quel, et ne touche pas `changes`", async () => {
+    await ecrireJournalActivite(
+      { adminUserId: ADMIN },
+      { action: "a", targetType: "Article", targetId: CIBLE, changes: { x: 1 } },
+    );
+    expect(dernier().targetId).toBe(CIBLE);
+    expect(dernier().changes).toEqual({ x: 1 });
+  });
+});
