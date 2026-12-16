@@ -341,8 +341,8 @@ export async function passageLiens(deps: {
   const t0 = maintenant();
   const { lot, curseurSuivant } = lotSuivant(plan, etat.curseur, deps.taille);
   const pages: Record<string, PageVue> = { ...etat.pages };
-  const illisiblesSet = new Set(etat.illisibles);
   const echecs: string[] = [];
+  const relues = new Set<string>(); // pages du lot lues avec succès : redevenues lisibles
   for (const chemin of lot) {
     const lecture = await lire(deps.lirePage, chemin);
     if (!lecture) {
@@ -354,8 +354,9 @@ export async function passageLiens(deps: {
       statut: lecture.statut,
       cibles: [...new Set(lecture.liens)],
     };
-    illisiblesSet.delete(chemin);
+    relues.add(chemin);
   }
+  const illisiblesSet = new Set(etat.illisibles.filter((c) => !relues.has(c)));
 
   // Trop d'échecs : le lot est retenté, le curseur ne bouge pas (sauf après LOTS_ECHEC_MAX essais).
   const lotRetente =
