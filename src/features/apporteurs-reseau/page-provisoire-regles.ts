@@ -15,6 +15,7 @@
  */
 import {
   duDepartement,
+  localiserDansDepartement,
   NOMS_DEPARTEMENTS,
   nomDepartementSansArticle,
 } from "@/lib/equipe/departements";
@@ -201,6 +202,18 @@ export function lieuAffiche(l: LieuProvisoire): string | null {
 }
 
 /**
+ * Le lieu précédé de sa préposition : « à Annecy (Haute-Savoie) » avec la ville, « dans le Rhône », « à Paris »
+ * avec le département seul (jamais « à Rhône », recette 3823 D5) ; `null` si aucun lieu n'est connu.
+ */
+export function lieuAvecPreposition(l: LieuProvisoire): string | null {
+  const endroit = lieuAffiche(l);
+  if (!endroit) return null;
+  const ville = l.ville?.trim() ?? "";
+  if (l.afficherVille && ville) return `à ${endroit}`;
+  return localiserDansDepartement(l.codeDepartement) ?? `à ${endroit}`;
+}
+
+/**
  * Textes de la page provisoire. Seulement des FAITS tirés des données réelles (date d'arrivée, lien vers la page du
  * département, collaborateurs proches) : aucune phrase inventée sur la personne, aucun mot « provisoire » (D6),
  * aucun vocabulaire d'indépendance (`garde-independance`).
@@ -211,8 +224,9 @@ export function gabaritProvisoire(
 ): GabaritProvisoire {
   const prenom = lieu.prenom.trim();
   const endroit = lieuAffiche(lieu);
+  const ou = lieuAvecPreposition(lieu);
   const arrivee = moisEtAnnee(contexte.signeAt);
-  const titre = endroit ? `${prenom}, à ${endroit} · Axion-IA.com` : `${prenom} · Axion-IA.com`;
+  const titre = ou ? `${prenom}, ${ou} · Axion-IA.com` : `${prenom} · Axion-IA.com`;
   const blocs: BlocProvisoire[] = [{ id: "arrivee", texte: `Arrivé(e) en ${arrivee}.` }];
   if (contexte.urlDepartement) {
     const dep = duDepartement(lieu.codeDepartement);
@@ -232,9 +246,9 @@ export function gabaritProvisoire(
     gabarit: GABARIT_PROVISOIRE,
     lieuAffiche: endroit ?? "",
     titre,
-    h1: endroit ? `${prenom}, à ${endroit}` : prenom,
-    description: endroit
-      ? `${prenom}, à ${endroit}, a rejoint Axion-IA.com en ${arrivee}. Écrivez : l'équipe Axion-IA.com vous répond.`
+    h1: ou ? `${prenom}, ${ou}` : prenom,
+    description: ou
+      ? `${prenom}, ${ou}, a rejoint Axion-IA.com en ${arrivee}. Écrivez : l'équipe Axion-IA.com vous répond.`
       : `${prenom} a rejoint Axion-IA.com en ${arrivee}. Écrivez : l'équipe Axion-IA.com vous répond.`,
     robots: "noindex, follow",
     blocs,

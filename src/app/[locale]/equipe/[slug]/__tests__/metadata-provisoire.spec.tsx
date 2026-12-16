@@ -53,12 +53,12 @@ const PROVISOIRE = {
 beforeEach(() => vi.clearAllMocks());
 
 describe("generateMetadata : page provisoire (D5)", () => {
-  it("noindex, follow ; canonique sur elle-même ; titre « Prénom, à Lieu · Axion-IA.com »", async () => {
+  it("noindex, follow ; canonique sur elle-même ; titre « Prénom, dans le département · Axion-IA.com » (D5)", async () => {
     resoudre.mockResolvedValue(PROVISOIRE);
     const m = await generateMetadata({ params: params("marie-isere") });
     expect(m.robots).toEqual({ index: false, follow: true });
     expect(m.alternates?.canonical).toBe("https://axion-ia.com/fr/equipe/marie-isere");
-    expect(m.title).toEqual({ absolute: "Marie, à Isère · Axion-IA.com" });
+    expect(m.title).toEqual({ absolute: "Marie, dans l'Isère · Axion-IA.com" });
     expect(String(m.description)).not.toMatch(/provisoire/i);
   });
 });
