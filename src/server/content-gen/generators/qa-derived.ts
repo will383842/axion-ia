@@ -32,6 +32,7 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput, escapeSlugInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -160,6 +161,8 @@ export const qaDerivedGenerator: Generator = {
     // 2. Quality loop (max 2 passes pour Q/R — anti-thin HCU clé ici)
     let iteration = 0;
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : dernière sortie restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastOutput = "";
     type QaDerivedParsed = {
       title: string;
@@ -203,18 +206,24 @@ ${sectionChiffresVerifies()}
         SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
       );
 
-      const llmResult = await routerGenerate({
-        jobId: input.jobId,
-        contentType: "qa_derived",
-        role: "text",
-        blogClaudeRole: "court",
-        systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
-        userPrompt,
-        maxTokens: 2048,
-        temperature: iteration === 0 ? 0.65 : 0.5,
-      });
+      const llmResult = await generateAvecRelance(
+        routerGenerate,
+        {
+          jobId: input.jobId,
+          contentType: "qa_derived",
+          role: "text",
+          blogClaudeRole: "court",
+          systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
+          userPrompt,
+          maxTokens: 2048,
+          temperature: iteration === 0 ? 0.65 : 0.5,
+        },
+        { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+      );
 
       accumulatedCostUsd += llmResult.costUsd;
+
+      sortieTronquee = llmResult.tronque === true;
       lastTokensInput = llmResult.tokensInput;
       lastTokensOutput = llmResult.tokensOutput;
       lastCitations = llmResult.citations ?? [];
@@ -385,6 +394,7 @@ ${sectionChiffresVerifies()}
       wordCount,
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       totalCostUsd: accumulatedCostUsd,
       citations: lastCitations,
       promptHash: lastPromptHash,

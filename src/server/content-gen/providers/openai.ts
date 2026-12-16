@@ -302,6 +302,7 @@ export const openaiProvider: IProvider = {
       costUsd,
       durationMs,
       contentFilterTriggered: false,
+      ...(truncatedByLength ? { tronque: true } : {}),
     };
   },
 

@@ -51,6 +51,7 @@ import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { checkRssSimilarity } from "../quality/plagiarism";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
@@ -183,6 +184,8 @@ export const blogFromRssGenerator: Generator = {
     // 2. Quality loop
     let iteration = 0;
     let accumulatedCostUsd = 0;
+    // Lot CG-L23 : dernière sortie restée coupée après relances → relecture humaine.
+    let sortieTronquee = false;
     let lastOutput = "";
     type BlogFromRssParsed = {
       title: string;
@@ -237,21 +240,27 @@ ${sectionChiffresVerifies()}
         effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent) + userPrompt,
       );
 
-      const llmResult = await routerGenerate({
-        jobId: input.jobId,
-        contentType: "blog_from_rss",
-        role: "text",
-        blogClaudeRole: "ecriture",
-        systemPrompt: effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent),
-        userPrompt,
-        // 6 à 8 questions de FAQ : un budget trop court tronque le JSON.
-        maxTokens:
-          input.templateOverride?.maxTokens ??
-          (interrupteurBlogClaude() ? MAX_TOKENS_RSS_CLAUDE : 4096),
-        temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.7 : 0.5),
-      });
+      const llmResult = await generateAvecRelance(
+        routerGenerate,
+        {
+          jobId: input.jobId,
+          contentType: "blog_from_rss",
+          role: "text",
+          blogClaudeRole: "ecriture",
+          systemPrompt: effectiveSystem + getIntentPromptAddendum(input.targetSearchIntent),
+          userPrompt,
+          // 6 à 8 questions de FAQ : un budget trop court tronque le JSON.
+          maxTokens:
+            input.templateOverride?.maxTokens ??
+            (interrupteurBlogClaude() ? MAX_TOKENS_RSS_CLAUDE : 4096),
+          temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.7 : 0.5),
+        },
+        { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+      );
 
       accumulatedCostUsd += llmResult.costUsd;
+
+      sortieTronquee = llmResult.tronque === true;
       lastTokensInput = llmResult.tokensInput;
       lastTokensOutput = llmResult.tokensOutput;
       lastCitations = llmResult.citations ?? [];
@@ -521,6 +530,7 @@ ${sectionChiffresVerifies()}
       wordCount,
       readingTimeMinutes,
       totalTokens: lastTokensInput + lastTokensOutput,
+      ...(sortieTronquee ? { sortieTronquee: true } : {}),
       totalCostUsd: accumulatedCostUsd,
       citations: lastCitations,
       promptHash: lastPromptHash,
