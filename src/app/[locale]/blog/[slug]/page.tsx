@@ -73,6 +73,7 @@ import { buildToc } from "@/lib/knowledge/article-enrich";
 import {
   chapoDeRepli,
   compterMotsTexte,
+  texteDuCorps,
   unSeulBlocSources,
 } from "@/server/content-gen/shared/sources-et-chapo";
 // H3 (audit grounding 2026-06-05) — résout les tokens prix {{price:...}} au
@@ -118,7 +119,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       const tombstone = await findArticleTombstone(slug);
       if (tombstone) {
         return {
-          title: `${tombstone.title} · Ressource retirée · Axion-IA.com`,
+          // La marque « · Axion-IA.com » est ajoutée par le gabarit du layout : ne pas l'écrire ici.
+          title: `${tombstone.title} · Ressource retirée`,
           robots: { index: false, follow: false },
         };
       }
@@ -147,6 +149,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: view.metaTitle ?? view.title,
     description: articleDescription,
     ogType: "article", // VIS-05/SEO-05
+    // Autodécouverte du flux RSS du blog (comme /actualites) : <link rel="alternate" type="application/rss+xml">.
+    rssFeed: `${SITE_URL}/fr/blog/feed.xml`,
     // D2 (VIS-08) — utilise la hero réelle comme og:image quand dispo (au lieu
     // de la carte /api/og générique) pour les partages sociaux + previews LLM.
     //
@@ -210,7 +214,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function deriveTldr(excerpt: string | null | undefined, body: string): string | null {
   const trimmed = (excerpt ?? "").trim();
   if (trimmed.length > 0) return trimmed;
-  const sentences = body
+  const sentences = texteDuCorps(body)
     .trim()
     .split(/(?<=[.!?])\s+(?=[A-ZÀÉÈÔÎÊ])/)
     .filter((s) => s.length > 0)
