@@ -1,0 +1,32 @@
+/**
+ * P-obs-5 : l'image GHCR est PUBLIQUE — le jeton Sentry de build ne doit jamais
+ * y entrer par ARG, ENV ou build-arg ; seulement par secret BuildKit.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const lire = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
+const dockerfile = lire("Dockerfile");
+const sansCommentaires = dockerfile
+  .split("\n")
+  .filter((l) => !l.trim().startsWith("#"))
+  .join("\n");
+
+describe("jeton Sentry de build", () => {
+  it("le Dockerfile ne déclare ni ARG ni ENV SENTRY_AUTH_TOKEN", () => {
+    expect(sansCommentaires).not.toMatch(/^\s*(ARG|ENV)\s+SENTRY_AUTH_TOKEN/m);
+  });
+  it("il n'arrive que par secret BuildKit sur l'étape build", () => {
+    expect(sansCommentaires).toContain("--mount=type=secret,id=sentry_auth_token");
+    expect(sansCommentaires).toContain("/run/secrets/sentry_auth_token");
+  });
+  it("le runner porte SENTRY_RELEASE issu de BUILD_SHA", () => {
+    expect(sansCommentaires).toMatch(/^ENV SENTRY_RELEASE=\$\{BUILD_SHA\}/m);
+  });
+  it("le workflow le passe en secrets:, jamais en build-args", () => {
+    const wf = lire(".github/workflows/deploy-coolify.yml");
+    expect(wf).toContain("sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}");
+    expect(wf).not.toMatch(/^\s*SENTRY_AUTH_TOKEN=/m);
+  });
+});

@@ -443,6 +443,7 @@ jobs:
           # une clé par build = comportement actuel). Voir Dockerfile RUN build.
           secrets: |
             server_actions_key=${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
+            sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           # Cache de layers Docker en REGISTRY (GHCR) — ré-activé 2026-06-22.
           #
           # Historique : `cache-to type=gha` (inline) construisait un gros tarball

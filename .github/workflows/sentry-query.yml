@@ -15,9 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'list-recent | issue-detail | event-detail | issues-by-tag'
+        description: "list-recent | issue-detail | event-detail | issues-by-tag"
         required: true
-        default: 'list-recent'
+        default: "list-recent"
         type: choice
         options:
           - list-recent
@@ -25,25 +25,25 @@ on:
           - event-detail
           - issues-by-tag
       issue_id:
-        description: 'Sentry issue ID (numeric, requis pour issue-detail / event-detail)'
+        description: "Sentry issue ID (numeric, requis pour issue-detail / event-detail)"
         required: false
-        default: ''
+        default: ""
         type: string
       query:
         description: 'Query string Sentry (ex: "tags[route]:admin" pour issues-by-tag)'
         required: false
-        default: ''
+        default: ""
         type: string
       stats_period:
-        description: 'Période (24h, 7d, 14d, 30d)'
+        description: "Période (24h, 7d, 14d, 30d)"
         required: false
-        default: '24h'
+        default: "24h"
         type: choice
         options:
-          - '24h'
-          - '7d'
-          - '14d'
-          - '30d'
+          - "24h"
+          - "7d"
+          - "14d"
+          - "30d"
 
 permissions:
   contents: read
@@ -55,17 +55,22 @@ jobs:
     steps:
       - name: Validate secrets
         env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG_SLUG }}
         run: |
-          if [ -z "${SENTRY_AUTH_TOKEN:-}" ]; then
-            echo "::error::Missing SENTRY_AUTH_TOKEN secret. Run: gh secret set SENTRY_AUTH_TOKEN"
+          if [ -z "${SENTRY_READ_TOKEN:-}" ]; then
+            echo "::error::Missing SENTRY_READ_TOKEN secret (jeton de lecture, distinct du jeton de build)."
             exit 1
           fi
-          echo "Token OK ($(echo -n $SENTRY_AUTH_TOKEN | wc -c) chars)"
+          if [ -z "${SENTRY_ORG:-}" ]; then
+            echo "::error::Missing SENTRY_ORG_SLUG secret (organisation non configurée)."
+            exit 1
+          fi
+          echo "Token OK"
 
       - name: Sentry query
         env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG_SLUG }}
           ACTION: ${{ inputs.action }}
           ISSUE_ID: ${{ inputs.issue_id }}
@@ -73,10 +78,10 @@ jobs:
           STATS_PERIOD: ${{ inputs.stats_period }}
         run: |
           set -euo pipefail
-          ORG="${SENTRY_ORG:-world-expat}"
+          ORG="${SENTRY_ORG:?SENTRY_ORG_SLUG manquant}"
           PROJECT="axion-ia"
           BASE="https://sentry.io/api/0"
-          AUTH="Authorization: Bearer ${SENTRY_AUTH_TOKEN}"
+          AUTH="Authorization: Bearer ${SENTRY_READ_TOKEN}"
 
           case "$ACTION" in
             list-recent)

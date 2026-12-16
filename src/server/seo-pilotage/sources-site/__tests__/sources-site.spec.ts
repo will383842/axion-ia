@@ -93,10 +93,24 @@ describe("Sentry", () => {
     expect(appel).not.toHaveBeenCalled();
   });
   it("refus → indisponible", async () => {
-    const r = await lireSentry(new Set(), { SENTRY_AUTH_TOKEN: "t" }, async () =>
-      reponse({}, false),
+    const r = await lireSentry(
+      new Set(),
+      { SENTRY_READ_TOKEN: "t", SENTRY_ORG_SLUG: "o" },
+      async () => reponse({}, false),
     );
     expect(r.statut).toBe("indisponible");
+  });
+  it("seul SENTRY_AUTH_TOKEN (jeton de build) → indisponible, sans appel", async () => {
+    const appel = vi.fn();
+    const r = await lireSentry(new Set(), { SENTRY_AUTH_TOKEN: "t", SENTRY_ORG_SLUG: "o" }, appel);
+    expect(r).toEqual({ statut: "indisponible", raison: "sentry_non_configure" });
+    expect(appel).not.toHaveBeenCalled();
+  });
+  it("organisation absente → indisponible, sans valeur par défaut ni appel", async () => {
+    const appel = vi.fn();
+    const r = await lireSentry(new Set(), { SENTRY_READ_TOKEN: "t" }, appel);
+    expect(r).toEqual({ statut: "indisponible", raison: "organisation_non_configuree" });
+    expect(appel).not.toHaveBeenCalled();
   });
   it("alerte seulement pour une page indexée aux erreurs répétées ; les paramètres sont retirés", () => {
     const s = cumulerParChemin([
