@@ -39,7 +39,7 @@ const h = vi.hoisted(() => {
     },
     coverageCampaign: { findUnique: vi.fn(async () => null) },
     // Plafond du jour : registre lisible et vide (sinon le worker reporte, registre illisible).
-    costLedger: { aggregate: vi.fn(async () => ({ _sum: { costUsd: 0 } })) },
+    $queryRaw: vi.fn(async () => [{ total: 0 }]),
   };
   /** Tout ce que le worker lit en plus (articles voisins, config…) : vide par défaut. */
   const defauts = new Proxy(prisma as Record<string, unknown>, {

@@ -2,7 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { debutJourParis } from "../plan-365/plan-365";
 
 /**
- * Plafond de dépense PAR JOUR du générateur de contenus, toutes générations confondues.
+ * Plafond de dépense PAR JOUR du générateur de contenus (lignes dont `jobId` est un job de `content_gen_jobs` ; visio, Qualiopi,
+ * équipe textes et photo, qui écrivent aussi dans `cost_ledger`, ne comptent pas).
  *
  * Lu sur le registre des coûts (`cost_ledger`) pour la journée de Paris, avant chaque génération.
  * Dépassement : le travail est REPORTÉ au lendemain matin sans consommer d'essai (même mécanisme
@@ -59,11 +60,17 @@ export async function verifierPlafondJour(
   return { retenu: false };
 }
 
-/** Dépense du jour de Paris (lignes du registre dont l'horodatage est ≥ minuit de Paris). */
+/**
+ * Dépense du jour de Paris : lignes du registre dont l'horodatage est ≥ minuit de Paris ET dont
+ * `jobId` appartient à `content_gen_jobs` (même filtre que `seo-pilotage/alertes/tache.ts`).
+ */
 export async function depenseDuJourParisUsd(maintenant: Date = new Date()): Promise<number> {
-  const agg = await prisma.costLedger.aggregate({
-    where: { timestamp: { gte: debutJourParis(maintenant) } },
-    _sum: { costUsd: true },
-  });
-  return Number(agg._sum.costUsd ?? 0);
+  const depuis = debutJourParis(maintenant);
+  const rows = await prisma.$queryRaw<
+    Array<{ total: number | string | null }>
+  >`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS total
+      FROM cost_ledger
+      WHERE "timestamp" >= ${depuis}
+        AND "jobId" IN (SELECT id FROM content_gen_jobs)`;
+  return Number(rows[0]?.total ?? 0);
 }

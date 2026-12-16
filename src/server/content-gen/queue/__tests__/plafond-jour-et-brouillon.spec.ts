@@ -3,13 +3,13 @@
 import { DelayedError } from "bullmq";
 import { describe, expect, it, vi } from "vitest";
 
-const { updateManyMock, aggregateMock } = vi.hoisted(() => ({
+const { updateManyMock, queryRawMock } = vi.hoisted(() => ({
   updateManyMock: vi.fn(),
-  aggregateMock: vi.fn(),
+  queryRawMock: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    costLedger: { aggregate: aggregateMock },
+    $queryRaw: queryRawMock,
     contentGenJob: { updateMany: updateManyMock, update: vi.fn() },
   },
 }));
@@ -54,11 +54,19 @@ describe("plafond par jour", () => {
   });
 
   it("lit le registre depuis minuit de Paris", async () => {
-    aggregateMock.mockResolvedValueOnce({ _sum: { costUsd: "3.25" } });
+    queryRawMock.mockResolvedValueOnce([{ total: 3.25 }]);
     const total = await depenseDuJourParisUsd(new Date("2026-12-16T12:00:00Z"));
     expect(total).toBe(3.25);
-    const gte = aggregateMock.mock.calls[0]?.[0].where.timestamp.gte as Date;
+    const gte = queryRawMock.mock.calls[0]?.[1] as Date;
     expect(gte.toISOString()).toBe("2026-12-15T23:00:00.000Z");
+  });
+
+  it("ne compte que les lignes rattachées à content_gen_jobs (pas equipe_page, visio…)", async () => {
+    queryRawMock.mockResolvedValueOnce([{ total: 0 }]);
+    await depenseDuJourParisUsd(new Date("2026-12-16T12:00:00Z"));
+    const sql = (queryRawMock.mock.calls.at(-1)?.[0] as string[]).join("?");
+    expect(sql).toContain('"jobId" IN (SELECT id FROM content_gen_jobs)');
+    expect(sql).toContain("FROM cost_ledger");
   });
 
   it("report : date fixée, DelayedError, aucun essai consommé", async () => {
