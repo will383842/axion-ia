@@ -403,6 +403,9 @@ export function erreurNonRelancableCheminClaude(
  * abandonnée est stoppée aux points de non-retour de `processJobInterne`.
  */
 async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
+  // Relecture d'un article DÉPOSÉ : pas de délai ici. Son repli en relecture humaine est géré par
+  // la chaîne et le gestionnaire `failed` ; un délai le laisserait bloqué, sans relance possible.
+  if (job.name === NOM_TACHE_RELECTURE) return processJobInterne(job, token);
   const { contentGenJobId } = job.data;
   const delaiMs = delaiJobMs();
   return executerAvecDelai(
@@ -555,6 +558,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             reason: dedup.reason,
           },
         );
+        leverSiDelaiDepasse(contentGenJobId);
         await prisma.contentGenJob.update({
           where: { id: contentGenJobId },
           data: {
@@ -686,6 +690,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         // naturellement via rotation `last_used_at ASC`. Pas d'erreur thrown :
         // le job est marqué cancelled (pas failed) pour éviter pollution
         // métriques "batch fail" Telegram (alertBatchFail).
+        leverSiDelaiDepasse(contentGenJobId);
         await prisma.contentGenJob.update({
           where: { id: contentGenJobId },
           data: {
@@ -968,6 +973,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
             issue: avant.issue,
           },
         );
+        leverSiDelaiDepasse(contentGenJobId);
         await prisma.contentGenJob.update({
           where: { id: contentGenJobId },
           data: {
@@ -1091,6 +1097,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         await logStep(contentGenJobId, "validation", `Équipe éditoriale : ${premiere.arret}`, {
           issue: "plafond",
         });
+        leverSiDelaiDepasse(contentGenJobId);
         await prisma.contentGenJob.update({
           where: { id: contentGenJobId },
           data: {
@@ -1383,6 +1390,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           factCheckClaudeAboutiSansReserve = false;
           sourcesFactCheck = null;
           barriereB = null;
+          leverSiDelaiDepasse(contentGenJobId);
           const nouveau = await retoucherSortie(await genererArticle(consigneRenvoi(renvois)));
           return {
             output: nouveau,
@@ -2301,9 +2309,10 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
   } catch (err) {
     // Report voulu (chaîne) : le job est déjà `queued`, rien n'a échoué.
     if (err instanceof Error && err.name === "DelayedError") throw err;
-    // Délai dépassé : le message clair est déjà écrit par l'enveloppe, on le conserve.
-    const errMsg =
-      messageDelaiDepasse(contentGenJobId) ?? (err instanceof Error ? err.message : String(err));
+    // Délai dépassé : l'enveloppe a déjà écrit `failed` et le journal. Ne rien réécrire : une
+    // relance réutilise le même job et ne doit pas être écrasée par ce travail abandonné.
+    if (messageDelaiDepasse(contentGenJobId)) throw err;
+    const errMsg = err instanceof Error ? err.message : String(err);
     await logStepError(contentGenJobId, "error", errMsg, {
       error_name: err instanceof Error ? err.name : "Unknown",
     });
