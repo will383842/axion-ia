@@ -125,19 +125,21 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
 
   // TOUS les plans d'images : ceux de l'index, plus ceux que le site sert (même hors index).
   const index = await lire(SITEMAP_INDEX_IMAGES);
+  const cheminsIndex = index === null ? [] : plansImagesDeIndex(index);
   const urlsPlans = [
-    ...new Set(
-      [...PLANS_IMAGES_SERVIS, ...(index === null ? [] : plansImagesDeIndex(index))].map(
-        (c) => `https://${HOTE_SITE}${c}`,
-      ),
-    ),
+    ...new Set([...PLANS_IMAGES_SERVIS, ...cheminsIndex].map((c) => `https://${HOTE_SITE}${c}`)),
   ];
+  const urlsIndex = new Set(cheminsIndex.map((c) => `https://${HOTE_SITE}${c}`));
   const locsParChemin = new Map<string, string[]>();
   const dansSitemap: string[] = [];
   let plansLus = 0;
   for (const u of urlsPlans) {
     const xml = await lire(u);
-    if (xml === null) continue;
+    if (xml === null) {
+      // Un plan annoncé par l'index mais illisible : on saute (les relevés précédents restent).
+      if (urlsIndex.has(u)) return { issue: "saute", motif: "plan_index_illisible" };
+      continue;
+    }
     plansLus += 1;
     for (const p of extraireSitemapImages(xml)) dansSitemap.push(p.chemin);
     for (const bloc of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
@@ -170,7 +172,7 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
         .filter((p): p is string => typeof p === "string" && p.startsWith("/")),
     ]),
   ]
-    .filter((c) => c === (cheminDe(c) ?? ""))
+    .filter((c) => c === (cheminDe(c) ?? "") && /^\/fr(?:\/|$)/.test(c))
     .sort()
     .slice(0, PAGES_MAX);
   if (chemins.length === 0) return { issue: "saute", motif: "aucune_page" };

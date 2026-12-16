@@ -230,7 +230,10 @@ function collecterImageObjects(html: string): NoeudImageObject[] {
   return sortie;
 }
 
-/** Fichiers désignés par la propriété `image` du JSON-LD (hors ImageObject autonomes). */
+const TYPES_NOEUD_PRINCIPAL =
+  /^(?:(?:Blog|News|Tech|Scholarly)?Article|BlogPosting|[A-Za-z]*Page)$/;
+
+/** Fichiers désignés par la propriété `image` du seul noeud principal (Article, WebPage…). */
 function imagesJsonLd(html: string): Set<string> {
   const fichiers = new Set<string>();
   const ajouter = (v: unknown, profondeur: number): void => {
@@ -244,15 +247,18 @@ function imagesJsonLd(html: string): Set<string> {
       ajouter(o["url"] ?? o["contentUrl"], profondeur + 1);
     }
   };
+  // On ne descend que dans les tableaux et `@graph` : un `image` imbriqué (éditeur, auteur…) ne compte pas.
   const visiter = (n: unknown, profondeur: number): void => {
-    if (profondeur > 8 || typeof n !== "object" || n === null) return;
+    if (profondeur > 4 || typeof n !== "object" || n === null) return;
     if (Array.isArray(n)) {
       for (const x of n) visiter(x, profondeur + 1);
       return;
     }
     const o = n as Record<string, unknown>;
-    if ("image" in o) ajouter(o["image"], 0);
-    for (const v of Object.values(o)) visiter(v, profondeur + 1);
+    const t = o["@type"];
+    const types = (Array.isArray(t) ? t : [t]).filter((x): x is string => typeof x === "string");
+    if ("image" in o && types.some((x) => TYPES_NOEUD_PRINCIPAL.test(x))) ajouter(o["image"], 0);
+    if ("@graph" in o) visiter(o["@graph"], profondeur + 1);
   };
   for (const m of html.matchAll(
     /<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
@@ -264,6 +270,25 @@ function imagesJsonLd(html: string): Set<string> {
     }
   }
   return fichiers;
+}
+
+/** Noms de fichier des `src`/`srcset` des `<img>` et `<source>` (et rien d'autre dans le HTML). */
+function fichiersAffiches(html: string): Set<string> {
+  const f = new Set<string>();
+  for (const m of html.matchAll(/<(?:img|source)\b[^>]*>/gi)) {
+    const balise = m[0];
+    const src = attr(balise, "src");
+    if (src) f.add(nomFichier(srcReel(src)));
+    for (const nom of ["srcset", "data-srcset"]) {
+      const ss = attr(balise, nom);
+      if (!ss) continue;
+      for (const part of ss.split(/,\s*(?=(?:https?:)?\/)/)) {
+        const u = part.trim().split(/\s+/)[0];
+        if (u) f.add(nomFichier(srcReel(u)));
+      }
+    }
+  }
+  return f;
 }
 
 function formatModerne(src: string): boolean | null {
@@ -305,6 +330,12 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
     brutes.push({ fichier: nomFichier(srcReel(src)), src, alt, balise });
   }
 
+  const ogPourPrincipale = metaContent(html, "og:image");
+  const ldPrincipal = imagesJsonLd(html);
+  const principale =
+    [...ldPrincipal][0] ??
+    (ogPourPrincipale ? nomFichier(srcReel(ogPourPrincipale)) : (brutes[0]?.fichier ?? ""));
+
   const comptes = new Map<string, number>();
   for (const b of brutes) {
     const k = normaliser(b.alt ?? "");
@@ -333,9 +364,10 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
     if (texteLegende.some((t) => /^mise en situation/.test(normaliser(t.replace(/<[^>]*>/g, " ")))))
       d.push("legende_mise_en_situation");
     if (b.alt !== null && normaliser(b.alt).includes("generee par ia")) d.push("alt_genere_par_ia");
-    if (estArticle) {
-      const l = Number.parseInt(attr(b.balise, "width") ?? "", 10) || obj?.largeur || null;
-      const h = Number.parseInt(attr(b.balise, "height") ?? "", 10) || obj?.hauteur || null;
+    if (estArticle && (ldPrincipal.has(b.fichier) || b.fichier === principale)) {
+      // Dimensions de l'ImageObject d'abord, celles d'affichage (width/height) en repli.
+      const l = obj?.largeur || Number.parseInt(attr(b.balise, "width") ?? "", 10) || null;
+      const h = obj?.hauteur || Number.parseInt(attr(b.balise, "height") ?? "", 10) || null;
       if (
         (l !== null && l < LARGEUR_ARTICLE_MIN) ||
         (l !== null && h !== null && l * h < PIXELS_ARTICLE_MIN)
@@ -355,15 +387,10 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
   });
 
   const ogImage = metaContent(html, "og:image");
-  const htmlDecode = decoder(html);
+  const affiches = fichiersAffiches(html);
   const locsAbsentes = (options.locsDuPlan ?? []).filter((loc) => {
     const f = nomFichier(srcReel(decoder(loc)));
-    return (
-      f !== "" &&
-      !html.includes(f) &&
-      !htmlDecode.includes(f) &&
-      !html.includes(encodeURIComponent(f))
-    );
+    return f !== "" && !affiches.has(f);
   }).length;
   const ld = imagesJsonLd(html);
   const ogDiffereJsonLd = ogImage !== null && ld.size > 0 && !ld.has(nomFichier(srcReel(ogImage)));

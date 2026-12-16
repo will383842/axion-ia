@@ -15,8 +15,22 @@ const defauts = (html: string, chemin = "/fr/blog/x") =>
 
 describe("P-images-3 : nouveaux défauts", () => {
   it("les 14 défauts d'origine restent en tête, dans le même ordre", () => {
-    expect(DEFAUTS_IMAGE.slice(0, 14)[0]).toBe("alt_absent");
-    expect(DEFAUTS_IMAGE[13]).toBe("format_non_moderne");
+    expect(DEFAUTS_IMAGE.slice(0, 14)).toEqual([
+      "alt_absent",
+      "alt_vide",
+      "alt_trop_court",
+      "alt_trop_long",
+      "alt_nom_fichier",
+      "alt_duplique",
+      "legende_absente",
+      "imageobject_absent",
+      "licence_absente",
+      "licence_page_absente",
+      "auteur_absent",
+      "copyright_absent",
+      "dimensions_absentes",
+      "format_non_moderne",
+    ]);
   });
   it("légende commençant par « Mise en situation »", () => {
     expect(defauts(fig(img(), "Mise en situation : un atelier"))).toContain(
@@ -114,5 +128,93 @@ describe("P-images-3 : tous les plans d'images sont lus", () => {
     expect(lus).toContain(`${H}/sitemap-images-nouveau.xml`);
     for (const c of PLANS_IMAGES_SERVIS) expect(lus).toContain(`${H}${c}`);
     expect(plansImagesDeIndex(index)).toHaveLength(3);
+  });
+});
+
+describe("P-images-3 : cas limites", () => {
+  const ld = (o: object) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`;
+  it("og:image : seule l'image du noeud principal compte (pas celle de l'éditeur)", () => {
+    const og = `<meta property="og:image" content="${H}/og.png">`;
+    const html = `${og}${ld({
+      "@graph": [
+        {
+          "@type": "Article",
+          image: `${H}/og.png`,
+          publisher: { "@type": "Organization", image: `${H}/logo.png` },
+        },
+        { "@type": "Organization", image: `${H}/logo.png` },
+      ],
+    })}`;
+    expect(analyserPage(html).ogDiffereJsonLd).toBe(false);
+  });
+  it("image d'article trop petite : seulement l'image principale, ImageObject d'abord", () => {
+    const html = `${ld({ "@type": "Article", image: `${H}/i/une.webp` })}${ld({
+      "@type": "ImageObject",
+      contentUrl: `${H}/i/une.webp`,
+      width: 1600,
+      height: 900,
+    })}<img src="/i/une.webp" alt="${ALT}" width="400" height="200"><img src="/i/autre.webp" alt="${ALT} bis" width="300" height="200">`;
+    const a = analyserPage(html, { chemin: "/fr/blog/x" });
+    expect(a.images[0]!.defauts).not.toContain("image_article_trop_petite");
+    expect(a.images[1]!.defauts).not.toContain("image_article_trop_petite");
+  });
+  it("image:loc : cherchée dans src/srcset seulement, pas dans tout le HTML", () => {
+    const html = `<html><a href="/i/seule-dans-lien.webp">x</a><picture><source srcset="/i/a-480.webp 480w, /i/dans-srcset.webp 960w"><img src="/i/a.webp" alt="x"></picture></html>`;
+    const r = analyserPage(html, {
+      locsDuPlan: [`${H}/i/seule-dans-lien.webp`, `${H}/i/dans-srcset.webp`],
+    });
+    expect(r.locsAbsentes).toBe(1);
+  });
+
+  const prismaVide = () =>
+    ({
+      siteRoute: { findMany: vi.fn().mockResolvedValue([]) },
+      contentGenConfig: {
+        upsert: vi.fn().mockResolvedValue({}),
+        findUnique: vi.fn().mockResolvedValue(null),
+      },
+    }) as never;
+  it("plan listé par l'index mais illisible : contrôle sauté, rien d'écrit", async () => {
+    const index = `<sitemapindex><sitemap><loc>${H}/sitemap-images-nouveau.xml</loc></sitemap></sitemapindex>`;
+    const prisma = prismaVide();
+    const r = await tacheControleImages({
+      prisma,
+      env: { CONTROLE_IMAGES_ENABLED: "true" },
+      attendre: async () => {},
+      lireTexte: async (u) =>
+        u.endsWith("sitemap-index.xml")
+          ? index
+          : u.endsWith(".xml") && !u.includes("nouveau")
+            ? `<urlset><url><loc>${H}/fr/p</loc><image:image><image:loc>${H}/i/p.webp</image:loc></image:image></url></urlset>`
+            : null,
+    });
+    expect(r).toEqual({ issue: "saute", motif: "plan_index_illisible" });
+    expect(
+      (prisma as { contentGenConfig: { upsert: ReturnType<typeof vi.fn> } }).contentGenConfig
+        .upsert,
+    ).not.toHaveBeenCalled();
+  });
+  it("plan servi hors index mais vide (sans image:loc) : pas signalé", async () => {
+    const index = `<sitemapindex><sitemap><loc>${H}/sitemap-blog.xml</loc></sitemap><sitemap><loc>${H}/sitemaps/images-fr.xml</loc></sitemap></sitemapindex>`;
+    const plan = `<urlset><url><loc>${H}/fr/a</loc><image:image><image:loc>${H}/i/a.webp</image:loc></image:image></url></urlset>`;
+    const sources: Record<string, string> = {
+      [`${H}/sitemap-index.xml`]: index,
+      [`${H}/sitemap-blog.xml`]: `<urlset><url><loc>${H}/fr/a</loc></url></urlset>`,
+      [`${H}/sitemaps/images-fr.xml`]: plan,
+      [`${H}/sitemaps/images-en.xml`]: `<urlset></urlset>`,
+    };
+    const prisma = prismaVide();
+    await tacheControlePlansImages({
+      prisma,
+      env: { CONTROLE_IMAGES_ENABLED: "true" },
+      attendre: async () => {},
+      lireTexte: async (u) => sources[u] ?? null,
+      sonderImage: async () => ({ statut: 200, contentType: "image/webp" }),
+    });
+    const v = (
+      (prisma as { contentGenConfig: { upsert: ReturnType<typeof vi.fn> } }).contentGenConfig.upsert
+        .mock.calls[0]![0] as { create: { value: { parDefaut: Record<string, number> } } }
+    ).create.value;
+    expect(v.parDefaut["plan_images_hors_index"]).toBe(0);
   });
 });

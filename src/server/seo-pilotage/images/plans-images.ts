@@ -226,7 +226,9 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
   const plansASonder = [...PLANS_IMAGES_SERVIS];
   for (const c of plansASonder) {
     if (dansIndex.has(c)) continue;
-    if ((await lire(`https://${HOTE_SITE}${c}`)) !== null) horsIndex.push(c);
+    const xml = await lire(`https://${HOTE_SITE}${c}`);
+    // Un plan vide (aucun image:loc, ex. images-en quand EN est désactivé) n'est pas signalé.
+    if (xml !== null && /<image:loc>/i.test(xml)) horsIndex.push(c);
   }
 
   // 1. Plans d'images → couples page × image. Un plan illisible est ignoré (pas de zéro écrit si tous le sont).
