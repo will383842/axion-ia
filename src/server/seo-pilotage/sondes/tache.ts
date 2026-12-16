@@ -13,7 +13,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
 import { sondeCrux } from "./crux";
-import { sondeExploration } from "./exploration";
+import { sondeExploration, type DefautConfirme } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, texteBorne, type Fetcher } from "./http";
 import { sondeHttps, type LireCertificat } from "./https";
 import { sondePrives } from "./prives";
@@ -23,8 +23,11 @@ import { sondeVideo } from "./video";
 export const CLE_CONFIG_SONDES = "seo_sondes_dernier";
 /** Chemins explorés par passage (rotation quotidienne dans le sitemap). */
 export const EXPLORATION_MAX = 100;
-const SITEMAPS_ENFANTS_MAX = 5;
-const URLS_SITEMAP_MAX = 5_000;
+/** Plans (sitemaps enfants) lus : tous ceux de l'index, avec un plafond de sûreté. */
+const SITEMAPS_ENFANTS_MAX = 200;
+const URLS_SITEMAP_MAX = 50_000;
+/** « Dernière page + 1 » : plafond de chemins sondés par passage. */
+const PAGINATION_PLUS_UN_MAX = 20;
 
 export function sondesActives(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -47,47 +50,145 @@ export interface DepsSondes {
   readonly pause?: () => Promise<void>;
   readonly lireCertificat?: LireCertificat;
   readonly maintenant?: () => Date;
+  /** Attente avant le recontrôle d'une URL du plan en défaut (120 s par défaut). */
+  readonly attendre?: (ms: number) => Promise<void>;
+  /**
+   * Alerte d'un défaut confirmé (chemin et cf-cache-status seulement). Par défaut : une ligne de
+   * journal sans donnée sensible ; le défaut est aussi écrit dans le relevé (`defautsConfirmes`).
+   */
+  readonly alerter?: (defauts: ReadonlyArray<DefautConfirme>) => Promise<void>;
 }
 
 function locs(xml: string): string[] {
   return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => m[1] ?? "").filter(Boolean);
 }
 
-/** URL du sitemap (index → quelques enfants). Vide si illisible : les sondes qui en ont besoin le disent. */
-export async function urlsDuSitemap(fetcher: Fetcher, hote: string): Promise<string[]> {
+export interface PlanSitemap {
+  /** Chemin du sitemap enfant (ou « /sitemap.xml » s'il n'y a pas d'index). */
+  readonly plan: string;
+  readonly urls: string[];
+}
+
+/** Tous les plans du site (index → tous les enfants). Vide si illisible : les sondes le disent. */
+export async function plansDuSitemap(fetcher: Fetcher, hote: string): Promise<PlanSitemap[]> {
   const r = await requeteBornee(fetcher, `https://${hote}/sitemap.xml`);
   if (!r.ok || !r.res.ok) return [];
   const xml = await texteBorne(r.res);
-  if (!/<sitemapindex/i.test(xml)) return locs(xml).slice(0, URLS_SITEMAP_MAX);
-  const urls: string[] = [];
+  if (!/<sitemapindex/i.test(xml))
+    return [{ plan: "/sitemap.xml", urls: locs(xml).slice(0, URLS_SITEMAP_MAX) }];
+  const plans: PlanSitemap[] = [];
+  let total = 0;
   for (const enfant of locs(xml).slice(0, SITEMAPS_ENFANTS_MAX)) {
     const e = await requeteBornee(fetcher, enfant);
-    if (e.ok && e.res.ok) urls.push(...locs(await texteBorne(e.res)));
-    if (urls.length >= URLS_SITEMAP_MAX) break;
+    if (!e.ok || !e.res.ok) continue;
+    const urls = locs(await texteBorne(e.res)).slice(0, URLS_SITEMAP_MAX - total);
+    let chemin = enfant;
+    try {
+      chemin = new URL(enfant).pathname;
+    } catch {
+      /* on garde la valeur brute */
+    }
+    plans.push({ plan: chemin, urls });
+    total += urls.length;
+    if (total >= URLS_SITEMAP_MAX) break;
   }
-  return urls.slice(0, URLS_SITEMAP_MAX);
+  return plans;
 }
 
-function cheminsExplores(urls: ReadonlyArray<string>, jour: Date, hote: string): string[] {
-  const chemins = [
-    ...new Set(
-      urls.flatMap((u) => {
-        try {
-          const x = new URL(u);
-          return x.hostname === hote ? [x.pathname] : [];
-        } catch {
-          return [];
-        }
-      }),
-    ),
-  ];
+/** URL du sitemap (index → tous les enfants). Vide si illisible. */
+export async function urlsDuSitemap(fetcher: Fetcher, hote: string): Promise<string[]> {
+  return (await plansDuSitemap(fetcher, hote)).flatMap((p) => p.urls);
+}
+
+function cheminDe(u: string, hote: string): string[] {
+  try {
+    const x = new URL(u);
+    return x.hostname === hote ? [x.pathname] : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * « Dernière page de pagination + 1 » : pour chaque famille de sitemaps paginés
+ * (`<base>-<n>.xml`), le chemin `<base>-<max+1>.xml`, qui doit répondre 404.
+ */
+export function paginationPlusUn(plans: ReadonlyArray<PlanSitemap>): string[] {
+  const max = new Map<string, number>();
+  for (const { plan } of plans) {
+    const m = /^(.*)-(\d+)\.xml$/.exec(plan);
+    if (!m) continue;
+    const n = Number(m[2]);
+    if (n > (max.get(m[1] ?? "") ?? 0)) max.set(m[1] ?? "", n);
+  }
+  return [...max].map(([base, n]) => `${base}-${n + 1}.xml`).slice(0, PAGINATION_PLUS_UN_MAX);
+}
+
+/**
+ * Tirage du jour : les pages stratégiques, puis une tranche par plan (rotation quotidienne dans
+ * chaque plan) : TOUS les plans du site sont couverts à chaque passage, au moins une URL chacun.
+ */
+export function cheminsExplores(
+  plans: ReadonlyArray<PlanSitemap>,
+  jour: Date,
+  hote: string,
+): string[] {
   const fixes = [...PAGES_STRATEGIQUES];
-  const reste = chemins.filter((c) => !fixes.includes(c));
-  const decalage = reste.length
-    ? (Math.floor(jour.getTime() / 86_400_000) * EXPLORATION_MAX) % reste.length
-    : 0;
-  const rotation = [...reste.slice(decalage), ...reste.slice(0, decalage)];
-  return [...fixes, ...rotation].slice(0, EXPLORATION_MAX);
+  const parPlan = plans
+    .map((p) =>
+      [...new Set(p.urls.flatMap((u) => cheminDe(u, hote)))].filter((c) => !fixes.includes(c)),
+    )
+    .filter((l) => l.length > 0);
+  const place = Math.max(0, EXPLORATION_MAX - fixes.length);
+  const quota = Math.max(1, Math.floor(place / Math.max(1, parPlan.length)));
+  const jourN = Math.floor(jour.getTime() / 86_400_000);
+  const tirage: string[] = [];
+  for (const liste of parPlan) {
+    const debut = (jourN * quota) % liste.length;
+    for (let i = 0; i < Math.min(quota, liste.length); i += 1) {
+      tirage.push(liste[(debut + i) % liste.length] ?? "");
+    }
+  }
+  return [...new Set([...fixes, ...tirage])].filter(Boolean);
+}
+
+function revaliderVia(
+  fetcher: Fetcher,
+  hote: string,
+  secret: string | undefined,
+): ((chemin: string) => Promise<boolean>) | undefined {
+  if (!secret) return undefined;
+  return async (chemin) => {
+    const r = await requeteBornee(fetcher, `https://${hote}/api/internal/revalidate`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-Revalidate-Secret": secret },
+      // L'edge est purgé séparément, et seulement si un jeton existe côté worker.
+      body: JSON.stringify({ paths: [chemin], purgeEdge: false }),
+    });
+    return r.ok && r.res.ok;
+  };
+}
+
+function purgerVia(
+  fetcher: Fetcher,
+  hote: string,
+  env: Readonly<Record<string, string | undefined>>,
+): ((chemin: string) => Promise<boolean>) | undefined {
+  const jeton = env["CLOUDFLARE_API_TOKEN"];
+  const zone = env["CLOUDFLARE_ZONE_ID"];
+  if (!jeton || !zone) return undefined;
+  return async (chemin) => {
+    const r = await requeteBornee(
+      fetcher,
+      `https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${jeton}` },
+        body: JSON.stringify({ files: [`https://${hote}${chemin}`] }),
+      },
+    );
+    return r.ok && r.res.ok;
+  };
 }
 
 async function sans<T>(f: () => Promise<T>): Promise<T | { statut: "erreur" }> {
@@ -104,7 +205,9 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   const fetcher = deps.fetcher ?? fetch;
   const hote = HOTE_PAR_DEFAUT;
   const maintenant = (deps.maintenant ?? (() => new Date()))();
-  const urls = await urlsDuSitemap(fetcher, hote).catch(() => [] as string[]);
+  const plans = await plansDuSitemap(fetcher, hote).catch(() => [] as PlanSitemap[]);
+  const urls = plans.flatMap((p) => p.urls);
+  const plan = new Set(urls.flatMap((u) => cheminDe(u, hote)));
 
   const crux = await sans(() =>
     sondeCrux({ cle: env["CRUX_API_KEY"], fetcher, pages: PAGES_STRATEGIQUES, hote }),
@@ -126,10 +229,30 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     sondeExploration({
       fetcher,
       hote,
-      chemins: cheminsExplores(urls, maintenant, hote),
+      chemins: cheminsExplores(plans, maintenant, hote),
+      plan,
+      attendus404: paginationPlusUn(plans),
+      ...(deps.attendre ? { attendre: deps.attendre } : {}),
+      ...(revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"])
+        ? { revalider: revaliderVia(fetcher, hote, env["REVALIDATE_SECRET"]) as never }
+        : {}),
+      ...(purgerVia(fetcher, hote, env) ? { purger: purgerVia(fetcher, hote, env) as never } : {}),
       ...(deps.pause ? { pause: deps.pause } : {}),
     }),
   );
+
+  if ("defautsConfirmes" in exploration && exploration.defautsConfirmes.length > 0) {
+    const alerter =
+      deps.alerter ??
+      (async (d: ReadonlyArray<DefautConfirme>) => {
+        console.warn(
+          `[seo-sondes] ${d.length} URL du plan en défaut persistant : ${d
+            .map((x) => `${x.chemin} (${x.motif}, cf-cache-status ${x.cfCacheStatus})`)
+            .join(", ")}`,
+        );
+      });
+    await alerter(exploration.defautsConfirmes).catch(() => undefined);
+  }
 
   const prives = await sans(() =>
     sondePrives({ fetcher, hote, env, maintenant: () => maintenant }),

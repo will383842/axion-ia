@@ -11,6 +11,29 @@ export interface DepsExploration {
   readonly chemins: ReadonlyArray<string>;
   readonly pause?: () => Promise<void>;
   readonly delaiMs?: number;
+  /**
+   * Chemins du plan du site (sitemaps). Seuls ces chemins sont recontrôlés en cas de 404 ou de
+   * noindex ; une URL hors plan n'est jamais recontrôlée ni revalidée. Absent = pas de recontrôle.
+   */
+  readonly plan?: ReadonlySet<string>;
+  /** Chemins qui DOIVENT répondre 404 (dernière page de pagination + 1) : un autre statut est signalé. */
+  readonly attendus404?: ReadonlyArray<string>;
+  /** Attente avant le recontrôle (120 s par défaut). */
+  readonly attendre?: (ms: number) => Promise<void>;
+  /** Revalidation de l'origine (POST /api/internal/revalidate) ; rend « true » si acceptée. */
+  readonly revalider?: (chemin: string) => Promise<boolean>;
+  /** Purge Cloudflare de l'URL : fournie seulement si un jeton de purge existe côté worker. */
+  readonly purger?: (chemin: string) => Promise<boolean>;
+}
+
+/** Délai avant le recontrôle d'une URL du plan en 404 ou noindex. */
+export const DELAI_RECONTROLE_MS = 120_000;
+
+/** Défaut persistant après revalidation : de quoi alerter (chemin et cf-cache-status, rien d'autre). */
+export interface DefautConfirme {
+  readonly chemin: string;
+  readonly motif: "404" | "noindex";
+  readonly cfCacheStatus: string;
 }
 
 export interface SondeExplorationResultat {
@@ -23,9 +46,14 @@ export interface SondeExplorationResultat {
   readonly canoniqueDifferente: number;
   /** Échantillon (50 max) de chemins en défaut : des chemins du site, jamais d'URL externe. */
   readonly echantillon: ReadonlyArray<string>;
+  /** URL du plan encore en 404 ou noindex après recontrôle et revalidation (alerte). */
+  readonly defautsConfirmes: ReadonlyArray<DefautConfirme>;
+  /** Chemins « dernière page + 1 » qui n'ont pas répondu 404. */
+  readonly paginationSans404: ReadonlyArray<string>;
 }
 
 const PAUSE_MS = 150;
+const dormirMs = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const dormir = () => new Promise<void>((r) => setTimeout(r, PAUSE_MS));
 
 function norm(chemin: string): string {
@@ -43,6 +71,33 @@ export function noindexDans(html: string): boolean {
   return /<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=["'][^"']*noindex/i.test(html);
 }
 
+interface Controle {
+  readonly statut: number | null;
+  readonly noindex: boolean;
+  readonly cf: string;
+}
+
+async function controler(deps: DepsExploration, chemin: string): Promise<Controle> {
+  const r = await requeteBornee(
+    deps.fetcher,
+    `https://${deps.hote}${chemin}`,
+    { redirect: "manual" },
+    deps.delaiMs,
+  );
+  if (!r.ok) return { statut: null, noindex: false, cf: "absent" };
+  const cf = r.res.headers.get("cf-cache-status") ?? "absent";
+  if (r.res.status !== 200) return { statut: r.res.status, noindex: false, cf };
+  const html = await texteBorne(r.res);
+  const xrobots = r.res.headers.get("x-robots-tag") ?? "";
+  return { statut: 200, noindex: /noindex/i.test(xrobots) || noindexDans(html), cf };
+}
+
+function motifDe(c: Controle): "404" | "noindex" | null {
+  if (c.statut === 404) return "404";
+  if (c.statut === 200 && c.noindex) return "noindex";
+  return null;
+}
+
 export async function sondeExploration(deps: DepsExploration): Promise<SondeExplorationResultat> {
   const pause = deps.pause ?? dormir;
   let erreursServeur = 0;
@@ -51,6 +106,10 @@ export async function sondeExploration(deps: DepsExploration): Promise<SondeExpl
   let noindex = 0;
   let canoniqueDifferente = 0;
   const echantillon: string[] = [];
+  const candidats: string[] = [];
+  const candidat = (c: string) => {
+    if (deps.plan?.has(c) && !candidats.includes(c)) candidats.push(c);
+  };
   const noter = (c: string) => {
     if (echantillon.length < 50 && !echantillon.includes(c)) echantillon.push(c);
   };
@@ -70,12 +129,14 @@ export async function sondeExploration(deps: DepsExploration): Promise<SondeExpl
     } else if (r.res.status !== 200) {
       statutsAnormaux += 1;
       noter(chemin);
+      if (r.res.status === 404) candidat(chemin);
     } else {
       const html = await texteBorne(r.res);
       const xrobots = r.res.headers.get("x-robots-tag") ?? "";
       if (/noindex/i.test(xrobots) || noindexDans(html)) {
         noindex += 1;
         noter(chemin);
+        candidat(chemin);
       }
       const can = canoniqueDe(html);
       if (can) {
@@ -93,7 +154,40 @@ export async function sondeExploration(deps: DepsExploration): Promise<SondeExpl
     }
     await pause();
   }
-  const defauts = erreursServeur + injoignables + statutsAnormaux + noindex + canoniqueDifferente;
+  const defautsConfirmes: DefautConfirme[] = [];
+  const paginationSans404: string[] = [];
+  for (const chemin of deps.attendus404 ?? []) {
+    const c = await controler(deps, chemin);
+    if (c.statut !== null && c.statut !== 404) {
+      paginationSans404.push(chemin);
+      noter(chemin);
+    }
+    await pause();
+  }
+
+  // Recontrôle : seulement les URL DU PLAN en 404 ou noindex (jamais une URL hors plan).
+  if (candidats.length > 0) {
+    await (deps.attendre ?? dormirMs)(DELAI_RECONTROLE_MS);
+    for (const chemin of candidats) {
+      let c = await controler(deps, chemin);
+      if (!motifDe(c)) continue;
+      if (deps.revalider) {
+        await deps.revalider(chemin).catch(() => false);
+        if (deps.purger) await deps.purger(chemin).catch(() => false);
+        c = await controler(deps, chemin);
+      }
+      const motif = motifDe(c);
+      if (motif) defautsConfirmes.push({ chemin, motif, cfCacheStatus: c.cf });
+    }
+  }
+
+  const defauts =
+    erreursServeur +
+    injoignables +
+    statutsAnormaux +
+    noindex +
+    canoniqueDifferente +
+    paginationSans404.length;
   return {
     statut: defauts > 0 ? "signale" : "ok",
     explorees: deps.chemins.length,
@@ -103,5 +197,7 @@ export async function sondeExploration(deps: DepsExploration): Promise<SondeExpl
     noindex,
     canoniqueDifferente,
     echantillon,
+    defautsConfirmes,
+    paginationSans404,
   };
 }
