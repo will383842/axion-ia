@@ -95,6 +95,25 @@ describe("compteursATraiter : chaque compte égale sa liste filtrée", () => {
     expect((await compteursATraiter(MAINTENANT))["passage-quotidien-en-erreur"].compte).toBe(1);
   });
 
+  it("une file en erreur retombe à 0 sans emporter les autres", async () => {
+    const { prisma } = await import("@/lib/prisma");
+    vi.mocked(prisma.commissionApporteur.count).mockRejectedValueOnce(new Error("base muette"));
+    const c = await compteursATraiter(MAINTENANT);
+    const enErreur = [c["a-qualifier"].compte, c["a-verser"].compte];
+    expect(enErreur).toContain(0);
+    expect(enErreur.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+    expect(c["pages-web-a-valider"].compte).toBe(1);
+    expect(c["demandes-non-rappelees"].compte).toBe(3);
+  });
+
+  it("Redis en stub : le passage quotidien vaut 0, pas « en erreur »", async () => {
+    vi.stubEnv("REDIS_URL", "redis://stub.invalid:6379");
+    etat.dernier = null;
+    const c = await compteursATraiter(MAINTENANT);
+    expect(c["passage-quotidien-en-erreur"].compte).toBe(0);
+    expect(c["a-qualifier"].compte).toBe(2);
+  });
+
   it("le stub rend des zéros, sans interroger la base", async () => {
     vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
     const c = await compteursATraiter(MAINTENANT);

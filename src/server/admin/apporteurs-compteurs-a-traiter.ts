@@ -3,10 +3,17 @@
  *
  * Une seule fonction serveur, `compteursATraiter()`, rend pour chaque file son compte et un filtre
  * d'adresse (`?file=<clé>`) que les listes liront plus tard (IMP-17, IMP-20). Aucun écran, aucune
- * entrée de menu, aucune écriture : uniquement des `count` Prisma (jamais une liste chargée).
+ * entrée de menu, aucune écriture. Des `count` Prisma, SAUF `demandes-non-rappelees` : la fonction
+ * réutilisée (`compterPastilleDemandes`) lit au plus 500 demandes (`findMany`) puis filtre en mémoire
+ * (seuil « jour ouvré, 18 h » non exprimable en `where`), plafond compris.
  *
- * La clause `where` de chaque file est EXPORTÉE : le compteur et la liste filtrée s'appuient sur la
- * même définition, donc le nombre affiché est le nombre de lignes de la liste.
+ * La clause `where` de chaque file est EXPORTÉE pour que la liste filtrée (IMP-17, IMP-20) s'appuie
+ * sur la même définition. ⚠️ Aucune liste ne l'importe encore : écarts constatés au 16/12/2026 —
+ *   · `/collaborateurs/a-valider` lit `status = a_valider` SANS exclure `erasureRequestedAt` (ce
+ *     compteur l'exclut, comme la pastille `collaborateurs-nav-counts.ts`) ;
+ *   · la liste des demandes date la pastille par `submittedAt ?? creeAt`, la pastille par `creeAt` ;
+ *   · `a-verser` compte des LIGNES `due` (carte « Dues »), pas des autofactures distinctes comme la
+ *     pastille « virements » (`apporteurs-nav-counts.ts`) ; commissions suspendues comprises.
  *
  * FILES RETENUES (définition claire dans le code) :
  *   · a-qualifier   : commissions `a_qualifier` (onglet « À qualifier » de /apporteurs/commissions) ;
