@@ -8,7 +8,7 @@ import {
   tacheRobotsIa,
 } from "../robots-cloudflare";
 
-const ENV_OK = { CLOUDFLARE_API_TOKEN: "jeton-test", CLOUDFLARE_ZONE_ID: "zone-test" };
+const ENV_OK = { CLOUDFLARE_ANALYTICS_TOKEN: "jeton-test", CLOUDFLARE_ZONE_ID: "zone-test" };
 const NOW = () => new Date("2026-11-28T06:00:00Z");
 
 function reponseGraphql(groupes: unknown[], erreurs?: unknown[]) {

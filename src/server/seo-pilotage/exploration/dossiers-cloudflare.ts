@@ -16,6 +16,7 @@ import { DNS_SYSTEME, verifierRobotParDnsInverse, type Dns } from "./caddy";
 import { dossierDe, typeFichier, type LigneDossier } from "./dossiers";
 import { categorieGaspillage } from "./gaspillage";
 import { classerRobotExploration } from "./robots";
+import { jetonAnalytiqueCloudflare, RAISON_JETON_LECTURE_ABSENT } from "./jeton-cloudflare";
 
 export const JOURS_DOSSIERS = 7;
 const DELAI_MS = 20_000;
@@ -159,9 +160,12 @@ export async function collecterDossiersCloudflare(
   deps: DepsDossiersCloudflare = {},
 ): Promise<CollecteDossiers> {
   const env = deps.env ?? process.env;
-  const jeton = env["CLOUDFLARE_API_TOKEN"];
+  const jeton = jetonAnalytiqueCloudflare(env);
   const zone = env["CLOUDFLARE_ZONE_ID"];
-  if (!jeton || !zone) {
+  if (!jeton) {
+    return { statut: "indisponible", raison: RAISON_JETON_LECTURE_ABSENT };
+  }
+  if (!zone) {
     return { statut: "indisponible", raison: "Jeton ou zone Cloudflare non configurés." };
   }
   if (env["DATABASE_URL"]?.includes("stub.invalid")) {
