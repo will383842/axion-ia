@@ -6,12 +6,12 @@
  * 2. KB retrieve top 6 chunks hybride centré sur la question
  * 3. LLM génère : directAnswer + answerHtml étendu + 3-5 Q/R similaires
  * 4. Assembly bodyHtml : h1 question + faq-answer div + related FAQ + JSON-LD
- * 5. QAPage JSON-LD + Speakable injectés dans bodyHtml (script tag)
+ * 5. JSON-LD Q/R (WebPage + Question) + Speakable injectés dans bodyHtml (script tag)
  * 6. Anti-thin HCU : wordCount ≥ 300 (sinon quality loop)
  *
  * Différences vs blog-from-keywords :
  * - Structure fixée Q/R (pas article long-form)
- * - QAPage JSON-LD embarqué dans bodyHtml (speakable pour AEO/GEO)
+ * - JSON-LD Q/R (WebPage + Question) embarqué dans bodyHtml (speakable pour AEO/GEO)
  * - indexationTier : tier_2_noindex_follow par défaut (modération humaine)
  * - Un seul LLM call (pas de quality loop multi-pass — économie tokens)
  */
@@ -74,7 +74,7 @@ Produis une page FAQ détaillée en français optimisée AEO/GEO 2026. Règles a
   "qa_derived",
 );
 
-/** Injecte le QAPage JSON-LD + structure Speakable dans le bodyHtml final. */
+/** Injecte le JSON-LD Q/R (WebPage + Question) + structure Speakable dans le bodyHtml final. */
 function buildQABodyHtml(
   question: string,
   directAnswer: string,
@@ -297,7 +297,7 @@ ${sectionChiffresVerifies()}
     const safeAnswerHtml = sanitizeContentGenHtml(parsed.answerHtml ?? "");
     const safeRelatedFaq = (parsed.relatedFaq ?? []).slice(0, 5);
 
-    // 4. Construire bodyHtml final avec QAPage JSON-LD + Speakable
+    // 4. Construire bodyHtml final avec JSON-LD Q/R (WebPage + Question) + Speakable
     // P1-12 — Liens internes injectés après sanitize des composants.
     const finalSlug =
       parsed.slug ??
