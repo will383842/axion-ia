@@ -14,7 +14,12 @@ import { chaineAllumee } from "./roles/interrupteur";
 import type { Besoin, IssueContenu } from "./orchestrateur";
 
 export const CLE_REGLAGE_CHAINE = "chaine_editoriale";
+/** Défaut inchangé : 3 sujets par jour. Réglable dans `chaine_editoriale.sujetsParJour`, jusqu'à la borne. */
 export const SUJETS_PAR_JOUR_MAX = 3;
+/** Borne dure du réglage (jamais un objectif) : au-delà, le réglage est illisible donc éteint. */
+export const SUJETS_PAR_JOUR_BORNE = 100;
+/** Défaut inchangé : 2 contenus par jour par la voie API. Réglable : `contenusApiParJour`. */
+export const CONTENUS_API_PAR_JOUR_DEFAUT = 2;
 /** On ne produit pas plus vite qu'on ne relit : file arrêtée à 10 contenus en attente. */
 export const FILE_RELECTURE_MAX = 10;
 /** Part du plafond jour réservée au pilotage SEO/GEO (§ 6.2 : 2 $/jour partagés). */
@@ -23,12 +28,18 @@ export const RESERVE_PILOTAGE_JOUR_USD = 2;
 const reglageSchema = z
   .object({
     actif: z.boolean(),
-    sujetsParJour: z.number().int().min(0).max(SUJETS_PAR_JOUR_MAX),
+    sujetsParJour: z.number().int().min(0).max(SUJETS_PAR_JOUR_BORNE),
+    contenusApiParJour: z.number().int().min(0).max(SUJETS_PAR_JOUR_BORNE).optional(),
   })
   .strict();
 export type ReglageChaine = z.infer<typeof reglageSchema>;
 
 export const REGLAGE_CHAINE_DEFAUT: ReglageChaine = { actif: false, sujetsParJour: 3 };
+
+/** Plafond de la voie API : le réglage, sinon le défaut (2). */
+export function contenusApiParJour(r: ReglageChaine): number {
+  return r.contenusApiParJour ?? CONTENUS_API_PAR_JOUR_DEFAUT;
+}
 
 /** Valeur stockée → réglage ; absente ou invalide = éteint (échec fermé). Un réglage partiel est complété par les défauts : seul un `actif: true` littéral allume. */
 export function lireReglageChaine(brut: unknown): ReglageChaine {
@@ -57,7 +68,7 @@ export function sujetsAutorises(e: EtatJournee): number {
   const nombres = [e.lancesAujourdhui, e.enAttenteRelecture, e.budgetJourRestantUsd];
   if (nombres.some((n) => !Number.isFinite(n) || n < 0)) return 0;
   if (e.enAttenteRelecture >= FILE_RELECTURE_MAX) return 0;
-  const parLimite = Math.min(e.reglage.sujetsParJour, SUJETS_PAR_JOUR_MAX) - e.lancesAujourdhui;
+  const parLimite = e.reglage.sujetsParJour - e.lancesAujourdhui;
   const parFile = FILE_RELECTURE_MAX - e.enAttenteRelecture;
   const parBudget = Math.floor(
     (e.budgetJourRestantUsd - RESERVE_PILOTAGE_JOUR_USD) / PLAFOND_COUT_CONTENU_USD,
@@ -86,7 +97,7 @@ export async function lancerJournee(ports: PortsJournee): Promise<BilanJournee> 
   const reglage = lireReglageChaine(await ports.lireReglage());
   if (!reglage.actif) return { lances: 0, issues: [], raisonArret: "eteint" };
   const issues: IssueContenu[] = [];
-  const maxPassage = Math.min(reglage.sujetsParJour, SUJETS_PAR_JOUR_MAX);
+  const maxPassage = reglage.sujetsParJour;
   for (let i = 0; i < maxPassage; i++) {
     // L'état est relu avant CHAQUE sujet : budget et file bougent pendant le passage.
     const n = sujetsAutorises({

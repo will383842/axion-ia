@@ -22,10 +22,43 @@ export interface ReglagePlafond {
   readonly coutParContenuUsd: number | null;
 }
 
-const entierPositifOuNul = (v: unknown): number | null =>
-  typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null;
-const positif = (v: unknown): number | null =>
-  typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null;
+/**
+ * Un nombre stocké en texte (`"100"`) se lit comme un nombre : la console et les variables
+ * d'environnement écrivent souvent des chaînes. Seul un décimal simple est accepté ; tout autre
+ * texte (`"cent"`, `"1e3"`, `"-5"`, `""`) reste illisible.
+ */
+const nombreLu = (v: unknown): number | null => {
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  if (typeof v === "string" && /^\s*\d+(\.\d+)?\s*$/.test(v)) return Number(v.trim());
+  return null;
+};
+const entierPositifOuNul = (v: unknown): number | null => {
+  const n = nombreLu(v);
+  return n !== null && n >= 0 ? Math.floor(n) : null;
+};
+const positif = (v: unknown): number | null => {
+  const n = nombreLu(v);
+  return n !== null && n > 0 ? n : null;
+};
+
+/** Pas de relèvement par défaut : +1 par relèvement validé par Will. */
+export const PAS_RELEVEMENT_PAR_DEFAUT = 1;
+/** Borne haute du pas : un relèvement reste un geste prudent, jamais un saut illimité. */
+export const PAS_RELEVEMENT_MAX = 100;
+
+/**
+ * Pas de relèvement réglable (`pasRelevement` dans la même clé). Absent ou illisible = 1.
+ * Le relèvement reste soumis à TOUS les indicateurs : le pas ne change que la hauteur de la marche.
+ */
+export function pasRelevementDepuisConfig(brut: unknown): number {
+  const o =
+    typeof brut === "object" && brut !== null && !Array.isArray(brut)
+      ? (brut as Record<string, unknown>)
+      : {};
+  const n = nombreLu(o.pasRelevement);
+  if (n === null || n < 1) return PAS_RELEVEMENT_PAR_DEFAUT;
+  return Math.min(Math.floor(n), PAS_RELEVEMENT_MAX);
+}
 
 export function reglagePlafondDepuisConfig(brut: unknown): ReglagePlafond {
   const o =
@@ -76,5 +109,6 @@ export function calculerPlafondSecurite(
 export function plafondDepuisCapGeneration(brut: unknown): number | null {
   const v =
     typeof brut === "object" && brut !== null ? (brut as { maxPerDay?: unknown }).maxPerDay : brut;
-  return typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : null;
+  const n = nombreLu(v);
+  return n !== null && n > 0 ? Math.floor(n) : null;
 }

@@ -16,6 +16,7 @@ import {
 import { DRAPEAU_POINT_FINAL } from "@/server/content-gen/porte-qualite/point-final";
 import {
   CLE_PLAFOND_SECURITE,
+  pasRelevementDepuisConfig,
   reglagePlafondDepuisConfig,
 } from "@/server/content-gen/porte-qualite";
 import {
@@ -214,6 +215,7 @@ export async function lireVueCoupeCircuitIo(): Promise<VueCoupeCircuit> {
     indicateurs: lecture.indicateurs,
     plafondActuel: lecture.plafondActuel,
     maintenant: new Date(),
+    pasRelevement: pasRelevementDepuisConfig(lecture.plafondConfig),
   });
 }
 
@@ -264,6 +266,7 @@ export async function releverPlafondSecurite(
     indicateurs,
     plafondActuel: lecture.plafondActuel,
     coupeCircuitActif: false,
+    pas: pasRelevementDepuisConfig(lecture.plafondConfig),
   });
   const config = configPlafondReleve(lecture.plafondConfig, resultat);
   if (!resultat.propose || config === null) {

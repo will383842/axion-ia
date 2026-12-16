@@ -843,3 +843,28 @@ describe("exécution : interrupteur éteint, déclenchement et anti-rafale", () 
     expect(ecritures).toEqual([]);
   });
 });
+
+describe("B1 — pas de relèvement réglable", () => {
+  const evaluer = (pas?: number) =>
+    evaluerRelevementPlafond({
+      indicateurs: BONS_INDICATEURS,
+      plafondActuel: 3,
+      coupeCircuitActif: false,
+      pas,
+    });
+  it("sans pas : +1 ; avec pas 5 : +5 ; pas invalide : +1", () => {
+    expect(evaluer().plafondPropose).toBe(4);
+    expect(evaluer(5).plafondPropose).toBe(8);
+    expect(evaluer(0).plafondPropose).toBe(4);
+    expect(evaluer(2.5).plafondPropose).toBe(4);
+  });
+  it("un indicateur sous son seuil bloque quel que soit le pas", () => {
+    const r = evaluerRelevementPlafond({
+      indicateurs: { ...BONS_INDICATEURS, indexation28jPct: 10 },
+      plafondActuel: 3,
+      coupeCircuitActif: false,
+      pas: 50,
+    });
+    expect(r.propose).toBe(false);
+  });
+});
