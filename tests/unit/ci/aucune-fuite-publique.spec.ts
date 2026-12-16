@@ -77,7 +77,7 @@ interface Exception {
   /** Si présent, seuls les constats de cette étape sont couverts. */
   readonly etape?: string;
   /** Si présent, seuls les constats dont l'extrait contient ce texte sont couverts. */
-  readonly extrait?: string;
+  readonly extrait?: string | undefined;
   /** Nombre EXACT de constats couverts : ni plus, ni moins. */
   readonly attendus: number;
   readonly depuis: string; // AAAA-MM-JJ
