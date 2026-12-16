@@ -35,7 +35,12 @@ export interface InstantaneJsonLd {
 
 export type IssueJsonLd =
   | { readonly issue: "saute"; readonly motif: string }
-  | { readonly issue: "fait"; readonly gabarits: number; readonly erreurs: number };
+  | {
+      readonly issue: "fait";
+      readonly gabarits: number;
+      readonly erreurs: number;
+      readonly pagesNonLues: number;
+    };
 
 export interface DepsJsonLd {
   readonly prisma: Pick<PrismaClient, "contentGenConfig">;
@@ -63,21 +68,38 @@ async function lire(
   }
 }
 
-/** Première adresse du plan du site commençant par chaque préfixe demandé. */
-async function resoudrePrefixes(
+export interface ResolutionPlans {
+  readonly trouves: Map<string, string>;
+  /** Plans (index ou sous-plans) dont la lecture a échoué : non 200, délai dépassé ou erreur réseau. */
+  readonly nonLus: number;
+}
+
+/**
+ * Première adresse du plan du site satisfaisant le motif de chaque témoin (clé = gabarit).
+ * Une pause sépare aussi deux lectures de plans.
+ */
+export async function resoudrePrefixes(
   f: typeof fetch,
   base: string,
-  prefixes: ReadonlyArray<string>,
-): Promise<Map<string, string>> {
+  motifs: ReadonlyMap<string, RegExp>,
+  pause: (ms: number) => Promise<void> = async () => {},
+): Promise<ResolutionPlans> {
   const trouves = new Map<string, string>();
-  if (prefixes.length === 0) return trouves;
+  let nonLus = 0;
+  if (motifs.size === 0) return { trouves, nonLus };
   const index = await lire(f, `${base}/sitemap-index.xml`);
+  if (index.statut !== 200) nonLus++;
   const sousPlans = [...index.texte.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)]
     .map((m) => m[1]!)
     .slice(0, 60);
   for (const sp of sousPlans) {
-    if (trouves.size >= prefixes.length) break;
+    if (trouves.size >= motifs.size) break;
+    await pause(PAUSE_ENTRE_REQUETES_MS);
     const xml = await lire(f, sp);
+    if (xml.statut !== 200) {
+      nonLus++;
+      continue;
+    }
     for (const m of xml.texte.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) {
       let chemin: string;
       try {
@@ -85,14 +107,12 @@ async function resoudrePrefixes(
       } catch {
         continue;
       }
-      for (const p of prefixes) {
-        // Une vraie page fille, pas le préfixe lui-même.
-        if (!trouves.has(p) && chemin.startsWith(p) && chemin.length > p.length)
-          trouves.set(p, chemin);
+      for (const [gabarit, motif] of motifs) {
+        if (!trouves.has(gabarit) && motif.test(chemin)) trouves.set(gabarit, chemin);
       }
     }
   }
-  return trouves;
+  return { trouves, nonLus };
 }
 
 export async function tacheJsonldValidateur(deps: DepsJsonLd): Promise<IssueJsonLd> {
@@ -106,11 +126,12 @@ export async function tacheJsonldValidateur(deps: DepsJsonLd): Promise<IssueJson
     (deps.maintenant ?? (() => new Date()))(),
   );
 
-  const prefixes = [...new Set(temoins.flatMap((t) => (t.prefixe ? [t.prefixe] : [])))];
-  const resolus = await resoudrePrefixes(f, base, prefixes);
+  const motifs = new Map(temoins.flatMap((t) => (t.motif ? [[t.gabarit, t.motif] as const] : [])));
+  const { trouves: resolus, nonLus: plansNonLus } = await resoudrePrefixes(f, base, motifs, pause);
+  let pagesNonLues = plansNonLus;
   const lignes: LigneGabarit[] = [];
   for (const t of temoins) {
-    const chemin = t.chemin ?? (t.prefixe ? (resolus.get(t.prefixe) ?? null) : null);
+    const chemin = t.chemin ?? (t.motif ? (resolus.get(t.gabarit) ?? null) : null);
     if (chemin === null) {
       lignes.push({
         gabarit: t.gabarit,
@@ -123,6 +144,7 @@ export async function tacheJsonldValidateur(deps: DepsJsonLd): Promise<IssueJson
     }
     const r = await lire(f, `${base}${chemin}`);
     if (r.statut !== 200) {
+      pagesNonLues++;
       lignes.push({
         gabarit: t.gabarit,
         chemin,
@@ -158,10 +180,13 @@ export async function tacheJsonldValidateur(deps: DepsJsonLd): Promise<IssueJson
       description: "Validation quotidienne du JSON-LD servi, par gabarit (P-dc-1)",
     },
   });
+  if (pagesNonLues > 0)
+    console.warn(`[jsonld-validateur] ${pagesNonLues} page(s) ou plan(s) non lus (statut ≠ 200).`);
   return {
     issue: "fait",
     gabarits: lignes.length,
     erreurs: lignes.filter((l) => l.verdict === "erreur").length,
+    pagesNonLues,
   };
 }
 

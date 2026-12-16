@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { validerHtml, extraireJsonLd } from "../valider-html";
 import { typeGoogle } from "../types-google";
-import { jsonldValidateurActif, tacheJsonldValidateur } from "../tache";
+import { jsonldValidateurActif, resoudrePrefixes, tacheJsonldValidateur } from "../tache";
+import { TEMOINS } from "../temoins";
 
 const page = (...blocs: string[]): string =>
   `<html><head>${blocs.map((b) => `<script type="application/ld+json">${b}</script>`).join("")}<script>var x=1</script></head></html>`;
@@ -94,7 +95,60 @@ describe("tâche jsonld-validateur", () => {
       fetchImpl: (async () =>
         new Response(page('{"@type":"WebPage"}'), { status: 200 })) as typeof fetch,
     });
-    expect(r).toEqual({ issue: "fait", gabarits: 1, erreurs: 0 });
+    expect(r).toEqual({ issue: "fait", gabarits: 1, erreurs: 0, pagesNonLues: 0 });
     expect(JSON.stringify(ecrit[0])).toContain("seo:jsonld-validateur");
+  });
+});
+
+describe("resoudrePrefixes — un motif par témoin, faux index de plans", () => {
+  const B = "https://exemple.test";
+  const urls = (...c: string[]) => c.map((p) => `<url><loc>${B}${p}</loc></url>`).join("");
+  const plans: Record<string, { statut: number; corps: string }> = {
+    "/sitemap-index.xml": {
+      statut: 200,
+      corps: `<loc>${B}/p1.xml</loc><loc>${B}/p2.xml</loc><loc>${B}/p3.xml</loc>`,
+    },
+    "/p1.xml": {
+      statut: 200,
+      corps: urls(
+        "/fr/blog",
+        "/fr/blog/categorie",
+        "/fr/blog/categorie/ia",
+        "/fr/blog/mon-article",
+        "/fr/blog/mon-article/annexe",
+        "/fr/formations/metiers",
+        "/fr/formations/par-ville",
+        "/fr/formations/metiers/x",
+        "/fr/formations/ia-pour-tous",
+      ),
+    },
+    "/p2.xml": { statut: 500, corps: "" },
+    "/p3.xml": {
+      statut: 200,
+      corps: urls(
+        "/fr/implantations/auvergne",
+        "/fr/implantations/auvergne/lyon/centre",
+        "/fr/implantations/auvergne/lyon",
+      ),
+    },
+  };
+  const faux = (async (u: string) => {
+    const p = plans[new URL(u).pathname];
+    return new Response(p?.corps ?? "", { status: p?.statut ?? 404 });
+  }) as unknown as typeof fetch;
+  const motifs = new Map(
+    TEMOINS.filter((t) => ["article", "formation", "ville"].includes(t.gabarit)).map(
+      (t) => [t.gabarit, t.motif!] as const,
+    ),
+  );
+
+  it("choisit un seul segment hors exclusions, et exactement région/ville", async () => {
+    const pauses: number[] = [];
+    const r = await resoudrePrefixes(faux, B, motifs, async (ms) => void pauses.push(ms));
+    expect(r.trouves.get("article")).toBe("/fr/blog/mon-article");
+    expect(r.trouves.get("formation")).toBe("/fr/formations/ia-pour-tous");
+    expect(r.trouves.get("ville")).toBe("/fr/implantations/auvergne/lyon");
+    expect(r.nonLus).toBe(1);
+    expect(pauses.length).toBe(3);
   });
 });

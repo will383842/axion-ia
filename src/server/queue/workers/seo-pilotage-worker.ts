@@ -535,7 +535,7 @@ export async function runSeoPilotageJob(
         return { issue: "saute", motif: b.motif };
       }
       console.log(
-        `[seo-pilotage-worker] jsonld-validateur (${mode}) : ${b.gabarits} gabarit(s), ${b.erreurs} en erreur`,
+        `[seo-pilotage-worker] jsonld-validateur (${mode}) : ${b.gabarits} gabarit(s), ${b.erreurs} en erreur, ${b.pagesNonLues} non lue(s)`,
       );
       return { issue: "fait", tache };
     }
