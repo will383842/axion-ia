@@ -3,6 +3,7 @@
 // Publication edit V2 — AdminPageShell + AdminPageHeader + AdminCard.
 // Server Actions save + destroy préservées (updateArticle + deleteArticle).
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import Link from "next/link";
 import { Eye } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -47,7 +48,7 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
     const excerpt = String(formData.get("excerpt") ?? "").trim();
     const metaTitle = String(formData.get("metaTitle") ?? "").trim();
     const metaDescription = String(formData.get("metaDescription") ?? "").trim();
-    await updateArticle({
+    return updateArticle({
       articleId: id,
       title: String(formData.get("title") ?? ""),
       body: String(formData.get("body") ?? ""),
@@ -61,7 +62,8 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
   async function destroy(formData: FormData) {
     "use server";
     const confirmation = String(formData.get("confirmation") ?? "");
-    await deleteArticle(id, confirmation);
+    const r = await deleteArticle(id, confirmation);
+    if (!r.ok) return r;
     redirect(`/fr/${adminPrefix}/content-gen/publications`);
   }
 
@@ -92,7 +94,7 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
       />
 
       <AdminCard className="mb-[var(--space-admin-5)]">
-        <form action={save}>
+        <FormulaireAction action={save} messageSucces="Article enregistré.">
           <div className="admin-field">
             <label htmlFor="title" className="admin-label">
               Titre
@@ -182,7 +184,7 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
               Enregistrer + revalidate + IndexNow ping (si tier-1)
             </button>
           </div>
-        </form>
+        </FormulaireAction>
       </AdminCard>
 
       <AdminCard className="border-l-4 border-l-[color:var(--color-admin-destructive)]">
@@ -193,7 +195,10 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
           30). Les questions-réponses rattachées à cet article sont préservées : elles perdent
           simplement leur rattachement.
         </p>
-        <form action={destroy} className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+        <FormulaireAction
+          action={destroy}
+          className="flex flex-wrap items-center gap-[var(--space-admin-3)]"
+        >
           <input
             aria-label="Taper SUPPRIMER pour confirmer"
             type="text"
@@ -207,7 +212,7 @@ export function PublicationEditV2({ adminPrefix, article }: Props): React.ReactE
           <button type="submit" className="admin-button-danger">
             Supprimer définitivement
           </button>
-        </form>
+        </FormulaireAction>
       </AdminCard>
     </AdminPageShell>
   );
