@@ -25,6 +25,10 @@ import { chargerProspects } from "@/server/actions/content-gen/prospects";
 import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
+import {
+  CLE_ETALONNAGE_MARQUE_LECTURE,
+  libelleMarque,
+} from "@/server/seo-pilotage/opportunites/marque-affichage";
 import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
@@ -108,6 +112,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     (acces.role === "super_admin" || acces.role === "admin")
       ? await chargerRequeteProspect().catch(() => null)
       : null;
+  const marqueLibelle =
+    ouvert === "google" && modele.etat === "actif"
+      ? await prisma.contentGenConfig
+          .findUnique({ where: { key: CLE_ETALONNAGE_MARQUE_LECTURE } })
+          .then((l) => libelleMarque(l?.value))
+          .catch(() => libelleMarque(null))
+      : undefined;
   const sitemaps = ouvert === "sante" ? await chargerSitemapsSeo() : null;
   const aujourdhui =
     ouvert === "sante" && modele.etat === "actif"
@@ -176,6 +187,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
       requeteProspect={requeteProspect}
+      marqueLibelle={marqueLibelle}
       opportunitesValeur={opportunitesValeur}
       objectifs={objectifs}
       inventaire={inventaire}

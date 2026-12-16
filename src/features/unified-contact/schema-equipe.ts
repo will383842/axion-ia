@@ -10,7 +10,9 @@ import { UNIFIED_CONTACT_TYPES, unifiedContactSchema } from "@/lib/schemas/unifi
  * la ville et l'objet de la demande ne sont pas demandés (objet par défaut : « autre »).
  * Aucune colonne ni migration : ces champs sont déjà nuls en base.
  */
-const videEnIndefini = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+// `null` = champ absent du FormData (`formData.get` rend null) : traité comme absent.
+const videEnIndefini = (v: unknown) =>
+  v === null || (typeof v === "string" && v.trim() === "") ? undefined : v;
 
 export const unifiedContactSchemaEquipe = unifiedContactSchema.extend({
   type: z.preprocess(videEnIndefini, z.enum(UNIFIED_CONTACT_TYPES).default("autre")),
