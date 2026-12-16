@@ -68,6 +68,17 @@ import { CLIENT_SECTORS } from "@/content/sectors";
 import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { ROI_PHOTO_CREDITS } from "@/content/roi/roi-photos";
 import {
+  ELEMENTS_EXEMPLE,
+  ETAPES_CALCUL,
+  EXEMPLE,
+  FAQ_CALCUL,
+  OUBLIS,
+  REGLES_CALCUL,
+  coutsAnnuels,
+  euros,
+  lignesScenarios,
+} from "@/content/roi/calcul-complet";
+import {
   buildProductMetadata,
   buildFaqSpeakableJsonLd,
   buildWebPageJsonLd,
@@ -524,6 +535,17 @@ export default async function RoiPage({ params, searchParams }: Props) {
               </li>
             ))}
           </ul>
+          {isFr ? (
+            <p className="text-mocha-fg/75 mt-6 text-sm leading-relaxed">
+              Vous avez une tâche et un devis ?{" "}
+              <a
+                href="#calcul-complet"
+                className="text-terracotta-on-mocha font-medium underline underline-offset-4"
+              >
+                Faites le calcul complet.
+              </a>
+            </p>
+          ) : null}
         </Container>
       </section>
       {/* ── PHOTO REPRÉSENTATIVE + RENVOI VERS L'AUDIT ───────────────────
@@ -637,6 +659,198 @@ export default async function RoiPage({ params, searchParams }: Props) {
           </div>
         </div>
       </Section>
+
+      {/* ── LE CALCUL COMPLET (TRA-016, ancre stable #calcul-complet) ──────
+          L'outil ci-dessus classe des tâches et chiffre des gains ; il ne compte
+          aucun coût d'outil, de relecture ni de mise en place. Cette section
+          pose le calcul qui les compte. Français seulement : rien n'est traduit.
+          Tous les chiffres sont un EXEMPLE FICTIF étiqueté ; ils viennent de
+          `content/roi/calcul-complet.ts`, calculés, jamais tapés à la main. */}
+      {isFr ? (
+        <Section
+          id="calcul-complet"
+          className="scroll-mt-24 py-16 sm:py-20 lg:py-24"
+          eyebrow="Rentabilité"
+          title="Le calcul complet :"
+          titleEm="gains moins coûts"
+        >
+          <div className="max-w-3xl">
+            <p className="text-fg text-[17px] leading-relaxed" data-speakable data-answer>
+              Un projet IA est rentable si le temps libéré, valorisé au coût horaire réel, dépasse
+              sur un an l&apos;abonnement, la relecture et l&apos;entretien, et rembourse la mise en
+              place dans un délai que vous acceptez. Calculez trois scénarios : bas, central et
+              haut. Si le scénario bas ne rembourse jamais, testez avant d&apos;investir.
+            </p>
+
+            <ol role="list" className="mt-6 flex flex-col gap-2.5">
+              {ETAPES_CALCUL.map((etape, i) => (
+                <li key={etape} className="text-fg-soft flex items-start gap-3 text-[15px]">
+                  <span
+                    aria-hidden="true"
+                    className="bg-terracotta/10 text-terracotta mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold"
+                  >
+                    {i + 1}
+                  </span>
+                  <span>{etape}</span>
+                </li>
+              ))}
+            </ol>
+            <ul role="list" className="mt-5 flex flex-col gap-1.5">
+              {REGLES_CALCUL.map((regle) => (
+                <li
+                  key={regle}
+                  className="text-fg-muted flex items-start gap-2.5 text-[14px] leading-relaxed"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="text-terracotta mt-2 h-1 w-1 shrink-0 rounded-full bg-current"
+                  />
+                  {regle}
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Exemple fictif : ressaisie des bons de commande
+            </h3>
+            <p className="border-terracotta/30 bg-paper text-fg-soft mt-3 rounded-xl border px-4 py-3 text-[14px] leading-relaxed">
+              Exemple fictif, chiffres inventés. Coût horaire {euros(EXEMPLE.coutHoraire)},{" "}
+              {EXEMPLE.semaines} semaines, abonnement {euros(EXEMPLE.abonnementAn)} par an,
+              relecture {EXEMPLE.relectureHeuresSemaine} h par semaine, entretien{" "}
+              {euros(EXEMPLE.entretienAn)} par an, soit {euros(coutsAnnuels())} de coûts annuels.
+              Mise en place : {euros(EXEMPLE.miseEnPlace)} HT, un montant inventé qui n&apos;est pas
+              un prix Axion-IA.com (pour un prix réel : sur devis).
+            </p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[560px] border-collapse text-left text-[14px]">
+                <caption className="sr-only">
+                  Exemple fictif : trois scénarios de gain pour la ressaisie des bons de commande
+                </caption>
+                <thead>
+                  <tr className="border-border text-fg-muted border-b text-[12px] tracking-wide uppercase">
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      Scénario
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      Temps gagné brut / semaine
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      Valeur annuelle
+                    </th>
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      Net annuel après coûts
+                    </th>
+                    <th scope="col" className="py-2 font-semibold">
+                      Retour de la mise en place
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lignesScenarios().map((l) => (
+                    <tr key={l.nom} className="border-border border-b align-top">
+                      <th scope="row" className="text-fg py-3 pr-4 font-semibold">
+                        {l.nom}
+                      </th>
+                      <td className="text-fg-soft py-3 pr-4">{l.heures} h</td>
+                      <td className="text-fg-soft py-3 pr-4">{euros(l.valeurAnnuelle)}</td>
+                      <td className="text-fg-soft py-3 pr-4">{euros(l.netAnnuel)}</td>
+                      <td className="text-fg-soft py-3">{l.retour}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-fg-muted mt-3 text-[14px] leading-relaxed">
+              L&apos;écart entre le bas et le haut dit qu&apos;il faut d&apos;abord mesurer le temps
+              réel sur quelques semaines. Ces délais sont des calculs sur des chiffres inventés, pas
+              une promesse.
+            </p>
+            <ul role="list" className="mt-4 grid gap-1.5 sm:grid-cols-2">
+              {ELEMENTS_EXEMPLE.map((e) => (
+                <li key={e.label} className="text-fg-soft text-[14px] leading-relaxed">
+                  <strong className="text-fg font-semibold">{e.label}</strong> : {e.texte}
+                </li>
+              ))}
+            </ul>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Gains identifiés et rentabilité : deux calculs
+            </h3>
+            <ul role="list" className="mt-3 flex flex-col gap-2.5">
+              <li className="text-fg-soft text-[15px] leading-relaxed">
+                <strong className="text-fg font-semibold">Total des gains identifiés</strong> (le
+                rapport de la Journée IA) : heures gagnées × {EXEMPLE.semaines} semaines × coût
+                horaire, plus les dépenses et les erreurs évitées, moins les abonnements. La mise en
+                place n&apos;est pas retirée.
+              </li>
+              <li className="text-fg-soft text-[15px] leading-relaxed">
+                <strong className="text-fg font-semibold">Rentabilité</strong> (cette section) :
+                retire aussi la relecture et l&apos;entretien, puis compare à la mise en place.
+              </li>
+            </ul>
+            <p className="text-fg mt-3 text-[15px] leading-relaxed">
+              Le premier calcul dit ce que la tâche vous coûte ; le second dit si la payer vaut la
+              peine.
+            </p>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Ce qu&apos;on oublie souvent
+            </h3>
+            <p className="text-fg-soft mt-3 text-[15px] leading-relaxed">
+              À ajouter aux coûts : {OUBLIS.join(" ; ")}.
+            </p>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Après la mise en place : mesurer
+            </h3>
+            <p className="text-fg-soft mt-3 text-[15px] leading-relaxed">
+              Une fois l&apos;outil en service, relevez les mêmes deux chiffres, le temps passé et
+              les corrections, sur la même période : c&apos;est ce qui remplace l&apos;estimation.
+              Voir la section « Passez de l&apos;estimation à la mesure » plus bas.
+            </p>
+
+            <h3 className="text-fg mt-10 text-lg font-bold tracking-tight">
+              Questions sur le calcul
+            </h3>
+            <FaqAccordion items={[...FAQ_CALCUL]} emitJsonLd={false} className="mt-1" />
+
+            <p className="text-fg-muted mt-6 text-[14px] leading-relaxed">
+              Pour aller plus loin :{" "}
+              <Link
+                href={"/faq/roi-mesurer" as never}
+                className="text-terracotta underline underline-offset-4"
+              >
+                Comment mesurer le ROI d&apos;un projet IA ?
+              </Link>{" "}
+              ·{" "}
+              <Link
+                href={"/faq/cout-projet-ia-pme" as never}
+                className="text-terracotta underline underline-offset-4"
+              >
+                Combien coûte un projet IA pour une PME ?
+              </Link>
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Cta
+                href="/implementation"
+                variant="primary"
+                size="md"
+                track="roi-calcul-complet-devis"
+              >
+                Demander un devis de mise en place
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Cta>
+              <Cta href="/appel" variant="outline" size="md" track="roi-calcul-complet-appel">
+                Réserver un appel
+              </Cta>
+            </div>
+            <p className="text-fg-muted mt-2 text-[13px]">
+              Le devis, quand votre scénario bas couvre les coûts ; sinon, un appel pour tester
+              d&apos;abord.
+            </p>
+          </div>
+        </Section>
+      ) : null}
 
       {/* ── BANDEAU ──────────────────────────────────────────────────────── */}
       {bannerImage ? (
