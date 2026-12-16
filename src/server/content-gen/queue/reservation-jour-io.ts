@@ -19,6 +19,25 @@ end
 return tostring(somme)
 `;
 
+/** Redis lent ou hors ligne : on n'attend pas (la file d'attente de la connexion bloquerait le job). */
+const DELAI_REDIS_MS = 1500;
+
+function avecDelai<T>(p: Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("redis : délai dépassé")), DELAI_REDIS_MS);
+    p.then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      (e: unknown) => {
+        clearTimeout(t);
+        reject(e instanceof Error ? e : new Error(String(e)));
+      },
+    );
+  });
+}
+
 function cle(maintenant: Date): string {
   return `axion:cg:reservation-jour:${debutJourParis(maintenant).toISOString().slice(0, 10)}`;
 }
@@ -28,19 +47,21 @@ export function portReservationJourReel(
 ): PortReservationJour {
   return {
     reserver: async (jobId, montantUsd) => {
-      const r = (await redis.eval(
-        SCRIPT_RESERVER,
-        1,
-        cle(maintenant()),
-        jobId,
-        String(montantUsd),
-        String(TTL_SECONDES),
+      const r = (await avecDelai(
+        redis.eval(
+          SCRIPT_RESERVER,
+          1,
+          cle(maintenant()),
+          jobId,
+          String(montantUsd),
+          String(TTL_SECONDES),
+        ) as Promise<unknown>,
       )) as unknown;
       const n = typeof r === "string" ? Number(r) : Number.NaN;
       return Number.isFinite(n) ? n : null;
     },
     liberer: async (jobId) => {
-      await redis.hdel(cle(maintenant()), jobId);
+      await avecDelai(redis.hdel(cle(maintenant()), jobId));
     },
     depenseDuJour: () => lireDepensesGenerateurDepuisUsd(prisma, debutJourParis(maintenant())),
   };

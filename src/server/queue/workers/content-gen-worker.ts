@@ -108,7 +108,6 @@ import {
   type ContexteGeneration,
   verifierBudgetJob,
 } from "@/server/content-gen/queue/reprise-et-budget";
-import { BlogClaudeRefusError } from "@/server/content-gen/providers/blog-claude-ledger";
 import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-en-chef";
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
@@ -2556,20 +2555,22 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // payé est sauvé, le job repasse `queued` et est reporté (borné, étalé, avec alerte) : ni l'argent
     // dépensé n'est perdu, ni l'article ne reste en `needs_review` ou `failed` pour toujours.
     if (
-      err instanceof BlogClaudeRefusError &&
-      (err.code === "plafond_jour" || err.code === "plafond_mois")
+      err instanceof Error &&
+      err.name === "BlogClaudeRefusError" &&
+      ((err as { code?: unknown }).code === "plafond_jour" ||
+        (err as { code?: unknown }).code === "plafond_mois")
     ) {
       if (sortieEcrite !== undefined) {
         await sauvegarderBrouillon(prisma, contentGenJobId, sortieEcrite, contexteBrouillon ?? {});
       }
       await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {
-        issue: err.code,
+        issue: (err as { code?: string }).code ?? "plafond_claude",
       }).catch(() => undefined);
       return reporterBorne(job, {
         contentGenJobId,
         contentType,
         campaignId: dbJob.campaignId,
-        motif: err.code,
+        motif: String((err as { code?: unknown }).code),
         ...(relacherVerrouMotCle ? { apresArret: relacherVerrouMotCle } : {}),
       });
     }
