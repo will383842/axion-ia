@@ -38,7 +38,10 @@ export function demanderPageConsole(curseur: string | undefined, limite?: number
   const secret = secretCurseurConsole();
   try {
     return {
-      requete: preparerPage({ limite: limite ?? LIGNES_PAR_PAGE_CONSOLE, curseur }, secret),
+      requete: preparerPage(
+        { limite: limite ?? LIGNES_PAR_PAGE_CONSOLE, curseur: curseur ?? null },
+        secret,
+      ),
       curseurRefuse: false,
     };
   } catch (err) {

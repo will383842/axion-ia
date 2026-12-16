@@ -5,12 +5,12 @@ import Link from "next/link";
 interface Props {
   affichees: number;
   /** Total connu (compteur de l'onglet), s'il existe. */
-  total?: number;
+  total?: number | undefined;
   suite: boolean;
   /** Adresse de la page suivante (curseur déjà dans l'adresse). */
   hrefSuite: string | null;
   /** Adresse de la première page, affichée quand on n'y est pas. */
-  hrefDebut?: string;
+  hrefDebut?: string | undefined;
 }
 
 export function SuiteDeLaListe({ affichees, total, suite, hrefSuite, hrefDebut }: Props) {
