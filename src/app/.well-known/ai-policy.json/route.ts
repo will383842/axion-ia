@@ -4,6 +4,8 @@
 // OpenAI ChatGPT, Google Gemini, Bing Copilot pour découvrir les permissions
 // d'usage en LLM/RAG/search/citation. Complète robots.txt + ai.txt.
 
+import { AGENTS_IA_AUTORISES, BOTS_BLOQUES } from "@/lib/seo/robots-agents";
+
 const AI_POLICY = {
   version: "1.0",
   publisher: "Axion-IA.com",
@@ -16,31 +18,15 @@ const AI_POLICY = {
     canonical_url: "https://axion-ia.com",
   },
   training: {
-    allowed: false,
+    allowed: true,
     notes:
-      "Training of large language models on this content is NOT allowed without a written agreement. Real-time CITATION and search indexing ARE allowed (see search_indexing/citation). Aligned with robots.txt and ai.txt (2026-06-22).",
-    bots_disallowed: [
-      "GPTBot",
-      "ClaudeBot",
-      "anthropic-ai",
-      "Google-Extended",
-      "Applebot-Extended",
-    ],
+      "Training, real-time citation, RAG and search indexing are all allowed, with attribution. Same policy as robots.txt and ai.txt (decision of 2026-11-09, 'cited everywhere'). Only the parasitic scrapers listed under search_indexing.bots_explicitly_disallowed are refused.",
+    bots_disallowed: [],
   },
   search_indexing: {
     allowed: true,
-    bots_explicitly_allowed: [
-      "OAI-SearchBot",
-      "ChatGPT-User",
-      "Claude-Web",
-      "Claude-SearchBot",
-      "PerplexityBot",
-      "Perplexity-User",
-      "Mistral-User",
-      "Bingbot",
-      "Meta-ExternalAgent",
-    ],
-    bots_explicitly_disallowed: ["CCBot", "Bytespider", "omgili", "Diffbot"],
+    bots_explicitly_allowed: [...AGENTS_IA_AUTORISES],
+    bots_explicitly_disallowed: [...BOTS_BLOQUES],
   },
   rag: {
     allowed: true,
@@ -58,7 +44,7 @@ const AI_POLICY = {
       "Public marketing content only. Lead forms and booking submissions are handled separately under RGPD policy at https://axion-ia.com/fr/politique-confidentialite.",
   },
   expires: "2027-05-16T23:59:59.000Z",
-} as const;
+};
 
 export const dynamic = "force-static";
 export const revalidate = false;

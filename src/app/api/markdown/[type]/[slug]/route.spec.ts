@@ -181,6 +181,12 @@ describe("/api/markdown — base de connaissances (V2-18)", () => {
     expect(corps).toContain("Source: https://axion-ia.com/fr/connaissances/fiche-kb-test");
   });
 
+  it("écrit le fournisseur « Axion-IA.com », jamais « Axion-IA » seul (P-IA-4)", async () => {
+    const corps = await (await fetchMarkdown("connaissances", "fiche-kb-test")).text();
+    expect(corps).toContain("Provider: Axion-IA.com (France, EU)");
+    expect(corps.match(/.{0,40}Axion-IA(?!\.com).{0,40}/g)).toBeNull();
+  });
+
   it("lit la fiche uniquement via fetchPublicKbBySlug (lecteur à triple filtre)", async () => {
     fetchPublicKbBySlugMock.mockClear();
     await fetchMarkdown("connaissances", "fiche-kb-test");

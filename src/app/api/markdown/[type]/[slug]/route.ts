@@ -318,7 +318,7 @@ Source: ${canonicalUrl}
 Last modified: ${lastMod}
 Format: text/markdown (alternate). Canonical HTML at the Source URL above.
 Type: ${type}
-Provider: Axion-IA (France, EU)
+Provider: Axion-IA.com (France, EU)
 `;
 }
 

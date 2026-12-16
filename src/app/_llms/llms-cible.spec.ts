@@ -719,9 +719,10 @@ describe("10. Nom écrit « Axion-IA.com » dans tout ce que lisent les IA (P-IA
   /**
    * Liste d'exceptions FERMÉE : seules ces chaînes, retirées avant le contrôle, peuvent contenir
    * « Axion-IA » sans « .com ». Toute nouvelle entrée se décide, elle ne s'ajoute pas au fil de l'eau.
-   *  - « À ne pas confondre avec » : la ligne qui cite d'autres noms de marque à distinguer.
+   * Aucune exception à ce jour : la ligne « À ne pas confondre avec » ne cite que « axionai.fr »
+   * et reste donc contrôlée comme le reste de la ligne des faits clés.
    */
-  const EXCEPTIONS: RegExp[] = [/^.*À ne pas confondre avec.*$/gm];
+  const EXCEPTIONS: RegExp[] = [];
   /**
    * Seule exception à « généré par IA » : le titre de la question de droit d'auteur
    * (« contenu généré par IA » = ce que produit l'outil d'un client, pas la fabrication de nos pages).
