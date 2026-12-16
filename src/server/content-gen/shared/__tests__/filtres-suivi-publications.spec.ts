@@ -13,7 +13,7 @@ describe("filtres du suivi des publications", () => {
     const statuts = WHERE_APPROUVE_A_PUBLIER.job.status.in;
     expect(statuts).not.toContain("failed");
     expect(statuts).not.toContain("published");
-    expect(statuts).toEqual(["approved", "publishing"]);
+    expect(statuts).toEqual(["approved", "publishing", "needs_review"]);
   });
   it("articles en ligne = filtre de /publications", () => {
     expect(WHERE_ARTICLES_EN_LIGNE).toEqual({ status: "published" });
