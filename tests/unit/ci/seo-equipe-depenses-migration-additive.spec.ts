@@ -93,7 +93,9 @@ describe("pilotage SEO V2 L6 — migration seo_equipe_depenses additive", () => 
     expect(corps).toMatch(/etat\s+String/);
   });
 
-  it("horodatage postérieur à la migration K1 (jamais dans le même créneau que K1)", () => {
+  it("horodatage postérieur à la dernière migration de main au moment de la remise à niveau", () => {
+    // K1 (20261208150000), puis page_provisoire_affectation_suivi (20261216110000, main du 2026-12-16).
     expect(NOM.slice(0, 14) > "20261208150000").toBe(true);
+    expect(NOM.slice(0, 14) > "20261216110000").toBe(true);
   });
 });

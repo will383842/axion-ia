@@ -154,7 +154,7 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
   {
     nom: "dépenses de l'équipe SEO (SQL brut FROM seo_equipe_depenses)",
     re: /FROM\s+"?seo_equipe_depenses"?/,
-    // L6 : les cumuls de la garde sous verrou. L8 : l'affichage (`lecture-unique/depenses.ts`).
+    // L6 : les cumuls de la garde sous verrou ; L8 : l'affichage.
     canoniques: [
       "src/server/seo-pilotage/equipe/depense/cumuls.ts",
       "src/server/seo-pilotage/lecture-unique/depenses.ts",
