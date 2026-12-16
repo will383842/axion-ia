@@ -36,6 +36,7 @@ import {
   lireIaGenerative,
   type IaGenerative,
 } from "@/server/seo-pilotage/lecture-unique/ia-generative";
+import {
   lirePagesTemoins,
   type PagesTemoinsLues,
 } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
