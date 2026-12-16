@@ -95,8 +95,7 @@ const chargerPageFondateurV2 = cache(() =>
   }),
 );
 
-/** Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois (base stub ou erreur : réponses brutes). */
-/** La promesse des 4 heures peut-elle être faite (interrupteurs allumés, personne non en pause) ? Faux au moindre doute. */
+/** La promesse des 4 heures peut-elle être faite (mêmes conditions serveur que l'information : interrupteurs, pause, accord, opposition) ? Faux au moindre doute. */
 const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
   try {
     const reperes = await lireReperesFiche(slug);
@@ -106,6 +105,7 @@ const promesseDuMembre = cache(async (slug: string): Promise<boolean> => {
   }
 });
 
+/** Fiche d'un membre publié : textes en vigueur et date de contresignature lus une fois (base stub ou erreur : réponses brutes). */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
   if (membre.category !== "apporteur") return ficheDepuisMembre(membre);
   const promesse = await promesseDuMembre(slug);
@@ -143,11 +143,11 @@ const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
   }
 });
 
-// ISR 24h : la fiche fondateur est statique et la bio Manon ne change quasiment
-// jamais (édition via admin /content-gen/author/manon) → cache CDN agressif
-// justifié. `force-dynamic` retiré (audit Web Vitals 2026-05-15 — annulait
-// silencieusement le cache).
-export const revalidate = 86400;
+// ISR 1 h (était 24 h) : la fiche calcule la promesse des 4 heures au rendu. La pause d'une personne
+// revalide la fiche aussitôt (`basculerInformationAction`) ; les interrupteurs, eux, ne s'écrivent que par la
+// commande du pilote (hors requête, pas de `revalidatePath`) : ils se voient au plus tard 1 h plus tard.
+// `force-dynamic` reste exclu (audit Web Vitals 2026-05-15 — annulait silencieusement le cache).
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 interface Props {

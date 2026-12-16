@@ -8,14 +8,13 @@
  * ici (E9b).
  */
 import { prisma } from "@/lib/prisma";
-import { decryptPii } from "@/lib/pii-crypto";
 import { aAccordPublicationPourInformer } from "@/features/apporteurs-reseau/page-equipe-regles";
-import { estOpposee } from "@/server/email/opposition";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
 import { reprendreSansFenetre } from "./fenetre";
 import { informerCollaborateur } from "./informer";
+import { collaborateurOppose } from "./opposition-collaborateur";
 import { lireInformation } from "./reglages";
 
 export interface MembreDemande {
@@ -44,23 +43,6 @@ export interface ArgsEnregistrerDemandePage {
 function codeErreur(e: unknown): string | undefined {
   const code = (e as { code?: unknown } | null)?.code;
   return typeof code === "string" ? code : undefined;
-}
-
-/** Adresse du collaborateur = e-mail du dossier `ApporteurReseau` (jamais `contactEmailEnc`). */
-async function collaborateurOppose(apporteurId: string | null): Promise<boolean> {
-  // Pas de dossier, adresse illisible ou contrôle impossible : dans le doute, on n'écrit pas.
-  if (!apporteurId) return true;
-  try {
-    const a = await prisma.apporteurReseau.findUnique({
-      where: { id: apporteurId },
-      select: { email: true },
-    });
-    const adresse = a ? decryptPii(a.email) : null;
-    if (!adresse) return true;
-    return await estOpposee(adresse);
-  } catch {
-    return true;
-  }
 }
 
 async function avenantAccepte(apporteurId: string | null): Promise<string | null> {

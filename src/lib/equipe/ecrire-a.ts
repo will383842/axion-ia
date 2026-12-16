@@ -16,7 +16,7 @@ export function motInforme(accord: AccordPersonne = "n"): string {
 
 /**
  * 🔑 La promesse des 4 heures n'est faite que si `promesse` (`promesseQuatreHeures` : interrupteurs allumés,
- * personne non en pause) et toujours « avec votre numéro SIRET » : sans SIRET d'entreprise libre, la personne
+ * personne non en pause, accord, pas d'opposition) et toujours avec la condition entière du SIRET : sans SIRET d'entreprise libre, la personne
  * est seulement prévenue (`decision.ts`) et Axion-IA.com répond. L'écran de réussite, lui, dit ce qui s'est
  * vraiment passé (`issue.informe`).
  */

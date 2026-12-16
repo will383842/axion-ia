@@ -92,10 +92,13 @@ describe.each([
     for (const t of [sousTitreEcrireA("Camille", accord), ...etapesApres("Camille", accord)]) {
       expect(t).not.toMatch(/heures|prévenu|inform/);
     }
-    // Promesse permise : toujours « avec votre numéro SIRET ».
-    expect(sousTitreEcrireA("Camille", accord, true)).toContain("avec votre numéro SIRET");
+    // Promesse permise : toujours avec la condition entière du SIRET.
+    expect(sousTitreEcrireA("Camille", accord, true)).toContain(
+      "si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com",
+    );
     expect(etapesApres("Camille", accord, true)[1]).toContain(
-      "dispose de 4 heures ouvrées pour vous répondre, avec votre numéro SIRET",
+      "dispose de 4 heures ouvrées pour vous répondre, " +
+        "si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com",
     );
     expect(mentionTransmission("Camille")).toContain("coordonnées à Camille");
     expect(

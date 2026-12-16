@@ -3,9 +3,11 @@
  *
  * 🔑 La phrase doit rester VRAIE. La règle (`decision.ts`) ne transmet les coordonnées à la personne
  * qu'avec un SIRET d'entreprise libre : sans SIRET, elle est seulement prévenue et Axion-IA.com
- * répond. La promesse des 4 heures ouvrées précise donc « avec votre numéro SIRET », et n'est faite
- * que si `promesse` est vrai : interrupteurs `equipe.informer_collaborateur` et `equipe.fenetre_rappel`
- * allumés ET personne non en pause (lu par `promesseQuatreHeures`, côté serveur). Sinon : rien promis.
+ * répond. La promesse des 4 heures ouvrées écrit donc la condition entière (`CONDITION_SIRET`), et n'est
+ * faite que si `promesse` est vrai : mêmes conditions serveur que `enregistrerDemandePage` (interrupteurs
+ * `equipe.informer_collaborateur` et `equipe.fenetre_rappel`, personne non en pause, accord de publication
+ * v2 ou v3, pas d'opposition ; lu par `promesseQuatreHeures`). Sinon : rien promis. Jamais plus que la
+ * notice de confidentialité (« Le collaborateur peut être informé… »).
  */
 import { FENETRE_RAPPEL_MINUTES_OUVREES } from "./fenetre-rappel";
 import type { AccordPersonne } from "./phrase-message-arrive";
@@ -20,6 +22,10 @@ export function motPrevenu(accord: AccordPersonne = "n"): string {
 export function phraseDelai(prenom: string, accord: AccordPersonne = "n"): string {
   return `${prenom} est ${motPrevenu(accord)} et dispose de ${HEURES} heures ouvrées pour vous répondre`;
 }
+
+/** La condition ENTIÈRE de la fenêtre de 4 heures (`decision.ts` : `avec_coordonnees`). Jamais « avec votre SIRET » seul. */
+export const CONDITION_SIRET =
+  "si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com";
 
 export interface EtapeTexte {
   titre: string;
@@ -39,8 +45,9 @@ export function etapesMiseEnRelation(
     },
     promesse
       ? {
-          titre: `${phraseDelai(prenom, accord)}, avec votre numéro SIRET`,
-          texte: "Passé ce délai, Axion-IA.com prend le relais.",
+          titre: `${phraseDelai(prenom, accord)}, ${CONDITION_SIRET}`,
+          texte:
+            "Dans tous les cas, Axion-IA.com vous répond ; passé ce délai, il prend le relais.",
         }
       : {
           titre: "Axion-IA.com reçoit votre message et vous répond",
@@ -56,18 +63,20 @@ export function etapesMiseEnRelation(
 /** Phrase courte de la fiche (bande sous le bouton) et sous-titre de la page « Écrire à ». */
 export function phraseAccroche(prenom: string, accord: AccordPersonne, promesse: boolean): string {
   return promesse
-    ? `Votre message arrive chez Axion-IA.com. ${phraseDelai(prenom, accord)} (avec votre numéro SIRET) ; passé ce délai, Axion-IA.com prend le relais.`
+    ? `Votre message arrive chez Axion-IA.com. ${phraseDelai(prenom, accord)}, ${CONDITION_SIRET}. Dans tous les cas, Axion-IA.com vous répond ; passé ce délai, il prend le relais.`
     : "Votre message arrive chez Axion-IA.com, qui vous répond.";
 }
 
 /** Sous le champ SIRET du formulaire ; vide quand la promesse n'est pas faite. */
 export function aideSiretPromesse(prenom: string, promesse: boolean): string | null {
-  return promesse ? `Avec votre SIRET, ${prenom} peut vous répondre directement.` : null;
+  return promesse
+    ? `Si ce numéro est celui d'une entreprise qui ne travaille pas encore avec Axion-IA.com, ${prenom} peut vous joindre directement.`
+    : null;
 }
 
 /** Réponse de la FAQ « Que se passe-t-il après mon message ? ». */
 export function reponseFaqSuite(prenom: string, accord: AccordPersonne, promesse: boolean): string {
   return promesse
-    ? `${phraseDelai(prenom, accord)} si vous indiquez votre numéro SIRET. Passé ce délai, Axion-IA.com prend le relais et vous répond.`
+    ? `${phraseDelai(prenom, accord)} ${CONDITION_SIRET}. Dans tous les cas, Axion-IA.com vous répond ; passé ce délai, il prend le relais.`
     : "Axion-IA.com reçoit votre message et vous répond.";
 }

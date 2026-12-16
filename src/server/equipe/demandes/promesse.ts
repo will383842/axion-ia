@@ -1,9 +1,15 @@
 /**
  * La promesse des 4 heures peut-elle être faite sur la fiche et la page « Écrire à » ?
- * Vrai seulement si `equipe.informer_collaborateur` ET `equipe.fenetre_rappel` sont allumés et que la
- * personne n'est pas en pause. Tout doute (erreur, base absente, membre inconnu) : faux, rien promis.
+ * Mêmes conditions serveur que `enregistrerDemandePage` / `decisionInformation` : interrupteurs
+ * `equipe.informer_collaborateur` ET `equipe.fenetre_rappel` allumés, personne non en pause, accord de
+ * publication v2 ou v3 (`aAccordPublicationPourInformer`), pas d'opposition de la personne aux e-mails.
+ * (La condition du SIRET d'une entreprise libre se joue à l'envoi : elle est écrite dans la phrase.)
+ * Tout doute (erreur, base absente, membre inconnu) : faux, rien promis.
  */
+import { aAccordPublicationPourInformer } from "@/features/apporteurs-reseau/page-equipe-regles";
+import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupteurs";
+import { collaborateurOppose } from "./opposition-collaborateur";
 import { lireInformation } from "./reglages";
 
 export async function promesseQuatreHeures(memberId: string | null | undefined): Promise<boolean> {
@@ -16,7 +22,13 @@ export async function promesseQuatreHeures(memberId: string | null | undefined):
     if (!e[CLES_EQUIPE.informerCollaborateur].actif || !e[CLES_EQUIPE.fenetreRappel].actif) {
       return false;
     }
-    return (await lireInformation(memberId)).etat === "active";
+    if ((await lireInformation(memberId)).etat !== "active") return false;
+    const membre = await prisma.teamMember.findUnique({
+      where: { id: memberId },
+      select: { apporteurReseauId: true, publicationConsentVersion: true },
+    });
+    if (!membre || !aAccordPublicationPourInformer(membre)) return false;
+    return !(await collaborateurOppose(membre.apporteurReseauId));
   } catch {
     return false;
   }

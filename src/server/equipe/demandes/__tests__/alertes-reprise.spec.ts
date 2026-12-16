@@ -137,6 +137,71 @@ describe("alertes Telegram d'une demande non rappelée", () => {
   });
 });
 
+describe("long week-end férié : la seconde alerte part quand même (B1)", () => {
+  /** Base factice qui applique la fenêtre de `repriseAt` comme le ferait Prisma. */
+  function dbFiltre(lignes: Array<Record<string, unknown>>) {
+    return {
+      teamMemberDemande: {
+        findMany: (a: { where: { repriseAt: { gte: Date; lte: Date } } }) =>
+          Promise.resolve(
+            lignes.filter((l) => {
+              const t = (l.repriseAt as Date).getTime();
+              return t >= a.where.repriseAt.gte.getTime() && t <= a.where.repriseAt.lte.getTime();
+            }),
+          ),
+      },
+      submission: { findMany: async () => [{ id: "s1", companyName: "Boulangerie Martin" }] },
+      teamMember: { findMany: async () => [{ id: "m1", firstName: "Camille" }] },
+    } as never;
+  }
+
+  it("veille de Noël 2026 : reprise jeu. 24/12 18 h, 2 h ouvrées plus tard = lun. 28/12 10 h → exactement une alerte non_recontacte", async () => {
+    // 24/12/2026 18:00 Paris (UTC+1) = 17:00Z ; 25/12 férié, 26-27 week-end ; 28/12 10:00 Paris = 09:00Z.
+    const reprise = new Date("2026-12-24T17:00:00.000Z");
+    const lignes = [ligne({ repriseAt: reprise, fenetreRappelFinAt: reprise })];
+    const dejaParties = new Set<string>();
+    const alerter = vi.fn(async (e: { demandeId: string; etape: string }) => {
+      const cle = `${e.etape}-${e.demandeId}`;
+      if (dejaParties.has(cle)) return "deja_envoye";
+      dejaParties.add(cle);
+      return "envoye";
+    });
+    // Passages toutes les 5 minutes sur l'heure qui suit l'échéance.
+    for (
+      let t = Date.parse("2026-12-28T08:30:00.000Z");
+      t <= Date.parse("2026-12-28T10:30:00.000Z");
+      t += 5 * 60_000
+    ) {
+      await passerAlertesDemandes(new Date(t), dbFiltre(lignes), alerter as never);
+    }
+    const etapes = alerter.mock.calls.map((c) => c[0].etape);
+    expect(dejaParties.has("non_recontacte-d1")).toBe(true);
+    expect(etapes.filter((e) => e === "non_recontacte").length).toBeGreaterThan(0);
+    expect([...dejaParties].filter((c) => c.startsWith("non_recontacte"))).toHaveLength(1);
+  });
+
+  it("la lecture couvre au moins 5 jours civils (la clé Redis en dure 7 : aucun doublon)", async () => {
+    await passerAlertesDemandes(UNE_HEURE_APRES, db(), vi.fn());
+    const { gte } = findMany.mock.calls[0]![0].where.repriseAt;
+    expect(UNE_HEURE_APRES.getTime() - gte.getTime()).toBeGreaterThanOrEqual(5 * 86_400_000);
+    expect(UNE_HEURE_APRES.getTime() - gte.getTime()).toBeLessThan(7 * 86_400_000);
+  });
+});
+
+describe("motif transmis à l'alerte (C2)", () => {
+  it("reprise `email_non_remis` : le motif est passé", async () => {
+    h.lignes = [ligne({ repriseMotif: "email_non_remis" })];
+    const alerter = vi.fn().mockResolvedValue("envoye");
+    await passerAlertesDemandes(UNE_HEURE_APRES, db(), alerter);
+    expect(alerter.mock.calls[0]![0]).toMatchObject({ etape: "reprise", motif: "email_non_remis" });
+  });
+  it("reprise `echeance` : motif « echeance »", async () => {
+    const alerter = vi.fn().mockResolvedValue("envoye");
+    await passerAlertesDemandes(UNE_HEURE_APRES, db(), alerter);
+    expect(alerter.mock.calls[0]![0]).toMatchObject({ motif: "echeance" });
+  });
+});
+
 describe("le worker lance les alertes après la reprise", () => {
   it("passerReprise appelle passerAlertesDemandes", () => {
     const w = readFileSync(

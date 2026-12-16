@@ -2,7 +2,7 @@
 //  1. à l'échéance des 4 heures ouvrées (reprise `echeance` ou `email_non_remis`) ;
 //  2. si Axion-IA.com n'a toujours pas recontacté la personne 2 heures ouvrées après (phase « alerte »).
 // En plus de la pastille console. Une fois chacune : la clé d'idempotence est dans `alerter` (Redis, 7 jours),
-// libérée si l'envoi échoue (reprise au passage suivant) ; on ne regarde que les reprises des 3 derniers jours.
+// libérée si l'envoi échoue (reprise au passage suivant) ; on ne regarde que les reprises des 5 derniers jours.
 // JAMAIS bloquant : toute erreur est avalée. Aucune coordonnée : prénom de la personne, entreprise, lien.
 // Appelé par le worker (`demandes-reprise`) après `passerRepriseDemandes` ; sans `server-only`.
 import { alerterDemandeNonRappelee } from "@/features/apporteurs-reseau/alerte-telegram";
@@ -13,7 +13,9 @@ import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 const LOT = 200;
-const FENETRE_REPRISES_MS = 3 * 86_400_000;
+// 5 jours civils : la seconde alerte (120 min ouvrées après la reprise) peut tomber 88 h plus tard après un
+// long week-end férié (jeudi 24/12 18 h → lundi 28/12 10 h). La clé Redis dure 7 jours : aucun doublon.
+const FENETRE_REPRISES_MS = 5 * 86_400_000;
 const MOTIFS_ALERTES = ["echeance", "email_non_remis"];
 
 type Db = Pick<typeof prisma, "teamMemberDemande" | "submission" | "teamMember">;
@@ -105,7 +107,14 @@ export async function passerAlertesDemandes(
           entreprise: parSub.get(l.submissionId)?.companyName?.trim() || "l'entreprise",
           lienConsole: `${SITE_URL.replace(/\/+$/, "")}${adminPath("fr", `collaborateurs/demandes/${l.id}`)}`,
         };
-        if ((await alerter({ ...base, etape: "reprise" })) === "envoye") resultat.reprise += 1;
+        if (
+          (await alerter({
+            ...base,
+            etape: "reprise",
+            motif: l.repriseMotif === "email_non_remis" ? "email_non_remis" : "echeance",
+          })) === "envoye"
+        )
+          resultat.reprise += 1;
         if (
           phase === "alerte" &&
           (await alerter({ ...base, etape: "non_recontacte" })) === "envoye"
