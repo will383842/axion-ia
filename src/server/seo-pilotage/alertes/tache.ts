@@ -17,6 +17,7 @@ import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
+import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { construireCourrielAlertes } from "./courriel";
 import {
   alertesChute,
@@ -27,6 +28,8 @@ import {
   alertesSondeurRobots,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
+  alertesSortiesPlan,
+  type SortiesPlanLues,
   type StatsExplorationLues,
   type Alerte,
   type Depense,
@@ -219,6 +222,22 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const sortiesPlan = await sans<SortiesPlanLues | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_REGISTRE_DISPARUES },
+    });
+    if (!ligne) return null;
+    const r = lireRegistre(ligne.value);
+    if (!r.dernierJour && !r.dernierPassage) return null;
+    return {
+      jour: r.dernierJour,
+      sortiesDuJour:
+        Object.values(r.disparues).filter((e) => e.le === r.dernierJour).length +
+        (r.ignoreesDuJour ?? 0),
+      passage: r.dernierPassage ?? null,
+    };
+  });
+
   const sondeurRobots = await sans<SondeurRobotsLu | null>(async () => {
     const ligne = await d.prisma.contentGenConfig.findUnique({
       where: { key: "exploration_sondeur_robots" },
@@ -262,6 +281,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesDesindexation(inspections, maintenant),
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
     ...alertesExploration(statsExploration, maintenant),
+    ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
