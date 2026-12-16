@@ -345,7 +345,7 @@ export const CONTENU = {
       ],
       question: "Et après la journée\u202f?",
       reponse:
-        "Rien ne vous oblige à continuer\u00a0: le plan d’action est à vous. Si vous souhaitez que nous mettions en place les automatisations, vous recevez un devis écrit et forfaitaire, sans heures qui tournent\u00a0: la mise en place. Pour un audit plus poussé, sur plusieurs sites ou plusieurs services\u00a0: l’audit IA.",
+        "Rien ne vous oblige à continuer\u00a0: le plan d’action est à vous. Si vous souhaitez que nous automatisions ces tâches, vous recevez un devis écrit et forfaitaire, sans heures qui tournent\u00a0: la mise en place. Pour un audit plus poussé, sur plusieurs sites ou plusieurs services\u00a0: l’audit IA.",
     },
     {
       id: "faq-donnees",

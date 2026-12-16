@@ -1,6 +1,6 @@
 // Décision de Williams du 13/12/2026 : seul endroit où s'écrit le texte public du Bras droit IA ;
 // présenté comme un outil existant, aucune date ni mot d'ouverture.
-// Les textes sont ceux du plan du 13/12/2026, mot pour mot : ne pas les reformuler ailleurs.
+// Les textes sont ceux du plan du 13/12/2026 (bénéfices et FAQ revus le 16/12/2026) : ne pas les reformuler ailleurs.
 
 export const NOM_BRAS_DROIT_IA = "Le Bras droit IA";
 
@@ -14,7 +14,7 @@ export const BRAS_DROIT_IA = {
   benefices: [
     "Des heures gagnées chaque semaine, dans tous les métiers.",
     "Une base mise à disposition de tous nos clients, qui s'enrichit de nouveaux outils au fil du temps.",
-    "Un outil qui grandit avec vous : enrichi chaque semaine, de nouveaux services au fur et à mesure, des accès que vous gérez.",
+    "Un outil qui grandit avec vous, avec des accès que vous gérez.",
   ],
   faq: {
     question: "Qu'est-ce que le Bras droit IA d'Axion-IA.com ?",

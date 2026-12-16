@@ -39,7 +39,7 @@ describe("Bras droit IA : source unique", () => {
     expect(mots).toBeLessThanOrEqual(81);
   });
 
-  it("les interdits attrapent « lancé » et ne confondent pas « lancement » avec une fonction", () => {
+  it("les interdits attrapent « lancé » et « disponible dès », pas un texte neutre", () => {
     const touche = (t: string) => INTERDITS_BRAS_DROIT_IA.some((re) => re.test(t));
     expect(touche("Il est lancé")).toBe(true);
     expect(touche("disponible dès demain")).toBe(true);
