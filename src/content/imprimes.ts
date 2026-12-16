@@ -211,7 +211,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
     id: "flyer-a5",
     icon: "Newspaper",
     nom: "Flyer A5 · recto-verso",
-    format: "A5 · 148 × 210 mm fini · 154 × 216 mm avec 3 mm de fond perdu",
+    format: "A5 · 148 × 210 mm fini · 151 × 213 mm avec 1,5 mm de fond perdu",
     resume: `La présentation courte d’Axion-IA.com : les cinq activités, le financement indiqué au premier échange, et le coup de projecteur — podcast, interviews, page dédiée — affiché ${VALEUR_BARREE} barré puis ${GRATUIT}. À laisser après un rendez-vous ou à diffuser en salon.`,
     fichiersPublics: [],
     fichiersHorsLigne: [

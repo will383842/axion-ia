@@ -19,6 +19,7 @@
 import { UnrecoverableError } from "bullmq";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { computeReadabilityFr } from "../quality/readability";
@@ -215,7 +216,7 @@ ${sectionChiffresVerifies()}
           blogClaudeRole: "court",
           systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
           userPrompt,
-          maxTokens: 2048,
+          maxTokens: maxTokensChemin("qa_derived", 2048, 5_200),
           temperature: iteration === 0 ? 0.65 : 0.5,
         },
         { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
