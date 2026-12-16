@@ -7,7 +7,7 @@
  * `ContentGenJob.outputJsonRaw` (colonne JSON existante), sous un marqueur.
  */
 import { UnrecoverableError } from "bullmq";
-import type { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ProviderError } from "@/server/content-gen/providers/IProvider";
 import type { GeneratorOutput } from "@/server/content-gen/generators/types";
 
