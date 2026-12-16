@@ -366,7 +366,7 @@ export interface JourneeIaVilleJsonLdInput extends PageLocaleInput {
   readonly ville: { readonly nameFr: string };
   readonly region: { readonly nameFr: string };
   /** URL Wikidata de la commune (placée dans le nœud `City`). */
-  readonly wikidataUrl: string;
+  readonly wikidataUrl?: string | null;
 }
 
 /** Service (Journée IA, `areaServed` = la ville) + BreadcrumbList + WebPage. */
@@ -376,7 +376,7 @@ export function buildJourneeIaVilleJsonLd(
   return noeudsPageLocale(input, {
     "@type": "City",
     name: input.ville.nameFr,
-    sameAs: input.wikidataUrl,
+    ...(input.wikidataUrl ? { sameAs: input.wikidataUrl } : {}),
     containedInPlace: {
       "@type": "AdministrativeArea",
       name: input.region.nameFr,
