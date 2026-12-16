@@ -73,7 +73,9 @@ describe("sitemap blog · filtre de qualité réel", () => {
 
 describe("sitemap blog · base injoignable", () => {
   it("mode strict : lève SitemapDbIndisponibleError", async () => {
-    articleFindMany.mockRejectedValue(new Error("connexion refusée"));
+    articleFindMany.mockRejectedValue(
+      Object.assign(new Error("connexion refusée"), { code: "ECONNREFUSED" }),
+    );
     await expect(sitemap({ id: Promise.resolve("blog"), strict: true })).rejects.toBeInstanceOf(
       SitemapDbIndisponibleError,
     );

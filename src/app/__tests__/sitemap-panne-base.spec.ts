@@ -49,6 +49,9 @@ async function charger(chemin: string): Promise<() => Promise<Response>> {
   return m.GET;
 }
 
+const erreurPanne = (code = "P1001") =>
+  Object.assign(new Error("Can't reach database server"), { code });
+
 beforeEach(() => {
   findMany.mockReset();
   vi.stubEnv("EN_LOCALE_ENABLED", "true");
@@ -56,13 +59,22 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
+  vi.doMock("@/lib/prisma", () => ({
+    prisma: {
+      article: { findMany, findFirst: vi.fn(async () => null) },
+      jobOffer: { findMany },
+      customerReview: { findMany },
+      imageAsset: { findMany },
+      pressRelease: { findMany },
+    },
+  }));
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
 describe.each(ROUTES)("sitemap %s", (_nom, chemin) => {
   it("panne Prisma → 503 + Retry-After + no-store, sans <url>", async () => {
-    findMany.mockRejectedValue(new Error("Can't reach database server"));
+    findMany.mockRejectedValue(erreurPanne());
     const res = await (await charger(chemin))();
     expect(res.status).toBe(503);
     expect(res.headers.get("Retry-After")).toBe("300");
@@ -78,17 +90,34 @@ describe.each(ROUTES)("sitemap %s", (_nom, chemin) => {
     expect(await res.text()).toContain("<urlset");
   });
 
-  it("build stub.invalid → 200 sans lever", async () => {
+  it("build stub.invalid → 200 sans lever (vraie base factice, findMany jamais appelé)", async () => {
     vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
-    findMany.mockResolvedValue([]);
+    vi.doUnmock("@/lib/prisma");
     const res = await (await charger(chemin))();
     expect(res.status).toBe(200);
+    expect(findMany).not.toHaveBeenCalled();
   });
 });
 
+describe.each(ROUTES.filter(([nom]) => nom.startsWith("news")))(
+  "sitemap %s · hors panne",
+  (_nom, chemin) => {
+    it("erreur de requête ordinaire (pas une panne) → pas de 503, l'erreur remonte", async () => {
+      findMany.mockRejectedValue(new Error("bug de requête"));
+      const sortie = await (
+        await charger(chemin)
+      )().then(
+        (r) => r.status,
+        () => "rejet",
+      );
+      expect(sortie).not.toBe(503);
+    });
+  },
+);
+
 describe("sitemap-presse.xml", { timeout: 60_000 }, () => {
   it("panne Prisma → 503 + Retry-After + no-store", async () => {
-    findMany.mockRejectedValue(new Error("P1001"));
+    findMany.mockRejectedValue(erreurPanne("P1001"));
     const res = await (await charger("@/app/sitemap-presse.xml/route"))();
     expect(res.status).toBe(503);
     expect(res.headers.get("Retry-After")).toBe("300");

@@ -55,7 +55,7 @@ import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
-import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
+import { SitemapDbIndisponibleError, estPanneBase } from "@/lib/seo/sitemap-erreur";
 // Sprint S+4-A 2026-05-18 — glossary extension (60 termes /glossaire/[slug]).
 import {
   GLOSSARY_UPDATED_ISO,
@@ -1113,11 +1113,14 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
           `(plafond ${BLOG_SITEMAP_MAX_URLS}, limite Google 50k) — planifier le chunking runtime du sitemap blog.`,
       );
     }
-  } catch {
+  } catch (err) {
     // Mode strict (Route Handler runtime) : on NE sert PAS un plan sans articles
     // en 200, la route répond 503. Mode tolérant (build SSG, stub.invalid) :
     // best-effort, la DB peut être down.
-    if (strict) throw new SitemapDbIndisponibleError("blog");
+    if (strict) {
+      if (estPanneBase(err)) throw new SitemapDbIndisponibleError("blog");
+      throw err;
+    }
     dbArticles = [];
   }
 
@@ -1525,9 +1528,12 @@ async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataR
         translations: { select: { locale: true, slug: true, body: true } },
       },
     });
-  } catch {
+  } catch (err) {
     // Mode strict (route runtime) : panne ≠ « aucun communiqué » → 503, pas un plan vide.
-    if (strict) throw new SitemapDbIndisponibleError("presse");
+    if (strict) {
+      if (estPanneBase(err)) throw new SitemapDbIndisponibleError("presse");
+      throw err;
+    }
     rows = [];
   }
 

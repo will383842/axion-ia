@@ -32,3 +32,18 @@ export function reponseSitemap503(): Response {
     },
   );
 }
+
+const CODES_PANNE_BASE = new Set(["P1001", "P1002", "P1008", "P1012", "P1017", "P2021", "P2024"]);
+const CODES_RESEAU = new Set(["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT"]);
+
+/**
+ * `true` seulement pour une PANNE de base (injoignable, table absente, délai dépassé) ;
+ * une erreur de requête ordinaire (bug de code, donnée inattendue) n'en est pas une et
+ * doit remonter telle quelle. Même liste que `knowledge-sitemap.ts`.
+ */
+export function estPanneBase(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  if (err.name === "PrismaClientInitializationError") return true;
+  const code = (err as { code?: unknown }).code;
+  return typeof code === "string" && (CODES_PANNE_BASE.has(code) || CODES_RESEAU.has(code));
+}

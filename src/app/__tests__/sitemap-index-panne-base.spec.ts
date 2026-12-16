@@ -75,6 +75,18 @@ describe("sitemap-index.xml · panne d'un compteur conditionnel", () => {
   });
 });
 
+describe("sitemap-index.xml · erreur ordinaire (hors panne)", () => {
+  it("news en erreur de requête ordinaire → 200, ce seul plan omis", async () => {
+    m.news.mockRejectedValue(new Error("bug de requête"));
+    m.evergreen.mockResolvedValue([{}]);
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const xml = await res.text();
+    expect(xml).not.toContain("/sitemap-news.xml");
+    expect(xml).toContain("/sitemap-news-evergreen.xml");
+  });
+});
+
 describe("sitemap-index.xml · vide voulu", () => {
   it("compteurs à 0 réussis → 200, plans conditionnels omis", async () => {
     const res = await GET();

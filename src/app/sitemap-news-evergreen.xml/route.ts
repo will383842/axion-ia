@@ -30,7 +30,11 @@
 // stub (le garde `stub.invalid` retourne [] avant même le call Prisma).
 
 import { prisma } from "@/lib/prisma";
-import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 
@@ -71,7 +75,8 @@ async function fetchRecentNews(): Promise<Row[]> {
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
     // Panne (table absente, base injoignable) ≠ « aucune actu » : 503 côté route,
     // et l'index (qui appelle la même fonction) répond 503 lui aussi.
     throw new SitemapDbIndisponibleError("news-evergreen");
