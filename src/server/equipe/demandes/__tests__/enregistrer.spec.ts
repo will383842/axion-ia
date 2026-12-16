@@ -139,6 +139,14 @@ describe("enregistrerDemandePage [E2]", () => {
     await expect(enregistrerDemandePage(args())).rejects.toThrow("base");
   });
 
+  it("l'avenant lié est cherché dans la VERSION 1 seulement : la v2 n'ouvre pas la fenêtre de dix jours", async () => {
+    await enregistrerDemandePage(args());
+    expect(h.avenant.mock.calls[0]![0].where).toMatchObject({
+      statut: "accepte",
+      version: "demandes-page-v1",
+    });
+  });
+
   it("contrôle de l'entreprise impossible : sans coordonnées, aucun avenant lié", async () => {
     h.libre.mockResolvedValue(null);
     await enregistrerDemandePage(args());

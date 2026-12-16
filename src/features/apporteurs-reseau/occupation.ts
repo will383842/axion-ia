@@ -19,11 +19,6 @@ import {
   type Etablissement,
 } from "./etablissement-presentation";
 import {
-  NOTE_ORIGINE_DEMANDE_PAGE,
-  finPriorite,
-  premierGesteGardeAt,
-} from "./affectation-demande-regles";
-import {
   presentationOccupe,
   reservationOccupe,
   versReservationProvisoire,
@@ -39,8 +34,6 @@ export interface PresentationAutre {
   contactEnvoyeAt: Date | null;
   recueAt: Date;
   protegeeJusquAt: Date | null;
-  /** Demande de page dont la priorité est dépassée sans geste : n'occupe plus (voir `presentationOccupe`). */
-  prioriteDepasseeSansGeste?: boolean;
 }
 
 const CHAMPS = {
@@ -50,51 +43,7 @@ const CHAMPS = {
   contactEnvoyeAt: true,
   recueAt: true,
   protegeeJusquAt: true,
-  note: true,
 } as const;
-
-/**
- * Parmi les réservations nées d'une demande de page, celles dont la priorité de 4 heures ouvrées est dépassée sans
- * premier geste. Lecture seule, jamais d'exception : en cas de doute, aucune n'est écartée (l'entreprise reste occupée).
- */
-async function prioritesDepasseesSansGeste(
-  db: Db,
-  lignes: ReadonlyArray<{ id: string; statut: string; note: string | null }>,
-  maintenant: Date,
-): Promise<Set<string>> {
-  const sortie = new Set<string>();
-  const ids = lignes
-    .filter((l) => l.statut === "reservee" && l.note === NOTE_ORIGINE_DEMANDE_PAGE)
-    .map((l) => l.id);
-  if (ids.length === 0) return sortie;
-  try {
-    const client = db as unknown as typeof prisma;
-    const demandes = await client.teamMemberDemande.findMany({
-      where: { presentationId: { in: ids } },
-      select: { id: true, presentationId: true, creeAt: true },
-    });
-    if (demandes.length === 0) return sortie;
-    const gestes = await client.teamMemberSuivi.findMany({
-      where: { demandeId: { in: demandes.map((d) => d.id) } },
-      select: { demandeId: true, geste: true, gesteAt: true },
-    });
-    for (const d of demandes) {
-      if (!d.presentationId || maintenant.getTime() <= finPriorite(d.creeAt).getTime()) continue;
-      const g = premierGesteGardeAt(
-        gestes.flatMap((x) =>
-          x.demandeId === d.id && (x.geste === "joint" || x.geste === "pas_joint")
-            ? [{ geste: x.geste, gesteAt: x.gesteAt }]
-            : [],
-        ),
-        d.creeAt,
-      );
-      if (!g || g.getTime() > finPriorite(d.creeAt).getTime()) sortie.add(d.presentationId);
-    }
-  } catch {
-    return new Set();
-  }
-  return sortie;
-}
 
 /**
  * Les AUTRES présentations du SIREN qui visent le même périmètre que `moi`, et les réservations des
@@ -113,8 +62,6 @@ export async function lireAutresOccupants(
     perimetre?: Etablissement;
     /** Seules comptent les déclarations REÇUES strictement avant cette date (art. 3.5, l. 213). */
     recuesAvant?: Date;
-    /** Date de lecture (priorité des demandes de page) ; défaut : maintenant. */
-    maintenant?: Date;
   },
 ): Promise<{ autres: PresentationAutre[]; reservations: Map<string, Reservation> }> {
   const commun = {
@@ -145,11 +92,7 @@ export async function lireAutresOccupants(
     ...tous.map((a) => a.id),
   ]);
   const perimetre = moi.perimetre ?? etabs.get(moi.presentationId ?? "")!;
-  const memes = tous.filter((a) => memePerimetre(perimetre, etabs.get(a.id)!));
-  const echues = await prioritesDepasseesSansGeste(db, memes, moi.maintenant ?? new Date());
-  const autres: PresentationAutre[] = memes.map(({ note: _note, ...a }) =>
-    echues.has(a.id) ? { ...a, prioriteDepasseeSansGeste: true } : a,
-  );
+  const autres = tous.filter((a) => memePerimetre(perimetre, etabs.get(a.id)!));
   const terminees = autres.filter((a) => a.statut === "terminee");
   const reservations =
     terminees.length > 0
@@ -193,7 +136,6 @@ export async function perimetreOccupeParPresentation(
     siren: perimetre.siren,
     ...(opts.saufApporteurId ? { saufApporteurId: opts.saufApporteurId } : {}),
     ...(opts.recuesAvant ? { recuesAvant: opts.recuesAvant } : {}),
-    maintenant,
     perimetre: etab,
   });
   const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
@@ -202,7 +144,11 @@ export async function perimetreOccupeParPresentation(
       reservations.set(k, v);
   }
   return autres.some((a) =>
-    presentationOccupe(a, maintenant, versReservationProvisoire(a.recueAt, reservations.get(a.id))),
+    presentationOccupe(
+      { statut: a.statut, protegeeJusquAt: a.protegeeJusquAt },
+      maintenant,
+      versReservationProvisoire(a.recueAt, reservations.get(a.id)),
+    ),
   );
 }
 

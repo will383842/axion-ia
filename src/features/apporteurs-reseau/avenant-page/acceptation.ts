@@ -71,7 +71,7 @@ export async function deciderAvenantPage(e: {
   }
   // Idempotence : un double clic ne réécrit jamais.
   if (ligne.statut === e.decision) return { ok: true, statut: e.decision };
-  if (ligne.statut !== "propose") {
+  if (ligne.statut !== "propose" && ligne.statut !== "propose_v2") {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_PAGE.statut_final };
   }
 
@@ -90,7 +90,7 @@ export async function deciderAvenantPage(e: {
 
   if (e.decision === "decline") {
     try {
-      await changerStatutPage(ligne.id, "propose", "decline", { maintenant });
+      await changerStatutPage(ligne.id, ligne.statut, "decline", { maintenant });
       return { ok: true, statut: "decline" };
     } catch (err) {
       return rattraperCourse("decline", err);
@@ -130,7 +130,7 @@ export async function deciderAvenantPage(e: {
     version: ligne.version,
   };
   try {
-    await changerStatutPage(ligne.id, "propose", "accepte", { preuve, maintenant });
+    await changerStatutPage(ligne.id, ligne.statut, "accepte", { preuve, maintenant });
     return { ok: true, statut: "accepte" };
   } catch (err) {
     return rattraperCourse("accepte", err);

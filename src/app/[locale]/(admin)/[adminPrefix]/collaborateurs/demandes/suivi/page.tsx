@@ -11,7 +11,6 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import {
   lireVueSuiviConsole,
-  reevaluerEcheances,
   type LigneSuiviConsole,
 } from "@/features/apporteurs-reseau/suivi-demande-page";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
@@ -152,7 +151,6 @@ export default async function SuiviAffectationsPage({
 
   const maintenant = new Date();
   const allume = await interrupteurEquipeActif(CLES_EQUIPE.affectationAutoPage).catch(() => false);
-  if (allume) await reevaluerEcheances(maintenant);
   const vue = allume ? await lireVueSuiviConsole(maintenant) : null;
 
   return (

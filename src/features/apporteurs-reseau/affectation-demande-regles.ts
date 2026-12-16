@@ -3,10 +3,12 @@
  * changement de comportement tant qu'un lot suivant ne les importe pas).
  *
  * Décisions de Will (D11 à D19 acceptées, D13 RÉVISÉE) :
- *  · D13 révisée : une demande SANS SIRET est réservée à la date de RÉCEPTION. Elle cède devant une réservation
- *    ANTÉRIEURE d'une autre personne et tombe si l'entreprise était déjà cliente ;
- *  · la priorité de la personne dure 4 HEURES OUVRÉES (`lib/heures-ouvrees`), JAMAIS une obligation ;
- *  · un premier geste (joint OU pas joint) garde l'entreprise ; un rappel seulement « prévu » ne la garde pas ;
+ *  · date de la réservation (textes validés le 16/12/2026) : la RÉCEPTION si le SIRET est identifié en 5 jours ouvrés
+ *    au plus, sinon la date d'IDENTIFICATION ; une déclaration d'un autre apporteur faite entre la réception et
+ *    l'identification prime. Elle cède devant une réservation ANTÉRIEURE et tombe si l'entreprise était déjà cliente ;
+ *  · la priorité de la personne dure 4 HEURES OUVRÉES (`lib/heures-ouvrees`), JAMAIS une obligation : ne rien noter
+ *    dans ce délai NE FAIT JAMAIS perdre la réservation, la Société rappelle, c'est tout ;
+ *  · un premier geste (joint OU pas joint) dans la priorité la marque « gardée » ; sans geste, la réservation reste (« provisoire ») ;
  *  · alerte console si aucune suite 5 jours ouvrés après la date de rappel annoncée ;
  *  · note facultative de 280 caractères ; SIRET saisi par la personne, sinon complété en console ;
  *  · sans avenant v2 accepté : la règle actuelle s'applique (aucune affectation).
@@ -35,12 +37,21 @@ export function finPriorite(recueAt: Date): Date {
   return ajouterMinutesOuvrees(recueAt, PRIORITE_MINUTES_OUVREES);
 }
 
+/** Délai d'identification du SIRET au-delà duquel la réservation prend la date d'identification. */
+export const DELAI_IDENTIFICATION_JOURS_OUVRES = 5;
+
+const jourParis = (d: Date): string =>
+  new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(d);
+
 /**
- * Horodatage de la réservation : TOUJOURS la réception de la demande, avec ou sans SIRET (D13 révisée).
- * Fonction nommée pour qu'aucun appelant ne retombe sur la date d'identification du SIRET.
+ * Horodatage de la réservation : la RÉCEPTION de la demande si le SIRET est identifié dans les 5 jours ouvrés qui la
+ * suivent (la fin du 5e jour, heure de Paris, compte), sinon la date d'IDENTIFICATION. `identifieAt` nul : le SIRET
+ * figurait à la réception (ou n'est pas encore identifié) : la réception.
  */
-export function horodatageReservation(recueAt: Date): Date {
-  return recueAt;
+export function horodatageReservation(recueAt: Date, identifieAt: Date | null = null): Date {
+  if (!identifieAt || identifieAt.getTime() <= recueAt.getTime()) return recueAt;
+  const limite = ajouterJoursOuvres(recueAt, DELAI_IDENTIFICATION_JOURS_OUVRES);
+  return jourParis(identifieAt) <= jourParis(limite) ? recueAt : identifieAt;
 }
 
 /** Un geste compte-t-il comme « premier geste » qui garde l'entreprise ? Joint OU pas joint, jamais « prévu ». */
@@ -83,6 +94,8 @@ export interface ContexteAffectation {
   avenantV2Accepte: boolean;
   /** Réception de la demande. */
   recueAt: Date;
+  /** Date à laquelle le SIRET a été identifié (console) ; `null` : présent à la réception ou pas encore identifié. */
+  identifieAt?: Date | null;
   maintenant: Date;
   /**
    * L'entreprise était-elle déjà cliente **À LA DATE DE RÉCEPTION** de la demande (art. 3.3 : facture de moins de 24
@@ -136,8 +149,11 @@ export function evaluerAffectation(c: ContexteAffectation): ResultatAffectation 
 
   if (c.reservationAutreAt) {
     const autre = c.reservationAutreAt.getTime();
-    const moi = horodatageReservation(c.recueAt).getTime();
+    const moi = horodatageReservation(c.recueAt, c.identifieAt ?? null).getTime();
     if (autre < moi) return indisponible("reservation_anterieure");
+    // Déclaration d'un autre apporteur faite entre la réception et l'identification : elle prime.
+    if (c.identifieAt && autre > c.recueAt.getTime() && autre < c.identifieAt.getTime())
+      return indisponible("reservation_anterieure");
     if (autre === moi) return { affectation: "a_trancher", motif: "horodatage_egal" };
   }
 
@@ -146,8 +162,9 @@ export function evaluerAffectation(c: ContexteAffectation): ResultatAffectation 
   if (geste && geste.getTime() <= fin.getTime()) {
     return { affectation: "gardee", motif: "geste_dans_la_priorite" };
   }
+  // Priorité échue sans geste : la réservation reste, la Société rappelle. Jamais « perdue » pour ce motif.
   if (c.maintenant.getTime() > fin.getTime()) {
-    return { affectation: "perdue", motif: "priorite_depassee_sans_geste" };
+    return { affectation: "provisoire", motif: "priorite_depassee_sans_geste" };
   }
   return { affectation: "provisoire", motif: "priorite_en_cours" };
 }

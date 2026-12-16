@@ -46,7 +46,6 @@ import {
   completerSiretConsole,
   enregistrerGeste,
   lireVueSuiviConsole,
-  reevaluerEcheances,
 } from "../suivi-demande-page";
 
 const NOW = new Date("2026-12-15T10:00:00Z");
@@ -375,16 +374,5 @@ describe("console", () => {
       siretConsole: SIRET,
       parId: "admin1",
     });
-  });
-
-  it("échéances : ne réévalue que les provisoires dont la priorité a pu s'achever", async () => {
-    h.demandeFindMany.mockResolvedValue([{ id: "d1" }, { id: "d2" }]);
-    h.evaluer
-      .mockResolvedValueOnce({ ok: true, affectation: "perdue" })
-      .mockResolvedValueOnce({ ok: true, affectation: "provisoire" });
-    expect(await reevaluerEcheances(NOW)).toBe(1);
-    const w = h.demandeFindMany.mock.calls[0]![0].where;
-    expect(w.affectation).toBe("provisoire");
-    expect(w.creeAt.lt).toEqual(new Date("2026-12-15T06:00:00Z"));
   });
 });

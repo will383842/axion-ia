@@ -9,11 +9,7 @@ import type { MotifReprise } from "@/lib/equipe/etat-rappel";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
-import {
-  lireSuivis,
-  reevaluerEcheances,
-  suiviAllume,
-} from "@/features/apporteurs-reseau/suivi-demande-page";
+import { lireSuivis, suiviAllume } from "@/features/apporteurs-reseau/suivi-demande-page";
 
 import type { AccueilDemandes, DemandeEspace } from "./types";
 
@@ -60,9 +56,8 @@ export async function lireDemandesPourEspace(
   apporteurId: string,
   maintenant: Date,
 ): Promise<DemandeEspace[]> {
-  // Partie B : interrupteur éteint = aucun effet. Les échéances s'évaluent à l'ouverture de l'écran.
+  // Partie B : interrupteur éteint = aucun effet.
   const avecSuivi = await suiviAllume();
-  if (avecSuivi) await reevaluerEcheances(maintenant, apporteurId);
   const lignes = await prisma.teamMemberDemande.findMany({
     where: { apporteurId, transmiseAt: { not: null } },
     orderBy: { creeAt: "desc" },

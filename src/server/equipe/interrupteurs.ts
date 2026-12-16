@@ -71,6 +71,8 @@ export const CLES_EQUIPE = {
   affectationAutoPage: "equipe.affectation_auto_page",
   /** Suivi des demandes de page par la personne (geste, choix, note, rappel prévu). Éteint par défaut. */
   suiviDemandePage: "equipe.suivi_demande_page",
+  /** Avenant « demandes-page-v2 » : proposition à l'apporteur (réservation dès la réception, sans SIRET). Éteint par défaut. */
+  avenantPageV2: "equipe.avenant_page_v2",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -367,6 +369,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
     allume:
       "la personne note son geste (joint, pas joint, prévu), son choix et une note de 280 caractères",
     eteint: "aucun suivi : rien n'est demandé à la personne",
+  },
+  [CLES_EQUIPE.avenantPageV2]: {
+    nom: "Avenant « demandes-page-v2 »",
+    allume:
+      "l'avenant version 2 peut être proposé à une personne ; il ne s'applique qu'à celle qui l'accepte",
+    eteint: "la version 2 ne se propose pas ; la version 1 reste telle quelle",
   },
   [CLES_EQUIPE.photoAuto]: {
     nom: "Photo des apporteurs publiée après vérification automatique",

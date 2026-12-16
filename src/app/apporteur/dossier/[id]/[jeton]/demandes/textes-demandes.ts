@@ -58,7 +58,7 @@ export const TEXTES_SUIVI = {
   priorite: (jour: string, heure: string) =>
     `Si vous le souhaitez, vous avez la priorité pour la rappeler jusqu'à ${jour} à ${heure}. Ce n'est pas une obligation : ne pas la rappeler n'a aucune conséquence.`,
   unSeulGeste:
-    "Un seul geste suffit : joint ou pas joint, l'entreprise reste réservée pour vous. Un rappel seulement prévu ne la garde pas.",
+    "Noter un geste est facultatif. Que vous le notiez ou non, l'entreprise reste réservée pour vous : Axion-IA.com la rappelle.",
   sansCoordonnees:
     "L'entreprise vous est réservée à la date de sa demande. Axion-IA.com lui répond et vous tient informé(e).",
   gestes: "Ce que vous avez noté",

@@ -5,8 +5,8 @@
  * l'affectation, listes de la console. Aucune mesure de la personne : pas de durée de réaction, pas de comparaison.
  * La priorité de 4 heures ouvrées est une possibilité, jamais une obligation.
  *
- * Pas de tâche planifiée : les échéances (`perdue` après la priorité sans geste) sont réévaluées à l'ouverture des écrans
- * (`reevaluerEcheances`, borné) et à chaque geste.
+ * Ne rien noter dans les 4 heures ouvrées ne fait JAMAIS perdre la réservation : aucune échéance à réévaluer. L'affectation
+ * est réévaluée à chaque geste.
  */
 import "server-only";
 
@@ -236,30 +236,6 @@ export async function enregistrerGeste(s: SaisieGeste): Promise<ResultatGeste> {
     affectation = null;
   }
   return { ok: true, affectation };
-}
-
-/** Réévalue les demandes dont la priorité a pu s'achever (bornée ; jamais d'exception). */
-export async function reevaluerEcheances(maintenant: Date, apporteurId?: string): Promise<number> {
-  try {
-    const lignes = await prisma.teamMemberDemande.findMany({
-      where: {
-        affectation: "provisoire",
-        creeAt: { lt: new Date(maintenant.getTime() - 4 * 3_600_000) },
-        ...(apporteurId ? { apporteurId } : {}),
-      },
-      select: { id: true },
-      orderBy: { creeAt: "asc" },
-      take: 50,
-    });
-    let n = 0;
-    for (const l of lignes) {
-      const r = await evaluerEtAppliquerAffectation(l.id, { maintenant });
-      if (r.ok && r.affectation !== "provisoire") n += 1;
-    }
-    return n;
-  } catch {
-    return 0;
-  }
 }
 
 /* ───────────────────────── Console ───────────────────────── */

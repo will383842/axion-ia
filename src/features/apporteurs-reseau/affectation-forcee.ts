@@ -263,7 +263,6 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         siren,
         saufApporteurId: e.apporteurId,
         perimetre: moi,
-        maintenant,
       });
       const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
       if (manquantes.length > 0)

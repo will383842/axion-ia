@@ -642,19 +642,10 @@ export type StatutOccupation = string;
  * rendez-vous pris pendant la réservation reste à tenir (`reservationOccupe`).
  */
 export function presentationOccupe(
-  p: {
-    statut: StatutOccupation;
-    protegeeJusquAt: Date | null;
-    /**
-     * Réservation née d'une demande de page dont la priorité de la personne est dépassée SANS geste : elle ne retient
-     * plus l'entreprise, même si le passage qui la clôt n'a pas encore tourné (aucune tâche planifiée).
-     */
-    prioriteDepasseeSansGeste?: boolean;
-  },
+  p: { statut: StatutOccupation; protegeeJusquAt: Date | null },
   maintenant: Date,
   reservation?: ReservationProvisoire | null,
 ): boolean {
-  if (p.statut === "reservee" && p.prioriteDepasseeSansGeste) return false;
   if (p.statut === "reservee") return !reservation || reservationOccupe(reservation, maintenant);
   // Contrat 2.8 : une réservation terminée sans validation occupe encore 30 jours (E1).
   if (p.statut === "terminee")

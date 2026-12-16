@@ -6,7 +6,7 @@ vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => {
   const tx = {
     $executeRaw: vi.fn(async (..._a: unknown[]) => 1),
-    presentationEntreprise: { create: vi.fn(), updateMany: vi.fn() },
+    presentationEntreprise: { create: vi.fn(), updateMany: vi.fn(), findUnique: vi.fn() },
     presentationReservation: { create: vi.fn() },
     teamMemberDemande: { update: vi.fn(), findUnique: vi.fn() },
     teamMemberSuivi: { findMany: vi.fn() },
@@ -99,6 +99,7 @@ beforeEach(() => {
   h.affectable.mockResolvedValue({ signature: {} });
   h.regle.mockReturnValue("reservation");
   h.tx.presentationEntreprise.create.mockResolvedValue({ id: "p1" });
+  h.tx.presentationEntreprise.findUnique.mockResolvedValue({ recueAt: RECUE });
   // Relecture dans la transaction, après le verrou : par défaut, l'état lu avant.
   h.tx.teamMemberDemande.findUnique.mockImplementation(async () => await h.demande());
   h.tx.teamMemberSuivi.findMany.mockImplementation(async () => await h.suivis());
@@ -174,13 +175,13 @@ describe("affectation automatique d'une demande de page", () => {
     expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
   });
 
-  it("priorité dépassée sans geste : perdue, réservation close (jamais supprimée)", async () => {
+  it("priorité dépassée sans geste : la réservation reste, rien n'est clos", async () => {
     h.demande.mockResolvedValue(demande({ affectation: "provisoire", presentationId: "p1" }));
     const r = await evaluerEtAppliquerAffectation("d1", {
       maintenant: new Date("2026-12-16T09:00:00Z"),
     });
-    expect(r).toMatchObject({ ok: true, affectation: "perdue" });
-    expect(h.tx.presentationEntreprise.updateMany.mock.calls[0]![0].data.statut).toBe("terminee");
+    expect(r).toMatchObject({ ok: true, affectation: "provisoire" });
+    expect(h.tx.presentationEntreprise.updateMany).not.toHaveBeenCalled();
     expect(h.libre).not.toHaveBeenCalled();
   });
 

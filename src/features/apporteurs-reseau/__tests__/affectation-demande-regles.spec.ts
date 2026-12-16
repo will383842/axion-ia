@@ -49,8 +49,39 @@ describe("priorité de 4 heures ouvrées", () => {
 });
 
 describe("D13 révisée : réservation à la date de RÉCEPTION, avec ou sans SIRET", () => {
-  it("l'horodatage est toujours la réception", () => {
+  it("l'horodatage est la réception si le SIRET est identifié en 5 jours ouvrés au plus", () => {
     expect(horodatageReservation(RECUE)).toBe(RECUE);
+    expect(horodatageReservation(RECUE, null)).toBe(RECUE);
+    // mercredi 16 déc. + 5 jours ouvrés = mercredi 23 déc. (la fin de ce jour compte)
+    const jour5 = new Date("2026-12-23T18:00:00Z");
+    expect(horodatageReservation(RECUE, jour5)).toBe(RECUE);
+  });
+  it("au-delà de 5 jours ouvrés : la date d'identification", () => {
+    const tard = new Date("2026-12-24T09:00:00Z");
+    expect(horodatageReservation(RECUE, tard)).toBe(tard);
+  });
+  it("sans SIRET, tant qu'il n'est pas identifié : réception (rien à dater de plus tard)", () => {
+    expect(evalue({ identifieAt: null }).affectation).toBe("provisoire");
+  });
+  it("une déclaration d'un autre apporteur ENTRE réception et identification prime", () => {
+    const identifie = min(RECUE, 60 * 24 * 2);
+    const autre = min(RECUE, 60 * 24);
+    expect(evalue({ identifieAt: identifie, reservationAutreAt: autre })).toEqual({
+      affectation: "aucune",
+      motif: "reservation_anterieure",
+    });
+    // après l'identification : la personne passe devant
+    expect(
+      evalue({ identifieAt: identifie, reservationAutreAt: min(identifie, 5) }).affectation,
+    ).toBe("provisoire");
+    // sans identification tardive, une réservation postérieure ne prime pas
+    expect(evalue({ reservationAutreAt: min(RECUE, 5) }).affectation).toBe("provisoire");
+  });
+  it("identifié tard : une réservation entre la réception et l'identification est antérieure", () => {
+    const identifie = new Date("2026-12-30T09:00:00Z");
+    expect(
+      evalue({ identifieAt: identifie, reservationAutreAt: new Date("2026-12-28T09:00:00Z") }),
+    ).toEqual({ affectation: "aucune", motif: "reservation_anterieure" });
   });
   it("à la réception : provisoire, pendant la priorité", () => {
     expect(evalue({})).toEqual({ affectation: "provisoire", motif: "priorite_en_cours" });
@@ -150,22 +181,24 @@ describe("premier geste", () => {
     expect(evalue({ gestes: [joint(240)], maintenant: min(RECUE, 241) }).affectation).toBe(
       "gardee",
     );
+    // un geste tardif ne garde pas, mais la réservation n'est JAMAIS perdue pour autant
     expect(evalue({ gestes: [joint(241)], maintenant: min(RECUE, 242) }).affectation).toBe(
-      "perdue",
+      "provisoire",
     );
   });
-  it("« prévu » ne garde pas : perdue à l'échéance", () => {
+  it("« prévu » ne garde pas, mais la réservation reste : la Société rappelle", () => {
     expect(evalue({ gestes: [prevu(10)], maintenant: min(RECUE, 241) })).toEqual({
-      affectation: "perdue",
+      affectation: "provisoire",
       motif: "priorite_depassee_sans_geste",
     });
     expect(evalue({ gestes: [prevu(10)], maintenant: min(RECUE, 100) }).affectation).toBe(
       "provisoire",
     );
   });
-  it("sans geste : provisoire jusqu'à la fin incluse, perdue après", () => {
+  it("sans geste : JAMAIS perdue, ni après 4 heures ouvrées ni des semaines plus tard", () => {
     expect(evalue({ maintenant: FIN }).affectation).toBe("provisoire");
-    expect(evalue({ maintenant: min(FIN, 1) }).affectation).toBe("perdue");
+    expect(evalue({ maintenant: min(FIN, 1) }).affectation).toBe("provisoire");
+    expect(evalue({ maintenant: min(FIN, 60 * 24 * 40) }).affectation).toBe("provisoire");
   });
   it("un geste antérieur à la réception est ignoré", () => {
     expect(premierGesteGardeAt([joint(-30)], RECUE)).toBeNull();
@@ -183,6 +216,15 @@ describe("premier geste", () => {
       "affectation",
       "motif",
     ]);
+  });
+});
+
+describe("textes d'écran : la priorité échue n'annonce aucune perte", () => {
+  it("le texte du suivi dit que la réservation reste, avec ou sans geste noté", async () => {
+    const { TEXTES_SUIVI } =
+      await import("@/app/apporteur/dossier/[id]/[jeton]/demandes/textes-demandes");
+    expect(TEXTES_SUIVI.unSeulGeste).toContain("reste réservée pour vous");
+    expect(TEXTES_SUIVI.unSeulGeste).not.toMatch(/ne la garde pas|perd/i);
   });
 });
 

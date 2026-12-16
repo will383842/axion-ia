@@ -1,14 +1,15 @@
 /**
  * [Partie B, PR 10 et 11] Affectation automatique d'une entreprise venue d'une page de collaborateur.
  *
- * Règles pures : `affectation-demande-regles.ts` (D11 à D19, D13 RÉVISÉE : la réservation est datée de la RÉCEPTION de
- * la demande, avec ou sans SIRET). Ici : lecture, verrou par SIREN, écriture. Jamais bloquant pour l'appelant.
+ * Règles pures : `affectation-demande-regles.ts` (D11 à D19 ; textes validés le 16/12/2026 : la réservation est datée
+ * de la RÉCEPTION si le SIRET est identifié en 5 jours ouvrés au plus, sinon de l'IDENTIFICATION). Ici : lecture, verrou par SIREN, écriture. Jamais bloquant pour l'appelant.
  *
  *  · AVEC SIRET : réservation (`PresentationEntreprise` `reservee`) à la date de réception, même verrou et même
  *    transaction Serializable que l'affectation forcée ; une réservation ANTÉRIEURE d'un autre l'emporte, une entreprise
  *    déjà cliente la fait tomber (la personne n'est jamais informée du nom de l'autre occupant) ;
  *  · SANS SIRET : l'affectation est posée sur la demande (`provisoire`), sans présentation ; le SIRET saisi par la
- *    personne ou complété en console relance l'évaluation, et la réservation naît alors DATÉE DE LA RÉCEPTION. Le
+ *    personne ou complété en console relance l'évaluation, et la réservation naît alors datée de la réception (ou de
+ *    l'identification au-delà de 5 jours ouvrés). Le
  *    contrôle « déjà cliente » se fait à ce moment : sans SIRET, aucun registre ne permet de le faire plus tôt ;
  *  · aucune colonne ajoutée : la présentation porte « origine » dans sa `note` (`NOTE_ORIGINE_DEMANDE_PAGE`).
  */
@@ -23,6 +24,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import {
   NOTE_ORIGINE_DEMANDE_PAGE,
   evaluerAffectation,
+  horodatageReservation,
   siretRetenu,
   type Affectation,
   type GesteDate,
@@ -223,6 +225,10 @@ export async function evaluerEtAppliquerAffectation(
     );
   }
   const siren = siret.slice(0, 9);
+  // SIRET identifié APRÈS la réception (complété en console) : la date d'identification compte au-delà de 5 jours
+  // ouvrés. Un SIRET déjà présent sur la demande à la réception n'a pas de date d'identification propre.
+  const identifieAt: Date | null = !d.siret && options.siretConsole ? maintenant : null;
+  const horodatage = horodatageReservation(recueAt, identifieAt);
   const moi: Etablissement = { siret, entreprise: false, exclus: [] };
 
   // Hors transaction (appels réseau, lectures longues) : le contrôle « déjà cliente » est daté de la RÉCEPTION et ne
@@ -268,11 +274,21 @@ export async function evaluerEtAppliquerAffectation(
       const actuelle = (frais.affectation as Affectation | null) ?? null;
       const arbitre = options.arbitrage === "attribuer" && actuelle === "a_trancher";
 
+      // Réévaluation d'une réservation déjà posée : sa date (réception ou identification) fait foi.
+      const posee = frais.presentationId
+        ? await tx.presentationEntreprise.findUnique({
+            where: { id: frais.presentationId },
+            select: { recueAt: true },
+          })
+        : null;
+      const identifieEffectif =
+        posee && posee.recueAt.getTime() > recueAt.getTime() ? posee.recueAt : identifieAt;
+      const horodatageEffectif = horodatageReservation(recueAt, identifieEffectif);
+
       const { autres, reservations } = await lireAutresOccupants(tx, {
         siren,
         saufApporteurId: apporteurId,
         perimetre: moi,
-        maintenant,
       });
       const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
       if (manquantes.length > 0)
@@ -289,12 +305,17 @@ export async function evaluerEtAppliquerAffectation(
         .sort((a, b) => a.recueAt.getTime() - b.recueAt.getTime());
       let reservationAutreAt = occupants[0]?.recueAt ?? null;
       // Arbitrage de la console : il départage une ÉGALITÉ d'horodatage, jamais une antériorité.
-      if (arbitre && reservationAutreAt && reservationAutreAt.getTime() === recueAt.getTime())
+      if (
+        arbitre &&
+        reservationAutreAt &&
+        reservationAutreAt.getTime() === horodatageEffectif.getTime()
+      )
         reservationAutreAt = null;
 
       const r = evaluerAffectation({
         avenantV2Accepte,
         recueAt,
+        identifieAt: identifieEffectif,
         maintenant,
         // Arbitrage : un humain a vérifié le contrôle impossible ; un « déjà cliente » avéré reste avéré.
         entrepriseDejaClienteALaReception: arbitre && dejaCliente === null ? false : dejaCliente,
@@ -331,8 +352,8 @@ export async function evaluerEtAppliquerAffectation(
             personneEmail: encryptPii(emailInterlocuteur),
             personneEmailHash: hashEmailForLookup(emailInterlocuteur) || null,
             personneTelephone: tel ? encryptPii(tel) : null,
-            // D13 révisée : la réception, jamais l'identification du SIRET.
-            recueAt,
+            // La réception si le SIRET est identifié en 5 jours ouvrés au plus, sinon l'identification.
+            recueAt: horodatage,
             // Axion-IA.com répond à l'entreprise : aucune prise de contact « à traiter » n'est ouverte pour elle.
             contactEnvoyeAt: maintenant,
             note: NOTE_ORIGINE_DEMANDE_PAGE,
@@ -342,7 +363,7 @@ export async function evaluerEtAppliquerAffectation(
         await enregistrerEtablissement(c.id, siret, false, tx);
         if (regle !== null) {
           await tx.presentationReservation.create({
-            data: { presentationId: c.id, regle, reserveeJusquAt: finReservation(recueAt) },
+            data: { presentationId: c.id, regle, reserveeJusquAt: finReservation(horodatage) },
           });
         }
         presentationId = c.id;
@@ -363,7 +384,7 @@ export async function evaluerEtAppliquerAffectation(
           siren,
           ...(empreinte ? { affectationEmpreinteEmail: empreinte } : {}),
           ...(presentationId
-            ? { presentationId, ...(frais.presentationId ? {} : { declareeAt: recueAt }) }
+            ? { presentationId, ...(frais.presentationId ? {} : { declareeAt: horodatage }) }
             : {}),
         },
       });

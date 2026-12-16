@@ -8,6 +8,7 @@
  * ici (E9b).
  */
 import { prisma } from "@/lib/prisma";
+import { VERSION_AVENANT_PAGE } from "@/features/apporteurs-reseau/avenant-page/texte";
 import { aAccordPublicationPourInformer } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decisionInformation, type Informe } from "./decision";
@@ -50,7 +51,8 @@ async function avenantAccepte(apporteurId: string | null): Promise<string | null
   if (!apporteurId) return null;
   try {
     const a = await prisma.teamPageAvenant.findFirst({
-      where: { apporteurId, statut: "accepte" },
+      // La VERSION compte : seule la v1 ouvre la fenêtre de dix jours ; la v2 la remplace (article 9 de la v2).
+      where: { apporteurId, statut: "accepte", version: VERSION_AVENANT_PAGE },
       select: { id: true },
     });
     return a?.id ?? null;
