@@ -60,4 +60,13 @@ describe("marquerAlerteSeoAction", () => {
     expect(await marquerAlerteSeoAction("zzz", "vue")).toMatchObject({ ok: false, status: 404 });
     expect(upsert).not.toHaveBeenCalled();
   });
+
+  it("document d'états illisible ou de version inconnue : refusé, jamais écrasé", async () => {
+    auth.mockResolvedValue({ user: { role: "admin" } });
+    for (const value of [{ version: 2, fausses: 3, alertes: {} }, "texte"]) {
+      findUnique.mockResolvedValue({ value });
+      expect(await marquerAlerteSeoAction("a", "vue")).toMatchObject({ ok: false, status: 500 });
+    }
+    expect(upsert).not.toHaveBeenCalled();
+  });
 });

@@ -8,7 +8,7 @@ import { peutEcrire } from "@/server/auth/habilitations";
 import {
   CLE_ETATS_ALERTES,
   ETATS_MARQUABLES,
-  lireEtats,
+  lireEtatsSur,
   marquerAlerte,
   type EtatMarquable,
 } from "@/server/seo-pilotage/alertes/etat";
@@ -36,7 +36,10 @@ export async function marquerAlerteSeoAction(
   }
   try {
     const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_ETATS_ALERTES } });
-    const r = marquerAlerte(lireEtats(ligne?.value ?? null), cle, etat, new Date());
+    const lus = lireEtatsSur(ligne?.value ?? null);
+    // Document illisible ou de version inconnue : on n'écrit rien (jamais écraser dans le doute).
+    if (!lus) return { ok: false, status: 500, message: "États illisibles : rien n'a été modifié" };
+    const r = marquerAlerte(lus, cle, etat, new Date());
     if (!r.ok) return { ok: false, status: 404, message: "Alerte inconnue" };
     const value = JSON.parse(JSON.stringify(r.etats));
     await prisma.contentGenConfig.upsert({

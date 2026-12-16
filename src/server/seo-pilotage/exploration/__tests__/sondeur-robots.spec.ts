@@ -234,7 +234,11 @@ describe("alertesSondeurRobots", () => {
       },
       NOW,
     ).map((a) => a.cle);
-    expect(cles).toEqual(["robots-refus", "robots-ttfb", "robots-txt-modifie"]);
+    expect(cles).toEqual([
+      "robots-refus",
+      "robots-ttfb",
+      "robots-txt-modifie:2026-12-08T07:47:00Z",
+    ]);
     expect(alertesSondeurRobots({ ...sain, bingRefus: 3 }, NOW).map((a) => a.cle)).toEqual([
       "robots-refus",
     ]);

@@ -221,7 +221,8 @@ export function alertesSondeurRobots(s: SondeurRobotsLu | null, maintenant: Date
     const m = Date.parse(s.robotsTxtModifieLe);
     if (Number.isFinite(m) && maintenant.getTime() - m <= FENETRE_ROBOTS_TXT_JOURS * 86_400_000) {
       sortie.push({
-        cle: "robots-txt-modifie",
+        // La date de modification est dans la clé : « fausse/réglée » sur une modification ne tait pas la suivante.
+        cle: `robots-txt-modifie:${s.robotsTxtModifieLe}`,
         titre: "robots.txt a changé",
         quoi: "Le contenu de robots.txt servi par le site n'est plus celui du passage précédent.",
         action:

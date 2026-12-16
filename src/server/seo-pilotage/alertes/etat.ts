@@ -26,6 +26,8 @@ export interface EtatUneAlerte {
   readonly premiereLe: string;
   readonly derniereLe: string;
   readonly renvois: number;
+  /** Titre lisible de l'alerte (pour l'écran de la console). */
+  readonly titre?: string;
   readonly marqueLe?: string;
   /** Vrai : l'alerte n'était plus détectée à un passage depuis qu'elle est « réglée ». */
   readonly disparue?: boolean;
@@ -55,11 +57,57 @@ export function lireEtats(brut: unknown): EtatsAlertes {
       premiereLe: x.premiereLe,
       derniereLe: x.derniereLe,
       renvois: typeof x.renvois === "number" ? x.renvois : 0,
+      ...(typeof x.titre === "string" ? { titre: x.titre.slice(0, 200) } : {}),
       ...(typeof x.marqueLe === "string" ? { marqueLe: x.marqueLe } : {}),
       ...(x.disparue === true ? { disparue: true } : {}),
     };
   }
   return { version: 1, alertes, fausses: typeof v.fausses === "number" ? v.fausses : 0 };
+}
+
+/**
+ * Lecture STRICTE avant toute écriture : `null` si le document existe mais est illisible ou d'une version
+ * inconnue (on ne l'écrase jamais). Une absence (`null`/`undefined` stocké) est un état vide légitime.
+ */
+export function lireEtatsSur(brut: unknown): EtatsAlertes | null {
+  if (brut === null || brut === undefined) return ETAT_VIDE;
+  if (typeof brut !== "object") return null;
+  const v = brut as { version?: unknown; alertes?: unknown };
+  if (v.version !== 1 || typeof v.alertes !== "object" || v.alertes === null) return null;
+  return lireEtats(brut);
+}
+
+/**
+ * Fusionne ce que le passage a calculé (`calcule`, parti de `lu`) avec l'état relu juste avant l'écriture
+ * (`frais`) : un marquage humain posé entre-temps (`marqueLe` changé) est conservé, ainsi que le compteur
+ * de fausses alertes, que seul le marquage modifie.
+ */
+export function fusionnerEtats(
+  lu: EtatsAlertes,
+  calcule: EtatsAlertes,
+  frais: EtatsAlertes,
+): EtatsAlertes {
+  const alertes: Record<string, EtatUneAlerte> = { ...calcule.alertes };
+  for (const [cle, f] of Object.entries(frais.alertes)) {
+    const avant = lu.alertes[cle];
+    const marqueDepuis = f.marqueLe !== undefined && f.marqueLe !== avant?.marqueLe;
+    const c = alertes[cle];
+    if (!c) {
+      // Entrée apparue ou retirée par le passage : on garde la fraîche si elle a été marquée entre-temps.
+      if (marqueDepuis || !avant) alertes[cle] = f;
+      continue;
+    }
+    if (marqueDepuis) {
+      const { disparue, ...reste } = f;
+      alertes[cle] = {
+        ...reste,
+        derniereLe: c.derniereLe,
+        renvois: c.renvois,
+        ...(disparue ? { disparue: true } : {}),
+      };
+    }
+  }
+  return { version: 1, alertes, fausses: Math.max(calcule.fausses, frais.fausses) };
 }
 
 export function telegramGravesActif(env: Readonly<Record<string, string | undefined>>): boolean {
@@ -72,8 +120,9 @@ export interface ResultatEtats {
   readonly etats: EtatsAlertes;
 }
 
-const nouvelle = (iso: string): EtatUneAlerte => ({
+const nouvelle = (iso: string, titre: string): EtatUneAlerte => ({
   etat: "en_cours",
+  titre,
   premiereLe: iso,
   derniereLe: iso,
   renvois: 1,
@@ -105,26 +154,26 @@ export function appliquerEtats(
   for (const a of detectees) {
     const e = alertes[a.cle];
     if (!e) {
-      alertes[a.cle] = nouvelle(iso);
+      alertes[a.cle] = nouvelle(iso, a.titre);
       aEnvoyer.push(a);
       continue;
     }
     if (e.etat === "fausse") {
-      alertes[a.cle] = { ...e, derniereLe: iso };
+      alertes[a.cle] = { ...e, titre: a.titre, derniereLe: iso };
       continue;
     }
     if (e.etat === "reglee") {
       const marque = e.marqueLe ? Date.parse(e.marqueLe) : Date.parse(e.derniereLe);
       const trop = maintenant.getTime() - marque > DELAI_REOUVERTURE_REGLEE_JOURS * JOUR_MS;
       if (e.disparue || trop) {
-        alertes[a.cle] = nouvelle(iso);
+        alertes[a.cle] = nouvelle(iso, a.titre);
         aEnvoyer.push(a);
       } else {
-        alertes[a.cle] = { ...e, derniereLe: iso };
+        alertes[a.cle] = { ...e, titre: a.titre, derniereLe: iso };
       }
       continue;
     }
-    alertes[a.cle] = { ...e, derniereLe: iso, renvois: e.renvois + 1 };
+    alertes[a.cle] = { ...e, titre: a.titre, derniereLe: iso, renvois: e.renvois + 1 };
     aEnvoyer.push(a);
   }
   return { aEnvoyer, etats: { ...avant, alertes } };

@@ -21,7 +21,8 @@ import { construireCourrielAlertes } from "./courriel";
 import {
   CLE_ETATS_ALERTES,
   appliquerEtats,
-  lireEtats,
+  fusionnerEtats,
+  lireEtatsSur,
   telegramGravesActif,
   type EtatsAlertes,
 } from "./etat";
@@ -287,13 +288,24 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
 async function lireEtatsStockes(prisma: DepsAlertes["prisma"]): Promise<EtatsAlertes | null> {
   try {
     const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_ETATS_ALERTES } });
-    return lireEtats(ligne?.value ?? null);
+    return lireEtatsSur(ligne?.value ?? null);
   } catch {
     return null;
   }
 }
 
-async function ecrireEtats(prisma: DepsAlertes["prisma"], etats: EtatsAlertes): Promise<void> {
+/**
+ * Écrit les états après les avoir RELUS : un marquage posé pendant le passage est conservé, et un document
+ * devenu illisible n'est jamais écrasé.
+ */
+async function ecrireEtats(
+  prisma: DepsAlertes["prisma"],
+  lu: EtatsAlertes,
+  calcule: EtatsAlertes,
+): Promise<void> {
+  const frais = await lireEtatsStockes(prisma);
+  if (!frais) return;
+  const etats = fusionnerEtats(lu, calcule, frais);
   const value = JSON.parse(JSON.stringify(etats)) as Prisma.InputJsonValue;
   await prisma.contentGenConfig
     .upsert({
@@ -306,26 +318,28 @@ async function ecrireEtats(prisma: DepsAlertes["prisma"], etats: EtatsAlertes): 
 
 /**
  * Alertes GRAVES : un message Telegram (groupe « système ») par alerte, seulement si
- * `SEO_ALERTES_TELEGRAM_ENABLED` vaut exactement « true ». Un échec Telegram ne casse jamais le passage.
+ * `SEO_ALERTES_TELEGRAM_ENABLED` vaut exactement « true ». Un échec Telegram ne casse jamais le passage : les alertes en échec sont rendues pour être réessayées.
  */
 export async function envoyerGravesTelegram(
   alertes: ReadonlyArray<Alerte>,
   deps: DepsAlertes,
   lien = "",
-): Promise<number> {
-  if (!telegramGravesActif(deps.env ?? process.env)) return 0;
+): Promise<{ envoyees: number; echouees: Alerte[] }> {
+  if (!telegramGravesActif(deps.env ?? process.env)) return { envoyees: 0, echouees: [] };
   const notifier = deps.notifierGrave ?? notifierGraveParDefaut;
   let n = 0;
+  const echouees: Alerte[] = [];
   for (const a of alertes) {
     if (!a.grave) continue;
     try {
       await notifier({ cle: a.cle, titre: a.titre, quoi: a.quoi, action: a.action, lien });
       n += 1;
     } catch {
-      // Telegram indisponible : le courriel est déjà parti, on ne réessaie pas en boucle.
+      // Telegram indisponible : l'appelant libère la clé Redis, le passage suivant réessaiera.
+      echouees.push(a);
     }
   }
-  return n;
+  return { envoyees: n, echouees };
 }
 
 async function notifierGraveParDefaut(a: {
@@ -364,7 +378,7 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   const appliques = etatsAvant ? appliquerEtats(etatsAvant, detectees, maintenant) : null;
   const candidates = appliques ? appliques.aEnvoyer : detectees;
   if (detectees.length === 0) {
-    if (appliques) await ecrireEtats(deps.prisma, appliques.etats);
+    if (appliques && etatsAvant) await ecrireEtats(deps.prisma, etatsAvant, appliques.etats);
     return { issue: "fait", detectees: 0, envoyees: 0 };
   }
 
@@ -385,14 +399,14 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   }
   // Le compteur de renvois ne compte que les envois réels (les autres sont tenus par Redis ou par l'état).
   const enregistrerEtats = async (envoyees: ReadonlyArray<Alerte>): Promise<void> => {
-    if (!appliques) return;
+    if (!appliques || !etatsAvant) return;
     const cles = new Set(envoyees.map((a) => a.cle));
     const alertes = { ...appliques.etats.alertes };
     for (const a of candidates) {
       const e = alertes[a.cle];
       if (e && !cles.has(a.cle)) alertes[a.cle] = { ...e, renvois: Math.max(0, e.renvois - 1) };
     }
-    await ecrireEtats(deps.prisma, { ...appliques.etats, alertes });
+    await ecrireEtats(deps.prisma, etatsAvant, { ...appliques.etats, alertes });
   };
   if (nouvelles.length === 0) {
     await enregistrerEtats([]);
@@ -405,6 +419,15 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   const destinataire = destinataireRapportHebdo();
   const jobId = `${JOURNAL_GABARIT}-${maintenant.toISOString().slice(0, 13)}`;
   const journaliser = deps.journaliser ?? journaliserParDefaut;
+  // Telegram des graves part même si le courriel échoue ; une clé dont Telegram a échoué est libérée.
+  const telegram = async (): Promise<void> => {
+    const { echouees } = await envoyerGravesTelegram(nouvelles, deps, lien);
+    if (echouees.length > 0) {
+      await deps.redis
+        .del(...echouees.map((a) => `${PREFIXE_CLE_REDIS}${a.cle}`))
+        .catch(() => undefined);
+    }
+  };
   try {
     const r = await deps.envoyer({ to: destinataire, ...courriel });
     await journaliser({ destinataire, statut: "sent", messageId: r.messageId, jobId });
@@ -415,10 +438,11 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
     await journaliser({ destinataire, statut: "failed", erreur: msg.slice(0, 2000), jobId }).catch(
       () => undefined,
     );
+    await telegram().catch(() => undefined);
     throw err;
   }
   await enregistrerEtats(nouvelles);
-  await envoyerGravesTelegram(nouvelles, deps, lien);
+  await telegram().catch(() => undefined);
   return { issue: "fait", detectees: detectees.length, envoyees: nouvelles.length };
 }
 

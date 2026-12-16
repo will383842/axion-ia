@@ -101,7 +101,18 @@ describe("tâche : états et Telegram des graves", () => {
     DATABASE_URL: "postgresql://u:p@db:5432/x",
     NEXT_PUBLIC_SITE_URL: "https://axion-ia.com",
   };
-  function fabrique(env: Record<string, string>, etatsStockes: unknown = null) {
+  function fabrique(
+    env: Record<string, string>,
+    etatsStockes: unknown = null,
+    opt: {
+      /** Lectures successives du document d'états (la dernière se répète). */
+      lectures?: unknown[];
+      lectureEchoue?: boolean;
+      robotsModifieLe?: string;
+      envoyer?: DepsAlertes["envoyer"];
+      notifier?: NonNullable<DepsAlertes["notifierGrave"]>;
+    } = {},
+  ) {
     const vide = vi.fn(async () => []);
     const ecrit = vi.fn(async () => ({}));
     const prisma = {
@@ -113,22 +124,39 @@ describe("tâche : états et Telegram des graves", () => {
       gscInspection: { findMany: vide },
       contentGenConfig: {
         findMany: vide,
-        findUnique: vi.fn(async (a: { where: { key: string } }) =>
-          a.where.key === CLE_ETATS_ALERTES && etatsStockes ? { value: etatsStockes } : null,
-        ),
+        findUnique: vi.fn(async (a: { where: { key: string } }) => {
+          if (a.where.key === "exploration_sondeur_robots" && opt.robotsModifieLe) {
+            return {
+              value: {
+                mesureLe: T0.toISOString(),
+                caddy: { robots: [] },
+                robotsTxt: { modifieLe: opt.robotsModifieLe },
+              },
+            };
+          }
+          if (a.where.key !== CLE_ETATS_ALERTES) return null;
+          if (opt.lectureEchoue) throw new Error("base");
+          const v = opt.lectures
+            ? opt.lectures[Math.min(lecture++, opt.lectures.length - 1)]
+            : etatsStockes;
+          return v ? { value: v } : null;
+        }),
         upsert: ecrit,
       },
       $queryRaw: vide,
     } as unknown as DepsAlertes["prisma"];
+    let lecture = 0;
     const vus = new Set<string>();
     const redis = {
       set: vi.fn(async (...a: unknown[]) =>
         vus.has(String(a[0])) ? null : (vus.add(String(a[0])), "OK"),
       ),
-      del: vi.fn(async () => undefined),
+      del: vi.fn(async (...ks: string[]) => {
+        ks.forEach((k) => vus.delete(k));
+      }),
     };
-    const envoyer = vi.fn(async () => ({ messageId: "m" }));
-    const notifierGrave = vi.fn(async () => undefined);
+    const envoyer = vi.fn(opt.envoyer ?? (async () => ({ messageId: "m" })));
+    const notifierGrave = vi.fn(opt.notifier ?? (async () => undefined));
     const deps: DepsAlertes = {
       prisma,
       redis,
@@ -142,7 +170,7 @@ describe("tâche : états et Telegram des graves", () => {
       lireDepense: async () => null,
       notifierGrave,
     };
-    return { deps, envoyer, notifierGrave, ecrit };
+    return { deps, envoyer, notifierGrave, ecrit, redis };
   }
 
   it("toutes les alertes « réglées » : aucun courriel ; sinon le courriel part", async () => {
@@ -181,5 +209,110 @@ describe("tâche : états et Telegram des graves", () => {
     expect(b.notifierGrave).toHaveBeenCalledWith(
       expect.objectContaining({ cle: "robots-txt-modifie" }),
     );
+  });
+
+  const ROBOTS = "2026-12-15T08:00:00Z";
+  const TG = { SEO_ALERTES_TELEGRAM_ENABLED: "true" };
+  const rapportee = (cle: string, etat: string, marqueLe?: string) => ({
+    etat,
+    premiereLe: T0.toISOString(),
+    derniereLe: T0.toISOString(),
+    renvois: 1,
+    ...(marqueLe ? { marqueLe } : {}),
+  });
+
+  it("tacheAlertes appelle Telegram pour une alerte grave (robots-txt-modifie)", async () => {
+    const f = fabrique(TG, null, { robotsModifieLe: ROBOTS });
+    await tacheAlertes(f.deps);
+    expect(f.notifierGrave).toHaveBeenCalledTimes(1);
+    expect(f.notifierGrave).toHaveBeenCalledWith(
+      expect.objectContaining({ cle: expect.stringMatching(/^robots-txt-modifie/) }),
+    );
+  });
+
+  it("« fausse » sur une modification de robots.txt ne tait pas la modification SUIVANTE", async () => {
+    const premiere = fabrique(TG, null, { robotsModifieLe: ROBOTS });
+    await tacheAlertes(premiere.deps);
+    const cle = (premiere.notifierGrave.mock.calls[0] as unknown as [{ cle: string }])[0].cle;
+    const stock = {
+      version: 1,
+      fausses: 1,
+      alertes: { [cle]: rapportee("fausse", "fausse", ROBOTS) },
+    };
+    // même modification : tue
+    const meme = fabrique(TG, stock, { robotsModifieLe: ROBOTS });
+    await tacheAlertes(meme.deps);
+    expect(meme.notifierGrave).not.toHaveBeenCalled();
+    // nouvelle modification : part
+    const autre = fabrique(TG, stock, { robotsModifieLe: "2026-12-16T09:00:00Z" });
+    await tacheAlertes(autre.deps);
+    expect(autre.notifierGrave).toHaveBeenCalledTimes(1);
+  });
+
+  it("Telegram grave part même si le courriel échoue", async () => {
+    const f = fabrique(TG, null, {
+      robotsModifieLe: ROBOTS,
+      envoyer: async () => {
+        throw new Error("smtp");
+      },
+    });
+    await expect(tacheAlertes(f.deps)).rejects.toThrow("smtp");
+    expect(f.notifierGrave).toHaveBeenCalledTimes(1);
+  });
+
+  it("Telegram en échec : clé Redis libérée, la grave repart au passage suivant", async () => {
+    let tombe = true;
+    const f = fabrique(TG, null, {
+      robotsModifieLe: ROBOTS,
+      notifier: async () => {
+        if (tombe) throw new Error("telegram");
+      },
+    });
+    const r = await tacheAlertes(f.deps);
+    expect(r).toMatchObject({ issue: "fait" }); // un échec Telegram ne casse pas le passage
+    expect(f.redis.del).toHaveBeenCalledWith(
+      expect.stringMatching(/^seo-pilotage:alerte:robots-txt-modifie/),
+    );
+    tombe = false;
+    await tacheAlertes(f.deps);
+    expect(f.notifierGrave).toHaveBeenCalledTimes(2);
+  });
+
+  it("lecture des états en échec : on ne filtre pas et on n'écrit RIEN", async () => {
+    const f = fabrique(TG, null, { lectureEchoue: true, robotsModifieLe: ROBOTS });
+    expect(await tacheAlertes(f.deps)).toMatchObject({ issue: "fait" });
+    expect(f.envoyer).toHaveBeenCalledTimes(1);
+    expect(f.ecrit).not.toHaveBeenCalled();
+  });
+
+  it("document d'états de version inconnue ou illisible : jamais écrasé", async () => {
+    for (const stock of [
+      { version: 2, fausses: 4, alertes: { a: rapportee("a", "fausse") } },
+      "texte",
+      { version: 1, alertes: "pas un objet" },
+    ]) {
+      const f = fabrique({}, stock);
+      await tacheAlertes(f.deps);
+      expect(f.ecrit).not.toHaveBeenCalled();
+    }
+  });
+
+  it("marquage posé pendant le passage : relu avant d'écrire, il n'est pas perdu", async () => {
+    const cle = `page-en-panne:${PAGES_STRATEGIQUES[0]}`;
+    const avant = { version: 1, fausses: 0, alertes: { [cle]: rapportee(cle, "en_cours") } };
+    const apres = {
+      version: 1,
+      fausses: 1,
+      alertes: { [cle]: rapportee(cle, "fausse", "2026-12-16T10:00:30Z") },
+    };
+    const f = fabrique({}, null, { lectures: [avant, apres] });
+    await tacheAlertes(f.deps);
+    const ecrit = (
+      f.ecrit.mock.calls[0] as unknown as [
+        { update: { value: { fausses: number; alertes: Record<string, { etat: string }> } } },
+      ]
+    )[0].update.value;
+    expect(ecrit.alertes[cle].etat).toBe("fausse");
+    expect(ecrit.fausses).toBe(1);
   });
 });
