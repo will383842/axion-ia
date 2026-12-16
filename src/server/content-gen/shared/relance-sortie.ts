@@ -32,9 +32,9 @@ import { parseLlmJson } from "./parse-llm-json";
 /** Relances maximum APRÈS l'appel initial (donc 3 appels au plus). */
 export const RELANCES_MAX = 2;
 /** Plafond de jetons de sortie qu'une relance ne dépasse jamais. */
-export const PLAFOND_JETONS_RELANCE = 16_000;
+export const PLAFOND_JETONS_RELANCE = 24_000;
 /** Plafond de coût cumulé (appelant + relances) au-delà duquel on ne relance plus. */
-export const PLAFOND_COUT_RELANCE_USD = 0.1;
+export const PLAFOND_COUT_RELANCE_USD = 0.5;
 /** Plafond de départ quand la requête n'en porte pas (défaut des fournisseurs : 4096). */
 const JETONS_DEFAUT = 4096;
 
@@ -62,6 +62,14 @@ export interface ReponseAvecRelance extends GenerationResponse {
 export function rehausserPlafondJetons(actuel: number | undefined): number {
   const base = actuel ?? JETONS_DEFAUT;
   return Math.min(Math.ceil(base * 1.5), Math.max(base, PLAFOND_JETONS_RELANCE));
+}
+
+/**
+ * Plafond de jetons du second essai d'un plan : +50 % si le premier JSON a été coupé par la
+ * limite de jetons (le rejouer à l'identique le couperait au même endroit), sinon inchangé.
+ */
+export function jetonsDuSecondEssai(actuel: number, precedentTronque: boolean): number {
+  return precedentTronque ? rehausserPlafondJetons(actuel) : actuel;
 }
 
 /**

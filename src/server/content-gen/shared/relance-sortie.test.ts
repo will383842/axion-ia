@@ -148,3 +148,15 @@ describe("generateAvecRelance", () => {
     await expect(generateAvecRelance(gen, requete)).rejects.toThrow("boom");
   });
 });
+
+describe("jetonsDuSecondEssai (JSON coupé → +50 % au second essai)", () => {
+  it("rehausse de 50 % quand le premier essai a été coupé", async () => {
+    const { jetonsDuSecondEssai } = await import("./relance-sortie");
+    expect(jetonsDuSecondEssai(12_000, true)).toBe(18_000);
+  });
+  it("laisse inchangé sinon, et ne dépasse jamais le plafond de relance", async () => {
+    const { jetonsDuSecondEssai } = await import("./relance-sortie");
+    expect(jetonsDuSecondEssai(12_000, false)).toBe(12_000);
+    expect(jetonsDuSecondEssai(20_000, true)).toBe(PLAFOND_JETONS_RELANCE);
+  });
+});
