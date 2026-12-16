@@ -4,7 +4,7 @@
  */
 
 import { execFile, execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -413,5 +413,148 @@ describe("verifier-cles.sh : comptes autorisés (comportement réel)", () => {
     });
     expect(r.out).toContain("restants=B A");
     expect(r.out).toContain("compte=B");
+  });
+});
+
+/** Corps (`run: |`) de l'étape portant l'`id` donné, désindenté. */
+function corpsEtape(yaml: string, id: string): string {
+  const i = yaml.indexOf(`id: ${id}\n`);
+  if (i < 0) throw new Error(`étape ${id} absente`);
+  const apres = yaml.slice(i);
+  const r = apres.indexOf("run: |\n");
+  if (r < 0) throw new Error(`étape ${id} sans run`);
+  const lignes: string[] = [];
+  for (const l of apres.slice(r + 7).split("\n")) {
+    if (l.trim() !== "" && !l.startsWith("          ")) break;
+    lignes.push(l.slice(10));
+  }
+  return lignes.join("\n");
+}
+
+describe("seo-equipe-api.yml : expressions valides pour GitHub Actions", () => {
+  // Fonctions réellement disponibles (actionlint les liste ainsi) : replace() n'en fait pas partie.
+  const CONNUES = new Set([
+    "always",
+    "cancelled",
+    "contains",
+    "endswith",
+    "failure",
+    "format",
+    "fromjson",
+    "hashfiles",
+    "join",
+    "startswith",
+    "success",
+    "tojson",
+  ]);
+
+  it("aucune fonction d'expression inconnue dans ${{ … }}", () => {
+    const expressions = [...YAML.matchAll(/\$\{\{([\s\S]*?)\}\}/g)].map((m) => m[1]!);
+    expect(expressions.length).toBeGreaterThan(0);
+    for (const e of expressions) {
+      const sansTextes = e.replace(/'(?:[^']|'')*'/g, "''");
+      for (const f of sansTextes.matchAll(/([A-Za-z_][A-Za-z0-9_]*)\s*\(/g)) {
+        expect(
+          CONNUES.has(f[1]!.toLowerCase()),
+          `fonction inconnue « ${f[1]} » dans ${e.trim()}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("le filtre des comptes n'utilise que contains() sur la variable brute", () => {
+    expect(YAML).not.toMatch(/replace\(/);
+    expect(YAML).toContain(
+      "contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || ''",
+    );
+    expect(YAML).toContain(
+      "contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))",
+    );
+  });
+});
+
+describe("verifier-cles.sh : liste des comptes lue strictement", () => {
+  async function essayer(autorises: string) {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-strict-"));
+    const appels: string[] = [];
+    const srv = createServer((req, res) => {
+      appels.push(String(req.headers["x-api-key"] ?? ""));
+      res.writeHead(200, { "content-type": "application/json" }).end("{}");
+    });
+    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+    const port = (srv.address() as AddressInfo).port;
+    const sortie = path.join(dossier, "out");
+    try {
+      await execFileP("bash", [path.join(racine, "scripts/seo-equipe/verifier-cles.sh")], {
+        env: {
+          ...process.env,
+          ANTHROPIC_API_KEY_COMPTE_A: "kA",
+          ANTHROPIC_API_KEY_COMPTE_B: "kB",
+          ANTHROPIC_API_KEY_COMPTE_C: "kC",
+          ANTHROPIC_TEST_URL: `http://127.0.0.1:${port}/v1/messages`,
+          GITHUB_OUTPUT: sortie,
+          AUTORISES: autorises,
+        },
+      });
+      return { appels, out: readFileSync(sortie, "utf8") };
+    } finally {
+      srv.close();
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  }
+
+  it.each(["aucun", "tous sauf B", "A, tous", "AB", "A;B", "tout", "a b"])(
+    "« %s » n'autorise aucun compte de plus : repli sur A seul",
+    async (valeur) => {
+      const r = await essayer(valeur);
+      expect(r.appels).toEqual(["kA"]);
+      expect(r.out).toContain("restants=A\n");
+    },
+  );
+
+  it("une liste exacte (virgules et espaces) est respectée", async () => {
+    const r = await essayer("C , A");
+    expect(r.appels).toEqual(["kC", "kA"]);
+  });
+});
+
+describe("étape Passage : dernier compte autorisé épuisé", () => {
+  it("ne promet pas une clé suivante quand il n'y en a plus", () => {
+    const corps = corpsEtape(YAML, "passage");
+    expect(corps).toMatch(/Crédit du compte \$X épuisé/);
+    expect(SCRIPT).toMatch(/Crédit du compte \$X épuisé/);
+  });
+
+  it("comportement : un seul compte, crédit épuisé → pas de « clé suivante »", async () => {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-passage-"));
+    try {
+      const bin = path.join(dossier, "bin");
+      execFileSync("mkdir", ["-p", bin]);
+      writeFileSync(
+        path.join(bin, "claude"),
+        `#!/usr/bin/env bash\necho '{"type":"result","subtype":"error","is_error":true,"result":"credit balance is too low","total_cost_usd":0}'\n`,
+      );
+      chmodSync(path.join(bin, "claude"), 0o755);
+      const r = await execFileP("bash", ["-c", corpsEtape(YAML, "passage")], {
+        cwd: racine,
+        env: {
+          ...process.env,
+          PATH: `${bin}:${process.env.PATH}`,
+          RUNNER_TEMP: dossier,
+          GITHUB_OUTPUT: path.join(dossier, "out"),
+          GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+          PLAFOND_PASSAGE_USD: "30",
+          TOURS_CHEF: "1",
+          COMPTES: "A",
+          AUTORISES: "A",
+          ANTHROPIC_API_KEY_COMPTE_A: "kA",
+        },
+      }).catch((e: { stdout: string; stderr: string }) => e);
+      const sortie = `${r.stdout}${r.stderr}`;
+      expect(sortie).toMatch(/Crédit du compte A épuisé/);
+      expect(sortie).not.toMatch(/clé suivante/);
+    } finally {
+      rmSync(dossier, { recursive: true, force: true });
+    }
   });
 });
