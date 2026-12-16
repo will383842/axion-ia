@@ -161,6 +161,31 @@ export interface PortsChaine {
   readonly memoriserBrief?: (contenuId: string, brief: BriefPret) => Promise<void>;
   /** Écrit le dossier dès qu'il est complet (avant de payer R4). Idempotent par `contenuId`. */
   readonly memoriserFaits?: (contenuId: string, faits: ReadonlyArray<FaitSource>) => Promise<void>;
+  /**
+   * R4 — points de reprise APRÈS l'écriture (article édité, avant la porte) et APRÈS le verdict de la
+   * porte. Facultatifs et additifs : sans eux, rien ne change. Un report (plafond du jour, B17)
+   * après l'écriture ne fait plus repayer rédaction, critique, vérification, édition ni porte.
+   */
+  readonly memoriserArticle?: (
+    contenuId: string,
+    article: ArticleRedige,
+    reecritures: number,
+  ) => Promise<void>;
+  readonly memoriserVerdict?: (contenuId: string, sortie: SortiePorte) => Promise<void>;
+  /** Article (et verdict) déjà écrits pour le brief et les faits relus, sinon `null`. */
+  readonly relireReprise?: (contenuId: string) => Promise<RepriseApresEcriture | null>;
+  /**
+   * R4 — plafonds testés AVANT la première écriture payante : rend le motif d'un report (plafond du
+   * jour atteint, coupe-circuit B17 actif), sinon `null`. Non appelé quand un article est repris.
+   */
+  readonly verifierAvantEcriture?: () => Promise<string | null>;
+}
+
+/** Ce qu'une reprise relit après l'écriture : l'article édité et, s'il existe, le verdict de la porte. */
+export interface RepriseApresEcriture {
+  readonly article: ArticleRedige;
+  readonly reecritures: number;
+  readonly verdict?: SortiePorte;
 }
 
 export type IssueContenu =
@@ -399,14 +424,52 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       maintenant: ports.maintenant(),
     };
 
-    // ── rédaction, puis boucle critique → vérification → édition → porte ──
-    await aller("redige");
-    const premiere = await redigerArticle(entreeRedaction, ports.appel, compteur);
-    if (premiere.verdict !== "redige") {
-      throw new Abandon("autre", premiere.raison, "redacteur");
+    // ── reprise après écriture (R4) : relue seulement avec le brief ET les faits relus ──
+    const reprise =
+      briefRelu !== null &&
+      faitsRelus !== null &&
+      faitsRelus.length > 0 &&
+      ports.relireReprise !== undefined
+        ? await ecrire(() => ports.relireReprise!(besoin.contenuId))
+        : null;
+    // Le verdict mémorisé n'est réutilisé qu'une fois, et jamais s'il demande un report (l'état du
+    // plafond ou du coupe-circuit a pu changer depuis).
+    let verdictRepris: SortiePorte | null = null;
+    let article: ArticleRedige;
+    let aCorriger: ReadonlyArray<Correction>;
+    let auPorte = false;
+    if (reprise !== null) {
+      article = reprise.article;
+      aCorriger = [];
+      reecritures = reprise.reecritures;
+      auPorte = true;
+      etat = "redige";
+      await journal("redige", "article relu (reprise)");
+      if (
+        reprise.verdict !== undefined &&
+        actionApresVerdict(reprise.verdict, { reecrituresFaites: reecritures, coutUsd: total() })
+          .action !== "reporter"
+      ) {
+        verdictRepris = reprise.verdict;
+      }
+    } else {
+      // Plafonds testés AVANT d'écrire : un report ici ne coûte rien.
+      if (ports.verifierAvantEcriture !== undefined) {
+        const motif = await ecrire(() => ports.verifierAvantEcriture!());
+        if (motif !== null) {
+          await journal(etat, `reporté avant l'écriture : ${motif}`);
+          return { issue: "reporte", coutUsd: total() };
+        }
+      }
+      // ── rédaction, puis boucle critique → vérification → édition → porte ──
+      await aller("redige");
+      const premiere = await redigerArticle(entreeRedaction, ports.appel, compteur);
+      if (premiere.verdict !== "redige") {
+        throw new Abandon("autre", premiere.raison, "redacteur");
+      }
+      article = premiere.article;
+      aCorriger = premiere.problemes;
     }
-    let article = premiere.article;
-    let aCorriger: ReadonlyArray<Correction> = premiere.problemes;
     demandeur = "redacteur";
 
     for (;;) {
@@ -430,76 +493,84 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (aCorriger.length > 0) continue;
       }
 
-      // critique
-      await aller("critique");
-      const critique = await critiquerArticle(
-        {
-          titre: structure.h1,
-          lecteur: structure.lecteur,
-          secteur: structure.lecteur.metier,
-          directAnswer: article.directAnswer,
-          bodyHtml: article.bodyHtml,
-          faq: article.faq,
-          types: structure.planHn.map((p) => p.type),
-          gabarit: structure.gabaritCible,
-        },
-        ports.appel,
-        compteur,
-      );
-      if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
-      if (critique.verdict === "abandonner") {
-        throw new Abandon(
-          critique.codeRefus ?? "autre",
-          "L'expert juge le contenu non sauvable",
-          "expert",
+      if (!auPorte) {
+        // critique
+        await aller("critique");
+        const critique = await critiquerArticle(
+          {
+            titre: structure.h1,
+            lecteur: structure.lecteur,
+            secteur: structure.lecteur.metier,
+            directAnswer: article.directAnswer,
+            bodyHtml: article.bodyHtml,
+            faq: article.faq,
+            types: structure.planHn.map((p) => p.type),
+            gabarit: structure.gabaritCible,
+          },
+          ports.appel,
+          compteur,
         );
-      }
-      if (critique.verdict === "reecrire") {
-        aCorriger = critique.corrections;
-        demandeur = "expert";
-        if (aCorriger.length === 0) {
-          throw new Abandon("autre", "Réécriture demandée sans correction localisée", "expert");
-        }
-        continue;
-      }
-
-      // vérification des faits
-      await aller("verifie");
-      const verif = await verifierFaits(
-        {
-          directAnswer: article.directAnswer,
-          bodyHtml: article.bodyHtml,
-          faq: article.faq,
-          faits,
-          testerLien: ports.testerLien,
-        },
-        ports.appel,
-        compteur,
-      );
-      if (verif.verdict === "illisible") throw new Abandon("autre", verif.raison, "verificateur");
-      if (verif.verdict === "a_corriger") {
-        aCorriger = verif.corrections;
-        demandeur = "verificateur";
-        if (aCorriger.length === 0) {
+        if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
+        if (critique.verdict === "abandonner") {
           throw new Abandon(
-            verif.codeRefus ?? "autre",
-            "Vérification en défaut sans correction localisée",
-            "verificateur",
+            critique.codeRefus ?? "autre",
+            "L'expert juge le contenu non sauvable",
+            "expert",
           );
         }
-        continue;
-      }
+        if (critique.verdict === "reecrire") {
+          aCorriger = critique.corrections;
+          demandeur = "expert";
+          if (aCorriger.length === 0) {
+            throw new Abandon("autre", "Réécriture demandée sans correction localisée", "expert");
+          }
+          continue;
+        }
 
-      // édition de forme
-      await aller("edite");
-      const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
-      if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
-      article = edition.article;
-      const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
-      if (renvoi.length > 0) {
-        aCorriger = renvoi;
-        demandeur = "editeur";
-        continue;
+        // vérification des faits
+        await aller("verifie");
+        const verif = await verifierFaits(
+          {
+            directAnswer: article.directAnswer,
+            bodyHtml: article.bodyHtml,
+            faq: article.faq,
+            faits,
+            testerLien: ports.testerLien,
+          },
+          ports.appel,
+          compteur,
+        );
+        if (verif.verdict === "illisible") throw new Abandon("autre", verif.raison, "verificateur");
+        if (verif.verdict === "a_corriger") {
+          aCorriger = verif.corrections;
+          demandeur = "verificateur";
+          if (aCorriger.length === 0) {
+            throw new Abandon(
+              verif.codeRefus ?? "autre",
+              "Vérification en défaut sans correction localisée",
+              "verificateur",
+            );
+          }
+          continue;
+        }
+
+        // édition de forme
+        await aller("edite");
+        const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
+        if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
+        article = edition.article;
+        const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
+        if (renvoi.length > 0) {
+          aCorriger = renvoi;
+          demandeur = "editeur";
+          continue;
+        }
+      }
+      auPorte = false;
+
+      // R4 — point de reprise : l'article édité est payé, il survit à un report ou une panne.
+      if (ports.memoriserArticle !== undefined) {
+        await ecrire(() => ports.memoriserArticle!(besoin.contenuId, article, reecritures));
       }
 
       // ── porte (échec fermé) ───────────────────────────────────────────
@@ -532,10 +603,16 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         throw new Abandon("plafond_atteint", "Plafond de coût atteint avant la porte", "porte");
       }
       let appelPorte: ResultatAppelPorte;
-      try {
-        appelPorte = await ports.appelerPorte(entreePorte);
-      } catch (e) {
-        appelPorte = { etat: "erreur", message: e instanceof Error ? e.message : "erreur" };
+      if (verdictRepris !== null) {
+        appelPorte = { etat: "ok", sortie: verdictRepris };
+        verdictRepris = null;
+        await journal("porte", "verdict relu (reprise)");
+      } else {
+        try {
+          appelPorte = await ports.appelerPorte(entreePorte);
+        } catch (e) {
+          appelPorte = { etat: "erreur", message: e instanceof Error ? e.message : "erreur" };
+        }
       }
       if (typeof appelPorte.coutUsd === "number") compteur.ajouterExterne(appelPorte.coutUsd);
       // Le coût réel de la porte peut dépasser la réserve : le plafond atteint = abandon, quel que
@@ -548,6 +625,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         return { issue: "en_attente", raison: appelPorte.message, coutUsd: total() };
       }
       const sortie: SortiePorte = appelPorte.sortie;
+      if (ports.memoriserVerdict !== undefined) {
+        await ecrire(() => ports.memoriserVerdict!(besoin.contenuId, sortie));
+      }
       const ctx = {
         contenuId: besoin.contenuId,
         reecrituresFaites: reecritures,
