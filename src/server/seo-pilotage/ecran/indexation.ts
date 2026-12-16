@@ -125,9 +125,9 @@ export async function lireIndexation(o: {
         couverture: l.couverture,
         canoniqueGoogle: l.canoniqueGoogle,
         canoniqueDeclaree: l.canoniqueDeclaree,
-        robotsTxtState: l.robotsTxtState,
-        pageFetchState: l.pageFetchState,
-        indexingState: l.indexingState,
+        robotsTxtState: l.robotsTxtState ?? null,
+        pageFetchState: l.pageFetchState ?? null,
+        indexingState: l.indexingState ?? null,
         dernierPassageRobot: l.dernierPassageRobot ?? null,
       });
       const r = d.etat === "ok" ? d.recettes[0] : undefined;
