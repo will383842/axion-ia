@@ -19,7 +19,7 @@
  * (un seul déploiement à la fois, jamais de build tué, une seule migration) sont dans `precheck`.
  *
  * Mutation qui rougit : retirer `push:` ou `relance` → 1er et 5e cas ; retirer `needs: precheck`
- * du build → 3e cas ; retirer le filtre `skipped` de `notify` → 4e cas.
+ * du build → 3e cas ; remettre `deploy_worker` dans `relance` ou dans `precheck` → rouge ; retirer le filtre `skipped` de `notify` → 4e cas.
  */
 
 import { readFileSync } from "node:fs";
@@ -90,7 +90,7 @@ describe("🕛 mise en ligne à heures fixes", () => {
 
   it("relance : après un vrai passage (même échoué), relance si main a avancé", () => {
     const r = job("relance");
-    expect(r).toMatch(/needs: \[precheck, deploy, deploy_worker\]/);
+    expect(r).toMatch(/needs: \[precheck, deploy\]\n/);
     expect(r).toContain("if: ${{ always() && needs.precheck.outputs.go == 'true' }}");
     expect(r).toContain('[ "${tete}" = "${SHA}" ]');
     expect(r).toContain("actions: write");
@@ -99,8 +99,20 @@ describe("🕛 mise en ligne à heures fixes", () => {
     expect(r).toContain("repos/${REPO}/commits/main");
   });
 
+  it("precheck : seul le job du site retient le passage suivant, plus celui du worker", () => {
+    const p = job("precheck");
+    expect(p).toContain(
+      'select(.name=="Trigger Coolify deploy") | select(.status=="completed")] | length',
+    );
+    expect(p).toContain('[ "${fini}" = "1" ] || autres=$((autres + 1))');
+    expect(p).not.toContain("Mise en ligne du worker");
+  });
+
   it("la concurrence du déploiement reste sans annulation (un build en cours n'est jamais tué)", () => {
-    expect(job("deploy")).toMatch(/group: deploy-coolify\n\s+cancel-in-progress: false/);
+    for (const nom of ["deploy", "deploy_worker"]) {
+      expect(job(nom), nom).toMatch(/group: deploy-coolify\n\s+cancel-in-progress: false/);
+      expect(job(nom), nom).toMatch(/\n {6}queue: max\n/);
+    }
     // Pas de `concurrency:` au niveau du workflow (il tiendrait le groupe pendant lhci/warm).
     expect(WORKFLOW).not.toMatch(/^concurrency:/m);
   });

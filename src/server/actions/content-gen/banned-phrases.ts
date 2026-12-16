@@ -15,7 +15,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { requireAdmin } from "./_auth";
-import { traduireErreurAction, type ResultatAction } from "./_roles";
+import { refusEditeur, traduireErreurAction, type ResultatAction } from "./_roles";
 
 const VALID_SEVERITY = new Set(["warn", "block"]);
 
@@ -92,8 +92,11 @@ export async function createBannedPhrase(input: {
   }
 }
 
-export async function toggleBannedPhrase(id: string, isActive: boolean): Promise<void> {
-  await requireAdmin();
+export async function toggleBannedPhrase(id: string, isActive: boolean): Promise<ResultatAction> {
+  const session = await requireAdmin();
+  // Réactiver reste permis à un éditeur ; désactiver une règle de doctrine, non.
+  const refus = isActive ? null : refusEditeur(session.role);
+  if (refus) return refus;
   try {
     // Sprint Final P1-3 — Zod runtime validation.
     IdSchema.parse(id);
@@ -105,14 +108,17 @@ export async function toggleBannedPhrase(id: string, isActive: boolean): Promise
     revalidatePath(
       `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/banned-phrases`,
     );
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "toggleBannedPhrase" } });
-    throw e;
+    return { ok: false, message: traduireErreurAction(e) };
   }
 }
 
 export async function deleteBannedPhrase(id: string): Promise<ResultatAction> {
-  await requireAdmin();
+  const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   try {
     // Sprint Final P1-3 — Zod runtime validation.
     IdSchema.parse(id);

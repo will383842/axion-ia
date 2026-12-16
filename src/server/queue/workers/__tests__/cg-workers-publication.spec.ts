@@ -143,8 +143,17 @@ describe("constat 3 — effets d'après publication rejoués sur relance", () =>
   const src = lire("content-publish-worker.ts");
   it("la branche existingArticle rejoue les effets", () => {
     const i = src.indexOf("if (existingArticle) {");
-    const bloc = src.slice(i, i + 900);
+    const bloc = src.slice(i, i + 2400);
     expect(bloc).toMatch(/effetsPostPublication\(existingArticle/);
+  });
+  it("la relance utilise le slug réel et ne rejoue les effets que d'un article published", () => {
+    const i = src.indexOf("if (existingArticle) {");
+    const bloc = src.slice(i, i + 2400);
+    expect(bloc).toMatch(/existingArticle\.status !== "published"/);
+    expect(bloc).toMatch(/existingArticle\.indexationTier, slugReel\)/);
+  });
+  it("la porte de complétude ne retient pas un article déjà en ligne", () => {
+    expect(src).toMatch(/enforced && existingArticle\?\.status !== "published"/);
   });
   it("le contrôle de slug pris ne bloque pas la relance du même article", () => {
     expect(src).toMatch(/if \(!refreshArticleId && !existingArticle\)/);

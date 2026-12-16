@@ -1,7 +1,7 @@
 // L'AFFICHE A4 de la Journée IA, version apporteur, en vrai PDF vectoriel (recto + verso). Reprise de la maquette
 // validée `AFFICHE-APPORTEUR-MAQUETTE.html` : mêmes textes, mêmes proportions, mêmes couleurs. Module SERVEUR : il ne
 // lit ni la base ni le dossier, tout vient du `ModeleAffiche` (pur). Deux sorties comme les autres fiches :
-// « bureau » = A4 exact ; « imprimeur » = A4 + 3 mm de fond perdu (les fonds vont jusqu'au bord, le contenu reste en
+// « bureau » = A4 exact ; « imprimeur » = A4 + 1,5 mm de fond perdu (les fonds vont jusqu'au bord, le contenu reste en
 // dedans). Polices incorporées, logo en chemins, QR en rectangles.
 
 import {
@@ -43,6 +43,7 @@ import {
   QUESTIONS_VERSO,
   TABLEAU_VERSO,
   TITRE_FRISE,
+  TITRE_PILE,
   TOTAL_PILE,
   type CouleursAffiche,
   type ModeleAffiche,
@@ -193,20 +194,15 @@ function Coche({ taille }: { taille: number }) {
   );
 }
 
-/** QR vectoriel sur carte blanche (27 mm, marge 2,4 mm), modules fusionnés par plages d'une ligne. */
-function CarteQr({
-  url,
-  taille = 27,
-  marge = 2.4,
-}: {
-  url: string;
-  taille?: number;
-  marge?: number;
-}) {
+/** Marge blanche du QR, en modules (ISO/IEC 18004 : 4 modules au moins). */
+export const MARGE_QR_MODULES = 4;
+
+/** QR vectoriel sur carte blanche (27 mm, marge blanche de 4 modules), modules fusionnés par plages d'une ligne. */
+function CarteQr({ url, taille = 27 }: { url: string; taille?: number }) {
   const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
   const n = qr.modules.size;
-  const total = n * (taille / (taille - 2 * marge));
-  const calme = (total - n) / 2;
+  const calme = MARGE_QR_MODULES;
+  const total = n + 2 * calme;
   const rects: { x: number; y: number; w: number }[] = [];
   for (let y = 0; y < n; y++) {
     let debut = -1;
@@ -323,6 +319,26 @@ function Combine({ taille, fond, trait }: { taille: number; fond: string; trait:
 }
 
 /**
+ * Nom très long (au-delà de 40 caractères) : un mot à traits d'union est insécable pour le moteur PDF et sortait
+ * du cartouche. On coupe, après un trait d'union ou une espace, en lignes de 22 caractères au plus.
+ */
+function nomEnLignes(nom: string): string {
+  if (nom.length <= 40) return nom;
+  const morceaux = nom.match(/[^\s-]+-|[^\s-]+\s*|\s+/g) ?? [nom];
+  const lignes: string[] = [];
+  let cour = "";
+  for (const m of morceaux) {
+    if (cour && (cour + m).trim().length > 22) {
+      lignes.push(cour.trim());
+      cour = "";
+    }
+    cour += m;
+  }
+  if (cour.trim()) lignes.push(cour.trim());
+  return lignes.join("\n");
+}
+
+/**
  * La bande d'appel (recto et verso), version APPORTEUR : « Parlons-en : appelez [Prénom]. », sa photo et son nom,
  * son téléphone en grand, le QR de SA page. Ni bouton « Réserver un appel » ni adresse axion-ia.com/appel.
  */
@@ -331,6 +347,7 @@ function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string })
   const c = m.couleurs;
   const hauteur = 44 + fp;
   const nomLong = m.nomComplet.length > 24;
+  const nomTresLong = m.nomComplet.length > 40;
   return (
     <View style={{ width: W, height: mm(hauteur), flexShrink: 0 }}>
       <FondSombre w={W} h={mm(hauteur)} c={c} id={id} liseré={false} />
@@ -378,9 +395,12 @@ function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string })
               <View style={{ marginLeft: mm(3), flexShrink: 1 }}>
                 <Texte style={ts(8, K.mochaAttenue)}>{t(LIBELLE_CONTACT)}</Texte>
                 <Texte
-                  style={ts(nomLong ? 11 : 13, "#ffffff", { fontWeight: GRAS, lineHeight: 1.1 })}
+                  style={ts(nomTresLong ? 8 : nomLong ? 11 : 13, "#ffffff", {
+                    fontWeight: GRAS,
+                    lineHeight: 1.1,
+                  })}
                 >
-                  {t(m.nomComplet || "Axion-IA.com")}
+                  {t(nomEnLignes(m.nomComplet) || "Axion-IA.com")}
                 </Texte>
               </View>
             </View>
@@ -580,7 +600,7 @@ function Legende({
 function Recto({ m, fp }: { m: ModeleAffiche; fp: number }) {
   const W = mm(L + 2 * fp);
   const c = m.couleurs;
-  const hauteurHero = 101.5;
+  const hauteurHero = 95;
   const largeurVedette = LARGEUR;
   const hauteurVedette = 31.5;
   const bd = BRAS_DROIT;
@@ -619,16 +639,16 @@ function Recto({ m, fp }: { m: ModeleAffiche; fp: number }) {
             <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
               <View style={{ marginRight: mm(3.5), paddingBottom: mm(0.2) }}>
                 <Texte style={ts(36, K.ivoireChaud, { fontWeight: GRAS, lineHeight: 0.9 })}>
-                  {t("Au")}
+                  {t(PROMESSE.au)}
                 </Texte>
                 <Texte style={ts(36, K.ivoireChaud, { fontWeight: GRAS, lineHeight: 0.9 })}>
-                  {t("moins")}
+                  {t(PROMESSE.moins)}
                 </Texte>
               </View>
               <Texte
                 style={ts(80, "#ffffff", { fontWeight: GRAS, lineHeight: 0.85, letterSpacing: -4 })}
               >
-                {t(`10 000`)}
+                {t(PROMESSE.gainNombre)}
                 <Texte style={{ fontSize: 54, letterSpacing: 0, color: c.clair }}>{t(" €")}</Texte>
               </Texte>
             </View>
@@ -660,15 +680,15 @@ function Recto({ m, fp }: { m: ModeleAffiche; fp: number }) {
           <View
             style={{
               width: mm(124),
-              marginTop: mm(4),
+              marginTop: mm(8),
               flexDirection: "row",
               alignItems: "flex-end",
             }}
           >
-            <View style={{ width: mm(64) }}>
+            <View style={{ width: mm(71) }}>
               <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
-                <View style={{ width: mm(29), marginRight: mm(6) }}>
-                  <Legende haut="Vous payez" grand={PROMESSE.prix} bas="une fois" />
+                <View style={{ width: mm(36), marginRight: mm(6) }}>
+                  <Legende haut="Vous payez" grand={PROMESSE.prix} bas={PROMESSE.prixBas} />
                   <View
                     style={{
                       height: mm(1.49),
@@ -694,7 +714,7 @@ function Recto({ m, fp }: { m: ModeleAffiche; fp: number }) {
             </View>
             <View style={{ marginLeft: mm(7), paddingBottom: mm(0.2), flex: 1 }}>
               <Texte style={ts(17, c.clair, { fontWeight: GRAS, lineHeight: 1.08 })}>
-                {t(PROMESSE.fois)}
+                {t(PROMESSE.chiffres)}
               </Texte>
               <Texte style={ts(9.5, K.ivoireDoux, { fontWeight: GRAS, marginTop: mm(2) })}>
                 {t(PROMESSE.renvoi)}
@@ -713,11 +733,11 @@ function Recto({ m, fp }: { m: ModeleAffiche; fp: number }) {
         }}
       >
         <Texte style={ts(17.5, K.texte, { fontWeight: GRAS, marginBottom: mm(1.8) })}>
-          {t("Rien qu'en prenant la journée, ")}
+          {t(TITRE_PILE.gras)}
           <Texte
             style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 500, color: K.brique }}
           >
-            {t("vous gagnez :")}
+            {t(TITRE_PILE.em)}
           </Texte>
         </Texte>
 
@@ -1347,7 +1367,7 @@ function Verso({ m, fp }: { m: ModeleAffiche; fp: number }) {
           </View>
         </View>
 
-        {/* AI Act (art. 4) et kit conformité IA, offert */}
+        {/* AI Act (art. 4) */}
         <View
           style={{
             backgroundColor: K.papier,
@@ -1363,8 +1383,6 @@ function Verso({ m, fp }: { m: ModeleAffiche; fp: number }) {
             {t(AI_ACT_VERSO.a1)}
             <Gras>{AI_ACT_VERSO.a2}</Gras>
             {t(AI_ACT_VERSO.a3)}
-            <Gras>{AI_ACT_VERSO.k1}</Gras>
-            {t(AI_ACT_VERSO.k2)}
           </Texte>
         </View>
 

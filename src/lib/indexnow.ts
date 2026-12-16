@@ -10,24 +10,20 @@
 // Notifie Bing + Yandex + Seznam + Naver — via l'agrégateur quand il veut bien,
 // via les endpoints de repli sinon (voir ci-dessous).
 //
-// 🔴 2026-08-11 — `api.indexnow.org` (= Microsoft) renvoie **403
-// `UserForbiddedToAccessSite`** pour axion-ia.com, et ce depuis un moment : le
-// step CI « IndexNow ping » loguait l'échec mais se terminait en succès
-// (`|| true`), donc personne ne l'a vu. Résultat réel : **aucun moteur n'était
-// notifié**, l'agrégateur ne relayant rien quand il refuse la soumission.
+// Faits constatés (2026-08-11, à relire avant toute conclusion) :
+//   - `api.indexnow.org` répond 403 avec le code d'erreur `UserForbiddedToAccessSite`
+//     pour axion-ia.com ; le step CI « IndexNow ping » finissait en succès
+//     (`|| true`), le refus n'était donc lu par personne.
+//   - `/{key}.txt` répond 200, 32 octets, `text/plain`, sans BOM, en https.
+//   - Yandex et Naver ont répondu 202 avec la même clé et le même keyLocation.
+// La cause du 403 n'est pas établie ici. Un 202 signifie « reçu, clé en attente de
+// validation », pas « pris en compte ».
 //
-// Le refus ne vient PAS de chez nous — vérifié le 2026-08-11 :
-//   - `/{key}.txt` répond 200, 32 octets exacts, `text/plain`, sans BOM
-//   - joignable en http (301→https), avec UA bingbot, UA vide, et depuis
-//     trois réseaux tiers indépendants
-//   - **Yandex accepte la MÊME clé et le MÊME keyLocation (202)**, Naver aussi
-// Microsoft qualifie ce code d'erreur de problème back-end de leur côté, à
-// traiter par un ticket Webmaster Support.
-//
-// D'où la cascade ci-dessous : on tente l'agrégateur d'abord (s'il se remet à
-// marcher, tout le monde est servi), et on bascule sur les endpoints qui
-// acceptent réellement. La spec IndexNow garantit qu'une soumission à
-// N'IMPORTE quel participant est partagée avec les autres.
+// Cascade : api.indexnow.org, www.bing.com, yandex.com, search.seznam.cz,
+// searchadvisor.naver.com, dans cet ordre. Elle s'arrête au premier 2xx ; si ce
+// 2xx est un 202, www.bing.com est tenté une fois de plus (s'il ne l'a pas déjà
+// été). Le 403 d'un point d'accès Microsoft n'est plus écarté : il déclenche
+// l'alerte `microsoft-refus` (au plus une par jour).
 import {
   isBingSubmitReady,
   submitUrlsToBingDetaille,
@@ -36,14 +32,35 @@ import {
 import {
   alerterEchecSignalement,
   classerErreur,
+  FENETRE_QUOTIDIENNE_SEC,
   type TypeErreurSignalement,
 } from "@/lib/seo/signalement-moteurs";
 
-const ENDPOINTS = [
+export const ENDPOINTS = [
   "https://api.indexnow.org/indexnow",
+  "https://www.bing.com/indexnow",
   "https://yandex.com/indexnow",
+  "https://search.seznam.cz/indexnow",
   "https://searchadvisor.naver.com/indexnow",
 ] as const;
+
+const ENDPOINT_BING = "https://www.bing.com/indexnow";
+/** Délai d'expiration par défaut, par point d'accès. */
+const DELAI_INDEXNOW_PAR_DEFAUT_MS = 15_000;
+/** Points d'accès Microsoft : un 403 ici déclenche `microsoft-refus`. */
+export const ENDPOINTS_MICROSOFT: ReadonlyArray<string> = [ENDPOINTS[0], ENDPOINT_BING];
+
+/** Extrait `errorCode` d'un corps de réponse, sans jamais recopier la clé. */
+function extraireErrorCode(corps: string, key: string): string | null {
+  let code: unknown;
+  try {
+    code = (JSON.parse(corps) as { errorCode?: unknown }).errorCode;
+  } catch {
+    code = corps.match(/"?errorCode"?\s*[:=]\s*"?([A-Za-z0-9_.-]{1,64})/)?.[1];
+  }
+  if (typeof code !== "string" || !/^[A-Za-z0-9_.-]{1,64}$/.test(code)) return null;
+  return key && code.includes(key) ? null : code;
+}
 
 // Nommé `…Body` et gardé privé : un `buildIndexNowPayload` existe déjà dans les
 // factories SEO, avec une autre signature — deux symboles homonymes aux formes
@@ -69,6 +86,15 @@ export interface EchecEndpoint {
   /** Code HTTP, `null` pour un timeout ou une panne réseau. */
   readonly statut: number | null;
   readonly type: TypeErreurSignalement;
+  /** `errorCode` du corps de réponse, s'il y en a un. */
+  readonly errorCode?: string | null;
+}
+
+/** Une ligne de journal par point d'accès essayé — jamais la clé. */
+export interface JournalEndpoint {
+  readonly endpoint: string;
+  readonly statut: number | null;
+  readonly errorCode: string | null;
 }
 
 export interface IndexNowResult {
@@ -78,11 +104,14 @@ export interface IndexNowResult {
   accepted: string | null;
   /** Un message par endpoint essayé, dans l'ordre — pour le log. */
   attempts: string[];
+  /** {endpoint, statut, errorCode} par point d'accès essayé, dans l'ordre. */
+  journal?: JournalEndpoint[];
 }
 
 /**
  * Soumet à IndexNow en essayant les endpoints dans l'ordre, jusqu'au premier
- * qui accepte. S'arrête au premier 2xx ; ne throw jamais.
+ * 2xx. Si ce 2xx est un 202 (clé en attente de validation), www.bing.com est
+ * tenté une fois de plus s'il ne l'a pas déjà été. Ne throw jamais.
  *
  * ⚠️ Ne PAS réduire cette fonction à un seul endpoint : c'est exactement la
  * situation qui a rendu le pipeline muet pendant des semaines.
@@ -96,36 +125,61 @@ export async function submitToIndexNow(
   const body = buildIndexNowBody(host, key, urlList);
   const attempts: string[] = [];
   const echecs: EchecEndpoint[] = [];
-  for (const endpoint of ENDPOINTS) {
+  const journal: JournalEndpoint[] = [];
+  const masquer = (t: string): string => (key ? t.split(key).join("[clé]") : t);
+
+  /** Un POST ; ne throw jamais. */
+  const essayer = async (endpoint: string): Promise<{ ok: boolean; statut: number | null }> => {
     // Délai d'expiration PAR endpoint : sans lui, un endpoint qui pend bloque
     // la bascule vers le suivant — donc la cascade ne sert à rien.
-    const controller = options.timeoutMs != null ? new AbortController() : null;
-    const timer =
-      controller && options.timeoutMs != null
-        ? setTimeout(() => controller.abort(), options.timeoutMs)
-        : null;
+    const delai = options.timeoutMs ?? DELAI_INDEXNOW_PAR_DEFAUT_MS;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), delai);
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=utf-8" },
         body,
-        ...(controller ? { signal: controller.signal } : {}),
+        signal: controller.signal,
       });
       if (res.ok) {
+        journal.push({ endpoint, statut: res.status, errorCode: null });
         attempts.push(`${endpoint} → ${res.status} OK`);
-        return { accepted: endpoint, attempts, echecs };
+        return { ok: true, statut: res.status };
       }
-      echecs.push({ endpoint, statut: res.status, type: classerErreur(res.status) });
       const detail = await res.text().catch(() => "");
-      attempts.push(`${endpoint} → ${res.status} ${res.statusText} ${detail.slice(0, 160)}`.trim());
+      const errorCode = extraireErrorCode(detail, key);
+      journal.push({ endpoint, statut: res.status, errorCode });
+      echecs.push({ endpoint, statut: res.status, type: classerErreur(res.status), errorCode });
+      // Masquer AVANT de tronquer : une clé à cheval sur la coupure ne serait plus reconnue.
+      attempts.push(
+        `${endpoint} → ${res.status} ${res.statusText} ${masquer(detail).slice(0, 160)}`.trim(),
+      );
+      return { ok: false, statut: res.status };
     } catch (err: unknown) {
-      echecs.push({ endpoint, statut: null, type: classerErreur(null, err) });
-      attempts.push(`${endpoint} → ${err instanceof Error ? err.message : String(err)}`);
+      journal.push({ endpoint, statut: null, errorCode: null });
+      echecs.push({ endpoint, statut: null, type: classerErreur(null, err), errorCode: null });
+      attempts.push(masquer(`${endpoint} → ${err instanceof Error ? err.message : String(err)}`));
+      return { ok: false, statut: null };
     } finally {
       if (timer) clearTimeout(timer);
     }
+  };
+
+  let accepted: string | null = null;
+  const dejaEssayes = new Set<string>();
+  for (const endpoint of ENDPOINTS) {
+    dejaEssayes.add(endpoint);
+    const r = await essayer(endpoint);
+    if (!r.ok) continue;
+    accepted = endpoint;
+    if (r.statut === 202 && !dejaEssayes.has(ENDPOINT_BING)) {
+      dejaEssayes.add(ENDPOINT_BING);
+      await essayer(ENDPOINT_BING);
+    }
+    break;
   }
-  return { accepted: null, attempts, echecs };
+  return { accepted, attempts, echecs, journal };
 }
 
 export interface RapportSignalement {
@@ -135,20 +189,15 @@ export interface RapportSignalement {
   readonly bing: BingSubmitDetail | null;
 }
 
-const DELAI_INDEXNOW_PAR_DEFAUT_MS = 15_000;
-
 /**
- * Échec qui classe l'alerte IndexNow. Le premier endpoint (`api.indexnow.org`,
- * Microsoft) répond 403 en PERMANENT depuis le 2026-08-11 : le prendre pour
- * classer ferait dire « refus-4xx » à toute alerte, quelle que soit la vraie
- * panne (Yandex en 5xx, timeout…), et figerait la clé d'anti-bruit. On écarte
- * donc ce 403 connu ; s'il ne reste rien, c'est que tout n'est que 403 et on
- * prend le dernier échec.
+ * Échec qui classe l'alerte IndexNow : le premier qui n'est pas un refus 4xx
+ * (5xx, timeout, panne réseau : la panne la plus actionnable), sinon le premier
+ * échec, 403 compris. Le 403 Microsoft n'est plus écarté ; il a de plus sa propre
+ * alerte, `microsoft-refus`.
  */
 function echecRepresentatif(echecs: ReadonlyArray<EchecEndpoint> | undefined) {
   if (!echecs?.length) return undefined;
-  const inconnu = echecs.find((e) => !(e.endpoint === ENDPOINTS[0] && e.statut === 403));
-  return inconnu ?? echecs[echecs.length - 1];
+  return echecs.find((e) => e.type !== "refus-4xx") ?? echecs[0];
 }
 
 /**
@@ -161,10 +210,11 @@ function echecRepresentatif(echecs: ReadonlyArray<EchecEndpoint> | undefined) {
  * - `bing: "repli"` (worker `content-indexnow`) : Bing n'est appelé que si
  *   IndexNow n'a été accepté par aucun endpoint (ménage du quota partagé).
  *
- * Alerte IndexNow : seulement quand AUCUN endpoint n'accepte ; son type est celui
- * de la panne réelle, hors 403 connu de Microsoft (`echecRepresentatif`). Le 403 permanent
- * de Microsoft, rattrapé par Yandex, reste au journal (sinon : une alerte par
- * heure et par publication, à vie).
+ * Alerte IndexNow : seulement quand AUCUN endpoint n'accepte (type : `echecRepresentatif`).
+ * Alerte `microsoft-refus` : dès qu'un point d'accès Microsoft (api.indexnow.org,
+ * www.bing.com) répond 403, même si un autre moteur a accepté ; au plus une par jour.
+ * Exception : si www.bing.com a accepté et qu'aucun échec bing n'est un 403, le 403
+ * d'api.indexnow.org (permanent) n'alerte pas : Bing direct est servi.
  * Ne throw jamais.
  */
 export async function signalerAuxMoteurs(
@@ -216,6 +266,28 @@ export async function signalerAuxMoteurs(
           : bing?.configured
             ? "API Bing tentée mais en échec aussi"
             : "aucun repli configuré (BING_WMT_API_KEY absente)",
+      });
+    }
+    const bingAccepteSansRefus =
+      indexnow?.accepted === ENDPOINT_BING &&
+      !indexnow.echecs?.some((e) => e.statut === 403 && e.endpoint === ENDPOINT_BING);
+    const refusMicrosoft = bingAccepteSansRefus
+      ? undefined
+      : indexnow?.echecs?.find((e) => e.statut === 403 && ENDPOINTS_MICROSOFT.includes(e.endpoint));
+    if (indexnow && refusMicrosoft) {
+      await alerterEchecSignalement({
+        moteur: "indexnow",
+        type: "microsoft-refus",
+        statut: 403,
+        detail: `${refusMicrosoft.endpoint} → 403 ${refusMicrosoft.errorCode ?? "sans errorCode"}`,
+        nbUrls: urls.length,
+        contexte: label,
+        repli: indexnow.accepted
+          ? `accepté par ${indexnow.accepted}`
+          : bingOk
+            ? "API Bing a pris le relais (soumission acceptée)"
+            : "aucun point d'accès n'a accepté",
+        fenetreSec: FENETRE_QUOTIDIENNE_SEC,
       });
     }
     if (bing && bing.configured && bing.failed > 0) {
@@ -286,8 +358,7 @@ export function pingIndexNow(urls: ReadonlyArray<string>, context?: string): voi
 
   // 🔴 GEO-105 / GEO-106 / V1-07 — BING ET INDEXNOW, EN PARALLELE, CHACUN
   // REPLI DE L'AUTRE. Mesure de l'audit : l'endpoint Microsoft de la cascade
-  // repond 403 depuis le 2026-08-11 (cause cote Microsoft, ticket ouvert, on ne
-  // re-diagnostique pas) ; la voie directe Bing (`SubmitUrlBatch`) n'est pas
+  // repond 403 depuis le 2026-08-11 (cause non etablie) ; la voie directe Bing (`SubmitUrlBatch`) n'est pas
   // concernee. Un echec, d'un cote ou de l'autre, est journalise et alerte par
   // `signalerAuxMoteurs`. Fire-and-forget : une soumission ratee ne doit jamais
   // faire echouer une publication. L'absence de cle est distinguee d'une panne.

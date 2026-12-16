@@ -12,8 +12,11 @@ interface Props {
 export function UnsplashCredit({ photographerName, photographerUrl, className }: Props) {
   if (!photographerName) return null;
 
+  // L'URL stockée porte déjà ses UTM (provider Unsplash) : ne les ajouter que si absents (audit P9).
   const photographerHref = photographerUrl
-    ? `${photographerUrl}?utm_source=axion-ia&utm_medium=referral`
+    ? photographerUrl.includes("utm_source=")
+      ? photographerUrl
+      : `${photographerUrl}${photographerUrl.includes("?") ? "&" : "?"}utm_source=axion-ia&utm_medium=referral`
     : `https://unsplash.com/?utm_source=axion-ia&utm_medium=referral`;
 
   return (

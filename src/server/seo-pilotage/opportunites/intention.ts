@@ -74,6 +74,46 @@ export function estRequeteMarque(requete: string): boolean {
   return MARQUES.some((m) => t.includes(` ${m} `)) || t.includes(" axion ia ");
 }
 
+export interface LigneClassementOfficiel {
+  /** `BRANDED` ou `NON_BRANDED` (dimension `brandedClassification` de la Search Console). */
+  readonly classification: string;
+  readonly clics: number;
+  readonly impressions: number;
+}
+
+export interface PartMarqueOfficielle {
+  /** Part des impressions classées marque (0..1), `null` sans impression. */
+  readonly impressions: number | null;
+  readonly clics: number | null;
+}
+
+/**
+ * Part « marque » selon le classement OFFICIEL de Google. `null` si aucune ligne (propriété sans
+ * classement : volume insuffisant) : l'appelant reste alors sur `estRequeteMarque`.
+ */
+export function partMarqueOfficielle(
+  lignes: ReadonlyArray<LigneClassementOfficiel>,
+): PartMarqueOfficielle | null {
+  let marque = { clics: 0, impressions: 0 };
+  let total = { clics: 0, impressions: 0 };
+  let vues = 0;
+  for (const l of lignes) {
+    if (l.classification !== "BRANDED" && l.classification !== "NON_BRANDED") continue;
+    const c = Number.isFinite(l.clics) && l.clics > 0 ? l.clics : 0;
+    const i = Number.isFinite(l.impressions) && l.impressions > 0 ? l.impressions : 0;
+    vues++;
+    total = { clics: total.clics + c, impressions: total.impressions + i };
+    if (l.classification === "BRANDED") {
+      marque = { clics: marque.clics + c, impressions: marque.impressions + i };
+    }
+  }
+  if (vues === 0) return null;
+  return {
+    impressions: total.impressions > 0 ? marque.impressions / total.impressions : null,
+    clics: total.clics > 0 ? marque.clics / total.clics : null,
+  };
+}
+
 const TRANSACTIONNEL =
   /(?:^| )(?:prix|tarifs?|devis|financements?|cout|couts|combien (?:coute|ca coute)|payer|acheter|commander)(?: |$)/;
 const COMMERCIAL =

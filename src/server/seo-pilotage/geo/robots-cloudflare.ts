@@ -13,7 +13,14 @@
  * - Limites à vérifier côté Cloudflare : rétention et champs selon l'offre.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
-import { agregerRobots, ROBOTS_IA, type LigneRobotBrute, type RobotJour } from "./robots-ia";
+import {
+  agregerRefusRecherche,
+  agregerRobots,
+  ROBOTS_IA,
+  type LigneRobotBrute,
+  type RefusRobot,
+  type RobotJour,
+} from "./robots-ia";
 import {
   jetonAnalytiqueCloudflare,
   RAISON_JETON_LECTURE_ABSENT,
@@ -22,6 +29,8 @@ import {
 export const URL_GRAPHQL_CLOUDFLARE = "https://api.cloudflare.com/client/v4/graphql";
 export const JOURS_RELUS = 3;
 export const RETENTION_JOURS = 400;
+/** Instantané (sans migration) des refus 403/429 par robot de recherche, lu par les alertes. */
+export const CLE_REFUS_ROBOTS_IA = "robots_ia_refus";
 const DELAI_MS = 20_000;
 const LIMITE_LIGNES = 10_000;
 
@@ -34,6 +43,11 @@ export type CollecteRobots =
       readonly lignes: readonly RobotJour[];
       /** Jours laissés tels quels parce que la réponse était tronquée (limite de lignes). */
       readonly incomplets: number;
+      /** Refus (403/429) des robots de recherche sur le DERNIER jour fini ; `null` : jour non lu en entier. */
+      readonly refusRecherche: {
+        readonly jour: string;
+        readonly robots: readonly RefusRobot[];
+      } | null;
     }
   | { readonly statut: "indisponible"; readonly raison: string };
 
@@ -48,10 +62,13 @@ export function fenetreJours(maintenant: Date): string[] {
 }
 
 // Jetons issus d'une liste fermée de constantes : sûrs à poser dans le texte de la requête.
-const FILTRE_ROBOTS = ROBOTS_IA.map((r) => `{userAgent_like:"%${r.jeton}%"}`).join(",");
+// `userAgent_like` est sensible à la casse : chaque jeton est posé tel quel ET en minuscules.
+const FILTRE_ROBOTS = [...new Set(ROBOTS_IA.flatMap((r) => [r.jeton, r.jeton.toLowerCase()]))]
+  .map((j) => `{userAgent_like:"%${j}%"}`)
+  .join(",");
 
 // Types de variables de l'API Analytics : `string` (minuscules) pour `zoneTag`, `Date` pour les jours.
-const REQUETE = `query($zone:string,$jour:Date){viewer{zones(filter:{zoneTag:$zone}){httpRequestsAdaptiveGroups(limit:${LIMITE_LIGNES},filter:{date:$jour,OR:[${FILTRE_ROBOTS}]},orderBy:[count_DESC]){count dimensions{date userAgent clientRequestPath}}}}}`;
+const REQUETE = `query($zone:string,$jour:Date){viewer{zones(filter:{zoneTag:$zone}){httpRequestsAdaptiveGroups(limit:${LIMITE_LIGNES},filter:{date:$jour,OR:[${FILTRE_ROBOTS}]},orderBy:[count_DESC]){count dimensions{date userAgent clientRequestPath edgeResponseStatus}}}}}`;
 export const REQUETE_ROBOTS_CLOUDFLARE = REQUETE;
 
 export interface DepsCollecte {
@@ -61,7 +78,12 @@ export interface DepsCollecte {
 }
 
 type LectureJour =
-  | { readonly ok: true; readonly lignes: readonly RobotJour[]; readonly incomplet: boolean }
+  | {
+      readonly ok: true;
+      readonly lignes: readonly RobotJour[];
+      readonly refus: readonly RefusRobot[];
+      readonly incomplet: boolean;
+    }
   | { readonly ok: false; readonly raison: string };
 
 /** UNE requête par jour (la plage par requête est limitée selon l'offre Cloudflare). */
@@ -102,12 +124,14 @@ async function lireJour(
       userAgent: String(g?.dimensions?.["userAgent"] ?? ""),
       chemin: String(g?.dimensions?.["clientRequestPath"] ?? ""),
       nombre: typeof g?.count === "number" ? g.count : 0,
+      statut: Number(g?.dimensions?.["edgeResponseStatus"] ?? 0),
     }),
   );
   return {
     ok: true,
     incomplet: groupes.length >= LIMITE_LIGNES,
     lignes: agregerRobots(brutes).filter((l) => l.date === jour),
+    refus: agregerRefusRecherche(brutes.filter((l) => l.date === jour)),
   };
 }
 
@@ -135,6 +159,7 @@ export async function collecterRobotsCloudflare(deps: DepsCollecte = {}): Promis
   const jours: string[] = [];
   const lignes: RobotJour[] = [];
   let incomplets = 0;
+  let refusRecherche: { jour: string; robots: readonly RefusRobot[] } | null = null;
   try {
     for (const jour of fenetre) {
       const r = await lireJour(jour, jeton, zone, deps.fetchFn ?? fetch);
@@ -143,6 +168,7 @@ export async function collecterRobotsCloudflare(deps: DepsCollecte = {}): Promis
         incomplets += 1;
         continue;
       }
+      if (jour === fenetre[fenetre.length - 1]) refusRecherche = { jour, robots: r.refus };
       if (r.lignes.length === 0) continue;
       jours.push(jour);
       lignes.push(...r.lignes);
@@ -150,7 +176,7 @@ export async function collecterRobotsCloudflare(deps: DepsCollecte = {}): Promis
   } catch {
     return { statut: "indisponible", raison: "Cloudflare ne répond pas pour le moment." };
   }
-  return { statut: "ok", jours, lignes, incomplets };
+  return { statut: "ok", jours, lignes, incomplets, refusRecherche };
 }
 
 /** Remplace chaque jour de la fenêtre par ses lignes, en UNE transaction (rejouable). */
@@ -193,7 +219,10 @@ export type IssueRobotsIa =
     };
 
 export async function tacheRobotsIa(
-  deps: DepsCollecte & { readonly prisma: Pick<PrismaClient, "$transaction" | "robotIaJour"> },
+  deps: DepsCollecte & {
+    readonly prisma: Pick<PrismaClient, "$transaction" | "robotIaJour"> &
+      Partial<Pick<PrismaClient, "contentGenConfig">>;
+  },
 ): Promise<IssueRobotsIa> {
   const c = await collecterRobotsCloudflare(deps);
   if (c.statut !== "ok") {
@@ -205,6 +234,20 @@ export async function tacheRobotsIa(
     };
   }
   await enregistrerRobotsJours(deps.prisma, c.jours, c.lignes);
+  if (c.refusRecherche && deps.prisma.contentGenConfig) {
+    const json = JSON.parse(
+      JSON.stringify({ ...c.refusRecherche, mesureLe: (deps.maintenant ?? (() => new Date()))() }),
+    ) as object;
+    await deps.prisma.contentGenConfig.upsert({
+      where: { key: CLE_REFUS_ROBOTS_IA },
+      create: {
+        key: CLE_REFUS_ROBOTS_IA,
+        value: json,
+        description: "Refus 403/429 des robots d'IA de recherche, dernier jour fini (P-obs-7)",
+      },
+      update: { value: json },
+    });
+  }
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const limite = new Date(
     Date.parse(`${enJour(maintenant)}T00:00:00Z`) - RETENTION_JOURS * 86_400_000,

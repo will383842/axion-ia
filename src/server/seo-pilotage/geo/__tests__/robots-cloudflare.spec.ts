@@ -21,6 +21,52 @@ function reponseGraphql(groupes: unknown[], erreurs?: unknown[]) {
   );
 }
 
+describe("P-obs-7 : requête et refus", () => {
+  it("demande le code de réponse et double les motifs sensibles à la casse", () => {
+    expect(REQUETE_ROBOTS_CLOUDFLARE).toContain("edgeResponseStatus");
+    expect(REQUETE_ROBOTS_CLOUDFLARE).toContain("%GPTBot%");
+    expect(REQUETE_ROBOTS_CLOUDFLARE).toContain("%gptbot%");
+    expect(REQUETE_ROBOTS_CLOUDFLARE).toContain("%Applebot%");
+    expect(REQUETE_ROBOTS_CLOUDFLARE).not.toMatch(/google-extended/i);
+  });
+
+  it("la tâche enregistre les refus du dernier jour fini", async () => {
+    const tx = { robotIaJour: { deleteMany: vi.fn(), createMany: vi.fn() } };
+    const prisma = {
+      $transaction: vi.fn(async (fn: (t: typeof tx) => unknown) => fn(tx)),
+      robotIaJour: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+      contentGenConfig: { upsert: vi.fn() },
+    };
+    const f = vi.fn(async (_u: unknown, init: { body: string }) => {
+      const jour = (JSON.parse(init.body) as { variables: { jour: string } }).variables.jour;
+      const g = (statut: number, count: number) => ({
+        count,
+        dimensions: {
+          date: jour,
+          userAgent: "Mozilla/5.0 (compatible; OAI-SearchBot/1.0)",
+          clientRequestPath: "/fr",
+          edgeResponseStatus: statut,
+        },
+      });
+      return reponseGraphql([g(200, 18), g(403, 2)]);
+    });
+    await tacheRobotsIa({
+      prisma: prisma as never,
+      env: ENV_OK,
+      fetchFn: f as never,
+      maintenant: NOW,
+    });
+    const arg = prisma.contentGenConfig.upsert.mock.calls[0] as unknown as [
+      { where: { key: string }; update: { value: { jour: string; robots: unknown[] } } },
+    ];
+    expect(arg[0].where.key).toBe("robots_ia_refus");
+    expect(arg[0].update.value.jour).toBe("2026-11-27");
+    expect(arg[0].update.value.robots).toEqual([
+      { robot: "oai-searchbot", requetes: 20, refus: 2 },
+    ]);
+  });
+});
+
 describe("fenêtre de collecte", () => {
   it("trois jours finis, le plus ancien d'abord, jamais le jour en cours (UTC)", () => {
     expect(fenetreJours(NOW())).toEqual(["2026-11-25", "2026-11-26", "2026-11-27"]);

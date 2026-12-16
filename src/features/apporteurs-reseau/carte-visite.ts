@@ -61,12 +61,29 @@ export interface EmailMis {
   taille: number;
 }
 
-/** 8 pt ; 7 pt au-delà de 30 signes ; coupé à « @ » sur deux lignes au-delà de 38. Jamais tronqué. */
+/**
+ * La partie avant « @ », coupée en deux au séparateur (. - _) le plus proche du milieu quand elle dépasse 26 signes :
+ * à 7 pt, plus long, elle déborde de sa colonne et passe sous le QR. Sans séparateur, elle reste d'un seul tenant.
+ */
+function couperLocal(local: string): string[] {
+  if (local.length <= 26) return [local];
+  const milieu = local.length / 2;
+  let meilleur = -1;
+  for (let i = 0; i < local.length - 1; i++)
+    if (
+      /[.\-_]/.test(local[i] ?? "") &&
+      (meilleur < 0 || Math.abs(i - milieu) < Math.abs(meilleur - milieu))
+    )
+      meilleur = i;
+  return meilleur < 0 ? [local] : [local.slice(0, meilleur + 1), local.slice(meilleur + 1)];
+}
+
+/** 8 pt ; 7 pt au-delà de 30 signes ; coupé à « @ » sur deux lignes au-delà de 38 (le long identifiant sur deux de plus). Jamais tronqué. */
 export function mettreEmail(email: string): EmailMis {
   const e = email.trim();
   if (e.length > 38) {
     const a = e.indexOf("@");
-    if (a > 0) return { lignes: [e.slice(0, a), e.slice(a)], taille: 7 };
+    if (a > 0) return { lignes: [...couperLocal(e.slice(0, a)), e.slice(a)], taille: 7 };
   }
   return { lignes: [e], taille: e.length > 30 ? 7 : 8 };
 }
