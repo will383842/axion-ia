@@ -16,6 +16,7 @@
 // use-client: state machine wizard + sliders interactifs + sonner toast —
 // composant client-side pur, pas de SSR possible.
 
+import { contenusParJourValide, lireContenusParJour } from "./contenus-par-jour";
 import { useState } from "react";
 import { Building2, PenLine, BookOpen, HelpCircle, Scale, Check } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -337,7 +338,7 @@ export function CampaignWizardV2({
   const mixValid = state.mixMode === "manual" || Math.abs(weightsSum - 100) <= 1;
   const canGoStep2 = hasContentType && mixValid;
   const canGoStep3 = !!state.serviceSector;
-  const canGoStep4 = state.name.trim().length >= 2 && state.dailyArticles >= 1;
+  const canGoStep4 = state.name.trim().length >= 2 && contenusParJourValide(state.dailyArticles);
 
   const est = estimateTotals(state.dailyArticles);
 
@@ -851,7 +852,7 @@ export function CampaignWizardV2({
                 min={1}
                 max={1000}
                 value={state.dailyArticles}
-                onChange={(e) => update("dailyArticles", parseInt(e.target.value, 10) || 1)}
+                onChange={(e) => update("dailyArticles", lireContenusParJour(e.target.value))}
                 className="admin-input"
                 aria-label="Contenus par jour"
               />
