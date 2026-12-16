@@ -12,6 +12,14 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
+import { redirectionsAnciensVisuels } from "@/lib/redirections/anciens-visuels";
+import {
+  declarationsLegacy,
+  depuisRegles,
+  fusionner,
+  sondeRedirectionsDeclarees,
+  type Declarations,
+} from "../redirections-declarees";
 import { sondeCrux } from "./crux";
 import { sondeExploration, type DefautConfirme } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, texteBorne, type Fetcher } from "./http";
@@ -49,6 +57,8 @@ export interface DepsSondes {
   readonly fetcher?: Fetcher;
   readonly pause?: () => Promise<void>;
   readonly lireCertificat?: LireCertificat;
+  /** Redirections déclarées à contrôler (R8) ; défaut : carte du proxy + anciens visuels. */
+  readonly declarations?: Declarations;
   readonly maintenant?: () => Date;
   /** Attente avant le recontrôle d'une URL du plan en défaut (120 s par défaut). */
   readonly attendre?: (ms: number) => Promise<void>;
@@ -271,6 +281,20 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     sondePrives({ fetcher, hote, env, maintenant: () => maintenant }),
   );
 
+  const redirectionsDeclarees = await sans(() =>
+    sondeRedirectionsDeclarees({
+      fetcher,
+      hote,
+      declarations:
+        deps.declarations ??
+        fusionner(
+          declarationsLegacy(),
+          depuisRegles(redirectionsAnciensVisuels(), "anciens-visuels"),
+        ),
+      ...(deps.pause ? { pause: deps.pause } : {}),
+    }),
+  );
+
   const valeur = {
     releveLe: maintenant.toISOString(),
     crux,
@@ -279,6 +303,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     video,
     exploration,
     prives,
+    redirectionsDeclarees,
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
@@ -299,6 +324,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       video: video.statut,
       exploration: exploration.statut,
       prives: prives.statut,
+      redirectionsDeclarees: redirectionsDeclarees.statut,
     },
   };
 }
