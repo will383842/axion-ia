@@ -312,7 +312,7 @@ export const WILLIAMS_SERVICES = {
       icone: "Workflow",
       nom: "Automatisation des tâches répétitives",
       texte:
-        "Rapprochements, classements et réponses types tournent seuls. Le temps repart vers vos clients.",
+        "Ressaisies, relances et classements tournent seuls. Le temps repart vers vos clients.",
       liens: [
         { href: "/implementation/processus", libelle: "Automatiser un processus" },
         { href: "/implementation/integrations", libelle: "Les intégrations" },
@@ -395,8 +395,8 @@ export const WILLIAMS_CITATIONS = {
   titre: `Ce que ${FOUNDER.fullName} constate sur le terrain`,
   items: [
     "Un dirigeant ne veut pas de l'IA. Il veut vendre plus sans recruter. L'IA n'est qu'un moyen d'y arriver.",
-    "En plus de trente ans de direction, j'ai vu que l'argent ne se perd presque jamais dans les grandes décisions. Il se perd dans les tâches qui reviennent, refaites à la main, jour après jour.",
-    "Avant d'ouvrir un poste, un dirigeant devrait toujours se demander combien d'heures son équipe actuelle consacre chaque semaine sur des tâches qu'une machine ferait.",
+    "En plus de trente ans de direction, j'ai vu que l'argent ne se perd presque jamais dans les grandes décisions. Il se perd dans les ressaisies, les relances et les devis refaits à la main.",
+    "Avant d'ouvrir un poste, un dirigeant devrait toujours se demander combien d'heures son équipe actuelle perd chaque semaine sur des tâches qu'une machine ferait.",
     "Une transformation réussie ne se remarque pas le premier jour. On la remarque le jour où l'équipe ne voudrait plus revenir en arrière.",
     "Le dirigeant n'a pas à devenir technicien. Son travail, c'est de décider. Le nôtre, c'est de tout mettre en place.",
   ],
@@ -464,7 +464,7 @@ export const WILLIAMS_ENTETES = {
   constats: {
     surTitre: "Sur le terrain",
     question: `Que constate ${FOUNDER.fullName} sur le terrain ?`,
-    reponse: `${FOUNDER.fullName} constate que l'argent d'une PME se perd rarement dans les grandes décisions : il se perd dans les tâches qui reviennent, refaites à la main, jour après jour. Pour lui, un dirigeant ne veut pas de l'IA ; il veut vendre plus sans recruter, et l'IA n'est qu'un moyen d'y arriver.`,
+    reponse: `${FOUNDER.fullName} constate que l'argent d'une PME se perd rarement dans les grandes décisions : il se perd dans les ressaisies, les relances et les devis refaits à la main. Pour lui, un dirigeant ne veut pas de l'IA ; il veut vendre plus sans recruter, et l'IA n'est qu'un moyen d'y arriver.`,
   },
   faq: {
     surTitre: "Questions",
@@ -643,7 +643,7 @@ export function buildWilliamsFaq({
       id: "chiffre-d-affaires-sans-recruter",
       question: "Comment augmenter son chiffre d'affaires sans recruter ?",
       answer:
-        "En rendant à l'équipe actuelle le temps qu'elle consacre à des tâches répétitives : préparation des réunions, tri des e-mails, reporting. L'IA peut en prendre une partie. La Journée IA chiffre ce temps et ce qu'il représente en euros, tâche par tâche, pour savoir où agir en premier.",
+        "En rendant à l'équipe actuelle le temps qu'elle perd sur des tâches répétitives : ressaisies, devis, relances, comptes rendus. L'IA peut en prendre une partie. La Journée IA chiffre ce temps et ce qu'il représente en euros, tâche par tâche, pour savoir où agir en premier.",
     },
     {
       id: "faut-il-s-y-connaitre",
