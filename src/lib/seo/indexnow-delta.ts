@@ -1,6 +1,6 @@
 // IndexNow : ne signaler QUE ce qui a réellement changé (constat Bing Webmaster du 07/12/2026).
 //
-// Constat : le site soumettait ~6 000-7 000 URL/jour (606 500 depuis septembre) alors que
+// Constat : le site soumettait chaque jour bien plus d'URL qu'il n'en changeait, alors que
 // peu de pages changent. Deux causes cumulées :
 //   1. le cron quotidien re-soumettait chaque jour TOUTES les URLs dont le `lastmod` du
 //      sitemap était < 7 jours : une page modifiée une fois partait 7 jours de suite ;
@@ -113,8 +113,7 @@ export interface ChoixEnvoi {
  * - déjà soumise avec ce même `lastmod` → ignorée ;
  * - plus ancienne que la fenêtre → ignorée ;
  * - état absent (premier passage) : AMORÇAGE — seules les URLs modifiées dans les dernières
- *   26 h partent ; les autres sont simplement enregistrées (Bing les connaît déjà : 606 500
- *   soumissions depuis septembre), pour ne pas rejouer tout le sitemap ;
+ *   26 h partent ; les autres sont simplement enregistrées (Bing les connaît déjà), pour ne pas rejouer tout le sitemap ;
  * - plafond du jour : le déjà soumis aujourd'hui est déduit, l'excédent est reporté.
  */
 export function choisirUrlsAEnvoyer(

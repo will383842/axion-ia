@@ -45,6 +45,8 @@ export const ENDPOINTS = [
 ] as const;
 
 const ENDPOINT_BING = "https://www.bing.com/indexnow";
+/** Délai d'expiration par défaut, par point d'accès. */
+const DELAI_INDEXNOW_PAR_DEFAUT_MS = 15_000;
 /** Points d'accès Microsoft : un 403 ici déclenche `microsoft-refus`. */
 const ENDPOINTS_MICROSOFT: ReadonlyArray<string> = [ENDPOINTS[0], ENDPOINT_BING];
 
@@ -130,17 +132,15 @@ export async function submitToIndexNow(
   const essayer = async (endpoint: string): Promise<{ ok: boolean; statut: number | null }> => {
     // Délai d'expiration PAR endpoint : sans lui, un endpoint qui pend bloque
     // la bascule vers le suivant — donc la cascade ne sert à rien.
-    const controller = options.timeoutMs != null ? new AbortController() : null;
-    const timer =
-      controller && options.timeoutMs != null
-        ? setTimeout(() => controller.abort(), options.timeoutMs)
-        : null;
+    const delai = options.timeoutMs ?? DELAI_INDEXNOW_PAR_DEFAUT_MS;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), delai);
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=utf-8" },
         body,
-        ...(controller ? { signal: controller.signal } : {}),
+        signal: controller.signal,
       });
       if (res.ok) {
         journal.push({ endpoint, statut: res.status, errorCode: null });
@@ -151,8 +151,9 @@ export async function submitToIndexNow(
       const errorCode = extraireErrorCode(detail, key);
       journal.push({ endpoint, statut: res.status, errorCode });
       echecs.push({ endpoint, statut: res.status, type: classerErreur(res.status), errorCode });
+      // Masquer AVANT de tronquer : une clé à cheval sur la coupure ne serait plus reconnue.
       attempts.push(
-        masquer(`${endpoint} → ${res.status} ${res.statusText} ${detail.slice(0, 160)}`.trim()),
+        `${endpoint} → ${res.status} ${res.statusText} ${masquer(detail).slice(0, 160)}`.trim(),
       );
       return { ok: false, statut: res.status };
     } catch (err: unknown) {
@@ -187,8 +188,6 @@ export interface RapportSignalement {
   /** `null` : Bing non tenté (mode « repli » et IndexNow a accepté). */
   readonly bing: BingSubmitDetail | null;
 }
-
-const DELAI_INDEXNOW_PAR_DEFAUT_MS = 15_000;
 
 /**
  * Échec qui classe l'alerte IndexNow : le premier qui n'est pas un refus 4xx
