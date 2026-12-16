@@ -21,7 +21,15 @@ import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
 import { signalerAuxMoteurs } from "@/lib/indexnow";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 import { redis } from "@/lib/redis";
-import { alertIndexNowFailStreak } from "@/server/content-gen/shared/content-gen-alerts";
+import {
+  alertIndexNowFailStreak,
+  alertPageServieEcart,
+} from "@/server/content-gen/shared/content-gen-alerts";
+import {
+  controlerPageServie,
+  estEcartAlertable,
+  estUrlControlable,
+} from "@/server/content-gen/shared/controle-page-servie";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
 const QUEUE_NAME = "content-indexnow";
@@ -146,6 +154,55 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
     console.warn(`[indexnow-worker] error:`, err);
     if (estDernierEssai(job)) await recordIndexNowFail(reason);
     throw err;
+  }
+  // Hors du try : une erreur du contrôle ne doit jamais être comptée comme un échec IndexNow,
+  // ni faire échouer (donc rejouer) un job dont le ping est déjà parti.
+  if (origin === "content-gen") await controlerPagesServies(validUrls, siteUrl);
+}
+
+/**
+ * Contrôle en lecture seule de la page servie, après publication (canonique, image d'en-tête,
+ * JSON-LD, Open Graph, sitemap). Un écart est journalisé et signalé, rien n'est dépublié ; ne
+ * lève jamais (le ping est déjà parti, un retry le rejouerait). Seul le site lui-même est appelé.
+ */
+async function controlerPagesServies(urls: ReadonlyArray<string>, siteUrl: string): Promise<void> {
+  try {
+    const cibles = urls.filter((u) => estUrlControlable(u, siteUrl)).slice(0, 3);
+    for (const url of cibles) {
+      try {
+        const { ecarts } = await controlerPageServie(url, { siteUrl, budgetMs: 60_000 });
+        if (ecarts.length === 0) {
+          console.log(`[indexnow-worker] page servie conforme : ${new URL(url).pathname}`);
+          continue;
+        }
+        const lignes = ecarts.map((e) => `${e.code} : ${e.detail}`);
+        console.warn(
+          `[indexnow-worker] page servie : ${ecarts.length} écart(s) ${url} — ${lignes.join(" | ")}`,
+        );
+        // Les lectures non concluantes (réseau, 5xx) restent au journal : pas d'alerte.
+        const alertables = ecarts.filter(estEcartAlertable).map((e) => `${e.code} : ${e.detail}`);
+        if (alertables.length > 0 && (await premiereAlerte(url))) {
+          await alertPageServieEcart(url, alertables);
+        }
+      } catch (err) {
+        console.warn(
+          "[indexnow-worker] contrôle page servie abandonné :",
+          err instanceof Error ? err.message : err,
+        );
+      }
+    }
+  } catch {
+    // Jamais d'échec du job à cause du contrôle.
+  }
+}
+
+/** Une seule alerte par URL et par 24 h, même si le job est rejoué. Sans Redis : on alerte. */
+async function premiereAlerte(url: string): Promise<boolean> {
+  try {
+    const r = await redis.set(`controle-page-servie:alerte:${url}`, "1", "EX", 86_400, "NX");
+    return r === "OK";
+  } catch {
+    return true;
   }
 }
 

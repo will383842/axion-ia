@@ -446,6 +446,27 @@ export async function alertIndexNowFailStreak(
 }
 
 /**
+ * Contrôle de la page réellement servie après publication : un ou plusieurs écarts.
+ * Information seulement, rien n'est dépublié. Best-effort.
+ */
+export async function alertPageServieEcart(
+  url: string,
+  ecarts: ReadonlyArray<string>,
+): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⚠️ PAGE SERVIE NON CONFORME]* ${ecarts.length} écart(s) sur ${url}\n` +
+        ecarts.map((e) => `• ${e}`).join("\n") +
+        `\nLa page reste en ligne : à corriger à la main.`,
+    });
+  } catch {
+    // best-effort
+  }
+}
+
+/**
  * 17. Déséquilibre villes campagne (>30% villes sans contenu après 7j running).
  */
 export async function alertCityEquityImbalance(
