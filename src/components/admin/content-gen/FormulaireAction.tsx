@@ -2,7 +2,7 @@
 // use-client: soumission par onSubmit + transition pour afficher l'erreur d'une action serveur
 // SANS vider le formulaire (React 19 réinitialise un <form action> à la fin de l'action).
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import type { ReactNode } from "react";
 import { AdminFormError } from "@/components/admin/ui/AdminFormError";
 
@@ -42,9 +42,13 @@ export function FormulaireAction({
   const [erreur, setErreur] = useState<string | null>(null);
   const [succes, setSucces] = useState(false);
   const [enCours, demarrer] = useTransition();
+  // Garde synchrone : deux clics rapprochés partent avant le rendu qui désactive le fieldset.
+  const envoiEnVol = useRef(false);
 
   function soumettre(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (envoiEnVol.current) return;
+    envoiEnVol.current = true;
     const fd = new FormData(e.currentTarget);
     setErreur(null);
     setSucces(false);
@@ -56,6 +60,8 @@ export function FormulaireAction({
       } catch (err: unknown) {
         if (estRedirection(err)) throw err;
         setErreur("L'opération a échoué. Réessayez ; votre saisie est conservée.");
+      } finally {
+        envoiEnVol.current = false;
       }
     });
   }

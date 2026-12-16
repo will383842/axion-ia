@@ -1719,17 +1719,25 @@ async function executePublishPipeline(
     // Catégorisation 2026-06-16 — persiste les tags générés par le LLM
     // (upsert ArticleTag par slug puis liens article↔tag). Fail-soft.
     if (generatedTags.length > 0) {
-      const tagIds: string[] = [];
+      // Course entre deux jobs qui créent la même étiquette : un `upsert` concurrent
+      // lève P2002 et ANNULE la transaction entière. `createMany skipDuplicates`
+      // (ON CONFLICT DO NOTHING) puis relecture par slug : jamais d'erreur d'unicité.
+      const parSlug = new Map<string, string>();
       for (const name of generatedTags) {
         const tagSlug = slugify(name);
-        if (!tagSlug) continue;
-        const tag = await tx.articleTag.upsert({
-          where: { slug: tagSlug },
-          update: {},
-          create: { slug: tagSlug, nameFr: name, nameEn: name },
+        if (tagSlug && !parSlug.has(tagSlug)) parSlug.set(tagSlug, name);
+      }
+      let tagIds: string[] = [];
+      if (parSlug.size > 0) {
+        await tx.articleTag.createMany({
+          data: [...parSlug].map(([slug, name]) => ({ slug, nameFr: name, nameEn: name })),
+          skipDuplicates: true,
+        });
+        const tags = await tx.articleTag.findMany({
+          where: { slug: { in: [...parSlug.keys()] } },
           select: { id: true },
         });
-        tagIds.push(tag.id);
+        tagIds = tags.map((t) => t.id);
       }
       if (tagIds.length > 0) {
         await tx.articleTagOnArticle.createMany({
