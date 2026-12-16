@@ -3,6 +3,7 @@
 # Requête minimale (max_tokens 1). Une clé est « vide » si elle est absente/vide, refusée (401),
 # ou si l'API répond 400 avec « credit balance ». Les autres codes (429, 5xx, réseau) ne prouvent
 # pas un crédit épuisé : la clé est gardée (le passage lui-même rebascule si « credit balance »).
+# Entrée : AUTORISES (liste de comptes, défaut « A », cf. vars.COMPTES_ROBOT_AUTORISES).
 # Sorties ($GITHUB_OUTPUT) : etat=ok|vide  compte=A|B|C  restants=<comptes utilisables, ex. "A B">
 #                            vides=<comptes vides>  absents=<comptes sans secret>
 # Sécurité : aucune valeur de clé en argument (config curl lue sur stdin), jamais `set -x`,
@@ -34,8 +35,17 @@ if [ "${1:-}" = "alerte" ]; then
   exit 0
 fi
 
+# P-autonomie-2 : seuls les comptes de AUTORISES (ordre de la liste, séparés par espace ou virgule) sont
+# essayés. Liste absente, vide ou sans aucune lettre A/B/C valide : « A ». Un compte hors liste n'est
+# ni lu ni testé (sa clé n'est jamais envoyée nulle part).
+autorises=""
+for tok in $(printf '%s' "${AUTORISES:-}" | tr 'a-z,' 'A-Z ' | tr -c 'ABC \n' ' '); do
+  case "$tok" in A|B|C) case " $autorises " in *" $tok "*) ;; *) autorises="$autorises $tok" ;; esac ;; esac
+done
+[ -z "$(echo $autorises)" ] && autorises="A"
+
 vides=""; absents=""; restants=""; choisi=""
-for X in A B C; do
+for X in $autorises; do
   var="ANTHROPIC_API_KEY_COMPTE_$X"
   cle="${!var:-}"
   if [ -z "$cle" ]; then
@@ -67,6 +77,10 @@ for X in A B C; do
     restants="$restants $X"
     [ -z "$choisi" ] && choisi="$X"
   fi
+done
+
+for X in A B C; do
+  case " $autorises " in *" $X "*) ;; *) echo "Compte $X non autorisé : ignoré." ;; esac
 done
 
 {

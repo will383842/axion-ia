@@ -165,6 +165,7 @@ describe("verifier-cles.sh : comportement réel contre un faux serveur", () => {
             ANTHROPIC_API_KEY_COMPTE_C: "",
             ANTHROPIC_TEST_URL: `http://127.0.0.1:${port}/v1/messages`,
             GITHUB_OUTPUT: sortie,
+            AUTORISES: "A B C", // ces cas testent la bascule ; le filtre a ses propres tests plus bas
             ...cles,
           },
         },
@@ -263,7 +264,9 @@ describe("seo-equipe-api.yml : sécurité (dépôt public)", () => {
     expect(TOUT).toContain("::add-mask::");
     // Chaque occurrence d'un secret dans le YAML est une valeur d'env: (clé: ${{ secrets.X }}).
     for (const l of YAML.split("\n").filter((x) => x.includes("${{ secrets."))) {
-      expect(l, l).toMatch(/^\s+[A-Z_]+: \$\{\{ secrets\.[A-Z_]+ \}\}$/);
+      expect(l, l).toMatch(
+        /^\s+[A-Z_]+: \$\{\{ (secrets\.[A-Z_]+|\(?[^}]*&& secrets\.ANTHROPIC_API_KEY_COMPTE_[ABC] \|\| '')\s*\}\}$/,
+      );
     }
     // curl lit l'en-tête secret sur stdin : aucune clé dans la ligne de commande.
     expect(SCRIPT).toMatch(/printf 'header = "x-api-key: %s"/);
@@ -279,5 +282,105 @@ describe("seo-equipe-api.yml : sécurité (dépôt public)", () => {
   it("permissions minimales", () => {
     expect(YAML).toMatch(/^permissions:\n {2}contents: read$/m);
     expect(YAML).not.toMatch(/pull-requests:\s*write|id-token|packages:/);
+  });
+});
+
+describe("P-autonomie-2 : seulement les comptes autorisés (A par défaut)", () => {
+  it("le YAML lit vars.COMPTES_ROBOT_AUTORISES avec le défaut 'A'", () => {
+    expect(YAML).toContain("vars.COMPTES_ROBOT_AUTORISES || 'A'");
+    expect(YAML).toMatch(/AUTORISES: \$\{\{ vars\.COMPTES_ROBOT_AUTORISES \|\| 'A' \}\}/);
+  });
+
+  it("les clés B et C ne sont jamais exportées sans filtre dans env:", () => {
+    for (const X of ["B", "C"]) {
+      const l = YAML.split("\n").filter((x) => x.includes(`ANTHROPIC_API_KEY_COMPTE_${X}: `));
+      expect(l.length).toBeGreaterThan(0);
+      for (const ligne of l) {
+        expect(ligne, ligne).toContain(`&& secrets.ANTHROPIC_API_KEY_COMPTE_${X} || ''`);
+        expect(ligne).not.toMatch(/: \$\{\{ secrets\./);
+      }
+    }
+  });
+
+  it("l'étape Passage reçoit la liste des comptes autorisés", () => {
+    const i = YAML.indexOf("id: passage");
+    expect(YAML.slice(i, i + 1500)).toContain("AUTORISES:");
+  });
+});
+
+describe("verifier-cles.sh : comptes autorisés (comportement réel)", () => {
+  async function lancer(autorises: string | undefined, cles: Record<string, string>) {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-aut-"));
+    const appels: string[] = [];
+    const srv = createServer((req, res) => {
+      appels.push(String(req.headers["x-api-key"] ?? ""));
+      res.writeHead(200, { "content-type": "application/json" }).end("{}");
+    });
+    await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+    const port = (srv.address() as AddressInfo).port;
+    const sortie = path.join(dossier, "out");
+    const env: Record<string, string | undefined> = {
+      ...process.env,
+      ANTHROPIC_API_KEY_COMPTE_A: "",
+      ANTHROPIC_API_KEY_COMPTE_B: "",
+      ANTHROPIC_API_KEY_COMPTE_C: "",
+      ANTHROPIC_TEST_URL: `http://127.0.0.1:${port}/v1/messages`,
+      GITHUB_OUTPUT: sortie,
+      ...cles,
+    };
+    if (autorises === undefined) delete env.AUTORISES;
+    else env.AUTORISES = autorises;
+    try {
+      const r = await execFileP(
+        "bash",
+        [path.join(racine, "scripts/seo-equipe/verifier-cles.sh")],
+        {
+          env,
+        },
+      );
+      let out = "";
+      try {
+        out = readFileSync(sortie, "utf8");
+      } catch {
+        /* aucune sortie */
+      }
+      return { stdout: r.stdout + r.stderr, out, appels };
+    } finally {
+      srv.close();
+      rmSync(dossier, { recursive: true, force: true });
+    }
+  }
+
+  it("A vide, B plein, AUTORISES=A → aucun compte choisi, B jamais essayé", async () => {
+    const r = await lancer("A", { ANTHROPIC_API_KEY_COMPTE_B: "kB" });
+    expect(r.out).toContain("etat=vide");
+    expect(r.appels).toEqual([]);
+    expect(r.stdout).toContain("Compte B non autorisé : ignoré");
+  });
+
+  it("AUTORISES='A B' → B utilisable", async () => {
+    const r = await lancer("A B", { ANTHROPIC_API_KEY_COMPTE_B: "kB" });
+    expect(r.out).toContain("etat=ok");
+    expect(r.out).toContain("restants=B");
+  });
+
+  it("variable absente, vide ou invalide → A seul", async () => {
+    for (const v of [undefined, "", "zz ??"]) {
+      const r = await lancer(v, {
+        ANTHROPIC_API_KEY_COMPTE_A: "kA",
+        ANTHROPIC_API_KEY_COMPTE_B: "kB",
+      });
+      expect(r.out).toContain("restants=A\n");
+      expect(r.appels).toEqual(["kA"]);
+    }
+  });
+
+  it("l'ordre de la liste est respecté", async () => {
+    const r = await lancer("B,A", {
+      ANTHROPIC_API_KEY_COMPTE_A: "kA",
+      ANTHROPIC_API_KEY_COMPTE_B: "kB",
+    });
+    expect(r.out).toContain("restants=B A");
+    expect(r.out).toContain("compte=B");
   });
 });

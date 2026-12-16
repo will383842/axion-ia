@@ -5,6 +5,7 @@
 #
 # ÉTEINT PAR DÉFAUT : le créneau du mardi saute tant que la variable de dépôt SEO_EQUIPE_SECOURS n'est pas
 # exactement « true ». Il saute aussi si le verrou de la semaine est déjà pris (la routine du lundi a passé).
+# Comptes : seuls ceux de vars.COMPTES_ROBOT_AUTORISES sont essayés (défaut « A » ; variable non créée).
 # Secrets : ANTHROPIC_API_KEY_COMPTE_A, _B, _C (optionnel), SEO_EQUIPE_JETON, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 # DÉPÔT PUBLIC : aucune clé en argument, jamais de mode debug, aucun artefact, aucune réponse du modèle journalisée.
 
@@ -120,13 +121,14 @@ jobs:
         run: |
           bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : plafond mensuel de $PLAFOND_MENSUEL_USD \$ atteint, secours SEO sauté."
 
-      - name: Tester les clés API avant toute dépense (A, puis B, puis C)
+      - name: Tester les clés API autorisées avant toute dépense (ordre de la liste)
         id: cles
         if: steps.verrou.outputs.pris == 'true' && steps.verrou.outputs.plafond_mois != 'true'
         env:
-          ANTHROPIC_API_KEY_COMPTE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
-          ANTHROPIC_API_KEY_COMPTE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
-          ANTHROPIC_API_KEY_COMPTE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'A') || !(contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'B') || contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
+          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
+          AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: bash scripts/seo-equipe/verifier-cles.sh
@@ -185,10 +187,11 @@ jobs:
         id: passage
         if: steps.cles.outputs.etat == 'ok'
         env:
-          ANTHROPIC_API_KEY_COMPTE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
-          ANTHROPIC_API_KEY_COMPTE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
-          ANTHROPIC_API_KEY_COMPTE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'A') || !(contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'B') || contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
+          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
           COMPTES: ${{ steps.cles.outputs.restants }}
+          AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         run: |
