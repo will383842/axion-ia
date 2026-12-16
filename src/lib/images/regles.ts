@@ -256,7 +256,7 @@ export const SCHEMAS = {
   ),
   ville: avecRegles(
     "ville",
-    z.object({ ville: court(40), departement: court(40).optional(), rubrique, visuel: VISUEL }),
+    z.object({ ville: court(60), departement: court(60).optional(), rubrique, visuel: VISUEL }),
   ),
   evenement: avecRegles(
     "evenement",
