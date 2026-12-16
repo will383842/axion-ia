@@ -1,7 +1,8 @@
 # Équipe SEO/GEO — MODE SECOURS payé par les crédits de l'API Claude (lot 14, plan C.3/C.4/C.6).
-# Calqué sur claude-credit-api.yml : CLI lancée directement, bac à sable, consigne lue dans un fichier,
-# aucun texte de réponse dans le journal, aucun artefact. Le runner ne peut pas ouvrir de PR (GITHUB_TOKEN) :
-# il pousse des branches seo-equipe/<semaine>-<chantier> et écrit le corps dans .pr/<branche>.md.
+# Calqué sur claude-credit-api.yml : CLI lancée directement, consigne lue dans un fichier,
+# aucun texte de réponse dans le journal, aucun artefact. Le job est en lecture seule (contents: read) et
+# l'agent n'a aucun jeton : il ne pousse rien. Il fait des commits locaux sur des branches
+# seo-equipe/<semaine>-<chantier> et écrit le corps de PR dans .pr/<branche>.md.
 #
 # ÉTEINT PAR DÉFAUT : le créneau du mardi saute tant que la variable de dépôt SEO_EQUIPE_SECOURS n'est pas
 # exactement « true ». Il saute aussi si le verrou de la semaine est déjà pris (la routine du lundi a passé).
@@ -199,7 +200,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
 
-      - name: Installer les dépendances (hors bac à sable)
+      - name: Installer les dépendances
         if: steps.cles.outputs.etat == 'ok'
         env:
           SKIP_ENV_VALIDATION: "true"
@@ -207,7 +208,7 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm prisma:generate
 
-      - name: Installer Claude Code, le bac à sable et l'identité git
+      - name: Installer Claude Code, bubblewrap et l'identité git
         if: steps.cles.outputs.etat == 'ok'
         run: |
           sudo apt-get update -qq >/dev/null 2>&1 || true
@@ -244,6 +245,9 @@ jobs:
           [[ "$reste_mois" =~ ^-?[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::Reste du mois illisible : aucune dépense."; exit 1; }
           plafond="$(awk -v p="$PLAFOND_PASSAGE_USD" -v m="$reste_mois" 'BEGIN{printf "%.4f", (m<p)?m:p}')"
           liste=($COMPTES); nb=${#liste[@]}
+          # Échec fermé : le budget accordé est posé comme coût AVANT le lancement (annulation, timeout du job) ;
+          # il est remplacé par le coût lu en fin de passage.
+          printf '%s' "$plafond" > "$RUNNER_TEMP/cout-passage"
           # L'agent tourne dans ce job : plus de sudo sans mot de passe ni de ~/.curlrc (qui détournerait les appels
           # réseau des étapes suivantes), et tout processus qu'il laisse est tué en sortie (trap EXIT).
           sudo rm -f /etc/sudoers.d/runner /etc/sudoers.d/90-cloud-init-users
@@ -273,8 +277,13 @@ jobs:
               --output-format json > "$RUNNER_TEMP/brut.json" 2> "$RUNNER_TEMP/err.txt" || true
             jq -s '.' "$RUNNER_TEMP/brut.json" > "$f" 2>/dev/null || echo '[]' > "$f"
             rm -f "$RUNNER_TEMP/brut.json"
-            cout="$(jq -r '[.[] | select(.type=="result") | .total_cost_usd // 0] | add // 0' "$f" 2>/dev/null || echo 0)"
-            [[ "$cout" =~ ^[0-9]+(\.[0-9]+)?$ ]] || cout=0
+            # Aucune ligne « result » (timeout, annulation, sortie tronquée) : tout le budget accordé compte.
+            if jq -e 'any(.[]; .type == "result")' "$f" >/dev/null 2>&1; then
+              cout="$(jq -r '[.[] | select(.type=="result") | .total_cost_usd // 0] | add // 0' "$f" 2>/dev/null || echo 0)"
+              [[ "$cout" =~ ^[0-9]+(\.[0-9]+)?$ ]] || cout="$reste"
+            else
+              cout="$reste"
+            fi
             depense="$(awk -v a="$depense" -v b="$cout" 'BEGIN{printf "%.4f", a+b}')"
             # Nombres seulement : le texte de la réponse n'est JAMAIS affiché.
             jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0)"' "$f" 2>/dev/null || true
@@ -329,14 +338,23 @@ jobs:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           SEMAINE: ${{ steps.verrou.outputs.semaine }}
           STATUT: ${{ job.status }}
+          PASSAGE_ISSUE: ${{ steps.passage.outcome }}
           ABSENTS: ${{ steps.cles.outputs.absents }}
           VIDES: ${{ steps.cles.outputs.vides }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
-          COUT="$(cat "$RUNNER_TEMP/cout-passage" 2>/dev/null || echo 0)"
+          COUT="$(cat "$RUNNER_TEMP/cout-passage" 2>/dev/null || true)"
+          if ! [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+            # Fichier absent ou illisible : si le passage a été lancé (même annulé), échec fermé = reste du mois
+            # (borne haute du budget) ; seul un passage jamais lancé coûte zéro.
+            COUT=0
+            if [ "$PASSAGE_ISSUE" != "skipped" ] && [ -n "$PASSAGE_ISSUE" ]; then
+              COUT="$(cat "$RUNNER_TEMP/reste-mois" 2>/dev/null || true)"
+              [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
+            fi
+          fi
           rm -f "$RUNNER_TEMP/cout-passage" "$RUNNER_TEMP/reste-mois"
           rm -f "$RUNNER_TEMP/dossier-resume.json" "$RUNNER_TEMP/rapport.json" "$RUNNER_TEMP/rapport-corps.json"
-          [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
           etat=echoue; [ "$STATUT" = "success" ] && etat=fini
           printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
             curl -q -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \

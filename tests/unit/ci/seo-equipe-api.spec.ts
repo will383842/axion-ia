@@ -973,3 +973,32 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
     });
   });
 });
+
+describe("durcissements lot 2 : échec fermé du coût, en-tête honnête", () => {
+  it("aucune ligne « result » lue : le budget accordé compte en entier (échec fermé)", () => {
+    const corps = corpsEtape(YAML, "passage");
+    expect(corps).toMatch(/any\(\.\[\]; \.type *== *"result"\)/);
+    expect(corps).toMatch(/cout="\$reste"/);
+  });
+
+  it("le coût pessimiste est posé AVANT le lancement de claude (annulation, timeout)", () => {
+    const corps = corpsEtape(YAML, "passage");
+    const posePessimiste = corps.indexOf('"$RUNNER_TEMP/cout-passage"');
+    expect(posePessimiste).toBeGreaterThan(-1);
+    expect(posePessimiste).toBeLessThan(corps.indexOf("timeout 6000 claude"));
+  });
+
+  it("Bilan : cout-passage absent après un passage lancé = reste du mois, pas zéro", () => {
+    const bilan = YAML.slice(YAML.indexOf("- name: Bilan"));
+    expect(bilan).toContain("PASSAGE_ISSUE");
+    expect(bilan).toContain("reste-mois");
+    expect(bilan.indexOf("reste-mois")).toBeLessThan(bilan.indexOf("rm -f"));
+    expect(bilan).not.toMatch(/\|\| echo 0\)"\n/);
+  });
+
+  it("l'en-tête et la consigne ne parlent plus de pousser des branches ni de bac à sable", () => {
+    expect(YAML).not.toMatch(/bac [àa] sable/i);
+    expect(YAML).not.toMatch(/il pousse des branches/);
+    expect(YAML.slice(0, YAML.indexOf("name: Équipe SEO"))).toMatch(/ne pousse (rien|pas)/);
+  });
+});

@@ -225,8 +225,10 @@ jobs:
           # `set -e` côté distant → tout échec du seed remonte en exit ≠ 0 et FAIT
           # ÉCHOUER le job (plus de `|| echo SEED_FAILED` qui masquait l'échec).
           SEED_LOG="$(mktemp)"
+          # Réduit au littéral true ou false : rien d'autre ne traverse la commande SSH.
+          if [ "${SEED_RETRAITS_CONFIRMES:-}" = "true" ]; then SEED_RETRAITS_CONFIRMES=true; else SEED_RETRAITS_CONFIRMES=false; fi
           ssh -o BatchMode=yes root@178.105.55.15 \
-            "docker exec -e SEED_RETRAITS_CONFIRMES='${SEED_RETRAITS_CONFIRMES:-}' '$WORKER_CONTAINER' sh -ec \
+            "docker exec -e SEED_RETRAITS_CONFIRMES=$SEED_RETRAITS_CONFIRMES '$WORKER_CONTAINER' sh -ec \
             'cd /app && node_modules/.bin/tsx prisma/seeds/content-gen/index.ts'" 2>&1 | tee "$SEED_LOG"
           # P-technique-3 : la liste des URL publiques qui vont disparaître va dans le résumé de l'étape
           # (slugs = URL publiques, aucune donnée privée).

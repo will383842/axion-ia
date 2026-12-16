@@ -378,8 +378,10 @@ export async function reconcileDeletedFacts(
   const ecrire = opts.ecrire ?? ecrireRapportRetraits;
   const keptSlugs = ALL_KB_FACTS.map((f) => `kb-fact-${f.id}`);
 
+  const maintenant = opts.maintenant ?? new Date();
+  const filtrePublic = filtreRetraitsPublics(keptSlugs, maintenant);
   const publics = await prisma.knowledgeEntry.findMany({
-    where: filtreRetraitsPublics(keptSlugs, opts.maintenant ?? new Date()),
+    where: filtrePublic,
     select: { slug: true, translations: { where: { locale: "fr" }, select: { slug: true } } },
     orderBy: { slug: "asc" },
   });
@@ -407,6 +409,9 @@ export async function reconcileDeletedFacts(
     where: {
       slug: { startsWith: "kb-fact-", notIn: keptSlugs },
       deletedAt: null,
+      // Sans confirmation, l'écriture exclut elle-même les fiches publiques : une fiche devenue
+      // publique entre la liste et l'écriture ne peut pas être archivée.
+      ...(confirme ? {} : { NOT: filtrePublic }),
     },
     data: { deletedAt: new Date(), status: "archived" },
   });
