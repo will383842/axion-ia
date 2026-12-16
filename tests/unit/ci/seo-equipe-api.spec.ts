@@ -1094,7 +1094,7 @@ describe("P-autonomie-3 : vrai confinement du secours, poussée hors de portée 
     expect(p).toMatch(/git init -q --bare/);
     expect(p).not.toMatch(/git -C "\$GITHUB_WORKSPACE"|cd "\$GITHUB_WORKSPACE"/);
     expect(p).toMatch(/GIT_CONFIG_GLOBAL=\/dev\/null/);
-    expect(p).toMatch(/paquet_branches=\$\(chiffrer/);
+    expect(p).toMatch(/pb="\$\(borner < "\$sortie\/branches\.bundle"\)"/);
     expect(POUSSER).toMatch(
       /PAQUET_BRANCHES: \$\{\{ needs\.secours\.outputs\.paquet_branches \}\}/,
     );
@@ -1295,21 +1295,29 @@ describe("Verdict E : après l'agent, aucune étape à jeton n'exécute un code 
     async function transporter(opts: {
       fabriquer: (rapport: string) => void;
       jetonApres?: string;
+      /** Clé que l'agent écrit à la place de la vraie, APRÈS que l'étape « dossier » en a gardé l'empreinte. */
+      cleAgent?: string;
     }) {
       const agent = mkdtempSync(path.join(tmpdir(), "seo-e-agent-"));
       const apres = mkdtempSync(path.join(tmpdir(), "seo-e-apres-"));
       try {
         cle(agent, "jeton");
+        const empreinte = execFileSync("sha256sum", [path.join(agent, "cle-transport")], {
+          encoding: "utf8",
+        }).split(" ")[0]!;
+        if (opts.cleAgent !== undefined)
+          writeFileSync(path.join(agent, "cle-transport"), opts.cleAgent);
         writeFileSync(path.join(agent, "cout-passage"), "2.5000");
         opts.fabriquer(path.join(agent, "rapport.json"));
         const sortie = path.join(agent, "out");
         writeFileSync(sortie, "");
-        await executer(corpsEtape(YAML, "prepa"), {
+        const codePrepa = await executer(corpsEtape(YAML, "prepa"), {
           RUNNER_TEMP: agent,
           RAPPORT_FICHIER: path.join(agent, "rapport.json"),
           GITHUB_OUTPUT: sortie,
           GITHUB_WORKSPACE: agent,
           GITHUB_REPOSITORY: "exemple/inexistant",
+          EMPREINTE_CLE: empreinte,
         });
         const paquet = /^paquet_passage=(.*)$/m.exec(readFileSync(sortie, "utf8"))?.[1] ?? "";
         const code = await executer(corpsEtape(YAML, "dechiffre"), {
@@ -1325,7 +1333,13 @@ describe("Verdict E : après l'agent, aucune étape à jeton n'exécute un code 
             return null;
           }
         };
-        return { paquet, code, rapport: lire("rapport.json"), cout: lire("cout-passage") };
+        return {
+          paquet,
+          code,
+          codePrepa,
+          rapport: lire("rapport.json"),
+          cout: lire("cout-passage"),
+        };
       } finally {
         rmSync(agent, { recursive: true, force: true });
         rmSync(apres, { recursive: true, force: true });
@@ -1359,6 +1373,40 @@ describe("Verdict E : après l'agent, aucune étape à jeton n'exécute un code 
       });
       expect(r.code).toBe(0);
       expect(r.rapport).toBe("");
+    });
+
+    it("clé de transport remplacée par l'agent (valeur connue) : rien ne part en sortie de job", async () => {
+      // Sans contrôle, l'agent choisit la clé, et le paquet affiché dans l'env: du job « apres » (journal
+      // PUBLIC) devient lisible par tous.
+      const r = await transporter({
+        fabriquer: (f) => writeFileSync(f, '{"fuite":"c.l.e.B"}'),
+        cleAgent: "connue-de-tous\n",
+      });
+      expect(r.codePrepa).not.toBe(0);
+      expect(r.paquet).toBe("");
+      expect(r.rapport).toBeNull();
+    });
+
+    it("paquet chiffré trop long pour une variable d'environnement : refusé dès la préparation", async () => {
+      // Linux refuse de lancer un processus dont UNE variable dépasse 128 Kio (E2BIG) : l'étape qui lit le
+      // paquet dans env: ne démarrerait même pas.
+      const r = await transporter({
+        fabriquer: (f) =>
+          writeFileSync(
+            f,
+            execFileSync("head", ["-c", "150000", "/dev/urandom"]).toString("base64"),
+          ),
+      });
+      expect(r.codePrepa).not.toBe(0);
+      expect(r.paquet).toBe("");
+    });
+
+    it("le paquet des branches passe par la même borne (plus de limite à 450 Ko)", () => {
+      const p = corpsEtape(YAML, "prepa");
+      expect(p).not.toMatch(/450000/);
+      expect(p).toMatch(/pb="\$\(borner < /);
+      expect(p).toMatch(/\| borner\)"; then/);
+      expect(p).toMatch(/\[ "\$\{#p\}" -le 120000 \]/);
     });
 
     async function passageDeuxComptes(agir: string) {

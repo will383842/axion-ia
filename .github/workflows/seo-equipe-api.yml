@@ -188,6 +188,10 @@ jobs:
           { printf '%s' "$SEO_EQUIPE_JETON"; printf ':seo-equipe-transport:%s' "$GITHUB_RUN_ID"; } |
             sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/cle-transport"
           chmod 600 "$RUNNER_TEMP/cle-transport"
+          # L'agent peut aussi la REMPLACER par une clé connue de tous : le paquet affiché dans l'env: du job
+          # « apres » deviendrait lisible. Son empreinte (qui ne rend ni la clé ni le jeton) est gardée en
+          # sortie d'étape, hors de sa portée, et recontrôlée par l'étape de préparation.
+          echo "empreinte_cle=$(sha256sum < "$RUNNER_TEMP/cle-transport" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "Dossier lu : oui."
 
       - name: Tester les clés API autorisées avant toute dépense (ordre de la liste)
@@ -405,17 +409,27 @@ jobs:
         if: always() && steps.passage.outcome != 'skipped' && steps.cles.outputs.etat == 'ok'
         env:
           RAPPORT_FICHIER: ${{ runner.temp }}/rapport.json
+          EMPREINTE_CLE: ${{ steps.dossier.outputs.empreinte_cle }}
         run: |
-          export PATH=/usr/sbin:/usr/bin:/sbin:/bin GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+          export PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/nonexistent GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
           cle="$RUNNER_TEMP/cle-transport"
           chiffrer() { openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -md sha256 -salt -pass file:"$cle" -base64 -A; }
+          # Le paquet est lu par « apres » et « pousser » dans UNE variable d'environnement : Linux refuse de lancer
+          # un processus dont une variable dépasse 128 Kio (E2BIG). Au-delà de 120 000 caractères, rien ne part.
+          borner() { local p; p="$(chiffrer)" || return 1; [ "${#p}" -le 120000 ] || return 1; printf '%s' "$p"; }
           rm -f "$RUNNER_TEMP/dossier-resume.json"
           if [ -L "$cle" ] || [ ! -f "$cle" ]; then echo "::error::Clé de transport absente : rien à transmettre."; exit 1; fi
+          # Clé remplacée par l'agent (valeur qu'il connaît, donc publiable) : rien ne part.
+          if ! [[ "$EMPREINTE_CLE" =~ ^[0-9a-f]{64}$ ]] || [ "$(sha256sum < "$cle" | cut -d' ' -f1)" != "$EMPREINTE_CLE" ]; then
+            rm -f "$cle"; echo "::error::Clé de transport modifiée pendant le passage : rien n'est transmis."; exit 1
+          fi
           # 1. Rapport (copié seulement si fichier régulier, borné) et coût, contrôlés de nouveau par « apres ».
           dp="$RUNNER_TEMP/passage-a-chiffrer"; rm -rf "$dp"; mkdir -p "$dp"; : > "$dp/rapport.json"
           if [ -f "$RAPPORT_FICHIER" ] && [ ! -L "$RAPPORT_FICHIER" ]; then head -c 200001 "$RAPPORT_FICHIER" > "$dp/rapport.json"; fi
           head -c 40 "$RUNNER_TEMP/cout-passage" > "$dp/cout-passage" 2>/dev/null || : > "$dp/cout-passage"
-          paquet="$(tar -czf - -C "$dp" rapport.json cout-passage | chiffrer)"
+          if ! paquet="$(tar -czf - -C "$dp" rapport.json cout-passage | borner)"; then
+            rm -rf "$dp" "$RAPPORT_FICHIER" "$cle"; echo "::error::Paquet du passage trop gros une fois chiffré : rien n'est transmis."; exit 1
+          fi
           rm -rf "$dp" "$RAPPORT_FICHIER"
           echo "paquet_passage=$paquet" >> "$GITHUB_OUTPUT"
           # 2. Branches seo-equipe/* (paquet git), relues par le job « pousser ».
@@ -430,11 +444,11 @@ jobs:
           if ! git -C "$nu" bundle create "$sortie/branches.bundle" "${refs[@]}" ^refs/heads/main >/dev/null 2>&1; then
             echo "Aucun commit nouveau sur les branches seo-equipe/* : rien à pousser."; rm -f "$cle"; exit 0
           fi
-          # Une sortie de job est bornée (1 Mo pour tout le job) : au-delà, rien n'est poussé.
-          if [ "$(wc -c < "$sortie/branches.bundle")" -gt 450000 ]; then
-            rm -f "$cle"; echo "::error::Paquet des branches trop gros (plus de 450 Ko) : aucune poussée."; exit 1
+          # Borne de borner() (variable d'environnement de « pousser ») : au-delà, rien n'est poussé.
+          if ! pb="$(borner < "$sortie/branches.bundle")"; then
+            rm -rf "$nu" "$sortie" "$cle"; echo "::error::Paquet des branches trop gros une fois chiffré (environ 90 Ko au plus) : aucune poussée."; exit 1
           fi
-          echo "paquet_branches=$(chiffrer < "$sortie/branches.bundle")" >> "$GITHUB_OUTPUT"
+          echo "paquet_branches=$pb" >> "$GITHUB_OUTPUT"
           rm -rf "$nu" "$sortie" "$cle"
           echo "a_pousser=true" >> "$GITHUB_OUTPUT"
           echo "Branches candidates à la poussée : $nb (contrôlées par le job « pousser »)."
