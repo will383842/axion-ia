@@ -33,7 +33,8 @@ export type CleDomaine =
   | "depenses"
   | "inventaire"
   | "ecarts"
-  | "depenses-equipe";
+  | "depenses-equipe"
+  | "valeurs";
 
 export interface FeuSante {
   readonly cle: CleDomaine;

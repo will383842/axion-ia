@@ -268,8 +268,15 @@ async function lireAvisAffiches(d: DepsAlertes): Promise<boolean | undefined> {
   }
 }
 
-/** Alertes de valeur ; chaque lecture isolée : illisible ou table absente = aucune alerte de ce détecteur. */
-export async function collecterAlertesValeur(d: DepsAlertes, maintenant: Date): Promise<Alerte[]> {
+/**
+ * Alertes de valeur ; chaque lecture isolée : illisible ou table absente = aucune alerte de ce détecteur.
+ * `null` = au moins une lecture illisible ET aucune alerte : « je ne sais pas », jamais un relevé vide
+ * (qui passerait le feu « Valeurs » au vert faute de lecture).
+ */
+export async function collecterAlertesValeur(
+  d: DepsAlertes,
+  maintenant: Date,
+): Promise<Alerte[] | null> {
   const jours = (n: number): Date => new Date(maintenant.getTime() - n * 86_400_000);
   const [deploiements, motifs, urls404, clics] = await Promise.all([
     lireDeploiementsEntre(d.prisma, jours(30), maintenant),
@@ -290,7 +297,8 @@ export async function collecterAlertesValeur(d: DepsAlertes, maintenant: Date): 
       const adresses = l.flatMap((x) =>
         x.csvLe && x.csvLe.getTime() === dernierExport.getTime() ? [x.adresse] : [],
       );
-      return { adresses, contexte: { avisAffiches: await lireAvisAffiches(d) } };
+      const avisAffiches = await lireAvisAffiches(d);
+      return { adresses, contexte: avisAffiches === undefined ? {} : { avisAffiches } };
     }),
     sans<ClicsGabaritJour[] | null>(() =>
       lireClicsGoogleParTypePageEtJour(d.prisma, {
@@ -302,7 +310,7 @@ export async function collecterAlertesValeur(d: DepsAlertes, maintenant: Date): 
   const intervalle = intervalleSha(
     deploiements.illisible ? null : deploiements.lignes.slice(-2).map((x) => x.sha),
   );
-  return [
+  const alertes = [
     ...alertesMotifExclusion(motifs, intervalle),
     ...alertes404Hausse(
       motifs && urls404 ? { ...urls404, serie: motifs.filter((m) => m.motif === MOTIF_404) } : null,
@@ -310,6 +318,8 @@ export async function collecterAlertesValeur(d: DepsAlertes, maintenant: Date): 
     ),
     ...alertesBaisseGabarit(clics, maintenant, intervalle),
   ];
+  const incomplete = motifs === null || urls404 === null || clics === null;
+  return incomplete && alertes.length === 0 ? null : alertes;
 }
 
 async function enregistrerAlertesValeur(

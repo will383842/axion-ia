@@ -94,12 +94,21 @@ describe("alertes404Hausse", () => {
       ),
       ...Array.from({ length: 20 }, (_, i) => `https://axion-ia.com/fr/avis/avis-invente-${i}`),
     ];
-    // Brut : 12 → 52 (+333 %). Hors 40 voulues : 0 → 12, sous le plancher.
+    // Brut : 12 → 52 (+333 %). Hors 40 voulues au jour J : 12 → 12, aucune hausse.
     expect(alertes404Hausse(entree(12, 52, voulues, false))).toEqual([]);
     // Avis AFFICHÉS : les 404 d'avis ne sont plus voulues (seules les 20 de galerie sont retirées).
-    expect(alertes404Hausse(entree(32, 52, voulues, true))).toHaveLength(1);
+    expect(alertes404Hausse(entree(12, 52, voulues, true))).toHaveLength(1);
     // Sans le registre, la même série alerte.
     expect(alertes404Hausse(entree(12, 52))).toHaveLength(1);
+  });
+  it("une vague NOUVELLE de 404 voulues n'alerte pas (retirées du jour J seulement)", () => {
+    // 100 vraies 404 stables ; 50 pages d'avis masquées cette semaine. Retirer les 50 aussi de J-7
+    // (100 → 50) ferait une fausse hausse de +100 %.
+    const avis = Array.from(
+      { length: 50 },
+      (_, i) => `https://axion-ia.com/fr/avis/avis-invente-${i}`,
+    );
+    expect(alertes404Hausse(entree(100, 150, avis, false))).toEqual([]);
   });
   it("source illisible ou sans point de comparaison : rien", () => {
     expect(alertes404Hausse(null)).toEqual([]);
@@ -207,10 +216,11 @@ describe("collecterAlertesValeur (branchement des lectures)", () => {
     );
   };
   it("avis masqués : les 404 d'avis du dernier export sont voulues, aucune alerte", async () => {
-    expect((await collecter(false)).map((a) => a.cle)).toEqual([]);
+    // Lu en entier et sans alerte : une liste vide (feu vert), pas `null`.
+    expect(await collecter(false)).toEqual([]);
   });
   it("avis affichés : la hausse des 404 alerte, avec « SHA a..b »", async () => {
-    const a = await collecter(true);
+    const a = (await collecter(true)) ?? [];
     expect(a.map((x) => x.cle)).toEqual(["valeur-404"]);
     expect(a[0]!.quoi).toContain("SHA aaaaaaa..bbbbbbb");
   });

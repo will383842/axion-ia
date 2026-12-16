@@ -101,7 +101,10 @@ export interface Entree404 {
  * 404 en hausse de plus de 30 % sur 7 jours (dernier jour relevé contre 7 jours avant), hors 404
  * voulues (registre P-ia-8). Une SÉRIE datée, jamais la date du dernier relevé par adresse : une
  * adresse revue chaque jour ne doit pas « quitter » la semaine d'avant. Le nombre de 404 voulues du
- * dernier export est retiré des deux points (planché à 0) : une vague de 404 voulues n'alerte pas.
+ * dernier export est retiré du jour J SEULEMENT : on ignore combien l'étaient sept jours avant (la
+ * table ne garde que le dernier export), et les retirer aussi de J-7 ferait d'une vague NOUVELLE de
+ * 404 voulues une fausse hausse. Prudent : une hausse réelle masquée par un stock stable de 404
+ * voulues peut passer inaperçue ; une vague de 404 voulues n'alerte jamais.
  */
 export function alertes404Hausse(e: Entree404 | null, intervalle = ""): Alerte[] {
   if (!e || e.serie.length === 0) return [];
@@ -118,7 +121,7 @@ export function alertes404Hausse(e: Entree404 | null, intervalle = ""): Alerte[]
   if (brutCourant === null || brutPrecedent === null) return [];
   const voulues = e.adresses.filter((a) => classer404(a, e.contexte).voulue).length;
   const courant = Math.max(0, brutCourant - voulues);
-  const precedent = Math.max(0, brutPrecedent - voulues);
+  const precedent = brutPrecedent;
   if (precedent < PLANCHER_404) return [];
   if (courant <= precedent * (1 + SEUIL_HAUSSE_404)) return [];
   return [
