@@ -271,10 +271,19 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // interrogée en second pour récupérer un `updatedAt` réel quand la Q/R en
     // a un ; sinon on retombe sur la date de révision éditoriale.
     const { getFaqBySlug, isFaqItemIndexable } = await import("@/lib/knowledge/readers");
+    const { LectureBaseIndisponibleError } = await import("@/lib/knowledge/lecture-indisponible");
     const entry = await getFaqBySlug(slug);
     if (!entry) return null;
 
-    const dbRow = await prisma.fAQ.findFirst({ where: { slug }, select: { updatedAt: true } });
+    // Panne ≠ absent, comme `getFaqBySlug` : la lecture de la date ne se
+    // dégrade pas en date de repli, elle lève l'erreur typée (503 non caché).
+    let dbRow: { updatedAt: Date } | null;
+    try {
+      dbRow = await prisma.fAQ.findFirst({ where: { slug }, select: { updatedAt: true } });
+    } catch (err) {
+      console.error("[faq] lecture indisponible", slug, err);
+      throw new LectureBaseIndisponibleError("faq", err);
+    }
     return {
       title: entry.questionFr,
       excerpt: null,
