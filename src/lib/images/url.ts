@@ -27,16 +27,21 @@ const signer = (cle: string, role: string, d: string, v: string): string =>
 const encoder = (donnees: unknown): string =>
   Buffer.from(JSON.stringify(donnees ?? {}), "utf8").toString("base64url");
 
+/** Paramètres signés (`d`, `v`, `s`) d'un rôle et de ses données ; `null` sans clé de signature. */
+export function parametresSignes<R extends Role>(
+  role: R,
+  donnees: DonneesEntree<R>,
+): URLSearchParams | null {
+  const cle = lireCle();
+  if (!cle) return null;
+  const d = encoder(donnees);
+  return new URLSearchParams({ d, v: IMAGES_VERSION, s: signer(cle, role, d, IMAGES_VERSION) });
+}
+
 /** URL (relative) de l'image d'un rôle. Sans clé de signature : carte « marque » neutre. */
 export function urlImage<R extends Role>(role: R, donnees: DonneesEntree<R>): string {
-  const cle = lireCle();
-  if (!cle) return `${CHEMIN_IMAGES}/marque?v=${IMAGES_VERSION}`;
-  const d = encoder(donnees);
-  const params = new URLSearchParams({
-    d,
-    v: IMAGES_VERSION,
-    s: signer(cle, role, d, IMAGES_VERSION),
-  });
+  const params = parametresSignes(role, donnees);
+  if (!params) return `${CHEMIN_IMAGES}/marque?v=${IMAGES_VERSION}`;
   return `${CHEMIN_IMAGES}/${role}?${params.toString()}`;
 }
 
