@@ -216,8 +216,10 @@ export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeReso
       select: { slug: true },
     });
     if (publie) return publie;
-    // Une page provisoire dont l'adresse a changé (ville retirée, D4) redirige aussi vers l'adresse courante.
-    return prisma.teamMember.findFirst({
+    // Une page provisoire dont l'adresse a changé (ville retirée, D4) redirige aussi vers l'adresse courante,
+    // seulement si cette page est visible (interrupteur allumé, accord en cours, dossier signé, < 90 jours) :
+    // sinon la redirection dévoilerait la nouvelle adresse (prénom, lieu) d'une page éteinte ou retirée.
+    const provisoireDeplacee = await prisma.teamMember.findFirst({
       where: {
         previousSlugs: { has: slug },
         provisoireEnLigneAt: { not: null },
@@ -226,6 +228,8 @@ export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeReso
       },
       select: { slug: true },
     });
+    if (!provisoireDeplacee) return null;
+    return (await lireFicheProvisoire(provisoireDeplacee.slug)) ? provisoireDeplacee : null;
   });
   if (actuel) return { type: "deplace", slug: actuel.slug };
   const profil = await lireAuteur(slug);
