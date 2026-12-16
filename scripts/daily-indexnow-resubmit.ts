@@ -63,11 +63,13 @@ export function alerteRefusMicrosoft(
     ? `accepté par ${result.accepted}`
     : "aucun point d'accès n'a accepté";
   const refusBing = refus403.some((e) => e.endpoint === ENDPOINT_BING);
-  // Bing direct accepte : on ne dit JAMAIS que Bing refuse, seul l'agrégateur refuse.
-  const message =
-    !refusBing && result.accepted === ENDPOINT_BING
+  // Bing / Copilot ne sont nommés que si le point Bing direct a vraiment répondu 403.
+  // Sinon seul l'agrégateur a refusé : on ne dit jamais que Bing refuse.
+  const message = refusBing
+    ? `Microsoft (Bing, Copilot) refuse la soumission IndexNow de ${nbUrls} URLs — ${detail} ; ${repli}.`
+    : result.accepted === ENDPOINT_BING
       ? `L'agrégateur IndexNow refuse la soumission de ${nbUrls} URLs, Bing direct accepte — ${detail} ; ${repli}.`
-      : `Microsoft (Bing, Copilot) refuse la soumission IndexNow de ${nbUrls} URLs — ${detail} ; ${repli}.`;
+      : `L'agrégateur IndexNow refuse la soumission de ${nbUrls} URLs (Bing direct n'a pas répondu 403) — ${detail} ; ${repli}.`;
   return gha
     ? `::warning title=IndexNow Microsoft refuse::${message}`
     : `[daily-indexnow-resubmit] ${message}`;

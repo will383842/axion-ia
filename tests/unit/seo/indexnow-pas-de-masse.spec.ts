@@ -1,5 +1,5 @@
 /**
- * Garde-fou — IndexNow ne re-soumet pas le sitemap en masse (constat Bing Webmaster du 07/12/2026).
+ * Garde-fou — IndexNow ne re-soumet pas le sitemap en masse.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
