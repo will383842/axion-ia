@@ -288,7 +288,19 @@ jobs:
               kill -9 "$p" 2>/dev/null || true
             done
           }
-          trap tuer_residus EXIT
+          # Read/Edit/Write tournent HORS bac à sable : l'agent peut trouver les fichiers de commandes de CETTE
+          # étape dans $RUNNER_TEMP/_runner_file_commands. Une ligne dans GITHUB_PATH (faux curl) ou GITHUB_ENV
+          # (BASH_ENV) s'exécuterait dans « Poster le rapport », qui tient SEO_EQUIPE_JETON. Cette étape n'y écrit
+          # rien : ils sont vidés en sortie, après la mort des résidus ; le résumé est vidé puis réécrit.
+          purger_commandes() {
+            tuer_residus
+            local c
+            for c in "$GITHUB_ENV" "$GITHUB_PATH" "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"; do
+              [ -n "$c" ] && : > "$c"
+            done
+            echo "### Passage terminé (coût transmis au serveur seulement)" >> "$GITHUB_STEP_SUMMARY"
+          }
+          trap purger_commandes EXIT
           for i in "${!liste[@]}"; do
             X="${liste[$i]}"
             v="ANTHROPIC_API_KEY_COMPTE_$X"
@@ -325,7 +337,6 @@ jobs:
           done
           rm -f "$RUNNER_TEMP/err.txt"
           printf '%s' "$depense" > "$RUNNER_TEMP/cout-passage"
-          echo "### Passage terminé (coût transmis au serveur seulement)" >> "$GITHUB_STEP_SUMMARY"
           [ "$reussi" = "oui" ] || { echo "::error::Aucune exécution n'a réussi."; exit 1; }
 
       # P-autonomie-3 : les branches de l'agent sont copiées dans un dépôt NU neuf (aucune commande git n'est lancée
