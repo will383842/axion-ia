@@ -54,7 +54,12 @@ export function PanneauChaine({ donnees }: { donnees: PanneauJob }): React.React
       {p.refus.etat === "indisponible" ? (
         <p className="admin-meta-block">Refus indisponibles : {p.refus.raison}</p>
       ) : p.refus.valeur.length > 0 ? (
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Refus de la chaîne éditoriale"
+        >
           <table className="admin-table">
             <thead>
               <tr>
