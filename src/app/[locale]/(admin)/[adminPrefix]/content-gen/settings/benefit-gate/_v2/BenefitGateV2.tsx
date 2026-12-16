@@ -94,7 +94,12 @@ export function BenefitGateV2({ config }: Props): React.ReactElement {
         <h2 className="mb-2 text-sm font-semibold">
           Niveau d&apos;exigence appliqué à chaque type de contenu
         </h2>
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau des seuils de bénéfice 1"
+        >
           <table className="admin-table">
             <thead>
               <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
@@ -124,7 +129,12 @@ export function BenefitGateV2({ config }: Props): React.ReactElement {
 
       <AdminCard>
         <h2 className="mb-2 text-sm font-semibold">Seuils appliqués par niveau d&apos;exigence</h2>
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau des seuils de bénéfice 2"
+        >
           <table className="admin-table">
             <thead>
               <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
