@@ -2,9 +2,19 @@
 // compteur ne servent qu'à le faire savoir. Alerte et compteur sont sous JSONLD_VALIDATEUR_ENABLED
 // (lecture brute de process.env, défaut coupé), la suppression du JSON-LD, elle, est inconditionnelle.
 import { prisma } from "@/lib/prisma";
-import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freelance";
-import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/interrupteurs-lecture";
 import type { JobOffer } from "../../../prisma/generated/client";
+
+/** Champs lus par le compteur ; la lecture « mission freelance » (domaine Qualiopi) est injectée. */
+export type OffreLue = {
+  workMode: JobOffer["workMode"];
+  city: string | null;
+  jobLocations: unknown;
+  slug: string;
+  titleFr: string;
+  employmentType: JobOffer["employmentType"];
+  secondaryEmploymentType: JobOffer["secondaryEmploymentType"];
+  natureCollaboration: JobOffer["natureCollaboration"];
+};
 
 type OffreLieu = Pick<JobOffer, "workMode" | "city" | "jobLocations">;
 
@@ -29,22 +39,6 @@ export function offreAUnLieu(
   return Boolean(offer.city);
 }
 
-/** L'offre est-elle lue comme une mission freelance (même décision que la page) ? Repli : non. */
-export async function offreEstMissionFreelance(
-  offer: Parameters<typeof modeFormateurFreelance>[0]["offre"],
-): Promise<boolean> {
-  try {
-    const e = await lireEtatsEntree();
-    return modeFormateurFreelance({
-      formulaireAllume: e.formulaire_freelance,
-      natureLue: e.nature_offre,
-      offre: offer,
-    });
-  } catch {
-    return false;
-  }
-}
-
 export function isJsonLdValidateurEnabled(): boolean {
   return process.env.JSONLD_VALIDATEUR_ENABLED === "true";
 }
@@ -62,7 +56,9 @@ export function alerterOffreSansLieu(offer: Pick<JobOffer, "slug">): void {
  * n'émettent plus de JobPosting. `null` si le drapeau est coupé. Le filtre sur `jobLocations` (JSON)
  * se fait en JS, pas en SQL.
  */
-export async function compterOffresSansLieu(): Promise<number | null> {
+export async function compterOffresSansLieu(
+  estMissionFreelance: (offer: OffreLue) => Promise<boolean> = async () => false,
+): Promise<number | null> {
   if (!isJsonLdValidateurEnabled()) return null;
   const rows = await prisma.jobOffer.findMany({
     where: {
@@ -89,7 +85,7 @@ export async function compterOffresSansLieu(): Promise<number | null> {
       continue;
     }
     // Peut-être un lieu seulement via `jobLocations` : une mission freelance ne l'utilise pas.
-    if (!offreAUnLieu(r, { formateurFreelance: true }) && (await offreEstMissionFreelance(r))) n++;
+    if (!offreAUnLieu(r, { formateurFreelance: true }) && (await estMissionFreelance(r))) n++;
   }
   console.warn(`[jsonld-validateur] offres publiées sans lieu : ${n}`);
   return n;

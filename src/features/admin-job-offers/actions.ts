@@ -7,11 +7,8 @@
 
 import { z } from "zod";
 import { revalidatePath, revalidateTag } from "next/cache";
-import {
-  compterOffresSansLieu,
-  offreAUnLieu,
-  offreEstMissionFreelance,
-} from "@/lib/seo/offres-sans-lieu";
+import { compterOffresSansLieu, offreAUnLieu } from "@/lib/seo/offres-sans-lieu";
+import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freelance";
 import { auth } from "@/auth";
 import { peutConsulter, peutGererLesOffres, estSuperAdmin } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
@@ -28,6 +25,26 @@ import {
 } from "@/lib/careers/formateur-freelance";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/interrupteurs-lecture";
 import { CAREER_CATEGORY_SLUGS } from "@/content/careers/categories";
+
+/**
+ * L'offre est-elle lue comme une mission freelance (même décision que la page) ? Repli : non.
+ * Ici et non dans `src/lib/seo` : la lecture des interrupteurs relève du domaine Qualiopi, que ce
+ * fichier consomme déjà (cloisonnement, `qualiopi:isolation-check`).
+ */
+async function offreEstMissionFreelance(
+  offer: Parameters<typeof modeFormateurFreelance>[0]["offre"],
+): Promise<boolean> {
+  try {
+    const e = await lireEtatsEntree();
+    return modeFormateurFreelance({
+      formulaireAllume: e.formulaire_freelance,
+      natureLue: e.nature_offre,
+      offre: offer,
+    });
+  } catch {
+    return false;
+  }
+}
 import type {
   JobCategory,
   JobWorkMode,
@@ -470,7 +487,7 @@ export async function upsertJobOfferAction(
     if (existing?.slug && existing.slug !== d.slug) {
       revalidatePath(`/fr/carrieres/${existing.slug}`);
     }
-    await compterOffresSansLieu().catch(() => null);
+    await compterOffresSansLieu(offreEstMissionFreelance).catch(() => null);
     if (d.status === "published") {
       const freelance = await offreEstMissionFreelance(offer);
       pingOfferIndexing(
@@ -528,7 +545,7 @@ export async function archiveJobOfferAction(
   revalidatePath(adminPath("fr", "offres-emploi"));
   revalidatePath("/fr/carrieres");
   revalidateTag("admin:job-offers-stale", "default");
-  await compterOffresSansLieu().catch(() => null);
+  await compterOffresSansLieu(offreEstMissionFreelance).catch(() => null);
   if (archived?.slug) {
     revalidatePath(`/fr/carrieres/${archived.slug}`);
     pingOfferIndexing(archived.slug, "delete");
@@ -567,7 +584,7 @@ export async function setJobOfferFilledAction(
   revalidatePath("/fr/carrieres");
   revalidatePath(`/fr/carrieres/${offer.slug}`);
   revalidateTag("admin:job-offers-stale", "default");
-  await compterOffresSansLieu().catch(() => null);
+  await compterOffresSansLieu(offreEstMissionFreelance).catch(() => null);
   pingOfferIndexing(offer.slug, "delete");
   return { ok: true };
 }
@@ -778,7 +795,7 @@ export async function deleteJobOfferAction(
   revalidatePath("/fr/carrieres");
   revalidatePath(`/fr/carrieres/${offer.slug}`);
   revalidateTag("admin:job-offers-stale", "default");
-  await compterOffresSansLieu().catch(() => null);
+  await compterOffresSansLieu(offreEstMissionFreelance).catch(() => null);
   pingOfferIndexing(offer.slug, "delete");
   return { ok: true };
 }

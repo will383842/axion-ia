@@ -2,9 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const findMany = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/prisma", () => ({ prisma: { jobOffer: { findMany } } }));
-vi.mock("@/server/qualiopi/formateurs-independants/interrupteurs-lecture", () => ({
-  lireEtatsEntree: async () => ({ formulaire_freelance: true, nature_offre: true }),
-}));
 import { compterOffresSansLieu, offreAUnLieu } from "../offres-sans-lieu";
 
 describe("compterOffresSansLieu", () => {
@@ -50,7 +47,7 @@ describe("compterOffresSansLieu", () => {
         employmentType: "FULL_TIME",
       },
     ]);
-    expect(await compterOffresSansLieu()).toBe(1);
+    expect(await compterOffresSansLieu(async (o) => o.natureCollaboration === "freelance")).toBe(1);
   });
 });
 
