@@ -323,7 +323,7 @@ describe("GET /api/og/equipe/[slug]", () => {
     );
     expect(source).not.toMatch(/dynamic\s*=\s*"force-static"/);
     expect(source).toMatch(/dynamic\s*=\s*"force-dynamic"/);
-  });
+  }, 20_000); // deux rendus d’image : dépasse 5 s quand la CI est chargée
 
   it("fiche retirée ou inconnue : 404 no-store", async () => {
     m.findFirst.mockResolvedValue(null);
