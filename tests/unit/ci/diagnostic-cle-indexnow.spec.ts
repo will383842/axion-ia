@@ -116,6 +116,7 @@ esac
     GITHUB_STEP_SUMMARY: resume,
     RUNNER_TEMP: racine,
     HOME: racine,
+    NODE_ENV: "test",
   };
   const r = spawnSync("bash", ["script.sh"], { cwd: racine, encoding: "utf8", env });
   // Les commandes `::add-mask::` sont consommées par le runner GitHub, qui n'affiche jamais la valeur.
