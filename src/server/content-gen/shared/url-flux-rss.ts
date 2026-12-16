@@ -22,8 +22,10 @@ function ipv4Prive(h: string): boolean {
 
 function ipv6PriveOuMappee(h: string): boolean {
   const s = h.toLowerCase();
-  if (s === "::" || s === "::1") return true;
-  if (s.startsWith("::ffff:")) return true; // IPv4 mappée : refusée par prudence
+  // « :: », « ::1 », IPv4 mappée (::ffff:…) ou compatible (::7f00:1) : refusées par prudence.
+  if (s.startsWith("::")) return true;
+  if (s.startsWith("64:ff9b:")) return true; // NAT64 : embarque une IPv4 quelconque
+  if (/^ff[0-9a-f]{2}:/.test(s)) return true; // multidiffusion
   return /^f[cd][0-9a-f]{2}:/.test(s) || /^fe[89ab][0-9a-f]:/.test(s);
 }
 
@@ -38,7 +40,11 @@ export function motifRefusUrlFluxRss(valeur: string): string | null {
     return "Seules les adresses http:// et https:// sont acceptées.";
   }
   if (u.username || u.password) return "L'adresse ne doit pas contenir d'identifiants.";
-  const hote = u.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  // Le point final (« localhost. ») désigne le même hôte : on le retire avant de comparer.
+  const hote = u.hostname
+    .replace(/^\[|\]$/g, "")
+    .replace(/\.+$/, "")
+    .toLowerCase();
   if (!hote) return "Adresse invalide.";
   const interne =
     hote === "localhost" ||
