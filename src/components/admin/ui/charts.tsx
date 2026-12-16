@@ -133,7 +133,7 @@ export interface AdminCourbeRepere {
   debut: number;
   /** Indice du dernier point couvert (défaut : `debut`). */
   fin?: number;
-  genre: "google" | "site" | "indexation";
+  genre: "google" | "site" | "indexation" | "incident";
 }
 
 const COURBE_L = 640;
@@ -323,7 +323,13 @@ export function AdminCourbe({
                   opacity: r.genre === "google" ? 0.12 : 0.05,
                   stroke: r.genre === "google" ? "none" : "var(--color-admin-fg-soft)",
                   strokeDasharray:
-                    r.genre === "google" ? undefined : r.genre === "indexation" ? "1 3" : "4 3",
+                    r.genre === "google"
+                      ? undefined
+                      : r.genre === "indexation"
+                        ? "1 3"
+                        : r.genre === "incident"
+                          ? "2 2"
+                          : "4 3",
                   strokeWidth: 1,
                 }}
               />

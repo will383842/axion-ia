@@ -101,6 +101,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-4 b : inspection hors liste (400 par jour, quota partagé), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.
   "inspection-hors-liste",
+  // G2-1 : veille des incidents Google (fil public, sans clé), À LA FIN (un ancien worker l'ignore :
+  // tâche inconnue). Éteinte par `SEO_VEILLE_GOOGLE_ENABLED`.
+  "veille-google",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -563,6 +566,18 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), arrêt ${b.arret}`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "veille-google") {
+      // Interrupteur propre `SEO_VEILLE_GOOGLE_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { tacheVeilleGoogle } = await import("@/server/seo-pilotage/incidents-google");
+      const b = await tacheVeilleGoogle({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] veille-google sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Un nombre seulement.
+      console.log(`[seo-pilotage-worker] veille-google (${mode}) : ${b.incidents} incident(s)`);
       return { issue: "fait", tache };
     }
     if (tache === "controle-images") {
