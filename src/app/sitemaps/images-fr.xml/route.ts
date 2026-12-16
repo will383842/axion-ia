@@ -23,6 +23,11 @@
 
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 
 import {
@@ -114,9 +119,10 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
-    // P2021 (table absente bootstrap) — fail-soft XML vide
-    return [];
+  } catch (err) {
+    // Panne ≠ « aucune image » : 503 côté route.
+    if (!estPanneBase(err)) throw err;
+    throw new SitemapDbIndisponibleError("images-fr");
   }
 }
 
@@ -155,7 +161,16 @@ ${e.images
 }
 
 export async function GET(req?: Request): Promise<Response> {
-  const rows = await fetchPublishedImages();
+  let rows: Awaited<ReturnType<typeof fetchPublishedImages>>;
+  try {
+    rows = await fetchPublishedImages();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-images-fr] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
 
   const urlBlocks: string[] = [];
 

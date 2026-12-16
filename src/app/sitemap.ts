@@ -55,7 +55,7 @@ import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
 import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
-import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
+import { SitemapDbIndisponibleError, estPanneBase } from "@/lib/seo/sitemap-erreur";
 // Sprint S+4-A 2026-05-18 — glossary extension (60 termes /glossaire/[slug]).
 import {
   GLOSSARY_UPDATED_ISO,
@@ -703,7 +703,9 @@ async function construireSitemap(props: {
       return filterEnIfDisabled(buildGlossarySitemap(editorialFor("glossaire")));
     case "presse":
       // `publishedAt` réel par communiqué côté builder ; défaut ici.
-      return filterEnIfDisabled(await buildPresseSitemap(editorialFor("presse")));
+      return filterEnIfDisabled(
+        await buildPresseSitemap(editorialFor("presse"), props.strict === true),
+      );
     case "implementation":
       return filterEnIfDisabled(buildImplementationSitemap(editorialFor("implementation")));
     case "implantations":
@@ -1111,11 +1113,14 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
           `(plafond ${BLOG_SITEMAP_MAX_URLS}, limite Google 50k) — planifier le chunking runtime du sitemap blog.`,
       );
     }
-  } catch {
+  } catch (err) {
     // Mode strict (Route Handler runtime) : on NE sert PAS un plan sans articles
     // en 200, la route répond 503. Mode tolérant (build SSG, stub.invalid) :
     // best-effort, la DB peut être down.
-    if (strict) throw new SitemapDbIndisponibleError("blog");
+    if (strict) {
+      if (estPanneBase(err)) throw new SitemapDbIndisponibleError("blog");
+      throw err;
+    }
     dbArticles = [];
   }
 
@@ -1501,7 +1506,7 @@ function buildGlossarySitemap(_now: Date): MetadataRoute.Sitemap {
  * canoniques typés `lancement-plateforme-axion-ia-2026` non traduits — la
  * traduction est dans le titre + body, pas l'URL).
  */
-async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
+async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataRoute.Sitemap> {
   // DB-driven (même source que la page). Slug par locale via la translation
   // correspondante (FR canonique requis, EN miroir si présent + EN activé).
   // try/catch défensif : une table absente / DB down ne doit jamais casser le
@@ -1523,7 +1528,12 @@ async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
         translations: { select: { locale: true, slug: true, body: true } },
       },
     });
-  } catch {
+  } catch (err) {
+    // Mode strict (route runtime) : panne ≠ « aucun communiqué » → 503, pas un plan vide.
+    if (strict) {
+      if (estPanneBase(err)) throw new SitemapDbIndisponibleError("presse");
+      throw err;
+    }
     rows = [];
   }
 

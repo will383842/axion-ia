@@ -99,6 +99,25 @@ describe("listKnowledgeSitemapEntries · clause WHERE anti-fuite", () => {
     );
   });
 
+  it("pannes P2024 et PrismaClientInitializationError (sans code) : reconnues via la vraie estPanneBase", async () => {
+    const pannes = [
+      Object.assign(new Error("pool épuisé"), { code: "P2024" }),
+      Object.assign(new Error("init"), { name: "PrismaClientInitializationError" }),
+    ];
+    for (const panne of pannes) {
+      findManyMock.mockRejectedValue(panne);
+      await expect(listKnowledgeSitemapEntries()).resolves.toEqual([]);
+      await expect(listKnowledgeSitemapEntries(new Map(), { strict: true })).rejects.toBeInstanceOf(
+        SitemapDbIndisponibleError,
+      );
+    }
+  });
+
+  it("erreur ordinaire (bug de code) : remonte telle quelle", async () => {
+    findManyMock.mockRejectedValue(new Error("boom"));
+    await expect(listKnowledgeSitemapEntries()).rejects.toThrow("boom");
+  });
+
   it("émet une entrée publique avec son URL FR canonique", async () => {
     findManyMock.mockResolvedValue([entry()]);
     const out = await listKnowledgeSitemapEntries();

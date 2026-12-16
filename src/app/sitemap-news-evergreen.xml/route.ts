@@ -31,6 +31,11 @@
 
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 
@@ -71,9 +76,11 @@ async function fetchRecentNews(): Promise<Row[]> {
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
     });
-  } catch {
-    // P2021 (table absente bootstrap) / hoquet DB — fail-soft XML vide valide.
-    return [];
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
+    // Panne (table absente, base injoignable) ≠ « aucune actu » : 503 côté route,
+    // et l'index (qui appelle la même fonction) répond 503 lui aussi.
+    throw new SitemapDbIndisponibleError("news-evergreen");
   }
 }
 
@@ -99,7 +106,16 @@ export async function listEvergreenNewsEntries(): Promise<Array<{ loc: string; l
 }
 
 export async function GET(req?: Request): Promise<Response> {
-  const entries = await listEvergreenNewsEntries();
+  let entries: Awaited<ReturnType<typeof listEvergreenNewsEntries>>;
+  try {
+    entries = await listEvergreenNewsEntries();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-news-evergreen] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
   const urlBlocks = entries.map(
     ({ loc, lastmod }) =>
       `  <url>

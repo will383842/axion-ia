@@ -12,6 +12,11 @@
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SLUGS_OFFRES_REDIRIGEES } from "@/lib/careers/job-offers";
 import type { JobOffer } from "../../../prisma/generated/client";
 import { careerImage } from "@/content/careers/careers-images";
@@ -46,10 +51,14 @@ export async function GET(req?: Request): Promise<Response> {
       },
     });
   } catch (err) {
-    // Fail-soft (build stub / hoquet DB) mais OBSERVABLE : on LOG au lieu d'avaler
-    // silencieusement — un sitemap vide passé inaperçu = offres invisibles pour Google.
+    // Panne ≠ « aucune offre » : 503 + Retry-After + no-store, jamais un plan vide en 200.
+    // (Au build stub, le Proxy Prisma rend [] sans lever : plan vide valide.)
+    if (!estPanneBase(err)) throw err;
     console.error("[sitemap-carrieres] jobOffer.findMany a échoué:", err);
-    rows = [];
+    console.error(
+      `[sitemap-carrieres] ${new SitemapDbIndisponibleError("carrieres").message} — réponse 503`,
+    );
+    return reponseSitemap503();
   }
   // Même règle que la page (ouverte, tier 1, sans redirection, non expirée). Un vivier reste
   // en ligne, 200 et indexable : il garde son URL au plan (seul le JobPosting est retiré).
