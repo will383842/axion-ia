@@ -115,4 +115,21 @@ describe("V5-4 : jamais de noindex sur un article déjà publié", () => {
     expect(bloc).toMatch(/tierServi === "tier_1_indexable"/);
     expect(src).not.toMatch(/if \(indexationTier === "tier_1_indexable"\) \{\s*try \{/);
   });
+  it("le rafraîchissement ne recopie pas une note sous le seuil sur une note stockée au-dessus", () => {
+    const src = readFileSync("src/server/queue/workers/content-publish-worker.ts", "utf8");
+    const maj = src.slice(
+      src.indexOf("await tx.article.update({"),
+      src.indexOf(": await tx.article.create({"),
+    );
+    expect(maj).toMatch(/refreshNoteStockee\s*>=\s*BLOG_SITEMAP_MIN_QUALITY_SCORE/);
+    expect(maj).toMatch(/cgJob\.qualityScore\s*<\s*BLOG_SITEMAP_MIN_QUALITY_SCORE/);
+    expect(src).toMatch(
+      /article\.findUnique\(\{\s*where: \{ id: refreshArticleId \},\s*select: \{ qualityScore: true \}/,
+    );
+  });
+  it("les effets post-publication reçoivent le tier STOCKÉ de l'article, pas le tier calculé à la naissance", () => {
+    const src = readFileSync("src/server/queue/workers/content-publish-worker.ts", "utf8");
+    expect(src).toMatch(/effetsPostPublication\(article, article\.indexationTier, slugCandidate\)/);
+    expect(src).not.toMatch(/effetsPostPublication\(article, indexationTier, slugCandidate\)/);
+  });
 });

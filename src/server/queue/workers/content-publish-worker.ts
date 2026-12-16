@@ -95,6 +95,7 @@ import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-l
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
 import {
   BARRIERE_RESSEMBLANCE_MAX,
+  BLOG_SITEMAP_MIN_QUALITY_SCORE,
   tierEffectifArticle,
   type IndexationTierDb,
 } from "@/lib/seo/indexabilite-article";
@@ -876,7 +877,13 @@ async function executePublishPipeline(
   let refreshTranslationId: string | null = null;
   let refreshPreservedSlug: string | null = null;
   let refreshExcerptExistant = false;
+  let refreshNoteStockee: number | null = null;
   if (refreshArticleId) {
+    const articleStocke = await prisma.article.findUnique({
+      where: { id: refreshArticleId },
+      select: { qualityScore: true },
+    });
+    refreshNoteStockee = articleStocke?.qualityScore ?? null;
     const existingTr = await prisma.articleTranslation.findFirst({
       where: { articleId: refreshArticleId, locale: "fr" },
       select: { id: true, slug: true, excerpt: true, metaDescription: true },
@@ -1509,7 +1516,15 @@ async function executePublishPipeline(
           where: { id: refreshArticleId },
           data: {
             ...(readingTimeMinutes !== null ? { readingTime: readingTimeMinutes } : {}),
-            ...(cgJob.qualityScore !== null ? { qualityScore: cgJob.qualityScore } : {}),
+            // V5-4 : une note sous le seuil n'écrase pas une note stockée au-dessus (l'article sortirait du plan).
+            ...(cgJob.qualityScore !== null &&
+            !(
+              refreshNoteStockee !== null &&
+              refreshNoteStockee >= BLOG_SITEMAP_MIN_QUALITY_SCORE &&
+              cgJob.qualityScore < BLOG_SITEMAP_MIN_QUALITY_SCORE
+            )
+              ? { qualityScore: cgJob.qualityScore }
+              : {}),
             ...(cgJob.seoScore !== null ? { seoScore: cgJob.seoScore } : {}),
             ...(cgJob.readabilityScore !== null
               ? { readabilityScore: cgJob.readabilityScore }
@@ -1898,7 +1913,8 @@ async function executePublishPipeline(
     );
   }
 
-  await effetsPostPublication(article, indexationTier, slugCandidate);
+  // V5-4 : le tier qui sert la page est celui STOCKÉ (un rafraîchissement ne le modifie pas).
+  await effetsPostPublication(article, article.indexationTier, slugCandidate);
 }
 
 /**
