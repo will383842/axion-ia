@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/comparaisons",
     title:
       locale === "fr"
-        ? "IA : prestataire, logiciel ou interne ? · Axion-IA.com"
+        ? "IA : prestataire, logiciel ou en interne ? · Axion-IA.com"
         : "AI comparisons · consultancy vs alternatives · Axion-IA.com",
     description:
       locale === "fr"

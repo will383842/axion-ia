@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { Container } from "./Container";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
@@ -306,7 +307,7 @@ export function Section({
               titleClasses[resolvedTone],
             )}
           >
-            {title}
+            {marqueInsecable(title)}
             {titleEm ? (
               <>
                 {/* 🔴 Espace TEXTUELLE, pas seulement visuelle (2026-08-10).
@@ -323,11 +324,11 @@ export function Section({
                   className={cn("italic", emClasses[resolvedTone])}
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {titleEm}
+                  {marqueInsecable(titleEm)}
                 </span>
               </>
             ) : null}
-            {titleTail}
+            {marqueInsecable(titleTail)}
           </TitleTag>
         ) : null}
         {description ? (

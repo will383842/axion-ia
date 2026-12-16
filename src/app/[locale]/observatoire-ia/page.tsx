@@ -258,13 +258,13 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
     creator: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA.com",
+      name: "Axion-IA",
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA.com",
+      name: "Axion-IA",
       url: SITE_URL,
     },
     ...(hasData ? { numberOfItems: total } : {}),
@@ -295,7 +295,7 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
     about: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA.com",
+      name: "Axion-IA",
       url: SITE_URL,
     },
   });

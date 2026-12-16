@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: "/sites-web-augmentes",
     title: isFr
-      ? "Chatbot IA pour site web : il répond · Axion-IA.com"
+      ? "Chatbot IA : votre site répond aux clients · Axion-IA.com"
       : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
       ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
@@ -107,7 +107,7 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
     locale: loc,
     path: "/sites-web-augmentes",
     name: isFr
-      ? "Chatbot IA pour site web : il répond · Axion-IA.com"
+      ? "Chatbot IA : votre site répond aux clients · Axion-IA.com"
       : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
       ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."
@@ -182,7 +182,7 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
     locale: loc,
     path: "/sites-web-augmentes",
     name: isFr
-      ? "Chatbot IA pour site web : il répond · Axion-IA.com"
+      ? "Chatbot IA : votre site répond aux clients · Axion-IA.com"
       : "AI-augmented websites & SaaS platforms · Axion-IA.com",
     description: isFr
       ? "Vos clients posent toujours les mêmes questions ? Un assistant IA leur répond sur votre site, à partir de vos contenus. Sans refonte de votre site actuel."

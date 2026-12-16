@@ -43,6 +43,7 @@ import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PORTEES } from "@/lib/reviews/portees";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 interface Props {
   params: Promise<{ locale: string }>;
 }
@@ -322,7 +323,7 @@ export default async function About({ params }: Props) {
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? "Axion-IA.com, start-up française " : "Operational AI "}
+                {marqueInsecable(isFr ? "Axion-IA.com, start-up française " : "Operational AI ")}
                 <span
                   className="text-terracotta italic"
                   style={{ fontFamily: "var(--font-serif)" }}

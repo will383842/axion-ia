@@ -1329,7 +1329,7 @@ const IA_POUR_LES_RH: FormationV2 = {
   accrocheFr:
     "Rendez du temps à vos RH pour ce qui compte vraiment : l'humain — simplifier le quotidien de toute la fonction",
   h1Fr: "Formation IA RH : moins de tâches répétitives",
-  metaTitleFr: "Formation IA RH : moins de répétitif · Axion-IA.com",
+  metaTitleFr: "Formation IA RH : moins de tâches répétitives · Axion-IA.com",
   metaDescriptionFr:
     "Formation IA RH (1 jour) : offres d’emploi, tri des candidatures, communication interne. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
   termesSemantiquesFr: [
@@ -3539,7 +3539,7 @@ const IA_POUR_LA_RELATION_CLIENT: FormationV2 = {
   accrocheFr:
     "Répondez plus vite, sans jamais baisser en qualité — gagner en réactivité et en qualité",
   h1Fr: "Formation IA relation client : répondre plus vite",
-  metaTitleFr: "Formation IA relation client : plus vite · Axion-IA.com",
+  metaTitleFr: "Formation IA relation client : répondre vite · Axion-IA.com",
   metaDescriptionFr:
     "Formation IA relation client (1 jour) : réponses, réclamations, synthèse des échanges. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
   termesSemantiquesFr: [
@@ -4478,7 +4478,7 @@ const IA_POUR_LE_BTP: FormationV2 = {
   accrocheFr:
     "Devis, chantiers, comptes-rendus : reprenez la main sur l'administratif — optimiser l'ensemble de son activité",
   h1Fr: "Formation IA BTP : comptes rendus de chantier",
-  metaTitleFr: "Formation IA BTP : comptes rendus chantier · Axion-IA.com",
+  metaTitleFr: "Formation IA BTP : comptes rendus de chantier · Axion-IA.com",
   metaDescriptionFr:
     "Formation IA BTP (1 jour) : CCTP, mémoire technique, comptes rendus de chantier. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
   termesSemantiquesFr: [
@@ -5376,7 +5376,7 @@ const IA_POUR_L_HOTELLERIE_RESTAURATION: FormationV2 = {
   accrocheFr:
     "Répondez à chaque client, sans y passer vos soirées — gagner en efficacité au quotidien",
   h1Fr: "Formation IA hôtellerie-restauration : vos équipes sur leurs vrais dossiers",
-  metaTitleFr: "Formation IA hôtellerie-restauration 1 j · Axion-IA.com",
+  metaTitleFr: "Formation IA hôtels et restaurants, 1 jour · Axion-IA.com",
   metaDescriptionFr:
     "Formation IA hôtellerie-restauration (1 jour) : avis clients, carte, allergènes. Vos équipes repartent avec des usages concrets. Sur devis par groupe.",
   termesSemantiquesFr: [

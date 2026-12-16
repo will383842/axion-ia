@@ -15,6 +15,7 @@
 
 import type { ReactNode } from "react";
 import { Container } from "@/components/layout/Container";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 import { HeroBadge } from "@/components/marketing/HeroBadge";
 import { ImplementationHeroSchema } from "./ImplementationHeroSchema";
 
@@ -120,12 +121,12 @@ export function ServiceHero({
           {/* Colonne gauche — h1 + description + CTAs */}
           <div className="max-w-2xl">
             <h1 className="display-editorial text-fg">
-              {title}{" "}
+              {marqueInsecable(title)}{" "}
               <span
                 className="text-terracotta mx-2 italic"
                 style={{ fontFamily: "var(--font-serif)" }}
               >
-                {titleEm}
+                {marqueInsecable(titleEm)}
               </span>
             </h1>
 

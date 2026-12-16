@@ -270,7 +270,7 @@ export default async function PressePage({ params, searchParams }: Props) {
               inLanguage: loc,
               author: {
                 "@type": "Organization",
-                name: "Axion-IA.com",
+                name: "Axion-IA",
                 "@id": `${SITE_URL}/#organization`,
               },
               // publisher.logo (ImageObject) requis par les guidelines Google
@@ -313,7 +313,7 @@ export default async function PressePage({ params, searchParams }: Props) {
     worksFor: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA.com",
+      name: "Axion-IA",
     },
   };
 

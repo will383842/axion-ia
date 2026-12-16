@@ -2,7 +2,7 @@
  * Règles de contenu des images : schémas Zod par rôle et `verifierTexte()`.
  *
  * Interdits dans TOUTE image (charte § 0, 2, 13.5) : prix et montants, pourcentages sans source,
- * logos tiers, photos de banque d'images tierce, « Axion-IA.com » seul, mots interdits, point
+ * logos tiers, photos de banque d'images tierce, « Axion-IA » seul, mots interdits, point
  * d'exclamation, compte à rebours. Un chiffre n'est admis que dans le rôle `donnees`, avec une
  * source en https.
  */
@@ -32,7 +32,7 @@ export const MOTS_IMAGE_MAX = 25;
 export const compterMots = (texte: string): number =>
   texte.trim().split(/\s+/).filter(Boolean).length;
 
-/** « Axion-IA.com » sans « .com » (espace, tiret, tiret insécable ou rien entre les deux). */
+/** « Axion-IA » sans « .com » (espace, tiret, tiret insécable ou rien entre les deux). */
 export const REGEX_MARQUE_SEULE = /Axion[-\s‑]?IA(?!\.com)/i;
 
 interface Interdit {
@@ -43,7 +43,7 @@ interface Interdit {
 }
 
 const INTERDITS: readonly Interdit[] = [
-  { motif: REGEX_MARQUE_SEULE, raison: "« Axion-IA.com » seul : toujours « Axion-IA.com »" },
+  { motif: REGEX_MARQUE_SEULE, raison: "« Axion-IA » seul : toujours « Axion-IA.com »" },
   { motif: /‑/, raison: "trait d'union insécable U+2011 (trompe la recherche)" },
   { motif: /\bapporteurs?\b/i, raison: "mot interdit : apporteur" },
   { motif: /\bind[ée]pendante?s?\b/i, raison: "mot interdit : indépendant" },

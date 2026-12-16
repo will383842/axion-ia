@@ -51,7 +51,7 @@ export async function CollaborateursProches({
       className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6"
     >
       <h2 id="collaborateurs-proches-titre" className="text-fg text-2xl font-semibold">
-        Les collaborateurs d&apos;Axion-IA.com {lieu}
+        Les collaborateurs d&apos;<span className="whitespace-nowrap">Axion-IA.com</span> {lieu}
       </h2>
       <p className="text-fg-soft mt-2 max-w-3xl text-base">{TEXTE_ENTETE}</p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

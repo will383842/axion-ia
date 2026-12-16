@@ -290,7 +290,7 @@ export function truncateMetaDescription(d: string, max = META_DESCRIPTION_MAX): 
 // présentes (title de l'article, suffixe de marque, excerpt/directAnswer).
 
 /**
- * La marque est-elle déjà dans le titre ? Reconnaît « Axion-IA.com » et « Axion IA » (espace,
+ * La marque est-elle déjà dans le titre ? Reconnaît « Axion-IA » et « Axion IA » (espace,
  * espace insécable) : vérification en ligne du 04/12/2026, point 6 (marque doublée).
  */
 function porteLaMarque(t: string): boolean {

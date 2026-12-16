@@ -3,7 +3,7 @@
  *
  * Les textes publics d'un hub (libellé public, titre, phrase, Q/R) passent la garde lexicale du chantier :
  * jamais « réseau », « apporteur », « indépendant », « freelance », « gratuit », « Aucun gain garanti »,
- * aucun prix (€), aucune ville nommée par défaut (« Grenoble »), « Axion-IA.com » sans « .com » est corrigé automatiquement en « Axion-IA.com » (jamais refusé).
+ * aucun prix (€), aucune ville nommée par défaut (« Grenoble »), « Axion-IA » sans « .com » est corrigé automatiquement en « Axion-IA.com » (jamais refusé).
  */
 import { z } from "zod";
 

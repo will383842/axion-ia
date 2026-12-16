@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "Recherche intelligente pour e-commerce · Axion-IA.com"
+      ? "Recherche intelligente pour site e-commerce · Axion-IA.com"
       : "AI semantic search for your site · Axion-IA.com",
     description: isFr
       ? "Un client tape « robe pour un mariage en été » : votre site comprend et propose les bons produits. Recherche intelligente pour votre site e-commerce."

@@ -147,7 +147,7 @@ export async function rendreImage<R extends Role>(
   });
 }
 
-/** Texte alternatif d'une image (toujours « Axion-IA.com », jamais « Axion-IA.com » seul). */
+/** Texte alternatif d'une image (toujours « Axion-IA.com », jamais « Axion-IA » seul). */
 export function altImage<R extends Role>(role: R, donnees: DonneesEntree<R>): string {
   const essai = SCHEMAS[role].safeParse(donnees ?? {});
   if (!essai.success) return ALT_NEUTRE;

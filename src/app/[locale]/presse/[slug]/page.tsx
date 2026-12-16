@@ -202,13 +202,13 @@ export default async function PressReleaseDetailPage({ params }: Props) {
     author: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA.com",
+      name: "Axion-IA",
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA.com",
+      name: "Axion-IA",
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",

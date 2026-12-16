@@ -181,7 +181,7 @@ export default async function Contact({ params }: Props) {
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA.com",
+      name: "Axion-IA",
       url: SITE_URL,
       address: {
         "@type": "PostalAddress",

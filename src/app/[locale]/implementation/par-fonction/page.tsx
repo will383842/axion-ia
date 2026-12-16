@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: locale === "fr" ? "/implementation/par-fonction" : "/implementation/by-function",
     title:
       locale === "fr"
-        ? "Automatisation IA : RH, ventes, client · Axion-IA.com"
+        ? "Automatisation IA : RH, ventes et clients · Axion-IA.com"
         : "AI automation by business function · Axion-IA.com",
     description:
       locale === "fr"
