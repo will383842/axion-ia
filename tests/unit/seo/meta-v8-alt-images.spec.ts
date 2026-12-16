@@ -77,7 +77,7 @@ describe("V8 · alt des aperçus /appel et /guide-ia", () => {
 const IMAGES_V8 = [
   "/illustrations/a-propos/valeurs",
   "/illustrations/a-propos/closing",
-  "/illustrations/home-founder-william",
+  "/illustrations/axion-ia-williams-jullin-fondateur-portrait",
   "/illustrations/secteurs/btp_immobilier",
   "/illustrations/secteurs/commerce_retail",
   "/illustrations/secteurs/sante_medecine",
@@ -151,7 +151,9 @@ describe("V8 · alt des images du manifeste", () => {
       .filter((i) => IMAGES_V8.includes(SANS_EXTENSION(i.src)))
       .map((i) => ({ path: p.path, stem: SANS_EXTENSION(i.src), alt: i.altFr })),
   ).filter(
-    (r) => !verrouillee(r.path) || !/home-founder-william|formations\/(?!fiches)/.test(r.stem),
+    (r) =>
+      !verrouillee(r.path) ||
+      !/axion-ia-williams-jullin-fondateur-portrait|formations\/(?!fiches)/.test(r.stem),
   );
 
   it("couvre les 56 images retenues", () => {
@@ -247,12 +249,20 @@ describe("V8 · l'alt rendu par les pages = l'alt du manifeste", () => {
       "/illustrations/methodologie-terrain",
     ],
     ["src/app/[locale]/stack-ia/page.tsx", "/stack-ia", "/illustrations/stack-ia-closing"],
-    ["src/app/[locale]/_accueil/contenu.ts", "/", "/illustrations/home-founder-william"],
-    ["src/app/[locale]/presse/page.tsx", "/presse", "/illustrations/home-founder-william"],
+    [
+      "src/app/[locale]/_accueil/contenu.ts",
+      "/",
+      "/illustrations/axion-ia-williams-jullin-fondateur-portrait",
+    ],
+    [
+      "src/app/[locale]/presse/page.tsx",
+      "/presse",
+      "/illustrations/axion-ia-williams-jullin-fondateur-portrait",
+    ],
     [
       "src/components/services/sites-web/SitesWebLandingPage.tsx",
       "/sites-web-augmentes",
-      "/illustrations/home-founder-william",
+      "/illustrations/axion-ia-williams-jullin-fondateur-portrait",
     ],
     [
       "src/components/services/sites-web/SitesWebLandingPage.tsx",

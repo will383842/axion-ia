@@ -31,7 +31,7 @@ describe("listing formations par secteur / métier : titres", () => {
   });
 });
 
-const FONDATEUR = "/illustrations/home-founder-william.avif";
+const FONDATEUR = "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif";
 const tous = PAGE_IMAGES_MANIFEST.flatMap((m) =>
   m.images.filter((i) => i.src === FONDATEUR).map((i) => ({ path: m.path, alt: i.altFr })),
 );

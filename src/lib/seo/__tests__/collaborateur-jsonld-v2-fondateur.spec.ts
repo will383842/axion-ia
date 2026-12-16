@@ -52,6 +52,7 @@ describe("graphe d'une fiche v2 : la carte « Qui dirige » ne dédouble pas Wil
     for (const p of personnes) expect(p.name).not.toBe(FOUNDER.fullName);
     expect(graphe.filter((n) => n["@id"] === FOUNDER_PERSON_ID)).toEqual([]);
     expect(JSON.stringify(graphe)).not.toContain("home-founder-william");
+    expect(JSON.stringify(graphe)).not.toContain("axion-ia-williams-jullin-fondateur-portrait");
     expect(JSON.stringify(graphe)).not.toContain(FOUNDER.linkedin);
   });
 });
