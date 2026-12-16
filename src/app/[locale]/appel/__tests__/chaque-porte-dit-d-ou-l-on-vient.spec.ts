@@ -39,7 +39,7 @@ function sansCommentaires(source: string): string {
 const PORTES: ReadonlyArray<readonly [string, string, string]> = [
   ["src/app/[locale]/page.tsx", "accueil-hero", "Je réserve un appel"],
   ["src/app/[locale]/page.tsx", "accueil-final", "Réserver un appel"],
-  ["src/app/[locale]/page.tsx", "accueil-mobile", "Échanger 45 min — sans engagement"],
+  ["src/app/[locale]/page.tsx", "accueil-mobile", "Échanger, sans engagement"],
   ["src/components/nav/Header.tsx", "entete", 't("cta.bookCall")'],
   ["src/components/nav/Header.tsx", "entete-mobile", 't("cta.bookCall")'],
   // Refonte en-tête/pied du 2026-11-11 : le pied du méga-menu « Nos prestations ».
