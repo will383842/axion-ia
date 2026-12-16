@@ -111,13 +111,14 @@ describe.each(LES_DEUX)("DS-27 « Ma page web » : %s", (_nom, rendre) => {
     ).toHaveLength(0);
   });
 
-  it("téléphone : la barre du bas garde quatre cases, « Ma page web » est dans l'en-tête", () => {
+  it("téléphone : la barre du bas n'a pas « Ma page web » (dans la feuille « Plus »), l'en-tête la porte", () => {
     const html = rendre();
     const bas = /<nav aria-label="Navigation de l&#x27;espace" class="bg-mocha[\s\S]*?<\/nav>/.exec(
       html,
     )?.[0] as string;
-    expect((bas.match(/<a /g) ?? []).length).toBe(4);
-    expect(bas).not.toContain("Ma page web");
+    const casesBarre = bas.replace(/<(dialog|details)[\s\S]*$/, "");
+    expect((casesBarre.match(/<a /g) ?? []).length).toBe(4);
+    expect(casesBarre).not.toContain("Ma page web");
     const entete = /<header[\s\S]*?<\/header>/.exec(html)?.[0] as string;
     expect(entete).toContain(`href="${HREF}"`);
     expect(entete).toContain('aria-label="Ma page web"');

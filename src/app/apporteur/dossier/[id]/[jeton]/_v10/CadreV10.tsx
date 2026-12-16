@@ -23,6 +23,7 @@ import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { PastilleInitiales } from "./blocs/PastilleInitiales";
 import { Icone, type NomIcone } from "./icones";
+import { PlusFeuille } from "./PlusFeuille";
 import { TEXTES_CADRE as T } from "./textes-v10/cadre";
 
 type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
@@ -61,8 +62,13 @@ const SUFFIXES: Record<Onglet, string> = {
 const TRAVAIL: readonly Onglet[] = ["accueil", "mapage", "entreprises", "commissions"];
 const OMBRE_PANNEAU =
   "shadow-[0_2px_4px_color-mix(in_srgb,var(--color-mocha)_18%,transparent),0_18px_36px_-10px_color-mix(in_srgb,var(--color-mocha)_40%,transparent)]";
-/** Barre du bas : 18 px minimum (décision de Will : espace apporteur ≥ 18 px). */
-const TEXTE_BARRE = "text-[1.125rem]";
+/**
+ * Barre du bas (P0-3, jury v5) : Manrope 600, 12 à 13 px, `nowrap`, cinq colonnes égales, lettres jamais resserrées.
+ * La police condensée de la maquette (absente d'Android et de Windows) rognait « Accueil » à 360 px.
+ */
+const TEXTE_BARRE =
+  "font-sans text-[13px] max-[374px]:text-[12px] font-semibold tracking-normal whitespace-nowrap";
+const CASE_BARRE = `flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-0.5 px-0 ${TEXTE_BARRE}`;
 
 function libelle(o: Onglet, court: boolean): string {
   if (!menuSimplifie()) return ONGLETS[o];
@@ -147,25 +153,32 @@ function LienPanneau({ o, actif, href }: { o: Onglet; actif: boolean; href: stri
   );
 }
 
-function LienBarre({ o, actif, href }: { o: Onglet; actif: boolean; href: string | null }) {
+type CaseBarre = {
+  cle: string;
+  libelle: string;
+  icone: NomIcone;
+  href: string | null;
+  actif: boolean;
+};
+
+function LienBarre({ c }: { c: CaseBarre }) {
   const contenu = (
     <>
       <span
-        className={`flex h-7 w-14 items-center justify-center rounded-full ${actif ? "bg-terracotta text-white" : ""}`}
+        className={`flex h-7 w-14 items-center justify-center rounded-full ${c.actif ? "bg-terracotta text-white" : ""}`}
       >
-        <Icone nom={ICONE[o]} taille={24} />
+        <Icone nom={c.icone} taille={24} />
       </span>
-      <span className="text-center leading-tight">{libelle(o, true)}</span>
+      <span className="text-center leading-tight">{c.libelle}</span>
     </>
   );
-  const base = `flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-0.5 ${TEXTE_BARRE} font-semibold`;
-  if (href === null)
-    return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
+  if (c.href === null)
+    return <span className={`${CASE_BARRE} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (
     <a
-      href={href}
-      aria-current={actif ? "page" : undefined}
-      className={`${base} ${actif ? "text-white" : "text-mocha-fg-muted"}`}
+      href={c.href}
+      aria-current={c.actif ? "page" : undefined}
+      className={`${CASE_BARRE} ${c.actif ? "text-white" : "text-mocha-fg-muted"}`}
     >
       {contenu}
     </a>
@@ -189,12 +202,42 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const visibles = ongletsVisibles();
   const simplifie = menuSimplifie();
   const actifMenu = simplifie ? entreeDuMenu(actif) : actif;
-  // Barre du bas : les mêmes quatre entrées qu'avant. « Ma page web » (DS-27) n'y entre pas : à 360 px,
-  // cinq cases de 72 px ne portent pas « Commissions » (90 px à 14 px) ; elle est dans l'en-tête et dans le pied.
-  const dansLeBas = simplifie
-    ? visibles.filter((o) => o !== "documents" && o !== "mapage")
-    : visibles.filter((o) => !["factures", "aide", "mapage", "supports"].includes(o));
-  const horsBarre = visibles.filter((o) => !dansLeBas.includes(o));
+  // Barre du bas (P0-3) : Accueil · Journée · Entreprises · Commissions · Plus. « Journée » mène à « Mes supports »
+  // (la fiche et l'affiche Journée IA y vivent ; aucune page propre n'existe encore). Tout le reste est dans « Plus ».
+  const casesBarre: CaseBarre[] = [];
+  const enBarre: Onglet[] = [];
+  const poser = (o: Onglet, cle: string, texte: string, icone: NomIcone, actifCase: boolean) => {
+    enBarre.push(o);
+    casesBarre.push({ cle, libelle: texte, icone, href: lien(o), actif: actifCase });
+  };
+  if (visibles.includes("accueil"))
+    poser("accueil", "accueil", T.barre.accueil, "accueil", actifMenu === "accueil");
+  if (visibles.includes("supports") && lien("supports") !== null)
+    casesBarre.push({
+      cle: "journee",
+      libelle: T.barre.journee,
+      icone: "journee",
+      href: lien("supports"),
+      actif: false,
+    });
+  if (visibles.includes("entreprises"))
+    poser(
+      "entreprises",
+      "entreprises",
+      T.barre.entreprises,
+      "entreprises",
+      actifMenu === "entreprises",
+    );
+  if (visibles.includes("commissions"))
+    poser(
+      "commissions",
+      "commissions",
+      T.barre.commissions,
+      "commissions",
+      actifMenu === "commissions",
+    );
+  const horsBarre = visibles.filter((o) => !enBarre.includes(o));
+  const plusActif = horsBarre.includes(actifMenu);
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
   const ressources = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
   const aMonCompte = visibles.includes("documents");
@@ -215,13 +258,6 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
   const depuis = moisAnnee(signeLe);
   const colonne = enConsole ? "min-h-[640px]" : "sticky top-4 h-[calc(100dvh-2rem)]";
-  const rangees =
-    dansLeBas.length >= 5
-      ? "max-[359px]:h-[calc(96px+env(safe-area-inset-bottom))] max-[359px]:grid-flow-row max-[359px]:auto-cols-auto max-[359px]:auto-rows-[48px] max-[359px]:grid-cols-3"
-      : dansLeBas.length === 4
-        ? "max-[359px]:h-[calc(96px+env(safe-area-inset-bottom))] max-[359px]:grid-flow-row max-[359px]:auto-cols-auto max-[359px]:auto-rows-[48px] max-[359px]:grid-cols-2"
-        : "";
-
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
     liste.length === 0 ? null : (
       <div className="mt-5">
@@ -235,6 +271,27 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         </ul>
       </div>
     );
+
+  const listePlus = (
+    <nav aria-label={T.plusAutres}>
+      <ul className="flex flex-col">
+        {horsBarre.map((o) =>
+          lien(o) === null ? null : (
+            <li key={o}>
+              <a
+                href={lien(o) ?? undefined}
+                aria-current={o === actifMenu ? "page" : undefined}
+                className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
+              >
+                <Icone nom={ICONE[o]} taille={22} />
+                {libelle(o, false)}
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+    </nav>
+  );
 
   return (
     <div
@@ -334,44 +391,49 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         ) : null}
         {children}
 
-        {/* Téléphone : le pied, avec ce que la barre du bas ne porte pas, et la déconnexion. */}
-        <footer className="border-border mt-10 border-t pt-4 min-[900px]:hidden">
-          {horsBarre.length > 0 ? (
-            <nav aria-label={T.autresPages}>
-              <ul className="flex flex-col">
-                {horsBarre.map((o) =>
-                  lien(o) === null ? null : (
-                    <li key={o}>
-                      <a
-                        href={lien(o) ?? undefined}
-                        aria-current={o === actifMenu ? "page" : undefined}
-                        className="text-fg flex min-h-[48px] items-center gap-3 text-[18px] font-semibold"
-                      >
-                        <Icone nom={ICONE[o]} taille={22} />
-                        {libelle(o, false)}
-                      </a>
-                    </li>
-                  ),
-                )}
-              </ul>
-            </nav>
-          ) : null}
-          {enConsole ? null : <Deconnexion id={id} jeton={jeton} surMocha={false} />}
-        </footer>
         {/* Toutes largeurs : les pages légales, sans fuite du lien personnel. */}
         {enConsole ? null : (
           <LiensLegaux className="border-border mt-10 border-t pt-4 min-[900px]:mt-12" />
         )}
       </main>
 
-      {/* Téléphone : la barre du bas. */}
+      {/* Téléphone : la barre du bas, cinq cases égales. « Plus » ouvre la feuille des autres rubriques. */}
       <nav
         aria-label={T.menu}
-        className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden ${rangees}`}
+        className={`bg-mocha ${enConsole ? "sticky" : "fixed"} inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] grid-cols-5 pb-[env(safe-area-inset-bottom)] min-[900px]:hidden`}
       >
-        {dansLeBas.map((o) => (
-          <LienBarre key={o} o={o} actif={o === actifMenu} href={lien(o)} />
+        {casesBarre.map((c) => (
+          <LienBarre key={c.cle} c={c} />
         ))}
+        {enConsole ? (
+          // Console (lecture seule, aucun bouton ni JavaScript) : la même liste dans un <details> natif.
+          <details className="group relative">
+            <summary
+              className={`${CASE_BARRE} text-mocha-fg-muted h-full cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+            >
+              <span
+                className={`flex h-7 w-14 items-center justify-center rounded-full ${plusActif ? "bg-terracotta text-white" : ""}`}
+              >
+                <Icone nom="plus" taille={24} />
+              </span>
+              <span className="text-center leading-tight">{T.barre.plus}</span>
+            </summary>
+            <div className="bg-paper text-fg border-border absolute right-0 bottom-full w-64 rounded-t-2xl border p-4">
+              {listePlus}
+            </div>
+          </details>
+        ) : (
+          <PlusFeuille
+            libelle={T.barre.plus}
+            titre={T.plusTitre}
+            fermer={T.plusFermer}
+            classeCase={`${CASE_BARRE} text-mocha-fg-muted`}
+            actif={plusActif}
+          >
+            {listePlus}
+            <Deconnexion id={id} jeton={jeton} surMocha={false} />
+          </PlusFeuille>
+        )}
       </nav>
     </div>
   );
