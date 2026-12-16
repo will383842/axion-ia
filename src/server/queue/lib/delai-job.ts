@@ -17,8 +17,8 @@
  *  - le travail abandonné ne peut plus rien écrire d'important :
  *    `leverSiDelaiDepasse(jobId)` est appelé aux points de non-retour du
  *    worker (avant l'écriture du résultat) et lève si le délai est dépassé.
- *    Aucune publication ni aucun coût supplémentaire n'est donc enregistré
- *    par une exécution fantôme.
+ *    Il n'écrit plus aucun statut ; un appel déjà parti au
+ *    fournisseur peut toutefois se terminer et être facturé.
  *
  * Aucun changement de forme des jobs BullMQ : ce module ne touche pas aux
  * payloads, il enveloppe seulement l'exécution (compatible app/worker dans
