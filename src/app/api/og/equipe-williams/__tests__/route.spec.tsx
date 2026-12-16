@@ -33,9 +33,13 @@ describe("image de partage du fondateur", () => {
   it("répond 200 image/png en 1200 × 630", async () => {
     const res = await GET();
     expect(res.status).toBe(200);
-    expect(res.headers.get("content-type")).toContain("image/png");
-    const meta = await sharp(Buffer.from(await res.arrayBuffer())).metadata();
+    const buf = Buffer.from(await res.arrayBuffer());
+    const meta = await sharp(buf).metadata();
     expect([meta.width, meta.height]).toEqual([1200, 630]);
+    // Borne de poids : 300 Ko au plus ; le type annoncé suit le format réel (PNG ou JPEG).
+    expect(buf.length).toBeLessThanOrEqual(300 * 1024);
+    expect(res.headers.get("content-type")).toBe(`image/${meta.format}`);
+    expect(res.headers.get("cache-control")).toContain("max-age");
   });
 
   it("porte le nom, la pastille et la phrase attendus", () => {
