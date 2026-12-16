@@ -21,6 +21,7 @@ import { chargeUtilePlan365 } from "../plan-365/plan-365";
 import { selectHeroImage } from "../images/select-hero-image";
 import { decisionFactCheckClaude } from "../fact-check/fact-check-claude";
 import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drapeau";
+import { CLE_AFFIRMATIONS_VERIFIEES } from "../fact-check/couverture-faits";
 import { logStep } from "../shared/generation-log";
 import { CREATEUR_DEPOT, type PortsDepot } from "./depot";
 import {
@@ -272,6 +273,7 @@ const CLES_VERDICT = [
   "coutFactCheckUsd",
   "barrieresRelecture",
   MARQUEUR_FACT_CHECK_CLAUDE,
+  CLE_AFFIRMATIONS_VERIFIEES,
   "verificationDepot",
 ] as const;
 

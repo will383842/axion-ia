@@ -95,6 +95,7 @@ import {
   MARQUEUR_FACT_CHECK_CLAUDE,
 } from "@/server/content-gen/fact-check/fact-check-claude";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
+import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couverture-faits";
 import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
 import {
   BudgetJobEpuiseError,
@@ -1464,6 +1465,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     const barrieresEquipe: BarriereRelecture[] = [];
     let sourcesFactCheck: ReadonlyArray<{ url: string; title: string }> | null = null;
     let factCheckClaudeAboutiSansReserve = false;
+    let affirmationsCouvertesFc: number | undefined;
     let coutFactCheckUsd = 0;
     const nomCampagneJourneeIA = dbJob.campaignId
       ? ((
@@ -1500,6 +1502,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           sourcesFactCheck = d.sources;
           coutFactCheckUsd += d.coutUsd;
           factCheckClaudeAboutiSansReserve = d.barriere === null;
+          affirmationsCouvertesFc = d.affirmationsCouvertes;
           barriereB = d.barriere;
           await logStep(
             contentGenJobId,
@@ -1557,6 +1560,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           // cette remise à zéro, un arrêt avant la phase B du tour suivant (plafond, erreur) laisserait
           // le marqueur « fact-check abouti » et les sources de l'ancien texte sur un texte non vérifié.
           factCheckClaudeAboutiSansReserve = false;
+          affirmationsCouvertesFc = undefined;
           sourcesFactCheck = null;
           barriereB = null;
           leverSiDelaiDepasse(contentGenJobId);
@@ -1893,6 +1897,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       sourcesFactCheck = decisionFc.sources;
       coutFactCheckUsd = decisionFc.coutUsd;
       factCheckClaudeAboutiSansReserve = decisionFc.barriere === null;
+      affirmationsCouvertesFc = decisionFc.affirmationsCouvertes;
       await logStep(
         contentGenJobId,
         "validation",
@@ -2182,6 +2187,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       // Preuve de vérification : seule sa présence permet de sauter le fact-check d'avant
       // et de publier (cf. content-publish-worker, content-fact-check-worker).
       ...(factCheckClaudeAboutiSansReserve ? { [MARQUEUR_FACT_CHECK_CLAUDE]: true } : {}),
+      ...(factCheckClaudeAboutiSansReserve && affirmationsCouvertesFc !== undefined
+        ? { [CLE_AFFIRMATIONS_VERIFIEES]: affirmationsCouvertesFc }
+        : {}),
       // Lot L2 — barrières de relecture franchies (traçabilité console).
       ...(barrieresFail
         ? {

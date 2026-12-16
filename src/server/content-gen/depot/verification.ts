@@ -16,6 +16,7 @@
  * PUR (ports injectés) : l'accès base est dans `depot-io.ts`.
  */
 
+import { CLE_AFFIRMATIONS_VERIFIEES } from "../fact-check/couverture-faits";
 import {
   factCheckClaudeActif,
   factCheckClaudePasse,
@@ -109,6 +110,7 @@ export function fusionnerVerdict(
 ): FusionVerdict {
   const sansBarrieres: Record<string, unknown> = { ...sortie };
   delete sansBarrieres[MARQUEUR_FACT_CHECK_CLAUDE];
+  delete sansBarrieres[CLE_AFFIRMATIONS_VERIFIEES];
   delete sansBarrieres.verificationDepot;
   delete sansBarrieres.barrieresRelecture;
   const barrieres = (
@@ -140,6 +142,9 @@ export function fusionnerVerdict(
       sourcesFactCheck: d.sources,
       coutFactCheckUsd: d.coutUsd,
       ...(passe ? { [MARQUEUR_FACT_CHECK_CLAUDE]: true } : {}),
+      ...(passe && d.affirmationsCouvertes !== undefined
+        ? { [CLE_AFFIRMATIONS_VERIFIEES]: d.affirmationsCouvertes }
+        : {}),
       verificationDepot: {
         finLe: maintenant.toISOString(),
         affirmations: d.affirmations,

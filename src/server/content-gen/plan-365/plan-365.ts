@@ -27,8 +27,45 @@ import type { SujetPlan365 } from "./types";
 export const INTERRUPTEUR_PLAN_365 = "CONTENT_PLAN_365";
 export const PREFIXE_CLE_PLAN_365 = "plan365:v1:";
 export const CLE_VERROU_JOUR_PLAN_365 = "plan365_dernier_jour";
-/** Constante, pas un réglage : une cadence plus haute passe par une PR. */
+/** Cadence par défaut (sujets par jour de Paris). Réglable : `CONTENT_PLAN_365_PAR_JOUR`. */
 export const SUJETS_PLAN_PAR_JOUR = 5;
+export const SUJETS_PLAN_PAR_JOUR_BORNE = 20;
+export const ENV_PLAN_365_PAR_JOUR = "CONTENT_PLAN_365_PAR_JOUR";
+/** Jours d'avance autorisés sur `jourCible` (0 par défaut : seuls les sujets échus sont dus). */
+export const ENV_PLAN_365_AVANCE_JOURS = "CONTENT_PLAN_365_AVANCE_JOURS";
+export const AVANCE_PLAN_365_BORNE_JOURS = 30;
+/**
+ * Fenêtre (jours) des contenus du plan en attente de relecture qui arrêtent la génération (L2) :
+ * un refus plus ancien ne bloque plus le plan pour toujours, il reste en file pour un humain et
+ * visible en console.
+ */
+export const FILE_RELECTURE_FENETRE_JOURS = 7;
+
+function entierDans(v: string | undefined, min: number, max: number, defaut: number): number {
+  if (v === undefined || !/^\d+$/.test(v.trim())) return defaut;
+  const n = Number(v.trim());
+  return n >= min && n <= max ? n : defaut;
+}
+
+/** Cadence réglable ; toute valeur absente ou hors bornes retombe sur le défaut (5 par jour, 0 d'avance). */
+export function cadencePlan365(env: Readonly<Record<string, string | undefined>>): {
+  readonly parJour: number;
+  readonly avanceJours: number;
+} {
+  return {
+    parJour: entierDans(
+      env[ENV_PLAN_365_PAR_JOUR],
+      1,
+      SUJETS_PLAN_PAR_JOUR_BORNE,
+      SUJETS_PLAN_PAR_JOUR,
+    ),
+    avanceJours: entierDans(env[ENV_PLAN_365_AVANCE_JOURS], 0, AVANCE_PLAN_365_BORNE_JOURS, 0),
+  };
+}
+
+function plusJours(jour: string, n: number): string {
+  return new Date(Date.parse(`${jour}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+}
 export const FILE_RELECTURE_MAX_PLAN = FILE_RELECTURE_MAX;
 export const PEREMPTION_TITRE_DATE_JOURS = 14;
 export const ESSAIS_PAR_TICK_MAX = 3;
@@ -89,9 +126,11 @@ export function sujetsDus(
   aujourdhui: string,
   dejaEnfiles: ReadonlySet<string>,
   remisEnJeu: ReadonlySet<string> = new Set(),
+  avanceJours = 0,
 ): ReadonlyArray<SujetPlan365> {
+  const horizon = avanceJours > 0 ? plusJours(aujourdhui, avanceJours) : aujourdhui;
   return plan
-    .filter((s) => s.jourCible <= aujourdhui && !dejaEnfiles.has(s.id))
+    .filter((s) => s.jourCible <= horizon && !dejaEnfiles.has(s.id))
     .filter((s) => remisEnJeu.has(s.id) || !estPerime(s, aujourdhui))
     .slice()
     .sort((a, b) => (a.jourCible === b.jourCible ? a.n - b.n : a.jourCible < b.jourCible ? -1 : 1));
@@ -329,8 +368,9 @@ async function tickInterne(
   if ((await ports.compterEnAttenteRelecture()) >= FILE_RELECTURE_MAX_PLAN) {
     return { issue: "file_relecture_pleine", placesConsommees: 0 };
   }
+  const { parJour, avanceJours } = cadencePlan365(ports.env);
   const maintenant = ports.maintenant();
-  if ((await ports.compterPlanCreesDepuis(debutJourParis(maintenant))) >= SUJETS_PLAN_PAR_JOUR) {
+  if ((await ports.compterPlanCreesDepuis(debutJourParis(maintenant))) >= parJour) {
     return { issue: "deja_fait_aujourdhui", placesConsommees: 0 };
   }
   const [jobs, enfiles, remis] = await Promise.all([
@@ -339,7 +379,7 @@ async function tickInterne(
     ports.remisEnJeu(),
   ]);
   const aReprendre = jobsAReprendre(jobs, plan);
-  const dus = sujetsDus(plan, jourParis(maintenant), enfiles, remis);
+  const dus = sujetsDus(plan, jourParis(maintenant), enfiles, remis, avanceJours);
   if (aReprendre.length === 0 && dus.length === 0) {
     return { issue: "rien_a_faire", placesConsommees: 0 };
   }
@@ -361,7 +401,7 @@ async function tickInterne(
   const publies = await ports.articlesPublies();
 
   const jour = jourParis(maintenant);
-  if (!(await ports.prendreVerrouJour(jour, SUJETS_PLAN_PAR_JOUR))) {
+  if (!(await ports.prendreVerrouJour(jour, parJour))) {
     return { issue: "verrou_perdu", placesConsommees: 0 };
   }
 

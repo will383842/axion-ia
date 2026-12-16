@@ -92,18 +92,33 @@ describe("avant la porte : origine, réglage, vérification des faits", () => {
   });
 });
 
-describe("vérification à vide ou tronquée : le marqueur seul ne suffit pas", () => {
-  it("aucune affirmation vérifiable dans le texte : refus", () => {
+describe("L3 : zéro affirmation passe, texte tronqué jamais", () => {
+  it("aucune affirmation à vérifier : pas de refus (le marqueur reste exigé)", () => {
     const output = { factCheckClaudePasse: true, bodyHtml: "<p>Un texte sans aucun chiffre.</p>" };
-    expect(verifierConditionsAvantPorte({ ...base, output }).refus).toBe("fact_check_rien_verifie");
+    expect(verifierConditionsAvantPorte({ ...base, output }).autorise).toBe(true);
     expect(
-      verifierConditionsAvantPorte({ ...base, output: { factCheckClaudePasse: true } }).refus,
-    ).toBe("fact_check_rien_verifie");
+      verifierConditionsAvantPorte({ ...base, output: { factCheckClaudePasse: true } }).autorise,
+    ).toBe(true);
+    expect(
+      verifierConditionsAvantPorte({ ...base, output: { bodyHtml: "<p>Sans chiffre.</p>" } }).refus,
+    ).toBe("fact_check_absent");
   });
-  it("plafond de l'extracteur atteint (texte coupé) : refus", () => {
-    const phrases = Array.from({ length: 40 }, (_, i) => `Le taux ${i + 1} est de ${i + 1} %.`);
+  const phrases = Array.from({ length: 40 }, (_, i) => `Le taux ${i + 1} est de ${i + 1} %.`);
+  it("plus d'affirmations que le plafond de l'extracteur, sans preuve de couverture : refus", () => {
     const output = { factCheckClaudePasse: true, bodyHtml: phrases.join(" ") };
     expect(verifierConditionsAvantPorte({ ...base, output }).refus).toBe("fact_check_tronque");
+    const partiel = { ...output, factCheckAffirmationsVerifiees: 30 };
+    expect(verifierConditionsAvantPorte({ ...base, output: partiel }).refus).toBe(
+      "fact_check_tronque",
+    );
+  });
+  it("vérification par lots qui couvre tout le texte : autorisé", () => {
+    const output = {
+      factCheckClaudePasse: true,
+      factCheckAffirmationsVerifiees: 40,
+      bodyHtml: phrases.join(" "),
+    };
+    expect(verifierConditionsAvantPorte({ ...base, output }).autorise).toBe(true);
   });
   it("les affirmations de la FAQ comptent comme celles du corps", () => {
     const output = {
@@ -222,12 +237,6 @@ describe("preuve de la double condition (naissance indexable, Q2)", () => {
     expect(doubleConditionPlan365Verifiee({ ...arg, output: { bodyHtml: SORTIE.bodyHtml } })).toBe(
       false,
     );
-    expect(
-      doubleConditionPlan365Verifiee({
-        ...arg,
-        output: { ...SORTIE, bodyHtml: "<p>Bonjour.</p>" },
-      }),
-    ).toBe(false);
   });
   it("porte : inerte, reportée, retenue, critère toléré ou motif : fausse", () => {
     const portes: IssuePointFinal[] = [
