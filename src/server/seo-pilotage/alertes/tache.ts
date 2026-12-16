@@ -3,7 +3,8 @@
  *
  * ÉTEINTE PAR DÉFAUT : sans `CONTENT_PILOTAGE_ALERTES="true"` EXACT, la tâche saute avant toute
  * lecture de base, tout appel réseau et tout envoi. Lue à l'exécution, jamais figée au build.
- * Aucune migration : l'anti-répétition vit dans Redis (clé par alerte, 24 h).
+ * Aucune migration : l'anti-répétition vit dans Redis (clé par alerte, 24 h par défaut ; 7 ou 14 jours pour les seules alertes des plans du site).
+ * Le niveau « information » n'envoie JAMAIS de courriel : il reste lisible dans la console.
  *
  * Un seul e-mail groupé par passage (toutes les 6 h), au destinataire du rapport hebdomadaire
  * (`WEEKLY_REPORT_EMAIL`, même défaut), journalisé comme lui. Une source illisible ne produit
@@ -37,6 +38,8 @@ import {
   alertesSondeurRobots,
   alertesRobotsIaRefuses,
   type RefusRobotsIaLu,
+  alertesSitemaps,
+  type SitemapLu,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
   alertesSortiesPlan,
@@ -49,7 +52,11 @@ import {
   type RunCollecte,
 } from "./detecteurs";
 
+/** Par défaut, un même problème (même clé) n'est signalé qu'une fois par 24 h. Les alertes des plans du site portent leur durée (`repetitionS`). */
 export const TTL_ANTI_REPETITION_S = 24 * 3600;
+/** Mémoire de la première fois où un plan du site a été vu « en attente » (la soumission). */
+export const PREFIXE_CLE_ATTENTE_SITEMAP = "seo-pilotage:sitemap-attente:";
+const TTL_ATTENTE_SITEMAP_S = 30 * 24 * 3600;
 export const PREFIXE_CLE_REDIS = "seo-pilotage:alerte:";
 /** Clé Redis propre à Telegram : jamais partagée avec le courriel (libérer l'une ne doit pas relancer l'autre). */
 export const PREFIXE_CLE_REDIS_TELEGRAM = "seo-pilotage:alerte-tg:";
@@ -69,6 +76,10 @@ export type IssueAlertes =
 type RedisMinimal = {
   set: (...args: unknown[]) => Promise<unknown>;
   del: (...keys: string[]) => Promise<unknown>;
+  /** Facultatif : sans lecture, la durée d'attente d'un plan du site reste inconnue (silence). */
+  get?: (key: string) => Promise<string | null>;
+  /** Facultatif : prolonge la durée de vie d'une clé (la première vue « en attente »). */
+  expire?: (key: string, secondes: number) => Promise<unknown>;
 };
 
 export interface DepsAlertes {
@@ -101,6 +112,8 @@ export interface DepsAlertes {
   readonly fetcher?: Fetcher;
   readonly pause?: () => Promise<void>;
   readonly maintenant?: () => Date;
+  /** Injectable (tests) : par défaut, `sitemaps.list` de Google (si GSC_SITEMAPS_LECTURE_ENABLED). */
+  readonly listerSitemaps?: () => Promise<{ etat: string; sitemaps?: ReadonlyArray<SitemapLu> }>;
   /** Injectable (tests) : par défaut, lecture du registre des coûts. `null` = illisible. */
   readonly lireDepense?: () => Promise<Depense | null>;
   /** Injectable (tests) : par défaut, `notify()` (catégorie `SEO_ALERTE_GRAVE`, groupe Telegram « système »). */
@@ -176,6 +189,36 @@ async function lireDepenseReelle(
   ]);
   if (!Number.isFinite(jourUsd) || !Number.isFinite(moisUsd)) return null;
   return { jourUsd, moisUsd, plafondJourUsd: sous.jour, plafondMoisUsd: sous.mois };
+}
+
+/**
+ * Première fois où chaque plan « en attente » a été vu en attente (la soumission). Un plan qui n'est
+ * plus en attente oublie sa date. Redis illisible, ou sans `get` : aucune date (le critère se tait).
+ */
+export async function dateursAttente(
+  redis: RedisMinimal,
+  sitemaps: ReadonlyArray<SitemapLu>,
+  maintenant: Date,
+): Promise<Record<string, string>> {
+  const sortie: Record<string, string> = {};
+  if (!redis.get) return sortie;
+  for (const s of sitemaps) {
+    const cle = `${PREFIXE_CLE_ATTENTE_SITEMAP}${s.chemin.slice(0, 300)}`;
+    try {
+      if (!s.enAttente) {
+        await redis.del(cle);
+        continue;
+      }
+      await redis.set(cle, maintenant.toISOString(), "EX", TTL_ATTENTE_SITEMAP_S, "NX");
+      const v = await redis.get(cle);
+      if (typeof v === "string") sortie[s.chemin] = v;
+      // Tant que le plan reste en attente, la première vue ne doit pas expirer.
+      if (redis.expire) await redis.expire(cle, TTL_ATTENTE_SITEMAP_S);
+    } catch {
+      /* illisible : pas de date, pas d'alerte de durée */
+    }
+  }
+  return sortie;
 }
 
 /** Une lecture qui échoue rend `null` (« je ne sais pas »), jamais une alerte. */
@@ -316,8 +359,24 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
   ]);
 
+  // Éteint sans GSC_SITEMAPS_LECTURE_ENABLED : aucun appel à Google.
+  let vuEnAttenteLe: Record<string, string> = {};
+  const sitemaps =
+    env["GSC_SITEMAPS_LECTURE_ENABLED"] === "true"
+      ? await sans(async () => {
+          const lister =
+            d.listerSitemaps ??
+            (async () => (await import("@/server/content-gen/seo/gsc-client")).gscListerSitemaps());
+          const r = await lister();
+          const liste = r.etat === "ok" && r.sitemaps ? [...r.sitemaps] : null;
+          if (liste) vuEnAttenteLe = await dateursAttente(d.redis, liste, maintenant);
+          return liste;
+        })
+      : null;
+
   return [
     ...alertesPagesEnPanne(pages),
+    ...alertesSitemaps(sitemaps, maintenant, vuEnAttenteLe),
     ...alertesDesindexation(inspections, maintenant),
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
     ...alertesExploration(statsExploration, maintenant),
@@ -460,7 +519,9 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   if (buildStub(env)) return { issue: "saute", motif: "stub" };
   const maintenant = (deps.maintenant ?? (() => new Date()))();
 
-  const detectees = await collecterAlertes(deps, maintenant);
+  const toutes = await collecterAlertes(deps, maintenant);
+  // Le niveau « information » ne réveille personne : pas de courriel, pas de clé posée.
+  const detectees = toutes.filter((a) => a.niveau !== "info");
 
   // États (P-mesure-5) : « réglée » et « fausse alerte » coupent les renvois.
   const etatsAvant = await lireEtatsStockes(deps.prisma);
@@ -477,7 +538,7 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   for (const a of candidates) {
     const cle = `${PREFIXE_CLE_REDIS}${a.cle}`;
     try {
-      const r = await deps.redis.set(cle, "1", "EX", TTL_ANTI_REPETITION_S, "NX");
+      const r = await deps.redis.set(cle, "1", "EX", a.repetitionS ?? TTL_ANTI_REPETITION_S, "NX");
       if (r === "OK") {
         nouvelles.push(a);
         posees.push(cle);

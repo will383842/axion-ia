@@ -439,6 +439,8 @@ export interface GscSearchAnalyticsParams {
   readonly requeteEquals?: string;
   /** Filtre `brandedClassification` (`equals` seul). Incompatible avec un filtre de requête. */
   readonly classificationEquals?: GscClassificationMarque;
+  /** Filtre exact sur une apparence (`searchAppearance`) : seul moyen de la croiser avec `date`. */
+  readonly apparenceEquals?: string;
 }
 
 export interface GscLotDeps {
@@ -619,6 +621,13 @@ export async function gscSearchAnalytics(
         dimension: "brandedClassification",
         operator: "equals",
         expression: params.classificationEquals,
+      });
+    }
+    if (params.apparenceEquals !== undefined) {
+      filtres.push({
+        dimension: "searchAppearance",
+        operator: "equals",
+        expression: params.apparenceEquals,
       });
     }
     if (filtres.length > 0) corps["dimensionFilterGroups"] = [{ filters: filtres }];
@@ -891,7 +900,6 @@ export async function gscSoumettreSitemap(
 export interface GscSitemapContenu {
   readonly type: string;
   readonly soumises: number | null;
-  readonly indexees: number | null;
 }
 
 export interface GscSitemap {
@@ -919,7 +927,7 @@ function normaliserSitemap(brut: unknown): GscSitemap | null {
     isPending?: unknown;
     isSitemapsIndex?: unknown;
     lastDownloaded?: unknown;
-    contents?: ReadonlyArray<{ type?: unknown; submitted?: unknown; indexed?: unknown }>;
+    contents?: ReadonlyArray<{ type?: unknown; submitted?: unknown }>;
   } | null;
   if (!b || typeof b.path !== "string") return null;
   return {
@@ -932,7 +940,6 @@ function normaliserSitemap(brut: unknown): GscSitemap | null {
     contenus: (b.contents ?? []).map((c) => ({
       type: typeof c.type === "string" ? c.type.slice(0, 40) : "inconnu",
       soumises: entierOuNull(c.submitted),
-      indexees: entierOuNull(c.indexed),
     })),
   };
 }
