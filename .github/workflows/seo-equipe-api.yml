@@ -125,9 +125,9 @@ jobs:
         id: cles
         if: steps.verrou.outputs.pris == 'true' && steps.verrou.outputs.plafond_mois != 'true'
         env:
-          ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'A') || !(contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'B') || contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
-          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
-          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
+          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
           AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -187,9 +187,9 @@ jobs:
         id: passage
         if: steps.cles.outputs.etat == 'ok'
         env:
-          ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'A') || !(contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'B') || contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
-          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
-          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(replace(vars.COMPTES_ROBOT_AUTORISES || 'A', ' ', ''), 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
+          ANTHROPIC_API_KEY_COMPTE_A: ${{ (contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'A') || !(contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') || contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C'))) && secrets.ANTHROPIC_API_KEY_COMPTE_A || '' }}
+          ANTHROPIC_API_KEY_COMPTE_B: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'B') && secrets.ANTHROPIC_API_KEY_COMPTE_B || '' }}
+          ANTHROPIC_API_KEY_COMPTE_C: ${{ contains(vars.COMPTES_ROBOT_AUTORISES || 'A', 'C') && secrets.ANTHROPIC_API_KEY_COMPTE_C || '' }}
           COMPTES: ${{ steps.cles.outputs.restants }}
           AUTORISES: ${{ vars.COMPTES_ROBOT_AUTORISES || 'A' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -198,7 +198,9 @@ jobs:
           for X in A B C; do v="ANTHROPIC_API_KEY_COMPTE_$X"; [ -n "${!v}" ] && echo "::add-mask::${!v}"; done
           test -f docs/equipe-seo-geo/CONSIGNE.md || { echo "::error::docs/equipe-seo-geo/CONSIGNE.md absent (lot 13 pas fusionné)."; exit 1; }
           depense=0; reussi=non
-          for X in $COMPTES; do
+          liste=($COMPTES); nb=${#liste[@]}
+          for i in "${!liste[@]}"; do
+            X="${liste[$i]}"
             v="ANTHROPIC_API_KEY_COMPTE_$X"
             reste="$(awk -v p="$PLAFOND_PASSAGE_USD" -v d="$depense" 'BEGIN{r=p-d; if(r<0)r=0; printf "%.2f", r}')"
             if awk -v r="$reste" 'BEGIN{exit !(r<=0)}'; then echo "::warning::Plafond de $PLAFOND_PASSAGE_USD \$ atteint."; break; fi
@@ -218,7 +220,11 @@ jobs:
             jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0), coût=\(.total_cost_usd // 0) $"' "$f" 2>/dev/null || true
             if jq -e 'any(.[]; .type == "result" and .is_error == false)' "$f" >/dev/null 2>&1; then reussi=oui; break; fi
             if jq -e 'any(.[]; .type == "result" and .is_error == true and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$f" >/dev/null 2>&1; then
-              echo "Erreur « credit balance » sur le compte $X : bascule sur la clé suivante."
+              if [ $((i + 1)) -ge "$nb" ]; then
+                echo "Crédit du compte $X épuisé : plus aucun compte autorisé à essayer."
+              else
+                echo "Erreur « credit balance » sur le compte $X : bascule sur la clé suivante."
+              fi
               continue
             fi
             # Diagnostic borné : une ligne, 200 caractères, clés déjà masquées par add-mask.
