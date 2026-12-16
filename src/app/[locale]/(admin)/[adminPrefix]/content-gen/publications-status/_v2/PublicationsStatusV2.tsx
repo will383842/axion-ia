@@ -20,6 +20,7 @@ import {
   listerFichesMisesDeCote,
   type FicheRattrapage,
 } from "@/server/content-gen/publication/rattrapage-publication";
+import { lireScoreSaisi } from "@/server/content-gen/shared/score-saisi";
 import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
 import {
   WHERE_APPROUVE_A_PUBLIER,
@@ -100,12 +101,14 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
 
   async function doBulkApprove(formData: FormData) {
     "use server";
-    const min = Number(formData.get("minScore") ?? 75);
+    const min = lireScoreSaisi(formData.get("minScore"));
+    if (min === null) return; // champ vide ou hors 0-100 : on n'approuve rien
     await bulkApproveReviews(min, LIMITE_APPROBATION_MASSE);
   }
   async function doBulkReject(formData: FormData) {
     "use server";
-    const max = Number(formData.get("maxScore") ?? 50);
+    const max = lireScoreSaisi(formData.get("maxScore"));
+    if (max === null) return; // champ vide ou hors 0-100 : on ne rejette rien
     await bulkRejectReviews(max, 100);
   }
   async function doRattrapage() {
@@ -150,6 +153,7 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
               id="bulkMin"
               type="number"
               name="minScore"
+              required
               defaultValue={75}
               min={0}
               max={100}
@@ -171,6 +175,7 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
               id="bulkMax"
               type="number"
               name="maxScore"
+              required
               defaultValue={50}
               min={0}
               max={100}
