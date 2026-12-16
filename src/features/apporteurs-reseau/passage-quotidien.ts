@@ -398,6 +398,7 @@ type NomEtape =
   | "emails-notification-resiliation"
   | "emails-argent-a-renvoyer"
   | "pages-equipe-fin-contrat"
+  | "pages-provisoires"
   | "pages-equipe-invitations"
   | "pages-equipe-rappels"
   | "a-verifier-en-retard"
@@ -467,6 +468,18 @@ async function passer(
     [
       "pages-equipe-fin-contrat",
       async () => void (await rattraperPagesEquipeApporteurs(maintenant)),
+    ],
+    // Page provisoire : filet des créations manquées à la contresignature (éteint par défaut : `equipe.page_provisoire`).
+    [
+      "pages-provisoires",
+      async () => {
+        const { rattraperPagesProvisoires } = await import("./page-provisoire");
+        // Le worker n'a pas de contexte de requête : revalidation par la route interne.
+        const { revaliderFicheDepuisLeWorker } = await import("@/lib/equipe/revalider-distant");
+        await rattraperPagesProvisoires(maintenant, async (slug, extras) =>
+          revaliderFicheDepuisLeWorker(slug, extras),
+        );
+      },
     ],
     // [B3b] Invitation à créer sa page : filet de rattrapage (elle part normalement 15 minutes après la contresignature ; éteinte par défaut : `equipe.invitation_auto`).
     [

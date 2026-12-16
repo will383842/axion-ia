@@ -39,6 +39,7 @@ import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } f
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
 import { programmerInvitationPageApresContresignature } from "./page-equipe-invitation";
+import { creerPageProvisoire } from "./page-provisoire";
 import { demanderAvisApresContresignature } from "@/server/reviews/a-la-contresignature";
 import { type ResultatRegistre } from "./annuaire";
 import { lireRegistreUneFois } from "./registre-une-fois";
@@ -841,6 +842,13 @@ export async function appliquerDecision(
       await assurerCodeCarte(apporteurId);
     } catch (err) {
       signalerErreurReseau("contresignature : code de carte", err);
+    }
+    // Page provisoire (facultative, interrupteur `equipe.page_provisoire` éteint par défaut) : seulement pour une
+    // personne qui a coché la case à la signature. Jamais bloquante ; le filet quotidien rattrape un échec.
+    try {
+      await creerPageProvisoire(apporteurId, maintenant);
+    } catch (err) {
+      signalerErreurReseau("contresignature : page provisoire", err);
     }
     // Invitation à créer sa page : différée de 15 minutes, même interrupteur que le filet quotidien
     // (`equipe.invitation_auto`). Jamais bloquante ; un échec est rattrapé par le passage quotidien.

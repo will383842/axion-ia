@@ -120,6 +120,8 @@ const SELECTION_EXISTANT = {
   status: true,
   category: true,
   publishedAt: true,
+  /** Page provisoire en ligne : l'adresse est figée (D4), « Ma page » ne la recalcule plus. */
+  provisoireEnLigneAt: true,
   erasureRequestedAt: true,
   withdrawnAt: true,
   photoConsentAt: true,
@@ -347,7 +349,9 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           // B1 : tant que la page n'a JAMAIS été en ligne, l'adresse suit la case « Afficher ma ville » de la
           // dernière demande (coché puis décoché ⇒ plus de ville dans l'URL). Une adresse déjà publiée est figée
           // (D9/D10 : redirections). L'adresse actuelle est gardée si elle est déjà la bonne (racine ou racine-N).
-          if (existant.publishedAt === null) {
+          // Une page provisoire déjà en ligne fige l'adresse dès sa mise en ligne (D4) : elle est partagée depuis
+          // le premier jour, la changer la mettrait en 404.
+          if (existant.publishedAt === null && existant.provisoireEnLigneAt === null) {
             const racine =
               racineSlugPage(prenom.prenom, {
                 ville: communeNom ?? null,
