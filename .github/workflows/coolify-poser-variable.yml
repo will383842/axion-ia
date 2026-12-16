@@ -98,6 +98,7 @@ on:
           # GitHub du même nom ; le worker n'en reçoit que si la variable y existe déjà, sauf les trois clés du panel
           # GEO, posées sur le worker SEULEMENT (créées si absentes, jamais sur le site).
           - CLOUDFLARE_ZONE_ID
+          - CLOUDFLARE_ANALYTICS_TOKEN
           - PANEL_GEO_OPENAI_API_KEY
           - PANEL_GEO_PERPLEXITY_API_KEY
           - PANEL_GEO_GEMINI_API_KEY
@@ -190,6 +191,7 @@ jobs:
           # Secret du lien signé de la page guide, même valeur que côté Studio.
           GUIDES_RESEAU_LIEN_SECRET: ${{ secrets.GUIDES_RESEAU_LIEN_SECRET }}
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           CIBLE: ${{ inputs.variable }}
           CONFIRMER: ${{ inputs.confirmer }}
@@ -326,6 +328,7 @@ jobs:
           STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
           PARTNERS_SYNC_SECRET: ${{ secrets.PARTNERS_SYNC_SECRET }}
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
           PANEL_GEO_OPENAI_API_KEY: ${{ secrets.PANEL_GEO_OPENAI_API_KEY }}
           PANEL_GEO_PERPLEXITY_API_KEY: ${{ secrets.PANEL_GEO_PERPLEXITY_API_KEY }}
           PANEL_GEO_GEMINI_API_KEY: ${{ secrets.PANEL_GEO_GEMINI_API_KEY }}

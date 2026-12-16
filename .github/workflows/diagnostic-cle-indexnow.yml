@@ -126,7 +126,11 @@ jobs:
           if [ "$E1" = "$E2" ] && [ "$E1" = "$E3" ] && [ "$E1" = "$E4" ] && [ "$E1" = "$E5" ]; then TOUT_EGAL="oui"; fi
 
           # Verdict, selon la règle écrite de la fiche P-bing-1.
-          if [ "$E1" != "$E2" ] || [ "$C1" != "200" ]; then
+          if [ "$C1" = "000" ] || [ "${#candidats[@]}" -gt 1 ]; then
+            # Panne réseau (aucune réponse) ou plusieurs fichiers candidats (E2 non comparable) :
+            # la mesure ne prouve rien, on ne recommande jamais la rotation sur cette base.
+            VERDICT="Non concluant : adresse de clé injoignable (HTTP 000) ou plusieurs fichiers de clé candidats ; relancer le diagnostic, ne pas appliquer la rotation."
+          elif [ "$E1" != "$E2" ] || [ "$C1" != "200" ]; then
             VERDICT="(a) Clé désalignée : appliquer R23 (rotation)."
           elif { [ "$C_BING" = "200" ] || [ "$C_BING" = "202" ]; } && [ "$C_INDEXNOW" = "403" ]; then
             VERDICT="(c) Bing direct accepte, api.indexnow.org refuse : mettre Bing direct en tête de la cascade (P-bing-2)."

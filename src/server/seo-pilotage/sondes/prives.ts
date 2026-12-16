@@ -41,7 +41,6 @@ function prefixeAdmin(env: Env): string | undefined {
 const PAR_LANGUE: ReadonlyArray<{ famille: string; chemin: (l: string, j: string) => string }> = [
   { famille: "portail", chemin: (l, j) => `/${l}/portail/emarger/${j}` },
   { famille: "liens_jeton", chemin: (l, j) => `/${l}/equipe/questionnaire/${j}` },
-  { famille: "questionnaire", chemin: (l, j) => `/${l}/questionnaire/${j}` },
 ];
 
 export const FAMILLES_PRIVEES: ReadonlyArray<FamillePrivee> = [
@@ -59,6 +58,9 @@ export const FAMILLES_PRIVEES: ReadonlyArray<FamillePrivee> = [
     { famille: x.famille, chemin: (j) => x.chemin("fr", j) },
     { famille: `${x.famille}_en`, locale: "en", chemin: (j) => x.chemin("en", j) },
   ]),
+  // Hors locale et hors proxy : src/app/questionnaire/[id]/[jeton] (+ preaudit/[id]/[jeton]).
+  { famille: "questionnaire", chemin: (j) => `/questionnaire/${j}/${j}` },
+  { famille: "questionnaire_preaudit", chemin: (j) => `/questionnaire/preaudit/${j}/${j}` },
   { famille: "apercus", chemin: (j) => `/document/${j}/${j}` },
   // Vraie route qui exige une session (pas un chemin inventé, qui répondrait 404).
   { famille: "api", api: true, chemin: () => "/api/admin/embeddings-health" },
@@ -71,6 +73,7 @@ export function prefixesPrives(env: Env): string[] {
     "/apporteur/",
     "/formateur/",
     "/document/",
+    "/questionnaire/",
     "/api/",
     ...["fr", "en"].flatMap((l) => [
       `/${l}/portail/`,

@@ -72,6 +72,8 @@ function lancer(opts: {
   codeCle: string;
   codesPost: { indexnow: string; bing: string };
   corpsErreur?: string;
+  /** Fichiers de clé supplémentaires dans public/ (ambiguïté : plusieurs candidats). */
+  autresFichiers?: string[];
 }) {
   const racine = mkdtempSync(join(tmpdir(), "diag-indexnow-"));
   mkdirSync(join(racine, "public"));
@@ -79,6 +81,7 @@ function lancer(opts: {
   mkdirSync(join(racine, "bin"));
   copyFileSync("scripts/seo/empreinte-cle.sh", join(racine, "scripts/seo/empreinte-cle.sh"));
   writeFileSync(join(racine, "public", `${opts.nomFichier}.txt`), opts.contenuFichier);
+  for (const n of opts.autresFichiers ?? []) writeFileSync(join(racine, "public", `${n}.txt`), n);
   writeFileSync(join(racine, "public", "robots.txt"), "User-agent: *\n");
   const curl = `#!/usr/bin/env bash
 sortie=""; ecrire=""; url=""
@@ -183,6 +186,32 @@ describe("diagnostic-cle-indexnow.yml : exécution du vrai script (curl factice)
     expect(ligne).not.toContain(CLE);
     // Le journal n'ajoute aucune empreinte : ni E1 à E5, ni valeur hexadécimale de 12 caractères.
     expect(r.sortie).not.toMatch(/\b[0-9a-f]{12}\b/);
+  });
+
+  it("adresse de clé injoignable (HTTP 000) → « non concluant », jamais la rotation", () => {
+    const r = lancer({
+      nomFichier: CLE,
+      contenuFichier: CLE,
+      cleApi: CLE,
+      codeCle: "000",
+      codesPost: { indexnow: "200", bing: "200" },
+    });
+    expect(r.resume).toMatch(/non concluant/i);
+    expect(r.resume).not.toMatch(/appliquer R23/);
+    expect(r.sortie).not.toMatch(/appliquer R23/);
+  });
+
+  it("plusieurs fichiers candidats (E2 = « - ») → « non concluant », jamais la rotation", () => {
+    const r = lancer({
+      nomFichier: CLE,
+      contenuFichier: CLE,
+      cleApi: CLE,
+      codeCle: "200",
+      codesPost: { indexnow: "200", bing: "200" },
+      autresFichiers: ["autre-fichier-12345678"],
+    });
+    expect(r.resume).toMatch(/non concluant/i);
+    expect(r.resume).not.toMatch(/appliquer R23/);
   });
 
   it("le résumé donne les empreintes (12 caractères) et jamais le nom du fichier de clé", () => {

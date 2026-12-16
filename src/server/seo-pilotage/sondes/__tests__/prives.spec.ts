@@ -1,3 +1,6 @@
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { FAMILLES_PRIVEES, prefixesPrives, sondePrives } from "../prives";
@@ -46,15 +49,51 @@ const sonder = (f: typeof fetch, e: Record<string, string> = env) =>
 describe("sonde « espaces privés » (R1)", () => {
   it("couvre les familles en fr ET en, chacune par une URL à jeton FACTICE", () => {
     const noms = FAMILLES_PRIVEES.map((f) => f.famille);
-    for (const n of ["console", "api", "questionnaire", "questionnaire_en", "portail_en"]) {
+    for (const n of ["console", "api", "questionnaire", "questionnaire_preaudit", "portail_en"]) {
       expect(noms).toContain(n);
     }
     for (const f of FAMILLES_PRIVEES) {
       const chemin = f.chemin(JETON, env);
       expect(chemin === null || chemin.startsWith("/")).toBe(true);
     }
-    const q = FAMILLES_PRIVEES.find((f) => f.famille === "questionnaire_en")!;
-    expect(q.chemin(JETON, env)).toBe(`/en/questionnaire/${JETON}`);
+    // Le questionnaire est HORS locale (src/app/questionnaire/[id]/[jeton]) : ni /fr ni /en.
+    expect(noms).not.toContain("questionnaire_en");
+    const q = FAMILLES_PRIVEES.find((f) => f.famille === "questionnaire")!;
+    expect(q.chemin(JETON, env)).toBe(`/questionnaire/${JETON}/${JETON}`);
+    const pre = FAMILLES_PRIVEES.find((f) => f.famille === "questionnaire_preaudit")!;
+    expect(pre.chemin(JETON, env)).toBe(`/questionnaire/preaudit/${JETON}/${JETON}`);
+  });
+
+  it("/questionnaire/ est un préfixe privé des plans", () => {
+    expect(prefixesPrives(env)).toContain("/questionnaire/");
+  });
+
+  it("chaque famille sondée correspond à une route qui existe sous src/app", () => {
+    const racine = join(process.cwd(), "src/app");
+    const existe = (dir: string, segs: string[]): boolean => {
+      if (segs.length === 0) return ["page.tsx", "route.ts"].some((f) => existsSync(join(dir, f)));
+      let noms: string[];
+      try {
+        noms = readdirSync(dir);
+      } catch {
+        return false;
+      }
+      const [premier, ...reste] = segs;
+      // Groupes de routes `(x)` : transparents.
+      const groupes = noms.filter((n) => /^\(.+\)$/.test(n));
+      const candidats = [...noms.filter((n) => n === premier || /^\[[^\].]+\]$/.test(n))];
+      return (
+        candidats.some((n) => existe(join(dir, n), reste)) ||
+        groupes.some((g) => existe(join(dir, g), segs))
+      );
+    };
+    for (const f of FAMILLES_PRIVEES) {
+      if (f.famille === "console") continue; // préfixe secret : lu dans l'environnement
+      const chemin = f.chemin(JETON, env)!;
+      const segs = chemin.split("/").filter(Boolean);
+      // Le jeton factice est un segment dynamique ; il ne doit jamais tomber sur un dossier littéral.
+      expect(existe(racine, segs), `${f.famille} → ${chemin}`).toBe(true);
+    }
   });
 
   it("console : sonde la page /fr/<prefixe> elle-même, et exige la connexion", () => {
