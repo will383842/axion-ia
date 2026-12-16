@@ -1,6 +1,7 @@
 // Benefit-gate V2 (PH4) — AdminPageShell + AdminPageHeader + AdminCard.
 // Server component + form server-action (mirror KillSwitchV2). 0 JS client.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { updateBenefitGateConfig } from "@/server/actions/content-gen/benefit-gate";
 import {
@@ -38,7 +39,7 @@ interface Props {
 export function BenefitGateV2({ config }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
-    await updateBenefitGateConfig({
+    return updateBenefitGateConfig({
       enabled: formData.get("enabled") === "on",
       llmJudge: formData.get("llmJudge") === "on",
       minScore: Number(formData.get("minScore") ?? 70),
@@ -59,7 +60,11 @@ export function BenefitGateV2({ config }: Props): React.ReactElement {
       />
 
       <AdminCard>
-        <form action={save} className="flex flex-col gap-4">
+        <FormulaireAction
+          action={save}
+          className="flex flex-col gap-4"
+          messageSucces="Réglage enregistré."
+        >
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="enabled" defaultChecked={config.enabled} />
             Activer le contrôle (contenus commerciaux : présence de chiffres, de comparaisons
@@ -87,7 +92,7 @@ export function BenefitGateV2({ config }: Props): React.ReactElement {
           >
             Enregistrer
           </button>
-        </form>
+        </FormulaireAction>
       </AdminCard>
 
       <AdminCard>

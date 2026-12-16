@@ -122,6 +122,7 @@ jobs:
       # Aucun artefact pour le suivi galerie : ses totaux sont déjà dans le résumé.
 
       - name: Chiffrer (dépôt public, rien ne sort en clair)
+        id: chiffrer
         if: ${{ inputs.dry_run != 'true' }}
         run: |
           set -euo pipefail
@@ -158,6 +159,7 @@ jobs:
           fi
 
       - name: Publier l'artefact chiffré
+        id: publier
         if: ${{ inputs.dry_run != 'true' }}
         uses: actions/upload-artifact@v7
         with:
@@ -170,11 +172,15 @@ jobs:
       # une ligne du CSV (dépôt public).
       - name: Résumé lisible
         if: ${{ always() && inputs.dry_run != 'true' }}
+        env:
+          ETAPE_CHIFFRER: ${{ steps.chiffrer.outcome }}
+          ETAPE_PUBLIER: ${{ steps.publier.outcome }}
         run: |
           set -uo pipefail
           fichier=$(ls -1 _AUDIT/search-analytics-*.csv 2>/dev/null | tail -1 || true)
-          # Sans fichier chiffré (étape en échec), ne jamais annoncer un succès.
-          if [ -z "$fichier" ] || [ ! -s upload/search-analytics.csv.gz.enc ]; then
+          # Sans fichier chiffré, ou si le chiffrement ou l'envoi a échoué : jamais de succès annoncé.
+          if [ "$ETAPE_CHIFFRER" != "success" ] || [ "$ETAPE_PUBLIER" != "success" ] \
+            || [ -z "$fichier" ] || [ ! -s upload/search-analytics.csv.gz.enc ]; then
             echo "### GSC — aucun export produit cette semaine" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
             echo "Les secrets \`GSC_OAUTH_*\` sont-ils toujours posés ?" >> "$GITHUB_STEP_SUMMARY"

@@ -166,8 +166,7 @@ export const CONTENU = {
     titre: "On ne promet pas l’excellence. On la livre.",
     texte:
       "Nous partons de ce que vivent un dirigeant et ses équipes quand le temps manque, dans votre métier. Tout est écrit avant de commencer : le déroulé, ce que vous recevez, le prix.",
-    citation:
-      "« Dans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons, nous les chiffrons dans le rapport et nous les rendons à votre productivité, à votre rentabilité et à votre chiffre d’affaires. Nous en sommes sûrs au point de garantir la journée sur les gains identifiés. »",
+    citation: `«\u202fDans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons et nous les chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. Si le total chiffré n’atteint pas ${formatAmount(seuilGarantieEur(), "fr")} HT par an, la journée vous est remboursée sur demande écrite, selon nos CGV.\u202f»`,
     signature: "Williams Jullin, fondateur d’Axion-IA.com",
     lien: "Voir le parcours de Williams Jullin",
     altPortrait:
