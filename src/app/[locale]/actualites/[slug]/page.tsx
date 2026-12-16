@@ -35,7 +35,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
 import { founderUrl } from "@/lib/brand";
-import { buildProductMetadata, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, ensureArticleMetaDescription, SITE_URL } from "@/lib/seo";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { auteurArticleJsonLd } from "@/lib/blog/auteur-article";
@@ -56,7 +56,13 @@ import { findArticleSlugRedirect } from "@/server/content-gen/slug-history";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { parseFaqItems } from "@/server/content-gen/shared/faq-items";
 import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
-import { compterMotsTexte, unSeulBlocSources } from "@/server/content-gen/shared/sources-et-chapo";
+import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
+import {
+  compterMotsTexte,
+  texteDuCorps,
+  unSeulBlocSources,
+} from "@/server/content-gen/shared/sources-et-chapo";
 import { ArticleSources, aDesSourcesAffichables } from "@/components/content-gen/ArticleSources";
 import { ArticleKeyTakeaway } from "@/components/content-gen/ArticleKeyTakeaway";
 import { ArticleExpertQuote } from "@/components/content-gen/ArticleExpertQuote";
@@ -89,7 +95,7 @@ interface Props {
 function deriveTldr(excerpt: string | null | undefined, body: string): string | null {
   const trimmed = (excerpt ?? "").trim();
   if (trimmed.length > 0) return trimmed;
-  const sentences = body
+  const sentences = texteDuCorps(body)
     .trim()
     .split(/(?<=[.!?])\s+(?=[A-ZÀÉÈÔÎÊ])/)
     .filter((s) => s.length > 0)
@@ -119,6 +125,20 @@ function splitTitleEm(title: string): { lead: string; em: string } {
     lead: words.slice(0, words.length - emCount).join(" "),
     em: words.slice(words.length - emCount).join(" "),
   };
+}
+
+/**
+ * Description unique de la page (balise meta ET JSON-LD, même calcul) : plancher
+ * des articles, `""` traité comme absent (`??` laissait passer une chaîne vide),
+ * titre en dernier recours.
+ */
+function descriptionActualite(t: {
+  metaDescription: string | null;
+  excerpt: string | null;
+  title: string;
+}): string {
+  const brute = t.metaDescription?.trim() || t.excerpt?.trim() || "";
+  return ensureArticleMetaDescription(brute, { excerpt: t.excerpt }) || t.title;
 }
 
 async function loadNewsArticle(slug: string) {
@@ -181,7 +201,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const tombstone = await findArticleTombstone(slug);
     if (tombstone) {
       return {
-        title: `${tombstone.title} · Ressource retirée · Axion-IA.com`,
+        // La marque « · Axion-IA.com » est ajoutée par le gabarit du layout : ne pas l'écrire ici.
+        title: `${tombstone.title} · Ressource retirée`,
         robots: { index: false, follow: false },
       };
     }
@@ -197,7 +218,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: `/actualites/${slug}`,
     title: t.metaTitle ?? t.title,
-    description: t.metaDescription ?? t.excerpt ?? t.title,
+    description: descriptionActualite(t),
     ogType: "article", // VIS-05/SEO-05
     // 🔴 Recensement OG 2026-08-17 — les 49 actualités servaient TOUTES la carte
     // générique `/api/og`, alors que `t.ogImage` était déjà chargé quelques
@@ -295,7 +316,7 @@ export default async function NewsArticlePage({ params }: Props) {
 
   // Chantier templates 2026-06-21 — FAQ (Article.faqJson, jamais rendue) +
   // date de dernière mise à jour visible (avant : seulement « Publié le »).
-  const faqItems = parseFaqItems(article.faqJson);
+  const faqItemsBruts = parseFaqItems(article.faqJson);
   const keyTakeaway = article.keyTakeaway ?? null;
   const expertQuote =
     article.expertQuoteName && article.expertQuoteText
@@ -316,7 +337,7 @@ export default async function NewsArticlePage({ params }: Props) {
   // La source (isBasedOn) reste conditionnelle côté factory.
   const newsJsonLd = buildNewsArticleJsonLd({
     title: t.title,
-    description: t.excerpt ?? t.metaDescription ?? t.title,
+    description: descriptionActualite(t),
     slug,
     locale: "fr",
     publishedAt: article.publishedAt ?? article.createdAt,
@@ -384,6 +405,14 @@ export default async function NewsArticlePage({ params }: Props) {
   // GEO-079/081 — voir `@/lib/content/liens-internes` : les liens internes des
   // corps persistes sont ecrits sans prefixe de langue et redirigent chacun.
   const bodyHtmlFallback = newsBodyToc ? prefixerLiensInternes(newsBodyToc.html, locale) : null;
+  // Audit 2026-12 (P7) — même règle que /blog : si le corps porte déjà une FAQ, on n'affiche que
+  // les questions de `faqJson` qu'il ne contient pas, et la page émet UN SEUL FAQPage.
+  const { restantes: faqItems, jsonLd: faqCorpsJsonLd } = faqPageUnique(
+    faqItemsBruts,
+    bodyHtmlFallback,
+    updatedIso,
+  );
+  const faqJsonLdParLaPage = faqCorpsJsonLd !== null;
   const tocItems: TocItem[] = newsBodyToc
     ? newsBodyToc.toc.map((h) => ({ anchor: h.id, title: h.text, level: 2 as const }))
     : [];
@@ -408,6 +437,8 @@ export default async function NewsArticlePage({ params }: Props) {
   // Accent éditorial du titre (parité /blog) — la queue rend en serif italique
   // terracotta via `titleEm` du <Section spacing="compact">.
   const titleParts = splitTitleEm(t.title);
+  const leadAffiche =
+    t.title.indexOf(" : ") > 0 ? `${titleParts.lead.trimEnd()} :` : titleParts.lead;
   // Un seul « Mis à jour le » visible : celui de l'en-tête (près du titre).
   // Pas de bannière ni de date dans AuthorByline (doublons retirés).
 
@@ -419,77 +450,84 @@ export default async function NewsArticlePage({ params }: Props) {
   if (gabaritsV2Actifs()) {
     const { GabaritActualite } = await import("@/components/article-v2/gabarits/GabaritActualite");
     return (
-      <GabaritActualite
-        locale="fr"
-        lienMarkdown={paliersIndexable(t.article.indexationTier)}
-        slug={slug}
-        // `splitTitleEm` coupe « X : Y » avant les deux-points : le gabarit v2 le garde (le titre se lit en entier).
-        titre={{
-          lead: t.title.indexOf(" : ") > 0 ? `${titleParts.lead.trimEnd()} :` : titleParts.lead,
-          em: titleParts.em,
-        }}
-        titreComplet={t.title}
-        chapo={t.excerpt ?? null}
-        categorie={article.newsCategory ?? "Actualité IA"}
-        publieLe={
-          article.publishedAt
-            ? {
-                iso: article.publishedAt.toISOString(),
-                lisible: article.publishedAt.toLocaleDateString("fr-FR", {
-                  timeZone: "UTC",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                }),
-                jour: String(article.publishedAt.getUTCDate()),
-              }
-            : null
-        }
-        misAJourLe={
-          showUpdated && article.updatedAt
-            ? {
-                iso: article.updatedAt.toISOString(),
-                lisible: article.updatedAt.toLocaleDateString("fr-FR", {
-                  timeZone: "UTC",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                }),
-              }
-            : null
-        }
-        minutesLecture={wordCount > 0 ? Math.max(1, Math.round(wordCount / 220)) : null}
-        source={sourceName ? { nom: sourceName, url: sourceUrl ?? null } : null}
-        photo={{
-          src: article.featuredImage ?? null,
-          alt: article.featuredImageAltFr ?? null,
-          photographerName: article.featuredImagePhotographerName ?? null,
-          photographerUrl: article.featuredImagePhotographerUrl ?? null,
-        }}
-        tldr={tldrText}
-        pointCle={keyTakeaway}
-        html={bodyHtmlFallback}
-        paragraphes={paragraphs}
-        tocItems={tocItems}
-        pageUrl={pageUrl}
-        filAriane={breadcrumbItems}
-        faqItems={faqItems}
-        citations={citations.map((c) => ({ name: c.title, url: c.url }))}
-        expertQuote={expertQuote}
-        dateMiseAJourIso={updatedIso}
-        bylineAuteur={byline}
-        questionsAssociees={peopleAlsoAsk}
-        suggestions={related.map((r) => ({
-          href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
-          title: r.title,
-          excerpt: r.excerpt,
-          publishedAt: r.publishedAt,
-          readingTime: r.readingTime,
-          ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
-        }))}
-        precedentSuivant={{ prev: adjacentNews.prev, next: adjacentNews.next }}
-        jsonLd={newsJsonLd ? [newsJsonLd] : []}
-      />
+      <>
+        <GabaritActualite
+          locale="fr"
+          lienMarkdown={paliersIndexable(t.article.indexationTier)}
+          slug={slug}
+          // `splitTitleEm` coupe « X : Y » avant les deux-points : le gabarit v2 le garde (le titre se lit en entier).
+          titre={{
+            lead: t.title.indexOf(" : ") > 0 ? `${titleParts.lead.trimEnd()} :` : titleParts.lead,
+            em: titleParts.em,
+          }}
+          titreComplet={t.title}
+          chapo={t.excerpt ?? null}
+          categorie={article.newsCategory ?? "Actualité IA"}
+          publieLe={
+            article.publishedAt
+              ? {
+                  iso: article.publishedAt.toISOString(),
+                  lisible: article.publishedAt.toLocaleDateString("fr-FR", {
+                    timeZone: "UTC",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  }),
+                  jour: String(article.publishedAt.getUTCDate()),
+                }
+              : null
+          }
+          misAJourLe={
+            showUpdated && article.updatedAt
+              ? {
+                  iso: article.updatedAt.toISOString(),
+                  lisible: article.updatedAt.toLocaleDateString("fr-FR", {
+                    timeZone: "UTC",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  }),
+                }
+              : null
+          }
+          minutesLecture={wordCount > 0 ? Math.max(1, Math.round(wordCount / 220)) : null}
+          source={sourceName ? { nom: sourceName, url: sourceUrl ?? null } : null}
+          photo={{
+            src: article.featuredImage ?? null,
+            alt: article.featuredImageAltFr ?? null,
+            photographerName: article.featuredImagePhotographerName ?? null,
+            photographerUrl: article.featuredImagePhotographerUrl ?? null,
+          }}
+          tldr={tldrText}
+          pointCle={keyTakeaway}
+          html={bodyHtmlFallback}
+          paragraphes={paragraphs}
+          tocItems={tocItems}
+          pageUrl={pageUrl}
+          filAriane={breadcrumbItems}
+          faqItems={faqItems}
+          faqJsonLdParLaPage={faqJsonLdParLaPage}
+          citations={citations.map((c) => ({ name: c.title, url: c.url }))}
+          expertQuote={expertQuote}
+          dateMiseAJourIso={updatedIso}
+          bylineAuteur={byline}
+          questionsAssociees={peopleAlsoAsk}
+          suggestions={related.map((r) => ({
+            href: `/${segmentForArticleType(r.type ?? "blog")}/${r.slug}`,
+            title: r.title,
+            excerpt: r.excerpt,
+            publishedAt: r.publishedAt,
+            readingTime: r.readingTime,
+            ...(r.imageUrl ? { imageUrl: r.imageUrl } : {}),
+          }))}
+          precedentSuivant={{ prev: adjacentNews.prev, next: adjacentNews.next }}
+          jsonLd={[
+            ...(newsJsonLd ? [newsJsonLd] : []),
+            ...(faqCorpsJsonLd ? [faqCorpsJsonLd] : []),
+          ]}
+        />
+        <LiensCommerciaux contexte="article" slug={slug} depuis="actualite" />
+      </>
     );
   }
 
@@ -515,7 +553,8 @@ export default async function NewsArticlePage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow={article.newsCategory ?? "Actualité IA"}
-        title={titleParts.lead}
+        // P1 — `splitTitleEm` coupe « X : Y » avant les deux-points : on les remet (comme le gabarit v2).
+        title={leadAffiche}
         titleEm={titleParts.em}
         description={t.excerpt ?? undefined}
         // Photo hero À DROITE du titre (parité /blog 2026-06-24). LCP critique →
@@ -660,7 +699,12 @@ export default async function NewsArticlePage({ params }: Props) {
           <ArticleExpertQuote quote={expertQuote} locale="fr" />
 
           {/* FAQ + Sources (briques partagées). */}
-          <ArticleFaq items={faqItems} locale="fr" dateModified={updatedIso} />
+          <ArticleFaq
+            items={faqItems}
+            sansJsonLd={faqJsonLdParLaPage}
+            locale="fr"
+            dateModified={updatedIso}
+          />
           <ArticleSources
             items={citations.map((c) => ({ name: c.title, url: c.url }))}
             locale="fr"
@@ -725,6 +769,9 @@ export default async function NewsArticlePage({ params }: Props) {
       {/* Refonte 2026-06-22 — newsletter (parité /blog). */}
       <ArticleNewsletterInline locale="fr" source="actualites-fin-article" />
 
+      {/* Audit 2026-12 (M9) — liens vers l'offre et le rendez-vous, comme sur /blog. */}
+      <LiensCommerciaux contexte="article" slug={slug} depuis="actualite" />
+
       <CtaBlock
         spacing="compact"
         title="Mettre en pratique"
@@ -738,6 +785,7 @@ export default async function NewsArticlePage({ params }: Props) {
       />
 
       {newsJsonLd ? <JsonLd data={newsJsonLd} /> : null}
+      {faqCorpsJsonLd ? <JsonLd data={faqCorpsJsonLd} /> : null}
       {/* AEO/GEO 2026 — BreadcrumbList émis par le composant <Breadcrumbs> ci-dessus
           (chaîne complète avec Accueil, standard site). L'ancien script explicite
           dupliquait le nœud (et omettait l'Accueil) → retiré 2026-07-03. */}
