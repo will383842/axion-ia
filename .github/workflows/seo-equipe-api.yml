@@ -4,6 +4,11 @@
 # api.anthropic.com et axion-ia.com (P-autonomie-3) : il fait des commits locaux sur des branches
 # seo-equipe/<semaine>-<chantier> (corps de PR dans .pr/<branche>.md). Le job séparé « pousser », qui
 # n'exécute aucun code de la branche, contrôle les chemins (scripts/seo-equipe/chemins-autorises.sh) et pousse.
+# Verdict E (P-autonomie-3) : APRÈS l'agent, aucune étape de son job ne tient de jeton ni n'exécute une action
+# téléchargée (Read/Edit/Write tournent hors bac à sable et pourraient réécrire `_actions`, l'outil node ou une
+# sauvegarde de cache, qui tourneraient ensuite avec le jeton du runtime). Le job de l'agent n'a donc AUCUN
+# `uses:` (pas d'étape « post ») ; le rapport, le verrou et la poussée sont faits par les jobs « apres » et
+# « pousser », sur une machine neuve, à partir de sorties de job CHIFFRÉES (clé dérivée de SEO_EQUIPE_JETON).
 #
 # ÉTEINT PAR DÉFAUT : le créneau du mardi saute tant que la variable de dépôt SEO_EQUIPE_SECOURS n'est pas
 # exactement « true ». Il saute aussi si le verrou de la semaine est déjà pris (la routine du lundi a passé).
@@ -46,9 +51,19 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: read # l'agent ne tient aucun jeton d'écriture (poussée contrôlée : P-autonomie-3)
+    # Sorties lues par « apres » et « pousser ». Les paquets sont chiffrés : une sortie de job lue dans un
+    # env: s'affiche dans le journal PUBLIC.
     outputs:
       a_pousser: ${{ steps.prepa.outputs.a_pousser }}
       semaine: ${{ steps.verrou.outputs.semaine }}
+      pris: ${{ steps.verrou.outputs.pris }}
+      dossier: ${{ steps.dossier.outcome }}
+      passage: ${{ steps.passage.outcome }}
+      toutvide: ${{ steps.toutvide.outcome }}
+      absents: ${{ steps.cles.outputs.absents }}
+      vides: ${{ steps.cles.outputs.vides }}
+      paquet_passage: ${{ steps.prepa.outputs.paquet_passage }}
+      paquet_branches: ${{ steps.prepa.outputs.paquet_branches }}
     steps:
       - name: Jeton de l'équipe présent ?
         id: jeton
@@ -67,11 +82,15 @@ jobs:
             echo "present=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v6
+      # Verdict E : aucune action (`uses:`) dans ce job, donc aucune étape « post » après l'agent. Le dépôt
+      # (public) est extrait par git, sans jeton.
+      - name: Extraire le dépôt (git, sans action ni jeton)
         if: steps.jeton.outputs.present == 'true'
-        with:
-          fetch-depth: 0
-          persist-credentials: false
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+          git checkout -q -B main "$GITHUB_SHA"
 
       - name: Verrou de la semaine (prise atomique côté serveur)
         id: verrou
@@ -163,6 +182,12 @@ jobs:
             exit 1
           fi
           chmod 600 "$f"
+          # Clé de transport des sorties chiffrées (verdict E) : sha256(jeton:run), recalculée par « apres » et
+          # « pousser ». L'agent peut la lire : elle ne déchiffre que ce qu'il a lui-même produit, et ne rend
+          # pas le jeton. Elle protège seulement le journal public.
+          { printf '%s' "$SEO_EQUIPE_JETON"; printf ':seo-equipe-transport:%s' "$GITHUB_RUN_ID"; } |
+            sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/cle-transport"
+          chmod 600 "$RUNNER_TEMP/cle-transport"
           echo "Dossier lu : oui."
 
       - name: Tester les clés API autorisées avant toute dépense (ordre de la liste)
@@ -193,16 +218,24 @@ jobs:
           echo "::error::Toutes les clés API sont vides : aucune dépense, la routine forfait Max reprend."
           exit 1
 
-      - uses: pnpm/action-setup@v5
+      # Verdict E : Node et pnpm sans action (ni setup-node ni sauvegarde de cache en « post » après l'agent).
+      # Archive officielle vérifiée par sa somme SHA-256, dans $RUNNER_TEMP/outils dont l'empreinte est
+      # contrôlée par l'étape Passage avant chaque compte suivant.
+      - name: Installer Node et pnpm (sans action, sans cache)
         if: steps.cles.outputs.etat == 'ok'
-        with:
-          version: ${{ env.PNPM_VERSION }}
-
-      - uses: actions/setup-node@v7
-        if: steps.cles.outputs.etat == 'ok'
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
+        run: |
+          outils="$RUNNER_TEMP/outils"; base="https://nodejs.org/dist/latest-v${NODE_VERSION}.x"
+          rm -rf "$outils"; mkdir -p "$outils"
+          curl -q -fsSL --max-time 60 -o "$outils/SHASUMS256.txt" "$base/SHASUMS256.txt"
+          nom="$(awk '$2 ~ /^node-v[0-9.]+-linux-x64\.tar\.xz$/ {print $2; exit}' "$outils/SHASUMS256.txt")"
+          [ -n "$nom" ] || { echo "::error::Archive Node introuvable."; exit 1; }
+          curl -q -fsSL --max-time 300 -o "$outils/$nom" "$base/$nom"
+          (cd "$outils" && grep -E "  $nom\$" SHASUMS256.txt | sha256sum -c --quiet -) || { echo "::error::Somme SHA-256 de Node fausse."; exit 1; }
+          tar -xJf "$outils/$nom" -C "$outils"
+          mv "$outils/${nom%.tar.xz}" "$outils/node"
+          rm -f "$outils/$nom" "$outils/SHASUMS256.txt"
+          "$outils/node/bin/npm" i -g --no-audit --no-fund "pnpm@$PNPM_VERSION" >/dev/null 2>&1
+          echo "$outils/node/bin" >> "$GITHUB_PATH"
 
       - name: Installer les dépendances (hors bac à sable)
         if: steps.cles.outputs.etat == 'ok'
@@ -261,6 +294,7 @@ jobs:
           DOSSIER_FICHIER: ${{ runner.temp }}/dossier-resume.json
           RAPPORT_FICHIER: ${{ runner.temp }}/rapport.json
           REGLAGES_FICHIER: ${{ runner.temp }}/reglages-agent.json
+          OUTILS_DIR: ${{ runner.temp }}/outils
           CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
           PLAFOND_PASSAGE_USD: ${{ secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
@@ -279,6 +313,16 @@ jobs:
           sudo rm -f /etc/sudoers.d/runner /etc/sudoers.d/90-cloud-init-users
           if sudo -n true 2>/dev/null; then echo "::error::sudo sans mot de passe encore possible : aucun lancement de l'agent."; exit 1; fi
           rm -f "$HOME/.curlrc"
+          # Verdict E : l'agent peut écrire hors bac à sable (Read/Edit/Write) dans le PATH du runner (outil node,
+          # pnpm) et dans claude lui-même. Les commandes de CETTE étape après l'agent, qui tient encore les clés
+          # des autres comptes, passent donc par un PATH système (non inscriptible sans sudo), et l'empreinte de
+          # $OUTILS_DIR (node, npm, claude) est revérifiée avant chaque compte suivant.
+          [ -d "$OUTILS_DIR" ] || { echo "::error::Dossier des outils absent : aucun lancement de l'agent."; exit 1; }
+          claude_bin="$(command -v claude)" || { echo "::error::claude introuvable."; exit 1; }
+          PATH_AGENT="$PATH"
+          export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+          empreinte() { find "$OUTILS_DIR" -xdev \( -type f -o -type l \) -print0 | LC_ALL=C sort -z | xargs -0r sha256sum | sha256sum; }
+          empreinte_avant="$(empreinte)"
           ps -u "$(id -u)" -o pid= | tr -d ' ' | sort -u > "$RUNNER_TEMP/pid-avant"
           tuer_residus() {
             local p
@@ -307,9 +351,13 @@ jobs:
             reste="$(awk -v p="$plafond" -v d="$depense" 'BEGIN{r=p-d; if(r<0)r=0; printf "%.2f", r}')"
             if awk -v r="$reste" 'BEGIN{exit !(r<=0)}'; then echo "::warning::Plafond du passage atteint."; break; fi
             f="$RUNNER_TEMP/execution-$X.json"
+            if [ "$i" -gt 0 ] && [ "$(empreinte)" != "$empreinte_avant" ]; then
+              echo "::error::Outils de l'agent (node, claude) modifiés pendant le passage : aucun autre compte n'est essayé."
+              break
+            fi
             echo "Passage sur le compte $X."
-            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u SEO_EQUIPE_JETON -u PLAFOND_PASSAGE_USD -u PLAFOND_MENSUEL_USD -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
-              timeout 6000 claude -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Ton dossier de passage (résumé) est DÉJÀ lu : il est dans le fichier $DOSSIER_FICHIER (ne le recopie jamais dans le dépôt ni dans une PR, ne cherche pas la route du dossier). Écris ton rapport (objet JSON) dans le fichier $RAPPORT_FICHIER : le workflow le poste, tu n'as aucun jeton. Tu n'as aucun identifiant ni accès réseau à GitHub : commits locaux seulement, ne pousse pas (ni branche ni PR). Travaille sur au plus 3 branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Une étape du workflow poussera ensuite chaque branche dont TOUS les fichiers sont autorisés par scripts/seo-equipe/chemins-autorises.txt ; une branche qui touche un seul autre chemin n'est pas poussée. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (déjà récupérées dans origin/seo-equipe/*, un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
+            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u SEO_EQUIPE_JETON -u PLAFOND_PASSAGE_USD -u PLAFOND_MENSUEL_USD -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT PATH="$PATH_AGENT" \
+              timeout 6000 "$claude_bin" -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Ton dossier de passage (résumé) est DÉJÀ lu : il est dans le fichier $DOSSIER_FICHIER (ne le recopie jamais dans le dépôt ni dans une PR, ne cherche pas la route du dossier). Écris ton rapport (objet JSON) dans le fichier $RAPPORT_FICHIER : le workflow le poste, tu n'as aucun jeton. Tu n'as aucun identifiant ni accès réseau à GitHub : commits locaux seulement, ne pousse pas (ni branche ni PR). Travaille sur au plus 3 branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Une étape du workflow poussera ensuite chaque branche dont TOUS les fichiers sont autorisés par scripts/seo-equipe/chemins-autorises.txt ; une branche qui touche un seul autre chemin n'est pas poussée. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (déjà récupérées dans origin/seo-equipe/*, un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
               --model claude-opus-5-5 --max-turns "$TOURS_CHEF" --max-budget-usd "$reste" \
               --settings "$REGLAGES_FICHIER" \
               --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
@@ -341,13 +389,28 @@ jobs:
 
       # P-autonomie-3 : les branches de l'agent sont copiées dans un dépôt NU neuf (aucune commande git n'est lancée
       # dans la copie de l'agent, dont la config et les crochets ne sont pas sûrs), main étant relue sur GitHub.
-      # Le paquet ne quitte ce job que par le cache (jamais d'artefact) ; le job « pousser » refait TOUS les
-      # contrôles, celui-ci ne fait que trier.
-      - name: Préparer la poussée (sans jeton)
+      # Verdict E : DERNIÈRE étape du job de l'agent. Elle ne tient AUCUN jeton (l'agent a pu la piéger : PATH
+      # système, et ses sorties ne sont que des données que « apres » et « pousser » recontrôlent). Rapport, coût
+      # et paquet des branches partent en sorties de job CHIFFRÉES : jamais de cache ni d'artefact.
+      - name: Préparer la poussée et le rapport (sans jeton, sorties chiffrées)
         id: prepa
         if: always() && steps.passage.outcome != 'skipped' && steps.cles.outputs.etat == 'ok'
+        env:
+          RAPPORT_FICHIER: ${{ runner.temp }}/rapport.json
         run: |
-          export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+          export PATH=/usr/sbin:/usr/bin:/sbin:/bin GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+          cle="$RUNNER_TEMP/cle-transport"
+          chiffrer() { openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -md sha256 -salt -pass file:"$cle" -base64 -A; }
+          rm -f "$RUNNER_TEMP/dossier-resume.json"
+          if [ -L "$cle" ] || [ ! -f "$cle" ]; then echo "::error::Clé de transport absente : rien à transmettre."; exit 1; fi
+          # 1. Rapport (copié seulement si fichier régulier, borné) et coût, contrôlés de nouveau par « apres ».
+          dp="$RUNNER_TEMP/passage-a-chiffrer"; rm -rf "$dp"; mkdir -p "$dp"; : > "$dp/rapport.json"
+          if [ -f "$RAPPORT_FICHIER" ] && [ ! -L "$RAPPORT_FICHIER" ]; then head -c 200001 "$RAPPORT_FICHIER" > "$dp/rapport.json"; fi
+          head -c 40 "$RUNNER_TEMP/cout-passage" > "$dp/cout-passage" 2>/dev/null || : > "$dp/cout-passage"
+          paquet="$(tar -czf - -C "$dp" rapport.json cout-passage | chiffrer)"
+          rm -rf "$dp" "$RAPPORT_FICHIER"
+          echo "paquet_passage=$paquet" >> "$GITHUB_OUTPUT"
+          # 2. Branches seo-equipe/* (paquet git), relues par le job « pousser ».
           nu="$RUNNER_TEMP/pousse-nu.git"; sortie="$RUNNER_TEMP/pousse"
           rm -rf "$nu" "$sortie"; mkdir -p "$sortie"
           git init -q --bare "$nu"
@@ -355,35 +418,65 @@ jobs:
           git -C "$nu" fetch -q --no-tags "$GITHUB_WORKSPACE" '+refs/heads/seo-equipe/*:refs/heads/seo-equipe/*' 2>/dev/null || true
           mapfile -t refs < <(git -C "$nu" for-each-ref --format='%(refname)' 'refs/heads/seo-equipe/')
           nb="${#refs[@]}"
-          if [ "$nb" -eq 0 ]; then echo "Aucune branche seo-equipe/* à pousser."; exit 0; fi
+          if [ "$nb" -eq 0 ]; then echo "Aucune branche seo-equipe/* à pousser."; rm -f "$cle"; exit 0; fi
           if ! git -C "$nu" bundle create "$sortie/branches.bundle" "${refs[@]}" ^refs/heads/main >/dev/null 2>&1; then
-            echo "Aucun commit nouveau sur les branches seo-equipe/* : rien à pousser."; exit 0
+            echo "Aucun commit nouveau sur les branches seo-equipe/* : rien à pousser."; rm -f "$cle"; exit 0
           fi
+          # Une sortie de job est bornée (1 Mo pour tout le job) : au-delà, rien n'est poussé.
+          if [ "$(wc -c < "$sortie/branches.bundle")" -gt 450000 ]; then
+            rm -f "$cle"; echo "::error::Paquet des branches trop gros (plus de 450 Ko) : aucune poussée."; exit 1
+          fi
+          echo "paquet_branches=$(chiffrer < "$sortie/branches.bundle")" >> "$GITHUB_OUTPUT"
+          rm -rf "$nu" "$sortie" "$cle"
           echo "a_pousser=true" >> "$GITHUB_OUTPUT"
           echo "Branches candidates à la poussée : $nb (contrôlées par le job « pousser »)."
 
-      - name: Ranger le paquet des branches (cache du run, jamais d'artefact)
-        if: always() && steps.prepa.outputs.a_pousser == 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: ${{ runner.temp }}/pousse
-          key: seo-equipe-pousse-${{ github.run_id }}-${{ github.run_attempt }}
+  # Verdict E (P-autonomie-3) : rapport et verrou, sur une machine NEUVE que l'agent n'a jamais touchée. Aucun
+  # checkout, aucune action : seulement curl, jq, openssl et tar du système. Les données viennent des sorties
+  # chiffrées du job de l'agent et sont recontrôlées ici (fichier régulier, taille, JSON, coût numérique).
+  apres:
+    needs: secours
+    if: always() && needs.secours.outputs.pris == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - name: Déchiffrer le rapport et le coût du passage
+        id: dechiffre
+        if: needs.secours.outputs.dossier == 'success' && needs.secours.outputs.passage != 'skipped' && needs.secours.outputs.passage != ''
+        env:
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          PAQUET_PASSAGE: ${{ needs.secours.outputs.paquet_passage }}
+        run: |
+          echo "::add-mask::$SEO_EQUIPE_JETON"
+          cle="$RUNNER_TEMP/cle-transport"; t="$RUNNER_TEMP/passage.tgz"
+          { printf '%s' "$SEO_EQUIPE_JETON"; printf ':seo-equipe-transport:%s' "$GITHUB_RUN_ID"; } |
+            sha256sum | cut -d' ' -f1 > "$cle"
+          if [ -z "$PAQUET_PASSAGE" ] || [ "${#PAQUET_PASSAGE}" -gt 400000 ] || ! printf '%s' "$PAQUET_PASSAGE" |
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -md sha256 -pass file:"$cle" -base64 -A > "$t" 2>/dev/null; then
+            rm -f "$cle" "$t"; echo "::error::Paquet du passage absent ou indéchiffrable : aucun rapport."; exit 1
+          fi
+          rm -f "$cle"
+          # Contenu seulement (-O) : un lien ou un nom piégé dans l'archive n'écrit rien d'autre que ces deux fichiers.
+          tar -xzOf "$t" rapport.json 2>/dev/null | head -c 200001 > "$RUNNER_TEMP/rapport.json" || true
+          tar -xzOf "$t" cout-passage 2>/dev/null | head -c 40 > "$RUNNER_TEMP/cout-passage" || true
+          rm -f "$t"
 
       # P-autonomie-1 : le rapport est posté par le workflow (le jeton n'est jamais chez l'agent). Le coût est
       # ajouté ici, côté serveur seulement.
       - name: Poster le rapport
         id: rapport
-        if: always() && steps.verrou.outputs.pris == 'true' && steps.dossier.outcome == 'success' && steps.passage.outcome != 'skipped'
+        if: always() && steps.dechiffre.outcome == 'success'
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
-          SEMAINE: ${{ steps.verrou.outputs.semaine }}
+          SEMAINE: ${{ needs.secours.outputs.semaine }}
           RAPPORT_FICHIER: ${{ runner.temp }}/rapport.json
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           f="$RAPPORT_FICHIER"; corps="$RUNNER_TEMP/rapport-corps.json"
           read -r COUT < "$RUNNER_TEMP/cout-passage" 2>/dev/null || COUT=0
           [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
-          # Le fichier est écrit par l'agent : ni lien symbolique ni autre chose qu'un fichier régulier.
+          # Le fichier vient de l'agent : ni lien symbolique ni autre chose qu'un fichier régulier.
           if [ -L "$f" ] || [ ! -f "$f" ]; then rm -rf "$f"; echo "::error::Rapport : lien symbolique ou fichier non régulier, refusé."; exit 1; fi
           if [ ! -s "$f" ]; then echo "::error::Aucun rapport écrit par le chef : rien à poster."; exit 1; fi
           if [ "$(wc -c < "$f")" -gt 200000 ]; then rm -f "$f"; echo "::error::Rapport trop gros (plus de 200 Ko) : refusé."; exit 1; fi
@@ -397,20 +490,21 @@ jobs:
           [ "$code" = "200" ] || { echo "::error::Rapport non enregistré (HTTP $code)."; exit 1; }
 
       - name: Bilan et libération du verrou (fini ou echoue)
-        if: always() && steps.verrou.outputs.pris == 'true' && steps.toutvide.outcome != 'failure'
+        if: always() && needs.secours.outputs.toutvide != 'failure'
         env:
           SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
-          SEMAINE: ${{ steps.verrou.outputs.semaine }}
+          SEMAINE: ${{ needs.secours.outputs.semaine }}
+          STATUT_AGENT: ${{ needs.secours.result }}
           STATUT: ${{ job.status }}
-          ABSENTS: ${{ steps.cles.outputs.absents }}
-          VIDES: ${{ steps.cles.outputs.vides }}
+          ABSENTS: ${{ needs.secours.outputs.absents }}
+          VIDES: ${{ needs.secours.outputs.vides }}
         run: |
           echo "::add-mask::$SEO_EQUIPE_JETON"
           COUT="$(cat "$RUNNER_TEMP/cout-passage" 2>/dev/null || echo 0)"
           rm -f "$RUNNER_TEMP/cout-passage" "$RUNNER_TEMP/reste-mois"
           rm -f "$RUNNER_TEMP/dossier-resume.json" "$RUNNER_TEMP/rapport.json" "$RUNNER_TEMP/rapport-corps.json"
           [[ "$COUT" =~ ^[0-9]+(\.[0-9]+)?$ ]] || COUT=0
-          etat=echoue; [ "$STATUT" = "success" ] && etat=fini
+          etat=echoue; [ "$STATUT_AGENT" = "success" ] && [ "$STATUT" = "success" ] && etat=fini
           printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
             curl -q -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
               --data "{\"semaine\":\"$SEMAINE\",\"mode\":\"secours\",\"etat\":\"$etat\",\"cout_usd\":$COUT}" \
@@ -438,12 +532,22 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Récupérer le paquet des branches
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ runner.temp }}/pousse
-          key: seo-equipe-pousse-${{ github.run_id }}-${{ github.run_attempt }}
-          fail-on-cache-miss: true
+      - name: Déchiffrer le paquet des branches
+        env:
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          PAQUET_BRANCHES: ${{ needs.secours.outputs.paquet_branches }}
+        run: |
+          echo "::add-mask::$SEO_EQUIPE_JETON"
+          cle="$RUNNER_TEMP/cle-transport"; mkdir -p "$RUNNER_TEMP/pousse"
+          { printf '%s' "$SEO_EQUIPE_JETON"; printf ':seo-equipe-transport:%s' "$GITHUB_RUN_ID"; } |
+            sha256sum | cut -d' ' -f1 > "$cle"
+          if ! printf '%s' "$PAQUET_BRANCHES" |
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -md sha256 -pass file:"$cle" -base64 -A \
+              > "$RUNNER_TEMP/pousse/branches.bundle" 2>/dev/null; then
+            rm -f "$cle" "$RUNNER_TEMP/pousse/branches.bundle"
+            echo "::error::Paquet des branches indéchiffrable : aucune poussée."; exit 1
+          fi
+          rm -f "$cle"
 
       - name: Pousser (chemins contrôlés, sans forcer)
         id: pousser

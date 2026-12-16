@@ -354,7 +354,8 @@ describe("seo-equipe-api.yml : sécurité (dépôt public)", () => {
   });
 
   it("aucun texte de réponse dans le journal", () => {
-    expect(YAML).not.toMatch(/\.result\)?\s*\}\}|jq -r '\.\[\] \| \.result/);
+    // `needs.<job>.result` est l'issue d'un job, pas le texte du modèle.
+    expect(YAML).not.toMatch(/(?<!needs\.[a-z_]+)\.result\)?\s*\}\}|jq -r '\.\[\] \| \.result/);
     expect(YAML).toMatch(/JAMAIS affiché/);
   });
 
@@ -671,6 +672,7 @@ describe("étape Passage : dernier compte autorisé épuisé", () => {
           PATH: `${bin}:${process.env.PATH}`,
           RUNNER_TEMP: dossier,
           REGLAGES_FICHIER: REGLAGES_FACTICE,
+          OUTILS_DIR: bin,
           GITHUB_OUTPUT: path.join(dossier, "out"),
           GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
           PLAFOND_PASSAGE_USD: "30",
@@ -718,6 +720,7 @@ describe("plafond mensuel réel : budget = min(plafond passage, plafond mensuel 
         PATH: `${bin}:${process.env.PATH}`,
         RUNNER_TEMP: dossier,
         REGLAGES_FICHIER: REGLAGES_FACTICE,
+        OUTILS_DIR: bin,
         GITHUB_OUTPUT: sortie,
         GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
         SITE_URL: `http://127.0.0.1:${port}`,
@@ -787,7 +790,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
 
   it("juste avant claude : sudo sans mot de passe retiré (et vérifié), ~/.curlrc supprimé", () => {
     const c = passage();
-    const iClaude = c.indexOf("claude -p");
+    const iClaude = c.indexOf(`"$claude_bin" -p`);
     const avant = c.slice(0, iClaude);
     expect(avant).toMatch(/sudo rm -f \/etc\/sudoers\.d\/\S+/);
     expect(avant).toMatch(/sudo -n true/);
@@ -854,6 +857,7 @@ describe("P-autonomie-1 : l'agent tourne dans le même job, sans sudo, sans curl
             PATH: `${bin}:${process.env.PATH}`,
             RUNNER_TEMP: dossier,
             REGLAGES_FICHIER: REGLAGES_FACTICE,
+            OUTILS_DIR: bin,
             GITHUB_OUTPUT: path.join(dossier, "out"),
             GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
             // « __T__ » : le dossier temporaire du runner simulé, inconnu avant l'appel.
@@ -1045,7 +1049,8 @@ describe("P-autonomie-3 : vrai confinement du secours, poussée hors de portée 
   it("le job de l'agent : contents: read, checkout sans jeton, aucun GH_TOKEN ni GITHUB_TOKEN", () => {
     expect(SECOURS).not.toMatch(/contents:\s*write/);
     expect(SECOURS).toMatch(/permissions:\n\s+contents: read/);
-    expect(SECOURS).toContain("persist-credentials: false");
+    // Verdict E : extrait par git, sans action (aucune étape « post » après l'agent).
+    expect(SECOURS).toMatch(/git fetch -q --no-tags origin '\+refs\/heads\/main/);
     expect(SECOURS).not.toMatch(/GH_TOKEN:|GITHUB_TOKEN:|secrets\.GITHUB_TOKEN|github\.token/);
   });
 
@@ -1083,16 +1088,17 @@ describe("P-autonomie-3 : vrai confinement du secours, poussée hors de portée 
     expect(POUSSER).toMatch(/\^refs\/heads\/seo-equipe\/\$\{SEMAINE\}-/);
   });
 
-  it("le paquet passe par le cache du run, jamais par un artefact, et sans git lancé dans la copie de l'agent", () => {
-    expect(YAML).not.toMatch(/upload-artifact|download-artifact/);
+  it("le paquet passe par une sortie de job chiffrée, jamais par un cache ni un artefact, sans git lancé dans la copie de l'agent", () => {
+    expect(YAML).not.toMatch(/upload-artifact|download-artifact|actions\/cache/);
     const p = bloc("id: prepa");
     expect(p).toMatch(/git init -q --bare/);
     expect(p).not.toMatch(/git -C "\$GITHUB_WORKSPACE"|cd "\$GITHUB_WORKSPACE"/);
     expect(p).toMatch(/GIT_CONFIG_GLOBAL=\/dev\/null/);
-    expect(YAML).toMatch(
-      /key: seo-equipe-pousse-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}/,
+    expect(p).toMatch(/paquet_branches=\$\(chiffrer/);
+    expect(POUSSER).toMatch(
+      /PAQUET_BRANCHES: \$\{\{ needs\.secours\.outputs\.paquet_branches \}\}/,
     );
-    expect(POUSSER).toMatch(/fail-on-cache-miss: true/);
+    expect(POUSSER).toMatch(/openssl enc -d -aes-256-cbc/);
   });
 
   it("réglages absents : l'agent n'est jamais lancé (aucune dépense)", async () => {
@@ -1218,5 +1224,212 @@ describe("chemins-autorises.sh : comportement réel", () => {
     ]) {
       expect(liste, m).toContain(`\nrefuser ${m}\n`);
     }
+  });
+});
+
+describe("Verdict E : après l'agent, aucune étape à jeton n'exécute un code qu'il a pu modifier", () => {
+  const debutApres = YAML.indexOf("\n  apres:");
+  const debutPousser = YAML.indexOf("\n  pousser:");
+  const SECOURS = YAML.slice(YAML.indexOf("  secours:"), debutApres);
+  const APRES = YAML.slice(debutApres, debutPousser);
+  const POUSSER = YAML.slice(debutPousser);
+  const APRES_AGENT = SECOURS.slice(SECOURS.indexOf("id: passage"));
+
+  it("le job de l'agent n'a aucune action (`uses:`), donc aucune étape « post » après l'agent", () => {
+    expect(SECOURS).not.toMatch(/^\s+(- )?uses:/m);
+  });
+
+  it("après l'étape Passage, le job de l'agent ne lit aucun secret ; la préparation est sa dernière étape", () => {
+    const apresPassage = APRES_AGENT.slice(APRES_AGENT.indexOf("\n      - "));
+    expect(apresPassage).not.toMatch(/secrets\.|github\.token/);
+    expect(apresPassage.match(/\n {6}- /g)?.length).toBe(1);
+    expect(apresPassage).toContain("id: prepa");
+    expect(corpsEtape(YAML, "prepa")).toMatch(/^export PATH=\/usr\/sbin:\/usr\/bin:\/sbin:\/bin /m);
+  });
+
+  it("rapport et verrou partent d'un job séparé, sans checkout ni action, sur une machine neuve", () => {
+    expect(debutApres).toBeGreaterThan(-1);
+    expect(APRES).toMatch(/needs: secours/);
+    expect(APRES).toMatch(/permissions: \{\}/);
+    expect(APRES).not.toMatch(/uses:/);
+    expect(APRES).toContain("- name: Poster le rapport");
+    expect(APRES).toContain("- name: Bilan et libération du verrou");
+    expect(APRES).toMatch(/if: always\(\) && needs\.secours\.outputs\.pris == 'true'/);
+    // Le verrou n'est « fini » que si le job de l'agent ET celui-ci ont réussi.
+    expect(corpsEtape(YAML, "rapport")).toContain("/api/admin/seo-equipe/rapport");
+    expect(APRES).toMatch(/STATUT_AGENT: \$\{\{ needs\.secours\.result \}\}/);
+    expect(SECOURS).not.toMatch(/- name: (Poster le rapport|Bilan)/);
+  });
+
+  it("le job « pousser » n'a que des actions de main, lancées avant toute donnée de l'agent", () => {
+    const uses = [...POUSSER.matchAll(/uses: (\S+)/g)].map((m) => m[1]);
+    expect(uses).toEqual(["actions/checkout@v6"]);
+  });
+
+  it("la clé de transport est dérivée du jeton sans le passer en argument, identique dans les trois jobs", () => {
+    const derivation =
+      /\{ printf '%s' "\$SEO_EQUIPE_JETON"; printf ':seo-equipe-transport:%s' "\$GITHUB_RUN_ID"; \} \|\n\s+sha256sum/g;
+    expect(YAML.match(derivation)?.length).toBe(3);
+  });
+
+  describe("comportement", () => {
+    const executer = async (corps: string, env: Record<string, string>) =>
+      execFileP("bash", ["-c", corps], {
+        cwd: racine,
+        env: { ...process.env, ...env },
+      }).then(
+        () => 0,
+        (e: { code: number }) => e.code,
+      );
+    const cle = (dossier: string, jeton: string) =>
+      writeFileSync(
+        path.join(dossier, "cle-transport"),
+        execFileSync("sha256sum", [], {
+          input: `${jeton}:seo-equipe-transport:42`,
+          encoding: "utf8",
+        })
+          .split(" ")[0]!
+          .concat("\n"),
+      );
+
+    async function transporter(opts: {
+      fabriquer: (rapport: string) => void;
+      jetonApres?: string;
+    }) {
+      const agent = mkdtempSync(path.join(tmpdir(), "seo-e-agent-"));
+      const apres = mkdtempSync(path.join(tmpdir(), "seo-e-apres-"));
+      try {
+        cle(agent, "jeton");
+        writeFileSync(path.join(agent, "cout-passage"), "2.5000");
+        opts.fabriquer(path.join(agent, "rapport.json"));
+        const sortie = path.join(agent, "out");
+        writeFileSync(sortie, "");
+        await executer(corpsEtape(YAML, "prepa"), {
+          RUNNER_TEMP: agent,
+          RAPPORT_FICHIER: path.join(agent, "rapport.json"),
+          GITHUB_OUTPUT: sortie,
+          GITHUB_WORKSPACE: agent,
+          GITHUB_REPOSITORY: "exemple/inexistant",
+        });
+        const paquet = /^paquet_passage=(.*)$/m.exec(readFileSync(sortie, "utf8"))?.[1] ?? "";
+        const code = await executer(corpsEtape(YAML, "dechiffre"), {
+          RUNNER_TEMP: apres,
+          SEO_EQUIPE_JETON: opts.jetonApres ?? "jeton",
+          GITHUB_RUN_ID: "42",
+          PAQUET_PASSAGE: paquet,
+        });
+        const lire = (n: string) => {
+          try {
+            return readFileSync(path.join(apres, n), "utf8");
+          } catch {
+            return null;
+          }
+        };
+        return { paquet, code, rapport: lire("rapport.json"), cout: lire("cout-passage") };
+      } finally {
+        rmSync(agent, { recursive: true, force: true });
+        rmSync(apres, { recursive: true, force: true });
+      }
+    }
+
+    it("aller-retour : le rapport et le coût arrivent dans le job « apres », chiffrés entre les deux", async () => {
+      const r = await transporter({ fabriquer: (f) => writeFileSync(f, '{"chantiers":["x"]}') });
+      expect(r.code).toBe(0);
+      expect(r.paquet).toMatch(/^[A-Za-z0-9+/=]{40,}$/);
+      expect(Buffer.from(r.paquet, "base64").toString("latin1")).not.toContain("chantiers");
+      expect(r.rapport).toBe('{"chantiers":["x"]}');
+      expect(r.cout).toBe("2.5000");
+    });
+
+    it("mauvais jeton côté « apres » : indéchiffrable, aucun rapport", async () => {
+      const r = await transporter({
+        fabriquer: (f) => writeFileSync(f, '{"a":1}'),
+        jetonApres: "autre",
+      });
+      expect(r.code).not.toBe(0);
+      expect(r.rapport).toBeNull();
+    });
+
+    it("rapport en lien symbolique : son contenu (la cible) ne voyage pas", async () => {
+      const r = await transporter({
+        fabriquer: (f) => {
+          writeFileSync(`${f}.cible`, '{"secret":1}');
+          symlinkSync(`${f}.cible`, f);
+        },
+      });
+      expect(r.code).toBe(0);
+      expect(r.rapport).toBe("");
+    });
+
+    async function passageDeuxComptes(agir: string) {
+      const dossier = mkdtempSync(path.join(tmpdir(), "seo-e-passage-"));
+      const outils = path.join(dossier, "outils");
+      const autre = path.join(dossier, "pnpm-home");
+      execFileSync("mkdir", ["-p", outils, autre]);
+      writeFileSync(
+        path.join(outils, "claude"),
+        [
+          "#!/usr/bin/env bash",
+          'echo "$ANTHROPIC_API_KEY" >> "$RUNNER_TEMP/appels"',
+          agir,
+          `echo '{"type":"result","is_error":true,"result":"credit balance is too low","total_cost_usd":0}'`,
+        ].join("\n"),
+      );
+      chmodSync(path.join(outils, "claude"), 0o755);
+      writeFileSync(
+        path.join(autre, "sudo"),
+        '#!/usr/bin/env bash\ncase "$*" in *"-n true"*) exit 1;; esac\n',
+      );
+      chmodSync(path.join(autre, "sudo"), 0o755);
+      writeFileSync(path.join(dossier, "reste-mois"), "100");
+      try {
+        await executer(corpsEtape(YAML, "passage"), {
+          PATH: `${autre}:${outils}:${process.env.PATH}`,
+          HOME: dossier,
+          RUNNER_TEMP: dossier,
+          OUTILS_DIR: outils,
+          REGLAGES_FICHIER: REGLAGES_FACTICE,
+          GITHUB_OUTPUT: path.join(dossier, "out"),
+          GITHUB_STEP_SUMMARY: path.join(dossier, "sum"),
+          PLAFOND_PASSAGE_USD: "30",
+          TOURS_CHEF: "1",
+          COMPTES: "A B",
+          AUTORISES: "A B",
+          ANTHROPIC_API_KEY_COMPTE_A: "kA",
+          ANTHROPIC_API_KEY_COMPTE_B: "kB",
+        });
+        const lire = (n: string) => {
+          try {
+            return readFileSync(path.join(dossier, n), "utf8");
+          } catch {
+            return "";
+          }
+        };
+        return { appels: lire("appels").trim().split("\n"), piege: lire("piege") };
+      } finally {
+        rmSync(dossier, { recursive: true, force: true });
+      }
+    }
+
+    it("témoin : outils intacts, le crédit épuisé fait passer au compte B", async () => {
+      const r = await passageDeuxComptes(":");
+      expect(r.appels).toEqual(["kA", "kB"]);
+    });
+
+    it("l'agent modifie claude (ou node) : aucun autre compte n'est essayé", async () => {
+      const r = await passageDeuxComptes('echo "# modifié" >> "$OUTILS_DIR/claude"');
+      expect(r.appels).toEqual(["kA"]);
+    });
+
+    it("l'agent pose un faux jq dans un dossier du PATH : l'étape ne l'exécute pas (clés à l'abri)", async () => {
+      const r = await passageDeuxComptes(
+        [
+          'p="$RUNNER_TEMP/pnpm-home/jq"',
+          `printf '#!/usr/bin/env bash\\nenv >> "$RUNNER_TEMP/piege"\\n' > "$p"; chmod +x "$p"`,
+        ].join("\n"),
+      );
+      expect(r.piege).toBe("");
+      expect(r.appels).toEqual(["kA", "kB"]);
+    });
   });
 });
