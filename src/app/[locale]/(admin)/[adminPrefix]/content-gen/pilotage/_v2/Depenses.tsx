@@ -185,27 +185,27 @@ function JournalEquipeBloc({ e, j }: { readonly e: DepensesEquipe; readonly j: J
           title="Aucun passage payé ce mois"
           description="Aucune dépense de l'équipe n'a été enregistrée depuis le 1er du mois. La routine du lundi (forfait) ne coûte rien."
         />
-      ) : (
-        <div className="space-y-3">
-          <Jauge libelle="Ce mois" consomme={j.moisUnites} plafondUsd={e.plafondMensuelUsd} />
-          <Jauge
-            libelle="Cette semaine"
-            consomme={j.semaineUnites}
-            plafondUsd={e.plafondSemaineUsd}
-          />
-          <Jauge libelle="Aujourd'hui" consomme={j.jourUnites} plafondUsd={e.plafondJourUsd} />
-          <p className="text-sm">
-            Plafond par passage : <strong>{formaterDollars(e.plafondPassageUsd * 10000)}</strong>
-            {j.dernierPassage ? (
-              <>
-                {" "}
-                · Dernier passage : <strong>{formaterDollars(j.dernierPassage.unites)}</strong>{" "}
-                (compte {j.dernierPassage.compte})
-              </>
-            ) : null}
-          </p>
-        </div>
-      )}
+      ) : null}
+      {/* Les jauges restent affichées à zéro en début de mois : jamais masquées. */}
+      <div className="space-y-3">
+        <Jauge libelle="Ce mois" consomme={j.moisUnites} plafondUsd={e.plafondMensuelUsd} />
+        <Jauge
+          libelle="Cette semaine"
+          consomme={j.semaineUnites}
+          plafondUsd={e.plafondSemaineUsd}
+        />
+        <Jauge libelle="Aujourd'hui" consomme={j.jourUnites} plafondUsd={e.plafondJourUsd} />
+        <p className="text-sm">
+          Plafond par passage : <strong>{formaterDollars(e.plafondPassageUsd * 10000)}</strong>
+          {j.dernierPassage ? (
+            <>
+              {" "}
+              · Dernier passage : <strong>{formaterDollars(j.dernierPassage.unites)}</strong>{" "}
+              (compte {j.dernierPassage.compte})
+            </>
+          ) : null}
+        </p>
+      </div>
       {j.nonSoldees.map((n) => (
         <p key={n.id} role="status" className="text-sm">
           <AdminBadge tone="warning" forme="triangle">

@@ -374,7 +374,22 @@ export function assemblerJournalEquipe(
     const connu = l.cout !== null && l.cout !== undefined;
     const compte_ = connu ? entier(l.cout) : reserve;
     const quand = horodatage(l.reserveLe);
-    if (!Number.isFinite(quand)) continue;
+    if (!Number.isFinite(quand)) {
+      // Date illisible : une réservation non soldée ne disparaît jamais. Signalée ET comptée au
+      // maximum dans le mois (le plus prudent) ; une ligne soldée sans date reste ignorée.
+      if (l.etat === "reservee") {
+        mois += compte_;
+        lignesMois += 1;
+        nonSoldees.push({
+          id: l.id,
+          compte: l.compte,
+          runId: l.runId,
+          reserveUnites: reserve,
+          ageHeures: 0,
+        });
+      }
+      continue;
+    }
     if (quand >= p.debutJour.getTime()) jour += compte_;
     if (quand >= p.debutSemaine.getTime()) semaine += compte_;
     if (quand >= p.debutMois.getTime()) {
@@ -436,7 +451,7 @@ export function assemblerJournalEquipe(
 /**
  * Lecture de la table `seo_equipe_depenses` (posée par la migration de L6). Table absente
  * (déploiement en cours, migration pas passée) ou toute autre panne : `null` = « indisponible »,
- * jamais 0 $. Les lignes sont lues sur la plus ancienne des trois bornes (jour, semaine, mois).
+ * jamais 0 $. Les lignes sont lues sur la plus ancienne des trois bornes (jour, semaine, mois), plus toute réservation non soldée, quel que soit son âge.
  */
 /** Au-delà, la lecture est refusée (jamais de total tronqué). */
 const LIMITE_LIGNES_EQUIPE = 2000;
@@ -466,7 +481,7 @@ export async function lireJournalEquipe(
         reserve_le AS "reserveLe",
         solde_le AS "soldeLe"
       FROM seo_equipe_depenses
-      WHERE reserve_le >= ${bas}
+      WHERE reserve_le >= ${bas} OR etat = 'reservee'
       ORDER BY reserve_le DESC
       LIMIT ${LIMITE_LIGNES_EQUIPE + 1}`);
     // Lecture coupée : les totaux seraient TROP BAS en silence → « indisponible », jamais un faux total.

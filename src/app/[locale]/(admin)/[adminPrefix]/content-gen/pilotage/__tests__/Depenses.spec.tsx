@@ -99,7 +99,7 @@ describe("onglet Dépenses", () => {
       ),
     );
     render(<Depenses donnees={{ journal, equipe }} lueLe={LUE} />);
-    expect(screen.getAllByText("1,24 $").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("1,24 $").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/2 appels sans prix connu/)).toBeTruthy();
     expect(screen.getByText("incomplet")).toBeTruthy();
     expect(screen.getByText("non indiqué")).toBeTruthy();
@@ -125,7 +125,14 @@ describe("onglet Dépenses", () => {
       />,
     );
     expect(screen.getByText("Aucun passage payé ce mois")).toBeTruthy();
-    expect(screen.queryByText(/Ce mois :/)).toBeNull();
+    // Début de mois : les trois jauges restent affichées, à zéro (jamais masquées).
+    const textes = [...document.querySelectorAll("p")].map((x) => x.textContent ?? "");
+    for (const libelle of ["Ce mois :", "Cette semaine :", "Aujourd'hui :"]) {
+      const jauge = textes.find((t) => t.startsWith(libelle));
+      expect(jauge, libelle).toBeTruthy();
+      expect(jauge).toContain("0,00");
+      expect(jauge).toContain("(0 %)");
+    }
   });
 
   it("équipe : table absente = « indisponible » pour le journal, rapports lus", () => {
