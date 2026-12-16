@@ -60,7 +60,9 @@ describe("EquipePartoutEnFrance", () => {
 
   it.each(PROFILS)("%s : carte, liens fiche, lien /equipe, pas de photo", (_n, fiches) => {
     const { container } = render(<EquipePartoutEnFrance fiches={fiches} />);
-    expect(container.querySelector("h2")?.textContent).toBe("Une équipe partout en France");
+    expect(container.querySelector("h2")?.textContent).toBe(
+      "Votre interlocuteur Axion-IA.com près de chez vous",
+    );
     expect(container.querySelectorAll("svg[role=group]")).toHaveLength(1);
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
@@ -86,5 +88,57 @@ describe("EquipePartoutEnFrance", () => {
     const src = readFileSync(join(__dirname, "../EquipePartoutEnFrance.tsx"), "utf8");
     expect(src).not.toMatch(/["']use client["']/);
     expect(src).not.toMatch(/\buse(State|Effect|Ref)\b/);
+  });
+
+  it("moins de 5 personnes : pas de grand compteur ; 5 et plus : compteur", () => {
+    const { container } = render(<EquipePartoutEnFrance fiches={PROFILS[2]![1]} />);
+    expect(container.querySelector('[data-testid="equipe-france-chiffres"]')).toBeNull();
+    const cinq = ["a", "b", "c", "d", "e"].map((s, i) =>
+      fiche({ slug: s, ville: `V${i}`, departement: ["69", "06", "59", "33", "13"][i]! }),
+    );
+    const r = render(<EquipePartoutEnFrance fiches={cinq} />);
+    expect(r.container.querySelector('[data-testid="equipe-france-chiffres"]')).not.toBeNull();
+  });
+
+  it("chaque point est un lien de 44 px vers la fiche ; prénom affiché sous 6 personnes", () => {
+    const { container } = render(<EquipePartoutEnFrance fiches={PROFILS[1]![1]} />);
+    const liens = container.querySelectorAll('a[href^="/fr/equipe/"][style*="width: 44px"]');
+    expect(liens).toHaveLength(3);
+    const etiquettes = [...container.querySelectorAll("span[aria-hidden=true].whitespace-nowrap")];
+    expect(etiquettes.map((e) => e.textContent).sort()).toEqual(["Alice", "Bruno", "Chloe"]);
+  });
+
+  it("200 personnes : aucune étiquette, aucun nom de famille, aucun plantage", () => {
+    const deps = ["69", "06", "59", "33", "13", "31", "67", "44", "35", "75"];
+    const tous = Array.from({ length: 200 }, (_, i) =>
+      fiche({ slug: `p${i}`, ville: `Ville${i % 40}`, departement: deps[i % deps.length]! }),
+    );
+    const { container } = render(<EquipePartoutEnFrance fiches={tous} />);
+    expect(container.querySelectorAll("span.whitespace-nowrap")).toHaveLength(0);
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("étiquettes sans chevauchement (profil dense)", () => {
+    const six = ["a", "b", "c", "d", "e"].map((s, i) =>
+      fiche({ slug: s, nom: `Prenom${i}`, ville: "Lyon", departement: "69" }),
+    );
+    const { container } = render(<EquipePartoutEnFrance fiches={six} />);
+    const boites = [...container.querySelectorAll("span.whitespace-nowrap")].map((e) => {
+      const st = (e as HTMLElement).style;
+      return {
+        l: parseFloat(st.left),
+        t: parseFloat(st.top),
+        w: parseFloat(st.width),
+        h: parseFloat(st.height),
+      };
+    });
+    for (let i = 0; i < boites.length; i++)
+      for (let j = i + 1; j < boites.length; j++) {
+        const a = boites[i]!,
+          b = boites[j]!;
+        expect(a.l < b.l + b.w && b.l < a.l + a.w && a.t < b.t + b.h && b.t < a.t + a.h).toBe(
+          false,
+        );
+      }
   });
 });
