@@ -3,8 +3,11 @@ import {
   appliqueBudget,
   appliqueGeneration,
   appliquePublication,
+  DRAPEAU_PORTE_QUALITE,
   resoudreBudgetJourUsd,
 } from "../plafonds-console";
+import { DRAPEAU_POINT_FINAL } from "../porte-qualite/point-final";
+import { plafondPublicationFixe } from "@/server/queue/workers/plafond-publication-env";
 import { plafondJourUsd } from "../queue/plafond-jour";
 
 const SANS = { publicationSansRelectureAutorisee: true };
@@ -56,7 +59,7 @@ describe("génération", () => {
   });
 });
 
-describe("publication : la plus basse gagne", () => {
+describe("publication : ce que le worker applique", () => {
   it("rien : montée en charge automatique", () => {
     expect(appliquePublication(base())).toMatchObject({ valeur: null });
   });
@@ -65,10 +68,35 @@ describe("publication : la plus basse gagne", () => {
     expect(r.valeur).toBe(10);
     expect(r.brideur).toMatch(/environnement/);
   });
-  it("le plafond de génération peut brider la publication", () => {
+  it("console plus basse que l'environnement : la console gagne (worker aligné)", () => {
+    const r = appliquePublication(base({ publieBase: 5, env: { MAX_PUBLISH_PER_DAY: "50" } }));
+    expect(r).toMatchObject({ valeur: 5, brideur: expect.stringMatching(/console/) });
+    expect(plafondPublicationFixe(50, 5)).toBe(5);
+    expect(plafondPublicationFixe(null, 0)).toBeNull();
+    expect(plafondPublicationFixe(12, "abc")).toBe(12);
+  });
+  it("sans porte qualité, le plafond de génération ne bride pas la publication", () => {
     const r = appliquePublication(base({ publieBase: 50, genereBase: { maxPerDay: 8 } }));
-    expect(r.valeur).toBe(8);
-    expect(r.brideur).toMatch(/générés/);
+    expect(r.valeur).toBe(50);
+  });
+  it("porte qualité active : son plafond (3 par défaut) bride et le dit", () => {
+    const env = { [DRAPEAU_PORTE_QUALITE]: "true" };
+    expect(appliquePublication(base({ publieBase: 50, env }))).toMatchObject({
+      valeur: 3,
+      brideur: expect.stringMatching(/porte qualité/),
+    });
+    const r = appliquePublication(
+      base({
+        publieBase: 50,
+        genereBase: { maxPerDay: 8 },
+        porteBase: { plafondJour: 100 },
+        env,
+      }),
+    );
+    expect(r).toMatchObject({ valeur: 8, brideur: expect.stringMatching(/générés/) });
+  });
+  it("le drapeau recopié est celui du point final", () => {
+    expect(DRAPEAU_PORTE_QUALITE).toBe(DRAPEAU_POINT_FINAL);
   });
   it("environnement non numérique ignoré", () => {
     expect(

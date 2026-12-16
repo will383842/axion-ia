@@ -9,8 +9,21 @@ import {
   plafondGenerationEffectif,
   type PolitiquesRelecture,
 } from "./quality/relecture-obligatoire";
-import { plafondDepuisCapGeneration } from "./porte-qualite/plafond-securite";
-import { lirePlafondPublicationEnv } from "@/server/queue/workers/plafond-publication-env";
+import {
+  calculerPlafondSecurite,
+  plafondDepuisCapGeneration,
+  reglagePlafondDepuisConfig,
+} from "./porte-qualite/plafond-securite";
+import {
+  lirePlafondPublicationEnv,
+  plafondPublicationFixe,
+} from "@/server/queue/workers/plafond-publication-env";
+
+/**
+ * Drapeau du point final de la porte qualité (`DRAPEAU_POINT_FINAL` de `porte-qualite/point-final`,
+ * recopié pour ne pas charger tout le module ; l'égalité est verrouillée par un test).
+ */
+export const DRAPEAU_PORTE_QUALITE = "CONTENT_PORTE_QUALITE";
 
 /** Clé du budget de dépense du générateur par jour (USD). Nouvelle : prime sur l'environnement. */
 export const CLE_BUDGET_JOUR_USD = "generator_daily_budget_usd";
@@ -53,6 +66,8 @@ export interface EntreesPlafonds {
   readonly genereBase: unknown; // `{ maxPerDay }` ou nombre
   readonly publieBase: unknown;
   readonly budgetBase: unknown;
+  /** Réglage brut de la porte qualité (`porte_plafond_securite`), lu seulement si la porte est active. */
+  readonly porteBase?: unknown;
   readonly politiques: PolitiquesRelecture | null | undefined;
   readonly env: Record<string, string | undefined>;
 }
@@ -75,22 +90,53 @@ export function appliqueGeneration(e: EntreesPlafonds): LigneApplique {
   };
 }
 
-/** Publication : la plus basse parmi environnement, console et plafond de génération. */
+/**
+ * Publication : ce que le worker de publication applique vraiment.
+ * 1. Plafond fixe = la plus basse entre l'environnement et la console (sinon rampe automatique).
+ * 2. Si la porte qualité est active, son plafond de sécurité (min de la porte, de la relecture,
+ *    du coût, de l'environnement, de la console et du plafond de génération) bride en plus.
+ * Le plafond de génération ne bride la publication QUE par la porte : sans porte, on ne l'annonce pas.
+ */
 export function appliquePublication(e: EntreesPlafonds): LigneApplique {
-  const candidats: Array<{ v: number; nom: string }> = [];
-  const env = lirePlafondPublicationEnv(e.env["MAX_PUBLISH_PER_DAY"]);
-  if (env !== null) candidats.push({ v: env, nom: "la variable d'environnement du serveur" });
+  const envCap = lirePlafondPublicationEnv(e.env["MAX_PUBLISH_PER_DAY"]);
   const base = nombrePositif(e.publieBase);
-  if (base !== null) candidats.push({ v: Math.floor(base), nom: "votre réglage de la console" });
-  const gen = plafondDepuisCapGeneration(e.genereBase);
-  if (gen !== null) candidats.push({ v: gen, nom: "le plafond d'articles générés par jour" });
-  if (candidats.length === 0) {
+  const fixe = plafondPublicationFixe(envCap, e.publieBase);
+  let meilleur: { v: number; nom: string } | null =
+    fixe === null
+      ? null
+      : {
+          v: fixe,
+          nom:
+            base !== null && Math.floor(base) === fixe
+              ? "votre réglage de la console"
+              : "la variable d'environnement du serveur",
+        };
+  if (e.env[DRAPEAU_PORTE_QUALITE] === "true") {
+    const gen = plafondDepuisCapGeneration(e.genereBase);
+    const detail = calculerPlafondSecurite(reglagePlafondDepuisConfig(e.porteBase ?? null), [
+      envCap,
+      base,
+      gen,
+    ]);
+    if (meilleur === null || detail.plafond < meilleur.v) {
+      const nom =
+        detail.limitant === "porte"
+          ? "le plafond de sécurité de la porte qualité"
+          : detail.limitant === "relecture"
+            ? "la capacité de relecture de la porte qualité"
+            : detail.limitant === "cout"
+              ? "le budget par contenu de la porte qualité"
+              : // « existant » plus bas que le plafond fixe : seul le plafond de génération le peut.
+                "le plafond d'articles générés par jour";
+      meilleur = { v: detail.plafond, nom };
+    }
+  }
+  if (meilleur === null) {
     return {
       valeur: null,
       brideur: "la montée en charge automatique (selon le nombre d'articles publiés)",
     };
   }
-  const meilleur = candidats.reduce((a, b) => (b.v < a.v ? b : a));
   return { valeur: meilleur.v, brideur: meilleur.nom };
 }
 

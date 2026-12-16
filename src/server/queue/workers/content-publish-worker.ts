@@ -42,7 +42,7 @@ import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import { Queue, Worker, DelayedError, type Job } from "bullmq";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
-import { lirePlafondPublicationEnv } from "./plafond-publication-env";
+import { lirePlafondPublicationEnv, plafondPublicationFixe } from "./plafond-publication-env";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { slugify } from "@/lib/slug";
@@ -160,13 +160,12 @@ function getQaExtractQueue(): Queue {
 //   < 1000 articles publiés → cap 150/jour (support ~100/jour + marge de drainage)
 //   < 5000 articles publiés → cap 300/jour
 //   ≥ 5000 articles publiés → cap 1000/jour
-// Override explicite prioritaire : env MAX_PUBLISH_PER_DAY, puis ContentGenConfig.
+// Override explicite : env MAX_PUBLISH_PER_DAY et ContentGenConfig (console) ; la plus basse gagne.
 async function getEffectivePublishCap(): Promise<number> {
   const envCap = lirePlafondPublicationEnv(process.env.MAX_PUBLISH_PER_DAY);
-  if (envCap !== null) return envCap;
-  // D-P5-5 follow-up: lire depuis ContentGenConfig (priorite 2, avant rampe)
-  const dbCap = await readContentGenConfig<number>("MAX_PUBLISH_PER_DAY", 0);
-  if (dbCap > 0) return dbCap;
+  const dbCap = await readContentGenConfig<unknown>("MAX_PUBLISH_PER_DAY", 0);
+  const fixe = plafondPublicationFixe(envCap, dbCap);
+  if (fixe !== null) return fixe;
   const totalPublished = await prisma.article.count({ where: { status: "published" } });
   if (totalPublished < 1000) return 150;
   if (totalPublished < 5000) return 300;

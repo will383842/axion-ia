@@ -35,6 +35,7 @@ import {
   appliquePublication,
   nombrePositif,
 } from "../../content-gen/plafonds-console";
+import { CLE_PLAFOND_SECURITE } from "../../content-gen/porte-qualite/plafond-securite";
 import { CONTENT_TYPES_ALL } from "./policies-constants";
 import {
   resolveIntentDistribution,
@@ -255,16 +256,18 @@ export interface VolumeBudget {
 
 export async function getVolumeBudget(): Promise<VolumeBudget> {
   await requireAdmin();
-  const [gen, pub, bud, politiques] = await Promise.all([
+  const [gen, pub, bud, porte, politiques] = await Promise.all([
     readContentGenConfig<unknown>(CLE_PLAFOND_GENERATION, null),
     readContentGenConfig<unknown>(CLE_PLAFOND_PUBLICATION, null),
     readContentGenConfig<unknown>(CLE_BUDGET_JOUR_USD, null),
+    readContentGenConfig<unknown>(CLE_PLAFOND_SECURITE, null),
     readContentGenConfig<Partial<ContentPolicies>>("policies", {}),
   ]);
   const entrees = {
     genereBase: gen,
     publieBase: pub,
     budgetBase: bud,
+    porteBase: porte,
     politiques,
     env: process.env,
   };
