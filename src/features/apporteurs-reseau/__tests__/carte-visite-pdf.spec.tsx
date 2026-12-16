@@ -182,6 +182,51 @@ describe("qualité d'impression : tout est vectoriel", () => {
     for (const v of marges) expect(v + 1.5).toBeGreaterThanOrEqual(3);
     expect(Math.min(...marges)).toBeGreaterThanOrEqual(4);
   });
+  it.each(["recto", "verso"] as const)(
+    "%s : tout texte à 5 mm au moins du bord fini, même avec un prénom, un nom et un e-mail très longs",
+    async (format) => {
+      const dossier = mkdtempSync(join(tmpdir(), "carte-marge-"));
+      const pdf = join(dossier, "c.pdf");
+      writeFileSync(
+        pdf,
+        await rendreCartePdf(
+          modeleCarte(
+            {
+              prenom: "Marie-Charlotte-Alexandrine",
+              nom: "de Villeneuve-Montmorency-Beauvau",
+              telephone: "0612345678",
+              email: "marie-charlotte.de-villeneuve-montmorency@cabinet-conseil-exemple.test",
+            },
+            { palette: "collaboratrice", accord: "f", pageEnLigne: true, urlQr: URL_QR },
+          ),
+          format,
+        ),
+      );
+      let sortie = "";
+      try {
+        sortie = execFileSync("pdftotext", ["-bbox", pdf, "-"]).toString();
+      } catch {
+        return; // pdftotext absent
+      } finally {
+        rmSync(dossier, { recursive: true, force: true });
+      }
+      const PT = 72 / 25.4;
+      const page = /<page width="([\d.]+)" height="([\d.]+)"/.exec(sortie);
+      const w = Number(page?.[1]);
+      const h = Number(page?.[2]);
+      const mots = [
+        ...sortie.matchAll(/xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)"/g),
+      ];
+      expect(mots.length).toBeGreaterThan(5);
+      const fond = 1.5; // fond perdu de la carte : inchangé
+      for (const [, x0, y0, x1, y1] of mots) {
+        expect(Number(x0) / PT - fond).toBeGreaterThanOrEqual(5 - 0.05);
+        expect(Number(y0) / PT - fond).toBeGreaterThanOrEqual(5 - 0.05);
+        expect((w - Number(x1)) / PT - fond).toBeGreaterThanOrEqual(5 - 0.05);
+        expect((h - Number(y1)) / PT - fond).toBeGreaterThanOrEqual(5 - 0.05);
+      }
+    },
+  );
   it("le QR du verso est décodable et renvoie l'URL /c/code", async () => {
     const dossier = mkdtempSync(join(tmpdir(), "carte-qr-"));
     const pdf = join(dossier, "verso.pdf");

@@ -44,6 +44,8 @@ interface Props {
   action: (prev: UnifiedContactState, fd: FormData) => Promise<UnifiedContactState>;
   prenom: string;
   accord: AccordPersonne;
+  /** Promesse des 4 heures permise : ajoute la précision sous le champ SIRET. */
+  promesse?: boolean;
   depuisAppel: string;
   /** Page provisoire : le message reste chez Axion-IA.com (mention de transmission adaptée). */
   provisoire?: boolean;
@@ -89,6 +91,7 @@ export function FormulaireEcrireA({
   action,
   prenom,
   accord,
+  promesse = false,
   depuisAppel,
   provisoire = false,
 }: Props) {
@@ -197,7 +200,7 @@ export function FormulaireEcrireA({
         id="ecrire-siret"
         label="SIRET (facultatif)"
         erreur={erreurs.siret}
-        aide="14 chiffres. Pas de SIRET ? Le nom de l'entreprise suffit."
+        aide={`14 chiffres. Pas de SIRET ? Le nom de l'entreprise suffit.${promesse ? ` Avec votre SIRET, ${prenom} peut vous répondre directement.` : ""}`}
       >
         <Input
           id="ecrire-siret"

@@ -25,8 +25,9 @@ import { chargerProspects } from "@/server/actions/content-gen/prospects";
 import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
-import { lireDepenses } from "@/server/seo-pilotage/lecture-unique/depenses";
+import { lireDepenses, lireJournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import { lireSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
@@ -125,6 +126,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "exploration" || (ouvert === "sante" && modele.etat === "actif")
       ? await lireInventaire(prisma)
       : undefined;
+  // Après la garde de rôle de l'écran (plus haut) : même public que l'onglet.
+  const sortiesPlan = ouvert === "exploration" ? await lireSortiesPlan(prisma) : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const prospectsObjectifs =
     ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
@@ -150,9 +153,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
         ? await lireDepenses(prisma, maintenant)
         : ("reserve" as const)
       : undefined;
+  // Feu Santé « Dépenses de l'équipe » : argent, donc administrateurs seulement ; `null` = illisible.
+  const depensesEquipeSante =
+    ouvert === "sante" && voitLArgent ? await lireJournalEquipe(prisma, maintenant) : undefined;
   return (
     <PilotageV2
       depenses={depenses}
+      depensesEquipeSante={depensesEquipeSante}
       depensesLueLe={maintenant.toISOString()}
       modele={modele}
       aujourdhui={aujourdhui}
@@ -172,6 +179,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       opportunitesValeur={opportunitesValeur}
       objectifs={objectifs}
       inventaire={inventaire}
+      sortiesPlan={sortiesPlan}
       voitLArgent={voitLArgent}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}

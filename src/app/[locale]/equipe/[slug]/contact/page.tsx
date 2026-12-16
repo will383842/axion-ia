@@ -19,7 +19,8 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { routing, type Locale } from "@/i18n/routing";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
-import { resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
+import { lireReperesFiche, resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
+import { promesseQuatreHeures } from "@/server/equipe/demandes/promesse";
 import { depuisDeLaFiche } from "@/lib/equipe/contact-fiche";
 import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
 import { fichePublique } from "@/lib/equipe/regles";
@@ -45,6 +46,18 @@ interface Contexte {
   fiche: FichePublique;
   /** Page provisoire : le message reste chez Axion-IA.com (textes propres, aucune transmission). */
   provisoire: boolean;
+  /** Promesse des 4 heures permise (interrupteurs allumés, personne non en pause) ; jamais sur une page provisoire. */
+  promesse: boolean;
+}
+
+/** Promesse des 4 heures permise ? Faux au moindre doute (interrupteur éteint, pause, erreur). */
+async function promesseDe(slug: string): Promise<boolean> {
+  try {
+    const reperes = await lireReperesFiche(slug);
+    return await promesseQuatreHeures(reperes?.memberId);
+  } catch {
+    return false;
+  }
 }
 
 /** La fiche publiée d'un collaborateur du réseau, ou `null` (interrupteur éteint compris). */
@@ -74,6 +87,7 @@ async function lireContexte(locale: string, slug: string): Promise<Contexte | nu
       titreComplet: `Écrire à ${f.nom}`,
       fiche: f,
       provisoire: true,
+      promesse: false,
     };
   }
   if (!resolu || resolu.type !== "membre") return null;
@@ -82,8 +96,10 @@ async function lireContexte(locale: string, slug: string): Promise<Contexte | nu
     const { fiche } = ficheDepuisMembre(resolu.membre);
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== slug) return null;
+    const promesse = await promesseDe(slug);
     return {
       slug,
+      promesse,
       prenom: publique.nom,
       accord: publique.accord,
       titreComplet: `Écrire à ${titreFiche(publique)}`,
@@ -185,7 +201,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           Écrire à {c.prenom}
         </h1>
         <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
-          {sousTitreEcrireA(c.prenom, c.accord, c.provisoire)}
+          {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
         </p>
         <ol
           aria-label="Mise en relation"
@@ -218,6 +234,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           action={submitContactEquipeAction.bind(null, slug)}
           prenom={c.prenom}
           accord={c.accord}
+          promesse={c.promesse}
           depuisAppel={depuisDeLaFiche(slug, true)}
           provisoire={c.provisoire}
         />
@@ -230,7 +247,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             Ce qui se passe ensuite
           </h2>
           <ol className="text-fg-soft mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed">
-            {etapesApres(c.prenom, c.accord, c.provisoire).map((e) => (
+            {etapesApres(c.prenom, c.accord, c.promesse, c.provisoire).map((e) => (
               <li key={e}>{e}</li>
             ))}
           </ol>

@@ -5,6 +5,7 @@
 import { telephoneEstLisible } from "@/lib/telephone";
 import { TEXTES_ECRIRE_A_PROVISOIRE } from "@/features/apporteurs-reseau/page-provisoire-textes";
 import type { AccordPersonne } from "./phrase-message-arrive";
+import { etapesMiseEnRelation, phraseAccroche } from "./promesse-reponse";
 
 export function motRappele(accord: AccordPersonne = "n"): string {
   return accord === "f" ? "rappelée" : accord === "m" ? "rappelé" : "rappelé(e)";
@@ -15,18 +16,20 @@ export function motInforme(accord: AccordPersonne = "n"): string {
 }
 
 /**
- * 🔑 « peut en être informé(e) », jamais « est informé(e) » : le collaborateur n'est prévenu que sous
- * conditions décidées par le serveur (`enregistrerDemandePage` : interrupteur, accord de page,
- * opposition, SIRET). L'écran de réussite, lui, dit ce qui s'est vraiment passé (`issue.informe`).
+ * 🔑 La promesse des 4 heures n'est faite que si `promesse` (`promesseQuatreHeures` : interrupteurs allumés,
+ * personne non en pause, accord, pas d'opposition) et toujours avec la condition entière du SIRET : sans SIRET d'entreprise libre, la personne
+ * est seulement prévenue (`decision.ts`) et Axion-IA.com répond. L'écran de réussite, lui, dit ce qui s'est
+ * vraiment passé (`issue.informe`).
  */
 export function sousTitreEcrireA(
   prenom: string,
   accord: AccordPersonne = "n",
+  promesse = false,
   provisoire = false,
 ): string {
-  // Page provisoire : Axion-IA.com seule reçoit et répond (texte à valider : `page-provisoire-textes.ts`).
+  // Page provisoire : Axion-IA.com seule reçoit et répond, aucune promesse au nom de la personne.
   if (provisoire) return TEXTES_ECRIRE_A_PROVISOIRE.sousTitre;
-  return `Quelques lignes suffisent. Axion-IA.com vous répond, et ${prenom} peut en être ${motInforme(accord)}.`;
+  return `Quelques lignes suffisent. ${phraseAccroche(prenom, accord, promesse)}`;
 }
 
 /** Mention de transparence (destinataires) : ce qui peut être transmis au collaborateur. */
@@ -41,18 +44,15 @@ export function scinderNom(nom: string): { prenom: string; nomFamille: string } 
   return { prenom, nomFamille: reste.join(" ") };
 }
 
-/** « Ce qui se passe ensuite », en trois étapes. */
+/** « Ce qui se passe ensuite », en trois étapes (titre, puis précision). */
 export function etapesApres(
   prenom: string,
   accord: AccordPersonne = "n",
+  promesse = false,
   provisoire = false,
 ): ReadonlyArray<string> {
   if (provisoire) return TEXTES_ECRIRE_A_PROVISOIRE.etapes;
-  return [
-    "Votre message arrive chez Axion-IA.com.",
-    `Axion-IA.com vous répond, et ${prenom} peut en être ${motInforme(accord)}.`,
-    "Si vous avez demandé un rappel, Axion-IA.com vous appelle.",
-  ];
+  return etapesMiseEnRelation(prenom, accord, promesse).map((e) => `${e.titre}. ${e.texte}`);
 }
 
 export type Erreurs = Partial<
