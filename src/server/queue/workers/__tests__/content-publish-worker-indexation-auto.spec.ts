@@ -1,5 +1,5 @@
 /**
- * PR #3623 — indexation automatique des articles de blog vérifiés, testée AU NIVEAU DU WORKER.
+ * PR 3623 — indexation automatique des articles de blog vérifiés, testée AU NIVEAU DU WORKER.
  *
  * Le worker calcule `doubleConditionArticleVerifiee(...)` puis le passe à `tierNaissancePublication`,
  * dont le résultat est écrit dans `article.create({ data: { indexationTier } })`. Ces tests lisent
