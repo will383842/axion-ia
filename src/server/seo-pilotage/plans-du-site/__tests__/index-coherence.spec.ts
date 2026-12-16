@@ -79,7 +79,8 @@ function monde(corps: Record<string, { statut: number; xml: string }>, jour = "2
 }
 const idx = (...p: string[]) =>
   `<sitemapindex>${p.map((x) => `<sitemap><loc>https://exemple.test${x}</loc></sitemap>`).join("")}</sitemapindex>`;
-const plein = `<urlset><url><loc>https://exemple.test/p</loc></url></urlset>`;
+const pageDe = (n: string) => `<urlset><url><loc>https://axion-ia.com/${n}</loc></url></urlset>`;
+const plein = pageDe("p");
 
 describe("tachePlansDuSiteIndex", () => {
   it("éteinte par défaut : aucune lecture", async () => {
@@ -113,6 +114,7 @@ describe("tachePlansDuSiteIndex", () => {
       alertes: 3,
       illisibles: 1,
       constatsLastmod: 0,
+      defautsQualite: 0,
     });
     const cles = alerter.mock.calls.map((c) => (c[0] as { cle: string }).cle);
     expect(cles).toEqual([
@@ -124,8 +126,8 @@ describe("tachePlansDuSiteIndex", () => {
   it("le lendemain, l'index a perdu un plan : une alerte", async () => {
     const m = monde({
       "/sitemap-index.xml": { statut: 200, xml: idx("/a.xml", "/b.xml") },
-      "/a.xml": { statut: 200, xml: plein },
-      "/b.xml": { statut: 200, xml: plein },
+      "/a.xml": { statut: 200, xml: pageDe("a") },
+      "/b.xml": { statut: 200, xml: pageDe("b") },
     });
     const alerter = vi.fn(async () => true);
     await tachePlansDuSiteIndex({ ...m, env: ENV, base: "https://exemple.test", alerter });

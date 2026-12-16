@@ -16,3 +16,4 @@ export {
   type IssueIndex,
 } from "./index-tache";
 export * from "./lastmod";
+export * from "./qualite";
