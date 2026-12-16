@@ -41,7 +41,7 @@ export default async function ReglagesApporteursPage({
             <li key={i.cle} className="flex flex-col gap-1">
               <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
                 <code>{i.cle}</code>
-                <AdminBadge tone={i.actif ? "success" : undefined} dot>
+                <AdminBadge tone={i.actif ? "success" : "neutral"} dot>
                   {i.actif ? "Allumé" : "Éteint"}
                 </AdminBadge>
                 {i.actif && i.depuis ? <span>depuis le {dateFr(i.depuis)}</span> : null}
@@ -58,7 +58,7 @@ export default async function ReglagesApporteursPage({
         <h2 className="mb-[var(--space-admin-3)] font-semibold">Espace apporteur V10</h2>
         <p>
           Interrupteur général :{" "}
-          <AdminBadge tone={vue.espaceV10.allume ? "success" : undefined} dot>
+          <AdminBadge tone={vue.espaceV10.allume ? "success" : "neutral"} dot>
             {vue.espaceV10.allume ? "Allumé pour tous" : "Éteint"}
           </AdminBadge>
         </p>
