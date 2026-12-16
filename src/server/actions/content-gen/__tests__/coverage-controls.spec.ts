@@ -255,6 +255,7 @@ describe("launchCampaign — plus de recurring-tick", () => {
     expect(queueRemoveRepeatableMock).toHaveBeenCalledWith(
       "campaign-campaign-1-recurring",
       expect.objectContaining({ pattern: "0 9 * * 1" }),
+      "campaign-campaign-1-recurring",
     );
   });
 
@@ -272,6 +273,7 @@ describe("pauseCampaign — recurringSchedule cleanup", () => {
     expect(queueRemoveRepeatableMock).toHaveBeenCalledWith(
       "campaign-campaign-1-recurring",
       expect.objectContaining({ pattern: "0 9 * * 1" }),
+      "campaign-campaign-1-recurring",
     );
   });
 
