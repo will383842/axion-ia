@@ -28,6 +28,12 @@ const BASE = {
   pageEnLigne: true,
 };
 const LONGS = { ...BASE, prenom: "Marie-Josephine", nom: "DELACROIX-BERTRAND" };
+// 59 caractères, un seul mot à traits d'union : plafond réaliste du nom (60).
+const TRES_LONG = {
+  ...BASE,
+  prenom: "Test",
+  nom: "DE LA ROCHEFOUCAULD-MONTMORENCY-SAINT-AIGNAN-VILLENEUVE",
+};
 
 interface Mot {
   texte: string;
@@ -92,6 +98,8 @@ describe("affiche Journée IA : aucun texte n'en recouvre un autre", () => {
       for (const [nom, d] of [
         ["nom court", BASE],
         ["prénom et nom longs", LONGS],
+        ["nom de 59 caractères", TRES_LONG],
+        ["nom de 59 caractères sans téléphone", { ...TRES_LONG, telephone: null }],
       ] as const)
         it.skipIf(!poppler)(
           `${palette ?? "neutre"} · ${sortie} · ${nom}`,

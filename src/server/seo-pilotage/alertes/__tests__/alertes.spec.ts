@@ -239,6 +239,7 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
             ? { value: opts.registre }
             : null,
         ),
+        upsert: vi.fn(async () => ({})),
       },
       $queryRaw: lire,
     } as unknown as DepsAlertes["prisma"];
@@ -398,7 +399,7 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
       const cle = String(f.redis.set.mock.calls[0]![0]);
       expect(cle).toContain("sitemap:https://axion-ia.com/a.xml:erreurs");
       expect(cle).not.toMatch(/\d{4}-\d{2}-\d{2}/);
-      expect(f.envoyer.mock.calls[0]![0].subject).toMatch(/^🚨/);
+      expect(f.envoyer.mock.calls[0]![0].subject).toMatch(/^Alerte/);
     });
     it("lecture en échec ou état non « ok » : aucune alerte", async () => {
       const casse = fabrique({
@@ -468,8 +469,8 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
   it("le sujet du courriel reflète le niveau", () => {
     const info = { cle: "a", titre: "t", quoi: "q", action: "a", niveau: "info" as const };
     const grave = { cle: "b", titre: "t", quoi: "q", action: "a" };
-    expect(construireCourrielAlertes([info], "https://x").subject).toMatch(/^ℹ️ Information/);
-    expect(construireCourrielAlertes([grave], "https://x").subject).toMatch(/^🚨 Alerte/);
+    expect(construireCourrielAlertes([info], "https://x").subject).toMatch(/^Information/);
+    expect(construireCourrielAlertes([grave], "https://x").subject).toMatch(/^Alerte/);
     expect(construireCourrielAlertes([info, grave], "https://x").subject).toMatch(/1 problème /);
   });
   it("envoi raté : clés libérées pour réessayer, erreur remontée", async () => {
@@ -485,6 +486,37 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     expect(f.journaliser).toHaveBeenCalledWith(expect.objectContaining({ statut: "failed" }));
     echec = false;
     expect(await tacheAlertes(f.deps)).toMatchObject({ envoyees: 1 });
+  });
+  it("envoi raté : états enregistrés sans alerte envoyée, l'alerte repart au passage suivant", async () => {
+    let echec = true;
+    const f = fabrique({
+      depense: async () => ({ jourUsd: 1.9, moisUsd: 0, plafondJourUsd: 2, plafondMoisUsd: 30 }),
+      envoyer: async () => {
+        if (echec) throw new Error("smtp");
+        return { messageId: "m3" };
+      },
+    });
+    // Base d'états en mémoire : lecture possible, toute écriture est comptée.
+    let stocke: unknown = null;
+    const upsert = vi.fn(async (a: { update: { value: unknown } }) => {
+      stocke = a.update.value;
+      return {};
+    });
+    const cfg = f.deps.prisma.contentGenConfig as unknown as Record<string, unknown>;
+    cfg["findUnique"] = vi.fn(async (a: { where: { key: string } }) =>
+      a.where.key === "exploration_stats_gsc" || a.where.key === "exploration_sondeur_robots"
+        ? null
+        : stocke === null
+          ? null
+          : { value: stocke },
+    );
+    cfg["upsert"] = upsert;
+    await expect(tacheAlertes(f.deps)).rejects.toThrow("smtp");
+    // Envoi raté : les états sont enregistrés avec une liste vide (aucune alerte tenue pour envoyée).
+    expect(upsert).toHaveBeenCalledTimes(1);
+    echec = false;
+    expect(await tacheAlertes(f.deps)).toMatchObject({ envoyees: 1 });
+    expect(f.envoyer).toHaveBeenCalledTimes(2);
   });
   it("registre des sorties du plan : plus de 20 URL sorties dans la journée = une alerte", async () => {
     const disparues = Object.fromEntries(

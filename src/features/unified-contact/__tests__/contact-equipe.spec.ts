@@ -121,6 +121,46 @@ beforeEach(() => {
   });
 });
 
+/** Construit le FormData EXACTEMENT comme FormulaireEcrireA : mêmes clés, aucune autre (ni ville, ni civilite). */
+function formulaireEcrireA(telephone: string): FormData {
+  const fd = new FormData();
+  fd.set("type", "autre");
+  fd.set("prenom", "Camille");
+  fd.set("nomFamille", "Exemple");
+  fd.set("companyName", "Société Exemple");
+  fd.set("siret", "");
+  fd.set("email", "camille@example.invalid");
+  fd.set("telephone", telephone);
+  fd.set("message", "Bonjour, une question.");
+  fd.set("rappelSouhaite", "false");
+  fd.set("locale", "fr");
+  fd.set("consent", "true");
+  return fd;
+}
+
+describe("formulaire « Écrire à » : FormData sans ville ni civilité", () => {
+  it.each([
+    ["avec téléphone", "+33 6 39 98 12 34"],
+    ["sans téléphone", ""],
+  ])("%s : demande acceptée par le chemin équipe", async (_n, tel) => {
+    const r = await submitContactEquipeAction("marie-lyon", ETAT, formulaireEcrireA(tel));
+    expect(r.ok).toBe(true);
+    expect(h.submissionCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it("téléphone absent du FormData (null) : acceptée aussi", async () => {
+    const fd = formulaireEcrireA("");
+    fd.delete("telephone");
+    expect((await submitContactEquipeAction("marie-lyon", ETAT, fd)).ok).toBe(true);
+  });
+
+  it("le formulaire du site (hors équipe) reste strict : sans ville, refusé", async () => {
+    const r = await submitUnifiedContactAction(ETAT, formulaireEcrireA("+33 6 39 98 12 34"));
+    expect(r.ok).toBe(false);
+    expect(h.submissionCreate).not.toHaveBeenCalled();
+  });
+});
+
 describe("contact depuis la page d'un collaborateur", () => {
   it("(1) slug inconnu : refus, aucune Submission", async () => {
     h.resoudre.mockResolvedValue(null);

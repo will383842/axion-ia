@@ -35,7 +35,7 @@ Cabinet IA opérationnel français. Doctrine v2.5 stricte :
 - FR uniquement (FR-FR + x-default)
 - metaTitle OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute) (jamais sous 40 : si trop court ajoute une précision utile), keyword principal au début
 - metaDescription OBLIGATOIREMENT 140 à 160 chars (jamais sous 140 : développe jusqu'à la fourchette), phrase complète bénéfice clair
-- directAnswer (quand demandé) OBLIGATOIREMENT 40 à 80 mots, jamais sous 40`;
+- directAnswer (quand demandé) OBLIGATOIREMENT 40 à 60 mots, jamais sous 40`;
 
 function buildConfig(
   slug: string,
@@ -178,7 +178,7 @@ const WHAT_IS_X_CONFIG = buildConfig(
   "Qu'est-ce que X (définition)",
   `## Focus WHAT IS X
 Réponse à "Qu'est-ce que X ?" (intent informationnel pur). Direct answer
-40-80 mots citable LLMs. Body 800-1200 mots structuré. FAQ × 6 variations
+40-60 mots citable LLMs. Body 800-1200 mots structuré. FAQ × 6 variations
 de la question. CTA discret en fin.`,
   "/audit",
   "En savoir plus avec Axion-IA",

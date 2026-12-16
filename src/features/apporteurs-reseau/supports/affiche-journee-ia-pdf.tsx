@@ -319,6 +319,26 @@ function Combine({ taille, fond, trait }: { taille: number; fond: string; trait:
 }
 
 /**
+ * Nom très long (au-delà de 40 caractères) : un mot à traits d'union est insécable pour le moteur PDF et sortait
+ * du cartouche. On coupe, après un trait d'union ou une espace, en lignes de 22 caractères au plus.
+ */
+function nomEnLignes(nom: string): string {
+  if (nom.length <= 40) return nom;
+  const morceaux = nom.match(/[^\s-]+-|[^\s-]+\s*|\s+/g) ?? [nom];
+  const lignes: string[] = [];
+  let cour = "";
+  for (const m of morceaux) {
+    if (cour && (cour + m).trim().length > 22) {
+      lignes.push(cour.trim());
+      cour = "";
+    }
+    cour += m;
+  }
+  if (cour.trim()) lignes.push(cour.trim());
+  return lignes.join("\n");
+}
+
+/**
  * La bande d'appel (recto et verso), version APPORTEUR : « Parlons-en : appelez [Prénom]. », sa photo et son nom,
  * son téléphone en grand, le QR de SA page. Ni bouton « Réserver un appel » ni adresse axion-ia.com/appel.
  */
@@ -327,6 +347,7 @@ function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string })
   const c = m.couleurs;
   const hauteur = 44 + fp;
   const nomLong = m.nomComplet.length > 24;
+  const nomTresLong = m.nomComplet.length > 40;
   return (
     <View style={{ width: W, height: mm(hauteur), flexShrink: 0 }}>
       <FondSombre w={W} h={mm(hauteur)} c={c} id={id} liseré={false} />
@@ -374,9 +395,12 @@ function BandeAppel({ m, fp, id }: { m: ModeleAffiche; fp: number; id: string })
               <View style={{ marginLeft: mm(3), flexShrink: 1 }}>
                 <Texte style={ts(8, K.mochaAttenue)}>{t(LIBELLE_CONTACT)}</Texte>
                 <Texte
-                  style={ts(nomLong ? 11 : 13, "#ffffff", { fontWeight: GRAS, lineHeight: 1.1 })}
+                  style={ts(nomTresLong ? 8 : nomLong ? 11 : 13, "#ffffff", {
+                    fontWeight: GRAS,
+                    lineHeight: 1.1,
+                  })}
                 >
-                  {t(m.nomComplet || "Axion-IA.com")}
+                  {t(nomEnLignes(m.nomComplet) || "Axion-IA.com")}
                 </Texte>
               </View>
             </View>

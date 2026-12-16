@@ -47,6 +47,8 @@
  next/font fige les faces fixes 400 et 600 (Manrope) : le 500 s'affiche donc en wght 400.
  next/font calibre sinon son repli sur l'instance PAR DÉFAUT du fichier variable : Manrope = wght 200,
  Fraunces = wght 900 → au swap le hero reflue (CLS prod 0,22-0,27 sur /formations, /implantations/…/paris).
+ 2026-12-16 : Manrope Fallback 400-500 = 103 % (et non 103,76 %) : mesuré sur 5 pages, le repli était 1,5 % trop large, et le paragraphe
+ d'accueil (20 px) et celui de /appel (18 px, poids 500) passaient d'un nombre de lignes à l'autre au swap (CLS des boutons de hero, 340-412 px).
  ⚠️ Jamais « étoile + barre oblique » dans ce commentaire : il le fermait, et le navigateur jetait la face Manrope 400 qui suit.
  Chrome n'accepte qu'un nom EXACT pour local() (pas de substitution fontconfig) : sans les noms Liberation, la face
  échouait en silence sur Linux (runner Lighthouse) et sur Android, et le CLS restait à 0,27 (run 40848411969).
@@ -56,7 +58,7 @@
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
   font-weight: 400 500;
   font-style: normal;
-  size-adjust: 103.76%;
+  size-adjust: 103%;
   ascent-override: 102.74%;
   descent-override: 28.91%;
   line-gap-override: 0%;

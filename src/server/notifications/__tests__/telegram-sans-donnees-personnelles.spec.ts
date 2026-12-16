@@ -312,6 +312,7 @@ const PAYLOADS: Record<NotificationCategory, Record<string, unknown>> = {
   BACKUP_SUCCESS: { type: "db" },
   BACKUP_FAILED: { type: "db" },
   INCIDENT_DETECTED: { title: "Incident" },
+  SEO_ALERTE_GRAVE: { cle: "robots-txt-modifie", titre: "t", quoi: "q", action: "a" },
   SECURITY_ALERT: { kind: "test", details: {} },
   STRIPE_EVENT: { eventType: "payment_intent.succeeded", amount: 1200 },
   STRIPE_WEBHOOK_SIGNATURE_FAIL: {},

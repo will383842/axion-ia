@@ -25,6 +25,7 @@ import { chargerProspects } from "@/server/actions/content-gen/prospects";
 import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
+import { CLE_ETATS_ALERTES, lireEtatsSur } from "@/server/seo-pilotage/alertes/etat";
 import {
   CLE_ETALONNAGE_MARQUE_LECTURE,
   libelleMarque,
@@ -73,6 +74,27 @@ function lireVerifications(): ReadonlyArray<VerificationMoteur> {
       lien: "https://www.pinterest.com/axion_ia/",
     },
   ];
+}
+
+/** Alertes envoyées et leur état ; `null` = illisible (jamais un faux « aucune »). */
+async function lireAlertesSeo() {
+  try {
+    const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_ETATS_ALERTES } });
+    const etats = lireEtatsSur(ligne?.value ?? null);
+    if (!etats) return null;
+    return Object.entries(etats.alertes)
+      .map(([cle, e]) => ({
+        cle,
+        titre: e.titre ?? cle,
+        etat: e.etat,
+        renvois: e.renvois,
+        derniereLe: e.derniereLe,
+      }))
+      .sort((a, b) => b.derniereLe.localeCompare(a.derniereLe))
+      .slice(0, 30);
+  } catch {
+    return null;
+  }
 }
 
 export default async function PilotageSeoPage({ params, searchParams }: PageProps) {
@@ -128,6 +150,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerOpportunitesValeur().catch(() => null)
       : undefined;
+  const alertesSeo =
+    ouvert === "sante" && modele.etat === "actif" ? await lireAlertesSeo() : undefined;
   const objectifs =
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerObjectifs().catch(() => null)
@@ -193,6 +217,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       inventaire={inventaire}
       sortiesPlan={sortiesPlan}
       voitLArgent={voitLArgent}
+      alertesSeo={alertesSeo}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}

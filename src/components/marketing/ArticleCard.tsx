@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { dateLisible } from "@/lib/date-lisible";
+import { lienSansPrefixeLangue } from "@/lib/content/liens-internes";
 
 interface ArticleCardProps {
   href: string;
@@ -48,7 +49,7 @@ export function ArticleCard({
 
   return (
     <Link
-      href={href as never}
+      href={lienSansPrefixeLangue(href) as never}
       className={cn(
         "group focus-visible:ring-primary block focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
         className,

@@ -586,6 +586,7 @@ export const env = createEnv({
 
     SENTRY_DSN: z.string().url().optional(),
     SENTRY_AUTH_TOKEN: z.string().optional(),
+    SENTRY_READ_TOKEN: z.string().optional(),
 
     INDEXNOW_KEY: z.string().min(8).max(128).optional(),
 
@@ -1002,6 +1003,7 @@ export const env = createEnv({
     BACKUP_ENCRYPTION_PASSPHRASE: process.env.BACKUP_ENCRYPTION_PASSPHRASE,
     SENTRY_DSN: process.env.SENTRY_DSN,
     SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+    SENTRY_READ_TOKEN: process.env.SENTRY_READ_TOKEN,
     INDEXNOW_KEY: process.env.INDEXNOW_KEY,
     GOOGLE_SITE_VERIFICATION: process.env.GOOGLE_SITE_VERIFICATION,
     GOOGLE_PSI_API_KEY: process.env.GOOGLE_PSI_API_KEY,

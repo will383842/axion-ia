@@ -10,7 +10,7 @@
  * Code de sortie : 0 essai, remplacement ou déjà à jour, 2 refus (rien d'écrit), 1 erreur ou panne.
  */
 
-import { PLAN_365 } from "../plan-365/donnees";
+import { PLAN_COMPLET } from "../plan-365/plan-complet";
 import { formaterRapportRemplacement, remplacerTexteDepose } from "./remplacement";
 
 export function lireArgumentsRemplacement(
@@ -49,7 +49,7 @@ async function main(): Promise<number> {
   }
   const markdown = await lireEntree();
   const { creerPortsRemplacement } = await import("./depot-io");
-  const rapport = await remplacerTexteDepose(creerPortsRemplacement(), PLAN_365, {
+  const rapport = await remplacerTexteDepose(creerPortsRemplacement(), PLAN_COMPLET, {
     id: args.id,
     markdown,
     ecrire: args.ecrire,

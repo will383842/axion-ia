@@ -48,8 +48,13 @@ export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
 
 /** Sondes hors API (lot 15) : le mardi, 09 h 07 à Paris (hors des créneaux du lundi). Éteintes par `SEO_SONDES_ENABLED`. */
 export const PATTERN_SEO_SONDES = "7 9 * * 2";
-/** Liens branchés (lot 21) : le 1er du mois, 11 h 37 à Paris ; jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. */
-export const PATTERN_SEO_LIENS = "37 11 1 * *";
+/**
+ * Maillage par lots tournants (R9) : à 0 h, 4 h, 8 h, 12 h, 16 h et 20 h, minute 37 (Paris), soit 6 passages par jour ;
+ * jamais sur la minute 0. Éteint par `LIENS_PILOTAGE_ENABLED`. Chaque passage lit 300 pages : en 14 jours,
+ * 84 passages couvrent 25 200 pages, donc tout plan de moins de 25 200 pages (ceil(plan / 300) passages).
+ */
+export const PATTERN_SEO_LIENS = "37 0,4,8,12,16,20 * * *";
+export const PASSAGES_LIENS_PAR_JOUR = 6;
 /** Types de recherche image/vidéo/Discover/Actualités (lot 24) : tous les jours, 07 h 17 à Paris, après l'ingestion web de 06 h 37. Éteinte par `GSC_TYPES_ENABLED`. */
 export const PATTERN_SEO_GSC_TYPES = "17 7 * * *";
 /** Apparences dans les résultats (lot 24) : le mardi, 07 h 27 à Paris. Éteinte par `GSC_APPARENCES_ENABLED`. */

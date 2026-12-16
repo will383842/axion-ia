@@ -125,6 +125,19 @@ describe("accès base de la tâche des cohortes", () => {
     });
   });
 
+  it("L5 : les routes noindex sont exclues du dénominateur, l'indexabilité inconnue reste comptée", async () => {
+    const trouverRoutes = vi.fn(async () => []);
+    const p = { siteRoute: { findMany: trouverRoutes } } as unknown as Client;
+    await accesCohortesDepuisPrisma(p).routes({
+      debut: new Date("2026-11-02"),
+      finExclue: new Date("2026-11-09"),
+    });
+    const where = (trouverRoutes.mock.calls[0] as unknown as [{ where: { NOT: unknown } }])[0]
+      .where;
+    expect(where.NOT).toContainEqual({ isIndexable: false });
+    expect(where.NOT).toContainEqual({ pathRendered: { contains: "[" } });
+  });
+
   it("aucun chemin /fr/blog : aucun verdict et aucune requête", async () => {
     const { p, trouverTraductions, trouverVerdicts } = fauxPrisma();
     const acces = accesCohortesDepuisPrisma(p);
