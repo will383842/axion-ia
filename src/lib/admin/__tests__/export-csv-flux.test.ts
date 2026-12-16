@@ -107,6 +107,28 @@ describe("fluxCsv", () => {
     ).rejects.toThrow(RangeError);
   });
 
+  it("relecture : une source qui ignore `apres` est refusée, pas un flux infini", async () => {
+    const lot = Array.from({ length: TAILLE_LOT_CSV }, (_, i) => ({
+      id: String(i).padStart(4, "0"),
+      nom: "x",
+    }));
+    let appels = 0;
+    await expect(
+      collecter(
+        fluxCsv({
+          colonnes,
+          lireLot: async () => {
+            appels++;
+            if (appels > 5) throw new Error("boucle sans fin");
+            return lot;
+          },
+          position: pos,
+        }),
+      ),
+    ).rejects.toThrow(/n'avance pas/);
+    expect(appels).toBe(2);
+  });
+
   it("fluxCsvEnStream rend les mêmes octets", async () => {
     const lignes = [{ id: "1", nom: "é=" }];
     const stream = fluxCsvEnStream({

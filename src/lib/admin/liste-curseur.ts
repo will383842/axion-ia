@@ -12,6 +12,14 @@
  *
  * Module sans accès base : il prépare la requête (`apres`, `take`) et
  * construit la page. Aucun écran ne l'utilise encore (lots IMP-20).
+ *
+ * ⚠️ Ordre de la source (relecture IMP-07) : `comparerPositions` compare les
+ * chaînes en unités UTF-16, comme `COLLATE "C"` pour des ids cuid/uuid ASCII.
+ * Une clé texte triée dans une collation linguistique (fr_FR, ICU) ne suit pas
+ * cet ordre : l'appelant trie ET filtre en `COLLATE "C"`, ou choisit une clé
+ * numérique. Une clé ne vaut jamais `null` (COALESCE côté requête) ; une date
+ * passe en nombre (`getTime()`, à la milliseconde, tronquée pareil côté SQL).
+ * La charge est signée, pas chiffrée : la clé est lisible par le porteur.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
@@ -47,15 +55,32 @@ function exigerSecret(secret: string): void {
   if (!secret) throw new CurseurInvalideError("Secret de curseur absent");
 }
 
+/** Longueur maximale d'un curseur reçu, vérifiée avant tout calcul. */
+export const LONGUEUR_MAX_CURSEUR = 2048;
+
+/** Clé acceptée : chaîne, ou nombre fini dont la valeur entière est exacte. */
+function cleValide(cle: unknown): cle is CleTri {
+  if (typeof cle === "string") return true;
+  if (typeof cle !== "number" || !Number.isFinite(cle)) return false;
+  return !Number.isInteger(cle) || Number.isSafeInteger(cle);
+}
+
 export function encoderCurseur(position: PositionCurseur, secret: string): string {
   exigerSecret(secret);
+  // Refuser ICI ce que le décodage refuserait : sinon la page rendrait un
+  // curseur illisible, et la suite serait perdue (clé null, NaN, Date, entier
+  // au-delà de 2^53).
+  if (!cleValide(position.cle) || typeof position.id !== "string") {
+    throw new CurseurInvalideError("Position de curseur non encodable");
+  }
   const charge = Buffer.from(JSON.stringify([position.cle, position.id])).toString("base64url");
   return `${charge}.${signer(charge, secret)}`;
 }
 
 export function decoderCurseur(curseur: string, secret: string): PositionCurseur {
   exigerSecret(secret);
-  const parties = typeof curseur === "string" ? curseur.split(".") : [];
+  const parties =
+    typeof curseur === "string" && curseur.length <= LONGUEUR_MAX_CURSEUR ? curseur.split(".") : [];
   if (parties.length !== 2) throw new CurseurInvalideError();
   const [charge, signature] = parties as [string, string];
   const attendue = Buffer.from(signer(charge, secret));
@@ -72,8 +97,7 @@ export function decoderCurseur(curseur: string, secret: string): PositionCurseur
   if (
     !Array.isArray(valeur) ||
     valeur.length !== 2 ||
-    (typeof valeur[0] !== "string" &&
-      !(typeof valeur[0] === "number" && Number.isFinite(valeur[0]))) ||
+    !cleValide(valeur[0]) ||
     typeof valeur[1] !== "string"
   ) {
     throw new CurseurInvalideError();
@@ -126,6 +150,7 @@ export function construirePage<T>(
   position: (ligne: T) => PositionCurseur,
   secret: string,
 ): PageCurseur<T> {
+  validerLimite(requete.limite);
   if (lues.length > requete.limite + 1) {
     throw new RangeError("La source a rendu plus de lignes que demandé");
   }
@@ -142,6 +167,9 @@ export function construirePage<T>(
 
 /** Compare deux positions : négatif si a précède b. Ordre `(cle, id)`. */
 export function comparerPositions(a: PositionCurseur, b: PositionCurseur): number {
+  if (typeof a.cle !== typeof b.cle) {
+    throw new CurseurInvalideError("Clés de tri de types différents");
+  }
   if (a.cle !== b.cle) return a.cle < b.cle ? -1 : 1;
   if (a.id === b.id) return 0;
   return a.id < b.id ? -1 : 1;

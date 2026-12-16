@@ -9,7 +9,7 @@
  * Aucun écran ne l'utilise encore (lots IMP-20).
  */
 import { csvEscape } from "@/lib/csv";
-import type { PositionCurseur } from "./liste-curseur";
+import { comparerPositions, type PositionCurseur } from "./liste-curseur";
 
 export const TAILLE_LOT_CSV = 500;
 
@@ -47,8 +47,13 @@ export async function* fluxCsv<T>(options: OptionsFluxCsv<T>): AsyncGenerator<st
     if (lot.length === 0) return;
     yield lot.map((l) => ligneCsv(colonnes.map((c) => c.valeur(l)))).join("");
     if (lot.length < TAILLE_LOT_CSV) return;
-    const derniere = lot[lot.length - 1] as T;
-    apres = position(derniere);
+    const derniere = position(lot[lot.length - 1] as T);
+    // Garde de progression : une source qui ignore `apres` rendrait le même
+    // lot sans fin (flux infini). L'égalité ne dépend d'aucune collation.
+    if (apres !== null && comparerPositions(derniere, apres) === 0) {
+      throw new RangeError("La source n'avance pas : même position que le lot précédent");
+    }
+    apres = derniere;
   }
 }
 

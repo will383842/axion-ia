@@ -76,6 +76,43 @@ describe("liste-curseur", () => {
     }
   });
 
+  it("relecture : une clé que le décodage refuserait n'est jamais encodée (pas de suite perdue)", () => {
+    const pasEncodables: unknown[] = [null, Number.NaN, Infinity, new Date(0), 2 ** 53 + 2];
+    for (const cle of pasEncodables) {
+      expect(() => encoderCurseur({ cle: cle as number, id: "a" }, SECRET)).toThrow(
+        CurseurInvalideError,
+      );
+    }
+    // Une page dont la dernière ligne a une clé null échoue tout de suite,
+    // au lieu de rendre un curseur que la page suivante refuserait.
+    const lues = [
+      { id: "a", cle: null },
+      { id: "b", cle: null },
+    ];
+    expect(() =>
+      construirePage(
+        lues,
+        { limite: 1 },
+        (l) => ({ cle: l.cle as unknown as number, id: l.id }),
+        SECRET,
+      ),
+    ).toThrow(CurseurInvalideError);
+    expect(decoderCurseur(encoderCurseur({ cle: 1.5, id: "a" }, SECRET), SECRET).cle).toBe(1.5);
+  });
+
+  it("relecture : curseur trop long refusé avant tout calcul, limite revalidée", () => {
+    expect(() => decoderCurseur("a".repeat(5000) + ".b", SECRET)).toThrow(CurseurInvalideError);
+    expect(() => construirePage([1], { limite: 0 }, () => ({ cle: 1, id: "a" }), SECRET)).toThrow(
+      LimiteInvalideError,
+    );
+  });
+
+  it("relecture : clés de types différents refusées à la comparaison", () => {
+    expect(() => comparerPositions({ cle: 1, id: "a" }, { cle: "1", id: "a" })).toThrow(
+      CurseurInvalideError,
+    );
+  });
+
   it("refuse une source qui rend trop de lignes", () => {
     expect(() => construirePage(TOUT.slice(0, 5), { limite: 2 }, pos, SECRET)).toThrow(RangeError);
   });
