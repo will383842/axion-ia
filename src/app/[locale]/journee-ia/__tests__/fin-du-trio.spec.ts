@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const RACINE = process.cwd();
+const CONTENU_JOURNEE = "src/app/[locale]/journee-ia/contenu.ts";
 const FICHIERS = [
   "src/app/[locale]/journee-ia/contenu.ts",
   "src/app/[locale]/implementation/page.tsx",
@@ -41,7 +42,7 @@ describe("fin du trio « ressaisies, devis, comptes rendus » (16/12/2026)", () 
   });
 
   it("le graphique « 6 h · 3 h · 2 h » ne reprend plus les libellés interdits", () => {
-    const source = readFileSync(join(RACINE, FICHIERS[0]), "utf8");
+    const source = readFileSync(join(RACINE, CONTENU_JOURNEE), "utf8");
     expect(source).not.toMatch(/libelle:\s*"Ressaisies entre services"/);
     expect(source).not.toMatch(/libelle:\s*"Devis et relances"/);
     expect(source).not.toMatch(/libelle:\s*"Comptes rendus"/);
@@ -49,7 +50,7 @@ describe("fin du trio « ressaisies, devis, comptes rendus » (16/12/2026)", () 
   });
 
   it("« prix unique » est retiré de la page Journée IA (reprise de #3668)", () => {
-    const source = readFileSync(join(RACINE, FICHIERS[0]), "utf8");
+    const source = readFileSync(join(RACINE, CONTENU_JOURNEE), "utf8");
     expect(source).not.toMatch(/prix unique/i);
   });
 });
