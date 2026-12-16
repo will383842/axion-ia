@@ -7,7 +7,7 @@
  * parce qu'on ne sait pas l'expliquer.
  */
 
-export type GenreEvenement = "google" | "site" | "indexation";
+export type GenreEvenement = "google" | "site" | "indexation" | "incident";
 
 export interface EvenementVisibilite {
   readonly genre: GenreEvenement;

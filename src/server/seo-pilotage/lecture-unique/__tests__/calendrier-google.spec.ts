@@ -202,3 +202,32 @@ describe("liste des mises à jour de Google : honnêteté de la date de relectur
     for (const m of MISES_A_JOUR_GOOGLE) expect(m.debut <= m.fin).toBe(true);
   });
 });
+
+describe("G2-1 repères d'incidents Google", () => {
+  it("un incident du fil devient un repère « incident » sur la fenêtre, un hors-fenêtre est écarté", async () => {
+    const { evenementsIncidents } = await import("../calendrier-google");
+    const r = evenementsIncidents(
+      [
+        { debut: "2026-03-10T08:00:00.000Z", fin: "2026-03-10T14:30:00.000Z", libelle: "test" },
+        { debut: "2025-01-01T00:00:00.000Z", fin: "2025-01-02T00:00:00.000Z", libelle: "ancien" },
+        { debut: "2026-03-20T00:00:00.000Z", fin: null, libelle: "ouvert" },
+      ],
+      "2026-03-01",
+      "2026-03-31",
+    );
+    expect(r).toEqual([
+      {
+        genre: "incident",
+        debut: "2026-03-10",
+        fin: "2026-03-10",
+        libelle: "Incident Google : test",
+      },
+      {
+        genre: "incident",
+        debut: "2026-03-20",
+        fin: "2026-03-31",
+        libelle: "Incident Google : ouvert",
+      },
+    ]);
+  });
+});

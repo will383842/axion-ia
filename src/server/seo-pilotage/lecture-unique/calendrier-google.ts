@@ -25,6 +25,7 @@ import {
 import { lireDeploiementsEntre } from "../../deploiement/journal";
 import { lireClicsGoogleParJour } from "./clics-google";
 import { lireIndexNowJours } from "./ia-bing";
+import { lireIncidentsStockes, type IncidentGoogle } from "../incidents-google";
 
 export const JOURS_COURBE = 90;
 const MS_JOUR = 86_400_000;
@@ -50,7 +51,7 @@ export type LecteurCalendrier = Pick<
   PrismaClient,
   "gscPageJour" | "seoModification" | "generationLog"
 > &
-  Partial<Pick<PrismaClient, "seoDeploiement">>;
+  Partial<Pick<PrismaClient, "seoDeploiement" | "contentGenConfig">>;
 
 /** Mises à jour de Google qui touchent la période [debut, fin] (AAAA-MM-JJ). */
 export function misesAJourGoogleDans(debut: string, fin: string): EvenementVisibilite[] {
@@ -92,6 +93,28 @@ export function evenementsDeploiements(lignes: ReadonlyArray<MiseEnLigne>): Even
       fin: m.jour,
       libelle: `Mise en ligne ${shaCourt(m.sha)} (${m.prs.length} PR)`,
     }));
+}
+
+/** Un repère « incident Google » par incident du fil public qui touche [premier, dernier]. Fonction PURE. */
+export function evenementsIncidents(
+  incidents: ReadonlyArray<IncidentGoogle>,
+  premier: string,
+  dernier: string,
+): EvenementVisibilite[] {
+  return incidents.flatMap((i) => {
+    const d = i.debut.slice(0, 10);
+    const f = (i.fin ?? `${dernier}T00:00:00Z`).slice(0, 10);
+    return d <= dernier && f >= premier
+      ? [
+          {
+            genre: "incident" as const,
+            debut: d,
+            fin: f < d ? d : f,
+            libelle: `Incident Google : ${i.libelle}`,
+          },
+        ]
+      : [];
+  });
 }
 
 /** Un événement « ré-indexation » par jour où un envoi IndexNow est parti. Fonction PURE. */
@@ -157,7 +180,11 @@ export async function lireCalendrierGoogle(
   const indexNow = await lireIndexNowJours(db, maintenant);
   if (indexNow === null) incomplet = true;
 
+  const incidents = await lireIncidentsStockes(db);
+  if (incidents === null) incomplet = true;
+
   const evenements: EvenementVisibilite[] = [
+    ...evenementsIncidents(incidents ?? [], jours[0]!, jours[jours.length - 1]!),
     ...misesAJourGoogleDans(jours[0]!, jours[jours.length - 1]!),
     ...evenementsMisesEnLigne(misesEnLigne),
     ...evenementsDeploiements(misesEnLigneJournal),
