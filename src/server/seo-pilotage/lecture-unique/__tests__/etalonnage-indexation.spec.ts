@@ -75,8 +75,13 @@ describe("lecture de l'import", () => {
       { date: "2026-12-10", motif: "indexe", nombre: 72 },
       { date: "2026-12-10", motif: "non_indexe", nombre: 28 },
     ]);
-    expect(await lireImportPages(db, MAINTENANT)).toEqual({ part: 72, jour: "2026-12-10" });
-    expect((await lireEtalonnage(db, MAINTENANT))?.ecartPoints).toBe(12);
+    // Sans motifs importés, le dénominateur n'est pas comparable : pas d'alerte.
+    expect(await lireImportPages(db, MAINTENANT)).toEqual({
+      part: 72,
+      jour: "2026-12-10",
+      comparable: false,
+    });
+    expect(await lireEtalonnage(db, MAINTENANT)).toBeNull();
   });
   it("sans import, table absente ou erreur : null, sans casser", async () => {
     expect(await lireImportPages(dbImport([]), MAINTENANT)).toBeNull();
@@ -84,5 +89,41 @@ describe("lecture de l'import", () => {
     const casse = { seoMotifJour: { findMany: async () => Promise.reject(new Error("x")) } };
     expect(await lireImportPages(casse as never, MAINTENANT)).toBeNull();
     expect(await lireEtalonnage({} as never, MAINTENANT)).toBeNull();
+  });
+});
+
+describe("dénominateur de l'export comparable à l'échantillon", () => {
+  it("retire les exclusions voulues (noindex, doublons) du dénominateur", async () => {
+    const db = dbImport([
+      { date: "2026-12-10", motif: "indexe", nombre: 60 },
+      { date: "2026-12-10", motif: "non_indexe", nombre: 80 },
+      { date: "2026-12-10", motif: "noindex", nombre: 30 },
+      { date: "2026-12-10", motif: "doublon_sans_canonique", nombre: 10 },
+      { date: "2026-12-10", motif: "redirection", nombre: 20 },
+      { date: "2026-12-10", motif: "explore_non_indexe", nombre: 20 },
+    ]);
+    // 60 / (140 - 40) = 60 % : même valeur que l'échantillon, donc aucune alerte.
+    expect(await lireImportPages(db, MAINTENANT)).toEqual({ part: 60, jour: "2026-12-10" });
+    expect(await lireEtalonnage(db, MAINTENANT)).toBeNull();
+  });
+  it("une vraie divergence lève toujours l'alerte", async () => {
+    const db = dbImport([
+      { date: "2026-12-10", motif: "indexe", nombre: 30 },
+      { date: "2026-12-10", motif: "non_indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "noindex", nombre: 30 },
+    ]);
+    expect((await lireEtalonnage(db, MAINTENANT))?.ecartPoints).toBe(30);
+  });
+  it("sans motifs importés : deux valeurs affichées, pas d'alerte", async () => {
+    const db = dbImport([
+      { date: "2026-12-10", motif: "indexe", nombre: 40 },
+      { date: "2026-12-10", motif: "non_indexe", nombre: 60 },
+    ]);
+    const i = await lireImportPages(db, MAINTENANT);
+    expect(i).toEqual({ part: 40, jour: "2026-12-10", comparable: false });
+    expect(await lireEtalonnage(db, MAINTENANT)).toBeNull();
+    expect(libelleIndexation(echantillonDepuisPoints(points)!, i)).toMatch(
+      /^Export Pages du 2026-12-10 : 40 % \(exclusions voulues comprises, non comparable\) · échantillon de 100 pages/,
+    );
   });
 });

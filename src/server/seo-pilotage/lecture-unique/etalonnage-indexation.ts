@@ -10,7 +10,9 @@
  * Règle d'or : source illisible ou vide = `null`, jamais 0. Aucune adresse, aucune donnée personnelle.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { classerCouverture } from "../ecran/indexation";
 import { CLE_TENDANCES_INDEXATION } from "../ecran/tendances-indexation";
+import { PREFIXE_AUTRE, estCodeConnu, type CodeMotif } from "../motifs/codes";
 
 /** Un export « Pages » plus vieux que cela ne représente plus le site. */
 export const FRAICHEUR_IMPORT_PAGES_JOURS = 35;
@@ -67,6 +69,12 @@ export interface EchantillonIndexation {
 
 export interface ImportPages {
   readonly part: number;
+  /**
+   * `false` : les motifs d'exclusion de ce jour n'ont pas été importés, donc le dénominateur de
+   * l'export garde les exclusions voulues et n'est pas comparable à celui de l'échantillon.
+   * Absent = comparable.
+   */
+  readonly comparable?: boolean;
   /** Jour de l'export (AAAA-MM-JJ). */
   readonly jour: string;
 }
@@ -86,7 +94,9 @@ export function libelleEchantillon(e: EchantillonIndexation): string {
 /** Texte « valeur de l'import en premier, puis l'échantillon » ; sans import, l'échantillon seul. */
 export function libelleIndexation(e: EchantillonIndexation, i: ImportPages | null): string {
   const lib = libelleEchantillon(e);
-  return i === null ? lib : `Export Pages du ${i.jour} : ${Math.round(i.part)} % · ${lib}`;
+  if (i === null) return lib;
+  const note = i.comparable === false ? " (exclusions voulues comprises, non comparable)" : "";
+  return `Export Pages du ${i.jour} : ${Math.round(i.part)} %${note} · ${lib}`;
 }
 
 /** Une alerte seulement si l'écart dépasse STRICTEMENT le seuil. */
@@ -95,11 +105,46 @@ export function etalonner(
   importPages: ImportPages | null,
 ): EtalonnageIndexation | null {
   if (echantillon === null || importPages === null) return null;
+  // Dénominateurs différents : on affiche les deux valeurs, sans alerte.
+  if (importPages.comparable === false) return null;
   const ecartPoints = Math.abs(echantillon.part - importPages.part);
   return ecartPoints > ECART_ETALONNAGE_POINTS ? { echantillon, importPages, ecartPoints } : null;
 }
 
 type LecteurEtalonnage = Partial<Pick<PrismaClient, "seoMotifJour" | "contentGenConfig">>;
+
+/**
+ * Texte « coverageState » (anglais de l'API) de chaque code d'import, pour le classer avec
+ * `classerCouverture` : même classement que la valeur `exclu` de l'échantillon inspecté.
+ */
+const COUVERTURE_PAR_CODE: Readonly<Record<CodeMotif, string>> = {
+  indexe: "Submitted and indexed",
+  explore_non_indexe: "Crawled - currently not indexed",
+  detecte_non_indexe: "Discovered - currently not indexed",
+  noindex: "Excluded by 'noindex' tag",
+  introuvable_404: "Not found (404)",
+  soft_404: "Soft 404",
+  redirection: "Page with redirect",
+  robots_txt: "Blocked by robots.txt",
+  canonique_ok: "Alternate page with proper canonical tag",
+  doublon_sans_canonique: "Duplicate without user-selected canonical",
+  doublon_canonique_google: "Duplicate, Google chose different canonical than user",
+  erreur_5xx: "Server error (5xx)",
+  erreur_4xx: "Blocked due to other 4xx issue",
+  acces_interdit_403: "Blocked due to access forbidden (403)",
+  non_autorisee_401: "Blocked due to unauthorized request (401)",
+  inconnue_google: "URL is unknown to Google",
+};
+
+/** Un motif d'import est-il une exclusion voulue (classé `exclu` comme dans l'échantillon) ? */
+export function estExclusionVoulue(motif: string): boolean {
+  const texte = estCodeConnu(motif)
+    ? COUVERTURE_PAR_CODE[motif]
+    : motif.startsWith(PREFIXE_AUTRE)
+      ? motif.slice(PREFIXE_AUTRE.length)
+      : motif;
+  return classerCouverture(null, texte) === "exclu";
+}
 
 /** Dernier export « Pages » (source csv, séries `indexe` / `non_indexe`) de moins de 35 jours. */
 export async function lireImportPages(
@@ -112,26 +157,40 @@ export async function lireImportPages(
     const lignes = await db.seoMotifJour.findMany({
       where: {
         source: "csv",
-        motif: { in: ["indexe", "non_indexe"] },
         date: { gte: depuis, lte: maintenant },
       },
       select: { date: true, motif: true, nombre: true },
       orderBy: { date: "desc" },
-      take: 200,
+      take: 5000,
     });
-    const parJour = new Map<string, { indexe?: number; non_indexe?: number }>();
+    const parJour = new Map<
+      string,
+      { indexe?: number; non_indexe?: number; motifs: number; exclus: number }
+    >();
     for (const l of lignes) {
       const j = l.date.toISOString().slice(0, 10);
-      const v = parJour.get(j) ?? {};
+      const v = parJour.get(j) ?? { motifs: 0, exclus: 0 };
       if (l.motif === "indexe") v.indexe = l.nombre;
-      else v.non_indexe = l.nombre;
+      else if (l.motif === "non_indexe") v.non_indexe = l.nombre;
+      else {
+        // Motifs d'exclusion du même import (une ligne par motif et par jour).
+        v.motifs += 1;
+        if (estExclusionVoulue(l.motif)) v.exclus += l.nombre;
+      }
       parJour.set(j, v);
     }
     for (const j of [...parJour.keys()].sort().reverse()) {
       const v = parJour.get(j)!;
       if (v.indexe === undefined || v.non_indexe === undefined) continue;
       const total = v.indexe + v.non_indexe;
-      if (total > 0) return { part: (v.indexe / total) * 100, jour: j };
+      if (total <= 0) continue;
+      // Motifs importés : on retire les exclusions voulues du dénominateur, comme l'échantillon.
+      if (v.motifs > 0 && v.exclus <= v.non_indexe) {
+        const indexables = total - v.exclus;
+        if (indexables > 0) return { part: (v.indexe / indexables) * 100, jour: j };
+        continue;
+      }
+      return { part: (v.indexe / total) * 100, jour: j, comparable: false };
     }
     return null;
   } catch {
