@@ -143,10 +143,28 @@ describe("constat 1 — relance OpenAI", () => {
     expect(trackCostMock).toHaveBeenCalled();
   });
 
-  it("une longue génération n'est pas rejouée en interne (BullMQ relance déjà)", async () => {
-    createMock.mockResolvedValueOnce(flux([delta("ok"), usage(1, 1)]));
-    await openaiProvider.generate({ ...req, maxTokens: 8000 });
-    expect(retryOptsSeen[0]?.maxAttempts).toBe(1);
+  it("longue génération : erreur AVANT l'ouverture du flux → relancée en interne", async () => {
+    createMock
+      .mockRejectedValueOnce(erreur5xx())
+      .mockResolvedValueOnce(flux([delta("ok"), usage(1, 1)]));
+    const res = await openaiProvider.generate({ ...req, maxTokens: 8000 });
+    expect(res.output).toBe("ok");
+    expect(createMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("longue génération : flux ouvert puis coupé → pas rejouée (essai facturé), erreur relançable", async () => {
+    createMock.mockResolvedValue(flux([delta("début")], erreur5xx()));
+    await expect(openaiProvider.generate({ ...req, maxTokens: 8000 })).rejects.toMatchObject({
+      retryable: true,
+    });
+    expect(createMock).toHaveBeenCalledTimes(1);
+    expect(trackCostMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("clé absente : aucune réservation n'est posée", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "");
+    await expect(openaiProvider.generate({ ...req, maxTokens: 500 })).rejects.toThrow();
+    expect(reserveMock).not.toHaveBeenCalled();
   });
 });
 
