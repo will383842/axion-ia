@@ -1,3 +1,5 @@
+import type { Rubrique } from "../charte";
+import type { Motif } from "../regles";
 import { Cadre } from "../socle";
 
 import {
@@ -6,16 +8,29 @@ import {
   estSombre,
   libelleRubrique,
   photosDeVisuel,
-  toucheDe,
   visuelDe,
   type Gabarit,
 } from "./commun";
 
+/** Illustration de chaque rubrique : une forme de la charte, jamais une photo de tiers. */
+export const MOTIF_PAR_RUBRIQUE: Record<Rubrique, Motif> = {
+  generale: "arches",
+  formation: "soleil",
+  audit: "galets",
+  automatisation: "vagues",
+  conseil: "arches",
+  metiers: "galets",
+  actualite: "soleil",
+  ressources: "vagues",
+  evenements: "soleil",
+};
+
+/** Les cartes d'article sont toutes en vert (touche `vert`), quelle que soit la rubrique. */
 export const article: Gabarit<"article"> = {
   fond: () => "ivoire",
   photos: (d) => photosDeVisuel(d.visuel),
   arbre: (d, ctx) => {
-    const touche = toucheDe(d.rubrique);
+    const touche = "vert";
     return (
       <Cadre
         touche={touche}
@@ -38,6 +53,7 @@ export const article: Gabarit<"article"> = {
           touche,
           sombre: estSombre("ivoire"),
           graine: `article|${d.titre}`,
+          motifParDefaut: MOTIF_PAR_RUBRIQUE[d.rubrique],
         })}
       />
     );

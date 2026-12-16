@@ -147,6 +147,13 @@ export const TOUCHES = {
     doux: "#f6e7cf", // hex-ok: ocre doux
     formes: [BRIQUE, JAUNE_CLAIR],
   },
+  vert: {
+    aplat: "#1c5b38", // hex-ok: vert profond (§ 5.1)
+    surIvoire: "#1c5b38", // hex-ok: vert profond, 7,60:1 sur ivoire
+    surSombre: "#6fbf8c", // hex-ok: vert clair, 6,87:1 sur mocha
+    doux: "#d9ecdf", // hex-ok: vert pâle
+    formes: ["#bcc93c", "#6fbf8c"], // hex-ok: anis, vert clair
+  },
   braise: {
     aplat: BRAISE,
     surIvoire: BRIQUE,
