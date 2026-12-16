@@ -117,12 +117,18 @@ export function lireExtractionTexte(texte: string): ResultatExtraction {
 /** Balise du cadre des données non fiables, telle que les rôles qui écrivent la voient. */
 export const BALISE_CADRE = "donnees_non_fiables";
 
-/** JSON dont `<`, `>` et `&` sont échappés (`\u003c`…) : toujours le même JSON une fois relu. */
+/**
+ * JSON dont `<`, `>`, `&` et les séparateurs U+2028/U+2029 sont échappés (`\u003c`…) : toujours le même
+ * JSON une fois relu. Les séparateurs : `extrait` les retire déjà, mais une `url` validée peut les porter
+ * bruts, et ils coupent la ligne du JSON pour tout lecteur qui les tient pour des fins de ligne.
+ */
 function jsonSansChevrons(valeur: unknown): string {
   return JSON.stringify(valeur)
     .replace(/</g, "\\u003c")
     .replace(/>/g, "\\u003e")
-    .replace(/&/g, "\\u0026");
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
 }
 
 function jetonAleatoire(): string {

@@ -120,6 +120,15 @@ describe("extraction de contenu non fiable : cadre avant le prompt", () => {
     expect(lireExtraction(JSON.parse(json)).ok).toBe(true);
   });
 
+  it("une URL validée qui porte U+2028 ou U+2029 bruts ne coupe pas la ligne du JSON", () => {
+    const url = "https://exemple.test/a\u2028b\u2029c";
+    const r = lireExtraction(objet([element({ url })]));
+    if (!r.ok) throw new Error("fixture invalide");
+    const texte = encadrerPourPrompt(r.extraction, id);
+    expect(texte).not.toMatch(/[\u2028\u2029]/);
+    expect(JSON.parse(texte.split("\n")[2] ?? "")).toEqual(r.extraction);
+  });
+
   it("l'identifiant du cadre est aléatoire par défaut et refusé s'il est forgé", () => {
     const r = lireExtraction(objet([element()]));
     if (!r.ok) throw new Error("fixture invalide");
