@@ -2647,17 +2647,16 @@ interface QAPageJsonLdInput {
   /** Main question. */
   question: string;
   /** Accepted answer. */
-  acceptedAnswer: { text: string; authorName?: string; upvoteCount?: number };
+  acceptedAnswer: { text: string; authorName?: string };
   /** Optional suggested answers. */
-  suggestedAnswers?: ReadonlyArray<{ text: string; authorName?: string; upvoteCount?: number }>;
-  /** Date de publication/relecture (recommandé QAPage). Émis si fourni. */
+  suggestedAnswers?: ReadonlyArray<{ text: string; authorName?: string }>;
+  /** Date de publication/relecture. Émise si fournie. */
   datePublished?: string | Date;
 }
 
-// QAPage JSON-LD — différent de FAQPage : pour pages détail FAQ par question
-// (forum-style). Utiliser sur /faq/[id] ou /centre-aide/[slug] où une seule
-// question domine la page. AEO : Google distingue QAPage (1 Q principale)
-// de FAQPage (liste de Q/A) — utile quand la page est centrée sur 1 réponse.
+// JSON-LD d'une page détail centrée sur une question (/centre-aide/[slug]) :
+// WebPage portant la Question et sa réponse acceptée. Pas de QAPage : la page
+// est écrite par le site, sans formulaire de réponse (P-dc-2 lot 1).
 export function buildQAPageJsonLd({
   locale,
   path,
@@ -2667,24 +2666,18 @@ export function buildQAPageJsonLd({
   datePublished,
 }: QAPageJsonLdInput) {
   const url = `${SITE_URL}/${locale}${path}`;
-  // GSC Rich Results 2026-07-03 — QAPage requiert `answerCount` sur la Question
-  // (sinon INVALIDE). Champs recommandés `text`/`author`/`url`/`datePublished`
-  // fournis honnêtement : auteur = l'Organisation (contenu site-authored), date
-  // si fournie. `upvoteCount` émis à 0 par défaut (compte honnête de votes
-  // communautaires réels = aucun ; lève le warning GSC « upvoteCount manquant »
-  // sans fabriquer de faux votes).
+  // P-dc-2 lot 1 — WebPage, pas QAPage (invalide sans réponses d'utilisateurs) :
+  // ni `answerCount` ni `upvoteCount`. Auteur = l'Organisation (contenu du site).
   const orgRef = { "@id": `${SITE_URL}/#organization` } as const;
   const dateIso = datePublished ? new Date(datePublished).toISOString() : undefined;
-  const answerCount = 1 + (suggestedAnswers?.length ?? 0);
   return {
     "@context": "https://schema.org",
-    "@type": "QAPage",
+    "@type": "WebPage",
     mainEntity: {
       "@type": "Question",
       name: question,
       text: question,
       url,
-      answerCount,
       author: orgRef,
       ...(dateIso ? { datePublished: dateIso } : {}),
       acceptedAnswer: {
@@ -2695,7 +2688,6 @@ export function buildQAPageJsonLd({
           ? { "@type": "Person", name: acceptedAnswer.authorName }
           : orgRef,
         ...(dateIso ? { datePublished: dateIso } : {}),
-        upvoteCount: acceptedAnswer.upvoteCount ?? 0,
       },
       ...(suggestedAnswers && suggestedAnswers.length
         ? {
@@ -2703,7 +2695,6 @@ export function buildQAPageJsonLd({
               "@type": "Answer",
               text: a.text,
               author: a.authorName ? { "@type": "Person", name: a.authorName } : orgRef,
-              upvoteCount: a.upvoteCount ?? 0,
             })),
           }
         : {}),

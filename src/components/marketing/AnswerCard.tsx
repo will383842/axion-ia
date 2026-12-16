@@ -9,7 +9,7 @@
  * - `<aside role="doc-tip" data-aeo="tldr">` — rôle DPub + attribut data-aeo
  *   custom (signal extraction LLM, picked up par Perplexity AEO heuristics).
  * - Classes `.tldr-answer` + `[data-aeo="tldr"]` référencées dans le
- *   Speakable `cssSelector` (`buildSpeakableSpec` / Article + QAPage JSON-LD)
+ *   Speakable `cssSelector` (`buildSpeakableSpec` / Article + Q/R JSON-LD)
  *   → Google Assistant + Alexa peuvent vocaliser la réponse.
  * - Heading visible « TL;DR » / « In short » (Fraunces serif italique) +
  *   corps sans-serif lisible (Hauteur de lecture courte volontaire).
@@ -34,7 +34,7 @@ interface AnswerCardProps {
   readonly children: React.ReactNode;
   /**
    * Question canonique optionnelle — affichée en tête de la carte.
-   * Booste signal AEO (pair Q→R explicite, pattern QAPage).
+   * Booste signal AEO (pair Q→R explicite, pattern Question → Réponse).
    */
   readonly question?: string;
   /**
