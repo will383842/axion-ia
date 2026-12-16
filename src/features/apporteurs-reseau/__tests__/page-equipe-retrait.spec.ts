@@ -32,10 +32,12 @@ const alerte = vi.hoisted(() => vi.fn(async (_a: { jobId: string }) => true));
 const vider = vi.hoisted(() => vi.fn(async (_id: string) => undefined));
 const signalerRetrait = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => true));
 const dejaEnvoyeMock = vi.hoisted(() => vi.fn(async (_j: string) => false));
+const retirerAccord = vi.hoisted(() => vi.fn(async (_id: string, _d?: Date) => undefined));
 
 vi.mock("@/lib/equipe/revalider-distant", () => ({ revaliderFicheDepuisLeWorker: revalider }));
 vi.mock("../page-equipe-brouillon-vidage", () => ({ viderBrouillon: vider }));
 vi.mock("@/lib/equipe/signaler-retrait", () => ({ signalerRetraitAuxMoteurs: signalerRetrait }));
+vi.mock("../page-provisoire-accord", () => ({ retirerAccordProvisoire: retirerAccord }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: alerte }));
 vi.mock("../commissions", () => ({ dejaEnvoye: dejaEnvoyeMock }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: signaler }));
@@ -254,6 +256,18 @@ describe("B2/B3 : brouillon « Ma page » vidé et retrait signalé aux moteurs"
 });
 
 describe("retirerPageEquipeDeLApporteur", () => {
+  it("page provisoire : l'accord facultatif est retiré à chaque retrait effectif (même sans fiche), jamais avant l'effet", async () => {
+    retirerAccord.mockClear();
+    await retirerPageEquipeDeLApporteur("apporteur-sans-fiche", "personne");
+    expect(retirerAccord).toHaveBeenCalledTimes(1);
+    expect(retirerAccord.mock.calls[0]![0]).toBe("apporteur-sans-fiche");
+    retirerAccord.mockClear();
+    // Une panne du retrait de l'accord ne fait jamais échouer le retrait.
+    retirerAccord.mockRejectedValueOnce(new Error("base"));
+    await expect(
+      retirerPageEquipeDeLApporteur("apporteur-sans-fiche", "retrait_reseau"),
+    ).resolves.toBeDefined();
+  });
   it("ne fait rien sans fiche liée", async () => {
     expect(await retirerPageEquipeDeLApporteur("APP9", "fin_contrat")).toEqual({
       etat: "aucune_fiche",

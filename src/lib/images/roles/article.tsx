@@ -8,6 +8,7 @@ import {
   estSombre,
   libelleRubrique,
   photosDeVisuel,
+  toucheDe,
   visuelDe,
   type Gabarit,
 } from "./commun";
@@ -25,22 +26,26 @@ export const MOTIF_PAR_RUBRIQUE: Record<Rubrique, Motif> = {
   evenements: "soleil",
 };
 
-/** Les cartes d'article sont toutes en vert (touche `vert`), quelle que soit la rubrique. */
+/**
+ * Carte d'article (charte § 10, style unique des cartes) : fond encre, trame de points, deux
+ * lueurs, deux étoiles, logo sur pilule blanche (tout cela vient de `Cadre`), côté droit en
+ * dégradé de la couleur de la rubrique (touche § 5.2), jamais le vert pour toutes.
+ */
 export const article: Gabarit<"article"> = {
-  fond: () => "ivoire",
+  fond: () => "encre",
   photos: (d) => photosDeVisuel(d.visuel),
   arbre: (d, ctx) => {
-    const touche = "vert";
+    const touche = toucheDe(d.rubrique);
     return (
       <Cadre
         touche={touche}
         geo={ctx.geo}
-        fond="ivoire"
+        fond="encre"
         logoSrc={ctx.logoSrc}
         colonne={
           <Colonne
             geo={ctx.geo}
-            fond="ivoire"
+            fond="encre"
             touche={touche}
             titre={d.titre}
             accent={d.accent}
@@ -51,7 +56,7 @@ export const article: Gabarit<"article"> = {
         }
         visuel={visuelDe(d.visuel, ctx, {
           touche,
-          sombre: estSombre("ivoire"),
+          sombre: estSombre("encre"),
           graine: `article|${d.titre}`,
           motifParDefaut: MOTIF_PAR_RUBRIQUE[d.rubrique],
         })}

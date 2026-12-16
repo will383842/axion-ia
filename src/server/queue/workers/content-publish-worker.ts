@@ -37,12 +37,17 @@ import {
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
+import {
+  chercherDoublonSujet,
+  estJobDuPlan,
+} from "@/server/content-gen/plan-365/controle-doublon-io";
+import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-sujet";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import { Queue, Worker, DelayedError, type Job } from "bullmq";
 import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
-import { lirePlafondPublicationEnv } from "./plafond-publication-env";
+import { lirePlafondPublicationEnv, plafondPublicationFixe } from "./plafond-publication-env";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { slugify } from "@/lib/slug";
@@ -87,6 +92,12 @@ import {
   decisionGardeFactCheck,
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
+import {
+  couperMetaDescription,
+  preparerMetas,
+  titreEnMetaTitre,
+} from "@/server/content-gen/quality/metas-publication";
+import { lireMetasPrises } from "@/server/content-gen/quality/metas-publication-io";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
@@ -160,13 +171,12 @@ function getQaExtractQueue(): Queue {
 //   < 1000 articles publiés → cap 150/jour (support ~100/jour + marge de drainage)
 //   < 5000 articles publiés → cap 300/jour
 //   ≥ 5000 articles publiés → cap 1000/jour
-// Override explicite prioritaire : env MAX_PUBLISH_PER_DAY, puis ContentGenConfig.
+// Override explicite : env MAX_PUBLISH_PER_DAY et ContentGenConfig (console) ; la plus basse gagne.
 async function getEffectivePublishCap(): Promise<number> {
   const envCap = lirePlafondPublicationEnv(process.env.MAX_PUBLISH_PER_DAY);
-  if (envCap !== null) return envCap;
-  // D-P5-5 follow-up: lire depuis ContentGenConfig (priorite 2, avant rampe)
-  const dbCap = await readContentGenConfig<number>("MAX_PUBLISH_PER_DAY", 0);
-  if (dbCap > 0) return dbCap;
+  const dbCap = await readContentGenConfig<unknown>("MAX_PUBLISH_PER_DAY", 0);
+  const fixe = plafondPublicationFixe(envCap, dbCap);
+  if (fixe !== null) return fixe;
   const totalPublished = await prisma.article.count({ where: { status: "published" } });
   if (totalPublished < 1000) return 150;
   if (totalPublished < 5000) return 300;
@@ -751,17 +761,44 @@ async function executePublishPipeline(
   // 2026-06-25 : un LLM produisant un metaDescription > 160 car faisait crasher
   // tout le publish (P2000 « value too long ») → article jamais publié. Dernière
   // ligne de défense couvrant TOUS les content types, quel que soit le prompt.
-  const truncate = (s: string, max: number): string =>
-    s.length <= max ? s : s.slice(0, max).trimEnd();
-  const title = truncate(typeof output.title === "string" ? output.title : "Sans titre", 255);
-  const metaTitle = truncate(
-    typeof output.metaTitle === "string" ? output.metaTitle : title.slice(0, 70),
-    70,
+  // Audit SEO/GEO P5 : coupe à la limite de mot, mot-clé du metaTitle et unicité (corrections sûres
+  // seulement, le reste est journalisé). Lecture seule des autres articles ; jamais bloquant.
+  const inputPayloadMetas = cgJob.inputPayload as Record<string, unknown> | null;
+  const motCleMetas =
+    typeof inputPayloadMetas?.primaryKeyword === "string" ? inputPayloadMetas.primaryKeyword : null;
+  const metasBrutes = {
+    title: typeof output.title === "string" ? output.title : "Sans titre",
+    metaTitle: typeof output.metaTitle === "string" ? output.metaTitle : "",
+    metaDescription: typeof output.metaDescription === "string" ? output.metaDescription : "",
+    directAnswer: typeof output.directAnswer === "string" ? output.directAnswer : null,
+    motCle: motCleMetas,
+  };
+  const metasPrises = existingArticle
+    ? undefined
+    : await lireMetasPrises({
+        titres: [metasBrutes.title],
+        metaTitres: [metasBrutes.metaTitle, titreEnMetaTitre(metasBrutes.title)],
+        metaDescriptions: [
+          metasBrutes.metaDescription,
+          couperMetaDescription(metasBrutes.directAnswer ?? "", 160),
+        ],
+      }).catch(() => undefined);
+  const metas = preparerMetas(
+    metasBrutes,
+    metasPrises ?? { titres: new Set(), metaTitres: new Set(), metaDescriptions: new Set() },
   );
-  const metaDescription = truncate(
-    typeof output.metaDescription === "string" ? output.metaDescription : "",
-    160,
-  );
+  const { title, metaTitle, metaDescription } = metas;
+  if (metas.corrections.length > 0 || metas.restes.length > 0) {
+    await logStep(
+      cgJob.id,
+      "validation",
+      `Métas : ${[...metas.corrections, ...metas.restes].join(" ; ")}`,
+      {
+        metas_corrections: metas.corrections,
+        metas_restes: metas.restes,
+      },
+    );
+  }
   // Faits AVANT mise en ligne (audit G7, M6, M10) : lien hors catalogue, reprise de la source RSS,
   // chiffre sans source. Module à part ; remplace `output.bodyHtml` si des phrases sont retirées.
   if (
@@ -961,6 +998,40 @@ async function executePublishPipeline(
       );
       await markPublishJobFailed(reviewQueueId, `duplicate_slug: ${slugCandidate}`);
       await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon de slug] ${slugCandidate}`);
+      return;
+    }
+  }
+  // Sujet imposé du plan : DERNIER contrôle avant publication, sur le titre et le slug finaux
+  // (le texte rédigé peut avoir dérivé du titre demandé), contre tous les contenus publiés et en
+  // file. Un doublon n'est jamais publié : le job est écarté avec son motif, la fiche rejetée, et
+  // les sujets suivants ne sont pas bloqués. Refresh et article existant : hors champ.
+  if (!refreshArticleId && !existingArticle && estJobDuPlan(cgJob.inputPayload)) {
+    const doublonSujet = await chercherDoublonSujet({
+      titre: title,
+      jobId: cgJob.id,
+      jobCreeLe: cgJob.createdAt,
+    });
+    if (doublonSujet) {
+      const motif = motifEcarteDoublon(doublonSujet, "avant publication");
+      await logStep(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+        duplicate: true,
+        regle: doublonSujet.regle,
+      });
+      try {
+        await prisma.contentGenJob.updateMany({
+          where: {
+            id: cgJob.id,
+            status: { in: ["approved", "publishing", "needs_review"] },
+          },
+          data: { status: "cancelled", errorMessage: motif },
+        });
+      } catch (e) {
+        console.warn(
+          `[publish] could not cancel duplicate job ${cgJob.id}:`,
+          e instanceof Error ? e.message : String(e),
+        );
+      }
+      await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon] ${doublonSujet.detail}`);
       return;
     }
   }

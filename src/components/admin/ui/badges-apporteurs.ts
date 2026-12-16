@@ -11,6 +11,11 @@ export interface ApporteursNavCountsProp {
   propositions?: number;
   pieces: number;
   virements: number;
+  /**
+   * Candidats à appeler (lot DS-20). Clé présente SEULEMENT console V10 allumée : absente, aucune
+   * pastille sur « Candidats » et la barre est celle d'avant.
+   */
+  aAppeler?: number;
 }
 
 export function badgeApporteurs(
@@ -31,6 +36,8 @@ export function badgeApporteurs(
     };
   if (href === `${base}/apporteurs` && c.pieces > 0)
     return { count: c.pieces, tone: "warn", label: "pièces de vigilance déposées" };
+  if (href === `${base}/contacts/commercial` && (c.aAppeler ?? 0) > 0)
+    return { count: c.aAppeler ?? 0, tone: "warn", label: "candidats à appeler" };
   if (href === `${base}/apporteurs/commissions` && c.virements > 0)
     return { count: c.virements, tone: "warn", label: "virements à faire" };
   return null;

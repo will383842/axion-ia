@@ -257,7 +257,7 @@ export interface RegleRelevement {
 export interface ResultatRelevement {
   readonly propose: boolean;
   readonly plafondActuel: number;
-  /** Un pas prudent : +1 par relèvement validé par Will. */
+  /** Un pas prudent : +1 par défaut, réglable (`pasRelevement`), validé par Will. */
   readonly plafondPropose: number;
   readonly regles: ReadonlyArray<RegleRelevement>;
 }
@@ -320,6 +320,9 @@ function regleAucunSignal(
   };
 }
 
+const pasValide = (pas: number | undefined): number =>
+  typeof pas === "number" && Number.isInteger(pas) && pas >= 1 ? pas : 1;
+
 /**
  * § 10.2 : le plafond n'est proposé au relèvement que si TOUTES les conditions
  * sont vraies sur la dernière cohorte arrivée à 28 jours. « Pas assez de
@@ -329,6 +332,8 @@ export function evaluerRelevementPlafond(entree: {
   readonly indicateurs: IndicateursPilotage;
   readonly plafondActuel: number;
   readonly coupeCircuitActif: boolean;
+  /** Pas du relèvement (réglage `pasRelevement`). Absent ou invalide = 1. */
+  readonly pas?: number | undefined;
 }): ResultatRelevement {
   const i = entree.indicateurs;
   const regles: RegleRelevement[] = [
@@ -423,7 +428,7 @@ export function evaluerRelevementPlafond(entree: {
   return {
     propose: regles.every((r) => r.statut === "ok"),
     plafondActuel: entree.plafondActuel,
-    plafondPropose: entree.plafondActuel + 1,
+    plafondPropose: entree.plafondActuel + pasValide(entree.pas),
     regles,
   };
 }
@@ -648,6 +653,7 @@ export function construireVueCoupeCircuit(entree: {
   readonly indicateurs: IndicateursPilotage;
   readonly plafondActuel: number | null;
   readonly maintenant: Date;
+  readonly pasRelevement?: number | undefined;
 }): VueCoupeCircuit {
   const action = entree.actionManuelle;
   const signalee = action.etat === "ok" ? action.valeur.signalee : null;
@@ -665,6 +671,7 @@ export function construireVueCoupeCircuit(entree: {
           indicateurs,
           plafondActuel: entree.plafondActuel,
           coupeCircuitActif: entree.etat.valeur.actif,
+          pas: entree.pasRelevement,
         })
       : null;
   return {

@@ -84,6 +84,9 @@ export {
   PLAFOND_SECURITE_PAR_DEFAUT,
   calculerPlafondSecurite,
   plafondDepuisCapGeneration,
+  pasRelevementDepuisConfig,
+  PAS_RELEVEMENT_PAR_DEFAUT,
+  PAS_RELEVEMENT_MAX,
   reglagePlafondDepuisConfig,
 } from "./plafond-securite";
 export type { DetailPlafond, ReglagePlafond } from "./plafond-securite";
