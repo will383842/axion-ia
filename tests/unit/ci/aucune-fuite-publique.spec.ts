@@ -7,6 +7,12 @@
  * dit pas « rien ne fuit » ; il dit « aucun des motifs connus n'est présent ». La relecture
  * humaine d'un workflow qui touche à des données reste nécessaire.
  *
+ * Règle « journal » (sixième) : seules `cat` et `tee` sont lues, sur un nom de fichier `.csv` / `.json` etc.
+ * écrit en clair ET nommé gsc / bing / prospects / export / analytics / search-console (un `healthz.json`
+ * ou un `audit.json` ne sont pas lus : ils ne sont pas des exports). NON contrôlés : `head`, `tail`, `less`, `sed -n`, `awk`, `jq`, `python`, `node`, `base64`
+ * qui impriment un export ; un fichier désigné par une variable ou bâti à l'exécution ; un fichier au nom
+ * neutre ; `set -x` ou `ACTIONS_STEP_DEBUG` qui recopient les commandes ; le contenu d'un script externe.
+ *
  * CE QUI N'EST PAS CONTRÔLÉ (à relire à la main) : un script externe (`node x.mjs`, `./x.sh`) dont
  * le CONTENU imprime une donnée ou un montant (seul son nom et ses arguments sont lus) ; un
  * montant ou une donnée construits à l'exécution (concaténation, variable calculée, API) ; un
@@ -20,7 +26,7 @@
  *
  * Le dépôt est PUBLIC : les journaux, les résumés d'étape et les artefacts d'un run y sont lisibles
  * par tout le monde. Ce test lit tous les fichiers de `.github/workflows` (texte, sans analyseur
- * YAML : aucune dépendance ajoutée) et refuse cinq choses :
+ * YAML : aucune dépendance ajoutée) et refuse six choses (la sixième, « journal », est décrite plus haut) :
  *
  *  1. `GITHUB_STEP_SUMMARY` (redirection, tube, groupe, ici-document, `exec >>`, variable qui
  *     le désigne, `core.summary`) ou `upload-artifact` alimenté par un fichier GSC / Bing /
@@ -54,7 +60,8 @@ type Regle =
   | "pull-request-target"
   | "workflow-run-sans-branches"
   | "montant-en-clair"
-  | "secret-transforme";
+  | "secret-transforme"
+  | "journal";
 
 interface Constat {
   readonly regle: Regle;
@@ -517,6 +524,49 @@ function heredocsVersResume(bloc: L[]): L[] {
   return res;
 }
 
+/** Nom d'un fichier d'export : sensible (GSC, Bing, prospects) ou nommé export / analytics. */
+const RE_EXPORT = new RegExp(`${RE_SENSIBLE.source}|export|analytics|search-console`, "i");
+
+/**
+ * Règle « journal » : `cat` / `tee` d'un fichier d'export (`.csv`, `.json`… non chiffré) dont la
+ * sortie reste sur la sortie standard du job, donc dans le journal public. Sont refusés : `cat x.csv`
+ * (dernier maillon d'un tube, sans redirection), `cat x.csv | tee …` sans `> /dev/null`, `tee x.csv`
+ * sans `> /dev/null`. Sont tolérés : une redirection vers un fichier, un tube vers `wc`, `gpg`, etc.
+ */
+function fuiteJournal(commande: string): boolean {
+  const corps = commande.replace(/^(?:-\s+)?(?:run\s*:\s*\|?\s*)?/, "");
+  const donnee = (x: string) =>
+    x
+      .split(/[\s"'<>=,()`]+/)
+      .some(
+        (j) =>
+          RE_DONNEES.test(nettoyerChemin(j)) && RE_EXPORT.test(nettoyerChemin(j)) && !estChiffre(j),
+      );
+  const muet = (x: string) => /(?:>>?|&>)\s*\/dev\/null\b/.test(x);
+  return corps.split(/&&|\|\||;/).some((morceau) => {
+    const seg = morceau.split("|").map((x) => x.trim());
+    return seg.some((x, i) => {
+      const cmd = /^(?:(?:then|do|else)\s+)?(cat|tee)\b/.exec(x)?.[1];
+      if (!cmd) return false;
+      const sortieFichier = /(?:^|\s)\d?>>?\s*(?!\/dev\/null\b)\S/.test(x);
+      if (cmd === "tee") {
+        // `tee` recopie toujours son entrée sur la sortie standard, sauf si celle-ci va ailleurs.
+        const arg = x.replace(/^(?:(?:then|do|else)\s+)?tee\b/, "");
+        return (
+          !muet(x) &&
+          !sortieFichier &&
+          (donnee(arg) || (i > 0 && /^cat\b/.test(seg[0] as string) && donnee(seg[0] as string)))
+        );
+      }
+      if (!donnee(x)) return false;
+      if (sortieFichier || muet(x)) return false;
+      const suite = seg.slice(i + 1);
+      if (suite.length === 0) return true; // dernier maillon : sortie standard
+      return suite.some((y) => /^tee\b/.test(y) && !muet(y) && !/(?:^|\s)\d?>>?\s*\S/.test(y));
+    });
+  });
+}
+
 export function analyser(texte: string): Constat[] {
   const lignes = lignesDeCode(texte);
   const constats: Constat[] = [];
@@ -578,7 +628,9 @@ export function analyser(texte: string): Constat[] {
     }));
     // 1a. résumé d'étape alimenté par un fichier ou un programme sensible non chiffré.
     let execVersResume = false;
+    let execVersFichier = false;
     for (const c of cmds) {
+      if (!execVersFichier && fuiteJournal(c.t)) poser("journal", c, etape);
       if (fuiteVersResume(c.t)) poser("fuite-resume-ou-artefact", c, etape);
       // `exec >> "$GITHUB_STEP_SUMMARY"` : tout ce qui suit, dans l'étape, part vers le résumé.
       else if (
@@ -587,6 +639,8 @@ export function analyser(texte: string): Constat[] {
         fuiteVersResume(`${c.t} >> "${RESUME}"`)
       )
         poser("fuite-resume-ou-artefact", c, etape);
+      if (/^(?:-\s+run\s*:\s*\|?\s*)?exec\s+>>?\s*(?!["']?\$\{?GITHUB_STEP_SUMMARY)\S/.test(c.t))
+        execVersFichier = true;
       if (
         /^(?:-\s+run\s*:\s*\|?\s*)?exec\s+(?:\d*>>?\s*|>\s*>\(\s*tee\s+(?:-a\s+)?)["']?\$\{?GITHUB_STEP_SUMMARY/.test(
           c.t,
@@ -755,7 +809,7 @@ describe("workflows : aucune fuite publique", () => {
     expect(fichiers.length).toBeGreaterThan(10);
   });
 
-  it("aucun workflow ne viole les cinq règles, hors exceptions chiffrées", () => {
+  it("aucun workflow ne viole les six règles, hors exceptions chiffrées", () => {
     const fautes: string[] = [];
     for (const f of fichiers)
       fautes.push(...jugerFichier(f, analyser(readFileSync(path.join(DOSSIER, f), "utf8"))));
@@ -1270,6 +1324,34 @@ describe("workflows : aucune fuite publique", () => {
             e.attendus,
           );
         }
+      });
+    });
+
+    describe("règle « journal »", () => {
+      it("cas rouge : cat ou tee d'un fichier d'export vers la sortie du job", () => {
+        for (const c of [
+          "cat gsc-export.csv",
+          "cat _AUDIT/search-analytics-*.csv",
+          "cat export.json | tee -a copie.log",
+          "cat export.csv | tee copie.csv",
+          "tee export.csv < source.txt",
+          "echo x | tee export.json",
+          'cat "export.csv"',
+        ])
+          expect(regles(run(ligne(c))), c).toContain("journal");
+      });
+
+      it("cas vert : redirection vers un fichier, tube vers un compteur, fichier chiffré", () => {
+        for (const c of [
+          "cat export.csv > copie.csv",
+          "cat export.csv | wc -l",
+          "cat export.csv | tee copie.csv > /dev/null",
+          "tee export.csv > /dev/null < source.txt",
+          "cat export.csv.enc",
+          "cat rapport.md",
+          "echo ok | tee journal.txt",
+        ])
+          expect(regles(run(ligne(c))), c).not.toContain("journal");
       });
     });
 

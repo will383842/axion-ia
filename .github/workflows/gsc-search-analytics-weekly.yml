@@ -165,7 +165,7 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
 
-      # Le résumé dit seulement si l'export a réussi et combien de lignes : jamais
+      # Le résumé dit seulement si l'export a réussi et rien d'autre : jamais
       # une ligne du CSV (dépôt public).
       - name: Résumé lisible
         if: ${{ always() && inputs.dry_run != 'true' }}
@@ -183,5 +183,4 @@ jobs:
             echo "Les secrets \`GSC_OAUTH_*\` sont-ils toujours posés ?" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          lignes=$(( $(wc -l < "$fichier") - 1 ))
-          echo "### GSC — export OK, $lignes lignes (artefact chiffré, 1 jour)" >> "$GITHUB_STEP_SUMMARY"
+          echo "### GSC — export OK (artefact chiffré, 1 jour)" >> "$GITHUB_STEP_SUMMARY"
