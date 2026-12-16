@@ -43,6 +43,7 @@ import { EFFECTIF_PLAGE_EN, EFFECTIF_PLAGE_FR } from "@/content/formations/effec
 import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
 import { faqItems as faqReference } from "@/content/questions-reference";
 
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PORTEES } from "@/lib/reviews/portees";
 // Page récap tarifs (Sprint Header refonte 2026-05-24, Will ; réalignée sur La
@@ -88,6 +89,11 @@ function descriptionMeta(isFr: boolean): string {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("tarifs", locale)) {
+    const { metaTarifs2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("tarifs", await metaTarifs2027());
+  }
   const isFr = locale === "fr";
   return buildProductMetadata({
     locale,
@@ -142,6 +148,11 @@ export default async function PricingPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("tarifs", locale)) {
+    const { CorpsTarifs2027 } = await import("./_v2027/Corps");
+    return <CorpsTarifs2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const prixJournee = formatTierPrice(JOURNEE_IA_TIER, loc);
