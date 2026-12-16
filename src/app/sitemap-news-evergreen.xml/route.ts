@@ -47,8 +47,7 @@ const MAX_URLS = 1000;
 
 interface Row {
   publishedAt: Date | null;
-  updatedAt: Date;
-  translations: Array<{ slug: string }>;
+  translations: Array<{ slug: string; updatedAt: Date }>;
 }
 
 async function fetchRecentNews(): Promise<Row[]> {
@@ -64,8 +63,7 @@ async function fetchRecentNews(): Promise<Row[]> {
       },
       select: {
         publishedAt: true,
-        updatedAt: true,
-        translations: { where: { locale: "fr" }, select: { slug: true }, take: 1 },
+        translations: { where: { locale: "fr" }, select: { slug: true, updatedAt: true }, take: 1 },
       },
       orderBy: { publishedAt: "desc" },
       take: MAX_URLS,
@@ -90,8 +88,8 @@ export async function listEvergreenNewsEntries(): Promise<Array<{ loc: string; l
     const t = row.translations[0];
     if (!t?.slug) continue;
     const loc = escapeXml(`${SITE_URL}/fr/actualites/${t.slug}`);
-    // lastmod = updatedAt (fraîcheur réelle), fallback publishedAt.
-    const lastmod = (row.updatedAt ?? row.publishedAt ?? new Date(0)).toISOString();
+    // lastmod = updatedAt de la traduction (même date que la page et son JSON-LD), fallback publishedAt.
+    const lastmod = (t.updatedAt ?? row.publishedAt ?? new Date(0)).toISOString();
     entries.push({ loc, lastmod });
   }
   return entries;

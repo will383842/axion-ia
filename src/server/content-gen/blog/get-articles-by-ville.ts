@@ -60,10 +60,9 @@ export async function getBlogArticlesByVille(
       select: {
         id: true,
         publishedAt: true,
-        updatedAt: true,
         translations: {
           where: { locale },
-          select: { slug: true, title: true, excerpt: true },
+          select: { slug: true, title: true, excerpt: true, updatedAt: true },
           take: 1,
         },
       },
@@ -77,7 +76,7 @@ export async function getBlogArticlesByVille(
           id: row.id,
           slug: t.slug,
           publishedAt: row.publishedAt,
-          updatedAt: row.updatedAt,
+          updatedAt: t.updatedAt,
           title: t.title,
           excerpt: t.excerpt,
         };
