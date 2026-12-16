@@ -187,3 +187,11 @@ describe("l'action de réservation", () => {
     expect(reserverCreneau).not.toHaveBeenCalled();
   });
 });
+
+describe("reprise après refus du leurre", () => {
+  it("une porte forgée n'est pas recopiée dans la reprise", async () => {
+    await soumettre(formulaire({ [CHAMP_LEURRE]: "x", [CHAMPS.porte]: "<script>" }));
+    const rendues = deposerLaReprise.mock.calls[0]?.[2] as Record<string, string>;
+    expect(rendues).not.toHaveProperty(CHAMPS.porte);
+  });
+});

@@ -198,3 +198,23 @@ describe("nettoyage renforcé (relecture sécurité)", () => {
     expect(r.demande).not.toHaveProperty("unMot");
   });
 });
+
+describe("rien ne part chez Calendly (contrat transitoire)", () => {
+  it("le corps de la requête ne contient aucun des trois champs", async () => {
+    const { corpsDeLaDemande } = await import("../reservation");
+    const r = validerFormulaire(
+      saisie({
+        [CHAMPS.entreprise]: "EntrepriseTémoin",
+        [CHAMPS.unMot]: "MotTémoin",
+        [CHAMPS.porte]: "demande-diagnostic",
+      }),
+      OPTIONS,
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const corps = JSON.stringify(corpsDeLaDemande(r.demande));
+    expect(corps).not.toContain("EntrepriseTémoin");
+    expect(corps).not.toContain("MotTémoin");
+    expect(corps).not.toContain("demande-diagnostic");
+  });
+});
