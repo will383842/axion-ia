@@ -131,7 +131,7 @@ describe("buildQAPageJsonLd", () => {
       locale: "fr",
       publishedAt: "2026-05-14",
     });
-    expect(ld["@type"]).toBe("QAPage");
+    expect(ld["@type"]).toBe("WebPage");
     const main = ld["mainEntity"] as Record<string, unknown>;
     expect(main["@type"]).toBe("Question");
     const speakable = ld["speakable"] as Record<string, unknown>;

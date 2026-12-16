@@ -431,7 +431,7 @@ export async function generateSitemaps(): Promise<Array<{ id: string }>> {
     // même pattern que knowledge/news/carrieres. Le `case "blog"` du switch ci-dessous
     // est CONSERVÉ : le nouveau Route Handler réutilise ce builder via `sitemap({id:"blog"})`.
     // Audit final P1-12 fix : split sitemap-faq.xml dédié (auparavant bundled
-    // `help.xml`). QAPage Speakable distincte.
+    // `help.xml`). Q/R Speakable distinctes.
     //
     // Audit Sitemap+IndexNow 2026-05-15 (AGENT 4 §4.1.3 P0-3) : "news" RETIRÉ
     // d'ici car la convention `MetadataRoute.Sitemap` Next 16 ne supporte pas
@@ -1270,10 +1270,10 @@ function buildHelpSitemap(now: Date): MetadataRoute.Sitemap {
 }
 
 /**
- * Audit final P1-12 fix — sub-sitemap dédié FAQ (QAPage Speakable).
+ * Audit final P1-12 fix — sub-sitemap dédié FAQ (Q/R Speakable).
  *
  * Auparavant bundled dans `help.xml`. La séparation permet à Google /
- * Bing AI / Perplexity d'isoler les Q/R structurées (QAPage Speakable)
+ * Bing AI / Perplexity d'isoler les Q/R structurées (Q/R Speakable)
  * du centre-aide rédactionnel. Volume V1 modéré, scale 100+ Q/R post
  * Q/R post-process auto § 29 (commit S6.1 `a2f9638`).
  *

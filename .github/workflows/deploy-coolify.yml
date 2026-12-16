@@ -21,7 +21,8 @@ name: Build & Deploy · GHCR + Coolify (axion-ia.com)
 #   GH Actions job `purge` : Cloudflare cache purge
 #       ↓
 #   GH Actions job `deploy_worker` (needs deploy, seulement si le site a fini) : POST Coolify du worker
-#       (tourne EN PARALLÈLE de `lhci`, `warm` et `indexnow`, qui ne dépendent que de `deploy`)
+#       (tourne EN PARALLÈLE de `lhci`, `warm` et `indexnow`, qui ne dépendent que de `deploy` ;
+#       même groupe de concurrence que `deploy` : jamais deux POST Coolify en même temps)
 #   GH Actions job `lhci` : Lighthouse CI gate post-deploy
 #
 # Action humaine OneTime requise :
@@ -51,8 +52,8 @@ on:
   # Règles (Will) : jamais une mise en ligne par fusion (on veut du lot), JAMAIS un
   # build en cours tué (cf. AGENTS.md : famine, « DEUX conteneurs »), une seule
   # migration par mise en ligne. Tout est tenu par `precheck` :
-  #   · un autre run plus ancien en cours/en file (hors queue Lighthouse après site+worker
-  #     en ligne) => ce run est SAUTÉ (son build n'annule donc jamais l'autre) ;
+  #   · un autre run plus ancien en cours/en file (hors run dont le job `deploy` du site est
+  #     terminé) => ce run est SAUTÉ (son build n'annule donc jamais l'autre) ;
   #   · le job final `relance` du run en cours relance (`workflow_dispatch`, relance=true)
   #     un passage si `main` a avancé depuis le SHA mis en ligne : une fusion arrivée
   #     pendant un build n'est jamais perdue, elle part juste après, en un seul lot ;
@@ -95,9 +96,10 @@ permissions:
 #     est en cours : un build en cours n'est JAMAIS annulé par un push (décision de
 #     Will) ; la fusion sautée part via le job `relance`. L'annulation de groupe ne
 #     sert plus que de dernier filet. Le build ne touche jamais Coolify.
-#   - job `deploy` → groupe `deploy-coolify`, cancel-in-progress: FALSE.
-#     L'étape qui POST Coolify reste SÉRIALISÉE (un POST à la fois, jamais
-#     annulée) → P0-01 toujours prévenu.
+#   - jobs `deploy` ET `deploy_worker` → même groupe `deploy-coolify`, cancel-in-progress: FALSE.
+#     Les deux seuls jobs qui POSTent Coolify sont SÉRIALISÉS (un POST à la fois, jamais
+#     annulé en cours) → P0-01 toujours prévenu. Le build du passage suivant, lui, tourne
+#     pendant la mise en ligne du worker ; seul son POST du site attend.
 # Net : N pushes rapprochés ⇒ 1 build + 1 deploy à la fois, puis UNE relance qui
 # emporte tout le reste (le plus récent ; `main` est linéaire). ⚠️ NE PAS remettre une
 # `concurrency` au niveau workflow ni passer le job `deploy` à `true` (= P0-01).
@@ -142,8 +144,9 @@ jobs:
           # (push + relance) ne se sautent pas mutuellement, le plus ancien passe.
           autres=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?per_page=100" \
             --jq "[.workflow_runs[] | select((.status==\"in_progress\" or .status==\"queued\" or .status==\"waiting\" or .status==\"pending\") and .id != ${RUN_ID} and .id < ${RUN_ID})] | length" 2>/dev/null || echo "illisible")
-          # Exception (analyse goulots 11/12) : un run dont le site ET le worker sont déjà en ligne
-          # n'attend plus que Lighthouse (~25 min) : il ne bloque plus le passage suivant.
+          # Exception (analyse goulots 11/12, élargie le 16/12) : un run dont le job du SITE est terminé
+          # ne bloque plus le passage suivant. Son worker peut encore partir : le job `deploy` du
+          # passage suivant l'attend (même groupe de concurrence `deploy-coolify`).
           if [ "${autres}" != "0" ] && [ "${autres}" != "illisible" ]; then
             ids=$(gh api "repos/${REPO}/actions/workflows/deploy-coolify.yml/runs?per_page=100" \
               --jq ".workflow_runs[] | select((.status==\"in_progress\" or .status==\"queued\" or .status==\"waiting\" or .status==\"pending\") and .id != ${RUN_ID} and .id < ${RUN_ID}) | .id" 2>/dev/null || echo "illisible")
@@ -151,8 +154,8 @@ jobs:
               autres=0
               for id in ${ids}; do
                 fini=$(gh api "repos/${REPO}/actions/runs/${id}/jobs?per_page=100" \
-                  --jq '[.jobs[] | select(.name=="Trigger Coolify deploy" or .name=="Mise en ligne du worker (après le site)") | select(.status=="completed")] | length' 2>/dev/null || echo "0")
-                [ "${fini}" = "2" ] || autres=$((autres + 1))
+                  --jq '[.jobs[] | select(.name=="Trigger Coolify deploy") | select(.status=="completed")] | length' 2>/dev/null || echo "0")
+                [ "${fini}" = "1" ] || autres=$((autres + 1))
               done
             fi
           fi
@@ -533,6 +536,8 @@ jobs:
     concurrency:
       group: deploy-coolify
       cancel-in-progress: false
+      # Sans `queue: max`, GitHub ne garde qu'UN job en attente par groupe et annule l'ancien.
+      queue: max
     # Skip deploy si workflow_dispatch + input skip_deploy=true (1er run avant
     # reconfiguration Coolify en mode "Docker Image").
     if: github.event_name != 'workflow_dispatch' || inputs.skip_deploy != true
@@ -894,8 +899,11 @@ jobs:
   # job `deploy` a vu le site `finished` (sortie `site_fini`), même si une étape ultérieure
   # de `deploy` (purge, retrait d'image) a rougi. `!cancelled()` et non success()/always() :
   # success() exclurait un `deploy` rouge APRÈS un site fini ; always() ignorerait l'annulation.
-  # Groupe de concurrence propre, jamais annulé en cours (comme `deploy`).
-  # Échec ici = site en ligne, worker non redéployé : `gh run rerun <run_id> --failed`.
+  # MÊME groupe de concurrence que `deploy` (2026-12-16) : depuis que `relance` et `precheck`
+  # n'attendent plus ce job, deux groupes distincts laisseraient ce POST croiser celui du site du
+  # passage suivant (« Coolify au repos » lit puis poste, sans verrou). Jamais annulé en cours.
+  # `queue: max` (les deux jobs) : un job en attente n'est jamais annulé par le suivant.
+  # Échec ici = site en ligne, worker non redéployé : « Redeploy » du worker dans Coolify.
   # ───────────────────────────────────────────────────────────────────────
   deploy_worker:
     name: Mise en ligne du worker (après le site)
@@ -904,8 +912,10 @@ jobs:
     permissions: {}
     if: ${{ !cancelled() && needs.deploy.outputs.site_fini == 'true' }}
     concurrency:
-      group: deploy-coolify-worker
+      group: deploy-coolify
       cancel-in-progress: false
+      # Sans `queue: max`, GitHub ne garde qu'UN job en attente par groupe et annule l'ancien.
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -1044,8 +1054,8 @@ jobs:
 
   # ───────────────────────────────────────────────────────────────────────
   # Relance (2026-12-13) : une fusion arrivée PENDANT ce run a vu son propre run sauté par
-  # `precheck` (un seul déploiement à la fois, un build n'est jamais tué). Dès que le site ET le
-  # worker sont en ligne, si `main` a avancé depuis le commit déployé, on relance UN passage
+  # `precheck` (un seul déploiement à la fois, un build n'est jamais tué). Dès que le job du SITE
+  # est terminé (le worker n'est plus attendu, 2026-12-16), si `main` a avancé depuis le commit déployé, on relance UN passage
   # (`workflow_dispatch`, relance=true, soumis aux mêmes contrôles). Il emporte tout ce qui est
   # arrivé entre-temps (`main` est linéaire) : une seule file d'attente, toujours le plus récent.
   # Part aussi après un échec ou une annulation du run, mais seulement si `main` a avancé :
@@ -1053,7 +1063,7 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────
   relance:
     name: Relance si main a avancé
-    needs: [precheck, deploy, deploy_worker]
+    needs: [precheck, deploy]
     # Part même si le run a échoué ou été annulé (une fusion sautée par `precheck` pendant ce run
     # ne doit pas rester sans mise en ligne) ; seulement si ce run était un VRAI passage (go) et si
     # `main` a avancé : pas de boucle (un run sur le SHA de main ne relance rien).
@@ -1907,6 +1917,7 @@ jobs:
           BUILD_RESULT: ${{ needs.build.result }}
           TYPECHECK_RESULT: ${{ needs.typecheck.result }}
           DEPLOY_RESULT: ${{ needs.deploy.result }}
+          SITE_FINI: ${{ needs.deploy.outputs.site_fini }}
           WORKER_RESULT: ${{ needs.deploy_worker.result }}
         run: |
           set -u
@@ -1920,7 +1931,14 @@ jobs:
           # déploiera à sa place. Mesuré : Sentry AXION-IA-R, 31 « Échec
           # déploiement » en 14 jours, tous des runs annulés — zéro vrai échec.
           # Une alarme qui sonne à chaque fusion rapprochée finit ignorée.
-          if [ "${BUILD_RESULT}" = "cancelled" ] || [ "${TYPECHECK_RESULT}" = "cancelled" ] || [ "${DEPLOY_RESULT}" = "cancelled" ] || [ "${WORKER_RESULT}" = "cancelled" ]; then
+          # Exception (2026-12-16) : site EN LIGNE et worker pas redéployé = toujours alerter, même si
+          # le job est « cancelled » (délai du job dépassé, annulation) : un worker resté ancien ne
+          # bloque pas le passage suivant, il faut donc que quelqu'un le sache.
+          worker_en_retard=false
+          if [ "${SITE_FINI}" = "true" ] && [ "${WORKER_RESULT}" != "success" ]; then
+            worker_en_retard=true
+          fi
+          if [ "${worker_en_retard}" = "false" ] && { [ "${BUILD_RESULT}" = "cancelled" ] || [ "${TYPECHECK_RESULT}" = "cancelled" ] || [ "${DEPLOY_RESULT}" = "cancelled" ] || [ "${WORKER_RESULT}" = "cancelled" ]; }; then
             echo "::notice::Run annulé (remplacé par un run plus récent) — aucune notification."
             exit 0
           fi
@@ -1944,7 +1962,7 @@ jobs:
           # Site déployé (deploy=success) mais worker « skipped » = worker pas redéployé (ex. réponse
           # du POST du site sans deployment_uuid) : compte comme NON réussi. Avec skip_deploy, deploy
           # est « skipped » : worker « skipped » reste normal. Libellé seulement si deploy=success.
-          if [ "${DEPLOY_RESULT}" = "success" ] && [ "${WORKER_RESULT}" != "success" ]; then
+          if [ "${worker_en_retard}" = "true" ] || { [ "${DEPLOY_RESULT}" = "success" ] && [ "${WORKER_RESULT}" != "success" ]; }; then
             deployLabel="${DEPLOY_RESULT} (worker : ${WORKER_RESULT})"
           fi
 
