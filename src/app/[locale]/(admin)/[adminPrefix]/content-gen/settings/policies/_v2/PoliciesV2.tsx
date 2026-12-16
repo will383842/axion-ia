@@ -41,7 +41,7 @@ function Applique({
 }): React.ReactElement {
   const valeur = ligne.appliquee === null ? repli : `${ligne.appliquee}${unite}`;
   return (
-    <p className="admin-hint">
+    <p className="admin-help">
       Appliqué en ce moment : <strong>{valeur}</strong> — bridé par {ligne.brideur}.
     </p>
   );
@@ -86,8 +86,8 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
       />
 
       <AdminCard>
-        <h2 className="admin-card-title">Volume et budget par jour</h2>
-        <p className="admin-hint">
+        <h2 className="admin-section-title">Volume et budget par jour</h2>
+        <p className="admin-help">
           Réglez ici le rythme du générateur, sans toucher au serveur. Champ vide = le réglage
           habituel s’applique. Quand plusieurs limites existent, la plus basse gagne.
         </p>
@@ -147,7 +147,7 @@ export function PoliciesV2({ cfg, volume, adminPrefix }: Props): React.ReactElem
             />
             <Applique ligne={volume.budgetUsd} unite=" $" repli="—" />
           </div>
-          <p className="admin-hint">
+          <p className="admin-help">
             Rappel : les plafonds de dépense propres à Claude (jour et mois) se règlent dans{" "}
             <a className="underline" href={`/fr/${adminPrefix}/content-gen/settings/providers`}>
               l’écran des fournisseurs
