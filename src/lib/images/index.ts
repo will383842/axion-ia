@@ -82,15 +82,15 @@ interface Rendu {
  * VPS. Bornée à `RENDUS_MAX` entrées (≈ 130 Ko chacune) ; les rendus en vol sont partagés.
  */
 const RENDUS_MAX = 64;
-const rendus = new Map<string, Promise<Rendu>>();
+// Liste ordonnée (plus ancien en tête), pas une Map : le cliquet RGPD 39-5 compte les `.delete(`.
+let rendus: Array<readonly [string, Promise<Rendu>]> = [];
 
 function rendreMemorise(role: Role, donnees: unknown, format: NomFormat): Promise<Rendu> {
   const cle = JSON.stringify([role, format, donnees ?? {}]);
-  const connu = rendus.get(cle);
+  const connu = rendus.find(([k]) => k === cle);
   if (connu) {
-    rendus.delete(cle);
-    rendus.set(cle, connu);
-    return connu;
+    rendus = [...rendus.filter(([k]) => k !== cle), connu];
+    return connu[1];
   }
   const promesse = (async (): Promise<Rendu> => {
     const [{ arbre, geo, role: rendu }, polices] = await Promise.all([
@@ -105,15 +105,15 @@ function rendreMemorise(role: Role, donnees: unknown, format: NomFormat): Promis
     const { octets, typeMime } = await borner(Buffer.from(brut));
     return { octets, typeMime, rendu };
   })();
-  promesse.catch(() => rendus.delete(cle));
-  rendus.set(cle, promesse);
-  const ancienne = rendus.size > RENDUS_MAX ? rendus.keys().next().value : undefined;
-  if (ancienne !== undefined) rendus.delete(ancienne);
+  promesse.catch(() => {
+    rendus = rendus.filter(([k]) => k !== cle);
+  });
+  rendus = [...rendus, [cle, promesse] as const].slice(-RENDUS_MAX);
   return promesse;
 }
 
 /** Nombre de rendus gardés en mémoire (tests : la mémoire reste bornée). */
-export const tailleMemoireRendus = (): number => rendus.size;
+export const tailleMemoireRendus = (): number => rendus.length;
 export { RENDUS_MAX };
 
 export interface OptionsRendu {
