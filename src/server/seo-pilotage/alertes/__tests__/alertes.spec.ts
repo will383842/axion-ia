@@ -7,7 +7,9 @@ import {
   alertesDepense,
   alertesDesindexation,
   alertesPagesEnPanne,
+  alertesSortiesPlan,
   SEUIL_CHUTE,
+  SEUIL_SORTIES_PAR_JOUR,
 } from "../detecteurs";
 import { sonderPages, tacheAlertes, type DepsAlertes } from "../tache";
 
@@ -206,6 +208,7 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     redisSet?: () => Promise<unknown>;
     envoyer?: DepsAlertes["envoyer"];
     prismaPanne?: boolean;
+    registre?: unknown;
   }) {
     const store = new Set<string>();
     const lire = opts.prismaPanne
@@ -220,7 +223,14 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
       gscRequete: { findMany: lire },
       gscPageRequeteJour: { groupBy: lire },
       gscInspection: { findMany: lire },
-      contentGenConfig: { findMany: lire },
+      contentGenConfig: {
+        findMany: lire,
+        findUnique: vi.fn(async (a: { where: { key: string } }) =>
+          a.where.key === "seo_registre_urls_disparues" && opts.registre !== undefined
+            ? { value: opts.registre }
+            : null,
+        ),
+      },
       $queryRaw: lire,
     } as unknown as DepsAlertes["prisma"];
     const redis = {
@@ -325,6 +335,22 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     echec = false;
     expect(await tacheAlertes(f.deps)).toMatchObject({ envoyees: 1 });
   });
+  it("registre des sorties du plan : plus de 20 URL sorties dans la journée = une alerte", async () => {
+    const disparues = Object.fromEntries(
+      Array.from({ length: 21 }, (_, i) => [`https://axion-ia.com/fr/p${i}`, { le: "2026-12-04" }]),
+    );
+    const f = fabrique({
+      registre: {
+        version: 1,
+        dernierTotal: 500,
+        dernierJour: "2026-12-04",
+        dernierPassage: { jour: "2026-12-04", issue: "fait" },
+        disparues,
+      },
+    });
+    expect(await tacheAlertes(f.deps)).toEqual({ issue: "fait", detectees: 1, envoyees: 1 });
+    expect(f.envoyer.mock.calls[0]![0].text).toContain("21");
+  });
   it("Redis illisible : on se tait", async () => {
     const f = fabrique({
       depense: async () => ({ jourUsd: 1.9, moisUsd: 0, plafondJourUsd: 2, plafondMoisUsd: 30 }),
@@ -334,5 +360,36 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     });
     expect(await tacheAlertes(f.deps)).toEqual({ issue: "saute", motif: "redis_indisponible" });
     expect(f.envoyer).not.toHaveBeenCalled();
+  });
+});
+
+describe("sorties du plan du site (P-technique-2)", () => {
+  const jour = "2026-12-04";
+  it("alerte au-delà de 20 URL sorties dans la journée, pas à 20", () => {
+    expect(SEUIL_SORTIES_PAR_JOUR).toBe(20);
+    const l = (n: number) => ({ jour, sortiesDuJour: n, passage: { jour, issue: "fait" } });
+    expect(alertesSortiesPlan(l(20), MAINTENANT)).toEqual([]);
+    expect(alertesSortiesPlan(l(21), MAINTENANT).map((a) => a.cle)).toEqual(["sorties-plan"]);
+  });
+
+  it("alerte « plan illisible » quand le dernier passage n'a pas pu lire le plan", () => {
+    const a = alertesSortiesPlan(
+      { jour: "2026-12-01", sortiesDuJour: 0, passage: { jour, issue: "plan_illisible" } },
+      MAINTENANT,
+    );
+    expect(a.map((x) => x.cle)).toEqual(["plan-illisible"]);
+  });
+
+  it("se tait : registre absent, passage trop ancien, passage sain", () => {
+    expect(alertesSortiesPlan(null, MAINTENANT)).toEqual([]);
+    expect(
+      alertesSortiesPlan(
+        { jour: "2026-11-20", sortiesDuJour: 99, passage: { jour: "2026-11-20", issue: "fait" } },
+        MAINTENANT,
+      ),
+    ).toEqual([]);
+    expect(
+      alertesSortiesPlan({ jour, sortiesDuJour: 3, passage: { jour, issue: "fait" } }, MAINTENANT),
+    ).toEqual([]);
   });
 });

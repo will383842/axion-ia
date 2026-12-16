@@ -251,9 +251,10 @@ export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueIn
         registre = await majRegistreDisparues(
           {
             seoUrlConnue: deps.prisma.seoUrlConnue,
+            siteRoute: deps.prisma.siteRoute,
             contentGenConfig: deps.prisma.contentGenConfig,
           },
-          { adressesPlan, jour },
+          { adressesPlan, jour, planComplet: adressesPlan !== null, env },
         );
       } catch {
         registre = { issue: "saute", motif: "erreur" };

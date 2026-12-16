@@ -306,3 +306,48 @@ export function alertesDesindexation(
   }
   return sortie;
 }
+
+/** Résumé du registre des URL sorties du plan (P-technique-2), déjà lu : des nombres et des dates seulement. */
+export interface SortiesPlanLues {
+  /** Dernier jour où un plan sain a été enregistré (`AAAA-MM-JJ`). */
+  readonly jour: string;
+  /** Nombre d'URL dont la sortie a été constatée CE jour-là. */
+  readonly sortiesDuJour: number;
+  readonly passage: { readonly jour: string; readonly issue: string } | null;
+}
+
+/** Au-delà de ce nombre d'URL sorties du plan en un jour, on prévient. */
+export const SEUIL_SORTIES_PAR_JOUR = 20;
+/** Un passage plus vieux que cela ne dit plus rien de l'état actuel : on se tait. */
+export const FRAICHEUR_SORTIES_PLAN_JOURS = 2;
+
+export function alertesSortiesPlan(s: SortiesPlanLues | null, maintenant: Date): Alerte[] {
+  if (!s) return [];
+  const frais = (jour: string | undefined): boolean => {
+    const t = jour ? Date.parse(`${jour}T00:00:00Z`) : NaN;
+    return (
+      Number.isFinite(t) &&
+      maintenant.getTime() - t <= (FRAICHEUR_SORTIES_PLAN_JOURS + 1) * 86_400_000
+    );
+  };
+  const out: Alerte[] = [];
+  if (s.passage?.issue === "plan_illisible" && frais(s.passage.jour)) {
+    out.push({
+      cle: "plan-illisible",
+      titre: "Le plan du site est illisible",
+      quoi: "Le registre des URL sorties du plan n'a pas pu lire le plan du site : rien n'a été conclu ce jour-là.",
+      action:
+        "Ouvrir /sitemap-index.xml et chaque sous-plan : un seul en erreur suffit. Regarder le dernier déploiement.",
+    });
+  }
+  if (frais(s.jour) && s.sortiesDuJour > SEUIL_SORTIES_PAR_JOUR) {
+    out.push({
+      cle: "sorties-plan",
+      titre: "Beaucoup d'URL sont sorties du plan du site",
+      quoi: `${s.sortiesDuJour} URL sont sorties du plan du site en une journée (seuil : ${SEUIL_SORTIES_PAR_JOUR}).`,
+      action:
+        "Ouvrir l'onglet Exploration du pilotage SEO, liste « Sorties du plan » : la cause présumée est indiquée pour chaque adresse.",
+    });
+  }
+  return out;
+}

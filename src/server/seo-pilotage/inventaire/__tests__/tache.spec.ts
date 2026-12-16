@@ -366,6 +366,12 @@ describe("tâche inventaire-urls", () => {
       issue: "fait",
       registre: { issue: "saute", motif: "plan_illisible" },
     });
-    expect(contentGenConfig.upsert).toHaveBeenCalledTimes(1);
+    // 1er passage : référence posée ; 2e : seule l'issue « plan illisible » est notée.
+    expect(contentGenConfig.upsert).toHaveBeenCalledTimes(2);
+    expect(config).toMatchObject({
+      dernierTotal: 2,
+      disparues: {},
+      dernierPassage: { issue: "plan_illisible" },
+    });
   });
 });

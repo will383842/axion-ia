@@ -34,6 +34,7 @@ import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
 import { Exploration } from "./Exploration";
+import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { SanteFeux } from "./SanteFeux";
 import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
@@ -530,6 +531,8 @@ interface Props {
   readonly objectifs?: VueObjectifs | null | undefined;
   /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
   readonly inventaire?: VueInventaire | null | undefined;
+  /** Onglet « Exploration » : liste « Sorties du plan » (`null` = illisible, absent = non chargée). */
+  readonly sortiesPlan?: VueSortiesPlan | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -590,6 +593,7 @@ export function PilotageV2({
   opportunitesValeur,
   objectifs,
   inventaire,
+  sortiesPlan,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -723,7 +727,7 @@ export function PilotageV2({
         </div>
       ) : null}
       {actif === "exploration" ? (
-        <Exploration inventaire={inventaire} adminPrefix={adminPrefix} />
+        <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
       ) : null}
       {actif === "ia-bing" ? (
         <div className="space-y-8">
