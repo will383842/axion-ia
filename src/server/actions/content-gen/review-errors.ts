@@ -24,3 +24,13 @@ export class ReviewAlreadyTransitionedError extends Error {
     this.name = "ReviewAlreadyTransitionedError";
   }
 }
+
+/**
+ * Vrai quand l'erreur dit « cette fiche a déjà changé d'état » : double clic, onglet dupliqué ou
+ * second relecteur. Les deux formes existent côté serveur : la classe ci-dessus, et le
+ * `Error("review_not_pending")` de `requestEdits`.
+ */
+export function estFicheDejaTraitee(e: unknown): boolean {
+  if (e instanceof ReviewAlreadyTransitionedError) return true;
+  return e instanceof Error && e.message === "review_not_pending";
+}

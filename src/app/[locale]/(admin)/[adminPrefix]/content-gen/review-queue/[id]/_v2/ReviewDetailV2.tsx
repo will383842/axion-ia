@@ -7,6 +7,7 @@
 import { auth } from "@/auth";
 import { ThumbsUp, ThumbsDown } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { estFicheDejaTraitee } from "@/server/actions/content-gen/review-errors";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
   approveReview,
@@ -68,6 +69,19 @@ function QualityIterationsBadge({ attempts }: { attempts: number }): React.React
   );
 }
 
+/**
+ * Un double clic (ou un second onglet) rejoue l'action sur une fiche déjà traitée : le serveur
+ * refuse, à juste titre, mais l'erreur menait à la page d'erreur de la console. La fiche a
+ * changé d'état, c'est ce que voulait l'utilisateur : on l'ignore, la page se rafraîchit.
+ */
+async function enIgnorantLeDejaTraite(action: () => Promise<void>): Promise<void> {
+  try {
+    await action();
+  } catch (e) {
+    if (!estFicheDejaTraitee(e)) throw e;
+  }
+}
+
 export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElement> {
   const id = review.id;
   const articleId = review.job.outputBlogPostId ?? null;
@@ -81,18 +95,24 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
 
   async function approve(formData: FormData) {
     "use server";
-    await approveReview(id, formData.get("notes") ? String(formData.get("notes")) : undefined);
+    await enIgnorantLeDejaTraite(() =>
+      approveReview(id, formData.get("notes") ? String(formData.get("notes")) : undefined),
+    );
   }
   async function approveDespiteReserves(formData: FormData) {
     "use server";
     // Le serveur revérifie tout (rôle, motif, réserves) : la case à cocher n'est qu'une confirmation à l'écran.
     if (formData.get("confirme") !== "oui") throw new Error("confirmation_requise");
-    await approveReviewMalgreReserves(
-      id,
-      String(formData.get("motif") ?? ""),
-      String(formData.get("reserves") ?? ""),
+    await enIgnorantLeDejaTraite(() =>
+      approveReviewMalgreReserves(
+        id,
+        String(formData.get("motif") ?? ""),
+        String(formData.get("reserves") ?? ""),
+      ),
     );
   }
+  const enAttente = review.status === "pending";
+  const approuvee = review.status === "approved";
   const session = await auth();
   const reserves =
     review.status === "pending" &&
@@ -101,15 +121,15 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       : null;
   async function reject(formData: FormData) {
     "use server";
-    await rejectReview(id, String(formData.get("notes") ?? ""));
+    await enIgnorantLeDejaTraite(() => rejectReview(id, String(formData.get("notes") ?? "")));
   }
   async function promote() {
     "use server";
-    await promoteToTier1(id);
+    await enIgnorantLeDejaTraite(() => promoteToTier1(id));
   }
   async function askEdits(formData: FormData) {
     "use server";
-    await requestEdits(id, String(formData.get("comment") ?? ""));
+    await enIgnorantLeDejaTraite(() => requestEdits(id, String(formData.get("comment") ?? "")));
   }
   async function submitFeedback(formData: FormData) {
     "use server";
@@ -243,23 +263,32 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
       <AdminCard>
         <h2 className="admin-h2">Actions de revue</h2>
 
-        <form action={approve} className="mb-[var(--space-admin-6)]">
-          <div className="admin-field">
-            <label htmlFor="approve-notes" className="admin-label">
-              Notes d&apos;approbation (optionnelles)
-            </label>
-            <input id="approve-notes" name="notes" className="admin-input" />
-          </div>
-          {/* Fix 2026-08-15 (audit e2e, E6) — l'ancien libellé « (en ligne, non
+        {!enAttente && !approuvee ? (
+          <p className="admin-meta">
+            Cette fiche a déjà été traitée (statut ci-dessus) : aucune action de relecture
+            n&apos;est possible.
+          </p>
+        ) : null}
+
+        {enAttente ? (
+          <form action={approve} className="mb-[var(--space-admin-6)]">
+            <div className="admin-field">
+              <label htmlFor="approve-notes" className="admin-label">
+                Notes d&apos;approbation (optionnelles)
+              </label>
+              <input id="approve-notes" name="notes" className="admin-input" />
+            </div>
+            {/* Fix 2026-08-15 (audit e2e, E6) — l'ancien libellé « (en ligne, non
               indexé) » mentait : depuis la décision du 2026-06-16 (« tout contenu
               publié doit être indexé »), `approveReview` publie en tier-1
               INDEXABLE (`enqueuePublish(id, true)`), exactement comme le bouton
               ci-dessous. Le libellé dit désormais la vérité — le comportement de
               publication, lui, est inchangé (décision de Will). */}
-          <button type="submit" className="admin-button">
-            Approuver et publier (visible sur Google)
-          </button>
-        </form>
+            <button type="submit" className="admin-button">
+              Approuver et publier (visible sur Google)
+            </button>
+          </form>
+        ) : null}
 
         {reserves && reserves.etat === "avec_reserve" ? (
           <form
@@ -311,55 +340,61 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
           </form>
         ) : null}
 
-        <form action={promote} className="mb-[var(--space-admin-6)]">
-          <p className="admin-meta-block">
-            Approuve l&apos;article ET le rend <strong>visible sur Google</strong> (indexable) : il
-            pourra apparaître dans les résultats de recherche une fois publié.
-          </p>
-          <button type="submit" className="admin-button">
-            Approuver + rendre visible sur Google
-          </button>
-        </form>
+        {enAttente || approuvee ? (
+          <form action={promote} className="mb-[var(--space-admin-6)]">
+            <p className="admin-meta-block">
+              Approuve l&apos;article ET le rend <strong>visible sur Google</strong> (indexable) :
+              il pourra apparaître dans les résultats de recherche une fois publié.
+            </p>
+            <button type="submit" className="admin-button">
+              Approuver + rendre visible sur Google
+            </button>
+          </form>
+        ) : null}
 
-        <form action={askEdits} className="mb-[var(--space-admin-6)]">
-          <div className="admin-field">
-            <label htmlFor="edits-comment" className="admin-label">
-              Demander des modifications — l&apos;IA régénère le contenu (10 caractères min)
-            </label>
-            <textarea
-              id="edits-comment"
-              name="comment"
-              rows={4}
-              minLength={10}
-              maxLength={5000}
-              required
-              className="admin-input"
-              placeholder="Ex. « Réécrire la section H2 #2 en restant AxionIA-centric, ajouter 200 mots sur la formation collective. »"
-            />
-          </div>
-          <button type="submit" className="admin-button-ghost">
-            Demander des modifications
-          </button>
-        </form>
+        {enAttente ? (
+          <>
+            <form action={askEdits} className="mb-[var(--space-admin-6)]">
+              <div className="admin-field">
+                <label htmlFor="edits-comment" className="admin-label">
+                  Demander des modifications — l&apos;IA régénère le contenu (10 caractères min)
+                </label>
+                <textarea
+                  id="edits-comment"
+                  name="comment"
+                  rows={4}
+                  minLength={10}
+                  maxLength={5000}
+                  required
+                  className="admin-input"
+                  placeholder="Ex. « Réécrire la section H2 #2 en restant AxionIA-centric, ajouter 200 mots sur la formation collective. »"
+                />
+              </div>
+              <button type="submit" className="admin-button-ghost">
+                Demander des modifications
+              </button>
+            </form>
 
-        <form action={reject}>
-          <div className="admin-field">
-            <label htmlFor="reject-notes" className="admin-label">
-              Notes de rejet (min 5 caractères)
-            </label>
-            <textarea
-              id="reject-notes"
-              name="notes"
-              rows={4}
-              minLength={5}
-              required
-              className="admin-input"
-            />
-          </div>
-          <button type="submit" className="admin-button-ghost">
-            Rejeter
-          </button>
-        </form>
+            <form action={reject}>
+              <div className="admin-field">
+                <label htmlFor="reject-notes" className="admin-label">
+                  Notes de rejet (min 5 caractères)
+                </label>
+                <textarea
+                  id="reject-notes"
+                  name="notes"
+                  rows={4}
+                  minLength={5}
+                  required
+                  className="admin-input"
+                />
+              </div>
+              <button type="submit" className="admin-button-ghost">
+                Rejeter
+              </button>
+            </form>
+          </>
+        ) : null}
       </AdminCard>
     </AdminPageShell>
   );
