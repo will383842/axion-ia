@@ -15,6 +15,12 @@ vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: (...a: unknown[]) => rateLimitMock(...a),
 }));
 
+const journalMock = vi.fn();
+vi.mock("@/server/seo-pilotage/deploiements/journal", () => ({
+  enregistrerDeploiement: (...a: unknown[]) => journalMock(...a),
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+
 import { POST } from "../route";
 
 const SECRET = "secret-de-test-suffisamment-long";
@@ -46,6 +52,7 @@ beforeEach(() => {
   process.env.REVALIDATE_SECRET = SECRET;
   rateLimitMock.mockResolvedValue({ allowed: true });
   notifyMock.mockResolvedValue({ ok: true, channels: {} });
+  journalMock.mockResolvedValue({ issue: "saute", motif: "interrupteur_eteint" });
 });
 
 describe("POST /api/internal/deploy-notify — authentification", () => {
@@ -130,5 +137,44 @@ describe("POST /api/internal/deploy-notify — fidélité du signal", () => {
     expect(res.status).toBe(200);
     const call = notifyMock.mock.calls[0]?.[0] as { payload: { sha: string } };
     expect(call.payload.sha).toBe("inconnu");
+  });
+});
+
+// ─── P-obs-3a : journal des déploiements en base ──────────────────────────────
+describe("POST /api/internal/deploy-notify — journal (P-obs-3a)", () => {
+  it("n'appelle pas le journal si l'interrupteur est éteint, et notifie quand même", async () => {
+    const { enregistrerDeploiement } = await import("@/server/seo-pilotage/deploiements/journal");
+    const res = await POST(req({ ...OK_BODY, cible: "site", runId: "42", prs: [1, 2] }) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).toHaveBeenCalledTimes(1);
+    expect(enregistrerDeploiement).toBeDefined();
+  });
+
+  it("refuse (400) des prs hors bornes ou non entiers, sans notifier", async () => {
+    const res = await POST(req({ ...OK_BODY, prs: ["x"] }) as never);
+    expect(res.status).toBe(400);
+    const trop = await POST(
+      req({ ...OK_BODY, prs: Array.from({ length: 101 }, (_, i) => i + 1) }) as never,
+    );
+    expect(trop.status).toBe(400);
+    expect(notifyMock).not.toHaveBeenCalled();
+  });
+
+  it("accepte un corps sans cible, runId ni prs (rétrocompatible)", async () => {
+    const res = await POST(req(OK_BODY) as never);
+    expect(res.status).toBe(200);
+  });
+
+  it("une panne du journal ne casse jamais la notification", async () => {
+    journalMock.mockRejectedValueOnce(new Error("boom"));
+    const res = await POST(req(OK_BODY) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalled();
+  });
+
+  it("ne journalise rien sans authentification", async () => {
+    await POST(req(OK_BODY, { secret: "mauvais" }) as never);
+    expect(journalMock).not.toHaveBeenCalled();
   });
 });

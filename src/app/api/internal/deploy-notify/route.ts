@@ -30,6 +30,8 @@ import { z } from "zod";
 import { notify } from "@/server/notifications";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ipDepuisEntetes } from "@/lib/client-ip";
+import { prisma } from "@/lib/prisma";
+import { enregistrerDeploiement } from "@/server/seo-pilotage/deploiements/journal";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,6 +50,13 @@ const BodySchema = z.object({
   deployResult: z.string().max(40).optional(),
   /** Lien vers le run GitHub Actions. */
   runUrl: z.string().url().max(500).optional(),
+  /** P-obs-3a — journal : cible déployée (`site`, `worker`…), identifiant du run, PR du lot. */
+  cible: z.string().max(40).optional(),
+  runId: z
+    .string()
+    .regex(/^\d{1,20}$/)
+    .optional(),
+  prs: z.array(z.number().int().positive().max(1_000_000)).max(100).optional(),
 });
 
 /** Comparaison constante-temps (anti-timing), longueurs égalisées par SHA-256. */
@@ -105,6 +114,22 @@ export async function POST(req: NextRequest): Promise<Response> {
     dedupKey: `deploy-${d.success ? "ok" : "ko"}-${d.sha ?? "unknown"}`,
     dedupTtlSec: 600,
   });
+
+  // P-obs-3a : journal en base, derrière SEO_JOURNAL_DEPLOIEMENTS_ENABLED (éteint). Idempotent ; jamais bloquant.
+  if (d.sha) {
+    try {
+      await enregistrerDeploiement(prisma, {
+        sha: d.sha,
+        success: d.success,
+        cible: d.cible,
+        runId: d.runId,
+        prs: d.prs,
+        branch: d.branch,
+      });
+    } catch {
+      // le journal ne doit jamais faire échouer la notification
+    }
+  }
 
   return Response.json({ ok: true, notified: category });
 }
