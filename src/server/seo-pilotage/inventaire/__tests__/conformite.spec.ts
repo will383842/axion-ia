@@ -14,6 +14,11 @@ describe("conformité d'une adresse de l'inventaire", () => {
     expect(estEcart("redirection", "introuvable_404")).toBe(true);
   });
 
+  it("indexée malgré robots.txt : un écart, pas une conformité", () => {
+    expect(estConforme("indexable", "indexe_bloque_robots")).toBe(false);
+    expect(estEcart("indexable", "indexe_bloque_robots")).toBe(true);
+  });
+
   it("jamais inspectée ou à classer : ni conforme ni écart (on ne sait pas)", () => {
     expect(estEcart("indexable", null)).toBe(false);
     expect(estEcart("a_classer", "indexe")).toBe(false);
