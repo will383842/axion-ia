@@ -64,20 +64,29 @@ describe("executerAvecDelai", () => {
   it("le travail abandonné ne peut plus avancer : leverSiDelaiDepasse lève", async () => {
     vi.useFakeTimers();
     let fin!: () => void;
+    const vu: unknown[] = [];
     const p = executerAvecDelai(
       "j3",
       1000,
-      () => new Promise<void>((r) => (fin = r)),
+      async () => {
+        leverSiDelaiDepasse("j3"); // avant le délai : ne lève pas
+        await new Promise<void>((r) => (fin = r));
+        try {
+          leverSiDelaiDepasse("j3");
+        } catch (e) {
+          vu.push(e);
+        }
+      },
       async () => undefined,
     );
     const attendu = expect(p).rejects.toBeInstanceOf(DelaiJobDepasseError);
-    expect(() => leverSiDelaiDepasse("j3")).not.toThrow();
     await vi.advanceTimersByTimeAsync(1001);
     await attendu;
-    expect(() => leverSiDelaiDepasse("j3")).toThrow(DelaiJobDepasseError);
     fin();
     await vi.advanceTimersByTimeAsync(0);
-    // une fois le travail terminé, l'entrée est libérée (pas de fuite mémoire)
+    expect(vu).toHaveLength(1);
+    expect(vu[0]).toBeInstanceOf(DelaiJobDepasseError);
+    // hors du travail du job, rien à signaler
     expect(() => leverSiDelaiDepasse("j3")).not.toThrow();
   });
 
