@@ -129,7 +129,7 @@ export const ville: Gabarit<"ville"> = {
         }
         visuel={
           d.visuel?.type === "photo" ? (
-            visuelDe(d.visuel, ctx, { touche, sombre: true, graine: titre })
+            visuelDe(d.visuel, ctx, { touche, sombre: true, graine: `ville|${d.ville}` })
           ) : (
             <div
               style={flex({
