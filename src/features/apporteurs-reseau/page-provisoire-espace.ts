@@ -4,6 +4,7 @@
  * Lecture seule ; une panne de lecture ne propose rien (le reste de l'accueil est inchangé).
  */
 import { prisma } from "@/lib/prisma";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import { STATUTS_PARCOURS_PROVISOIRE } from "./page-provisoire-regles";
 
@@ -17,6 +18,30 @@ export async function pageProvisoireEnLigne(apporteurId: string): Promise<boolea
     // alors que l'adresse de la page répond encore. Proposer le retrait d'une page déjà invisible est sans
     // risque ; le cacher pendant qu'elle est publique trahirait la promesse « depuis mon espace ».
     return !!m && STATUTS_PARCOURS_PROVISOIRE.has(m.status) && m.provisoireEnLigneAt !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * « Ma page sur le site » est-elle proposable depuis l'espace ? Oui seulement si `equipe.accord_provisoire_signature`
+ * est allumé, si la personne n'a pas déjà un accord actif et si aucune fiche n'est liée à son dossier (une fiche
+ * existante, en ligne ou retirée, ne se recrée pas). Lecture seule ; au moindre doute ou panne : non.
+ */
+export async function surLeSiteProposable(apporteurId: string): Promise<boolean> {
+  try {
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.accordProvisoireSignature))) return false;
+    const [accord, fiche] = await Promise.all([
+      prisma.apporteurPageProvisoireAccord.findUnique({
+        where: { apporteurId },
+        select: { retireAt: true },
+      }),
+      prisma.teamMember.findUnique({
+        where: { apporteurReseauId: apporteurId },
+        select: { id: true },
+      }),
+    ]);
+    return (accord === null || accord.retireAt !== null) && fiche === null;
   } catch {
     return false;
   }
