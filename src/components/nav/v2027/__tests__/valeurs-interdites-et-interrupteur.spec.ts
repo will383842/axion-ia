@@ -42,12 +42,14 @@ describe("interrupteur de la refonte", () => {
 
   it("le layout ne choisit que par REFONTE ou l'aperçu admin, sans cookie ni en-tête de requête", () => {
     const src = sansCommentaires(lire("src/app/[locale]/layout.tsx"));
-    expect(src).toMatch(
-      /\(REFONTE\.header as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte\s*\?\s*\(?\s*<HeaderV2027 \/>\s*\)?\s*:\s*\(?\s*<Header \/>/,
-    );
-    expect(src).toMatch(
-      /\(REFONTE\.footer as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte\s*\?\s*\(?\s*<FooterV2027 \/>\s*\)?\s*:\s*\(?\s*<Footer \/>/,
-    );
+    expect(src).toContain('(REFONTE.header as ChoixRefonte) === "nouvelle" || apercuRefonte');
+    expect(src).toContain('(REFONTE.footer as ChoixRefonte) === "nouvelle" || apercuRefonte');
+    expect(src).toMatch(/HeaderV2027 \? <HeaderV2027 \/> : <Header \/>/);
+    expect(src).toMatch(/FooterV2027 \? <FooterV2027 \/> : <Footer \/>/);
+    // Import paresseux : aucun import statique des composants v2027 (sinon JS et CSS sur toutes les pages).
+    expect(src).not.toMatch(/^import .*nav\/v2027/m);
+    expect(src).toContain('import("@/components/nav/v2027/HeaderV2027")');
+    expect(src).toContain('import("@/components/nav/v2027/FooterV2027")');
     expect(src).toContain("await lireApercu()");
     // Appeler `headers()` / `cookies()` ici rendrait TOUTES les pages publiques dynamiques.
     expect(src).not.toMatch(/\b(?:headers|cookies)\(\)/);
@@ -105,8 +107,10 @@ describe("liens vers /appel et pied", () => {
   });
   it("le pied est masqué sur le portail par :has() dans la feuille, sans toucher globals.css", () => {
     const css = lire("src/components/nav/v2027/nav-2027.css");
+    // Jamais la sentinelle seule : l'ANCIEN pied la porte aussi, et la feuille est chargée même éteinte.
+    expect(css).not.toMatch(/portail-layout\) footer\[data-chrome/);
     expect(css).toMatch(
-      /body:has\(\.portail-layout\) footer\[data-chrome="pied-public"\]\s*\{\s*display:\s*none\s*!important/,
+      /body:has\(\.portail-layout\) footer\.pd-pied\s*\{\s*display:\s*none\s*!important/,
     );
   });
 });

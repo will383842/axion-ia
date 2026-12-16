@@ -91,9 +91,7 @@ export async function FooterV2027() {
           </p>
           <p className="pd-appel-s">
             <span className="pd-s-long">
-              {isFr
-                ? "Un échange en visio ou par téléphone, sans engagement"
-                : "A conversation by video or phone, no commitment"}
+              {isFr ? "Un échange en visio ou par téléphone" : "A conversation by video or phone"}
             </span>
             <span className="pd-s-court">
               {isFr

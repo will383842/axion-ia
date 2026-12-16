@@ -1846,6 +1846,6 @@
 
 /* Portail (stagiaire, formateur, émargement) : le pied de page public n'y est pas affiché. Posé ICI (`:has()`),
    sans toucher `globals.css` ni le layout du portail. `.portail-layout` = crochet racine de ce layout. */
-body:has(.portail-layout) footer[data-chrome="pied-public"] {
+body:has(.portail-layout) footer.pd-pied {
   display: none !important;
 }
