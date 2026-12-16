@@ -21,12 +21,15 @@
 
 import {
   detecterInterditsSurface,
-  type InterditSurface,
   type OptionsInterdits,
 } from "@/lib/contenu/interdits-publication";
 import type { GeneratorOutput } from "../generators/types";
 import { verifierAccrocheTropProche } from "./anti-redite-accroche";
-import { surfaceDepuisSortie, type SortiePourSurface } from "./doctrine-surface";
+import {
+  fautesFormulesRefusees,
+  surfaceDepuisSortie,
+  type SortiePourSurface,
+} from "./doctrine-surface";
 import { evaluateSoft404 } from "./soft-404-gate";
 import { controlerLisibiliteV2 } from "./lisibilite-v2";
 import { detecterTutoiement } from "./vouvoiement";
@@ -285,12 +288,25 @@ export function sortieDepuisJson(raw: Record<string, unknown>): SortiePourSurfac
 export function controlerSurfacePublication(
   raw: Record<string, unknown>,
   opts: OptionsInterdits,
-): InterditSurface[] {
-  return detecterInterditsSurface(surfaceDepuisSortie(sortieDepuisJson(raw)), opts);
+): FauteSurface[] {
+  const sortie = sortieDepuisJson(raw);
+  const formules: FauteSurface[] = fautesFormulesRefusees(sortie).map((f) => ({
+    code: f.code,
+    champ: f.champ ?? "",
+    extrait: f.extrait ?? "",
+  }));
+  return [...detecterInterditsSurface(surfaceDepuisSortie(sortie), opts), ...formules];
+}
+
+/** Faute de surface : un interdit de doctrine ou une formule refusée (`formule-refusee:…`). */
+export interface FauteSurface {
+  readonly code: string;
+  readonly champ: string;
+  readonly extrait: string;
 }
 
 /** « code@champ, code@champ » : forme courte pour le journal et le message d'erreur. */
-export function resumerViolations(violations: ReadonlyArray<InterditSurface>): string {
+export function resumerViolations(violations: ReadonlyArray<FauteSurface>): string {
   return violations.map((v) => `${v.code}@${v.champ}`).join(", ");
 }
 
