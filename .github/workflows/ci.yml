@@ -1694,9 +1694,10 @@ jobs:
           REDIS_URL: "redis://localhost:6379"
           SEO_REDUCTION_VOULUE: ${{ contains(github.event.pull_request.labels.*.name, 'seo-reduction-voulue') && 'true' || 'false' }}
         run: |
-          PORT=3002 pnpm start > "$RUNNER_TEMP/serveur-garde-jsonld.log" 2>&1 &
+          # `setsid` + `kill -- -PID` : tuer `pnpm` seul laisse `next start` vivant pendant Playwright.
+          PORT=3002 setsid pnpm start > "$RUNNER_TEMP/serveur-garde-jsonld.log" 2>&1 &
           SERVEUR=$!
-          trap 'kill $SERVEUR 2>/dev/null || true' EXIT
+          trap 'kill -- -$SERVEUR 2>/dev/null || true' EXIT
           for i in $(seq 1 90); do
             curl -fs -o /dev/null http://localhost:3002/fr && break
             sleep 2
@@ -1712,6 +1713,8 @@ jobs:
           cp "$RUNNER_TEMP/jsonld-pr.json" ./jsonld-mesure.json
       - name: Mesure JSON-LD (artefact d'amorçage)
         if: ${{ !cancelled() && matrix.tranche == 3 && github.event_name == 'pull_request' }}
+        # Non bloquante comme la garde : un envoi refusé (relance du job) ne rougit pas Gate B.
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: jsonld-mesure
