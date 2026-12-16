@@ -215,3 +215,17 @@ Données lues : 23 jobs « Lighthouse CI post-deploy gate » (passe mobile, 3 pa
 - E3 : contrôle du nom de famille dans les textes libres.
 - E4 : accords du hub.
 - Dette TBT et CLS ancienne (`/fr/formations`, `/fr/audit`).
+
+---
+
+## Suite (16/12/2026, 13 h 45 UTC)
+
+- **PR #3788** (notice) : fusionnée.
+- **PR #3797** : fermée par Williams, en doublon de **#3804**, qui est fusionnée. #3804 corrige E1 à E4 de la recette :
+  - E1 : page Rejoindre revalidée ;
+  - E2 : départements limitrophes ajoutés au retrait ;
+  - E3 : nom de famille refusé dans les textes libres au dépôt (reste non couvert : une modification faite par un administrateur dans la console) ;
+  - E4 : accords du compteur et des intertitres du hub.
+- **Reste ouvert** :
+  - affiche S03 (NO-GO, 4 arbitrages) ;
+  - dette TBT et CLS ancienne (`/fr/formations`, `/fr/audit`).
