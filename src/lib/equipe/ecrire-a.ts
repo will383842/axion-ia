@@ -13,15 +13,31 @@ export function motInforme(accord: AccordPersonne = "n"): string {
   return accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)";
 }
 
+/**
+ * 🔑 « peut en être informé(e) », jamais « est informé(e) » : le collaborateur n'est prévenu que sous
+ * conditions décidées par le serveur (`enregistrerDemandePage` : interrupteur, accord de page,
+ * opposition, SIRET). L'écran de réussite, lui, dit ce qui s'est vraiment passé (`issue.informe`).
+ */
 export function sousTitreEcrireA(prenom: string, accord: AccordPersonne = "n"): string {
-  return `Quelques lignes suffisent. Axion-IA.com vous répond, et ${prenom} est ${motInforme(accord)}.`;
+  return `Quelques lignes suffisent. Axion-IA.com vous répond, et ${prenom} peut en être ${motInforme(accord)}.`;
+}
+
+/** Mention de transparence (destinataires) : ce qui peut être transmis au collaborateur. */
+export function mentionTransmission(prenom: string): string {
+  return `Axion-IA.com peut transmettre votre message et vos coordonnées à ${prenom} pour y donner suite. Aucune revente, aucun profilage.`;
+}
+
+/** « Camille Dupont » → prénom « Camille », nom « Dupont ». */
+export function scinderNom(nom: string): { prenom: string; nomFamille: string } {
+  const [prenom = "", ...reste] = nom.trim().split(/\s+/);
+  return { prenom, nomFamille: reste.join(" ") };
 }
 
 /** « Ce qui se passe ensuite », en trois étapes. */
 export function etapesApres(prenom: string, accord: AccordPersonne = "n"): ReadonlyArray<string> {
   return [
     "Votre message arrive chez Axion-IA.com.",
-    `Axion-IA.com vous répond, et ${prenom} est ${motInforme(accord)}.`,
+    `Axion-IA.com vous répond, et ${prenom} peut en être ${motInforme(accord)}.`,
     "Si vous avez demandé un rappel, Axion-IA.com vous appelle.",
   ];
 }
@@ -43,9 +59,12 @@ export function validerEcrireA(v: {
   consent: boolean;
 }): Erreurs {
   const e: Erreurs = {};
-  const mots = v.nom.trim().split(/\s+/).filter(Boolean);
-  if (mots.length < 2 || !/\p{L}/u.test(v.nom)) e.nom = "Indiquez votre prénom et votre nom.";
-  else if (v.nom.trim().length > 120) e.nom = "Un peu trop long : abrégez.";
+  // Mêmes bornes que le serveur (`nomPropre` : prénom ≤ 50, nom ≤ 80, une lettre dans chacun) :
+  // sinon le visiteur reçoit « Champs invalides. » sans savoir quoi corriger.
+  const { prenom, nomFamille } = scinderNom(v.nom);
+  if (!/\p{L}/u.test(prenom) || !/\p{L}/u.test(nomFamille))
+    e.nom = "Indiquez votre prénom et votre nom.";
+  else if (prenom.length > 50 || nomFamille.length > 80) e.nom = "Un peu trop long : abrégez.";
   if (v.entreprise.trim().length < 2) e.entreprise = "Indiquez le nom de votre entreprise.";
   const siret = v.siret.replace(/[\s.]/g, "");
   if (siret !== "" && !/^\d{14}$/.test(siret)) e.siret = "Le SIRET compte 14 chiffres.";

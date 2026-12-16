@@ -22,7 +22,13 @@ import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import type { IssueEquipe } from "@/lib/equipe/reussite-client";
-import { motRappele, validerEcrireA, type Erreurs } from "@/lib/equipe/ecrire-a";
+import {
+  mentionTransmission,
+  motRappele,
+  scinderNom,
+  validerEcrireA,
+  type Erreurs,
+} from "@/lib/equipe/ecrire-a";
 import type { AccordPersonne } from "@/lib/equipe/phrase-message-arrive";
 import type { UnifiedContactState } from "@/features/unified-contact/traiter";
 
@@ -39,12 +45,6 @@ interface Props {
   prenom: string;
   accord: AccordPersonne;
   depuisAppel: string;
-}
-
-/** « Camille Dupont » → prénom « Camille », nom « Dupont ». */
-function scinder(nom: string): { prenom: string; nomFamille: string } {
-  const [prenom = "", ...reste] = nom.trim().split(/\s+/);
-  return { prenom, nomFamille: reste.join(" ") };
 }
 
 function Champ({
@@ -90,8 +90,9 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
   const [issue, setIssue] = React.useState<IssueEquipe | null>(null);
   const [envoye, setEnvoye] = React.useState(false);
   const { token, widget, reset } = useTurnstileToken("unified-contact");
-  const lienErreur = (id: string, e?: string) =>
-    [e ? `${id}-err` : null, `${id}-aide`].filter(Boolean).join(" ") || undefined;
+  // Seuls les id réellement rendus : un `aria-describedby` vers un id absent est une faute d'a11y.
+  const lienErreur = (id: string, e?: string, aide = false) =>
+    [e ? `${id}-err` : null, aide ? `${id}-aide` : null].filter(Boolean).join(" ") || undefined;
 
   async function surEnvoi(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
@@ -117,7 +118,7 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
     }
     setEnvoi(true);
     try {
-      const { prenom: p, nomFamille } = scinder(valeurs.nom);
+      const { prenom: p, nomFamille } = scinderNom(valeurs.nom);
       const fd = new FormData();
       fd.set("type", "autre");
       fd.set("prenom", p);
@@ -197,7 +198,7 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
           autoComplete="off"
           enterKeyHint="next"
           aria-invalid={!!erreurs.siret}
-          aria-describedby={lienErreur("ecrire-siret", erreurs.siret)}
+          aria-describedby={lienErreur("ecrire-siret", erreurs.siret, true)}
         />
       </Champ>
       <Champ id="ecrire-email" label="E-mail" requis erreur={erreurs.email}>
@@ -272,7 +273,7 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
           >
             politique de confidentialité
           </Link>
-          .
+          . {mentionTransmission(prenom)}
         </label>
       </div>
       {erreurs.consent ? (
@@ -294,7 +295,7 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
         className="shadow-elevated w-full whitespace-normal"
         disabled={envoi}
       >
-        {envoi ? "Envoi en cours…" : `Envoyer à ${prenom} et à Axion-IA.com`}
+        {envoi ? "Envoi en cours…" : "Envoyer à Axion-IA.com"}
       </Button>
       <p className="text-fg-muted text-center text-sm">
         Une question plus simple à poser de vive voix ?{" "}

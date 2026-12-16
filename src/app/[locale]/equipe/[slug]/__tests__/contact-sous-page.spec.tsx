@@ -124,7 +124,7 @@ describe("sous-page de contact [E1b]", () => {
     const html = renderToStaticMarkup(await SousPage({ params: params() }));
     expect(html).toContain("Écrire à Marie</h1>");
     expect(html).toContain(
-      "Quelques lignes suffisent. Axion-IA.com vous répond, et Marie est informée.",
+      "Quelques lignes suffisent. Axion-IA.com vous répond, et Marie peut en être informée.",
     );
     expect(html).toContain("Mise en relation");
     expect(html).toContain("Lyon");
@@ -140,7 +140,8 @@ describe("sous-page de contact [E1b]", () => {
       "Je souhaite, si possible, être rappelée par Marie",
       "Votre message",
       "politique de confidentialité",
-      "Envoyer à Marie et à Axion-IA.com",
+      "Envoyer à Axion-IA.com",
+      "Axion-IA.com peut transmettre votre message et vos coordonnées à Marie",
       "Réserver un appel",
       "Ce qui se passe ensuite",
     ]) {
@@ -166,11 +167,11 @@ describe("sous-page de contact [E1b]", () => {
       membre: membre({ categoryAnswers: { commun: { presenteeComme: "collaborateur" } } }),
     });
     const m = renderToStaticMarkup(await SousPage({ params: params() }));
-    expect(m).toContain("et Marie est informé.");
+    expect(m).toContain("et Marie peut en être informé.");
     expect(m).toContain("être rappelé par Marie");
     resoudre.mockResolvedValue({ type: "membre", membre: membre({ categoryAnswers: null }) });
     const n = renderToStaticMarkup(await SousPage({ params: params() }));
-    expect(n).toContain("et Marie est informé(e).");
+    expect(n).toContain("et Marie peut en être informé(e).");
     expect(n).toContain("être rappelé(e) par Marie");
   });
 });

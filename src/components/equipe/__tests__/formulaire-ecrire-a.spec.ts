@@ -4,7 +4,9 @@ import { corpsReussiteEquipe } from "@/lib/equipe/reussite-client";
 import {
   etapesApres,
   motInforme,
+  mentionTransmission,
   motRappele,
+  scinderNom,
   sousTitreEcrireA,
   validerEcrireA,
 } from "@/lib/equipe/ecrire-a";
@@ -33,6 +35,16 @@ describe("validation du formulaire « Écrire à »", () => {
       consent: false,
     });
     expect(Object.keys(e).sort()).toEqual(["consent", "email", "entreprise", "message", "nom"]);
+  });
+  it("nom : mêmes bornes que le serveur (une lettre dans chaque partie, prénom ≤ 50, nom ≤ 80)", () => {
+    expect(validerEcrireA({ ...bon, nom: "Jean 123" }).nom).toBeDefined();
+    expect(validerEcrireA({ ...bon, nom: `${"a".repeat(51)} Martin` }).nom).toBeDefined();
+    expect(validerEcrireA({ ...bon, nom: `Jean ${"b".repeat(81)}` }).nom).toBeDefined();
+    expect(validerEcrireA({ ...bon, nom: "Jean de la Fontaine" }).nom).toBeUndefined();
+    expect(scinderNom("  Jean   de la Fontaine ")).toEqual({
+      prenom: "Jean",
+      nomFamille: "de la Fontaine",
+    });
   });
   it("SIRET : 14 chiffres ou vide ; téléphone lisible ou vide", () => {
     expect(validerEcrireA({ ...bon, siret: "123 456 789" }).siret).toBeDefined();
@@ -73,9 +85,14 @@ describe.each([
     expect(motInforme(accord)).toBe(informe);
     expect(motRappele(accord)).toBe(rappele);
     expect(sousTitreEcrireA("Camille", accord)).toBe(
-      `Quelques lignes suffisent. Axion-IA.com vous répond, et Camille est ${informe}.`,
+      `Quelques lignes suffisent. Axion-IA.com vous répond, et Camille peut en être ${informe}.`,
     );
     expect(etapesApres("Camille", accord)).toHaveLength(3);
+    // Jamais une promesse ferme : l'information du collaborateur est conditionnelle (serveur).
+    for (const t of [sousTitreEcrireA("Camille", accord), ...etapesApres("Camille", accord)]) {
+      expect(t).not.toMatch(/Camille est inform/);
+    }
+    expect(mentionTransmission("Camille")).toContain("coordonnées à Camille");
     expect(
       corpsReussiteEquipe(
         "Camille",
