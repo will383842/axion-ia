@@ -61,6 +61,7 @@ export function classerCouverture(
   if (
     c.includes("excluded") ||
     c.includes("duplicate") ||
+    c.includes("alternate page") ||
     c.includes("noindex") ||
     c.includes("exclu")
   )

@@ -12,7 +12,14 @@
  */
 
 export type CleObjectif =
-  "indexation" | "clics" | "position" | "affichages" | "citations-ia" | "prospects";
+  | "indexation"
+  | "clics"
+  | "position"
+  | "affichages"
+  | "citations-ia"
+  | "prospects"
+  | "resultats-enrichis"
+  | "bing-clics";
 
 export type UniteObjectif = "pourcent" | "nombre" | "position";
 
@@ -135,5 +142,34 @@ export const OBJECTIFS: ReadonlyArray<DefinitionObjectif> = [
     onglet: "prospects",
     explication:
       "Rendez-vous pris par des personnes arrivées depuis Google ou Bing (nombre agrégé, jamais une liste).",
+  },
+  {
+    cle: "resultats-enrichis",
+    titre: "Résultats enrichis en baisse inexpliquée",
+    unite: "nombre",
+    meilleur: "bas",
+    // Aucun type de résultat enrichi ne perd plus de 20 % de clics sans qu'une mise à jour de
+    // Google ne l'explique : la cible est 0 type en baisse (cible ABSOLUE, aucun départ requis).
+    cible: { mode: "absolue", valeur: 0 },
+    departLe: DEPART,
+    echeanceLe: ECHEANCE_90_JOURS,
+    tolerance: 0.5,
+    onglet: "google",
+    explication:
+      "Nombre de types de résultats enrichis (par type d'apparence) dont les clics baissent de plus de 20 % sans mise à jour de Google à cette date.",
+  },
+  {
+    cle: "bing-clics",
+    titre: "Bing : clics sur 28 jours",
+    unite: "nombre",
+    meilleur: "haut",
+    // +30 % de clics Bing, comme Google.
+    cible: { mode: "relative", facteur: 1.3 },
+    departLe: DEPART,
+    echeanceLe: ECHEANCE_90_JOURS,
+    tolerance: 0.03,
+    onglet: "ia-bing",
+    explication:
+      "Visites venues de la recherche Bing (relevé hebdomadaire), sur les 28 derniers jours lus.",
   },
 ];

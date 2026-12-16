@@ -292,7 +292,7 @@ describe("dossier : section objectifs (G14)", () => {
     expect(d.sources["objectifs"]).toBe("ok");
     const clics = d.objectifs.objectifs.find((o) => o.cle === "clics");
     expect(clics?.actuelle).toBe(100);
-    expect(d.objectifs.objectifs).toHaveLength(6);
+    expect(d.objectifs.objectifs).toHaveLength(8);
     expect(d.objectifs.objectifs.find((o) => o.cle === "prospects")?.actuelle).toBeNull();
   });
 });
