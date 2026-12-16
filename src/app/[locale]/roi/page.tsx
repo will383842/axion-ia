@@ -679,7 +679,8 @@ export default async function RoiPage({ params, searchParams }: Props) {
               Un projet IA est rentable si le temps libéré, valorisé au coût horaire réel, dépasse
               sur un an l&apos;abonnement, la relecture et l&apos;entretien, et rembourse la mise en
               place dans un délai que vous acceptez. Calculez trois scénarios : bas, central et
-              haut. Si le scénario bas ne rembourse jamais, testez avant d&apos;investir.
+              haut. Si le scénario bas ne rembourse pas la mise en place dans le délai que vous
+              acceptez, testez avant d&apos;investir.
             </p>
 
             <ol role="list" className="mt-6 flex flex-col gap-2.5">
@@ -845,8 +846,8 @@ export default async function RoiPage({ params, searchParams }: Props) {
               </Cta>
             </div>
             <p className="text-fg-muted mt-2 text-[13px]">
-              Le devis, quand votre scénario bas couvre les coûts ; sinon, un appel pour tester
-              d&apos;abord.
+              Le devis, quand votre scénario bas rembourse la mise en place dans le délai que vous
+              acceptez ; sinon, un appel pour tester d&apos;abord.
             </p>
           </div>
         </Section>

@@ -116,7 +116,7 @@ export const FAQ_CALCUL: readonly { id: string; question: string; answer: string
     id: "quel-volume-investir",
     question: "À partir de quel volume investir ?",
     answer:
-      "Quand le scénario bas couvre au moins les coûts annuels. En dessous, faites un essai mesuré avant d'acheter.",
+      "Quand le scénario bas rembourse la mise en place dans le délai que vous acceptez. Sinon, faites un essai mesuré avant d'acheter.",
   },
   {
     id: "quel-cout-horaire",
