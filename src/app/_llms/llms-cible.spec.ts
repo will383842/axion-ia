@@ -50,6 +50,8 @@ vi.mock("@/app/_llms/rubriques-galerie", async (importOriginal) => {
 
 import { GET as getLlms } from "../llms.txt/route";
 import { GET as getLlmsFull } from "../llms-full.txt/route";
+import { GET as getAiTxt } from "../ai.txt/route";
+import { GET as getAiPolicy } from "../.well-known/ai-policy.json/route";
 import {
   CONDITION_GARANTIE,
   DEDUCTION_JOURNEE_IA,
@@ -360,7 +362,7 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
     const corps = await lireLlms();
     const prix = formatTierPrice(JOURNEE_IA_TIER, "fr");
     for (const attendu of [
-      "Diagnostic IA",
+      "Premier pas : un échange",
       `${SITE}/fr/appel`,
       "gratuit, en visio ou par téléphone, sans engagement",
       prix,
@@ -382,7 +384,7 @@ describe("4. Les faits attendus sont là, lus dans les constantes", () => {
 
   it("llms.txt dit les deux portes : la Journée IA est l'offre phare, pas un passage obligé", async () => {
     const debut = section(await lireLlms(), SECTIONS_LLMS[0]);
-    expect(debut).toMatch(/^- \[Diagnostic IA\]\(https:\/\/axion-ia\.com\/fr\/appel\): /m);
+    expect(debut).toMatch(/^- \[Un échange\]\(https:\/\/axion-ia\.com\/fr\/appel\): /m);
     expect(debut).toContain("savent déjà où elles perdent du temps");
     expect(debut).toMatch(/pas un passage obligé/);
   }, 30_000);
@@ -711,4 +713,44 @@ describe("8. Audit M-LLMS (04/12/2026), phase 1", () => {
     expect(entete).toContain("vos devis partent le jour même");
     expect(entete).not.toMatch(/freelance|Grenoble|générée? par (?:une )?IA/i);
   });
+});
+
+describe("10. Nom écrit « Axion-IA.com » dans tout ce que lisent les IA (P-IA-4)", () => {
+  /**
+   * Liste d'exceptions FERMÉE : seules ces chaînes, retirées avant le contrôle, peuvent contenir
+   * « Axion-IA » sans « .com ». Toute nouvelle entrée se décide, elle ne s'ajoute pas au fil de l'eau.
+   *  - « À ne pas confondre avec » : la ligne qui cite d'autres noms de marque à distinguer.
+   */
+  const EXCEPTIONS: RegExp[] = [/^.*À ne pas confondre avec.*$/gm];
+  /**
+   * Seule exception à « généré par IA » : le titre de la question de droit d'auteur
+   * (« contenu généré par IA » = ce que produit l'outil d'un client, pas la fabrication de nos pages).
+   */
+  const QUESTION_DROIT_AUTEUR =
+    /^- \[Puis-je utiliser commercialement le contenu généré par IA \?\].*$/gm;
+  const sansExceptions = (t: string) => EXCEPTIONS.reduce((acc, re) => acc.replace(re, ""), t);
+
+  it("llms.txt, llms-full.txt, ai.txt et ai-policy : jamais « Axion-IA » seul", async () => {
+    const sorties = {
+      "llms.txt": await lireLlms(),
+      "llms-full.txt": await lireFull(),
+      "ai.txt": await (await getAiTxt()).text(),
+      "ai-policy": await (await getAiPolicy()).text(),
+    };
+    for (const [nom, texte] of Object.entries(sorties)) {
+      const m = sansExceptions(texte).match(/.{0,50}Axion-IA(?!\.com).{0,50}/g);
+      expect(m, nom).toBeNull();
+      expect(texte, nom).not.toMatch(/depuis 2023/i);
+      const g = texte
+        .replace(QUESTION_DROIT_AUTEUR, "")
+        .match(/.{0,60}g[ée]n[ée]r[ée]e? par (?:une )?IA.{0,60}/gi);
+      expect(g, nom).toBeNull();
+    }
+  }, 30_000);
+
+  it("le public dit « un échange », sans « Diagnostic IA »", async () => {
+    for (const texte of [await lireLlms(), await lireFull()]) {
+      expect(texte).not.toContain("Diagnostic IA");
+    }
+  }, 30_000);
 });
