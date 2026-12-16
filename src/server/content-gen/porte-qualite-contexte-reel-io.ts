@@ -99,29 +99,54 @@ const STATUTS_EN_FILE = [
   "publishing",
 ] as const;
 /**
- * Borne de sécurité de la file (relevée de 15 à 300 : la file de production compte ~80 jobs
- * `needs_review`, anciens compris, qu'on ne supprime ni ne change de statut). Au-delà : « indisponible ».
+ * Fenêtre de comparaison de la file (jours) : un contenu resté en file plus longtemps n'est plus
+ * un « doublon en cours d'écriture » mais un reliquat de relecture ; il ne doit pas rendre B06
+ * « non évalué » pour tous les articles suivants (boucle L1). Les contenus PUBLIÉS, eux, sont
+ * toujours comparés en entier par `voisinsReels`.
  */
+export const FILE_FENETRE_JOURS = 14;
+/** Nombre de contenus de la fenêtre comparés au maximum (les plus récents d'abord). */
 export const FILE_MAX = 300;
+/** Part de `FILE_MAX` à partir de laquelle on alerte, avant que la borne ne morde. */
+export const FILE_SEUIL_ALERTE = 0.8;
 
 /**
- * Contenus EN FILE (pas encore publiés, donc sans vecteur en base). Comparaison COMPLÈTE : tout
- * le corpus en file, sans échantillon ni exclusion d'ancienneté. Le job en cours est seul exclu
- * (il n'est pas son propre voisin) ; deux jobs au même sujet (anciennes versions, clés
- * d'idempotence différentes) restent tous deux comparés. Les textes sont vectorisés PAR LOTS
- * (`vecteursDeLaFile`, cache mémoire). Trop nombreux, ou un seul vecteur manquant : on lève
- * (« indisponible »), jamais un « ok » calculé sur une partie du corpus (B06 : publié OU en file).
+ * Contenus EN FILE (pas encore publiés, donc sans vecteur en base), créés dans la fenêtre de
+ * temps. Le job en cours est seul exclu (il n'est pas son propre voisin) ; deux jobs au même
+ * sujet restent tous deux comparés. Les textes sont vectorisés PAR LOTS (`vecteursDeLaFile`,
+ * cache mémoire). Plus d'erreur au-delà de la borne : la fenêtre de temps borne la file, les plus
+ * récents priment, et une alerte part à 80 % de la borne. Un seul vecteur manquant ou un lot en
+ * échec lève toujours (« indisponible »), jamais un « ok » calculé sur un corpus incomplet.
  */
 async function voisinsEnFile(
   jobId: string,
   vecteur: ReadonlyArray<number>,
 ): Promise<ReadonlyArray<VoisinSemantique>> {
+  const depuis = new Date(Date.now() - FILE_FENETRE_JOURS * 24 * 3_600_000);
   const jobs = await prisma.contentGenJob.findMany({
-    where: { id: { not: jobId }, status: { in: [...STATUTS_EN_FILE] } },
+    where: { id: { not: jobId }, status: { in: [...STATUTS_EN_FILE] }, createdAt: { gte: depuis } },
     select: { id: true, outputJsonRaw: true },
+    orderBy: { createdAt: "desc" },
     take: FILE_MAX + 1,
   });
-  if (jobs.length > FILE_MAX) throw new Error(`plus de ${FILE_MAX} contenus en file`);
+  if (jobs.length > FILE_MAX) {
+    jobs.length = FILE_MAX;
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.file_doublon_saturee",
+        fenetreJours: FILE_FENETRE_JOURS,
+        borne: FILE_MAX,
+      }),
+    );
+  } else if (jobs.length >= FILE_MAX * FILE_SEUIL_ALERTE) {
+    console.warn(
+      JSON.stringify({
+        event: "porte_qualite.file_doublon_proche_saturation",
+        enFile: jobs.length,
+        borne: FILE_MAX,
+      }),
+    );
+  }
   const avecTexte: Array<{ id: string; texte: string }> = [];
   for (const j of jobs) {
     const autre = contenuDepuisSortie("blog_article", j.outputJsonRaw);

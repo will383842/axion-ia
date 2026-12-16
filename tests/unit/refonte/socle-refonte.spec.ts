@@ -122,7 +122,7 @@ describe("registre de navigation v2027", () => {
   });
 
   it("aucun hex ni rgba en dur dans la feuille de style", () => {
-    const css = readFileSync(resolve(racine, "src/components/nav/v2027/nav-2027.css"), "utf8");
+    const css = readFileSync(resolve(racine, "public/refonte/nav-2027.css"), "utf8");
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|%23|rgba?\(/);
     expect(css).toMatch(/:root:has\(\.nv-hd\)/);
   });

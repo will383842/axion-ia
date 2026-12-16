@@ -2,7 +2,7 @@
  * AuditMethodology — 4 étapes de la démarche Audit IA (Server Component).
  *
  * Sprint A · Phase 2 (Will 2026-05-25) — extrait depuis `src/app/[locale]/audit/page.tsx`
- * (l.486-527). Pipeline ProcessSteps horizontal : Diagnostic IA, 45 min → Investigation
+ * (l.486-527). Pipeline ProcessSteps horizontal : un échange → Investigation
  * terrain → Restitution chiffrée → Plan d'action. Universel — pas de villeContext.
  */
 
@@ -28,9 +28,9 @@ export function AuditMethodology({ isFr }: AuditMethodologyProps): ReactNode {
           steps={[
             {
               id: "step-1-cadrage",
-              title: isFr ? "Diagnostic IA, 45 min" : "45-min scoping",
+              title: isFr ? "Un échange" : "A first conversation",
               description: isFr
-                ? "Diagnostic IA gratuit. On cadre le périmètre et la date."
+                ? "Échange gratuit. On cadre le périmètre et la date."
                 : "Free scoping call. We scope the perimeter and date.",
             },
             {
