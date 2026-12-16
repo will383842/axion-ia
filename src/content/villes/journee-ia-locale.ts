@@ -429,10 +429,12 @@ export function depuisRegion(slug: string, emplacement: "haut" | "bas"): string 
 }
 
 /**
- * Identifiants Wikidata VÉRIFIÉS (slug de ville → `Q…`), interrogés sur l'API Wikidata.
- * Aucun identifiant n'est déduit de mémoire : une ville absente de la table n'émet pas
- * de `sameAs` (omission, jamais invention). R23 : table vide faute d'accès réseau à
- * wikidata.org lors de la routine ; à remplir par vérification, une ville à la fois.
+ * Identifiants Wikidata (slug de ville → `Q…`). Une entrée n'est admise qu'après
+ * vérification sur Wikidata : propriété P374 (code INSEE) égale à celle de la ville et
+ * type « commune française ». Aucun identifiant n'est déduit de mémoire ; une ville
+ * absente n'émet pas de `sameAs` (omission, jamais invention).
+ * R23 : table VIDE pour l'instant, aucune vérification n'a pu être faite (accès réseau à
+ * wikidata.org refusé lors des routines) ; à remplir une ville à la fois.
  */
 export const WIKIDATA_VILLES: Readonly<Record<string, string>> = {};
 

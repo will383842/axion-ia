@@ -210,6 +210,10 @@ describe("textes visibles d'une ville", () => {
         expect(url, v.slug).toMatch(/^https:\/\/www\.wikidata\.org\/entity\/Q[1-9]\d*$/);
     }
     for (const [slug, q] of Object.entries(WIKIDATA_VILLES)) {
+      expect(
+        VILLES_CORE.some((v) => v.slug === slug),
+        `${slug} n'est pas un slug de VILLES_CORE`,
+      ).toBe(true);
       expect(q, slug).toMatch(/^Q[1-9]\d*$/);
       expect(wikidataVilleUrl(slug)).toBe(`https://www.wikidata.org/entity/${q}`);
     }
