@@ -8,7 +8,7 @@
  * leurre, Turnstile en échec souple, limite de fréquence côté serveur.
  */
 import * as React from "react";
-import { Check } from "lucide-react";
+import dynamic from "next/dynamic";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Cta } from "@/components/marketing/Cta";
@@ -21,10 +21,18 @@ import { reporterLeurre } from "@/components/forms/reporter-leurre";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
-import { corpsReussiteEquipe, type IssueEquipe } from "@/lib/equipe/reussite-client";
+import type { IssueEquipe } from "@/lib/equipe/reussite-client";
 import { motRappele, validerEcrireA, type Erreurs } from "@/lib/equipe/ecrire-a";
 import type { AccordPersonne } from "@/lib/equipe/phrase-message-arrive";
 import type { UnifiedContactState } from "@/features/unified-contact/traiter";
+
+// L'écran final ne sert qu'après l'envoi : chargé à ce moment-là, il n'alourdit pas la route.
+const EcranEnvoye = dynamic(
+  () => import("./EcranEnvoyeEcrireA").then((m) => m.EcranEnvoyeEcrireA),
+  {
+    ssr: false,
+  },
+);
 
 interface Props {
   action: (prev: UnifiedContactState, fd: FormData) => Promise<UnifiedContactState>;
@@ -145,41 +153,7 @@ export function FormulaireEcrireA({ action, prenom, accord, depuisAppel }: Props
   }
 
   if (envoye) {
-    return (
-      <div
-        role="status"
-        className="border-sage/40 bg-paper shadow-card rounded-3xl border-2 p-6 sm:p-9"
-      >
-        <span
-          aria-hidden="true"
-          className="bg-sage text-paper mb-5 flex h-11 w-11 items-center justify-center rounded-2xl"
-        >
-          <Check strokeWidth={3.5} className="h-6 w-6" />
-        </span>
-        <p
-          className="text-fg text-2xl leading-snug font-medium tracking-tight sm:text-3xl"
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          C&apos;est envoyé, merci.
-        </p>
-        <p className="text-fg-soft mt-3 text-base leading-relaxed">
-          {issue
-            ? corpsReussiteEquipe(prenom, issue, accord)
-            : "Axion-IA.com a bien reçu votre message et vous répond."}
-        </p>
-        <p className="text-fg-soft mt-2 text-base leading-relaxed">
-          Une simple question ? Nous vous répondons par e-mail.
-        </p>
-        <Cta
-          href="/appel"
-          variant="terracotta"
-          size="lg"
-          className={`${classeEvenementAppel(depuisAppel)} mt-4`}
-        >
-          Réserver un appel (45 min, gratuit)
-        </Cta>
-      </div>
-    );
+    return <EcranEnvoye prenom={prenom} accord={accord} issue={issue} depuisAppel={depuisAppel} />;
   }
 
   return (
