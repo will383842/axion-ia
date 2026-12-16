@@ -30,6 +30,13 @@ describe("H2 « Sources » hors limite", () => {
     const h = Array.from({ length: 9 }, (_, i) => `<h2>S${i}</h2>`).join("") + "<h2>Sources</h2>";
     expect(compterH2HorsSources(h)).toBe(9);
   });
+
+  it("seul le DERNIER H2 « Sources » est exclu : répété ou placé ailleurs, il compte", () => {
+    const vrais = Array.from({ length: 7 }, (_, i) => `<h2>S${i}</h2>`).join("");
+    expect(compterH2HorsSources(`<h2>Sources</h2>${vrais}`)).toBe(8);
+    expect(compterH2HorsSources(`${vrais}<h2>Sources</h2><h2>Sources</h2>`)).toBe(8);
+    expect(compterH2HorsSources(`${vrais}<h2 class="x"><em>Sources</em></h2>`)).toBe(7);
+  });
 });
 
 describe("mesure du score SEO", () => {

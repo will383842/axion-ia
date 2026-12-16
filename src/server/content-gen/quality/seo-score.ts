@@ -114,18 +114,20 @@ function scoreH1Unique(
   return { got: 3, reason: `${h1Matches.length} H1 trouvés (cible 1)` };
 }
 
-/** H2 comptés pour la limite : le H2 « Sources » posé d'office en fin d'article n'en fait pas partie. */
+/**
+ * H2 comptés pour la limite : le H2 « Sources » posé d'office en fin d'article n'en fait pas
+ * partie. Seul le DERNIER H2 peut être exclu : un « Sources » ailleurs (ou répété) compte.
+ */
 export function compterH2HorsSources(html: string): number {
-  let n = 0;
-  for (const m of html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2\s*>/gi)) {
-    const texte = (m[1] ?? "")
+  const textes = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2\s*>/gi)].map((m) =>
+    (m[1] ?? "")
       .replace(/<[^>]*>/g, " ")
       .replace(/\s+/g, " ")
       .trim()
-      .toLowerCase();
-    if (texte !== "sources") n++;
-  }
-  return n;
+      .toLowerCase(),
+  );
+  const n = (html.match(/<h2[\s>]/gi) ?? []).length;
+  return textes.length > 0 && textes[textes.length - 1] === "sources" ? n - 1 : n;
 }
 
 function scoreH2Structure(html: string): { got: number; reason?: string } {

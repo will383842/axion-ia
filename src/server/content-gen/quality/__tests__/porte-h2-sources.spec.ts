@@ -26,4 +26,11 @@ describe("porte B11 : article type à 8 H2 + section Sources", () => {
     const r = evaluerB11(contenuValide({ corpsHtml: c }), contexteValide(), REGLAGES_PAR_DEFAUT);
     expect(r.statut).toBe("echec");
   });
+  it("un « Sources » qui n'est pas le dernier H2 compte (8 vrais H2 + Sources au milieu + Sources final)", () => {
+    const base = corpsValide({ h2: 8, motsParSection: 110 });
+    const milieu = base.replace("<h2", "<h2>Sources</h2><p>Liste.</p><h2");
+    const c = appendSourcesSection(milieu, [{ url: "https://www.insee.fr/a", title: "Insee" }]);
+    const r = evaluerB11(contenuValide({ corpsHtml: c }), contexteValide(), REGLAGES_PAR_DEFAUT);
+    expect(r.statut).toBe("echec");
+  });
 });
