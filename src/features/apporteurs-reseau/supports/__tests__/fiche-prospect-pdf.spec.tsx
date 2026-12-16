@@ -66,7 +66,7 @@ const textes = () => [
 const nbPages = (b: Buffer) => b.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length ?? 0;
 const PT = 72 / 25.4;
 const SORTIES = ["imprimeur", "bureau"] as const;
-const DIMENSIONS = { imprimeur: [216, 303], bureau: [210, 297] } as const;
+const DIMENSIONS = { imprimeur: [213, 300], bureau: [210, 297] } as const;
 
 function contenu(b: Buffer): string {
   const brut = b.toString("latin1");
@@ -97,16 +97,16 @@ const FICHIERS_RENDU = [
 const SRC = FICHIERS_RENDU.map((f) => readFileSync(join(__dirname, f), "utf8")).join("\n");
 
 describe("la fiche : une page, deux sorties, quelle que soit la personne", () => {
-  it("constantes : fond perdu 3 mm, sécurité 5 mm, bord de contenu 8 mm", () => {
-    expect([FP, SECU, BORD_IMPRIMEUR]).toEqual([3, 5, 8]);
-    expect(PAGE_A4_MM.imprimeur).toEqual([216, 303]);
+  it("constantes : fond perdu 1,5 mm, sécurité 4 mm, bord de contenu 5,5 mm", () => {
+    expect([FP, SECU, BORD_IMPRIMEUR]).toEqual([1.5, 4, 5.5]);
+    expect(PAGE_A4_MM.imprimeur).toEqual([213, 300]);
     expect(PAGE_A4_MM.bureau).toEqual([210, 297]);
   });
-  it("A4 = 595,28 × 841,89 pt ; imprimeur = 216 × 303 mm", () => {
+  it("A4 = 595,28 × 841,89 pt ; imprimeur = 213 × 300 mm", () => {
     expect(TAILLE_FICHE[0]).toBeCloseTo(595.28, 1);
     expect(TAILLE_FICHE[1]).toBeCloseTo(841.89, 1);
-    expect(TAILLE_FICHE_IMPRIMEUR[0]).toBeCloseTo(216 * PT, 2);
-    expect(TAILLE_FICHE_IMPRIMEUR[1]).toBeCloseTo(303 * PT, 2);
+    expect(TAILLE_FICHE_IMPRIMEUR[0]).toBeCloseTo(213 * PT, 2);
+    expect(TAILLE_FICHE_IMPRIMEUR[1]).toBeCloseTo(300 * PT, 2);
   });
   it("sortieDe : « imprimeur » sur demande exacte seulement, sinon « bureau »", () => {
     expect(sortieDe("imprimeur")).toBe("imprimeur");
@@ -218,7 +218,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
     spawnSync("pdftotext", ["-v"]).error === undefined;
 
   it.skipIf(!poppler)(
-    "imprimeur : aucun pixel blanc pur sur les 3 mm de bord (le fond va jusqu'au bord de la page)",
+    "imprimeur : aucun pixel blanc pur sur les 1,5 mm de bord (le fond va jusqu'au bord de la page)",
     async () => {
       for (const t of textes())
         for (const pal of ["neutre", "collaboratrice"] as const) {
@@ -240,7 +240,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
             const h = Number(e?.[2]);
             const donnees = ppm.subarray(ppm.length - w * h * 3);
             const bande = Math.floor((FP * 100) / 25.4) - 1; // un pixel de tolérance
-            expect(bande).toBeGreaterThan(8);
+            expect(bande).toBeGreaterThan(3);
             let blancs = 0;
             for (let y = 0; y < h; y++)
               for (let x = 0; x < w; x++) {
@@ -300,7 +300,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
     60_000,
   );
   it.skipIf(!poppler)(
-    "imprimeur : tout mot reste à 8 mm au moins du bord de la page",
+    "imprimeur : tout mot reste à BORD_IMPRIMEUR (5,5 mm) au moins du bord de la page",
     async () => {
       for (const t of textes()) {
         const dossier = mkdtempSync(join(tmpdir(), "fiche-"));

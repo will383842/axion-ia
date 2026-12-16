@@ -3,11 +3,11 @@
  * DSI pose vraiment (« Qui contacter à Nantes pour former mon équipe à l'IA ? »), jamais « apporteur ».
  * Réponses courtes, en deux phrases, tirées des textes déjà validés du gabarit : la personne présente
  * Axion-IA.com et met en relation, elle ne réalise pas la prestation ; Axion-IA.com prend en charge.
- * Aucun prix, aucun délai ni chiffre autre que la fenêtre de 4 heures de la personne (`fenetre-rappel.ts`).
+ * Aucun prix, aucun délai ni chiffre autre que la fenêtre de 4 heures de la personne (`promesse-reponse.ts`), dite seulement si elle est vraie.
  */
 import type { QuestionFiche } from "./contenu";
 import { localiserDansDepartement } from "./departements";
-import { FENETRE_RAPPEL_MINUTES_OUVREES } from "./fenetre-rappel";
+import { reponseFaqSuite } from "./promesse-reponse";
 
 export interface LieuFaqClient {
   ville?: string | undefined;
@@ -15,8 +15,6 @@ export interface LieuFaqClient {
   /** Pays hors de France. */
   pays?: string | undefined;
 }
-
-const HEURES_FENETRE = FENETRE_RAPPEL_MINUTES_OUVREES / 60;
 
 /** « à Nantes », « au Havre », « dans le Rhône » (ville masquée), « (Belgique) » ; vide si aucun lieu. */
 function lieuPhrase(l: LieuFaqClient): string {
@@ -34,6 +32,8 @@ export function faqClient(
   prenom: string,
   accord: "f" | "m" | "n",
   lieu: LieuFaqClient,
+  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  promesse = false,
 ): QuestionFiche[] {
   const ou = lieuPhrase(lieu);
   const role =
@@ -65,7 +65,7 @@ export function faqClient(
     {
       id: "faq-client-suite",
       question: "Que se passe-t-il après mon message ?",
-      answer: `${prenom} dispose de ${HEURES_FENETRE} heures ouvrées pour vous répondre. Passé ce délai, Axion-IA.com reprend la main et vous répond.`,
+      answer: reponseFaqSuite(prenom, accord, promesse),
       origine: "client",
     },
   ];

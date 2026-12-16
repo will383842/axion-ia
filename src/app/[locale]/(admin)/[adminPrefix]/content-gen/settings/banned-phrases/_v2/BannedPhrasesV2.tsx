@@ -47,7 +47,7 @@ export function BannedPhrasesV2({ rows }: Props): React.ReactElement {
 
   async function toggle(formData: FormData) {
     "use server";
-    await toggleBannedPhrase(String(formData.get("id")), formData.get("isActive") === "true");
+    return toggleBannedPhrase(String(formData.get("id")), formData.get("isActive") === "true");
   }
 
   async function remove(formData: FormData) {
@@ -132,13 +132,13 @@ export function BannedPhrasesV2({ rows }: Props): React.ReactElement {
           caption="Liste des phrases interdites"
           rowAction={(r) => (
             <>
-              <form action={toggle} className="inline">
+              <FormulaireAction action={toggle} className="inline">
                 <input type="hidden" name="id" value={r.id} />
                 <input type="hidden" name="isActive" value={r.isActive ? "false" : "true"} />
                 <button type="submit" className="admin-button-ghost">
                   {r.isActive ? "Désactiver" : "Activer"}
                 </button>
-              </form>{" "}
+              </FormulaireAction>{" "}
               <FormulaireAction action={remove} className="inline">
                 <input type="hidden" name="id" value={r.id} />
                 <ConfirmSubmitButton

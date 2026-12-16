@@ -35,6 +35,7 @@ import { hashPrompt } from "../provenance/provenance-logger";
 import { buildPh3PromptAugmentation } from "../prompt-augmentation";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { MAX_TOKENS_EXPANSION_CLAUDE, maxTokensChemin } from "../providers/blog-claude-budgets";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
@@ -48,8 +49,7 @@ import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { computeReadabilityFr, readabilityFitScore } from "../quality/readability";
 import { controlerLisibiliteV2 } from "../quality/lisibilite-v2";
-import { seoContentKind } from "./seo-content-kind";
-import { appendSourcesSection } from "../quality/article-quality";
+import { appendSourcesSection, articlePageSeoDefaults } from "../quality/article-quality";
 import { analyserArticleCas, TYPE_CAS } from "../quality/controle-cas";
 import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
 import { keywordPresentInText } from "@/server/content-gen/shared/keyword-match";
@@ -70,6 +70,7 @@ import {
   buildLocalAnchorBlock,
   villeEconomicToAnchorFacts,
 } from "@/server/content-gen/local/local-anchor";
+import { inscrireCoutOriginality } from "@/server/content-gen/lib/couts-tiers";
 
 const ORIGINALITY_SCAN_TIMEOUT_MS = 5_000;
 const ORIGINALITY_MIN_BODY_CHARS = 100;
@@ -293,7 +294,7 @@ label : ${config.recommendedCtaLabel}
 "expertTake" = une prise de position de ${expert.name} (${expert.title}) : perspective d'expert concise et utile sur le sujet, sans chiffre inventé.
 
 ## Champs synthèse (AEO)
-- "directAnswer": OBLIGATOIRE — réponse directe et autonome de 40 à 80 mots à la question / au sujet principal ("${safeKeyword}"), en phrases complètes, citable telle quelle par une IA. Jamais vide, jamais sous 40 mots.
+- "directAnswer": OBLIGATOIRE — réponse directe et autonome de 40 à 60 mots à la question / au sujet principal ("${safeKeyword}"), en phrases complètes, citable telle quelle par une IA. Jamais vide, jamais sous 40 mots.
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé ci-dessus.
 
@@ -312,7 +313,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
         blogClaudeRole: "ecriture",
         systemPrompt: systemPromptWithBrandVoice,
         userPrompt,
-        maxTokens: 8000,
+        maxTokens: maxTokensChemin(config.contentTypeSlug, 8000, MAX_TOKENS_EXPANSION_CLAUDE),
         temperature: iteration === 0 ? 0.7 : iteration === 1 ? 0.5 : 0.3,
       },
       { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
@@ -410,19 +411,8 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       // les 12 types Phase-8 → faq_geo (court par design) était noté avec la
       // cible long-form (800 mots) et perdait 10 pts word-count. On dérive le
       // vrai kind du type pour appliquer les bons seuils.
-      contentKind: seoContentKind(config.contentTypeSlug),
-      // SEO PAGE-LEVEL GARANTI (round 2 2026-06-18) — le scorer note le BODY mais
-      // pénalisait des éléments fournis par la PAGE de rendu sur CHAQUE article
-      // content-gen. On les crédite honnêtement (réellement présents au rendu) :
-      //  - Person Manon JSON-LD (persona éditoriale, cf. blog/[slug]/page.tsx)
-      //  - <h1> = le titre rendu au niveau page (body sans h1 par design sanitizer)
-      //  - canonical absolue (generateMetadata pose toujours un canonical)
-      //  - hero image + alt (assignée par le worker au publish)
-      hasPersonManonJsonLd: true,
-      hasPageH1: true,
-      canonical: `https://axion-ia.com/fr/blog/${parsed.slug}`,
-      imageCount: 1,
-      imagesWithAlt: 1,
+      // Page-level MESURÉ (canonical validée, 0 image avant le publish) : cf. articlePageSeoDefaults.
+      ...articlePageSeoDefaults(parsed.slug ?? "", config.contentTypeSlug),
     });
 
     // RECALIBRATION QUALITÉ (round 2) — qualityScore = moyenne(SEO, lisibilité
@@ -532,6 +522,8 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
         ),
       ]);
       originalityCostUsd = scan.costUsd;
+      // Constat 5 — scan Originality.ai payant : inscrit au registre (fail-soft).
+      await inscrireCoutOriginality({ costUsd: scan.costUsd, fallback: scan.fallback });
       const gate = passesOriginalityGate(scan);
       originalityPassed = gate.passed;
       originalityReason = gate.reason;

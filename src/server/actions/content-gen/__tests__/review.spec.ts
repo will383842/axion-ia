@@ -387,6 +387,12 @@ describe("bulkApproveReviews", () => {
     expect(result.approved).toBe(2);
   });
 
+  it("plafonne le passage à 20 fiches, même si on en demande 500", async () => {
+    reviewFindManyMock.mockResolvedValue([]);
+    await bulkApproveReviews(75, 500);
+    expect(reviewFindManyMock.mock.calls[0]?.[0]).toMatchObject({ take: 20 });
+  });
+
   it("throw ZodError si minScore hors [0,100]", async () => {
     await expect(bulkApproveReviews(150)).rejects.toThrow();
   });

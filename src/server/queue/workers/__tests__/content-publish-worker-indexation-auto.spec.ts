@@ -145,7 +145,7 @@ function revue(opts: { reviewedBy?: string | null; contentType?: string; marqueu
         title: "Titre",
         slug: "titre",
         body: "x",
-        bodyHtml: "<p>Le coût moyen est de 40 % en 2025.</p>",
+        bodyHtml: "<p>Le coût moyen reste modéré selon les cas.</p>",
         ...(opts.marqueur === false ? {} : { factCheckClaudePasse: true }),
       },
       // Pas de plan365 : seule la voie « article » peut ouvrir l'indexation.
@@ -180,7 +180,12 @@ describe("content-publish-worker — indexation automatique des articles vérifi
     vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
     reviewFindMock.mockReset();
     articleCreateMock.mockReset();
-    articleCreateMock.mockResolvedValue({ id: "art-1", slug: "titre" });
+    // Le vrai `create` renvoie la ligne écrite : le worker relit `article.indexationTier`.
+    articleCreateMock.mockImplementation(async (a: { data: { indexationTier?: string } }) => ({
+      id: "art-1",
+      slug: "titre",
+      indexationTier: a.data.indexationTier,
+    }));
     enqueueIndexingMock.mockReset();
     enqueueIndexingMock.mockResolvedValue({
       url: "x",

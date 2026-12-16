@@ -57,8 +57,13 @@ export function QueueHealthPanel({ health }: Props): React.ReactElement {
       <h3 className="mb-[var(--space-admin-3,6px)] text-[length:var(--text-admin-sm)] font-semibold tracking-wide text-[color:var(--color-admin-fg-muted)] uppercase">
         Profondeur des files BullMQ
       </h3>
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-[length:var(--text-admin-sm)]">
+      <div
+        className="admin-table-wrapper"
+        tabIndex={0}
+        role="region"
+        aria-label="Profondeur des files BullMQ"
+      >
+        <table className="admin-table">
           <thead>
             <tr className="border-b border-[color:var(--color-admin-border)] text-left text-[color:var(--color-admin-fg-muted)]">
               <th className="py-[var(--space-admin-2,4px)] pr-[var(--space-admin-4,8px)] font-medium">
@@ -120,8 +125,13 @@ export function QueueHealthPanel({ health }: Props): React.ReactElement {
           Aucun job enregistré.
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[length:var(--text-admin-sm)]">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Jobs en échec des files"
+        >
+          <table className="admin-table">
             <thead>
               <tr className="border-b border-[color:var(--color-admin-border)] text-left text-[color:var(--color-admin-fg-muted)]">
                 <th className="py-[var(--space-admin-2,4px)] pr-[var(--space-admin-4,8px)] font-medium">

@@ -266,4 +266,21 @@ describe("content-web-vitals-monitor-worker — E2E P3-32 (audit 2026-05-15)", (
     expect(value.breach_count).toBe(1);
     expect(value.top_breaches).toHaveLength(1);
   });
+
+  it("P-technique-7 : le snapshot porte le p75 par gabarit (pageType) en plus de l'URL", async () => {
+    findManyMock.mockResolvedValue(
+      [100, 200, 300, 400, 500].flatMap((value, i) => [
+        { url: `/fr/blog/a${i}`, metric: "LCP", value, pageType: "blog" },
+        { url: `/fr/faq/b${i}`, metric: "LCP", value, pageType: "faq" },
+      ]),
+    );
+    await runMonitorTickForTest();
+    const arg = upsertMock.mock.calls.find(
+      (c) => (c[0] as { where: { key: string } }).where.key === "web_vitals_p75",
+    )?.[0] as { create: { value: { par_gabarit: unknown[] } } };
+    expect(arg.create.value.par_gabarit).toEqual([
+      { pageType: "blog", metric: "LCP", count: 5, p75: 400 },
+      { pageType: "faq", metric: "LCP", count: 5, p75: 400 },
+    ]);
+  });
 });

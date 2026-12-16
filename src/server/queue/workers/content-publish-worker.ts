@@ -36,6 +36,7 @@ import {
 } from "@/server/content-gen/plan-365/publication-auto";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
@@ -87,12 +88,15 @@ import {
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
-// Refonte templates 2026-06-22 — images Unsplash intercalées dans le corps
-// (best-effort, doctrine « Unsplash uniquement », attribution CGU §6).
-import { injectBodyImages } from "@/server/content-gen/images/inject-body-images";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
+import {
+  BARRIERE_RESSEMBLANCE_MAX,
+  BLOG_SITEMAP_MIN_QUALITY_SCORE,
+  tierEffectifArticle,
+  type IndexationTierDb,
+} from "@/lib/seo/indexabilite-article";
 import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
 import {
   refreshRenommeLeSlug,
@@ -348,7 +352,15 @@ async function executePublishPipeline(
   // plus bas. Lecture seule, sûre.
   const existingArticle = await prisma.article.findFirst({
     where: { generatedByJobId: cgJob.id },
-    select: { id: true, indexationTier: true },
+    select: {
+      id: true,
+      indexationTier: true,
+      status: true,
+      qualityScore: true,
+      plagiarismScore: true,
+      publishedAt: true,
+      translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
+    },
   });
 
   // Sprint A-suite P6 — Item 4. Gate factCheckScore avant publication.
@@ -750,6 +762,22 @@ async function executePublishPipeline(
     typeof output.metaDescription === "string" ? output.metaDescription : "",
     160,
   );
+  // Faits AVANT mise en ligne (audit G7, M6, M10) : lien hors catalogue, reprise de la source RSS,
+  // chiffre sans source. Module à part ; remplace `output.bodyHtml` si des phrases sont retirées.
+  if (
+    !existingArticle &&
+    !review.reviewedBy &&
+    (await appliquerFaitsAvantPublication({
+      cgJobId: cgJob.id,
+      reviewQueueId,
+      contentType: cgJob.contentType,
+      output,
+      inputPayload: cgJob.inputPayload,
+      reviewNotes: review.reviewNotes,
+    }))
+  ) {
+    return;
+  }
   const bodyHtml = typeof output.bodyHtml === "string" ? output.bodyHtml : "";
   const bodyText = typeof output.bodyText === "string" ? output.bodyText : "";
 
@@ -836,7 +864,9 @@ async function executePublishPipeline(
         `Complétude insuffisante (${enforced ? "BLOQUÉ" : "log seul"}): ${gate.reasons.join(" ; ")}`,
         { reasons: gate.reasons, enforced, content_type: cgJob.contentType },
       );
-      if (enforced) {
+      // Un article déjà EN LIGNE (relance) n'est jamais remis en attente par cette porte :
+      // elle protège la première publication, pas une page déjà servie.
+      if (enforced && existingArticle?.status !== "published") {
         await markPublishJobFailed(reviewQueueId, `quality_gate: ${gate.reasons.join(" ; ")}`);
         await retirerFicheApprouvee(
           reviewQueueId,
@@ -861,7 +891,13 @@ async function executePublishPipeline(
   let refreshTranslationId: string | null = null;
   let refreshPreservedSlug: string | null = null;
   let refreshExcerptExistant = false;
+  let refreshNoteStockee: number | null = null;
   if (refreshArticleId) {
+    const articleStocke = await prisma.article.findUnique({
+      where: { id: refreshArticleId },
+      select: { qualityScore: true },
+    });
+    refreshNoteStockee = articleStocke?.qualityScore ?? null;
     const existingTr = await prisma.articleTranslation.findFirst({
       where: { articleId: refreshArticleId, locale: "fr" },
       select: { id: true, slug: true, excerpt: true, metaDescription: true },
@@ -1056,8 +1092,16 @@ async function executePublishPipeline(
   // coupure entre le commit et ces étapes la rejoue (branche `existingArticle`).
   // La revalidation ISR passe en premier, avant tout ce qui peut échouer.
   const effetsPostPublication = async (
-    article: { id: string; publishedAt?: Date | null },
+    article: {
+      id: string;
+      publishedAt?: Date | null;
+      qualityScore?: number | null;
+      plagiarismScore?: { toString(): string } | number | null;
+    },
     indexationTier: string,
+    // Slug RÉEL de l'article en ligne (à la relance, `slugCandidate` est recalculé depuis la
+    // sortie du générateur et peut différer de l'URL publiée).
+    slugEffets: string,
   ): Promise<void> => {
     // P1-16 fix audit opérationnel 2026-05-14 — revalidate via API interne au
     // lieu de `revalidatePath()` direct (qui no-op silencieusement en worker bg
@@ -1113,7 +1157,7 @@ async function executePublishPipeline(
     // régresser ; le Set dédoublonne (news : canonique = /fr/actualites/<slug>
     // déjà présent dans la liste).
     const canonicalArticlePath = buildArticlePath({
-      slug: slugCandidate,
+      slug: slugEffets,
       isNews,
       templateVariant: cgJob.templateId ?? null,
     });
@@ -1121,8 +1165,8 @@ async function executePublishPipeline(
     const paths = Array.from(
       new Set([
         canonicalArticlePath,
-        `/fr/blog/${slugCandidate}`,
-        ...(isNews ? [`/fr/actualites/${slugCandidate}`, "/fr/actualites"] : []),
+        `/fr/blog/${slugEffets}`,
+        ...(isNews ? [`/fr/actualites/${slugEffets}`, "/fr/actualites"] : []),
         "/fr/blog",
         ...(isGuideRoute ? ["/fr/guides"] : []),
         "/sitemap.xml",
@@ -1196,7 +1240,15 @@ async function executePublishPipeline(
     // juin — ni au tier, ni désormais au ping. Rétablir un vrai tier-2 reste une
     // décision ouverte, à prendre côté doctrine d'indexation, pas ici.
     // C2 : pas de ping moteurs pour une page `noindex` (contenu non relu, retour arrière).
-    if (indexationTier === "tier_1_indexable") {
+    // V5-4 : un article noindex pour ressemblance (ou note) n'est pas annoncé non plus.
+    const tierServi = tierEffectifArticle({
+      indexationTier: indexationTier as IndexationTierDb,
+      isNews,
+      qualityScore: article.qualityScore,
+      plagiarismScore: article.plagiarismScore,
+      publishedAt: article.publishedAt,
+    });
+    if (tierServi === "tier_1_indexable") {
       try {
         // Fix 2026-08-15 (D6 audit e2e) — le helper retourne des booléens
         // (indexnowEnqueued/googleEnqueued) qui étaient IGNORÉS : on logguait
@@ -1206,7 +1258,7 @@ async function executePublishPipeline(
         // vérité : succès (partiel) vs échec explicite.
         const indexing = await enqueueIndexingForTier1({
           articleId: article.id,
-          slug: slugCandidate,
+          slug: slugEffets,
           isNews,
           // Fix 2026-08-15 (D8) — signal guide pour la résolution de route.
           templateVariant: cgJob.templateId ?? null,
@@ -1219,7 +1271,7 @@ async function executePublishPipeline(
             `Indexing enqueued (IndexNow=${indexing.indexnowEnqueued ? "oui" : "non"}, Google=${indexing.googleEnqueued ? "oui" : "non"})`,
             {
               article_id: article.id,
-              slug: slugCandidate,
+              slug: slugEffets,
               is_news: isNews,
               url: indexing.url,
               indexnow_enqueued: indexing.indexnowEnqueued,
@@ -1233,7 +1285,7 @@ async function executePublishPipeline(
             "Indexing NON enfilé (INDEXNOW_KEY absente, Redis indisponible ou slug non routable) — article publié SANS ping",
             {
               article_id: article.id,
-              slug: slugCandidate,
+              slug: slugEffets,
               is_news: isNews,
               indexnow_enqueued: false,
               google_enqueued: false,
@@ -1252,7 +1304,7 @@ async function executePublishPipeline(
           `enqueueIndexingForTier1 failed (best-effort): ${msg}`,
           {
             article_id: article.id,
-            slug: slugCandidate,
+            slug: slugEffets,
           },
         );
       }
@@ -1300,7 +1352,7 @@ async function executePublishPipeline(
           {
             articleId: article.id,
             contentGenJobId: cgJob.id,
-            articleSlug: slugCandidate,
+            articleSlug: slugEffets,
             articleTitle: title,
             ...(cgJob.anchorVilleSlug ? { anchorVilleSlug: cgJob.anchorVilleSlug } : {}),
             ...(cgJob.anchorRegionSlug ? { anchorRegionSlug: cgJob.anchorRegionSlug } : {}),
@@ -1347,12 +1399,12 @@ async function executePublishPipeline(
     await logStep(cgJob.id, "publish", "Publish pipeline complete", {
       article_id: article.id,
       tier: indexationTier,
-      slug: slugCandidate,
+      slug: slugEffets,
       is_news: isNews,
       ...(keywordToRelease ? { keyword_lock_released: keywordToRelease } : {}),
     });
     console.log(
-      `[publish] article ${article.id} published (tier=${indexationTier}, slug=${slugCandidate}, isNews=${isNews})`,
+      `[publish] article ${article.id} published (tier=${indexationTier}, slug=${slugEffets}, isNews=${isNews})`,
     );
   };
 
@@ -1362,8 +1414,21 @@ async function executePublishPipeline(
   // et créerait un doublon). On court-circuite proprement. `existingArticle` est
   // déjà résolu en tête de pipeline (cf. gate fact-check / P0-3).
   if (existingArticle) {
+    // Statut et slug RÉELS de l'article : seuls les effets d'un article `published` sont
+    // rejoués (un brouillon, archivé ou retiré ne doit pas être revalidé/pingué/indexé).
+    if (existingArticle.status !== "published") {
+      await logStep(
+        cgJob.id,
+        "publish",
+        `Article existant au statut « ${existingArticle.status} » — effets post-publication non rejoués`,
+        { article_id: existingArticle.id, status: existingArticle.status },
+      );
+      return;
+    }
+    const slugReel = existingArticle.translations[0]?.slug ?? slugCandidate;
     await logStep(cgJob.id, "publish", "Article déjà publié pour ce job — skip (idempotent)", {
       article_id: existingArticle.id,
+      slug: slugReel,
     });
     await prisma.contentGenJob
       .update({
@@ -1372,7 +1437,7 @@ async function executePublishPipeline(
       })
       .catch(() => undefined);
     // Constat 3 — la relance rejoue revalidation, indexation, fact-check et QA.
-    await effetsPostPublication(existingArticle, existingArticle.indexationTier);
+    await effetsPostPublication(existingArticle, existingArticle.indexationTier, slugReel);
     return;
   }
 
@@ -1434,17 +1499,10 @@ async function executePublishPipeline(
         .slice(0, 8)
     : [];
 
-  // Refonte templates 2026-06-22 — images Unsplash intercalées dans le corps.
-  // Calculé HORS transaction (appel réseau) et APRÈS lecture de `bodyHtml`
-  // d'origine : la détection de citations/liens (plus bas) tourne sur `bodyHtml`
-  // brut, donc les liens d'attribution Unsplash ne sont jamais comptés comme
-  // citations. Best-effort : `bodyHtml` inchangé si Unsplash indisponible.
-  const bodyHtmlWithImages = await injectBodyImages(bodyHtml, {
-    jobId: cgJob.id,
-    contentType: cgJob.contentType,
-    topicHint: primaryKeyword ?? title,
-    ...(heroImageFilePathRaw ? { heroImageUrl: heroImageFilePathRaw } : {}),
-  });
+  // Charte v3.4 (15/12/2026) : fin des photos Unsplash, plus aucune photo dans le corps des
+  // nouveaux articles (l'illustration de rubrique est posée en en-tête par la page). Le corps
+  // part tel quel ; `injectBodyImages` n'est plus appelé.
+  const bodyHtmlWithImages = bodyHtml;
   // Liens internes profonds vers d'autres articles tier-1 (maillage thématique),
   // après les images. Best-effort, sur la même chaîne persistée. Internal links
   // → n'affecte pas la détection de citations (qui tourne sur `bodyHtml` brut).
@@ -1465,12 +1523,25 @@ async function executePublishPipeline(
           where: { id: refreshArticleId },
           data: {
             ...(readingTimeMinutes !== null ? { readingTime: readingTimeMinutes } : {}),
-            ...(cgJob.qualityScore !== null ? { qualityScore: cgJob.qualityScore } : {}),
+            // V5-4 : une note sous le seuil n'écrase pas une note stockée au-dessus (l'article sortirait du plan).
+            ...(cgJob.qualityScore !== null &&
+            !(
+              refreshNoteStockee !== null &&
+              refreshNoteStockee >= BLOG_SITEMAP_MIN_QUALITY_SCORE &&
+              cgJob.qualityScore < BLOG_SITEMAP_MIN_QUALITY_SCORE
+            )
+              ? { qualityScore: cgJob.qualityScore }
+              : {}),
             ...(cgJob.seoScore !== null ? { seoScore: cgJob.seoScore } : {}),
             ...(cgJob.readabilityScore !== null
               ? { readabilityScore: cgJob.readabilityScore }
               : {}),
-            ...(cgJob.plagiarismScore !== null ? { plagiarismScore: cgJob.plagiarismScore } : {}),
+            // V5-4 : un rafraîchissement ne recopie qu'une ressemblance sous la barrière : un article passé en
+            // noindex peut ainsi en sortir une fois réécrit, mais un article indexé n'y bascule jamais.
+            ...(cgJob.plagiarismScore !== null &&
+            Number(cgJob.plagiarismScore) <= BARRIERE_RESSEMBLANCE_MAX
+              ? { plagiarismScore: cgJob.plagiarismScore }
+              : {}),
             ...(cgJob.editorialScore !== null ? { editorialScore: cgJob.editorialScore } : {}),
             generatedByJobId: cgJob.id,
             ...(cgJob.campaignId ? { campaignId: cgJob.campaignId } : {}),
@@ -1849,7 +1920,8 @@ async function executePublishPipeline(
     );
   }
 
-  await effetsPostPublication(article, indexationTier);
+  // V5-4 : le tier qui sert la page est celui STOCKÉ (un rafraîchissement ne le modifie pas).
+  await effetsPostPublication(article, article.indexationTier, slugCandidate);
 }
 
 /**

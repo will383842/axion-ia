@@ -20,6 +20,9 @@ vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
 
 import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
 import { EnMesure } from "../_v2/EnMesure";
+vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
+  marquerAlerteSeoAction: async () => ({ ok: true, fausses: 0 }),
+}));
 vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
   pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
 }));
