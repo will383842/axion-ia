@@ -58,6 +58,13 @@ const BodySchema = z.object({
     .optional()
     .catch(undefined),
   prs: z.array(z.number().int().positive().max(1_000_000)).max(100).optional().catch(undefined),
+  /** P-obs-3b : SHA court de la prod avant ce déploiement ; `prsTronque` = le lot dépassait 100 PR (le workflow n'en envoie jamais plus de 100). */
+  previousSha: z
+    .string()
+    .regex(/^[0-9a-fA-F]{7,64}$/)
+    .optional()
+    .catch(undefined),
+  prsTronque: z.boolean().optional().catch(undefined),
 });
 
 /** Comparaison constante-temps (anti-timing), longueurs égalisées par SHA-256. */

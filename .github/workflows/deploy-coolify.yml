@@ -544,6 +544,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       site_fini: ${{ steps.attente_site.outputs.site_fini }}
+      # P-obs-3b : SHA servi par la prod AVANT ce déploiement (journal : liste des PR du lot).
+      prod_avant: ${{ steps.prod_avant.outputs.prod_avant }}
     steps:
       # D8 (2026-11-15) — « Coolify au repos » AVANT tout POST. Deux déploiements Coolify
       # (site + worker) ne doivent pas se chevaucher : on attend qu'aucun déploiement
@@ -586,6 +588,19 @@ jobs:
             fi
             sleep 30
           done
+
+      # P-obs-3b : relevé du SHA de prod AVANT le POST, pour le journal. Lecture seule, best-effort :
+      # n'influe sur aucune décision de mise en ligne (en-tête illisible = sortie vide).
+      - name: SHA de prod avant déploiement
+        id: prod_avant
+        continue-on-error: true
+        run: |
+          prod=$(curl -fsSI --max-time 20 https://axion-ia.com/fr 2>/dev/null | tr -d '\r' \
+            | awk -F': ' 'tolower($1)=="x-axion-build-sha" {print $2}' || true)
+          case "${prod}" in
+            *[!0-9a-fA-F]*|"") prod="" ;;
+          esac
+          echo "prod_avant=${prod}" >> "$GITHUB_OUTPUT"
 
       - name: POST /api/v1/deploy
         env:
@@ -1910,7 +1925,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 1
+          # P-obs-3b : l'historique (commits seuls) sert à lister les PR du lot.
+          fetch-depth: 0
+          filter: blob:none
       - name: Annoncer le résultat
         env:
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
@@ -1919,6 +1936,7 @@ jobs:
           DEPLOY_RESULT: ${{ needs.deploy.result }}
           SITE_FINI: ${{ needs.deploy.outputs.site_fini }}
           WORKER_RESULT: ${{ needs.deploy_worker.result }}
+          PROD_AVANT: ${{ needs.deploy.outputs.prod_avant }}
         run: |
           set -u
           if [ -z "${REVALIDATE_SECRET:-}" ]; then
@@ -1967,6 +1985,20 @@ jobs:
           fi
 
           subject=$(git log -1 --pretty=%s 2>/dev/null || echo "")
+          # P-obs-3b : PR du lot (#n des sujets de commit entre la prod d'avant et ce commit), 100 au
+          # plus ; au-delà, `prsTronque` = true. Best-effort : SHA absent ou introuvable = champs omis.
+          previousSha=""
+          prs='[]'
+          prsTronque=false
+          if [ -n "${PROD_AVANT:-}" ] && git rev-parse --verify --quiet "${PROD_AVANT}^{commit}" >/dev/null 2>&1; then
+            previousSha="${PROD_AVANT:0:8}"
+            tous=$(git log --format=%s "${PROD_AVANT}..${GITHUB_SHA}" 2>/dev/null \
+              | grep -oE '#[0-9]+' | tr -d '#' | awk '!vu[$0]++' || true)
+            if [ -n "${tous}" ]; then
+              if [ "$(printf '%s\n' "${tous}" | wc -l)" -gt 100 ]; then prsTronque=true; fi
+              prs=$(printf '%s\n' "${tous}" | head -n 100 | jq -Rsc 'split("\n") | map(select(length>0) | tonumber)')
+            fi
+          fi
           payload=$(jq -nc \
             --argjson success "${success}" \
             --arg sha "${GITHUB_SHA:0:8}" \
@@ -1978,7 +2010,11 @@ jobs:
             --arg runUrl "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
             --arg runId "${GITHUB_RUN_ID}" \
             --arg cible "site" \
-            '{success:$success,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:$buildResult,deployResult:$deployResult,runUrl:$runUrl,runId:$runId,cible:$cible}')
+            --arg previousSha "${previousSha}" \
+            --argjson prs "${prs}" \
+            --argjson prsTronque "${prsTronque}" \
+            '{success:$success,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:$buildResult,deployResult:$deployResult,runUrl:$runUrl,runId:$runId,cible:$cible}
+             + (if $previousSha != "" then {previousSha:$previousSha,prs:$prs} + (if $prsTronque then {prsTronque:true} else {} end) else {} end)')
 
           # `|| echo 000` : une app injoignable ne doit pas teinter le run.
           code=$(curl -sS -o /tmp/notify.out -w '%{http_code}' -m 20 \
