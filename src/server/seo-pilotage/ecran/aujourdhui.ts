@@ -223,6 +223,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque mercredi",
     quotidienne: false,
   },
+  {
+    cle: "plans-du-site",
+    libelle: "Remplissage des plans du site (alerte à 60 % et 80 % des limites)",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
