@@ -188,6 +188,10 @@ jobs:
           { printf '%s' "$SEO_EQUIPE_JETON"; printf ':seo-equipe-transport:%s' "$GITHUB_RUN_ID"; } |
             sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/cle-transport"
           chmod 600 "$RUNNER_TEMP/cle-transport"
+          # L'agent peut aussi la REMPLACER par une clé connue de tous : le paquet affiché dans l'env: du job
+          # « apres » deviendrait lisible. Son empreinte (qui ne rend ni la clé ni le jeton) est gardée en
+          # sortie d'étape, hors de sa portée, et recontrôlée par l'étape de préparation.
+          echo "empreinte_cle=$(sha256sum < "$RUNNER_TEMP/cle-transport" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "Dossier lu : oui."
 
       - name: Tester les clés API autorisées avant toute dépense (ordre de la liste)
@@ -321,6 +325,11 @@ jobs:
           claude_bin="$(command -v claude)" || { echo "::error::claude introuvable."; exit 1; }
           PATH_AGENT="$PATH"
           export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+          # Même raison pour le dossier personnel : jq charge ~/.jq (inscriptible par l'agent) et peut y
+          # redéfinir un filtre qui lit $ENV (clés des autres comptes) puis l'affiche dans le journal public.
+          # Après l'agent, CETTE étape n'a pas de dossier personnel ; l'agent garde le sien.
+          HOME_AGENT="$HOME"
+          export HOME=/nonexistent
           empreinte() { find "$OUTILS_DIR" -xdev \( -type f -o -type l \) -print0 | LC_ALL=C sort -z | xargs -0r sha256sum | sha256sum; }
           empreinte_avant="$(empreinte)"
           ps -u "$(id -u)" -o pid= | tr -d ' ' | sort -u > "$RUNNER_TEMP/pid-avant"
@@ -356,7 +365,7 @@ jobs:
               break
             fi
             echo "Passage sur le compte $X."
-            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u SEO_EQUIPE_JETON -u PLAFOND_PASSAGE_USD -u PLAFOND_MENSUEL_USD -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT PATH="$PATH_AGENT" \
+            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u SEO_EQUIPE_JETON -u PLAFOND_PASSAGE_USD -u PLAFOND_MENSUEL_USD -u GH_TOKEN -u GITHUB_TOKEN -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT PATH="$PATH_AGENT" HOME="$HOME_AGENT" \
               timeout 6000 "$claude_bin" -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Ton dossier de passage (résumé) est DÉJÀ lu : il est dans le fichier $DOSSIER_FICHIER (ne le recopie jamais dans le dépôt ni dans une PR, ne cherche pas la route du dossier). Écris ton rapport (objet JSON) dans le fichier $RAPPORT_FICHIER : le workflow le poste, tu n'as aucun jeton. Tu n'as aucun identifiant ni accès réseau à GitHub : commits locaux seulement, ne pousse pas (ni branche ni PR). Travaille sur au plus 3 branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Une étape du workflow poussera ensuite chaque branche dont TOUS les fichiers sont autorisés par scripts/seo-equipe/chemins-autorises.txt ; une branche qui touche un seul autre chemin n'est pas poussée. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (déjà récupérées dans origin/seo-equipe/*, un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
               --model claude-opus-5-5 --max-turns "$TOURS_CHEF" --max-budget-usd "$reste" \
               --settings "$REGLAGES_FICHIER" \
@@ -368,8 +377,10 @@ jobs:
             cout="$(jq -r '[.[] | select(.type=="result") | .total_cost_usd // 0] | add // 0' "$f" 2>/dev/null || echo 0)"
             [[ "$cout" =~ ^[0-9]+(\.[0-9]+)?$ ]] || cout=0
             depense="$(awk -v a="$depense" -v b="$cout" 'BEGIN{printf "%.4f", a+b}')"
-            # Nombres seulement : le texte de la réponse n'est JAMAIS affiché.
-            jq -r '.[] | select(.type=="result") | "Résumé : \(.subtype // "?" | tostring | .[0:40]), erreur=\(.is_error), tours=\(.num_turns // 0)"' "$f" 2>/dev/null || true
+            # Valeurs fermées seulement, le texte de la réponse n'est JAMAIS affiché : le fichier est inscriptible par l'agent
+            # (journal PUBLIC) : sous-type dans une liste fermée, booléen, entier borné, dernier résultat seul.
+            jq -r '[.[] | select(.type=="result")] | last // empty
+              | "Résumé : \(if IN(.subtype; "success", "error_max_turns", "error_during_execution", "error_max_budget_usd") then .subtype else "autre" end), erreur=\(.is_error == true), tours=\(.num_turns | if type == "number" and . >= 0 and . <= 999 then floor else -1 end)"' "$f" 2>/dev/null || true
             if jq -e 'any(.[]; .type == "result" and .is_error == false)' "$f" >/dev/null 2>&1; then reussi=oui; break; fi
             if jq -e 'any(.[]; .type == "result" and .is_error == true and ((.result // "") | test("credit balance|usage limit|spend limit"; "i")))' "$f" >/dev/null 2>&1; then
               if [ $((i + 1)) -ge "$nb" ]; then
@@ -379,8 +390,9 @@ jobs:
               fi
               continue
             fi
-            # Diagnostic borné : une ligne, 200 caractères, clés déjà masquées par add-mask.
-            echo "Diagnostic d'échec (compte $X) : $(head -c 200 "$RUNNER_TEMP/err.txt" 2>/dev/null | tr '\n\r' '  ')"
+            # err.txt est inscriptible par l'agent : son CONTENU n'est jamais affiché (une clé encodée passerait
+            # add-mask et finirait dans le journal public). Seule sa taille l'est.
+            echo "Diagnostic d'échec (compte $X) : $(wc -c 2>/dev/null < "$RUNNER_TEMP/err.txt" || echo 0) octet(s) sur la sortie d'erreur (contenu non affiché)."
             break
           done
           rm -f "$RUNNER_TEMP/err.txt"
@@ -397,17 +409,27 @@ jobs:
         if: always() && steps.passage.outcome != 'skipped' && steps.cles.outputs.etat == 'ok'
         env:
           RAPPORT_FICHIER: ${{ runner.temp }}/rapport.json
+          EMPREINTE_CLE: ${{ steps.dossier.outputs.empreinte_cle }}
         run: |
-          export PATH=/usr/sbin:/usr/bin:/sbin:/bin GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+          export PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/nonexistent GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
           cle="$RUNNER_TEMP/cle-transport"
           chiffrer() { openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -md sha256 -salt -pass file:"$cle" -base64 -A; }
+          # Le paquet est lu par « apres » et « pousser » dans UNE variable d'environnement : Linux refuse de lancer
+          # un processus dont une variable dépasse 128 Kio (E2BIG). Au-delà de 120 000 caractères, rien ne part.
+          borner() { local p; p="$(chiffrer)" || return 1; [ "${#p}" -le 120000 ] || return 1; printf '%s' "$p"; }
           rm -f "$RUNNER_TEMP/dossier-resume.json"
           if [ -L "$cle" ] || [ ! -f "$cle" ]; then echo "::error::Clé de transport absente : rien à transmettre."; exit 1; fi
+          # Clé remplacée par l'agent (valeur qu'il connaît, donc publiable) : rien ne part.
+          if ! [[ "$EMPREINTE_CLE" =~ ^[0-9a-f]{64}$ ]] || [ "$(sha256sum < "$cle" | cut -d' ' -f1)" != "$EMPREINTE_CLE" ]; then
+            rm -f "$cle"; echo "::error::Clé de transport modifiée pendant le passage : rien n'est transmis."; exit 1
+          fi
           # 1. Rapport (copié seulement si fichier régulier, borné) et coût, contrôlés de nouveau par « apres ».
           dp="$RUNNER_TEMP/passage-a-chiffrer"; rm -rf "$dp"; mkdir -p "$dp"; : > "$dp/rapport.json"
           if [ -f "$RAPPORT_FICHIER" ] && [ ! -L "$RAPPORT_FICHIER" ]; then head -c 200001 "$RAPPORT_FICHIER" > "$dp/rapport.json"; fi
           head -c 40 "$RUNNER_TEMP/cout-passage" > "$dp/cout-passage" 2>/dev/null || : > "$dp/cout-passage"
-          paquet="$(tar -czf - -C "$dp" rapport.json cout-passage | chiffrer)"
+          if ! paquet="$(tar -czf - -C "$dp" rapport.json cout-passage | borner)"; then
+            rm -rf "$dp" "$RAPPORT_FICHIER" "$cle"; echo "::error::Paquet du passage trop gros une fois chiffré : rien n'est transmis."; exit 1
+          fi
           rm -rf "$dp" "$RAPPORT_FICHIER"
           echo "paquet_passage=$paquet" >> "$GITHUB_OUTPUT"
           # 2. Branches seo-equipe/* (paquet git), relues par le job « pousser ».
@@ -422,11 +444,11 @@ jobs:
           if ! git -C "$nu" bundle create "$sortie/branches.bundle" "${refs[@]}" ^refs/heads/main >/dev/null 2>&1; then
             echo "Aucun commit nouveau sur les branches seo-equipe/* : rien à pousser."; rm -f "$cle"; exit 0
           fi
-          # Une sortie de job est bornée (1 Mo pour tout le job) : au-delà, rien n'est poussé.
-          if [ "$(wc -c < "$sortie/branches.bundle")" -gt 450000 ]; then
-            rm -f "$cle"; echo "::error::Paquet des branches trop gros (plus de 450 Ko) : aucune poussée."; exit 1
+          # Borne de borner() (variable d'environnement de « pousser ») : au-delà, rien n'est poussé.
+          if ! pb="$(borner < "$sortie/branches.bundle")"; then
+            rm -rf "$nu" "$sortie" "$cle"; echo "::error::Paquet des branches trop gros une fois chiffré (environ 90 Ko au plus) : aucune poussée."; exit 1
           fi
-          echo "paquet_branches=$(chiffrer < "$sortie/branches.bundle")" >> "$GITHUB_OUTPUT"
+          echo "paquet_branches=$pb" >> "$GITHUB_OUTPUT"
           rm -rf "$nu" "$sortie" "$cle"
           echo "a_pousser=true" >> "$GITHUB_OUTPUT"
           echo "Branches candidates à la poussée : $nb (contrôlées par le job « pousser »)."
