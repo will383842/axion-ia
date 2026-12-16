@@ -344,8 +344,10 @@ function routeExiste(dir: string, segments: string[], parent = ""): boolean {
 function resoudre(url: string): boolean {
   const chemin = url.split(/[?#]/)[0]!;
   // Fichiers servis à la racine (plan du site) : `app/sitemap.xml/route.ts` ou `app/sitemap.ts`.
-  if (chemin === "/sitemap.xml") {
-    return existsSync(path.join(APP, "sitemap.ts")) || routeExiste(APP, ["sitemap.xml"]);
+  if (chemin === "/sitemap-index.xml") {
+    return (
+      existsSync(path.join(APP, "sitemap-index.xml")) || routeExiste(APP, ["sitemap-index.xml"])
+    );
   }
   const segments = chemin.split("/").filter(Boolean);
   if (segments[0] === "fr") return routeExiste(path.join(APP, "[locale]"), segments.slice(1));
@@ -380,10 +382,28 @@ describe("chaque lien mène à une route qui existe", () => {
   });
 
   it("🔴 aucun lien du registre ne pointe vers une adresse qui redirige (sources de redirection interdites)", () => {
-    const INTERDITES = ["/espace-formateur", "/"];
+    const tout = readFileSync("next.config.ts", "utf8");
+    const debut = tout.indexOf("async redirects()");
+    const config = tout.slice(
+      debut,
+      tout.indexOf("async headers()", debut) > 0
+        ? tout.indexOf("async headers()", debut)
+        : undefined,
+    );
+    expect(debut).toBeGreaterThan(0);
+    const sources = [...config.matchAll(/source:\s*"(\/[^"]*)"/g)].map((m) => m[1]!);
+    // Sources de redirection connues et sûres à relire : celles qui sont exactes (sans motif) et permanentes.
+    const INTERDITES = [
+      "/espace-formateur",
+      "/",
+      ...sources.filter((x) => !/[:*(]/.test(x) && !x.startsWith("/_next")),
+    ];
     const fautifs = tousLesLiens()
-      .filter((l) => typeof l.href === "string" && INTERDITES.includes(l.href))
-      .map((l) => `${l.id} → ${l.href}`);
+      .flatMap((l) =>
+        [l.href, l.repli].filter((h): h is string => typeof h === "string").map((h) => [l.id, h]),
+      )
+      .filter(([, h]) => INTERDITES.includes(h!))
+      .map(([id, h]) => `${id} → ${h}`);
     expect(fautifs).toEqual([]);
     const formateur = tousLesLiens().find((l) => l.id === "esp_form");
     expect(formateur?.href).toBe("/espace-formateur/connexion");
@@ -392,13 +412,13 @@ describe("chaque lien mène à une route qui existe", () => {
 
   it("« Plan du site » : tant que la page HTML n'existe pas, le pied mène au plan XML, jamais à un 404", () => {
     const plan = LEGAL.find((l) => l.id === "plan")!;
-    expect(plan.repli).toBe("/sitemap.xml");
+    expect(plan.repli).toBe("/sitemap-index.xml");
     const existe = resoudre(`/fr${plan.href}`);
     const lien = [...analyser(pied).querySelectorAll(".pd-legal a")].find((a) =>
       a.textContent?.includes("Plan du site"),
     );
     // Si la page est créée un jour, le registre doit perdre son `repli` (et le pied pointer vers elle).
-    expect(lien?.getAttribute("href")).toBe(existe ? `/fr${plan.href}` : "/sitemap.xml");
+    expect(lien?.getAttribute("href")).toBe(existe ? `/fr${plan.href}` : "/sitemap-index.xml");
     expect(Boolean(plan.repli)).toBe(!existe);
   });
 

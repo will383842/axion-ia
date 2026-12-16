@@ -13,7 +13,7 @@
  *  - Les interrupteurs (`avis`, `cas`) ne sont PAS décidés ici : le composant qui rend la liste les lit
  *    (`avisPublies()`, `CAS_CONCRETS_AFFICHES`) et retire l'entrée quand ils sont éteints.
  *  - Les liens vers des pages « à créer » portent un `repli` : tant que la page n'existe pas, le lien
- *    pointe vers le repli (ex. « Plan du site » → `/sitemap.xml`).
+ *    pointe vers le repli (ex. « Plan du site » → `/sitemap-index.xml`).
  *  - Qualiopi : volontairement ABSENT (Guide de conviction, ligne rouge 12). CodeTrendy : supprimé.
  */
 import { ROUTES } from "@/lib/routes";
@@ -388,7 +388,7 @@ export const LEGAL: readonly LienNav[] = [
     href: "/plan-du-site",
     fr: "Plan du site",
     en: "Site map",
-    repli: "/sitemap.xml",
+    repli: "/sitemap-index.xml",
   },
 ];
 

@@ -290,7 +290,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const messages = await getMessages();
   // Refonte 2027 : aperçu admin seulement (draftMode + session). Sans cookie d'aperçu : faux, page statique.
   const apercuRefonte = await lireApercu();
-  // Chargés SEULEMENT si on les rend : interrupteur éteint et sans aperçu, ni leur JS ni leur CSS n'entrent dans la page.
+  // Importés seulement si on les rend : le CSS (fichier statique lié au rendu) n'est donc jamais chargé interrupteur éteint.
+  // Le JS, lui, reste dans le chunk du layout (~1 Ko gzip) : Next ne scinde pas les composants client d'un composant
+  // serveur importé dynamiquement (mesuré, `next/dynamic` n'y change rien non plus).
   const nouvelEntete = (REFONTE.header as ChoixRefonte) === "nouvelle" || apercuRefonte;
   const nouveauPied = (REFONTE.footer as ChoixRefonte) === "nouvelle" || apercuRefonte;
   const HeaderV2027 = nouvelEntete

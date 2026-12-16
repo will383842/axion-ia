@@ -51,7 +51,7 @@ describe("interrupteur de la refonte", () => {
     expect(src).toMatch(/HeaderV2027\s*\?\s*\(?\s*<HeaderV2027 \/>\s*\)?\s*:\s*\(?\s*<Header \/>/);
     expect(src).toMatch(/FooterV2027\s*\?\s*\(?\s*<FooterV2027 \/>\s*\)?\s*:\s*\(?\s*<Footer \/>/);
     expect(src).toContain("await lireApercu()");
-    // 🔴 Rien de nouveau pour le visiteur : aucun import STATIQUE des composants v2027 dans la mise en page.
+    // 🔴 Aucun CSS nouveau pour le visiteur : aucun import STATIQUE des composants v2027 dans la mise en page.
     expect(src).not.toMatch(/^import .*nav\/v2027/m);
     expect(src).toContain('await import("@/components/nav/v2027/HeaderV2027")');
     expect(src).toContain('await import("@/components/nav/v2027/FooterV2027")');
