@@ -49,7 +49,7 @@ describe("fin du trio « ressaisies, devis, comptes rendus » (16/12/2026)", () 
     expect(source).not.toContain("Ressaisies entre services");
   });
 
-  it("« prix unique » est retiré de la page Journée IA (reprise de #3668)", () => {
+  it("« prix unique » est retiré de la page Journée IA (reprise de la PR 3668)", () => {
     const source = readFileSync(join(RACINE, CONTENU_JOURNEE), "utf8");
     expect(source).not.toMatch(/prix unique/i);
   });
