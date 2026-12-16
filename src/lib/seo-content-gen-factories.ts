@@ -49,10 +49,10 @@ export function buildPersonManonJsonLd(
       `buildPersonManonJsonLd called with non-manon slug '${profile.slug}' — guard v2.1`,
     );
   }
-  const caption = profile.photoAlt ?? `${profile.displayName} — portrait éditorial Axion-IA`;
+  const caption = profile.photoAlt ?? `${profile.displayName} — portrait éditorial Axion-IA.com`;
   const description =
     profile.personaDisclaimer ??
-    `${profile.displayName} est la plume éditoriale d'Axion-IA. Personnage éditorial fictif.`;
+    `${profile.displayName} est la plume éditoriale d'Axion-IA.com. Personnage éditorial fictif.`;
   return {
     "@context": "https://schema.org",
     // V1-18 : auteur IA = Organization, jamais Person. L'@id garde son ancre `#person`
@@ -75,7 +75,7 @@ export function buildPersonManonJsonLd(
     // `disambiguatingDescription` est lu par les crawlers AEO/GEO 2026 +
     // sert de bandeau Speakable potentiel.
     disambiguatingDescription:
-      "Personnage éditorial fictif d'Axion-IA ; contenus rédigés avec l'aide de l'IA.",
+      "Personnage éditorial fictif d'Axion-IA.com ; contenus rédigés avec l'aide de l'IA.",
     knowsAbout: profile.knowsAbout,
     knowsLanguage: ["fr-FR"],
     parentOrganization: { "@id": `${SITE_URL}/#organization` },
@@ -187,18 +187,18 @@ function buildArticleBase(
     // P0 SEO 2026-06-16 — rattache l'article à son hub (Blog/actualités) : signal
     // de collection (Google AI Overviews + AEO citabilité). News → CollectionPage
     // « Actualités IA » relié à l'@id réel du hub (`#collection`, cf. hub JSON-LD),
-    // au lieu d'un nœud Blog générique nommé « Axion-IA » (audit SEO 2026-07-03).
+    // au lieu d'un nœud Blog générique nommé « Axion-IA.com » (audit SEO 2026-07-03).
     isPartOf:
       type === "NewsArticle"
         ? {
             "@type": "CollectionPage",
             "@id": `${SITE_URL}/${input.locale}/${segment}#collection`,
-            name: "Actualités IA — Axion-IA",
+            name: "Actualités IA — Axion-IA.com",
           }
         : {
             "@type": "Blog",
             "@id": `${SITE_URL}/${input.locale}/${segment}#blog`,
-            name: "Axion-IA",
+            name: "Axion-IA.com",
           },
     // P0 SEO 2026-06-16 — abstract = résumé concis (snippet Perplexity / Claude.ai).
     ...(input.description ? { abstract: input.description } : {}),

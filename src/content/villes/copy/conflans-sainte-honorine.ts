@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
   pitchFr:
-    "Conflans-Sainte-Honorine, capitale historique de la batellerie à la confluence de la Seine et de l'Oise, vit du transport fluvial, du commerce et des services de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME du nord des Yvelines pour automatiser sans recruter.",
+    "Conflans-Sainte-Honorine, capitale historique de la batellerie à la confluence de la Seine et de l'Oise, vit du transport fluvial, du commerce et des services de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME du nord des Yvelines pour automatiser sans recruter.",
   pitchEn:
-    "Conflans-Sainte-Honorine, capitale historique de la batellerie à la confluence de la Seine et de l'Oise, vit du transport fluvial, du commerce et des services de proximité. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME du nord des Yvelines pour automatiser sans recruter.",
+    "Conflans-Sainte-Honorine, capitale historique de la batellerie à la confluence de la Seine et de l'Oise, vit du transport fluvial, du commerce et des services de proximité. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME du nord des Yvelines pour automatiser sans recruter.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Conflans-Sainte-Honorine (78) et dans le nord des Yvelines. Nous accompagnons en priorité les TPE puis les PME : bateliers et acteurs du transport fluvial, artisans du BTP, commerces, professions libérales et PME de services. Audit, interventions et implémentation pour automatiser devis, relances et gestion administrative, avec des livrables documentés et sans dépendance technique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Conflans-Sainte-Honorine (78) et dans le nord des Yvelines. Nous accompagnons en priorité les TPE puis les PME : bateliers et acteurs du transport fluvial, artisans du BTP, commerces, professions libérales et PME de services. Audit, interventions et implémentation pour automatiser devis, relances et gestion administrative, avec des livrables documentés et sans dépendance technique imposée.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Conflans-Sainte-Honorine (78) et dans le nord des Yvelines. Nous accompagnons en priorité les TPE puis les PME : bateliers et acteurs du transport fluvial, artisans du BTP, commerces, professions libérales et PME de services. Audit, interventions et implémentation pour automatiser devis, relances et gestion administrative, avec des livrables documentés et sans dépendance technique imposée.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Conflans-Sainte-Honorine (78) et dans le nord des Yvelines. Nous accompagnons en priorité les TPE puis les PME : bateliers et acteurs du transport fluvial, artisans du BTP, commerces, professions libérales et PME de services. Audit, interventions et implémentation pour automatiser devis, relances et gestion administrative, avec des livrables documentés et sans dépendance technique imposée.",
   seoHook: "fluvial, BTP & commerce",
   ecosystemFr:
-    "Conflans-Sainte-Honorine est la capitale de la batellerie française, à la confluence de la Seine et de l'Oise. Le port fluvial, le musée de la Batellerie et la présence historique des familles de mariniers ont façonné une identité liée au transport fluvial de marchandises. Autour de ce socle gravitent des TPE et PME du BTP, du commerce, de l'artisanat et des services, ainsi que la zone d'activités des Boutries. Bien reliée à Paris et à la confluence logistique de la Seine, la commune accueille des entreprises de proximité. Axion-IA y déploie des chantiers IA calibrés pour des TPE et petites PME.",
+    "Conflans-Sainte-Honorine est la capitale de la batellerie française, à la confluence de la Seine et de l'Oise. Le port fluvial, le musée de la Batellerie et la présence historique des familles de mariniers ont façonné une identité liée au transport fluvial de marchandises. Autour de ce socle gravitent des TPE et PME du BTP, du commerce, de l'artisanat et des services, ainsi que la zone d'activités des Boutries. Bien reliée à Paris et à la confluence logistique de la Seine, la commune accueille des entreprises de proximité. Axion-IA.com y déploie des chantiers IA calibrés pour des TPE et petites PME.",
   ecosystemEn:
-    "Conflans-Sainte-Honorine est la capitale de la batellerie française, à la confluence de la Seine et de l'Oise. Le port fluvial, le musée de la Batellerie et la présence historique des familles de mariniers ont façonné une identité liée au transport fluvial de marchandises. Autour de ce socle gravitent des TPE et PME du BTP, du commerce, de l'artisanat et des services, ainsi que la zone d'activités des Boutries. Bien reliée à Paris et à la confluence logistique de la Seine, la commune accueille des entreprises de proximité. Axion-IA y déploie des chantiers IA calibrés pour des TPE et petites PME.",
+    "Conflans-Sainte-Honorine est la capitale de la batellerie française, à la confluence de la Seine et de l'Oise. Le port fluvial, le musée de la Batellerie et la présence historique des familles de mariniers ont façonné une identité liée au transport fluvial de marchandises. Autour de ce socle gravitent des TPE et PME du BTP, du commerce, de l'artisanat et des services, ainsi que la zone d'activités des Boutries. Bien reliée à Paris et à la confluence logistique de la Seine, la commune accueille des entreprises de proximité. Axion-IA.com y déploie des chantiers IA calibrés pour des TPE et petites PME.",
   distancesFr:
     "RER A et Transilien (gare de Conflans-Fin-d'Oise et Conflans-Sainte-Honorine) vers Paris-Saint-Lazare en environ 35 min. Cergy-Pontoise à 10 min, Poissy à 15 min. Aéroport de Paris-Charles-de-Gaulle à 45 min. Confluence Seine-Oise et port fluvial au cœur de la ville.",
   distancesEn:
@@ -53,7 +53,7 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Conflans-Sainte-Honorine n'est pas qu'une ville-dortoir du nord des Yvelines : c'est la capitale historique de la batellerie à la confluence Seine-Oise, et un pôle d'activité en pleine recomposition autour du parc Urban Valley des Boutries — l'ancienne friche Thalès réhabilitée par Atland, qui accueille des enseignes comme Aubade, Ratheau, PPG/Seigneurie ou Howdens, avec un objectif de 700 à 800 emplois. À cela s'ajoutent une société d'ingénierie de benchmarking automobile comme A2MAC1 rue de l'Hautil et le futur port multimodal PSMO d'HAROPA dédié aux matériaux du Grand Paris. Axion-IA conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces commerces, négoces de matériaux, artisans du BTP et acteurs du fluvial — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "Conflans-Sainte-Honorine n'est pas qu'une ville-dortoir du nord des Yvelines : c'est la capitale historique de la batellerie à la confluence Seine-Oise, et un pôle d'activité en pleine recomposition autour du parc Urban Valley des Boutries — l'ancienne friche Thalès réhabilitée par Atland, qui accueille des enseignes comme Aubade, Ratheau, PPG/Seigneurie ou Howdens, avec un objectif de 700 à 800 emplois. À cela s'ajoutent une société d'ingénierie de benchmarking automobile comme A2MAC1 rue de l'Hautil et le futur port multimodal PSMO d'HAROPA dédié aux matériaux du Grand Paris. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces commerces, négoces de matériaux, artisans du BTP et acteurs du fluvial — code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Le parc Urban Valley / ZA des Boutries concentre du négoce de matériaux et d'équipement (Aubade et son show-room sanitaire de ~800 m², Howdens Cuisines, PPG/Seigneurie, Tygroo Pneus) : autant de commerces B2B/B2C pour qui un site e-commerce multi-CMS avec configurateur, catalogue produit et prise de rendez-vous show-room change directement le chiffre d'affaires.",
           "Le tissu BTP et artisanal local (location de matériel TP, maçonnerie, rénovation, menuiserie, réparation auto) a besoin de vitrines mobile-first avec devis en ligne et relance automatisée — pas de plaquette statique, mais un site qui qualifie et convertit les demandes du bassin Conflans-Cergy-Poissy.",
@@ -84,7 +84,7 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
           {
             step: "Autonomie",
             detail:
-              "Formation de vos équipes à l'administration du site ou de la plateforme, runbook remis, accès et noms de domaine à votre nom. Vous restez maître de votre outil : reprise en interne ou par tout prestataire des Yvelines possible, sans dépendance contractuelle à Axion-IA.",
+              "Formation de vos équipes à l'administration du site ou de la plateforme, runbook remis, accès et noms de domaine à votre nom. Vous restez maître de votre outil : reprise en interne ou par tout prestataire des Yvelines possible, sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
           "Devis remis à partir de 24 à 48 h selon la complexité, après un cadrage sur place à Conflans-Sainte-Honorine ou en visio. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA sous le même toit. Hébergement dans l'Union européenne, conformité RGPD et AI Act intégrées dès la conception. Code, accès et noms de domaine restent à votre nom : aucun verrou éditeur, reprise en interne ou par tout prestataire des Yvelines possible. Performance Web Vitals tenue (chargement rapide, mise en page stable) et SEO local du nord des Yvelines travaillé dès la conception.",
       },
       en: {
-        hero: "Conflans-Sainte-Honorine is more than a commuter town in the northern Yvelines: it is the historic capital of French river transport (batellerie) at the Seine-Oise confluence, and a reshaping business hub around the Urban Valley park in the Boutries district — the former Thalès brownfield redeveloped by Atland, now home to brands such as Aubade, Ratheau, PPG/Seigneurie and Howdens, with a target of 700 to 800 jobs. Add an automotive benchmarking engineering firm like A2MAC1 on Rue de l'Hautil and the upcoming HAROPA multimodal port PSMO dedicated to Grand Paris construction materials. Axion-IA designs AI-augmented websites and SaaS platforms here for these retailers, building-materials traders, construction trades and river-logistics players — custom code, EU hosting, GDPR-compliant, no vendor lock-in.",
+        hero: "Conflans-Sainte-Honorine is more than a commuter town in the northern Yvelines: it is the historic capital of French river transport (batellerie) at the Seine-Oise confluence, and a reshaping business hub around the Urban Valley park in the Boutries district — the former Thalès brownfield redeveloped by Atland, now home to brands such as Aubade, Ratheau, PPG/Seigneurie and Howdens, with a target of 700 to 800 jobs. Add an automotive benchmarking engineering firm like A2MAC1 on Rue de l'Hautil and the upcoming HAROPA multimodal port PSMO dedicated to Grand Paris construction materials. Axion-IA.com designs AI-augmented websites and SaaS platforms here for these retailers, building-materials traders, construction trades and river-logistics players — custom code, EU hosting, GDPR-compliant, no vendor lock-in.",
         whyHere: [
           "The Urban Valley park / Boutries zone concentrates building-materials and equipment trade (Aubade with its ~800 m² bathroom show-room, Howdens kitchens, PPG/Seigneurie, Tygroo tyres): all B2B/B2C retailers for whom a multi-CMS e-commerce site with configurator, product catalogue and show-room booking directly moves revenue.",
           "The local construction and craft fabric (civil-works equipment hire, masonry, renovation, joinery, auto repair) needs mobile-first sites with online quotes and automated follow-up — not a static brochure, but a site that qualifies and converts leads across the Conflans-Cergy-Poissy area.",
@@ -170,7 +170,7 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
           {
             step: "Autonomy",
             detail:
-              "Training your teams to administer the site or platform, runbook delivered, access and domain names in your name. You stay in control of your tool: in-house takeover or by any Yvelines provider is possible, with no contractual dependency on Axion-IA.",
+              "Training your teams to administer the site or platform, runbook delivered, access and domain names in your name. You stay in control of your tool: in-house takeover or by any Yvelines provider is possible, with no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -229,8 +229,8 @@ export const CONFLANS_SAINTE_HONORINE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Conflans-Sainte-Honorine ?",
-      a: "Oui. Axion-IA se déplace à Conflans-Sainte-Honorine et dans le nord des Yvelines (Andrésy, Maurecourt, Achères, Poissy). Nos consultants interviennent sur site, y compris dans la zone des Boutries, ou en visio.",
+      q: "Axion-IA.com intervient-il à Conflans-Sainte-Honorine ?",
+      a: "Oui. Axion-IA.com se déplace à Conflans-Sainte-Honorine et dans le nord des Yvelines (Andrésy, Maurecourt, Achères, Poissy). Nos consultants interviennent sur site, y compris dans la zone des Boutries, ou en visio.",
     },
     {
       q: "Accompagnez-vous les acteurs du transport fluvial ?",

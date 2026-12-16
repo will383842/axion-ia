@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const QUIMPERLE_COPY: VilleCopy = {
   pitchFr:
-    "Quimperlé (29), cité finistérienne au confluent de l'Ellé et de l'Isole, est connue pour son abbaye Sainte-Croix et son héritage papetier industriel. Tissu TPE artisans, PME agroalimentaires et papetières, commerces centre-ville, services et tourisme. Axion-IA collabore avec toutes les structures locales du Pays de Quimperlé et du sud Finistère.",
+    "Quimperlé (29), cité finistérienne au confluent de l'Ellé et de l'Isole, est connue pour son abbaye Sainte-Croix et son héritage papetier industriel. Tissu TPE artisans, PME agroalimentaires et papetières, commerces centre-ville, services et tourisme. Axion-IA.com collabore avec toutes les structures locales du Pays de Quimperlé et du sud Finistère.",
   pitchEn:
-    "Quimperlé (29), cité finistérienne au confluent de l'Ellé et de l'Isole, est connue pour son abbaye Sainte-Croix et son héritage papetier industriel. Tissu TPE artisans, PME agroalimentaires et papetières, commerces centre-ville, services et tourisme. Axion-IA collabore avec toutes les structures locales du Pays de Quimperlé et du sud Finistère.",
+    "Quimperlé (29), cité finistérienne au confluent de l'Ellé et de l'Isole, est connue pour son abbaye Sainte-Croix et son héritage papetier industriel. Tissu TPE artisans, PME agroalimentaires et papetières, commerces centre-ville, services et tourisme. Axion-IA.com collabore avec toutes les structures locales du Pays de Quimperlé et du sud Finistère.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quimperlé (29). Nous accompagnons tous types d'activités : TPE artisans et commerçants centre-ville, PME agroalimentaires et papetières, indépendants, professions libérales, acteurs du tourisme et services aux entreprises du Pays de Quimperlé et du sud Finistère.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quimperlé (29). Nous accompagnons tous types d'activités : TPE artisans et commerçants centre-ville, PME agroalimentaires et papetières, indépendants, professions libérales, acteurs du tourisme et services aux entreprises du Pays de Quimperlé et du sud Finistère.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quimperlé (29). Nous accompagnons tous types d'activités : TPE artisans et commerçants centre-ville, PME agroalimentaires et papetières, indépendants, professions libérales, acteurs du tourisme et services aux entreprises du Pays de Quimperlé et du sud Finistère.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quimperlé (29). Nous accompagnons tous types d'activités : TPE artisans et commerçants centre-ville, PME agroalimentaires et papetières, indépendants, professions libérales, acteurs du tourisme et services aux entreprises du Pays de Quimperlé et du sud Finistère.",
   seoHook: "agroalimentaire breton & industrie papetière",
   ecosystemFr:
     "Quimperlé (12 469 hab) est le pôle économique du sud Finistère, au confluent de l'Ellé et de l'Isole formant la Laïta. Héritage industriel papetier (anciens moulins à papier reconvertis), tissu PME agroalimentaires bretonnes, TPE artisans BTP, commerces de centre-ville historique et tourisme patrimonial (abbaye Sainte-Croix romane). Communauté d'agglomération Quimperlé Communauté (~57 000 hab).",
@@ -48,8 +48,8 @@ export const QUIMPERLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Quimperlé et dans le sud Finistère ?",
-      a: "Oui, Axion-IA intervient à Quimperlé et tout le Pays de Quimperlé (Moëlan-sur-Mer, Riec-sur-Bélon, Clohars-Carnoët, Bannalec, Scaër). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Quimperlé et dans le sud Finistère ?",
+      a: "Oui, Axion-IA.com intervient à Quimperlé et tout le Pays de Quimperlé (Moëlan-sur-Mer, Riec-sur-Bélon, Clohars-Carnoët, Bannalec, Scaër). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires bretonnes du sud Finistère ?",

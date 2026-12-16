@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MENDE_COPY: VilleCopy = {
   pitchFr:
-    "Mende (48), préfecture de la Lozère, plus petite préfecture de France métropolitaine. Cathédrale Notre-Dame-et-Saint-Privat, terre du Gévaudan. Tissu TPE artisans, PME agroalimentaires, commerces de proximité, tourisme nature et patrimoine, professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Mende (48), préfecture de la Lozère, plus petite préfecture de France métropolitaine. Cathédrale Notre-Dame-et-Saint-Privat, terre du Gévaudan. Tissu TPE artisans, PME agroalimentaires, commerces de proximité, tourisme nature et patrimoine, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Mende (48), préfecture de la Lozère, plus petite préfecture de France métropolitaine. Cathédrale Notre-Dame-et-Saint-Privat, terre du Gévaudan. Tissu TPE artisans, PME agroalimentaires, commerces de proximité, tourisme nature et patrimoine, professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Mende (48), préfecture de la Lozère, plus petite préfecture de France métropolitaine. Cathédrale Notre-Dame-et-Saint-Privat, terre du Gévaudan. Tissu TPE artisans, PME agroalimentaires, commerces de proximité, tourisme nature et patrimoine, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mende (48). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, commerçants du centre historique, professions libérales, acteurs du tourisme nature Gévaudan, services publics et administrations locales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mende (48). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, commerçants du centre historique, professions libérales, acteurs du tourisme nature Gévaudan, services publics et administrations locales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mende (48). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, commerçants du centre historique, professions libérales, acteurs du tourisme nature Gévaudan, services publics et administrations locales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mende (48). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, commerçants du centre historique, professions libérales, acteurs du tourisme nature Gévaudan, services publics et administrations locales.",
   seoHook: "tourisme nature & agroalimentaire",
   ecosystemFr:
     "Mende est la préfecture de la Lozère, plus petite préfecture de France métropolitaine. Cathédrale Notre-Dame-et-Saint-Privat, terre historique du Gévaudan. Tissu TPE artisans, PME agroalimentaires (viande, fromage), commerces centre historique, tourisme nature (gorges du Tarn, Margeride, Aubrac), professions libérales et services administratifs.",
@@ -48,8 +48,8 @@ export const MENDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mende et en Lozère ?",
-      a: "Oui, Axion-IA intervient à Mende et dans toute la Lozère (Marvejols, Langogne, Florac-Trois-Rivières, Le Bleymard). Couverture étendue aux territoires Gévaudan, Margeride, Aubrac et gorges du Tarn.",
+      q: "Axion-IA.com intervient-il à Mende et en Lozère ?",
+      a: "Oui, Axion-IA.com intervient à Mende et dans toute la Lozère (Marvejols, Langogne, Florac-Trois-Rivières, Le Bleymard). Couverture étendue aux territoires Gévaudan, Margeride, Aubrac et gorges du Tarn.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires lozériennes ?",

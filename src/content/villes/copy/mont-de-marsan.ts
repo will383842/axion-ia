@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const MONT_DE_MARSAN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Mont-de-Marsan, préfecture des Landes (31 592 habitants), dans l'adoption d'outils d'intelligence artificielle codés sur mesure. Située au confluent de la Midouze, du Midou et de la Douze, la ville héberge la base aérienne 118, la préfecture des Landes ainsi qu'un tissu économique tourné vers le commerce, l'agriculture, l'agroalimentaire et l'administration. Notre cabinet code en custom, sans no-code, pour les dirigeants montois.",
+    "Axion-IA.com accompagne les TPE et PME de Mont-de-Marsan, préfecture des Landes (31 592 habitants), dans l'adoption d'outils d'intelligence artificielle codés sur mesure. Située au confluent de la Midouze, du Midou et de la Douze, la ville héberge la base aérienne 118, la préfecture des Landes ainsi qu'un tissu économique tourné vers le commerce, l'agriculture, l'agroalimentaire et l'administration. Notre cabinet code en custom, sans no-code, pour les dirigeants montois.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Mont-de-Marsan, préfecture des Landes (31 592 habitants), dans l'adoption d'outils d'intelligence artificielle codés sur mesure. Située au confluent de la Midouze, du Midou et de la Douze, la ville héberge la base aérienne 118, la préfecture des Landes ainsi qu'un tissu économique tourné vers le commerce, l'agriculture, l'agroalimentaire et l'administration. Notre cabinet code en custom, sans no-code, pour les dirigeants montois.",
+    "Axion-IA.com accompagne les TPE et PME de Mont-de-Marsan, préfecture des Landes (31 592 habitants), dans l'adoption d'outils d'intelligence artificielle codés sur mesure. Située au confluent de la Midouze, du Midou et de la Douze, la ville héberge la base aérienne 118, la préfecture des Landes ainsi qu'un tissu économique tourné vers le commerce, l'agriculture, l'agroalimentaire et l'administration. Notre cabinet code en custom, sans no-code, pour les dirigeants montois.",
   directAnswerFr:
-    "Axion-IA se déplace à Mont-de-Marsan (Landes, Nouvelle-Aquitaine) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Située à 130 km au sud de Bordeaux, 50 km de Dax et 80 km de Pau, la ville est structurée autour de la préfecture des Landes, de la base aérienne 118, du commerce de détail, de l'agriculture (filière bois, pin maritime) et de l'agroalimentaire. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com se déplace à Mont-de-Marsan (Landes, Nouvelle-Aquitaine) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Située à 130 km au sud de Bordeaux, 50 km de Dax et 80 km de Pau, la ville est structurée autour de la préfecture des Landes, de la base aérienne 118, du commerce de détail, de l'agriculture (filière bois, pin maritime) et de l'agroalimentaire. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA se déplace à Mont-de-Marsan (Landes, Nouvelle-Aquitaine) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Située à 130 km au sud de Bordeaux, 50 km de Dax et 80 km de Pau, la ville est structurée autour de la préfecture des Landes, de la base aérienne 118, du commerce de détail, de l'agriculture (filière bois, pin maritime) et de l'agroalimentaire. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com se déplace à Mont-de-Marsan (Landes, Nouvelle-Aquitaine) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Située à 130 km au sud de Bordeaux, 50 km de Dax et 80 km de Pau, la ville est structurée autour de la préfecture des Landes, de la base aérienne 118, du commerce de détail, de l'agriculture (filière bois, pin maritime) et de l'agroalimentaire. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
   seoHook: "administration, commerce & agroalimentaire",
   ecosystemFr:
     "Mont-de-Marsan, préfecture des Landes, est un pôle administratif et économique du sud de la Nouvelle-Aquitaine. La ville héberge la base aérienne 118 (un des principaux employeurs locaux), les services préfectoraux et un tissu de TPE/PME tournées vers le commerce, l'agroalimentaire, les activités liées à la forêt landaise (pin maritime, filière bois) et l'agriculture. Desservie par la gare de Mont-de-Marsan (TER vers Bordeaux et Dax) et par l'autoroute A65, elle est fondée historiquement au confluent du Midou et de la Douze.",
@@ -52,7 +52,7 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Mont-de-Marsan est un cas singulier : préfecture des Landes, elle abrite sur la base aérienne 118 « Colonel Rozanoff » l'ESIOC (cyberdéfense de l'armée de l'Air et de l'Espace) et le centre expert cyberprotection du CEAM, tandis que Mont-de-Marsan Agglo anime un écosystème cyber civil (Centre de ressources en Cybersécurité, challenge Mars@Hack, École Supérieure du Numérique des Landes, IUT Réseaux & Télécoms de l'UPPA). En parallèle, le territoire est un pôle agroalimentaire de premier plan avec la coopérative Maïsadour et Delpeyrat (canard gras, jambon de Bayonne, saumon fumé). Axion-IA conçoit à Mont-de-Marsan des sites web et plateformes SaaS augmentés par l'IA pour ce tissu mêlant sécurité numérique, agroalimentaire saisonnier, commerce et administration : code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Mont-de-Marsan est un cas singulier : préfecture des Landes, elle abrite sur la base aérienne 118 « Colonel Rozanoff » l'ESIOC (cyberdéfense de l'armée de l'Air et de l'Espace) et le centre expert cyberprotection du CEAM, tandis que Mont-de-Marsan Agglo anime un écosystème cyber civil (Centre de ressources en Cybersécurité, challenge Mars@Hack, École Supérieure du Numérique des Landes, IUT Réseaux & Télécoms de l'UPPA). En parallèle, le territoire est un pôle agroalimentaire de premier plan avec la coopérative Maïsadour et Delpeyrat (canard gras, jambon de Bayonne, saumon fumé). Axion-IA.com conçoit à Mont-de-Marsan des sites web et plateformes SaaS augmentés par l'IA pour ce tissu mêlant sécurité numérique, agroalimentaire saisonnier, commerce et administration : code custom, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Un territoire à culture cyber unique en France : ESIOC et centre cyberprotection du CEAM sur la BA 118, Centre de ressources en Cybersécurité de l'Agglo, Mars@Hack, École Supérieure du Numérique des Landes et IUT Réseaux & Télécoms. Nos plateformes IA y sont conçues avec un niveau d'exigence sécurité/souveraineté des données aligné sur cette sensibilité locale.",
           "Un pôle agroalimentaire canard gras et coopératif (Maïsadour et ses 160+ sites Sud-Ouest, Delpeyrat dont les effectifs quasi doublent en fin d'année) qui appelle des SaaS taillés pour la saisonnalité, la traçabilité produit et la vente directe — du back-office au e-commerce de terroir.",
@@ -131,14 +131,14 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
           },
           {
             q: "Nos données et notre code restent-ils chez nous après le projet ?",
-            a: "Toujours. Code, modèles IA, contenus et données vous appartiennent et sont hébergés dans l'UE en conformité RGPD. Vos équipes sont formées et reçoivent la documentation : vous pouvez maintenir la plateforme en interne ou avec tout prestataire des Landes ou de Nouvelle-Aquitaine, sans dépendance à Axion-IA.",
+            a: "Toujours. Code, modèles IA, contenus et données vous appartiennent et sont hébergés dans l'UE en conformité RGPD. Vos équipes sont formées et reçoivent la documentation : vous pouvez maintenir la plateforme en interne ou avec tout prestataire des Landes ou de Nouvelle-Aquitaine, sans dépendance à Axion-IA.com.",
           },
         ],
         guarantees:
           "Devis détaillé à partir de 24 à 48 h selon la complexité du projet. Engagement sur le périmètre et le calendrier fixés à la signature. Hébergement des données dans l'Union européenne par défaut et conformité RGPD by design — un point d'attention particulier sur un territoire montois où la sécurité numérique est structurante (ESIOC, CEAM, Centre de ressources en Cybersécurité). Aucun verrou éditeur : votre code, vos modèles IA et vos données restent intégralement chez vous, repris en interne ou par tout prestataire des Landes. Optimisation Web Vitals et SEO local Mont-de-Marsan inclus.",
       },
       en: {
-        hero: 'Mont-de-Marsan is a singular case: capital of the Landes département, it hosts on Air Base 118 "Colonel Rozanoff" the ESIOC (Air and Space Force cyberdefence unit) and the CEAM cyberprotection expert centre, while Mont-de-Marsan Agglo runs a civilian cyber ecosystem (Cybersecurity Resource Centre, the Mars@Hack challenge, the École Supérieure du Numérique des Landes, the UPPA\'s Networks & Telecoms IUT). In parallel, the area is a leading agri-food hub with the Maïsadour cooperative and Delpeyrat (fattened duck, Bayonne ham, smoked salmon). In Mont-de-Marsan, Axion-IA builds AI-augmented websites and SaaS platforms for this mix of digital security, seasonal agri-food, retail and public administration: custom code, EU/GDPR hosting, zero vendor lock-in.',
+        hero: 'Mont-de-Marsan is a singular case: capital of the Landes département, it hosts on Air Base 118 "Colonel Rozanoff" the ESIOC (Air and Space Force cyberdefence unit) and the CEAM cyberprotection expert centre, while Mont-de-Marsan Agglo runs a civilian cyber ecosystem (Cybersecurity Resource Centre, the Mars@Hack challenge, the École Supérieure du Numérique des Landes, the UPPA\'s Networks & Telecoms IUT). In parallel, the area is a leading agri-food hub with the Maïsadour cooperative and Delpeyrat (fattened duck, Bayonne ham, smoked salmon). In Mont-de-Marsan, Axion-IA.com builds AI-augmented websites and SaaS platforms for this mix of digital security, seasonal agri-food, retail and public administration: custom code, EU/GDPR hosting, zero vendor lock-in.',
         whyHere: [
           "A cyber culture unique in France: ESIOC and the CEAM cyberprotection centre on Air Base 118, the Agglo's Cybersecurity Resource Centre, Mars@Hack, the École Supérieure du Numérique des Landes and the Networks & Telecoms IUT. Our AI platforms here are designed with a security and data-sovereignty standard aligned with this local sensitivity.",
           "A fattened-duck and cooperative agri-food hub (Maïsadour and its 160+ South-West sites, Delpeyrat whose headcount nearly doubles at year-end) calling for SaaS built for seasonality, product traceability and direct-to-consumer sales — from back office to terroir e-commerce.",
@@ -217,7 +217,7 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
           },
           {
             q: "Do our data and code stay with us after the project?",
-            a: "Always. Code, AI models, content and data belong to you and are hosted in the EU under GDPR. Your teams are trained and receive documentation: you can maintain the platform in-house or with any provider in the Landes or Nouvelle-Aquitaine, with no dependency on Axion-IA.",
+            a: "Always. Code, AI models, content and data belong to you and are hosted in the EU under GDPR. Your teams are trained and receive documentation: you can maintain the platform in-house or with any provider in the Landes or Nouvelle-Aquitaine, with no dependency on Axion-IA.com.",
           },
         ],
         guarantees:
@@ -236,7 +236,7 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
       a: "Après un premier échange de cadrage, nous intervenons sur place à Mont-de-Marsan, comme partout en France, ou à distance.",
     },
     {
-      q: "Quels secteurs montois Axion-IA accompagne-t-il ?",
+      q: "Quels secteurs montois Axion-IA.com accompagne-t-il ?",
       a: "Nous accompagnons en priorité les TPE et PME de Mont-de-Marsan dans le commerce, l'agroalimentaire, la filière bois (pin maritime), les services et l'administration, secteurs structurants du tissu landais.",
     },
     {
@@ -244,7 +244,7 @@ export const MONT_DE_MARSAN_COPY: VilleCopy = {
       a: "Oui, nous intervenons à Saint-Pierre-du-Mont, Saint-Avit, Bretagne-de-Marsan, Campet-et-Lamolère, Mazerolles et Uchacq-et-Parentis.",
     },
     {
-      q: "Axion-IA garantit-il la conformité RGPD à Mont-de-Marsan ?",
+      q: "Axion-IA.com garantit-il la conformité RGPD à Mont-de-Marsan ?",
       a: "Oui, toutes nos solutions IA déployées à Mont-de-Marsan respectent strictement le RGPD : code custom hébergé UE, anonymisation, contrats de sous-traitance et journalisation conformes aux exigences CNIL.",
     },
   ],

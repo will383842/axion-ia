@@ -120,7 +120,7 @@ export default async function GlossaryTermPage({ params }: Props) {
     inDefinedTermSet: {
       "@type": "DefinedTermSet",
       "@id": `${urlHub}#glossaire`,
-      name: "Glossaire de l'IA en entreprise · Axion-IA",
+      name: "Glossaire de l'IA en entreprise · Axion-IA.com",
       url: urlHub,
     },
     url: urlTerme,

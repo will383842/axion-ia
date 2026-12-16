@@ -14,7 +14,7 @@ export const LIGNE_STATUT =
 /** Rattachement à l'équipe (décision de Will, 13/12/2026) : dans le HTML initial de chaque fiche. */
 export const LIGNE_EQUIPE = "Fait partie de l'équipe Axion-IA.com.";
 
-/** Présentation de la page (jamais « Axion-IA » seul) et lien de retrait : formulaire de contact du site. */
+/** Présentation de la page (jamais « Axion-IA.com » seul) et lien de retrait : formulaire de contact du site. */
 export const LIGNE_PRESENTEE = "Page présentée par Axion-IA.com.";
 export const LIBELLE_RETRAIT = "Demander la modification ou le retrait de cette page";
 

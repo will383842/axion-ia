@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINGHIN_EN_WEPPES_COPY: VilleCopy = {
   pitchFr:
-    "Sainghin-en-Weppes (59), commune des Weppes à l'ouest de Lille, entre La Bassée et Haubourdin, intégrée à la Métropole Européenne de Lille. Tissu économique : TPE et PME agricoles de la plaine des Weppes, artisanat, commerce de bourg, services aux entreprises du bassin lillois ouest, professions libérales. Axion-IA couvre les activités professionnelles du bassin des Weppes et de l'ouest lillois.",
+    "Sainghin-en-Weppes (59), commune des Weppes à l'ouest de Lille, entre La Bassée et Haubourdin, intégrée à la Métropole Européenne de Lille. Tissu économique : TPE et PME agricoles de la plaine des Weppes, artisanat, commerce de bourg, services aux entreprises du bassin lillois ouest, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin des Weppes et de l'ouest lillois.",
   pitchEn:
-    "Sainghin-en-Weppes (59), commune des Weppes à l'ouest de Lille, entre La Bassée et Haubourdin, intégrée à la Métropole Européenne de Lille. Tissu économique : TPE et PME agricoles de la plaine des Weppes, artisanat, commerce de bourg, services aux entreprises du bassin lillois ouest, professions libérales. Axion-IA couvre les activités professionnelles du bassin des Weppes et de l'ouest lillois.",
+    "Sainghin-en-Weppes (59), commune des Weppes à l'ouest de Lille, entre La Bassée et Haubourdin, intégrée à la Métropole Européenne de Lille. Tissu économique : TPE et PME agricoles de la plaine des Weppes, artisanat, commerce de bourg, services aux entreprises du bassin lillois ouest, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin des Weppes et de l'ouest lillois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainghin-en-Weppes (59). Nous accompagnons TPE et PME : exploitations agricoles et PME agroalimentaires des Weppes, artisans, commerçants, prestataires de services B2B de l'ouest lillois et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainghin-en-Weppes (59). Nous accompagnons TPE et PME : exploitations agricoles et PME agroalimentaires des Weppes, artisans, commerçants, prestataires de services B2B de l'ouest lillois et professions libérales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainghin-en-Weppes (59). Nous accompagnons TPE et PME : exploitations agricoles et PME agroalimentaires des Weppes, artisans, commerçants, prestataires de services B2B de l'ouest lillois et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainghin-en-Weppes (59). Nous accompagnons TPE et PME : exploitations agricoles et PME agroalimentaires des Weppes, artisans, commerçants, prestataires de services B2B de l'ouest lillois et professions libérales.",
   seoHook: "bassin lillois ouest",
   ecosystemFr:
     "Sainghin-en-Weppes est une commune périurbaine des Weppes, plaine agricole à l'ouest de Lille (20 min), entre La Bassée et Haubourdin. L'économie locale combine exploitations agricoles (grandes cultures céréalières, betteraves), artisanat du bâtiment, commerces de bourg, services aux entreprises irriguant l'ouest de la métropole lilloise et professions libérales. La proximité de l'A25 (Lille-Dunkerque) et des zones d'activités de La Bassée et Seclin structure les échanges économiques.",
@@ -48,8 +48,8 @@ export const SAINGHIN_EN_WEPPES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sainghin-en-Weppes et dans les Weppes ?",
-      a: "Oui, Axion-IA intervient à Sainghin-en-Weppes et dans toute la plaine des Weppes (Fournes-en-Weppes, Illies, Marquillies, La Bassée, Herlies) ainsi que l'ouest de la métropole lilloise (Haubourdin, Seclin, Wavrin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sainghin-en-Weppes et dans les Weppes ?",
+      a: "Oui, Axion-IA.com intervient à Sainghin-en-Weppes et dans toute la plaine des Weppes (Fournes-en-Weppes, Illies, Marquillies, La Bassée, Herlies) ainsi que l'ouest de la métropole lilloise (Haubourdin, Seclin, Wavrin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles et PME agroalimentaires ?",
@@ -57,7 +57,7 @@ export const SAINGHIN_EN_WEPPES_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Sainghin-en-Weppes  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME des Weppes et de l'ouest lillois, il identifie les cas d'usage IA à fort ROI pour votre activité (agriculture, agroalimentaire, artisanat, commerce, services). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME des Weppes et de l'ouest lillois, il identifie les cas d'usage IA à fort ROI pour votre activité (agriculture, agroalimentaire, artisanat, commerce, services). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour les artisans et commerçants des Weppes ?",

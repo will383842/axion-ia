@@ -42,13 +42,13 @@ export function buildBarometreJsonLd(locale: Locale) {
     creator: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: "Axion-IA.com",
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: "Axion-IA.com",
       url: SITE_URL,
     },
     isBasedOn: SOURCES.map((s) => ({ "@type": s.type, name: s.nom, url: s.url })),

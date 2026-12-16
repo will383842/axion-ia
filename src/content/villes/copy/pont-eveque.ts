@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONT_EVEQUE_COPY: VilleCopy = {
   pitchFr:
-    "Pont-Évêque (38), commune du sud-Isère adhérente à Vienne Condrieu Agglomération, est positionnée dans le bassin économique rhodanien autour de Vienne. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture (vignobles AOC proches sur rive droite). Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Pont-Évêque (38), commune du sud-Isère adhérente à Vienne Condrieu Agglomération, est positionnée dans le bassin économique rhodanien autour de Vienne. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture (vignobles AOC proches sur rive droite). Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Pont-Évêque (38), commune du sud-Isère adhérente à Vienne Condrieu Agglomération, est positionnée dans le bassin économique rhodanien autour de Vienne. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture (vignobles AOC proches sur rive droite). Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Pont-Évêque (38), commune du sud-Isère adhérente à Vienne Condrieu Agglomération, est positionnée dans le bassin économique rhodanien autour de Vienne. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture (vignobles AOC proches sur rive droite). Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Évêque (38). Nous accompagnons tous types d'activités : PME industrielles bassin rhodanien Vienne, TPE artisans BTP, commerçants, viticulteurs proximité (Côte-Rôtie, Condrieu), professions libérales et services aux entreprises de Vienne Condrieu Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Évêque (38). Nous accompagnons tous types d'activités : PME industrielles bassin rhodanien Vienne, TPE artisans BTP, commerçants, viticulteurs proximité (Côte-Rôtie, Condrieu), professions libérales et services aux entreprises de Vienne Condrieu Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Évêque (38). Nous accompagnons tous types d'activités : PME industrielles bassin rhodanien Vienne, TPE artisans BTP, commerçants, viticulteurs proximité (Côte-Rôtie, Condrieu), professions libérales et services aux entreprises de Vienne Condrieu Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pont-Évêque (38). Nous accompagnons tous types d'activités : PME industrielles bassin rhodanien Vienne, TPE artisans BTP, commerçants, viticulteurs proximité (Côte-Rôtie, Condrieu), professions libérales et services aux entreprises de Vienne Condrieu Agglomération.",
   seoHook: "agglomération vienne condrieu",
   ecosystemFr:
     "Pont-Évêque est adhérente à la communauté d'agglomération Vienne Condrieu Agglomération, autrefois située dans la province royale du Dauphiné. Position immédiate de Vienne (5 min), centre économique sud-Isère majeur. Tissu PME industrielles bassin rhodanien, TPE artisanat BTP, agriculture vallée du Rhône (proximité vignobles AOC Côte-Rôtie / Condrieu rive droite), commerces.",
@@ -48,8 +48,8 @@ export const PONT_EVEQUE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pont-Évêque et Vienne Condrieu Agglomération ?",
-      a: "Oui, Axion-IA intervient à Pont-Évêque et toute Vienne Condrieu Agglomération (Vienne, Chasse-sur-Rhône, Estrablin, Condrieu, Roussillon proche). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pont-Évêque et Vienne Condrieu Agglomération ?",
+      a: "Oui, Axion-IA.com intervient à Pont-Évêque et toute Vienne Condrieu Agglomération (Vienne, Chasse-sur-Rhône, Estrablin, Condrieu, Roussillon proche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du bassin Vienne ?",

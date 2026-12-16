@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ORCHIES_COPY: VilleCopy = {
   pitchFr:
-    "Orchies (59), bourg du Pévèle Carembault entre Lille et Douai, est la capitale historique française de la chicorée. Tissu économique ancré : agroalimentaire chicorée (filière patrimoniale), commerce de bourg, artisanat, PME agricoles et de transformation, services de proximité. Axion-IA répond aux besoins des activités professionnelles présentes du bassin de la Pévèle.",
+    "Orchies (59), bourg du Pévèle Carembault entre Lille et Douai, est la capitale historique française de la chicorée. Tissu économique ancré : agroalimentaire chicorée (filière patrimoniale), commerce de bourg, artisanat, PME agricoles et de transformation, services de proximité. Axion-IA.com répond aux besoins des activités professionnelles présentes du bassin de la Pévèle.",
   pitchEn:
-    "Orchies (59), bourg du Pévèle Carembault entre Lille et Douai, est la capitale historique française de la chicorée. Tissu économique ancré : agroalimentaire chicorée (filière patrimoniale), commerce de bourg, artisanat, PME agricoles et de transformation, services de proximité. Axion-IA répond aux besoins des activités professionnelles présentes du bassin de la Pévèle.",
+    "Orchies (59), bourg du Pévèle Carembault entre Lille et Douai, est la capitale historique française de la chicorée. Tissu économique ancré : agroalimentaire chicorée (filière patrimoniale), commerce de bourg, artisanat, PME agricoles et de transformation, services de proximité. Axion-IA.com répond aux besoins des activités professionnelles présentes du bassin de la Pévèle.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orchies (59). Nous accompagnons TPE et PME : producteurs et transformateurs agroalimentaires (filière chicorée), commerçants du bourg, artisans, PME agricoles de la Pévèle, et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orchies (59). Nous accompagnons TPE et PME : producteurs et transformateurs agroalimentaires (filière chicorée), commerçants du bourg, artisans, PME agricoles de la Pévèle, et professions libérales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orchies (59). Nous accompagnons TPE et PME : producteurs et transformateurs agroalimentaires (filière chicorée), commerçants du bourg, artisans, PME agricoles de la Pévèle, et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orchies (59). Nous accompagnons TPE et PME : producteurs et transformateurs agroalimentaires (filière chicorée), commerçants du bourg, artisans, PME agricoles de la Pévèle, et professions libérales.",
   seoHook: "bassin de la",
   ecosystemFr:
     "Orchies est le coeur économique du Pévèle Carembault, plaine agricole entre Lille (30 min) et Douai (20 min). L'agroalimentaire chicorée est l'identité industrielle historique du bourg, complétée par une PME-PMI agricole et de transformation diversifiée. Commerces de centre-bourg, artisanat local et services de proximité structurent un tissu rural-périurbain dynamique, irrigué par l'autoroute A23 et la proximité métropole lilloise.",
@@ -48,8 +48,8 @@ export const ORCHIES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Orchies et dans la Pévèle ?",
-      a: "Oui, Axion-IA intervient à Orchies et dans tout le Pévèle Carembault (Templeuve, Cysoing, Pont-à-Marcq, Mons-en-Pévèle). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Orchies et dans la Pévèle ?",
+      a: "Oui, Axion-IA.com intervient à Orchies et dans tout le Pévèle Carembault (Templeuve, Cysoing, Pont-à-Marcq, Mons-en-Pévèle). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous la filière chicorée à Orchies ?",
@@ -57,7 +57,7 @@ export const ORCHIES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Orchies  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la Pévèle, il identifie les cas d'usage IA à fort ROI pour votre activité (chicorée, agricole, transformation, commerce, artisanat). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la Pévèle, il identifie les cas d'usage IA à fort ROI pour votre activité (chicorée, agricole, transformation, commerce, artisanat). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services pour les PME agricoles et agroalimentaires de la Pévèle ?",

@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/cas-concrets/${slug}`,
-    title: `${c.title} · Axion-IA`,
+    title: `${c.title} · Axion-IA.com`,
     description: c.excerpt,
   });
 }
@@ -175,7 +175,7 @@ export default async function CaseStudyPage({ params }: Props) {
       {/* P3 QW-5 — AuthorByline E-E-A-T (KB-10). */}
       <Container className="max-w-3xl">
         <AuthorByline
-          authorName={isFr ? "Équipe Axion-IA" : "Axion-IA team"}
+          authorName={isFr ? "Équipe Axion-IA.com" : "Axion-IA.com team"}
           publishedAt={new Date("2026-05-01")}
           locale={loc}
         />

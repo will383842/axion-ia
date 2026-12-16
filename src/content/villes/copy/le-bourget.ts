@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_BOURGET_COPY: VilleCopy = {
   pitchFr:
-    "Le Bourget (93), ville emblématique de l'aéronautique française avec son musée de l'Air et de l'Espace et l'aéroport d'affaires du Bourget (salon international de l'aéronautique), abrite un tissu de TPE prestataires, PME industrielles et de services, sous-traitants aéronautiques et commerces de proximité. Axion-IA accompagne entreprises et indépendants.",
+    "Le Bourget (93), ville emblématique de l'aéronautique française avec son musée de l'Air et de l'Espace et l'aéroport d'affaires du Bourget (salon international de l'aéronautique), abrite un tissu de TPE prestataires, PME industrielles et de services, sous-traitants aéronautiques et commerces de proximité. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Le Bourget (93), ville emblématique de l'aéronautique française avec son musée de l'Air et de l'Espace et l'aéroport d'affaires du Bourget (salon international de l'aéronautique), abrite un tissu de TPE prestataires, PME industrielles et de services, sous-traitants aéronautiques et commerces de proximité. Axion-IA accompagne entreprises et indépendants.",
+    "Le Bourget (93), ville emblématique de l'aéronautique française avec son musée de l'Air et de l'Espace et l'aéroport d'affaires du Bourget (salon international de l'aéronautique), abrite un tissu de TPE prestataires, PME industrielles et de services, sous-traitants aéronautiques et commerces de proximité. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Bourget (93). Nous accompagnons tous types d'activités : TPE prestataires, PME industrielles et de services, sous-traitants aéronautiques, commerçants, artisans et professions libérales de cette ville historique de l'aviation. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Bourget (93). Nous accompagnons tous types d'activités : TPE prestataires, PME industrielles et de services, sous-traitants aéronautiques, commerçants, artisans et professions libérales de cette ville historique de l'aviation. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Bourget (93). Nous accompagnons tous types d'activités : TPE prestataires, PME industrielles et de services, sous-traitants aéronautiques, commerçants, artisans et professions libérales de cette ville historique de l'aviation. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Bourget (93). Nous accompagnons tous types d'activités : TPE prestataires, PME industrielles et de services, sous-traitants aéronautiques, commerçants, artisans et professions libérales de cette ville historique de l'aviation. Audit sur place sur mesure.",
   seoHook: "TPE & PME Seine-Saint-Denis",
   ecosystemFr:
     "Le Bourget est indissociable de l'aéronautique : l'aéroport d'affaires Paris-Le Bourget (1er d'Europe), le musée de l'Air et de l'Espace et le salon international du Bourget (biennal) structurent l'économie locale. Tissu PME sous-traitants aéronautiques, TPE prestataires événementiels et logistiques, commerces de proximité. Voisinage de la Plaine Saint-Denis et du Stade de France.",
@@ -48,8 +48,8 @@ export const LE_BOURGET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Bourget et dans le nord de la Seine-Saint-Denis ?",
-      a: "Oui, Axion-IA intervient au Bourget et dans tout le nord du 93 (Drancy, Dugny, Blanc-Mesnil, Aulnay-sous-Bois, La Courneuve).",
+      q: "Axion-IA.com intervient-il au Bourget et dans le nord de la Seine-Saint-Denis ?",
+      a: "Oui, Axion-IA.com intervient au Bourget et dans tout le nord du 93 (Drancy, Dugny, Blanc-Mesnil, Aulnay-sous-Bois, La Courneuve).",
     },
     {
       q: "Quel est le tarif d'un audit IA au Bourget ?",

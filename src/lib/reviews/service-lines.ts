@@ -15,7 +15,7 @@ export interface ServiceLineMeta {
   readonly path: string;
 }
 
-/** Les 5 services Axion-IA, ordre d'affichage. */
+/** Les 5 services Axion-IA.com, ordre d'affichage. */
 export const SERVICE_LINES: readonly ServiceLineMeta[] = [
   {
     value: "audits",

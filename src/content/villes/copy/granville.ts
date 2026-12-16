@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GRANVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Granville (50), port de pêche et de plaisance de la Manche en Normandie, est une station balnéaire réputée pour sa Haute Ville fortifiée et les îles Chausey. Tissu TPE pêche et ostréiculture, PME tourisme et hôtellerie-restauration, commerces du port, artisanat local. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Granville (50), port de pêche et de plaisance de la Manche en Normandie, est une station balnéaire réputée pour sa Haute Ville fortifiée et les îles Chausey. Tissu TPE pêche et ostréiculture, PME tourisme et hôtellerie-restauration, commerces du port, artisanat local. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Granville (50), port de pêche et de plaisance de la Manche en Normandie, est une station balnéaire réputée pour sa Haute Ville fortifiée et les îles Chausey. Tissu TPE pêche et ostréiculture, PME tourisme et hôtellerie-restauration, commerces du port, artisanat local. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Granville (50), port de pêche et de plaisance de la Manche en Normandie, est une station balnéaire réputée pour sa Haute Ville fortifiée et les îles Chausey. Tissu TPE pêche et ostréiculture, PME tourisme et hôtellerie-restauration, commerces du port, artisanat local. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Granville (50). Nous accompagnons tous types d'activités : TPE pêche et ostréiculture, PME tourisme balnéaire et hôtellerie-restauration, commerçants du port et de la Haute Ville, artisans, prestataires nautiques et professionnels des îles Chausey.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Granville (50). Nous accompagnons tous types d'activités : TPE pêche et ostréiculture, PME tourisme balnéaire et hôtellerie-restauration, commerçants du port et de la Haute Ville, artisans, prestataires nautiques et professionnels des îles Chausey.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Granville (50). Nous accompagnons tous types d'activités : TPE pêche et ostréiculture, PME tourisme balnéaire et hôtellerie-restauration, commerçants du port et de la Haute Ville, artisans, prestataires nautiques et professionnels des îles Chausey.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Granville (50). Nous accompagnons tous types d'activités : TPE pêche et ostréiculture, PME tourisme balnéaire et hôtellerie-restauration, commerçants du port et de la Haute Ville, artisans, prestataires nautiques et professionnels des îles Chausey.",
   seoHook: "pêche ostréiculture & tourisme balnéaire",
   ecosystemFr:
     "Granville est le premier port coquillier de France, station balnéaire historique et porte d'accès aux îles Chausey. Le tissu économique repose sur la pêche (coquille Saint-Jacques, bulots), l'ostréiculture, le tourisme (carnaval de Granville, patrimoine Haute Ville), l'hôtellerie-restauration saisonnière, les commerces portuaires et l'artisanat. Accès vers Avranches (25 min) et Saint-Lô (40 min).",
@@ -48,8 +48,8 @@ export const GRANVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Granville et sur la côte ouest Manche ?",
-      a: "Oui, Axion-IA intervient à Granville et sur toute la côte ouest de la Manche (Avranches, Coutances, Villedieu-les-Poêles). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Granville et sur la côte ouest Manche ?",
+      a: "Oui, Axion-IA.com intervient à Granville et sur toute la côte ouest de la Manche (Avranches, Coutances, Villedieu-les-Poêles). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE de la pêche et ostréiculture ?",

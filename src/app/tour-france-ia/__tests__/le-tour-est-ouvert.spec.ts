@@ -623,7 +623,7 @@ describe("🔴 le Tour est une OFFRE aux entreprises, pas un événement (JSON-L
   it("la description reprend la définition : la ville des 5 demandes, la sélection, le podcast", () => {
     const description = String(service["description"]);
     expect(DESCRIPTION_DU_SERVICE).toContain(DEFINITION);
-    expect(description).toMatch(/^Le Tour France IA d’Axion-IA, d’une ville à l’autre\./);
+    expect(description).toMatch(/^Le Tour France IA d’Axion-IA.com, d’une ville à l’autre\./);
     expect(description).toMatch(
       /formation de 4 h de leur équipe, en intra-entreprise et en présentiel/,
     );

@@ -3,13 +3,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CYR_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Cyr-sur-Mer (83, Var), station balnéaire de la baie des Lecques au cœur du vignoble AOC Bandol, accueille TPE viticoles, PME hôtellerie-restauration, commerces, professions libérales et activités nautiques. Axion-IA y conduit ses missions auprès des entreprises locales de l'Ouest varois.",
+    "Saint-Cyr-sur-Mer (83, Var), station balnéaire de la baie des Lecques au cœur du vignoble AOC Bandol, accueille TPE viticoles, PME hôtellerie-restauration, commerces, professions libérales et activités nautiques. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'Ouest varois.",
   pitchEn:
-    "Saint-Cyr-sur-Mer (83, Var), station balnéaire de la baie des Lecques au cœur du vignoble AOC Bandol, accueille TPE viticoles, PME hôtellerie-restauration, commerces, professions libérales et activités nautiques. Axion-IA y conduit ses missions auprès des entreprises locales de l'Ouest varois.",
+    "Saint-Cyr-sur-Mer (83, Var), station balnéaire de la baie des Lecques au cœur du vignoble AOC Bandol, accueille TPE viticoles, PME hôtellerie-restauration, commerces, professions libérales et activités nautiques. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'Ouest varois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyr-sur-Mer (83). Nous accompagnons TPE viticoles AOC Bandol, PME hôtellerie-restauration, commerces et professions libérales de l'Ouest varois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyr-sur-Mer (83). Nous accompagnons TPE viticoles AOC Bandol, PME hôtellerie-restauration, commerces et professions libérales de l'Ouest varois. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyr-sur-Mer (83). Nous accompagnons TPE viticoles AOC Bandol, PME hôtellerie-restauration, commerces et professions libérales de l'Ouest varois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Cyr-sur-Mer (83). Nous accompagnons TPE viticoles AOC Bandol, PME hôtellerie-restauration, commerces et professions libérales de l'Ouest varois. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "viticulture bandol & hôtellerie restauration",
   ecosystemFr:
     "Saint-Cyr-sur-Mer est une station balnéaire de la baie des Lecques entre Bandol et La Ciotat, au cœur du vignoble AOC Bandol. Tissu de TPE viticoles, PME hôtellerie-restauration, commerces touristiques, professions libérales, activités nautiques (port des Lecques) et résidences secondaires.",
@@ -46,12 +46,12 @@ export const SAINT_CYR_SUR_MER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Cyr-sur-Mer et dans l'Ouest varois ?",
-      a: "Oui, Axion-IA intervient à Saint-Cyr-sur-Mer et dans tout l'Ouest varois (Bandol, La Ciotat, Le Beausset, Le Castellet, Sanary-sur-Mer). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Saint-Cyr-sur-Mer et dans l'Ouest varois ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Cyr-sur-Mer et dans tout l'Ouest varois (Bandol, La Ciotat, Le Beausset, Le Castellet, Sanary-sur-Mer). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Cyr-sur-Mer  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE viticoles et PME hôtellerie varoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE viticoles et PME hôtellerie varoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les domaines viticoles AOC Bandol et l'œnotourisme à Saint-Cyr-sur-Mer ?",

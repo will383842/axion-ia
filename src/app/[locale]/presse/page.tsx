@@ -166,7 +166,7 @@ export default async function PressePage({ params, searchParams }: Props) {
     ...legalFacts,
   ];
 
-  // Porte-parole interview-ready — fondateur Axion-IA. Bio + citation attribuée
+  // Porte-parole interview-ready — fondateur Axion-IA.com. Bio + citation attribuée
   // copy-paste (cf. PressSpokesperson). Photo réelle dans /public.
   const founder = PRESS_SPOKESPERSONS[0]!;
   const spokesperson = {
@@ -270,7 +270,7 @@ export default async function PressePage({ params, searchParams }: Props) {
               inLanguage: loc,
               author: {
                 "@type": "Organization",
-                name: "Axion-IA",
+                name: "Axion-IA.com",
                 "@id": `${SITE_URL}/#organization`,
               },
               // publisher.logo (ImageObject) requis par les guidelines Google
@@ -294,7 +294,7 @@ export default async function PressePage({ params, searchParams }: Props) {
 
   // Person (porte-parole) — expose le fondateur comme source interviewable pour
   // Google / AI Overviews sur « interview fondateur start-up IA », « porte-parole
-  // Axion-IA ». Rattaché à l'Organization via worksFor @id.
+  // Axion-IA.com ». Rattaché à l'Organization via worksFor @id.
   // Audit GEO 2026-11-11 : même entité que le reste du site — `@id` canonique
   // (`FOUNDER_PERSON_ID`, …/fr/equipe/williams#person) et nom complet, au lieu d'un
   // `…/#founder` « Williams » qui fabriquait une seconde personne aux yeux des moteurs.
@@ -313,13 +313,13 @@ export default async function PressePage({ params, searchParams }: Props) {
     worksFor: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: "Axion-IA.com",
     },
   };
 
   // ImageObject @graph — Sprint AEO Phase 4 2026-05-28 (Will). Photo
   // équipe + portrait fondateur pour exposition Google Images + AI Overviews
-  // sur requêtes « presse Axion-IA », « interview fondateur start-up IA »,
+  // sur requêtes « presse Axion-IA.com », « interview fondateur start-up IA »,
   // « press kit IA opérationnelle France ».
   const pressImagesJsonLd = buildPageImageGraphJsonLd({ locale: loc, path: "/presse" });
 
@@ -448,8 +448,8 @@ export default async function PressePage({ params, searchParams }: Props) {
           photo={{
             src: "/illustrations/home-founder-william.avif",
             alt: isFr
-              ? "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan"
-              : "Portrait of Williams Jullin, Axion-IA founder, available for FR + EN press interviews.",
+              ? "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan"
+              : "Portrait of Williams Jullin, Axion-IA.com founder, available for FR + EN press interviews.",
             width: 800,
             height: 1000,
           }}
@@ -483,19 +483,19 @@ export default async function PressePage({ params, searchParams }: Props) {
         <PressWhatsReallyHappening intro={t("whatsReallyIntro")} links={whatsReallyLinks} />
       </Section>
 
-      {/* STATISTIQUES IA — étude indépendante Axion-IA. Honnête : aucun chiffre
+      {/* STATISTIQUES IA — étude indépendante Axion-IA.com. Honnête : aucun chiffre
           fabriqué (ni « 30 secteurs / 13 régions » présentés comme des
           résultats). On n'affiche des KPI que si l'enquête a un échantillon
           réel ; sinon, cadrage sobre + lien vers l'étude. (Will 2026-06-23) */}
       <Section
         id="observatoire"
         tone="sand"
-        eyebrow={isFr ? "Étude Axion-IA" : "Axion-IA study"}
+        eyebrow={isFr ? "Étude Axion-IA.com" : "Axion-IA.com study"}
         title={tObs("press.sectionTitle")}
         description={
           isFr
-            ? "Axion-IA mène l'Observatoire de l'IA dans les entreprises françaises, une étude indépendante en données ouvertes (CC BY 4.0) sur la maturité, les usages, les budgets et les freins à l'IA. Les résultats chiffrés sont publiés au fil de l'enquête, une fois l'échantillon significatif."
-            : "Axion-IA runs the AI in French Companies Observatory, an independent open-data study (CC BY 4.0) on AI maturity, use cases, budgets and barriers. Figures are released as the survey progresses, once the sample is significant."
+            ? "Axion-IA.com mène l'Observatoire de l'IA dans les entreprises françaises, une étude indépendante en données ouvertes (CC BY 4.0) sur la maturité, les usages, les budgets et les freins à l'IA. Les résultats chiffrés sont publiés au fil de l'enquête, une fois l'échantillon significatif."
+            : "Axion-IA.com runs the AI in French Companies Observatory, an independent open-data study (CC BY 4.0) on AI maturity, use cases, budgets and barriers. Figures are released as the survey progresses, once the sample is significant."
         }
       >
         {obsHasData ? (
@@ -613,7 +613,7 @@ export default async function PressePage({ params, searchParams }: Props) {
       <Section
         id="presse-form"
         tone="paper"
-        eyebrow={isFr ? "Contactez la rédaction Axion-IA" : "Contact Axion-IA newsroom"}
+        eyebrow={isFr ? "Contactez la rédaction Axion-IA.com" : "Contact Axion-IA.com newsroom"}
         title={isFr ? "Envoyer une" : "Send a"}
         titleEm={isFr ? "demande presse" : "press request"}
         description={
@@ -721,8 +721,8 @@ export default async function PressePage({ params, searchParams }: Props) {
                   previewUrl:
                     "/images/axion-ia-equipe-ia-service-humain-12-personnes-photo-groupe.webp",
                   previewAlt: isFr
-                    ? "Illustration Axion-IA — start-up française d'IA appliquée à l'entreprise"
-                    : "Axion-IA illustration — French applied AI start-up",
+                    ? "Illustration Axion-IA.com — start-up française d'IA appliquée à l'entreprise"
+                    : "Axion-IA.com illustration — French applied AI start-up",
                 },
                 {
                   id: "cas-concrets",

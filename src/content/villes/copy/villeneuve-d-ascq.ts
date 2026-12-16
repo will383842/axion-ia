@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-d'Ascq, commune du Nord de 62 868 habitants et deuxième plus grande de la métropole lilloise par sa superficie (27,46 km²), accueille plus de 2 500 entreprises dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville compte 23 zones d'activité, dont le Parc scientifique de la Haute-Borne (200 hectares), ainsi qu'une Cité scientifique de 150 hectares hébergeant environ 50 000 étudiants. Axion-IA accompagne en priorité les TPE et PME locales dans l'intégration concrète de l'IA opérationnelle.",
+    "Villeneuve-d'Ascq, commune du Nord de 62 868 habitants et deuxième plus grande de la métropole lilloise par sa superficie (27,46 km²), accueille plus de 2 500 entreprises dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville compte 23 zones d'activité, dont le Parc scientifique de la Haute-Borne (200 hectares), ainsi qu'une Cité scientifique de 150 hectares hébergeant environ 50 000 étudiants. Axion-IA.com accompagne en priorité les TPE et PME locales dans l'intégration concrète de l'IA opérationnelle.",
   pitchEn:
-    "Villeneuve-d'Ascq, commune du Nord de 62 868 habitants et deuxième plus grande de la métropole lilloise par sa superficie (27,46 km²), accueille plus de 2 500 entreprises dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville compte 23 zones d'activité, dont le Parc scientifique de la Haute-Borne (200 hectares), ainsi qu'une Cité scientifique de 150 hectares hébergeant environ 50 000 étudiants. Axion-IA accompagne en priorité les TPE et PME locales dans l'intégration concrète de l'IA opérationnelle.",
+    "Villeneuve-d'Ascq, commune du Nord de 62 868 habitants et deuxième plus grande de la métropole lilloise par sa superficie (27,46 km²), accueille plus de 2 500 entreprises dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville compte 23 zones d'activité, dont le Parc scientifique de la Haute-Borne (200 hectares), ainsi qu'une Cité scientifique de 150 hectares hébergeant environ 50 000 étudiants. Axion-IA.com accompagne en priorité les TPE et PME locales dans l'intégration concrète de l'IA opérationnelle.",
   directAnswerFr:
-    "À Villeneuve-d'Ascq, Axion-IA intervient sur site auprès des TPE et PME des 23 zones d'activité de la commune, en particulier le Parc scientifique de la Haute-Borne (200 hectares) et la Cité scientifique. La ville rassemble plus de 2 500 entreprises, dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code.",
+    "À Villeneuve-d'Ascq, Axion-IA.com intervient sur site auprès des TPE et PME des 23 zones d'activité de la commune, en particulier le Parc scientifique de la Haute-Borne (200 hectares) et la Cité scientifique. La ville rassemble plus de 2 500 entreprises, dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code.",
   directAnswerEn:
-    "À Villeneuve-d'Ascq, Axion-IA intervient sur site auprès des TPE et PME des 23 zones d'activité de la commune, en particulier le Parc scientifique de la Haute-Borne (200 hectares) et la Cité scientifique. La ville rassemble plus de 2 500 entreprises, dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code.",
+    "À Villeneuve-d'Ascq, Axion-IA.com intervient sur site auprès des TPE et PME des 23 zones d'activité de la commune, en particulier le Parc scientifique de la Haute-Borne (200 hectares) et la Cité scientifique. La ville rassemble plus de 2 500 entreprises, dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code.",
   seoHook: "programmation informatique & commerce détail",
   ecosystemFr:
     "Villeneuve-d'Ascq concentre l'un des écosystèmes économiques les plus denses des Hauts-de-France : 23 zones d'activité, le Parc scientifique de la Haute-Borne (200 hectares), une Cité scientifique de 150 hectares, et les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville accueille environ 50 000 étudiants et héberge l'École centrale de Lille ainsi que l'IMT Nord Europe. Elle est reliée à Lille en 10 minutes par le métro VAL.",
@@ -52,7 +52,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Villeneuve-d'Ascq est un cas rare en France : sur 27,46 km² et 23 zones d'activité cohabitent des sièges à très fort enjeu numérique — Decathlon et sa division Decathlon Digital (plus de 2 000 développeurs sur l'e-commerce, le mobile et la cybersécurité), la centrale d'achats du groupe Auchan, Cofidis (crédit à la consommation dans neuf pays européens), Norauto International (Digital Commerce, Data) et Bonduelle — et un pôle deep-tech : le Parc scientifique de la Haute-Borne (plus de 200 entreprises, 8 500 emplois, laboratoires CNRS IRCICA et IRI) adossé à la Cité scientifique. Axion-IA y conçoit des sites web et des plateformes SaaS augmentés par l'IA — chatbot RAG, search sémantique, agents conversationnels — en code custom, hébergés en Europe (RGPD), sans verrou éditeur.",
+        hero: "Villeneuve-d'Ascq est un cas rare en France : sur 27,46 km² et 23 zones d'activité cohabitent des sièges à très fort enjeu numérique — Decathlon et sa division Decathlon Digital (plus de 2 000 développeurs sur l'e-commerce, le mobile et la cybersécurité), la centrale d'achats du groupe Auchan, Cofidis (crédit à la consommation dans neuf pays européens), Norauto International (Digital Commerce, Data) et Bonduelle — et un pôle deep-tech : le Parc scientifique de la Haute-Borne (plus de 200 entreprises, 8 500 emplois, laboratoires CNRS IRCICA et IRI) adossé à la Cité scientifique. Axion-IA.com y conçoit des sites web et des plateformes SaaS augmentés par l'IA — chatbot RAG, search sémantique, agents conversationnels — en code custom, hébergés en Europe (RGPD), sans verrou éditeur.",
         whyHere: [
           "Tissu e-commerce et retail de sièges sociaux sur-représenté : Decathlon Digital (e-commerce, mobile, cybersécurité), la centrale d'achats Auchan et Norauto International concentrent à Villeneuve-d'Ascq des enjeux de catalogue produit, de recommandation et de recherche on-site où l'IA générative et le search sémantique font une différence mesurable.",
           "Cofidis et l'écosystème fintech local imposent des plateformes où conformité, traçabilité et hébergement UE priment : nos SaaS IA sont conçus dès l'origine pour le RGPD et l'AI Act, modèles sélectionnés pour la souveraineté des données crédit/risque.",
@@ -83,7 +83,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
           {
             step: "Recette, formation et transfert",
             detail:
-              "Recette sur site à Villeneuve-d'Ascq, formation de vos équipes, remise du code et de la documentation runbook. Vous gardez la main complète sur la plateforme — modèles, prompts, intégrations — sans dépendance contractuelle à Axion-IA.",
+              "Recette sur site à Villeneuve-d'Ascq, formation de vos équipes, remise du code et de la documentation runbook. Vous gardez la main complète sur la plateforme — modèles, prompts, intégrations — sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -135,10 +135,10 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un standard non négociable pour les acteurs crédit/fintech (Cofidis) et e-commerce (Decathlon Digital, Auchan, Norauto) de Villeneuve-d'Ascq. Code custom intégralement transmis : vous gardez la propriété et la maîtrise de votre site ou SaaS — modèles, prompts, intégrations CMS/ERP — sans verrou éditeur ni dépendance contractuelle à Axion-IA. La plateforme est reprenable par vos équipes ou tout intégrateur de la métropole lilloise. Devis remis à partir de 24 à 48 h selon la complexité.",
+          "Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un standard non négociable pour les acteurs crédit/fintech (Cofidis) et e-commerce (Decathlon Digital, Auchan, Norauto) de Villeneuve-d'Ascq. Code custom intégralement transmis : vous gardez la propriété et la maîtrise de votre site ou SaaS — modèles, prompts, intégrations CMS/ERP — sans verrou éditeur ni dépendance contractuelle à Axion-IA.com. La plateforme est reprenable par vos équipes ou tout intégrateur de la métropole lilloise. Devis remis à partir de 24 à 48 h selon la complexité.",
       },
       en: {
-        hero: "Villeneuve-d'Ascq is a rare case in France: across 27.46 km² and 23 business zones it combines headquarters with heavy digital stakes — Decathlon and its Decathlon Digital division (over 2,000 developers in e-commerce, mobile and cybersecurity), the Auchan group central buying office, Cofidis (consumer credit in nine European countries), Norauto International (Digital Commerce, Data) and Bonduelle — with a deep-tech hub: the Haute-Borne science park (over 200 companies, 8,500 jobs, CNRS labs IRCICA and IRI) adjoining the Cité scientifique campus. Axion-IA builds AI-augmented websites and SaaS platforms there — RAG chatbots, semantic search, conversational agents — in custom code, hosted in Europe (GDPR), with no vendor lock-in.",
+        hero: "Villeneuve-d'Ascq is a rare case in France: across 27.46 km² and 23 business zones it combines headquarters with heavy digital stakes — Decathlon and its Decathlon Digital division (over 2,000 developers in e-commerce, mobile and cybersecurity), the Auchan group central buying office, Cofidis (consumer credit in nine European countries), Norauto International (Digital Commerce, Data) and Bonduelle — with a deep-tech hub: the Haute-Borne science park (over 200 companies, 8,500 jobs, CNRS labs IRCICA and IRI) adjoining the Cité scientifique campus. Axion-IA.com builds AI-augmented websites and SaaS platforms there — RAG chatbots, semantic search, conversational agents — in custom code, hosted in Europe (GDPR), with no vendor lock-in.",
         whyHere: [
           "Headquarters-led e-commerce and retail fabric is over-represented: Decathlon Digital (e-commerce, mobile, cybersecurity), the Auchan central buying office and Norauto International concentrate product-catalog, recommendation and on-site search challenges in Villeneuve-d'Ascq where generative AI and semantic search make a measurable difference.",
           "Cofidis and the local fintech ecosystem demand platforms where compliance, traceability and EU hosting come first: our AI SaaS are designed from the outset for GDPR and the AI Act, with models selected for credit/risk data sovereignty.",
@@ -169,7 +169,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
           {
             step: "Acceptance, training and handover",
             detail:
-              "On-site acceptance in Villeneuve-d'Ascq, training of your teams, handover of code and runbook documentation. You keep full control of the platform — models, prompts, integrations — with no contractual dependency on Axion-IA.",
+              "On-site acceptance in Villeneuve-d'Ascq, training of your teams, handover of code and runbook documentation. You keep full control of the platform — models, prompts, integrations — with no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -221,7 +221,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hosting in the European Union by default, GDPR and AI Act compliance, DPO on request — a non-negotiable standard for the credit/fintech (Cofidis) and e-commerce (Decathlon Digital, Auchan, Norauto) players of Villeneuve-d'Ascq. Custom code fully handed over: you keep ownership and control of your site or SaaS — models, prompts, CMS/ERP integrations — with no vendor lock-in or contractual dependency on Axion-IA. The platform can be taken over by your teams or any integrator in the Lille metropolitan area. Quote delivered from 24 to 48 hours depending on complexity.",
+          "Hosting in the European Union by default, GDPR and AI Act compliance, DPO on request — a non-negotiable standard for the credit/fintech (Cofidis) and e-commerce (Decathlon Digital, Auchan, Norauto) players of Villeneuve-d'Ascq. Custom code fully handed over: you keep ownership and control of your site or SaaS — models, prompts, CMS/ERP integrations — with no vendor lock-in or contractual dependency on Axion-IA.com. The platform can be taken over by your teams or any integrator in the Lille metropolitan area. Quote delivered from 24 to 48 hours depending on complexity.",
       },
     },
   },
@@ -244,7 +244,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
       a: "Nous intervenons également dans les communes limitrophes : Lille, Croix, Wasquehal, Mons-en-Barœul, Forest-sur-Marque, ainsi que dans toute la Métropole européenne de Lille.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Villeneuve-d'Ascq ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Villeneuve-d'Ascq ?",
       a: "Toutes nos implémentations respectent le RGPD et l'AI Act : minimisation des données, hébergement UE, journalisation, registre des traitements, droit à l'effacement. Fiche conformité fournie par projet.",
     },
     {

@@ -23,7 +23,7 @@ interface Props {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Mes ressources · Axion-IA",
+  title: "Mes ressources · Axion-IA.com",
   robots: { index: false, follow: false },
 };
 
@@ -64,8 +64,8 @@ export default async function MesRessourcesPage({ params }: Props) {
         titleEm={isFr ? "ressources" : "resources"}
         description={
           isFr
-            ? `${resources.length} ressources réservées aux clients Axion-IA.`
-            : `${resources.length} Axion-IA client resources.`
+            ? `${resources.length} ressources réservées aux clients Axion-IA.com.`
+            : `${resources.length} Axion-IA.com client resources.`
         }
       >
         <Container className="max-w-3xl">

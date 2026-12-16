@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DIGNE_LES_BAINS_COPY: VilleCopy = {
   pitchFr:
-    "Digne-les-Bains (04), préfecture des Alpes-de-Haute-Provence, est au carrefour de la lavande, du thermalisme et du Géoparc UNESCO de Haute-Provence. Tissu TPE artisans, PME tourisme/thermalisme, agriculteurs lavandicoles, commerces et services de santé. Axion-IA opère pour toutes les structures économiques de la commune de la préfecture dignoise.",
+    "Digne-les-Bains (04), préfecture des Alpes-de-Haute-Provence, est au carrefour de la lavande, du thermalisme et du Géoparc UNESCO de Haute-Provence. Tissu TPE artisans, PME tourisme/thermalisme, agriculteurs lavandicoles, commerces et services de santé. Axion-IA.com opère pour toutes les structures économiques de la commune de la préfecture dignoise.",
   pitchEn:
-    "Digne-les-Bains (04), préfecture des Alpes-de-Haute-Provence, est au carrefour de la lavande, du thermalisme et du Géoparc UNESCO de Haute-Provence. Tissu TPE artisans, PME tourisme/thermalisme, agriculteurs lavandicoles, commerces et services de santé. Axion-IA opère pour toutes les structures économiques de la commune de la préfecture dignoise.",
+    "Digne-les-Bains (04), préfecture des Alpes-de-Haute-Provence, est au carrefour de la lavande, du thermalisme et du Géoparc UNESCO de Haute-Provence. Tissu TPE artisans, PME tourisme/thermalisme, agriculteurs lavandicoles, commerces et services de santé. Axion-IA.com opère pour toutes les structures économiques de la commune de la préfecture dignoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Digne-les-Bains (04). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et thermalisme, agriculteurs lavandicoles, commerçants, professionnels de santé thermale, indépendants et services aux entreprises de la préfecture des Alpes-de-Haute-Provence.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Digne-les-Bains (04). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et thermalisme, agriculteurs lavandicoles, commerçants, professionnels de santé thermale, indépendants et services aux entreprises de la préfecture des Alpes-de-Haute-Provence.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Digne-les-Bains (04). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et thermalisme, agriculteurs lavandicoles, commerçants, professionnels de santé thermale, indépendants et services aux entreprises de la préfecture des Alpes-de-Haute-Provence.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Digne-les-Bains (04). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et thermalisme, agriculteurs lavandicoles, commerçants, professionnels de santé thermale, indépendants et services aux entreprises de la préfecture des Alpes-de-Haute-Provence.",
   seoHook: "thermalisme santé & tourisme nature",
   ecosystemFr:
     "Digne-les-Bains est la préfecture des Alpes-de-Haute-Provence (~18 000 hab), siège du Géoparc UNESCO de Haute-Provence (premier au monde, 1 réserve géologique nationale). Centre thermal reconnu (thermes Digne), filière lavande (plateau de Valensole à 30 min), TPE artisans BTP, PME tourisme nature, commerces et services administratifs préfectoraux.",
@@ -48,8 +48,8 @@ export const DIGNE_LES_BAINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Digne-les-Bains et Alpes-de-Haute-Provence ?",
-      a: "Oui, Axion-IA intervient à Digne-les-Bains et dans toute la Haute-Provence (Sisteron, Manosque, Forcalquier, Château-Arnoux). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Digne-les-Bains et Alpes-de-Haute-Provence ?",
+      a: "Oui, Axion-IA.com intervient à Digne-les-Bains et dans toute la Haute-Provence (Sisteron, Manosque, Forcalquier, Château-Arnoux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les établissements thermaux de Digne ?",
@@ -61,7 +61,7 @@ export const DIGNE_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Digne-les-Bains  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, commerçants et PME dignoises. Tarifs publics transparents, sans frais cachés.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, commerçants et PME dignoises. Tarifs publics transparents, sans frais cachés.",
     },
     {
       q: "Comment se passe une mission à Digne-les-Bains ?",

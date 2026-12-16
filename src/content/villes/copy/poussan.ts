@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const POUSSAN_COPY: VilleCopy = {
   pitchFr:
-    "Poussan (34), bourg viticole de l'agglomération de Sète, entre garrigue et étang de Thau. Vignoble AOC Languedoc, patrimoine médiéval, traditions locales. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Poussan (34), bourg viticole de l'agglomération de Sète, entre garrigue et étang de Thau. Vignoble AOC Languedoc, patrimoine médiéval, traditions locales. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Poussan (34), bourg viticole de l'agglomération de Sète, entre garrigue et étang de Thau. Vignoble AOC Languedoc, patrimoine médiéval, traditions locales. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Poussan (34), bourg viticole de l'agglomération de Sète, entre garrigue et étang de Thau. Vignoble AOC Languedoc, patrimoine médiéval, traditions locales. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Poussan (34). Nous accompagnons TPE commerçants, PME viticoles AOC Languedoc, artisans BTP, professions libérales et entreprises du bassin de Thau.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Poussan (34). Nous accompagnons TPE commerçants, PME viticoles AOC Languedoc, artisans BTP, professions libérales et entreprises du bassin de Thau.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Poussan (34). Nous accompagnons TPE commerçants, PME viticoles AOC Languedoc, artisans BTP, professions libérales et entreprises du bassin de Thau.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Poussan (34). Nous accompagnons TPE commerçants, PME viticoles AOC Languedoc, artisans BTP, professions libérales et entreprises du bassin de Thau.",
   ecosystemFr:
     "Poussan est un bourg viticole de l'agglomération de Sète, entre garrigue et étang de Thau. Vignoble AOC Languedoc, patrimoine médiéval (tour, église fortifiée), traditions (fête du poulain). Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const POUSSAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Poussan ?",
-      a: "Oui, Axion-IA intervient à Poussan et dans tout le bassin de Thau (Sète, Balaruc-les-Bains, Gigean, Bouzigues, Mèze). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Poussan ?",
+      a: "Oui, Axion-IA.com intervient à Poussan et dans tout le bassin de Thau (Sète, Balaruc-les-Bains, Gigean, Bouzigues, Mèze). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous un audit IA pour les viticulteurs ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const UCKANGE_COPY: VilleCopy = {
   pitchFr:
-    "Uckange (57), commune de la vallée de la Fensch dans le Pays thionvillois en Moselle, célèbre pour son haut fourneau U4 reconverti en jardin des Traces. Tissu TPE artisans, PME industrielles et de services, commerces, professions libérales et indépendants. Axion-IA y intervient pour tous types d'activités du nord mosellan.",
+    "Uckange (57), commune de la vallée de la Fensch dans le Pays thionvillois en Moselle, célèbre pour son haut fourneau U4 reconverti en jardin des Traces. Tissu TPE artisans, PME industrielles et de services, commerces, professions libérales et indépendants. Axion-IA.com y intervient pour tous types d'activités du nord mosellan.",
   pitchEn:
-    "Uckange (57), commune de la vallée de la Fensch dans le Pays thionvillois en Moselle, célèbre pour son haut fourneau U4 reconverti en jardin des Traces. Tissu TPE artisans, PME industrielles et de services, commerces, professions libérales et indépendants. Axion-IA y intervient pour tous types d'activités du nord mosellan.",
+    "Uckange (57), commune de la vallée de la Fensch dans le Pays thionvillois en Moselle, célèbre pour son haut fourneau U4 reconverti en jardin des Traces. Tissu TPE artisans, PME industrielles et de services, commerces, professions libérales et indépendants. Axion-IA.com y intervient pour tous types d'activités du nord mosellan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Uckange (57). Nous accompagnons TPE artisans, PME industrielles, commerçants, professions libérales et indépendants de la vallée de la Fensch et du Pays thionvillois. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Uckange (57). Nous accompagnons TPE artisans, PME industrielles, commerçants, professions libérales et indépendants de la vallée de la Fensch et du Pays thionvillois. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Uckange (57). Nous accompagnons TPE artisans, PME industrielles, commerçants, professions libérales et indépendants de la vallée de la Fensch et du Pays thionvillois. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Uckange (57). Nous accompagnons TPE artisans, PME industrielles, commerçants, professions libérales et indépendants de la vallée de la Fensch et du Pays thionvillois. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "industrie sous-traitance & artisanat",
   ecosystemFr:
     "Uckange est une commune de la vallée de la Fensch dans le Pays thionvillois, marquée par son passé sidérurgique. Le haut fourneau U4 reconverti en jardin des Traces témoigne de cette identité industrielle. Tissu TPE artisans BTP, PME industrielles et sous-traitance, commerces de proximité, professions libérales et indépendants. Proximité immédiate du Luxembourg, axe transfrontalier.",
@@ -48,8 +48,8 @@ export const UCKANGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Uckange et dans la vallée de la Fensch ?",
-      a: "Oui, Axion-IA intervient à Uckange et dans toute la vallée de la Fensch (Florange, Hayange, Sérémange-Erzange, Knutange). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Uckange et dans la vallée de la Fensch ?",
+      a: "Oui, Axion-IA.com intervient à Uckange et dans toute la vallée de la Fensch (Florange, Hayange, Sérémange-Erzange, Knutange). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Uckange  : quel budget prévoir ?",
@@ -64,7 +64,7 @@ export const UCKANGE_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Uckange ?",
+      q: "Comment se passe une mission Axion-IA.com à Uckange ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

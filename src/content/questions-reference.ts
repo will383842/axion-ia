@@ -46,14 +46,14 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-commencer",
     question: "Par où commencer avec l’IA dans une PME ?",
     reponse:
-      "Pour commencer avec l’IA dans une PME, partez de vos tâches, pas d’un outil. Axion-IA cartographie l’entreprise service par service, repère vos plus gros gains, retient 3 à 5 priorités, puis les chiffre en heures et en euros dans le rapport. Le premier pas est gratuit : un échange gratuit et sans engagement, en visio ou par téléphone, avant de décider de la Journée IA.",
+      "Pour commencer avec l’IA dans une PME, partez de vos tâches, pas d’un outil. Axion-IA.com cartographie l’entreprise service par service, repère vos plus gros gains, retient 3 à 5 priorités, puis les chiffre en heures et en euros dans le rapport. Le premier pas est gratuit : un échange gratuit et sans engagement, en visio ou par téléphone, avant de décider de la Journée IA.",
     sujet: "PME",
     source: "src/app/[locale]/_accueil/contenu.ts (faq-commencer)",
   },
   "ref-journee-prix": {
     id: "ref-journee-prix",
     question: "Combien coûte la Journée IA ?",
-    reponse: `La Journée IA d’Axion-IA coûte {{PRIX}}, prix unique. L’audit du matin convient aux entreprises de 2 à 250 salariés (2 à 4 h selon la structuration de l’entreprise) ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec vos 3 à 5 priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport n'atteignent pas ${SEUIL} HT par an, elle est remboursée sur demande écrite (conditions : CGV art. 47.10).`,
+    reponse: `La Journée IA d’Axion-IA.com coûte {{PRIX}}, prix unique. L’audit du matin convient aux entreprises de 2 à 250 salariés (2 à 4 h selon la structuration de l’entreprise) ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec vos 3 à 5 priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport n'atteignent pas ${SEUIL} HT par an, elle est remboursée sur demande écrite (conditions : CGV art. 47.10).`,
     sujet: "Journée IA",
     source: "src/content/pricing.ts, src/content/journee-ia-commun.ts",
   },
@@ -107,7 +107,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-audit-vs-formation",
     question: "Audit IA ou formation IA : par quoi commencer ?",
     reponse:
-      "Audit IA et formation IA se complètent, et le mieux est de les enchaîner. L’audit décrit votre situation et fixe les priorités ; la formation change les pratiques des équipes sur leurs propres dossiers. La Journée IA d’Axion-IA fait les deux le même jour, dans vos locaux : l’audit du matin oriente la formation de l’après-midi, avec 3 à 5 priorités.",
+      "Audit IA et formation IA se complètent, et le mieux est de les enchaîner. L’audit décrit votre situation et fixe les priorités ; la formation change les pratiques des équipes sur leurs propres dossiers. La Journée IA d’Axion-IA.com fait les deux le même jour, dans vos locaux : l’audit du matin oriente la formation de l’après-midi, avec 3 à 5 priorités.",
     sujet: "audit IA",
     source: "src/content/journee-ia-commun.ts (DESCRIPTION_SERVICE_JOURNEE_IA)",
   },
@@ -139,7 +139,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-coaching",
     question: "Qu’est-ce qu’un coaching IA individuel pour un dirigeant ?",
     reponse:
-      "Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé sous 7 jours. Le coaching se fait partout en France, sur devis écrit après un premier échange gratuit.",
+      "Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA.com, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé sous 7 jours. Le coaching se fait partout en France, sur devis écrit après un premier échange gratuit.",
     sujet: "coaching IA",
     source: "src/app/[locale]/un-a-un/page.tsx",
   },
@@ -155,7 +155,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-remplacer",
     question: "L’IA va-t-elle remplacer mes salariés ?",
     reponse:
-      "Non, l’IA n’a pas vocation à remplacer vos salariés : avec Axion-IA, elle retire des tâches répétitives, et la personne garde la main pour valider chaque résultat. Le temps gagné sert aux clients, aux relances et aux dossiers qui demandent du jugement. L’audit mesure ce temps tâche par tâche, avec vous, pour décider ensemble de ce qui vaut la peine d’être préparé par l’IA.",
+      "Non, l’IA n’a pas vocation à remplacer vos salariés : avec Axion-IA.com, elle retire des tâches répétitives, et la personne garde la main pour valider chaque résultat. Le temps gagné sert aux clients, aux relances et aux dossiers qui demandent du jugement. L’audit mesure ce temps tâche par tâche, avec vous, pour décider ensemble de ce qui vaut la peine d’être préparé par l’IA.",
     sujet: "salariés",
     source: "pack-journee-ia-2026-11-10 (GEO-024)",
   },
@@ -163,17 +163,17 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
     id: "ref-donnees",
     question: "Nos données sont-elles protégées quand on utilise l’IA ?",
     reponse:
-      "Vos données restent sous votre contrôle quand vous utilisez l’IA avec Axion-IA : rien de confidentiel ne part sans votre accord. Pendant la formation, nous écrivons avec vos équipes des règles d’usage : ce que l’on confie à l’IA, et ce que l’on ne lui confie jamais, comme les données clients. Pour les mises en place, l’hébergement se fait dans l’UE par défaut.",
+      "Vos données restent sous votre contrôle quand vous utilisez l’IA avec Axion-IA.com : rien de confidentiel ne part sans votre accord. Pendant la formation, nous écrivons avec vos équipes des règles d’usage : ce que l’on confie à l’IA, et ce que l’on ne lui confie jamais, comme les données clients. Pour les mises en place, l’hébergement se fait dans l’UE par défaut.",
     sujet: "données",
     source:
       "src/app/[locale]/journee-ia/contenu.ts (faq-donnees), src/content/implementation-fr-overrides.ts",
   },
   "ref-partout-france": {
     id: "ref-partout-france",
-    question: "Axion-IA intervient-il partout en France ?",
+    question: "Axion-IA.com intervient-il partout en France ?",
     reponse:
-      "Axion-IA intervient partout en France, dans vos locaux. La Journée IA, la formation et l’audit se déroulent chez vous ; le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.",
-    sujet: "Axion-IA",
+      "Axion-IA.com intervient partout en France, dans vos locaux. La Journée IA, la formation et l’audit se déroulent chez vous ; le premier échange, gratuit et sans engagement, se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.",
+    sujet: "Axion-IA.com",
     source: "src/content/offre.ts",
   },
 };

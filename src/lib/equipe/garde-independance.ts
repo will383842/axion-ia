@@ -9,7 +9,7 @@ export type ProfilTexte = "public" | "prive";
 export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle: string }> = [
   // Décision n° 63 : « indépendant » n'est permis que sur la page de recrutement (jamais sous cette garde).
   { motif: /\bind[ée]pendante?s?\b/i, libelle: "« indépendant »" },
-  // « Axion-IA » sans « .com » ne bloque plus (décision du 14/12/2026) : `normaliserMarque` le corrige.
+  // « Axion-IA.com » sans « .com » ne bloque plus (décision du 14/12/2026) : `normaliserMarque` le corrige.
   { motif: /\bapporteu(?:r|se)s?\b/i, libelle: "« apporteur d'affaires »" },
   { motif: /\br[ée]seaux?\b(?!\s+sociaux)/i, libelle: "« réseau »" },
   { motif: /\bfree-?lances?\b/i, libelle: "« freelance »" },

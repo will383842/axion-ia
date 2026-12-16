@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRIOUDE_COPY: VilleCopy = {
   pitchFr:
-    "Brioude (43), sous-préfecture de la Haute-Loire, est la quatrième ville du département. Célèbre pour la basilique Saint-Julien (plus grande église romane d'Auvergne) dans la vallée de l'Allier. Tissu tourisme patrimoine, agriculture (saumon Allier, maraîchage), TPE artisans, commerces. Axion-IA couvre les activités professionnelles du bassin.",
+    "Brioude (43), sous-préfecture de la Haute-Loire, est la quatrième ville du département. Célèbre pour la basilique Saint-Julien (plus grande église romane d'Auvergne) dans la vallée de l'Allier. Tissu tourisme patrimoine, agriculture (saumon Allier, maraîchage), TPE artisans, commerces. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Brioude (43), sous-préfecture de la Haute-Loire, est la quatrième ville du département. Célèbre pour la basilique Saint-Julien (plus grande église romane d'Auvergne) dans la vallée de l'Allier. Tissu tourisme patrimoine, agriculture (saumon Allier, maraîchage), TPE artisans, commerces. Axion-IA couvre les activités professionnelles du bassin.",
+    "Brioude (43), sous-préfecture de la Haute-Loire, est la quatrième ville du département. Célèbre pour la basilique Saint-Julien (plus grande église romane d'Auvergne) dans la vallée de l'Allier. Tissu tourisme patrimoine, agriculture (saumon Allier, maraîchage), TPE artisans, commerces. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brioude (43). Nous accompagnons TPE et PME : acteurs tourisme patrimoine (basilique Saint-Julien), agriculteurs vallée Allier, administration sous-préfecture, artisans BTP, commerçants brivadois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brioude (43). Nous accompagnons TPE et PME : acteurs tourisme patrimoine (basilique Saint-Julien), agriculteurs vallée Allier, administration sous-préfecture, artisans BTP, commerçants brivadois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brioude (43). Nous accompagnons TPE et PME : acteurs tourisme patrimoine (basilique Saint-Julien), agriculteurs vallée Allier, administration sous-préfecture, artisans BTP, commerçants brivadois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brioude (43). Nous accompagnons TPE et PME : acteurs tourisme patrimoine (basilique Saint-Julien), agriculteurs vallée Allier, administration sous-préfecture, artisans BTP, commerçants brivadois.",
   seoHook: "tourisme patrimoine & agriculture vallée",
   ecosystemFr:
     "Brioude est une sous-préfecture de la Haute-Loire dans la vallée de l'Allier. Patrimoine roman exceptionnel (basilique Saint-Julien, plus grande église romane d'Auvergne). Agriculture vallée Allier (maraîchage, élevage). Tourisme patrimoine et nature, TPE artisanat, commerces, administration.",
@@ -48,8 +48,8 @@ export const BRIOUDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Brioude et vallée de l'Allier ?",
-      a: "Oui, Axion-IA intervient à Brioude et toute la vallée de l'Allier (Issoire, Langeac, Le Puy-en-Velay). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Brioude et vallée de l'Allier ?",
+      a: "Oui, Axion-IA.com intervient à Brioude et toute la vallée de l'Allier (Issoire, Langeac, Le Puy-en-Velay). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme patrimoine ?",

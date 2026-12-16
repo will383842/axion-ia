@@ -1,10 +1,10 @@
 /**
- * Correction automatique de la marque (décision de Will, 13/12/2026) : « Axion-IA » écrit sans « .com »
+ * Correction automatique de la marque (décision de Will, 13/12/2026) : « Axion-IA.com » écrit sans « .com »
  * devient « Axion-IA.com », pour tous les apporteurs. La correction elle-même ne bloque jamais ; mais un fichier ou un chemin qu'elle
- * laisse en place (axion-ia.png, x.fr/axion-ia, Axion-IA.fr) n'est pas corrigeable : la garde d'indépendance
+ * laisse en place (axion-ia.png, x.fr/axion-ia, Axion-IA.com.fr) n'est pas corrigeable : la garde d'indépendance
  * le garde en blocage « mot_interdit ».
  *
- * - Insensible à la casse (axion-ia, AXION-IA, Axion-IA-xxx, Axion-IA/x, fin.Axion-IA, -Axion-IA) : la forme
+ * - Insensible à la casse (axion-ia, AXION-IA, Axion-IA-xxx, Axion-IA.com/x, fin.Axion-IA, -Axion-IA) : la forme
  *   canonique écrite est toujours « Axion-IA.com ».
  * - Intacts : URL (https://…, www., domaine/chemin), adresses e-mail, noms de fichier (axion-ia.png,
  *   axion-ia-logo.png) et tout domaine déjà en « .com » (ou autre extension : axion-ia.fr).

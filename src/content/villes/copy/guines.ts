@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const GUINES_COPY: VilleCopy = {
   pitchFr:
-    "Guines (62), commune du Pas-de-Calais situee entre Calais et le tunnel sous la Manche, reunit pres de 5 480 habitants. Entouree de la foret de Guines et du marais, son economie associe TPE de services, agriculture, commerces, artisanat et activites liees au tourisme vert. Axion-IA y intervient pour tous types d'activites.",
+    "Guines (62), commune du Pas-de-Calais situee entre Calais et le tunnel sous la Manche, reunit pres de 5 480 habitants. Entouree de la foret de Guines et du marais, son economie associe TPE de services, agriculture, commerces, artisanat et activites liees au tourisme vert. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Guines (62), commune du Pas-de-Calais situee entre Calais et le tunnel sous la Manche, reunit pres de 5 480 habitants. Entouree de la foret de Guines et du marais, son economie associe TPE de services, agriculture, commerces, artisanat et activites liees au tourisme vert. Axion-IA y intervient pour tous types d'activites.",
+    "Guines (62), commune du Pas-de-Calais situee entre Calais et le tunnel sous la Manche, reunit pres de 5 480 habitants. Entouree de la foret de Guines et du marais, son economie associe TPE de services, agriculture, commerces, artisanat et activites liees au tourisme vert. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "foret & marais, tourisme vert & artisanat",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Guines (62). Nous accompagnons les TPE, PME et ETI du Calaisis : agriculteurs, commercants, artisans, acteurs du tourisme vert et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Guines (62). Nous accompagnons les TPE, PME et ETI du Calaisis : agriculteurs, commercants, artisans, acteurs du tourisme vert et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Guines (62). Nous accompagnons les TPE, PME et ETI du Calaisis : agriculteurs, commercants, artisans, acteurs du tourisme vert et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Guines (62). Nous accompagnons les TPE, PME et ETI du Calaisis : agriculteurs, commercants, artisans, acteurs du tourisme vert et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Guines est situee a 10 km de Calais, entouree de la foret et du marais de Guines. Tissu economique mixte : agriculture (polyculture, elevage), TPE tourisme vert et gites, commerces de centre-bourg, artisanat BTP et services. Proximite du terminal Eurotunnel.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GUINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Guines et dans le Calaisis ?",
-      a: "Oui, Axion-IA intervient a Guines et dans tout le Calaisis (Calais, Ardres, Coulogne, Sangatte). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Guines et dans le Calaisis ?",
+      a: "Oui, Axion-IA.com intervient a Guines et dans tout le Calaisis (Calais, Ardres, Coulogne, Sangatte). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les gites et hebergements de Guines ?",

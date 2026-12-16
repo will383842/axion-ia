@@ -45,7 +45,7 @@ export interface ServiceHeroProps {
    *   customVisual={
    *     <Image
    *       src="/illustrations/tarifs-hero.avif"
-   *       alt="Catalogue tarifaire Axion-IA"
+   *       alt="Catalogue tarifaire Axion-IA.com"
    *       width={560} height={560}
    *       priority
    *       className="rounded-2xl"

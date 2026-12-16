@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAVENAY_COPY: VilleCopy = {
   pitchFr:
-    "Savenay (44), commune de Loire-Atlantique dotée d'une gare TGV (ligne Nantes-Le Croisic) sur le nord de l'estuaire de la Loire, est un bourg-centre entre Nantes et Saint-Nazaire. Tissu de TPE artisans, PME tertiaires, exploitations agricoles (bocage), commerces de proximité et lycées. Axion-IA accompagne tout le tissu professionnel local.",
+    "Savenay (44), commune de Loire-Atlantique dotée d'une gare TGV (ligne Nantes-Le Croisic) sur le nord de l'estuaire de la Loire, est un bourg-centre entre Nantes et Saint-Nazaire. Tissu de TPE artisans, PME tertiaires, exploitations agricoles (bocage), commerces de proximité et lycées. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Savenay (44), commune de Loire-Atlantique dotée d'une gare TGV (ligne Nantes-Le Croisic) sur le nord de l'estuaire de la Loire, est un bourg-centre entre Nantes et Saint-Nazaire. Tissu de TPE artisans, PME tertiaires, exploitations agricoles (bocage), commerces de proximité et lycées. Axion-IA accompagne tout le tissu professionnel local.",
+    "Savenay (44), commune de Loire-Atlantique dotée d'une gare TGV (ligne Nantes-Le Croisic) sur le nord de l'estuaire de la Loire, est un bourg-centre entre Nantes et Saint-Nazaire. Tissu de TPE artisans, PME tertiaires, exploitations agricoles (bocage), commerces de proximité et lycées. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Savenay (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, exploitants agricoles du bocage, commerçants, professions libérales, établissements scolaires (lycées) et services aux entreprises du nord estuaire Loire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Savenay (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, exploitants agricoles du bocage, commerçants, professions libérales, établissements scolaires (lycées) et services aux entreprises du nord estuaire Loire.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Savenay (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, exploitants agricoles du bocage, commerçants, professions libérales, établissements scolaires (lycées) et services aux entreprises du nord estuaire Loire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Savenay (44). Nous accompagnons tous types d'activités : TPE artisans BTP, PME tertiaires, exploitants agricoles du bocage, commerçants, professions libérales, établissements scolaires (lycées) et services aux entreprises du nord estuaire Loire.",
   seoHook: "tertiaires services & agriculture bocagère",
   ecosystemFr:
     "Savenay est un bourg-centre du nord estuaire de la Loire entre Nantes et Saint-Nazaire, bénéficiant d'une gare TGV (ligne Nantes-Le Croisic, arrêts TGV Paris en 2h40). Pôle scolaire important (lycée Jacques-Prévert, IUT). Économie : TPE artisanat BTP, PME tertiaires, agriculture bocagère (élevage, polyculture), commerces de proximité, services publics et santé.",
@@ -48,8 +48,8 @@ export const SAVENAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Savenay et nord estuaire Loire ?",
-      a: "Oui, Axion-IA intervient à Savenay et tout le nord estuaire de la Loire (Campbon, Lavau-sur-Loire, Prinquiau, Pontchâteau). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Savenay et nord estuaire Loire ?",
+      a: "Oui, Axion-IA.com intervient à Savenay et tout le nord estuaire de la Loire (Campbon, Lavau-sur-Loire, Prinquiau, Pontchâteau). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles du bocage ?",

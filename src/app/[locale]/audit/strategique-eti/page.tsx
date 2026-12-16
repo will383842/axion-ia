@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/audit/strategique-eti" : "/audit/strategic-eti",
     title: isFr
-      ? `Audit IA ETI et grand groupe : plan et règles · Axion-IA`
-      : `Mid-cap Strategic AI audit · on request · Axion-IA`,
+      ? `Audit IA ETI et grand groupe : plan et règles · Axion-IA.com`
+      : `Mid-cap Strategic AI audit · on request · Axion-IA.com`,
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/strategique-eti", en: "/audit/strategic-eti" },
   });
@@ -65,7 +65,7 @@ export default async function AuditStrategiqueEtiPage({ params }: Props) {
     path,
     name: isFr
       ? "Audit IA ETI et grand groupe : plan et règles"
-      : "Mid-cap Strategic AI audit · Axion-IA",
+      : "Mid-cap Strategic AI audit · Axion-IA.com",
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,
     ...(buildPrimaryImageOfPage("/audit/strategique-eti")

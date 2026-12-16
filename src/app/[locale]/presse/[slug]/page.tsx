@@ -15,7 +15,7 @@
  *   - `generateStaticParams` pour tous les slugs PRESS_RELEASES (3 au 2026-05-18)
  *   - Metadata bilingue FR canonique + EN miroir via routing.pathnames
  *   - JSON-LD `NewsArticle` (headline, datePublished, articleBody, author,
- *     publisher Axion-IA, image OG dynamique, mainEntityOfPage)
+ *     publisher Axion-IA.com, image OG dynamique, mainEntityOfPage)
  *   - JSON-LD `BreadcrumbList` via `<Breadcrumbs>` (Home → Espace presse → Titre)
  *   - JSON-LD `WebPage` + `Speakable` cssSelector `[data-aeo="press-release-tldr"]`
  *   - Anti-doorway HCU 2024 : `robots: noindex` si body < 60 mots et pas de PDF
@@ -127,8 +127,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale: loc,
     path: `/presse/${slug}`,
     title: isFr
-      ? `${copy.title} · Communiqué · Axion-IA`
-      : `${copy.title} · Press release · Axion-IA`,
+      ? `${copy.title} · Communiqué · Axion-IA.com`
+      : `${copy.title} · Press release · Axion-IA.com`,
     description: desc,
     alternates: { fr: `/presse/${slug}`, en: `/press/${slug}` },
   });
@@ -183,7 +183,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
   const isThin = !release.pdfUrl && wordCount < MIN_BODY_WORDS;
 
   // NewsArticle JSON-LD — signal Google News + Top Stories + AI Overviews
-  // citation. Publisher = Axion-IA (cohérence avec /presse/page.tsx +
+  // citation. Publisher = Axion-IA.com (cohérence avec /presse/page.tsx +
   // buildOrganizationJsonLd layout). Pas de `author Person` car les
   // communiqués sont émis par l'organisation, pas un journaliste individuel
   // (doctrine PR : `author = publisher` quand la corp parle d'elle-même).
@@ -198,17 +198,17 @@ export default async function PressReleaseDetailPage({ params }: Props) {
     dateModified: release.publishedAt,
     inLanguage: loc,
     wordCount,
-    keywords: [tagLabel, isFr ? "Communiqué de presse" : "Press release", "Axion-IA"],
+    keywords: [tagLabel, isFr ? "Communiqué de presse" : "Press release", "Axion-IA.com"],
     author: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: "Axion-IA.com",
       url: SITE_URL,
     },
     publisher: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: "Axion-IA.com",
       url: SITE_URL,
       logo: {
         "@type": "ImageObject",
@@ -357,16 +357,16 @@ export default async function PressReleaseDetailPage({ params }: Props) {
         titleTail="."
         description={
           isFr
-            ? "Visuels libres de droits pour illustrer cet article (attribution Axion-IA appréciée)."
-            : "Royalty-free visuals to illustrate this article (Axion-IA attribution appreciated)."
+            ? "Visuels libres de droits pour illustrer cet article (attribution Axion-IA.com appréciée)."
+            : "Royalty-free visuals to illustrate this article (Axion-IA.com attribution appreciated)."
         }
       >
         <PressImageBank
           labels={{
             primaryCta: isFr ? "Voir la banque d'images" : "View the image bank",
             licenseNote: isFr
-              ? "Licence CC BY 4.0 — usage libre avec attribution. Mention recommandée : « © Axion-IA — axion-ia.com »."
-              : "CC BY 4.0 licence — free use with attribution. Recommended credit: « © Axion-IA — axion-ia.com ».",
+              ? "Licence CC BY 4.0 — usage libre avec attribution. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
+              : "CC BY 4.0 licence — free use with attribution. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
             categories: [
               {
                 id: "ia-operationnelle",

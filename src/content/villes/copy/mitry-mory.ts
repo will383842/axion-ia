@@ -9,9 +9,9 @@ export const MITRY_MORY_COPY: VilleCopy = {
   pitchEn:
     "Mitry-Mory (77), commune de Seine-et-Marne (~20 456 hab.) à 25 km au nord-est de Paris, intégrée à la communauté d'agglomération Roissy Pays de France. Zone industrielle Mitry-Compans (logistique, chimie, imprimerie), zone Villette-aux-Aulnes, proximité immédiate de l'aéroport Paris-Charles-de-Gaulle. Tissu TPE, PME logistiques, industriels.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mitry-Mory (77) pour les TPE, PME et ETI de Seine-et-Marne. Nous accompagnons en priorité les TPE artisanales et commerçantes, les PME logistiques et industrielles de la zone Mitry-Compans, et les ETI implantées sur l'axe Roissy Pays de France. Audit sur place {{price:audit-flash|flat}}, intervention sur site, code custom, conformité RGPD et AI Act.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mitry-Mory (77) pour les TPE, PME et ETI de Seine-et-Marne. Nous accompagnons en priorité les TPE artisanales et commerçantes, les PME logistiques et industrielles de la zone Mitry-Compans, et les ETI implantées sur l'axe Roissy Pays de France. Audit sur place {{price:audit-flash|flat}}, intervention sur site, code custom, conformité RGPD et AI Act.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mitry-Mory (77) pour les TPE, PME et ETI de Seine-et-Marne. Nous accompagnons en priorité les TPE artisanales et commerçantes, les PME logistiques et industrielles de la zone Mitry-Compans, et les ETI implantées sur l'axe Roissy Pays de France. Audit sur place {{price:audit-flash|flat}}, intervention sur site, code custom, conformité RGPD et AI Act.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mitry-Mory (77) pour les TPE, PME et ETI de Seine-et-Marne. Nous accompagnons en priorité les TPE artisanales et commerçantes, les PME logistiques et industrielles de la zone Mitry-Compans, et les ETI implantées sur l'axe Roissy Pays de France. Audit sur place {{price:audit-flash|flat}}, intervention sur site, code custom, conformité RGPD et AI Act.",
   seoHook: "logistique, industrie & axe Roissy CDG",
   ecosystemFr:
     "Mitry-Mory héberge deux zones d'activités majeures. La zone Mitry-Compans regroupe des entreprises de logistique, de chimie et de l'imprimerie (notamment Air Liquide et Darty). La zone Villette-aux-Aulnes accueille des unités d'impression de grande presse. La commune appartient à la communauté d'agglomération Roissy Pays de France, sur l'axe stratégique de l'aéroport CDG.",
@@ -49,7 +49,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Mitry-Mory des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de Seine-et-Marne portée par la zone Mitry-Compans — plus de 250 entreprises et 6 500 emplois sur 237,5 hectares, créée en 1972 — sa logistique, sa chimie et son imprimerie, les unités d'impression de Villette-aux-Aulnes et la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mitry-Mory, itérations à distance avec vos équipes terrain.",
+        hero: "Axion-IA.com conçoit et augmente à Mitry-Mory des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de Seine-et-Marne portée par la zone Mitry-Compans — plus de 250 entreprises et 6 500 emplois sur 237,5 hectares, créée en 1972 — sa logistique, sa chimie et son imprimerie, les unités d'impression de Villette-aux-Aulnes et la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mitry-Mory, itérations à distance avec vos équipes terrain.",
         whyHere: [
           "Logistique et entreposage dominants sur la zone Mitry-Compans (Air Liquide, Darty, et plus de 250 entreprises pour 6 500 emplois) : on construit des portails B2B, des espaces clients et des suivis de commande augmentés à l'IA, avec OCR des bons de livraison et recherche sémantique sur vos catalogues et vos stocks WMS.",
           "Industrie chimique et sites classés Seveso sur la zone (Gazechim, CCMP, Univar, Messer Gaz) soumis au PPRT Mitry-Mory/Compans : nos interfaces gèrent la documentation technique, les fiches de données de sécurité et les parcours réglementés, avec un chatbot RAG ancré sur vos procédures ICPE internes plutôt que sur le web ouvert.",
@@ -106,7 +106,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs logistiques et industriels de la zone (Air Liquide, Darty et autres comptes des 6 500 emplois locaux) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs logistiques et industriels de la zone (Air Liquide, Darty et autres comptes des 6 500 emplois locaux) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous validez le périmètre avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site en pleine activité d'entreposage ou de production. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Mitry-Mory des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de Seine-et-Marne portée par la zone Mitry-Compans — plus de 250 entreprises et 6 500 emplois sur 237,5 hectares, créée en 1972 — sa logistique, sa chimie et son imprimerie, les unités d'impression de Villette-aux-Aulnes et la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mitry-Mory, itérations à distance avec vos équipes terrain.",
+        hero: "Axion-IA.com conçoit et augmente à Mitry-Mory des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de Seine-et-Marne portée par la zone Mitry-Compans — plus de 250 entreprises et 6 500 emplois sur 237,5 hectares, créée en 1972 — sa logistique, sa chimie et son imprimerie, les unités d'impression de Villette-aux-Aulnes et la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mitry-Mory, itérations à distance avec vos équipes terrain.",
         whyHere: [
           "Logistique et entreposage dominants sur la zone Mitry-Compans (Air Liquide, Darty, et plus de 250 entreprises pour 6 500 emplois) : on construit des portails B2B, des espaces clients et des suivis de commande augmentés à l'IA, avec OCR des bons de livraison et recherche sémantique sur vos catalogues et vos stocks WMS.",
           "Industrie chimique et sites classés Seveso sur la zone (Gazechim, CCMP, Univar, Messer Gaz) soumis au PPRT Mitry-Mory/Compans : nos interfaces gèrent la documentation technique, les fiches de données de sécurité et les parcours réglementés, avec un chatbot RAG ancré sur vos procédures ICPE internes plutôt que sur le web ouvert.",
@@ -192,7 +192,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs logistiques et industriels de la zone (Air Liquide, Darty et autres comptes des 6 500 emplois locaux) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs logistiques et industriels de la zone (Air Liquide, Darty et autres comptes des 6 500 emplois locaux) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -225,7 +225,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mitry-Mory et dans la zone Mitry-Compans ?",
+      q: "Axion-IA.com intervient-il à Mitry-Mory et dans la zone Mitry-Compans ?",
       a: "Oui, nous intervenons à Mitry-Mory et dans toute la communauté d'agglomération Roissy Pays de France (Villeparisis, Claye-Souilly, Tremblay-en-France, Compans, Le Mesnil-Amelot, Gressy). Nous nous déplaçons chez vous, partout en France.",
     },
     {
@@ -241,7 +241,7 @@ export const MITRY_MORY_COPY: VilleCopy = {
       a: "Nous planifions une intervention sur site sous 5 jours ouvrés après confirmation, en visio sous 48 h. Devis et calendrier fournis en 48 h.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Mitry-Mory ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Mitry-Mory ?",
       a: "Toutes nos solutions IA respectent le RGPD et l'AI Act : hébergement UE, données chiffrées, registre des traitements, DPO joignable. Aucun transfert hors UE sans base légale.",
     },
     {

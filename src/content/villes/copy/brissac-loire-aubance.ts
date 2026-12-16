@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRISSAC_LOIRE_AUBANCE_COPY: VilleCopy = {
   pitchFr:
-    "Brissac Loire Aubance (49), commune nouvelle au sud d'Angers, est réputée pour le château de Brissac et le vignoble des coteaux de l'Aubance. Plus de 10 000 habitants dans un territoire viticole et touristique. Axion-IA opère pour entreprises et indépendants du secteur : viticulture, tourisme, artisanat, commerces et services.",
+    "Brissac Loire Aubance (49), commune nouvelle au sud d'Angers, est réputée pour le château de Brissac et le vignoble des coteaux de l'Aubance. Plus de 10 000 habitants dans un territoire viticole et touristique. Axion-IA.com opère pour entreprises et indépendants du secteur : viticulture, tourisme, artisanat, commerces et services.",
   pitchEn:
-    "Brissac Loire Aubance (49), commune nouvelle au sud d'Angers, est réputée pour le château de Brissac et le vignoble des coteaux de l'Aubance. Plus de 10 000 habitants dans un territoire viticole et touristique. Axion-IA opère pour entreprises et indépendants du secteur : viticulture, tourisme, artisanat, commerces et services.",
+    "Brissac Loire Aubance (49), commune nouvelle au sud d'Angers, est réputée pour le château de Brissac et le vignoble des coteaux de l'Aubance. Plus de 10 000 habitants dans un territoire viticole et touristique. Axion-IA.com opère pour entreprises et indépendants du secteur : viticulture, tourisme, artisanat, commerces et services.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Brissac Loire Aubance (49). Nous accompagnons les TPE viticoles, PME touristiques et artisans de l'Aubance dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Brissac Loire Aubance (49). Nous accompagnons les TPE viticoles, PME touristiques et artisans de l'Aubance dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Brissac Loire Aubance (49). Nous accompagnons les TPE viticoles, PME touristiques et artisans de l'Aubance dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Brissac Loire Aubance (49). Nous accompagnons les TPE viticoles, PME touristiques et artisans de l'Aubance dans l'adoption de l'IA : audit sur place, interventions sur site, implémentation d'agents IA et coaching dirigeants 1-to-1. RGPD strict.",
   seoHook: "viticulture vignoble & tourisme patrimoine",
   ecosystemFr:
     "Brissac Loire Aubance est le cœur du vignoble des coteaux de l'Aubance (AOC Anjou, Coteaux de l'Aubance). Le château de Brissac, plus haut château de France, attire un tourisme patrimonial. Tissu économique : domaines viticoles, œnotourisme, artisanat, commerces de bourg et agriculture diversifiée.",
@@ -48,8 +48,8 @@ export const BRISSAC_LOIRE_AUBANCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Brissac Loire Aubance ?",
-      a: "Oui, Axion-IA intervient à Brissac Loire Aubance et sur tout le vignoble de l'Aubance (Les Ponts-de-Cé, Mûrs-Erigné, Doué-en-Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      q: "Axion-IA.com intervient-il à Brissac Loire Aubance ?",
+      a: "Oui, Axion-IA.com intervient à Brissac Loire Aubance et sur tout le vignoble de l'Aubance (Les Ponts-de-Cé, Mûrs-Erigné, Doué-en-Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
     },
     {
       q: "Tarifs audit IA à Brissac Loire Aubance  : quel budget prévoir ?",
@@ -61,7 +61,7 @@ export const BRISSAC_LOIRE_AUBANCE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs ciblez-vous à Brissac Loire Aubance ?",
-      a: "Axion-IA accompagne tous types d'activités à Brissac Loire Aubance : viticulture AOC, tourisme patrimonial, commerce de bourg, artisanat et agriculture. Pas de restriction sectorielle.",
+      a: "Axion-IA.com accompagne tous types d'activités à Brissac Loire Aubance : viticulture AOC, tourisme patrimonial, commerce de bourg, artisanat et agriculture. Pas de restriction sectorielle.",
     },
     {
       q: "Comment se déroule une mission IA à Brissac Loire Aubance ?",

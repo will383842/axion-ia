@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const KERVIGNAC_COPY: VilleCopy = {
   pitchFr:
-    "Kervignac (56), commune résidentielle de l'agglomération de Lorient en bordure de la ria d'Étel, bénéficie d'un tissu économique dynamique porté par la proximité du bassin lorientais. TPE artisanales, PME de services, commerces de proximité, professions libérales et ostréiculteurs composent son économie. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération lorientaise.",
+    "Kervignac (56), commune résidentielle de l'agglomération de Lorient en bordure de la ria d'Étel, bénéficie d'un tissu économique dynamique porté par la proximité du bassin lorientais. TPE artisanales, PME de services, commerces de proximité, professions libérales et ostréiculteurs composent son économie. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération lorientaise.",
   pitchEn:
-    "Kervignac (56), commune résidentielle de l'agglomération de Lorient en bordure de la ria d'Étel, bénéficie d'un tissu économique dynamique porté par la proximité du bassin lorientais. TPE artisanales, PME de services, commerces de proximité, professions libérales et ostréiculteurs composent son économie. Axion-IA opère pour entreprises et indépendants du secteur de l'agglomération lorientaise.",
+    "Kervignac (56), commune résidentielle de l'agglomération de Lorient en bordure de la ria d'Étel, bénéficie d'un tissu économique dynamique porté par la proximité du bassin lorientais. TPE artisanales, PME de services, commerces de proximité, professions libérales et ostréiculteurs composent son économie. Axion-IA.com opère pour entreprises et indépendants du secteur de l'agglomération lorientaise.",
   seoHook: "services, artisanat & ostréiculture",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Kervignac (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, commerces, professions libérales et ostréiculteurs du bassin lorientais. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Kervignac (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, commerces, professions libérales et ostréiculteurs du bassin lorientais. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Kervignac (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, commerces, professions libérales et ostréiculteurs du bassin lorientais. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Kervignac (56). Nous accompagnons tous types d'activités : TPE artisanales, PME de services, commerces, professions libérales et ostréiculteurs du bassin lorientais. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Kervignac est une commune résidentielle de l'agglomération lorientaise, entre la ria d'Étel et le pôle économique de Lorient. L'économie locale associe artisanat BTP, services aux entreprises, commerce de proximité, professions libérales et ostréiculture. La proximité immédiate de la zone d'activités de Lorient Agglomération et du littoral offre un vivier de TPE et PME diversifiées.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const KERVIGNAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Kervignac et dans le bassin lorientais ?",
-      a: "Oui, Axion-IA intervient à Kervignac et dans toute l'agglomération de Lorient (Hennebont, Lanester, Ploemeur, Caudan, Brandérion). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Kervignac et dans le bassin lorientais ?",
+      a: "Oui, Axion-IA.com intervient à Kervignac et dans toute l'agglomération de Lorient (Hennebont, Lanester, Ploemeur, Caudan, Brandérion). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA proposez-vous aux TPE et PME de Kervignac ?",
@@ -57,14 +57,14 @@ export const KERVIGNAC_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Kervignac  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME kervignacaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME kervignacaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Accompagnez-vous les ostréiculteurs et professionnels de la ria d'Étel ?",
       a: "Oui, nous accompagnons les ostréiculteurs et professionnels de la ria d'Étel sur leurs cas IA : gestion planning production, traçabilité lots, automatisation commandes, suivi qualité eau et logistique expéditions. Confidentialité garantie.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Kervignac ?",
+      q: "Comment se déroule une mission Axion-IA.com à Kervignac ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Kervignac ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],

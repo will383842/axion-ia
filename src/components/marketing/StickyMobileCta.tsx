@@ -35,7 +35,7 @@ interface StickyMobileCtaProps {
    */
   suivi?: { landing: string };
   /**
-   * `terracotta` : pages du tunnel apporteurs. La charte d'Axion-IA est
+   * `terracotta` : pages du tunnel apporteurs. La charte d'Axion-IA.com est
    * terracotta (le bleu est réservé aux liens) ; le bouton par défaut reste
    * celui des autres pages du site.
    */

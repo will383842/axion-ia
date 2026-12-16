@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRIANCON_COPY: VilleCopy = {
   pitchFr:
-    "Briançon (05), sous-préfecture des Hautes-Alpes, est la plus haute ville de France (1 326 m) avec ses fortifications Vauban classées UNESCO. Tissu TPE artisans, PME tourisme/ski (Serre Chevalier), commerçants, professionnels de santé montagne et services. Axion-IA y intervient pour tous types d'activités du Briançonnais.",
+    "Briançon (05), sous-préfecture des Hautes-Alpes, est la plus haute ville de France (1 326 m) avec ses fortifications Vauban classées UNESCO. Tissu TPE artisans, PME tourisme/ski (Serre Chevalier), commerçants, professionnels de santé montagne et services. Axion-IA.com y intervient pour tous types d'activités du Briançonnais.",
   pitchEn:
-    "Briançon (05), sous-préfecture des Hautes-Alpes, est la plus haute ville de France (1 326 m) avec ses fortifications Vauban classées UNESCO. Tissu TPE artisans, PME tourisme/ski (Serre Chevalier), commerçants, professionnels de santé montagne et services. Axion-IA y intervient pour tous types d'activités du Briançonnais.",
+    "Briançon (05), sous-préfecture des Hautes-Alpes, est la plus haute ville de France (1 326 m) avec ses fortifications Vauban classées UNESCO. Tissu TPE artisans, PME tourisme/ski (Serre Chevalier), commerçants, professionnels de santé montagne et services. Axion-IA.com y intervient pour tous types d'activités du Briançonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Briançon (05). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et stations de ski (Serre Chevalier, Montgenèvre), commerçants, hébergeurs, professionnels de santé montagne, indépendants et services aux entreprises du Briançonnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Briançon (05). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et stations de ski (Serre Chevalier, Montgenèvre), commerçants, hébergeurs, professionnels de santé montagne, indépendants et services aux entreprises du Briançonnais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Briançon (05). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et stations de ski (Serre Chevalier, Montgenèvre), commerçants, hébergeurs, professionnels de santé montagne, indépendants et services aux entreprises du Briançonnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Briançon (05). Nous accompagnons tous types d'activités : TPE artisans, PME tourisme et stations de ski (Serre Chevalier, Montgenèvre), commerçants, hébergeurs, professionnels de santé montagne, indépendants et services aux entreprises du Briançonnais.",
   seoHook: "tourisme ski & hôtellerie hébergement",
   ecosystemFr:
     "Briançon est sous-préfecture des Hautes-Alpes (~11 400 hab), plus haute ville de France à 1 326 m d'altitude. Fortifications Vauban classées UNESCO (cité haute). Station Serre Chevalier (domaine 250 km pistes) et proximité Montgenèvre. Économie dominée par le tourisme hivernal/estival, PME hébergement/restauration, TPE artisans BTP montagne, commerces et centre hospitalier alpin.",
@@ -48,8 +48,8 @@ export const BRIANCON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Briançon et dans le Briançonnais ?",
-      a: "Oui, Axion-IA intervient à Briançon et dans tout le Briançonnais (Serre Chevalier, Montgenèvre, La Grave, Le Monêtier-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Briançon et dans le Briançonnais ?",
+      a: "Oui, Axion-IA.com intervient à Briançon et dans tout le Briançonnais (Serre Chevalier, Montgenèvre, La Grave, Le Monêtier-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme de montagne ?",
@@ -61,7 +61,7 @@ export const BRIANCON_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Briançon  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, hébergeurs et PME du Briançonnais. Tarifs publics transparents, sans frais cachés.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, hébergeurs et PME du Briançonnais. Tarifs publics transparents, sans frais cachés.",
     },
     {
       q: "Comment se passe une mission à Briançon en altitude ?",

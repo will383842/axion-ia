@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THONES_COPY: VilleCopy = {
   pitchFr:
-    "Thônes (74), capitale des Aravis et berceau du Reblochon AOP, est un carrefour montagnard entre Annecy, La Clusaz et Le Grand-Bornand. Tissu économique ancré : agroalimentaire fromager, tourisme montagne, commerce de bourg, artisanat et hôtellerie. Axion-IA y travaille avec les organisations du territoire du massif des Aravis.",
+    "Thônes (74), capitale des Aravis et berceau du Reblochon AOP, est un carrefour montagnard entre Annecy, La Clusaz et Le Grand-Bornand. Tissu économique ancré : agroalimentaire fromager, tourisme montagne, commerce de bourg, artisanat et hôtellerie. Axion-IA.com y travaille avec les organisations du territoire du massif des Aravis.",
   pitchEn:
-    "Thônes (74), capitale des Aravis et berceau du Reblochon AOP, est un carrefour montagnard entre Annecy, La Clusaz et Le Grand-Bornand. Tissu économique ancré : agroalimentaire fromager, tourisme montagne, commerce de bourg, artisanat et hôtellerie. Axion-IA y travaille avec les organisations du territoire du massif des Aravis.",
+    "Thônes (74), capitale des Aravis et berceau du Reblochon AOP, est un carrefour montagnard entre Annecy, La Clusaz et Le Grand-Bornand. Tissu économique ancré : agroalimentaire fromager, tourisme montagne, commerce de bourg, artisanat et hôtellerie. Axion-IA.com y travaille avec les organisations du territoire du massif des Aravis.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thônes (74). Nous accompagnons TPE et PME : entreprises agroalimentaires fromagers (Reblochon AOP), prestataires tourisme montagne Aravis, commerçants du bourg, artisans locaux et hôteliers-restaurateurs.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thônes (74). Nous accompagnons TPE et PME : entreprises agroalimentaires fromagers (Reblochon AOP), prestataires tourisme montagne Aravis, commerçants du bourg, artisans locaux et hôteliers-restaurateurs.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thônes (74). Nous accompagnons TPE et PME : entreprises agroalimentaires fromagers (Reblochon AOP), prestataires tourisme montagne Aravis, commerçants du bourg, artisans locaux et hôteliers-restaurateurs.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thônes (74). Nous accompagnons TPE et PME : entreprises agroalimentaires fromagers (Reblochon AOP), prestataires tourisme montagne Aravis, commerçants du bourg, artisans locaux et hôteliers-restaurateurs.",
   seoHook: "agroalimentaire fromager & tourisme montagne",
   ecosystemFr:
     "Thônes est le coeur économique et culturel du massif des Aravis. L'agroalimentaire fromager domine : production, affinage et vente de Reblochon AOP, filière laitière alpine structurante. Le tourisme de montagne irrigue le bourg (porte d'entrée vers La Clusaz à 15 min et Le Grand-Bornand à 15 min). Commerces de centre-bourg, artisanat montagnard et hôtellerie-restauration complètent un écosystème ancré dans l'identité alpine savoyarde.",
@@ -48,8 +48,8 @@ export const THONES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thônes et dans les Aravis ?",
-      a: "Oui, Axion-IA intervient à Thônes et dans tout le massif des Aravis (La Clusaz, Le Grand-Bornand, Manigod, Saint-Jean-de-Sixt). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Thônes et dans les Aravis ?",
+      a: "Oui, Axion-IA.com intervient à Thônes et dans tout le massif des Aravis (La Clusaz, Le Grand-Bornand, Manigod, Saint-Jean-de-Sixt). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les fromageries Reblochon AOP ?",
@@ -57,7 +57,7 @@ export const THONES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Thônes  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME des Aravis, il identifie les cas d'usage IA à fort ROI pour votre activité (fromagerie, tourisme, commerce, hôtellerie, artisanat). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME des Aravis, il identifie les cas d'usage IA à fort ROI pour votre activité (fromagerie, tourisme, commerce, hôtellerie, artisanat). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services pour le tourisme de montagne à Thônes ?",

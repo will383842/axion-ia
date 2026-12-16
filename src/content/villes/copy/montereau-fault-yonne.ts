@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
   pitchFr:
-    "Montereau-Fault-Yonne (77, Seine-et-Marne), 22 279 habitants, 14e ville du département, au confluent de la Seine et de l'Yonne. Port industriel de 33 hectares, héritage faïence et sidérurgie (SAM, Soletanche Bachy), TPE artisanat, PME industrielles et commerces. Axion-IA accompagne le tissu TPE/PME du Pays de Montereau et du sud Seine-et-Marne.",
+    "Montereau-Fault-Yonne (77, Seine-et-Marne), 22 279 habitants, 14e ville du département, au confluent de la Seine et de l'Yonne. Port industriel de 33 hectares, héritage faïence et sidérurgie (SAM, Soletanche Bachy), TPE artisanat, PME industrielles et commerces. Axion-IA.com accompagne le tissu TPE/PME du Pays de Montereau et du sud Seine-et-Marne.",
   pitchEn:
-    "Montereau-Fault-Yonne (77, Seine-et-Marne), 22 279 habitants, 14e ville du département, au confluent de la Seine et de l'Yonne. Port industriel de 33 hectares, héritage faïence et sidérurgie (SAM, Soletanche Bachy), TPE artisanat, PME industrielles et commerces. Axion-IA accompagne le tissu TPE/PME du Pays de Montereau et du sud Seine-et-Marne.",
+    "Montereau-Fault-Yonne (77, Seine-et-Marne), 22 279 habitants, 14e ville du département, au confluent de la Seine et de l'Yonne. Port industriel de 33 hectares, héritage faïence et sidérurgie (SAM, Soletanche Bachy), TPE artisanat, PME industrielles et commerces. Axion-IA.com accompagne le tissu TPE/PME du Pays de Montereau et du sud Seine-et-Marne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montereau-Fault-Yonne (77). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI du Pays de Montereau : artisans BTP, PME industrielles et logistique du port, commerces et restauration, services aux entreprises. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montereau-Fault-Yonne (77). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI du Pays de Montereau : artisans BTP, PME industrielles et logistique du port, commerces et restauration, services aux entreprises. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montereau-Fault-Yonne (77). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI du Pays de Montereau : artisans BTP, PME industrielles et logistique du port, commerces et restauration, services aux entreprises. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montereau-Fault-Yonne (77). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI du Pays de Montereau : artisans BTP, PME industrielles et logistique du port, commerces et restauration, services aux entreprises. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
   seoHook: "industrie & logistique fluviale sud Seine-et-Marne",
   ecosystemFr:
     "Montereau-Fault-Yonne est un pôle industriel et logistique du sud Seine-et-Marne, au confluent Seine-Yonne. Tissu économique structuré autour du port industriel de 33 hectares (transport fluvial, vrac, conteneurs), des PME industrielles héritières des manufactures de faïence Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy), des artisans BTP, commerces de centre-ville et services aux entreprises. Ville haute (Surville) et ville basse (centre, gare, parc) complémentaires.",
@@ -49,7 +49,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Montereau-Fault-Yonne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville-confluent de 22 279 habitants du sud Seine-et-Marne, où le port industriel de 33 hectares brasse le vrac et la logistique fluviale sur la Seine et l'Yonne, où l'héritage de la faïence de Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy) côtoie un tissu dense de TPE artisanales, de PME industrielles et de commerces, de la ville basse (gare, parc, centre) au plateau de Surville en ville haute. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montereau, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montereau-Fault-Yonne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville-confluent de 22 279 habitants du sud Seine-et-Marne, où le port industriel de 33 hectares brasse le vrac et la logistique fluviale sur la Seine et l'Yonne, où l'héritage de la faïence de Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy) côtoie un tissu dense de TPE artisanales, de PME industrielles et de commerces, de la ville basse (gare, parc, centre) au plateau de Surville en ville haute. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montereau, itérations à distance.",
         whyHere: [
           "Port industriel de 33 hectares au confluent Seine-Yonne, l'un des principaux ports du sud francilien : la logistique fluviale, le vrac, les conteneurs et le transport appellent des portails de suivi de flux en temps réel, des espaces clients sécurisés et des automatisations de devis-facturation avec recherche sémantique sur les bordereaux, taillés pour les opérateurs et transporteurs du port.",
           "PME industrielles héritières des manufactures de faïence Creil-Montereau et de la sidérurgie locale (SAM Montereau, Soletanche Bachy et son pôle géotechnique) : on greffe l'IA sur l'existant — recherche sémantique sur catalogues et fiches techniques, configurateurs produit, agents de planification atelier — sans imposer la refonte lourde que ces équipes industrielles ne peuvent pas se permettre.",
@@ -80,7 +80,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.",
+              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -106,7 +106,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels et logistiques du sud Seine-et-Marne : refonte de plateformes, design system unifié, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit avec feuille de route partagée.",
+              "Programmes pluriannuels pour les grands employeurs industriels et logistiques du sud Seine-et-Marne : refonte de plateformes, design system unifié, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit avec feuille de route partagée.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site marchand ou un portail déjà en activité, sans interrompre vos ventes ni vos flux logistiques. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. L'ensemble est documenté et transférable à tout prestataire local du Pays de Montereau et du sud Seine-et-Marne, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Montereau-Fault-Yonne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville-confluent de 22 279 habitants du sud Seine-et-Marne, où le port industriel de 33 hectares brasse le vrac et la logistique fluviale sur la Seine et l'Yonne, où l'héritage de la faïence de Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy) côtoie un tissu dense de TPE artisanales, de PME industrielles et de commerces, de la ville basse (gare, parc, centre) au plateau de Surville en ville haute. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montereau, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Montereau-Fault-Yonne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville-confluent de 22 279 habitants du sud Seine-et-Marne, où le port industriel de 33 hectares brasse le vrac et la logistique fluviale sur la Seine et l'Yonne, où l'héritage de la faïence de Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy) côtoie un tissu dense de TPE artisanales, de PME industrielles et de commerces, de la ville basse (gare, parc, centre) au plateau de Surville en ville haute. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montereau, itérations à distance.",
         whyHere: [
           "Port industriel de 33 hectares au confluent Seine-Yonne, l'un des principaux ports du sud francilien : la logistique fluviale, le vrac, les conteneurs et le transport appellent des portails de suivi de flux en temps réel, des espaces clients sécurisés et des automatisations de devis-facturation avec recherche sémantique sur les bordereaux, taillés pour les opérateurs et transporteurs du port.",
           "PME industrielles héritières des manufactures de faïence Creil-Montereau et de la sidérurgie locale (SAM Montereau, Soletanche Bachy et son pôle géotechnique) : on greffe l'IA sur l'existant — recherche sémantique sur catalogues et fiches techniques, configurateurs produit, agents de planification atelier — sans imposer la refonte lourde que ces équipes industrielles ne peuvent pas se permettre.",
@@ -166,7 +166,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.",
+              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -192,7 +192,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels et logistiques du sud Seine-et-Marne : refonte de plateformes, design system unifié, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit avec feuille de route partagée.",
+              "Programmes pluriannuels pour les grands employeurs industriels et logistiques du sud Seine-et-Marne : refonte de plateformes, design system unifié, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit avec feuille de route partagée.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montereau-Fault-Yonne et autour ?",
-      a: "Oui, Axion-IA intervient à Montereau-Fault-Yonne et dans les communes du Pays de Montereau : Varennes-sur-Seine, La Grande-Paroisse, Saint-Germain-Laval, Cannes-Écluse, Marolles-sur-Seine, Forges.",
+      q: "Axion-IA.com intervient-il à Montereau-Fault-Yonne et autour ?",
+      a: "Oui, Axion-IA.com intervient à Montereau-Fault-Yonne et dans les communes du Pays de Montereau : Varennes-sur-Seine, La Grande-Paroisse, Saint-Germain-Laval, Cannes-Écluse, Marolles-sur-Seine, Forges.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Montereau-Fault-Yonne ?",
@@ -241,7 +241,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
       a: "Williams intervient à Montereau-Fault-Yonne sous 5 jours ouvrés en moyenne. Mission dans vos locaux industriels, au port fluvial ou en boutique.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à Montereau-Fault-Yonne ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à Montereau-Fault-Yonne ?",
       a: "Toutes nos missions à Montereau intègrent un audit trail RGPD complet : cartographie des données, base légale, durées de conservation, registre des traitements. Code custom hébergé en UE, pas de no-code opaque.",
     },
   ],

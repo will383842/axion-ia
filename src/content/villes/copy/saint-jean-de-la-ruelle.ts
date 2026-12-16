@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_DE_LA_RUELLE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jean-de-la-Ruelle (45), commune de l'ouest de l'agglomération orléanaise dans le Loiret, accueille un tissu économique diversifié entre TPE artisans, PME industrielles et de services, commerces de quartier et activités tertiaires. Axion-IA opère pour toutes les structures économiques de la commune de l'ouest orléanais.",
+    "Saint-Jean-de-la-Ruelle (45), commune de l'ouest de l'agglomération orléanaise dans le Loiret, accueille un tissu économique diversifié entre TPE artisans, PME industrielles et de services, commerces de quartier et activités tertiaires. Axion-IA.com opère pour toutes les structures économiques de la commune de l'ouest orléanais.",
   pitchEn:
-    "Saint-Jean-de-la-Ruelle (45), commune de l'ouest de l'agglomération orléanaise dans le Loiret, accueille un tissu économique diversifié entre TPE artisans, PME industrielles et de services, commerces de quartier et activités tertiaires. Axion-IA opère pour toutes les structures économiques de la commune de l'ouest orléanais.",
+    "Saint-Jean-de-la-Ruelle (45), commune de l'ouest de l'agglomération orléanaise dans le Loiret, accueille un tissu économique diversifié entre TPE artisans, PME industrielles et de services, commerces de quartier et activités tertiaires. Axion-IA.com opère pour toutes les structures économiques de la commune de l'ouest orléanais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-la-Ruelle (45), dans l'agglomération d'Orléans. Nous accompagnons TPE artisans, PME industrielles et de services, commerces et professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-la-Ruelle (45), dans l'agglomération d'Orléans. Nous accompagnons TPE artisans, PME industrielles et de services, commerces et professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-la-Ruelle (45), dans l'agglomération d'Orléans. Nous accompagnons TPE artisans, PME industrielles et de services, commerces et professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-la-Ruelle (45), dans l'agglomération d'Orléans. Nous accompagnons TPE artisans, PME industrielles et de services, commerces et professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
   ecosystemFr:
     "Saint-Jean-de-la-Ruelle est une commune urbaine de l'ouest orléanais avec zones d'activités économiques, PME industrielles et tertiaires, commerces de quartier, TPE artisanat BTP et services aux entreprises. Tramway ligne B vers Orléans centre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINT_JEAN_DE_LA_RUELLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jean-de-la-Ruelle ?",
-      a: "Oui, Axion-IA intervient à Saint-Jean-de-la-Ruelle et dans toute l'agglomération d'Orléans. Accessibilité directe tramway ligne B.",
+      q: "Axion-IA.com intervient-il à Saint-Jean-de-la-Ruelle ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Jean-de-la-Ruelle et dans toute l'agglomération d'Orléans. Accessibilité directe tramway ligne B.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Jean-de-la-Ruelle  ?",

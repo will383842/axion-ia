@@ -95,7 +95,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       entry.metaDescription ??
       entry.excerpt ??
-      `Article de la base de connaissances Axion-IA — ${entry.title}.`,
+      `Article de la base de connaissances Axion-IA.com — ${entry.title}.`,
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
   });

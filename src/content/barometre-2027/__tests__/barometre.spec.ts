@@ -47,7 +47,7 @@ describe("Baromètre 2027 IA TPE/PME", () => {
     expect(JSON.parse(JSON.stringify(article))["@type"]).toBe("Article");
     const d = JSON.parse(JSON.stringify(dataset));
     expect(d["@type"]).toBe("Dataset");
-    expect(d.creator).toMatchObject({ "@type": "Organization", name: "Axion-IA" });
+    expect(d.creator).toMatchObject({ "@type": "Organization", name: "Axion-IA.com" });
     expect(d.datePublished).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(d.variableMeasured).toHaveLength(VARIABLES_MESUREES.length);
     expect(d.citation).toHaveLength(SOURCES.length);

@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const OYE_PLAGE_COPY: VilleCopy = {
   pitchFr:
-    "Oye-Plage (62), commune littorale de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 5 780 habitants. Situee entre Calais et Gravelines avec sa reserve naturelle du Platier d'Oye, son economie associe TPE tourisme, agriculture, commerces saisonniers, artisanat et services. Axion-IA y intervient pour tous types d'activites.",
+    "Oye-Plage (62), commune littorale de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 5 780 habitants. Situee entre Calais et Gravelines avec sa reserve naturelle du Platier d'Oye, son economie associe TPE tourisme, agriculture, commerces saisonniers, artisanat et services. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Oye-Plage (62), commune littorale de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 5 780 habitants. Situee entre Calais et Gravelines avec sa reserve naturelle du Platier d'Oye, son economie associe TPE tourisme, agriculture, commerces saisonniers, artisanat et services. Axion-IA y intervient pour tous types d'activites.",
+    "Oye-Plage (62), commune littorale de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 5 780 habitants. Situee entre Calais et Gravelines avec sa reserve naturelle du Platier d'Oye, son economie associe TPE tourisme, agriculture, commerces saisonniers, artisanat et services. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "Cote Opale, reserve naturelle & tourisme",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Oye-Plage (62). Nous accompagnons les TPE, PME et ETI de cette commune littorale : acteurs du tourisme, agriculteurs, commercants saisonniers, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Oye-Plage (62). Nous accompagnons les TPE, PME et ETI de cette commune littorale : acteurs du tourisme, agriculteurs, commercants saisonniers, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Oye-Plage (62). Nous accompagnons les TPE, PME et ETI de cette commune littorale : acteurs du tourisme, agriculteurs, commercants saisonniers, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Oye-Plage (62). Nous accompagnons les TPE, PME et ETI de cette commune littorale : acteurs du tourisme, agriculteurs, commercants saisonniers, artisans et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Oye-Plage est situee sur le littoral entre Calais (15 km) et Gravelines (10 km), avec la reserve naturelle du Platier d'Oye. Tissu economique mixte : TPE tourisme et campings, agriculture (maraichage, polyculture), commerces saisonniers, artisanat BTP et services.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const OYE_PLAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Oye-Plage et sur la Cote d'Opale ?",
-      a: "Oui, Axion-IA intervient a Oye-Plage et sur toute la Cote d'Opale (Calais, Gravelines, Marck). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Oye-Plage et sur la Cote d'Opale ?",
+      a: "Oui, Axion-IA.com intervient a Oye-Plage et sur toute la Cote d'Opale (Calais, Gravelines, Marck). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les campings d'Oye-Plage ?",

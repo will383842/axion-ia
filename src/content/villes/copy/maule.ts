@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAULE_COPY: VilleCopy = {
   pitchFr:
-    "Maule (78), bourg rural de la vallée de la Mauldre, dans l'ouest des Yvelines. Tissu de TPE artisans, PME agricoles et de services, commerces de centre-bourg, professions libérales et activités liées à la viticulture et au patrimoine local. Axion-IA répond aux besoins des activités professionnelles présentes de la vallée de la Mauldre.",
+    "Maule (78), bourg rural de la vallée de la Mauldre, dans l'ouest des Yvelines. Tissu de TPE artisans, PME agricoles et de services, commerces de centre-bourg, professions libérales et activités liées à la viticulture et au patrimoine local. Axion-IA.com répond aux besoins des activités professionnelles présentes de la vallée de la Mauldre.",
   pitchEn:
-    "Maule (78), bourg rural de la vallée de la Mauldre, dans l'ouest des Yvelines. Tissu de TPE artisans, PME agricoles et de services, commerces de centre-bourg, professions libérales et activités liées à la viticulture et au patrimoine local. Axion-IA répond aux besoins des activités professionnelles présentes de la vallée de la Mauldre.",
+    "Maule (78), bourg rural de la vallée de la Mauldre, dans l'ouest des Yvelines. Tissu de TPE artisans, PME agricoles et de services, commerces de centre-bourg, professions libérales et activités liées à la viticulture et au patrimoine local. Axion-IA.com répond aux besoins des activités professionnelles présentes de la vallée de la Mauldre.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maule (78). Nous accompagnons TPE et PME : artisans, commerces de centre-bourg, PME agricoles et de services, professions libérales de ce bourg rural de la vallée de la Mauldre dans l'ouest des Yvelines. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maule (78). Nous accompagnons TPE et PME : artisans, commerces de centre-bourg, PME agricoles et de services, professions libérales de ce bourg rural de la vallée de la Mauldre dans l'ouest des Yvelines. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maule (78). Nous accompagnons TPE et PME : artisans, commerces de centre-bourg, PME agricoles et de services, professions libérales de ce bourg rural de la vallée de la Mauldre dans l'ouest des Yvelines. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maule (78). Nous accompagnons TPE et PME : artisans, commerces de centre-bourg, PME agricoles et de services, professions libérales de ce bourg rural de la vallée de la Mauldre dans l'ouest des Yvelines. Audit sur place sur mesure.",
   seoHook: "agriculture viticulture & commerce proximité",
   ecosystemFr:
     "Maule est un bourg rural de la vallée de la Mauldre, dans l'ouest des Yvelines. Commune au patrimoine architectural remarquable (église romane, lavoir) et au tissu agricole vivant. Économie locale : TPE artisans, commerces de centre-bourg, PME agricoles et viticoles, professions libérales, hébergements ruraux et services de proximité. Communes voisines : Épône, Nézel, Bazemont, Herbeville, Mareil-sur-Mauldre, Montainville.",
@@ -48,8 +48,8 @@ export const MAULE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Maule ?",
-      a: "Oui, Axion-IA intervient à Maule et dans toute la vallée de la Mauldre (Épône, Nézel, Bazemont, Herbeville, Mareil-sur-Mauldre). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Maule ?",
+      a: "Oui, Axion-IA.com intervient à Maule et dans toute la vallée de la Mauldre (Épône, Nézel, Bazemont, Herbeville, Mareil-sur-Mauldre). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Maule  ?",

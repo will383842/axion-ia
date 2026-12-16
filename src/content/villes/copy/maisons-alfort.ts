@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const MAISONS_ALFORT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Maisons-Alfort, sixième ville du Val-de-Marne avec 56 799 habitants, située à 3 km au sud-est de Paris en bord de Marne. Notre cabinet intervient sur site auprès des cabinets vétérinaires, laboratoires, commerces, professions libérales et PME tertiaires implantés autour de la ligne 8 du métro et du RER D, pour automatiser leurs processus métier en code source.",
+    "Axion-IA.com accompagne les TPE et PME de Maisons-Alfort, sixième ville du Val-de-Marne avec 56 799 habitants, située à 3 km au sud-est de Paris en bord de Marne. Notre cabinet intervient sur site auprès des cabinets vétérinaires, laboratoires, commerces, professions libérales et PME tertiaires implantés autour de la ligne 8 du métro et du RER D, pour automatiser leurs processus métier en code source.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Maisons-Alfort, sixième ville du Val-de-Marne avec 56 799 habitants, située à 3 km au sud-est de Paris en bord de Marne. Notre cabinet intervient sur site auprès des cabinets vétérinaires, laboratoires, commerces, professions libérales et PME tertiaires implantés autour de la ligne 8 du métro et du RER D, pour automatiser leurs processus métier en code source.",
+    "Axion-IA.com accompagne les TPE et PME de Maisons-Alfort, sixième ville du Val-de-Marne avec 56 799 habitants, située à 3 km au sud-est de Paris en bord de Marne. Notre cabinet intervient sur site auprès des cabinets vétérinaires, laboratoires, commerces, professions libérales et PME tertiaires implantés autour de la ligne 8 du métro et du RER D, pour automatiser leurs processus métier en code source.",
   directAnswerFr:
-    "Axion-IA se déplace à Maisons-Alfort (Val-de-Marne, 56 799 habitants) pour auditer et automatiser les processus des TPE et PME. La commune accueille l'École Nationale Vétérinaire d'Alfort (ENVA, fondée en 1765, 12 hectares) et plusieurs structures pharmaceutiques et biotechnologiques, qui structurent un écosystème santé animale et sciences du vivant. Nos solutions reposent sur du code source sur-mesure, respectent le RGPD et excluent les outils no-code.",
+    "Axion-IA.com se déplace à Maisons-Alfort (Val-de-Marne, 56 799 habitants) pour auditer et automatiser les processus des TPE et PME. La commune accueille l'École Nationale Vétérinaire d'Alfort (ENVA, fondée en 1765, 12 hectares) et plusieurs structures pharmaceutiques et biotechnologiques, qui structurent un écosystème santé animale et sciences du vivant. Nos solutions reposent sur du code source sur-mesure, respectent le RGPD et excluent les outils no-code.",
   directAnswerEn:
-    "Axion-IA se déplace à Maisons-Alfort (Val-de-Marne, 56 799 habitants) pour auditer et automatiser les processus des TPE et PME. La commune accueille l'École Nationale Vétérinaire d'Alfort (ENVA, fondée en 1765, 12 hectares) et plusieurs structures pharmaceutiques et biotechnologiques, qui structurent un écosystème santé animale et sciences du vivant. Nos solutions reposent sur du code source sur-mesure, respectent le RGPD et excluent les outils no-code.",
+    "Axion-IA.com se déplace à Maisons-Alfort (Val-de-Marne, 56 799 habitants) pour auditer et automatiser les processus des TPE et PME. La commune accueille l'École Nationale Vétérinaire d'Alfort (ENVA, fondée en 1765, 12 hectares) et plusieurs structures pharmaceutiques et biotechnologiques, qui structurent un écosystème santé animale et sciences du vivant. Nos solutions reposent sur du code source sur-mesure, respectent le RGPD et excluent les outils no-code.",
   seoHook: "santé animale, sciences du vivant & PME tertiaires",
   ecosystemFr:
     "Maisons-Alfort est structurée par l'École Nationale Vétérinaire d'Alfort et un tissu de laboratoires, cabinets vétérinaires et PME pharmaceutiques et biotechnologiques. Le tissu local complète ce noyau scientifique avec un commerce de proximité dynamique, des professions libérales (santé, droit, expertise comptable) et des PME tertiaires. La commune fait partie de l'EPT Paris-Est-Marne et Bois et de la Métropole du Grand Paris depuis 2016.",
@@ -51,7 +51,7 @@ export const MAISONS_ALFORT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Maisons-Alfort (Val-de-Marne) abrite l'une des concentrations de science réglementaire les plus singulières de France : le siège national de l'ANSES (14 rue Pierre et Marie Curie), son Laboratoire de santé animale — fondé en 1901, premier au monde dans son domaine, 36 mandats de référence et plus de 30 000 analyses de diagnostic par an — et son Laboratoire de sécurité des aliments, le tout adossé à l'École Nationale Vétérinaire d'Alfort (EnvA, 1765) et à ses unités mixtes avec l'INRAE. Axion-IA conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour cet écosystème santé animale, sécurité des aliments et sciences du vivant, ainsi que pour les cabinets vétérinaires, laboratoires, professions libérales et commerces qui maillent la ville autour de la ligne 8 et de la future gare Vert de Maisons.",
+        hero: "Maisons-Alfort (Val-de-Marne) abrite l'une des concentrations de science réglementaire les plus singulières de France : le siège national de l'ANSES (14 rue Pierre et Marie Curie), son Laboratoire de santé animale — fondé en 1901, premier au monde dans son domaine, 36 mandats de référence et plus de 30 000 analyses de diagnostic par an — et son Laboratoire de sécurité des aliments, le tout adossé à l'École Nationale Vétérinaire d'Alfort (EnvA, 1765) et à ses unités mixtes avec l'INRAE. Axion-IA.com conçoit sur place des sites web et plateformes SaaS augmentés par l'IA pour cet écosystème santé animale, sécurité des aliments et sciences du vivant, ainsi que pour les cabinets vétérinaires, laboratoires, professions libérales et commerces qui maillent la ville autour de la ligne 8 et de la future gare Vert de Maisons.",
         whyHere: [
           "Maisons-Alfort réunit sur un même campus le siège de l'ANSES, son Laboratoire de santé animale (180 personnes, 10 unités) et l'EnvA : nous construisons des plateformes IA-native pour la donnée scientifique de ce pôle — portails de résultats d'analyses du BioPôle, bases de connaissances réglementaires, recherche sémantique sur protocoles et mandats de référence.",
           "L'UMR BIPAR (Biologie et immunologie parasitaires), portée conjointement par l'ANSES, l'EnvA et l'INRAE avec plus de 90 chercheurs, illustre le besoin local d'outils de partage et de valorisation de la recherche : sites institutionnels multilingues, intranets documentaires, chatbots RAG branchés sur des corpus scientifiques, le tout en code source maîtrisé.",
@@ -130,14 +130,14 @@ export const MAISONS_ALFORT_COPY: VilleCopy = {
           },
           {
             q: "Êtes-vous dépendant d'un CMS propriétaire ? Resterai-je propriétaire de mon site ?",
-            a: "Nous travaillons en code source maîtrisé et e-commerce multi-CMS selon votre besoin, sans verrou éditeur. À la livraison, vous récupérez le code et la documentation : votre site est repris en interne ou par tout prestataire d'Île-de-France, sans dépendance contractuelle à Axion-IA.",
+            a: "Nous travaillons en code source maîtrisé et e-commerce multi-CMS selon votre besoin, sans verrou éditeur. À la livraison, vous récupérez le code et la documentation : votre site est repris en interne ou par tout prestataire d'Île-de-France, sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         guarantees:
           "Hébergement dans l'Union européenne et conformité RGPD par défaut, hébergement HDS via partenaire certifié pour les données de santé vétérinaire et humaine. Devis émis à partir de 24–48 h selon la complexité, périmètre et livrables définis avant signature. Code source et documentation remis à la livraison : aucun verrou éditeur, votre plateforme est maintenable en interne ou par tout intégrateur d'Île-de-France. Web Vitals et SEO/AEO local optimisés pour la visibilité à Maisons-Alfort et dans le Val-de-Marne.",
       },
       en: {
-        hero: "Maisons-Alfort (Val-de-Marne, Greater Paris) hosts one of France's most distinctive regulatory-science clusters: the national headquarters of ANSES (14 rue Pierre et Marie Curie), its Laboratory for Animal Health — founded in 1901, the first of its kind in the world, holding 36 reference mandates and running over 30,000 diagnostic analyses a year — and its Laboratory for Food Safety, all anchored to the National Veterinary School of Alfort (EnvA, 1765) and its joint research units with INRAE. Axion-IA designs AI-augmented websites and SaaS platforms on site for this animal-health, food-safety and life-sciences ecosystem, as well as for the veterinary practices, laboratories, professionals and shops that line the city around metro line 8 and the future Vert de Maisons station.",
+        hero: "Maisons-Alfort (Val-de-Marne, Greater Paris) hosts one of France's most distinctive regulatory-science clusters: the national headquarters of ANSES (14 rue Pierre et Marie Curie), its Laboratory for Animal Health — founded in 1901, the first of its kind in the world, holding 36 reference mandates and running over 30,000 diagnostic analyses a year — and its Laboratory for Food Safety, all anchored to the National Veterinary School of Alfort (EnvA, 1765) and its joint research units with INRAE. Axion-IA.com designs AI-augmented websites and SaaS platforms on site for this animal-health, food-safety and life-sciences ecosystem, as well as for the veterinary practices, laboratories, professionals and shops that line the city around metro line 8 and the future Vert de Maisons station.",
         whyHere: [
           "Maisons-Alfort brings together on one campus the ANSES headquarters, its Laboratory for Animal Health (180 staff, 10 units) and the EnvA: we build AI-native platforms for this hub's scientific data — BioPôle analysis-result portals, regulatory knowledge bases, semantic search across protocols and reference mandates.",
           "The BIPAR joint research unit (Parasitic Biology and Immunology), run jointly by ANSES, EnvA and INRAE with more than 90 researchers, illustrates the local need for research-sharing tools: multilingual institutional sites, document intranets, RAG chatbots plugged into scientific corpora, all in fully owned source code.",
@@ -216,7 +216,7 @@ export const MAISONS_ALFORT_COPY: VilleCopy = {
           },
           {
             q: "Are you tied to a proprietary CMS? Will I still own my site?",
-            a: "We work in fully owned source code and multi-CMS e-commerce as your need requires, with no vendor lock-in. At delivery you receive the code and documentation: your site can be taken over in-house or by any Île-de-France provider, with no contractual dependence on Axion-IA.",
+            a: "We work in fully owned source code and multi-CMS e-commerce as your need requires, with no vendor lock-in. At delivery you receive the code and documentation: your site can be taken over in-house or by any Île-de-France provider, with no contractual dependence on Axion-IA.com.",
           },
         ],
         guarantees:
@@ -228,22 +228,22 @@ export const MAISONS_ALFORT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs d'une intervention IA à Maisons-Alfort ?",
-      a: "Les interventions Axion-IA à Maisons-Alfort démarrent à {{price:intervention-4h|flat}}, l'Audit sur place 4h à {{price:audit-flash|flat}}, et l'implémentation à {{price:impl-poc|entry}}. Les tarifs publics complets sont disponibles sur axion-ia.com.",
+      a: "Les interventions Axion-IA.com à Maisons-Alfort démarrent à {{price:intervention-4h|flat}}, l'Audit sur place 4h à {{price:audit-flash|flat}}, et l'implémentation à {{price:impl-poc|entry}}. Les tarifs publics complets sont disponibles sur axion-ia.com.",
     },
     {
-      q: "Sous quel délai Axion-IA intervient-il à Maisons-Alfort ?",
+      q: "Sous quel délai Axion-IA.com intervient-il à Maisons-Alfort ?",
       a: "Nous intervenons sur site à Maisons-Alfort sous 5 jours ouvrés après signature du devis. Un cadrage en visioconférence peut être organisé sous 48 h en cas d'urgence.",
     },
     {
-      q: "Axion-IA intervient-il dans les communes proches de Maisons-Alfort ?",
+      q: "Axion-IA.com intervient-il dans les communes proches de Maisons-Alfort ?",
       a: "Oui, nous intervenons à Charenton-le-Pont, Saint-Maurice, Joinville-le-Pont, Saint-Maur-des-Fossés, Créteil et Alfortville.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD pour les structures santé de Maisons-Alfort ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD pour les structures santé de Maisons-Alfort ?",
       a: "Toutes les solutions livrées à Maisons-Alfort sont hébergées en France, intègrent un registre des traitements, des durées de conservation contrôlées et, pour les données de santé, un hébergement HDS via partenaire certifié.",
     },
     {
-      q: "Quels secteurs Axion-IA accompagne-t-il à Maisons-Alfort ?",
+      q: "Quels secteurs Axion-IA.com accompagne-t-il à Maisons-Alfort ?",
       a: "Nous accompagnons les TPE et PME de la santé animale et humaine, des laboratoires de recherche, des professions libérales, du commerce de détail et des services aux entreprises présentes à Maisons-Alfort.",
     },
     {

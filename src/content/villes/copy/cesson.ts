@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CESSON_COPY: VilleCopy = {
   pitchFr:
-    "Cesson, commune des bords de Seine en Seine-et-Marne (77) intégrée à l'agglomération de Melun, 45 km au sud-est de Paris. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et activités fluviales. Axion-IA opère pour toutes les structures économiques de la commune de l'agglomération melunaise.",
+    "Cesson, commune des bords de Seine en Seine-et-Marne (77) intégrée à l'agglomération de Melun, 45 km au sud-est de Paris. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et activités fluviales. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglomération melunaise.",
   pitchEn:
-    "Cesson, commune des bords de Seine en Seine-et-Marne (77) intégrée à l'agglomération de Melun, 45 km au sud-est de Paris. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et activités fluviales. Axion-IA opère pour toutes les structures économiques de la commune de l'agglomération melunaise.",
+    "Cesson, commune des bords de Seine en Seine-et-Marne (77) intégrée à l'agglomération de Melun, 45 km au sud-est de Paris. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et activités fluviales. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglomération melunaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cesson (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME tertiaires, professions libérales et prestataires de services de l'agglomération melunaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cesson (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME tertiaires, professions libérales et prestataires de services de l'agglomération melunaise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cesson (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME tertiaires, professions libérales et prestataires de services de l'agglomération melunaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cesson (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME tertiaires, professions libérales et prestataires de services de l'agglomération melunaise. Audit sur place sur mesure.",
   seoHook: "commerce proximité & artisanat rénovation",
   ecosystemFr:
     "Cesson est une commune résidentielle en bord de Seine, rattachée à la communauté d'agglomération Melun Val de Seine. Son tissu économique repose sur les commerces de proximité, TPE artisanales, PME de services et professions libérales. Proximité directe avec Melun, Vert-Saint-Denis et Savigny-le-Temple. Cadre de vie attractif le long de la Seine.",
@@ -48,8 +48,8 @@ export const CESSON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cesson en Seine-et-Marne ?",
-      a: "Oui, Axion-IA intervient à Cesson et dans toute l'agglomération melunaise (Melun, Vert-Saint-Denis, Savigny-le-Temple, Vaux-le-Pénil). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Cesson en Seine-et-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Cesson et dans toute l'agglomération melunaise (Melun, Vert-Saint-Denis, Savigny-le-Temple, Vaux-le-Pénil). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Cesson ?",

@@ -124,7 +124,7 @@ export const CONTENU = {
   },
 
   enBref: {
-    titre: "Axion-IA en bref",
+    titre: "Axion-IA.com en bref",
     texte: EN_BREF_ACCUEIL,
     lienJournee: "Audit et formation IA en une journée : la Journée IA",
     lienDiagnostic: "Réserver le diagnostic gratuit et facultatif",
@@ -168,10 +168,10 @@ export const CONTENU = {
       "Nous partons de ce que vivent un dirigeant et ses équipes quand le temps manque, dans votre métier. Tout est écrit avant de commencer : le déroulé, ce que vous recevez, le prix.",
     citation:
       "« Dans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons, nous les chiffrons dans le rapport et nous les rendons à votre productivité, à votre rentabilité et à votre chiffre d’affaires. Nous en sommes sûrs au point de garantir la journée sur les gains identifiés. »",
-    signature: "Williams Jullin, fondateur d’Axion-IA",
+    signature: "Williams Jullin, fondateur d’Axion-IA.com",
     lien: "Voir le parcours de Williams Jullin",
     altPortrait:
-      "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
+      "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan",
   },
 
   raisonsTitre: "Six raisons concrètes de nous choisir",
@@ -212,7 +212,7 @@ export const CONTENU = {
 
   pmeTpe: {
     titre: "Nous accompagnons les PME et les TPE dans l’IA",
-    chapeau: `Axion-IA aide les PME et les TPE françaises, ${EFFECTIF_CIBLE}, à commencer avec l’IA : une journée sur place pour cartographier l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
+    chapeau: `Axion-IA.com aide les PME et les TPE françaises, ${EFFECTIF_CIBLE}, à commencer avec l’IA : une journée sur place pour cartographier l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.`,
     tpe: {
       titre: "TPE",
       accroche: "Le dirigeant fait tout, souvent le soir.",
@@ -229,7 +229,7 @@ export const CONTENU = {
   },
 
   secteurs: {
-    titre: "Axion-IA intervient dans tous les secteurs d’activité",
+    titre: "Axion-IA.com intervient dans tous les secteurs d’activité",
     chapeau:
       "Chaque entreprise a ses propres problématiques. Nous partons des vôtres : ce qui prend du temps à vos équipes, ce qui vous coûte, ce qui bloque. Et nous parlons votre métier, avec vos mots et vos exemples.",
     // `slug` = clé de `SECTOR_PHOTO_CREDITS` (le fichier est `/illustrations/secteurs/<slug>.avif`).
@@ -274,11 +274,11 @@ export const CONTENU = {
   },
 
   france: {
-    titre: "Axion-IA disponible partout en France",
+    titre: "Axion-IA.com disponible partout en France",
     texte:
       "La Journée IA se passe dans vos locaux, où que vous soyez ; l’appel gratuit, en visio ou par téléphone.",
     lien: "Où nous intervenons, partout en France",
-    ariaCarte: "Carte de France : Axion-IA intervient partout en France, outre-mer compris",
+    ariaCarte: "Carte de France : Axion-IA.com intervient partout en France, outre-mer compris",
   },
 
   faq: {

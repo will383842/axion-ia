@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RAMONVILLE_SAINT_AGNE_COPY: VilleCopy = {
   pitchFr:
-    "Ramonville-Saint-Agne (31), commune du sud de Toulouse à proximité immédiate du campus universitaire Rangueil et du CNES, plus de 15 000 habitants. Tissu TPE innovantes, PME tech et spatial, startups, professions libérales. Axion-IA couvre les activités professionnelles du bassin du sud toulousain.",
+    "Ramonville-Saint-Agne (31), commune du sud de Toulouse à proximité immédiate du campus universitaire Rangueil et du CNES, plus de 15 000 habitants. Tissu TPE innovantes, PME tech et spatial, startups, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin du sud toulousain.",
   pitchEn:
-    "Ramonville-Saint-Agne (31), commune du sud de Toulouse à proximité immédiate du campus universitaire Rangueil et du CNES, plus de 15 000 habitants. Tissu TPE innovantes, PME tech et spatial, startups, professions libérales. Axion-IA couvre les activités professionnelles du bassin du sud toulousain.",
+    "Ramonville-Saint-Agne (31), commune du sud de Toulouse à proximité immédiate du campus universitaire Rangueil et du CNES, plus de 15 000 habitants. Tissu TPE innovantes, PME tech et spatial, startups, professions libérales. Axion-IA.com couvre les activités professionnelles du bassin du sud toulousain.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ramonville-Saint-Agne (31). Nous accompagnons TPE innovantes, PME tech et spatial, startups, professions libérales et commerçants du sud de Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ramonville-Saint-Agne (31). Nous accompagnons TPE innovantes, PME tech et spatial, startups, professions libérales et commerçants du sud de Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ramonville-Saint-Agne (31). Nous accompagnons TPE innovantes, PME tech et spatial, startups, professions libérales et commerçants du sud de Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ramonville-Saint-Agne (31). Nous accompagnons TPE innovantes, PME tech et spatial, startups, professions libérales et commerçants du sud de Toulouse. Audit sur place sur mesure.",
   seoHook: "proche toulouse",
   ecosystemFr:
     "Ramonville-Saint-Agne bénéficie de la proximité du campus Rangueil (Université Toulouse III), du CNES et du pôle spatial. TPE innovantes, PME tech, startups deeptech, professions libérales, commerces de proximité. Desserte métro ligne B (Ramonville).",
@@ -48,8 +48,8 @@ export const RAMONVILLE_SAINT_AGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ramonville-Saint-Agne ?",
-      a: "Oui, Axion-IA intervient à Ramonville-Saint-Agne et dans tout le sud de Toulouse (Castanet-Tolosan, Auzeville, Labège). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ramonville-Saint-Agne ?",
+      a: "Oui, Axion-IA.com intervient à Ramonville-Saint-Agne et dans tout le sud de Toulouse (Castanet-Tolosan, Auzeville, Labège). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Ramonville ?",

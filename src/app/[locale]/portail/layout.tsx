@@ -39,7 +39,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Portail stagiaire — Axion-IA",
+  title: "Portail stagiaire — Axion-IA.com",
   robots: { index: false, follow: false },
 };
 

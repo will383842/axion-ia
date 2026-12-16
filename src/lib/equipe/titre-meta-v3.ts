@@ -47,7 +47,7 @@ export function normaliserV3(s: string): string {
     .trim();
 }
 
-/** Vrai si le texte contient une formule interdite (« Axion-IA » sans « .com » est corrigé, pas bloqué). */
+/** Vrai si le texte contient une formule interdite (« Axion-IA.com » sans « .com » est corrigé, pas bloqué). */
 export function contientInterditV3(texte: string): boolean {
   const n = normaliserV3(texte).replace(/axion ia com/g, "axion ia com");
   return INTERDITS_TITRE_META_V3.some((re) => re.test(n));

@@ -181,7 +181,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const tombstone = await findArticleTombstone(slug);
     if (tombstone) {
       return {
-        title: `${tombstone.title} · Ressource retirée · Axion-IA`,
+        title: `${tombstone.title} · Ressource retirée · Axion-IA.com`,
         robots: { index: false, follow: false },
       };
     }

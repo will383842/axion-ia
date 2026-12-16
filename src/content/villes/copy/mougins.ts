@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOUGINS_COPY: VilleCopy = {
   pitchFr:
-    "Mougins (06), commune des Alpes-Maritimes entre Cannes et Grasse, est réputée pour sa gastronomie étoilée et son patrimoine artistique (Picasso y a vécu). Proximité immédiate de Sophia Antipolis. Tissu TPE artisans, PME tech/gastronomie/hôtellerie, commerçants et professions libérales. Axion-IA couvre les activités professionnelles du bassin du bassin mouginois.",
+    "Mougins (06), commune des Alpes-Maritimes entre Cannes et Grasse, est réputée pour sa gastronomie étoilée et son patrimoine artistique (Picasso y a vécu). Proximité immédiate de Sophia Antipolis. Tissu TPE artisans, PME tech/gastronomie/hôtellerie, commerçants et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin du bassin mouginois.",
   pitchEn:
-    "Mougins (06), commune des Alpes-Maritimes entre Cannes et Grasse, est réputée pour sa gastronomie étoilée et son patrimoine artistique (Picasso y a vécu). Proximité immédiate de Sophia Antipolis. Tissu TPE artisans, PME tech/gastronomie/hôtellerie, commerçants et professions libérales. Axion-IA couvre les activités professionnelles du bassin du bassin mouginois.",
+    "Mougins (06), commune des Alpes-Maritimes entre Cannes et Grasse, est réputée pour sa gastronomie étoilée et son patrimoine artistique (Picasso y a vécu). Proximité immédiate de Sophia Antipolis. Tissu TPE artisans, PME tech/gastronomie/hôtellerie, commerçants et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin du bassin mouginois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mougins (06). Nous accompagnons tous types d'activités : TPE artisans, PME tech (Sophia Antipolis), restaurateurs étoilés, galeries, hôteliers, commerçants, professions libérales, indépendants et services aux entreprises du bassin mouginois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mougins (06). Nous accompagnons tous types d'activités : TPE artisans, PME tech (Sophia Antipolis), restaurateurs étoilés, galeries, hôteliers, commerçants, professions libérales, indépendants et services aux entreprises du bassin mouginois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mougins (06). Nous accompagnons tous types d'activités : TPE artisans, PME tech (Sophia Antipolis), restaurateurs étoilés, galeries, hôteliers, commerçants, professions libérales, indépendants et services aux entreprises du bassin mouginois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mougins (06). Nous accompagnons tous types d'activités : TPE artisans, PME tech (Sophia Antipolis), restaurateurs étoilés, galeries, hôteliers, commerçants, professions libérales, indépendants et services aux entreprises du bassin mouginois.",
   seoHook: "tech startups & gastronomie étoilée",
   ecosystemFr:
     "Mougins est commune résidentielle et gastronomique des Alpes-Maritimes (~19 800 hab), entre Cannes, Grasse et la technopole Sophia Antipolis. Village historique perché avec restaurants étoilés Michelin, galeries d'art (Musée de la Photographie, mémoire Picasso). PME tech/startups (débordement Sophia Antipolis), TPE artisans, hôtellerie haut de gamme, professions libérales et commerces.",
@@ -48,8 +48,8 @@ export const MOUGINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mougins et bassin cannois ?",
-      a: "Oui, Axion-IA intervient à Mougins et dans tout le bassin cannois (Cannes, Le Cannet, Mouans-Sartoux, Sophia Antipolis).",
+      q: "Axion-IA.com intervient-il à Mougins et bassin cannois ?",
+      a: "Oui, Axion-IA.com intervient à Mougins et dans tout le bassin cannois (Cannes, Le Cannet, Mouans-Sartoux, Sophia Antipolis).",
     },
     {
       q: "Travaillez-vous avec les PME tech de Sophia Antipolis ?",
@@ -61,7 +61,7 @@ export const MOUGINS_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Mougins  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, startups tech et PME mouginoises. Tarifs publics transparents, sans frais cachés.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, startups tech et PME mouginoises. Tarifs publics transparents, sans frais cachés.",
     },
     {
       q: "Comment se passe une mission à Mougins ?",

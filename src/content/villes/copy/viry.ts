@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIRY_COPY: VilleCopy = {
   pitchFr:
-    "Viry (74), commune frontalière de Haute-Savoie dans le Grand Genève, bénéficie de la dynamique économique transfrontalière franco-suisse. Tissu TPE artisans, PME de services, commerces, professions libérales et prestataires travaillant avec le bassin genevois. Axion-IA y intervient pour tous types d'activités du Grand Genève français.",
+    "Viry (74), commune frontalière de Haute-Savoie dans le Grand Genève, bénéficie de la dynamique économique transfrontalière franco-suisse. Tissu TPE artisans, PME de services, commerces, professions libérales et prestataires travaillant avec le bassin genevois. Axion-IA.com y intervient pour tous types d'activités du Grand Genève français.",
   pitchEn:
-    "Viry (74), commune frontalière de Haute-Savoie dans le Grand Genève, bénéficie de la dynamique économique transfrontalière franco-suisse. Tissu TPE artisans, PME de services, commerces, professions libérales et prestataires travaillant avec le bassin genevois. Axion-IA y intervient pour tous types d'activités du Grand Genève français.",
+    "Viry (74), commune frontalière de Haute-Savoie dans le Grand Genève, bénéficie de la dynamique économique transfrontalière franco-suisse. Tissu TPE artisans, PME de services, commerces, professions libérales et prestataires travaillant avec le bassin genevois. Axion-IA.com y intervient pour tous types d'activités du Grand Genève français.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viry (74). Nous accompagnons tous types d'activités : TPE artisans, PME de services transfrontaliers, commerçants, indépendants, professions libérales et prestataires BtoB du Grand Genève côté français.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viry (74). Nous accompagnons tous types d'activités : TPE artisans, PME de services transfrontaliers, commerçants, indépendants, professions libérales et prestataires BtoB du Grand Genève côté français.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viry (74). Nous accompagnons tous types d'activités : TPE artisans, PME de services transfrontaliers, commerçants, indépendants, professions libérales et prestataires BtoB du Grand Genève côté français.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Viry (74). Nous accompagnons tous types d'activités : TPE artisans, PME de services transfrontaliers, commerçants, indépendants, professions libérales et prestataires BtoB du Grand Genève côté français.",
   seoHook: "services conseil & artisanat maintenance",
   ecosystemFr:
     "Viry est une commune frontalière du Grand Genève en Haute-Savoie, à quelques minutes de la douane suisse. Économie dynamique portée par la proximité genevoise : TPE artisans BTP, PME de services et conseil, commerces, professions libérales et prestataires au croisement des marchés français et suisse.",
@@ -48,8 +48,8 @@ export const VIRY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Viry et dans le Grand Genève ?",
-      a: "Oui, Axion-IA intervient à Viry et dans tout le Grand Genève côté français (Saint-Julien-en-Genevois, Valleiry, Collonges-sous-Salève, Annemasse). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Viry et dans le Grand Genève ?",
+      a: "Oui, Axion-IA.com intervient à Viry et dans tout le Grand Genève côté français (Saint-Julien-en-Genevois, Valleiry, Collonges-sous-Salève, Annemasse). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA à Viry ?",

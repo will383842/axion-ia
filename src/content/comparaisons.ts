@@ -46,7 +46,7 @@ export interface Comparison {
 export const COMPARISONS: ReadonlyArray<Comparison> = [
   {
     slug: "cabinet-ia-vs-saas-generique",
-    titreMeta: "IA toute prête ou IA sur mesure : que choisir ? · Axion-IA",
+    titreMeta: "IA toute prête ou sur mesure : que choisir ? · Axion-IA.com",
     descriptionMeta:
       "Un outil IA tout prêt couvre les besoins courants : rédiger, résumer, traduire. Une IA sur mesure se justifie pour vos documents et vos outils.",
     reponseDirecte:
@@ -55,18 +55,18 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
       title: "IA toute prête ou IA sur mesure : que choisir ?",
       excerpt:
         "Le SaaS IA générique couvre l'essentiel des besoins standards. Le cabinet adresse les besoins spécifiques au métier.",
-      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Le cabinet IA opérationnel comme Axion-IA adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, escaladez au cabinet quand un besoin spécifique justifie un projet > 5 k€.",
+      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Le cabinet IA opérationnel comme Axion-IA.com adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, escaladez au cabinet quand un besoin spécifique justifie un projet > 5 k€.",
     },
     en: {
       title: "AI consultancy vs generic SaaS: when to pick what?",
       excerpt:
         "Generic AI SaaS covers most standard needs. Consultancy addresses the domain-specific ones.",
-      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. Cost €20-30/user/month. An operational AI consultancy like Axion-IA addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. One-off cost €5-50k per project, measurable ROI over 6-12 months. Simple rule: start with generic SaaS, escalate to consultancy when a specific need justifies a > €5k project.",
+      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. Cost €20-30/user/month. An operational AI consultancy like Axion-IA.com addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. One-off cost €5-50k per project, measurable ROI over 6-12 months. Simple rule: start with generic SaaS, escalate to consultancy when a specific need justifies a > €5k project.",
     },
   },
   {
     slug: "fine-tuning-vs-rag",
-    titreMeta: "IA qui lit vos documents ou IA réentraînée ? · Axion-IA",
+    titreMeta: "IA qui lit vos documents ou IA réentraînée ? · Axion-IA.com",
     descriptionMeta:
       "Pour qu’une IA réponde avec vos documents, le plus courant est de la leur faire lire (le « RAG »). Réentraîner un modèle est rarement nécessaire.",
     reponseDirecte:
@@ -85,7 +85,7 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
   },
   {
     slug: "internalisation-vs-externalisation",
-    titreMeta: "Internaliser ou externaliser l’IA : que choisir ? · Axion-IA",
+    titreMeta: "Internaliser ou externaliser l’IA ? · Axion-IA.com",
     descriptionMeta:
       "Confier vos projets IA à un prestataire ou recruter une équipe interne ? Cela dépend de la régularité de vos projets et de la clarté de votre plan.",
     reponseDirecte:
@@ -164,8 +164,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       {
         label: { fr: "Exemples", en: "Examples" },
         optionA: {
-          fr: "Cabinet IA opérationnel (ex. Axion-IA)",
-          en: "Operational AI consultancy (e.g. Axion-IA)",
+          fr: "Cabinet IA opérationnel (ex. Axion-IA.com)",
+          en: "Operational AI consultancy (e.g. Axion-IA.com)",
         },
         optionB: {
           fr: "ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace",

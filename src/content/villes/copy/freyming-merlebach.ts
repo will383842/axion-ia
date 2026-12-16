@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FREYMING_MERLEBACH_COPY: VilleCopy = {
   pitchFr:
-    "Freyming-Merlebach (57), commune mosellane du bassin houiller lorrain en reconversion, frontalière de la Sarre allemande. Tissu TPE/PME industrie, sous-traitance, logistique transfrontalière, BTP, commerces de proximité, services, et nombreux frontaliers actifs en Allemagne. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Freyming-Merlebach (57), commune mosellane du bassin houiller lorrain en reconversion, frontalière de la Sarre allemande. Tissu TPE/PME industrie, sous-traitance, logistique transfrontalière, BTP, commerces de proximité, services, et nombreux frontaliers actifs en Allemagne. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Freyming-Merlebach (57), commune mosellane du bassin houiller lorrain en reconversion, frontalière de la Sarre allemande. Tissu TPE/PME industrie, sous-traitance, logistique transfrontalière, BTP, commerces de proximité, services, et nombreux frontaliers actifs en Allemagne. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Freyming-Merlebach (57), commune mosellane du bassin houiller lorrain en reconversion, frontalière de la Sarre allemande. Tissu TPE/PME industrie, sous-traitance, logistique transfrontalière, BTP, commerces de proximité, services, et nombreux frontaliers actifs en Allemagne. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Freyming-Merlebach (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, acteurs logistique transfrontalière, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Sarre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Freyming-Merlebach (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, acteurs logistique transfrontalière, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Sarre.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Freyming-Merlebach (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, acteurs logistique transfrontalière, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Sarre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Freyming-Merlebach (57). Nous accompagnons tous types d'activités : TPE/PME industrie et sous-traitance, acteurs logistique transfrontalière, artisans BTP, commerces de proximité, professions de services et entrepreneurs frontaliers de la Sarre.",
   ecosystemFr:
     "Freyming-Merlebach est une commune mosellane du bassin houiller, en reconversion économique et frontalière de la Sarre allemande. Tissu TPE/PME industrie, sous-traitance, logistique, BTP, commerces de proximité, services, artisanat. Forte dynamique frontalière vers Sarrebruck et la Sarre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FREYMING_MERLEBACH_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Freyming-Merlebach ?",
-      a: "Oui, Axion-IA intervient à Freyming-Merlebach et dans tout le bassin houiller frontalier (Forbach, Saint-Avold, Hombourg-Haut, Stiring-Wendel).",
+      q: "Axion-IA.com intervient-il à Freyming-Merlebach ?",
+      a: "Oui, Axion-IA.com intervient à Freyming-Merlebach et dans tout le bassin houiller frontalier (Forbach, Saint-Avold, Hombourg-Haut, Stiring-Wendel).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitants ?",

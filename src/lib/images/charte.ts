@@ -8,7 +8,7 @@
  * ⚠️ AUCUN import de `@/env`, `@/lib/brand`, `@/lib/site-url` dans ce module : l'audit GSC du
  * 2026-05-18 a coûté un 502 en production pour un import de ce genre (cf. `src/lib/og-format.ts`).
  * Le nom de la marque est donc écrit EN DUR ici, jamais lu dans `BRAND.name` (qui vaut encore
- * « Axion-IA », sans « .com », tant que la bascule du § 0 n'est pas faite).
+ * « Axion-IA.com », sans « .com », tant que la bascule du § 0 n'est pas faite).
  */
 import { COULEURS_MARQUE, type JetonCouleurMarque } from "../brand/couleurs-marque";
 

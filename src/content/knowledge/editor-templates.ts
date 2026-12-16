@@ -39,7 +39,7 @@ const TEMPLATES_BY_TYPE: Partial<
 <p>Pourquoi ce sujet compte aujourd'hui pour les dirigeants et opérationnels.</p>
 <h2>Enjeux clés</h2>
 <ul><li>Premier enjeu...</li><li>Second enjeu...</li></ul>
-<h2>Approche Axion-IA</h2>
+<h2>Approche Axion-IA.com</h2>
 <p>Comment nous abordons cette question dans nos interventions.</p>
 <h2>À retenir</h2>
 <p>Synthèse en 2-3 phrases actionnables.</p>`,
@@ -51,7 +51,7 @@ const TEMPLATES_BY_TYPE: Partial<
 <p>Secteur, taille, contexte au début de la mission.</p>
 <h2>Problématique</h2>
 <p>Le défi opérationnel à résoudre.</p>
-<h2>Intervention Axion-IA</h2>
+<h2>Intervention Axion-IA.com</h2>
 <p>Format, durée, livrables.</p>
 <h2>Résultats mesurables</h2>
 <ul><li>Indicateur 1...</li><li>Indicateur 2...</li></ul>
@@ -126,7 +126,7 @@ const TEMPLATES_BY_TYPE: Partial<
 <ul><li>...</li></ul>
 <h2>Limites</h2>
 <ul><li>...</li></ul>
-<h2>Recommandation Axion-IA</h2>
+<h2>Recommandation Axion-IA.com</h2>
 <p>Quand l'adopter, quand l'éviter.</p>`,
     600,
   ),
@@ -148,7 +148,7 @@ const TEMPLATES_BY_TYPE: Partial<
 <p>Forces / faiblesses.</p>
 <h2>Option B</h2>
 <p>Forces / faiblesses.</p>
-<h2>Verdict Axion-IA</h2>
+<h2>Verdict Axion-IA.com</h2>
 <p>Recommandation contextuelle.</p>`,
     700,
   ),
@@ -212,7 +212,7 @@ const TEMPLATES_BY_TYPE: Partial<
 <ul><li>...</li></ul>
 <h2>Tendances IA 2026</h2>
 <p>...</p>
-<h2>Axion-IA dans ce secteur</h2>
+<h2>Axion-IA.com dans ce secteur</h2>
 <p>...</p>`,
     400,
   ),
@@ -222,7 +222,7 @@ const TEMPLATES_BY_TYPE: Partial<
 <p>...</p>
 <h2>Tissu PME / ETI</h2>
 <p>...</p>
-<h2>Présence Axion-IA</h2>
+<h2>Présence Axion-IA.com</h2>
 <p>...</p>`,
     400,
   ),
@@ -232,7 +232,7 @@ const TEMPLATES_BY_TYPE: Partial<
 <p>Description rôle et missions.</p>
 <h2>Tâches automatisables</h2>
 <ul><li>...</li></ul>
-<h2>Axion-IA pour ce métier</h2>
+<h2>Axion-IA.com pour ce métier</h2>
 <p>...</p>`,
     400,
   ),

@@ -136,7 +136,7 @@ export const META = {
 /** L'en-tête du tunnel : le logo, et c'est tout (le bouton porte `LIBELLE_CTA_COURT`). */
 export const ENTETE = {
   /** Nom accessible du logo (`role="img"` : le tiret dessiné est décoratif, le nom le porte). */
-  logo: "Axion-IA",
+  logo: "Axion-IA.com",
   marque: "Axion",
   marqueAccent: "IA",
 } as const;
@@ -146,7 +146,7 @@ export const HEROS = {
   surtitre: "Le Tour France IA arrive dans votre ville",
   /**
    * Le H1, accroche validée (inchangée), en trois morceaux : seul « Nous, si. » prend
-   * l'accent. Le lecteur se reconnaît, puis Axion-IA répond.
+   * l'accent. Le lecteur se reconnaît, puis Axion-IA.com répond.
    */
   titreAvant: "Vous entendez parler d’IA partout et ne savez plus par où commencer ? ",
   titreAccent: "Nous, si.",
@@ -164,7 +164,7 @@ export const HEROS = {
  * Elle ne dit rien que la page visible, sa FAQ et ses conditions ne disent.
  */
 export const DEFINITION =
-  "Le Tour France IA, organisé par Axion-IA et fondé par Williams Jullin, offre une journée à des entreprises de la TPE à l’ETI, tous secteurs : un audit de leur activité, qui chiffre ce que l’IA peut leur apporter, puis une formation de 4 h de leur équipe, en intra-entreprise et en présentiel, qui est l’une des mesures possibles au titre de l’article 4 de l’AI Act. Le Tour va de ville en ville : une ville s’ouvre dès 5 demandes, puis une semaine, une entreprise par jour. La journée est offerte aux 5 entreprises retenues par ville, après une visio et un court questionnaire, en échange d’un podcast tourné chez elles ; les autres peuvent recevoir la même journée à un tarif Tour. Le vendredi soir, un dîner des dirigeants, facultatif et non compris dans la journée offerte.";
+  "Le Tour France IA, organisé par Axion-IA.com et fondé par Williams Jullin, offre une journée à des entreprises de la TPE à l’ETI, tous secteurs : un audit de leur activité, qui chiffre ce que l’IA peut leur apporter, puis une formation de 4 h de leur équipe, en intra-entreprise et en présentiel, qui est l’une des mesures possibles au titre de l’article 4 de l’AI Act. Le Tour va de ville en ville : une ville s’ouvre dès 5 demandes, puis une semaine, une entreprise par jour. La journée est offerte aux 5 entreprises retenues par ville, après une visio et un court questionnaire, en échange d’un podcast tourné chez elles ; les autres peuvent recevoir la même journée à un tarif Tour. Le vendredi soir, un dîner des dirigeants, facultatif et non compris dans la journée offerte.";
 
 /** La ville : le seuil, la semaine, et la carte — sans aucune ville nommée. */
 export const VILLE = {
@@ -214,11 +214,11 @@ export const FONDATEUR = {
   titre: "Qui vient chez vous",
   /** Illustration existante du site (1000 × 1000), servie telle quelle à 128 px, en différé. */
   photo: "/illustrations/william-fondateur-axion-ia.webp",
-  alt: "Williams Jullin, fondateur d’Axion-IA",
+  alt: "Williams Jullin, fondateur d’Axion-IA.com",
   citation:
     "On vient chez vous, on regarde comment vous travaillez, et on vous montre ce que l’IA peut faire dès demain.",
   /** Sous la citation : qui la dit, en vrai (le fondateur OU l’un de ses collaborateurs). */
-  legende: "Williams Jullin, fondateur d’Axion-IA, ou l’un de ses collaborateurs",
+  legende: "Williams Jullin, fondateur d’Axion-IA.com, ou l’un de ses collaborateurs",
   /** La fiche d'équipe d'Axion (`FOUNDER.pagePath`, servie en FR). */
   lien: { libelle: "Découvrir Williams", chemin: "/fr/equipe/williams" },
 } as const;
@@ -267,12 +267,12 @@ export const APPEL_FINAL = {
 } as const;
 
 export const PIED = {
-  organise: "Organisé par Axion-IA",
+  organise: "Organisé par Axion-IA.com",
   nonAffiliation:
     "Le Tour France IA n’a aucun lien avec le Tour de France cycliste ni avec son organisateur.",
   liens: [
     { libelle: "Conditions générales du Tour", href: CHEMIN_CONDITIONS },
-    { libelle: "À propos d’Axion-IA", href: "https://axion-ia.com/fr/a-propos" },
+    { libelle: "À propos d’Axion-IA.com", href: "https://axion-ia.com/fr/a-propos" },
     { libelle: "Contact", href: "https://axion-ia.com/fr/contact" },
     { libelle: "Mentions légales", href: "https://axion-ia.com/fr/mentions-legales" },
     {

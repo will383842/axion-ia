@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LANGON_COPY: VilleCopy = {
   pitchFr:
-    "Langon (33), sous-préfecture de la Gironde au bord de la Garonne, est le pôle économique du sud-Gironde avec un commerce de centre-ville dynamique, un vignoble prestigieux (AOC Sauternes, Graves) et un tissu de TPE/PME diversifié. Axion-IA opère pour toutes les structures économiques de la commune du sud-Gironde.",
+    "Langon (33), sous-préfecture de la Gironde au bord de la Garonne, est le pôle économique du sud-Gironde avec un commerce de centre-ville dynamique, un vignoble prestigieux (AOC Sauternes, Graves) et un tissu de TPE/PME diversifié. Axion-IA.com opère pour toutes les structures économiques de la commune du sud-Gironde.",
   pitchEn:
-    "Langon (33), sous-préfecture de la Gironde au bord de la Garonne, est le pôle économique du sud-Gironde avec un commerce de centre-ville dynamique, un vignoble prestigieux (AOC Sauternes, Graves) et un tissu de TPE/PME diversifié. Axion-IA opère pour toutes les structures économiques de la commune du sud-Gironde.",
+    "Langon (33), sous-préfecture de la Gironde au bord de la Garonne, est le pôle économique du sud-Gironde avec un commerce de centre-ville dynamique, un vignoble prestigieux (AOC Sauternes, Graves) et un tissu de TPE/PME diversifié. Axion-IA.com opère pour toutes les structures économiques de la commune du sud-Gironde.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langon (33). Nous accompagnons TPE et PME du sud-Gironde : vignerons de Sauternes et Graves, commerçants, PME de services, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langon (33). Nous accompagnons TPE et PME du sud-Gironde : vignerons de Sauternes et Graves, commerçants, PME de services, artisans BTP et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langon (33). Nous accompagnons TPE et PME du sud-Gironde : vignerons de Sauternes et Graves, commerçants, PME de services, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langon (33). Nous accompagnons TPE et PME du sud-Gironde : vignerons de Sauternes et Graves, commerçants, PME de services, artisans BTP et professions libérales. Audit sur place sur mesure.",
   seoHook: "viticulture sauternes & commerce centre-ville",
   ecosystemFr:
     "Langon est la sous-préfecture et le pôle commercial du sud-Gironde. Vignoble AOC Sauternes (vins liquoreux prestigieux) et Graves, commerce de centre-ville actif, tissu PME de services, artisanat BTP et professions libérales. Gare SNCF sur la ligne Bordeaux-Toulouse, accès A62.",
@@ -48,8 +48,8 @@ export const LANGON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Langon et dans le sud-Gironde ?",
-      a: "Oui, Axion-IA intervient à Langon et dans tout le sud-Gironde (Sauternes, Bazas, La Réole, Cadillac). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Langon et dans le sud-Gironde ?",
+      a: "Oui, Axion-IA.com intervient à Langon et dans tout le sud-Gironde (Sauternes, Bazas, La Réole, Cadillac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Langon  ?",

@@ -40,8 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/comparaisons",
     title:
       locale === "fr"
-        ? "IA : prestataire, logiciel ou équipe interne ? · Axion-IA"
-        : "AI comparisons · consultancy vs alternatives · Axion-IA",
+        ? "IA : prestataire, logiciel ou interne ? · Axion-IA.com"
+        : "AI comparisons · consultancy vs alternatives · Axion-IA.com",
     description:
       locale === "fr"
         ? "Faut-il un logiciel IA, un prestataire ou une équipe interne ? Des comparatifs pour décider : à quel moment chaque option se justifie, et ses limites."
@@ -60,8 +60,8 @@ export default async function ComparisonsListPage({ params }: Props) {
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: "/comparaisons",
-    name: isFr ? "Comparaisons Axion-IA" : "Axion-IA comparisons",
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    name: isFr ? "Comparaisons Axion-IA.com" : "Axion-IA.com comparisons",
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     speakable: { selectors: ["[data-aeo='comparaisons-intro']"] },
     hasPart: COMPARISONS.map((c) => ({
       "@type": "Article",
@@ -107,7 +107,7 @@ export default async function ComparisonsListPage({ params }: Props) {
                 className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
               >
                 {isFr
-                  ? "Faut-il acheter un logiciel IA, confier le sujet à un prestataire ou recruter ? Cette page répond en trois comparatifs, avec les critères, les limites et les cas où chaque option se justifie. Axion-IA vend l’une de ces options : lisez donc nos critères, pas nos conclusions."
+                  ? "Faut-il acheter un logiciel IA, confier le sujet à un prestataire ou recruter ? Cette page répond en trois comparatifs, avec les critères, les limites et les cas où chaque option se justifie. Axion-IA.com vend l’une de ces options : lisez donc nos critères, pas nos conclusions."
                   : "Factual decision tables — no FUD, no vendor complacency. AI consultancy, SaaS, in-house: what actually fits your context."}
               </p>
               {/* Pills réassurance */}
@@ -158,8 +158,8 @@ export default async function ComparisonsListPage({ params }: Props) {
               className="hero-schema"
               ariaLabel={
                 isFr
-                  ? "Schéma comparatif : Axion-IA, IA opérationnelle, au centre, encadré par 2 alternatives (SaaS générique, internalisation) — comparaison factuelle sans FUD."
-                  : "Comparison diagram: Axion-IA operational AI consultancy at the centre, flanked by 2 alternatives (generic SaaS, in-house team) — factual comparison without FUD."
+                  ? "Schéma comparatif : Axion-IA.com, IA opérationnelle, au centre, encadré par 2 alternatives (SaaS générique, internalisation) — comparaison factuelle sans FUD."
+                  : "Comparison diagram: Axion-IA.com operational AI consultancy at the centre, flanked by 2 alternatives (generic SaaS, in-house team) — factual comparison without FUD."
               }
             />
           </div>

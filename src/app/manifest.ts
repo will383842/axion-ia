@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/seo";
 import { BRAND } from "@/lib/brand";
 import { ROUTES } from "@/lib/routes";
 
-// Nom public complet (charte § 0) : « Axion-IA.com », jamais « Axion-IA » seul.
+// Nom public complet (charte § 0) : « Axion-IA.com », jamais « Axion-IA.com » seul.
 const NOM_PUBLIC = `${BRAND.name}.com`;
 
 // Web App Manifest — `app/manifest.ts` Next 16 file convention.

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const EVRY_COURCOURONNES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Évry-Courcouronnes, préfecture de l'Essonne née de la fusion de 2019. La ville abrite Arianespace, le cluster biotech Genopole et l'Université d'Évry-Val-d'Essonne, dans un bassin de 30 km au sud-est de Paris desservi par le RER D et le tramway T12.",
+    "Axion-IA.com accompagne les TPE et PME d'Évry-Courcouronnes, préfecture de l'Essonne née de la fusion de 2019. La ville abrite Arianespace, le cluster biotech Genopole et l'Université d'Évry-Val-d'Essonne, dans un bassin de 30 km au sud-est de Paris desservi par le RER D et le tramway T12.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Évry-Courcouronnes, préfecture de l'Essonne née de la fusion de 2019. La ville abrite Arianespace, le cluster biotech Genopole et l'Université d'Évry-Val-d'Essonne, dans un bassin de 30 km au sud-est de Paris desservi par le RER D et le tramway T12.",
+    "Axion-IA.com accompagne les TPE et PME d'Évry-Courcouronnes, préfecture de l'Essonne née de la fusion de 2019. La ville abrite Arianespace, le cluster biotech Genopole et l'Université d'Évry-Val-d'Essonne, dans un bassin de 30 km au sud-est de Paris desservi par le RER D et le tramway T12.",
   directAnswerFr:
-    "À Évry-Courcouronnes, Axion-IA aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'écosystème local mêle services tertiaires de préfecture, biotech (Genopole), aérospatial (Arianespace) et industrie partagée avec Corbeil-Essonnes. Nos services incluent audits dès {{price:intervention-4h|flat}}, interventions, implémentations sur mesure et sessions un-à-un, avec tarifs publics consultables.",
+    "À Évry-Courcouronnes, Axion-IA.com aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'écosystème local mêle services tertiaires de préfecture, biotech (Genopole), aérospatial (Arianespace) et industrie partagée avec Corbeil-Essonnes. Nos services incluent audits dès {{price:intervention-4h|flat}}, interventions, implémentations sur mesure et sessions un-à-un, avec tarifs publics consultables.",
   directAnswerEn:
-    "À Évry-Courcouronnes, Axion-IA aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'écosystème local mêle services tertiaires de préfecture, biotech (Genopole), aérospatial (Arianespace) et industrie partagée avec Corbeil-Essonnes. Nos services incluent audits dès {{price:intervention-4h|flat}}, interventions, implémentations sur mesure et sessions un-à-un, avec tarifs publics consultables.",
+    "À Évry-Courcouronnes, Axion-IA.com aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'écosystème local mêle services tertiaires de préfecture, biotech (Genopole), aérospatial (Arianespace) et industrie partagée avec Corbeil-Essonnes. Nos services incluent audits dès {{price:intervention-4h|flat}}, interventions, implémentations sur mesure et sessions un-à-un, avec tarifs publics consultables.",
   seoHook: "biotech Genopole & services aux entreprises",
   ecosystemFr:
     "Évry-Courcouronnes structure son économie autour du cluster biotech Genopole, du siège d'Arianespace et d'un écosystème académique dense : Université d'Évry-Val-d'Essonne, Télécom SudParis et ENSIIE. Trois gares RER, trois stations T12 et l'autoroute A6 desservent un bassin d'emploi élargi vers Corbeil-Essonnes, Ris-Orangis et Bondoufle.",
@@ -51,12 +51,12 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA à Évry-Courcouronnes, préfecture de l'Essonne et premier biocluster de France avec Genopole — plus de 100 000 m² réunissant une centaine de sociétés de biotechnologie autour de trois axes : thérapies innovantes, biotechnologies industrielles et génomique numérique. Nous construisons des plateformes IA-native pour les startups du campus (Emerit Science, bYoRNA, Echoliv, Fungu'it), les laboratoires reliés au CNRGH, les acteurs aérospatiaux gravitant autour d'Arianespace et les commerces de l'hyper-lieu Le Spot (ex-Évry 2). Chatbot RAG, recherche sémantique, agents conversationnels et portails métiers : code custom, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Évry-Courcouronnes, préfecture de l'Essonne et premier biocluster de France avec Genopole — plus de 100 000 m² réunissant une centaine de sociétés de biotechnologie autour de trois axes : thérapies innovantes, biotechnologies industrielles et génomique numérique. Nous construisons des plateformes IA-native pour les startups du campus (Emerit Science, bYoRNA, Echoliv, Fungu'it), les laboratoires reliés au CNRGH, les acteurs aérospatiaux gravitant autour d'Arianespace et les commerces de l'hyper-lieu Le Spot (ex-Évry 2). Chatbot RAG, recherche sémantique, agents conversationnels et portails métiers : code custom, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
           "Genopole place la « génomique numérique » au cœur de sa stratégie 2030 : nous y construisons des plateformes SaaS biotech à fort enjeu réglementaire — portails essais cliniques, traçabilité d'échantillons, gestion documentaire qualité reliée au séquençage du CNRGH — là où un site vitrine générique ne suffit pas.",
           "Le tissu de startups du campus (Emerit Science et son assistant IA « Charlie », bYoRNA, CGenetix, endogene.bio, Echoliv, Alt Biotech) a besoin de produits web scalables : nous livrons des interfaces SaaS IA-native, design UX/UI compris, prêtes à présenter à un investisseur ou à un partenaire pharma.",
           "Le commerce local est structuré par Le Spot (ex-Évry 2), 225 boutiques et environ 2 500 emplois en pleine extension : nous outillons les enseignes et TPE du retail essonnien en e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) augmenté d'IA — recommandation produit, recherche conversationnelle, support automatisé.",
-          "Le vivier d'ingénieurs ENSIIE, Télécom SudParis et IMT-BS, à deux pas de l'Université d'Évry Paris-Saclay, irrigue un écosystème numérique exigeant : nous parlons le même langage technique que vos équipes et leur laissons une stack maîtrisable en interne, sans dépendance Axion-IA.",
+          "Le vivier d'ingénieurs ENSIIE, Télécom SudParis et IMT-BS, à deux pas de l'Université d'Évry Paris-Saclay, irrigue un écosystème numérique exigeant : nous parlons le même langage technique que vos équipes et leur laissons une stack maîtrisable en interne, sans dépendance Axion-IA.com.",
         ],
         methodology: [
           {
@@ -108,7 +108,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme multi-plateforme sur mesure",
             detail:
-              "Pour grands comptes et sièges implantés à Évry-Courcouronnes (filière aérospatiale Arianespace, groupes de Grand Paris Sud) : écosystème de plateformes, gouvernance IA centralisée, équipe Axion-IA dédiée.",
+              "Pour grands comptes et sièges implantés à Évry-Courcouronnes (filière aérospatiale Arianespace, groupes de Grand Paris Sud) : écosystème de plateformes, gouvernance IA centralisée, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -137,12 +137,12 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
           "Engagement contractuel sur le périmètre défini au devis, fourni à partir de 24 à 48 h selon la complexité. Conformité RGPD et hébergement des données en Union européenne par défaut, DPO sur demande. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intégration IA. Aucun verrou éditeur — votre site ou plateforme, votre code, votre documentation restent intégralement chez vous et reprenables en interne ou par tout intégrateur de l'écosystème Paris-Saclay après la mission.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Évry-Courcouronnes, capital of the Essonne and home to Genopole, France's leading biocluster — over 100,000 m² gathering around a hundred biotechnology companies across three axes: innovative therapies, industrial biotech and digital genomics. We build AI-native platforms for campus startups (Emerit Science, bYoRNA, Echoliv, Fungu'it), laboratories linked to the CNRGH, aerospace players around Arianespace and retailers of the Le Spot hyper-mall (formerly Évry 2). RAG chatbots, semantic search, conversational agents and business portals: custom code, EU hosting with GDPR compliance, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Évry-Courcouronnes, capital of the Essonne and home to Genopole, France's leading biocluster — over 100,000 m² gathering around a hundred biotechnology companies across three axes: innovative therapies, industrial biotech and digital genomics. We build AI-native platforms for campus startups (Emerit Science, bYoRNA, Echoliv, Fungu'it), laboratories linked to the CNRGH, aerospace players around Arianespace and retailers of the Le Spot hyper-mall (formerly Évry 2). RAG chatbots, semantic search, conversational agents and business portals: custom code, EU hosting with GDPR compliance, zero vendor lock-in.",
         whyHere: [
           'Genopole puts "digital genomics" at the heart of its 2030 strategy: we build high-stakes regulated biotech SaaS there — clinical-trial portals, sample traceability, quality document management tied to CNRGH sequencing — where a generic brochure site falls short.',
           'The campus startup fabric (Emerit Science with its "Charlie" AI assistant, bYoRNA, CGenetix, endogene.bio, Echoliv, Alt Biotech) needs scalable web products: we deliver AI-native SaaS interfaces, UX/UI design included, ready to show an investor or a pharma partner.',
           "Local commerce is anchored by Le Spot (formerly Évry 2), 225 stores and around 2,500 jobs under expansion: we equip Essonne retail brands and small businesses with multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) augmented with AI — product recommendation, conversational search, automated support.",
-          "The engineering pool of ENSIIE, Télécom SudParis and IMT-BS, next to Université d'Évry Paris-Saclay, feeds a demanding digital ecosystem: we speak your teams' technical language and leave them an in-house manageable stack, with no Axion-IA dependency.",
+          "The engineering pool of ENSIIE, Télécom SudParis and IMT-BS, next to Université d'Évry Paris-Saclay, feeds a demanding digital ecosystem: we speak your teams' technical language and leave them an in-house manageable stack, with no Axion-IA.com dependency.",
         ],
         methodology: [
           {
@@ -194,7 +194,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Custom multi-platform program",
             detail:
-              "For large accounts and HQs based in Évry-Courcouronnes (Arianespace aerospace sector, Grand Paris Sud groups): platform ecosystem, centralized AI governance, dedicated Axion-IA team.",
+              "For large accounts and HQs based in Évry-Courcouronnes (Arianespace aerospace sector, Grand Paris Sud groups): platform ecosystem, centralized AI governance, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -231,7 +231,7 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
       a: "Les interventions à Évry-Courcouronnes commencent à partir de {{price:intervention-4h|flat}} (formation collective). Tous nos tarifs sont publics et consultables sur axion-ia.com.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes voisines d'Évry-Courcouronnes ?",
+      q: "Axion-IA.com intervient-elle dans les communes voisines d'Évry-Courcouronnes ?",
       a: "Oui, nous nous déplaçons à Ris-Orangis, Bondoufle, Étiolles, Soisy-sur-Seine, Lisses et Corbeil-Essonnes, qui forment le bassin d'emploi naturel d'Évry-Courcouronnes.",
     },
     {
@@ -239,11 +239,11 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
       a: "Williams intervient sur site à Évry-Courcouronnes dans un délai de 5 jours ouvrés après validation.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Évry-Courcouronnes ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Évry-Courcouronnes ?",
       a: "Toutes nos interventions à Évry-Courcouronnes respectent strictement le RGPD : code custom hébergé en Europe, traitements documentés et registre fourni au client.",
     },
     {
-      q: "Axion-IA travaille-t-elle avec les TPE du Genopole et de la santé à Évry-Courcouronnes ?",
+      q: "Axion-IA.com travaille-t-elle avec les TPE du Genopole et de la santé à Évry-Courcouronnes ?",
       a: "Oui, le cluster biotech Genopole et la filière santé sont des terrains prioritaires. Nous automatisons gestion documentaire, suivi qualité et reportings réglementaires pour les TPE et PME du secteur.",
     },
     {

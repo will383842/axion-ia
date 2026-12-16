@@ -72,7 +72,7 @@ export const FIGURES: readonly string[] = [
   "réflexes s'installent",
   "l'autonomie s'installe",
   "vitesse d'installation",
-  "ce qu'axion-ia installe",
+  "ce qu'axion-ia.com installe",
   "usages qu'il installe",
   "usages installés",
   "usages à installer",

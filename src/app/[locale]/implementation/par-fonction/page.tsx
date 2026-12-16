@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: locale === "fr" ? "/implementation/par-fonction" : "/implementation/by-function",
     title:
       locale === "fr"
-        ? "Automatisation IA : RH, ventes, service client · Axion-IA"
-        : "AI automation by business function · Axion-IA",
+        ? "Automatisation IA : RH, ventes, client · Axion-IA.com"
+        : "AI automation by business function · Axion-IA.com",
     description:
       locale === "fr"
         ? "Service client, ventes, marketing, administratif, RH, pilotage. Voici ce que l’IA peut faire à votre place, fonction par fonction. Sur devis écrit."
@@ -72,8 +72,8 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
     locale: loc,
     path: isFr ? "/implementation/par-fonction" : "/implementation/by-function",
     name: isFr
-      ? "Automatisations IA Axion-IA · par fonction d'entreprise"
-      : "Axion-IA AI automations · by business function",
+      ? "Automatisations IA Axion-IA.com · par fonction d'entreprise"
+      : "Axion-IA.com AI automations · by business function",
     items: AUTOMATISATIONS.map((cat, idx) => {
       const c = cat[loc];
       return {

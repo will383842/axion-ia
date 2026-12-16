@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const CUCQ_COPY: VilleCopy = {
   pitchFr:
-    "Cucq (62), commune de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 5 130 habitants. Voisine du Touquet-Paris-Plage, son economie associe TPE tourisme et hotellerie, PME de services, commerces, artisanat et immobilier. Axion-IA y intervient pour tous types d'activites.",
+    "Cucq (62), commune de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 5 130 habitants. Voisine du Touquet-Paris-Plage, son economie associe TPE tourisme et hotellerie, PME de services, commerces, artisanat et immobilier. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Cucq (62), commune de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 5 130 habitants. Voisine du Touquet-Paris-Plage, son economie associe TPE tourisme et hotellerie, PME de services, commerces, artisanat et immobilier. Axion-IA y intervient pour tous types d'activites.",
+    "Cucq (62), commune de la Cote d'Opale dans le Pas-de-Calais, reunit pres de 5 130 habitants. Voisine du Touquet-Paris-Plage, son economie associe TPE tourisme et hotellerie, PME de services, commerces, artisanat et immobilier. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "Cote Opale, Le Touquet & tourisme",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Cucq (62). Nous accompagnons les TPE, PME et ETI de la Cote d'Opale : hoteliers, restaurateurs, agences immobilieres, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Cucq (62). Nous accompagnons les TPE, PME et ETI de la Cote d'Opale : hoteliers, restaurateurs, agences immobilieres, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Cucq (62). Nous accompagnons les TPE, PME et ETI de la Cote d'Opale : hoteliers, restaurateurs, agences immobilieres, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Cucq (62). Nous accompagnons les TPE, PME et ETI de la Cote d'Opale : hoteliers, restaurateurs, agences immobilieres, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Cucq jouxte Le Touquet-Paris-Plage (3 km) sur la Cote d'Opale. Tissu economique tourne vers le tourisme haut de gamme : TPE hotellerie-restauration, agences immobilieres, commerces, artisanat et services. Aeroport du Touquet a proximite. Economie saisonniere forte.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CUCQ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Cucq et au Touquet ?",
-      a: "Oui, Axion-IA intervient a Cucq, au Touquet et sur toute la Cote d'Opale (Etaples, Berck, Montreuil-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Cucq et au Touquet ?",
+      a: "Oui, Axion-IA.com intervient a Cucq, au Touquet et sur toute la Cote d'Opale (Etaples, Berck, Montreuil-sur-Mer). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les agences immobilieres de Cucq ?",

@@ -118,7 +118,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       const tombstone = await findArticleTombstone(slug);
       if (tombstone) {
         return {
-          title: `${tombstone.title} · Ressource retirée · Axion-IA`,
+          title: `${tombstone.title} · Ressource retirée · Axion-IA.com`,
           robots: { index: false, follow: false },
         };
       }
@@ -302,7 +302,7 @@ export default async function BlogArticle({ params }: Props) {
   const isFr = loc === "fr";
 
   // Audit Qualiopi du 16/10/2026 — des articles EN BASE affirment ou nient la
-  // certification d'Axion-IA (corps, tableau, FAQ). Neutralisés au rendu selon
+  // certification d'Axion-IA.com (corps, tableau, FAQ). Neutralisés au rendu selon
   // l'interrupteur, sans toucher la base : cf. `affirmations-en-base.ts`.
   const view = neutraliserSelonInterrupteur(await loadBlogArticleForView(slug, loc));
   if (!view) {

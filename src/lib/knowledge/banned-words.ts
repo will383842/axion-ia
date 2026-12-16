@@ -10,7 +10,7 @@
  * `detecterInterditsSurface` (`src/lib/contenu/interdits-publication.ts`, source
  * unique). Seul ajout propre à la base de connaissance : la cible. La doctrine
  * générale n'a pas de code « ETI » (le filtre de sujets `sujet-cible.ts` est
- * un autre mécanisme, sur des mots-clés), or Axion-IA parle aux dirigeants de PME.
+ * un autre mécanisme, sur des mots-clés), or Axion-IA.com parle aux dirigeants de PME.
  *
  * Module PUR (ni Prisma ni Next) : utilisable par le seed, les server actions et
  * les scripts.
@@ -98,8 +98,8 @@ export interface BannedWordCheck {
 /**
  * Retire l'étiquette bibliographique « Source : … » que le seed ajoute au corps
  * d'un fait (`<p><em>Source : …</em></p>` en HTML, ` Source : …` en fin de texte).
- * C'est un renvoi, pas une affirmation : « Source : Axion-IA — Catalogue 2026 »
- * déclencherait sinon le motif « statistique attribuée à Axion-IA ». La même règle
+ * C'est un renvoi, pas une affirmation : « Source : Axion-IA.com — Catalogue 2026 »
+ * déclencherait sinon le motif « statistique attribuée à Axion-IA.com ». La même règle
  * vaut au seed ET en console, pour qu'une fiche acceptée par l'un ne soit pas
  * refusée par l'autre.
  */
@@ -151,7 +151,7 @@ export function verifierDoctrineTraduction(input: TraductionAControler): BannedW
       metaDescription: input.metaDescription,
     }),
     // L'étiquette reste affichée en public : seules la « statistique attribuée à
-    // Axion-IA » et l'étiquette « TPE-PME » et France Travail / OPCO cité comme organisme source (titres de sources réels, ex. « Baromètre
+    // Axion-IA.com » et l'étiquette « TPE-PME » et France Travail / OPCO cité comme organisme source (titres de sources réels, ex. « Baromètre
     // numérique des TPE-PME ») lui sont pardonnées, pas le reste.
     ...verifierDoctrineFiche({
       body: (corps?.etiquettes ?? []).join(" "),

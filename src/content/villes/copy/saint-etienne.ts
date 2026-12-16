@@ -1,6 +1,6 @@
 // Saint-Étienne (42218) — contenu éditorial gold standard.
 //
-// Doctrine Axion-IA (cf. paris.ts) :
+// Doctrine Axion-IA.com (cf. paris.ts) :
 //   - Aucun délai chiffré.
 //   - Aucun « frais de déplacement intégrés » — « frais de logement, repas
 //     et forfait trajet en sus » sur les formats interventions.
@@ -26,9 +26,9 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ETIENNE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Étienne compte 6 140 établissements actifs, un tissu industriel reconverti design/santé textile unique en France et le siège de Casino Guichard-Perrachon. Axion-IA y intervient sur site auprès des TPE, PME industrielles, ETI et grandes entreprises de la Loire — de la mécanique de précision aux industries créatives.",
+    "Saint-Étienne compte 6 140 établissements actifs, un tissu industriel reconverti design/santé textile unique en France et le siège de Casino Guichard-Perrachon. Axion-IA.com y intervient sur site auprès des TPE, PME industrielles, ETI et grandes entreprises de la Loire — de la mécanique de précision aux industries créatives.",
   pitchEn:
-    "Saint-Étienne hosts 6,140 active businesses, a reconverted design/medical-textile industrial fabric unique in France and the headquarters of Casino Guichard-Perrachon. Axion-IA operates on site with Loire micro-businesses, industrial SMEs, mid-caps and large enterprises — from precision mechanics to creative industries.",
+    "Saint-Étienne hosts 6,140 active businesses, a reconverted design/medical-textile industrial fabric unique in France and the headquarters of Casino Guichard-Perrachon. Axion-IA.com operates on site with Loire micro-businesses, industrial SMEs, mid-caps and large enterprises — from precision mechanics to creative industries.",
 
   servicesContext: {
     audit: {
@@ -48,15 +48,15 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
       en: "Individual AI coaching in Saint-Étienne: 1-to-1 support rooted in your Loire reality — manufacturing, design, medical textiles or distribution. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI stéphanoises — site vitrine premium pour acteurs design (Cité du Design, UNESCO Creative City) et textile médical, espace client pour PME industrielles et distribution (Casino, Thuasne), dashboard métier connecté à votre ERP industriel ou GMAO. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Saint-Étienne SMEs/mid-caps — premium showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution (Casino, Thuasne), business dashboard connected to your industrial ERP or CMMS. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI stéphanoises — site vitrine premium pour acteurs design (Cité du Design, UNESCO Creative City) et textile médical, espace client pour PME industrielles et distribution (Casino, Thuasne), dashboard métier connecté à votre ERP industriel ou GMAO. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Saint-Étienne SMEs/mid-caps — premium showcase site for design players (Cité du Design, UNESCO Creative City) and medical textile firms, customer space for industrial SMEs and distribution (Casino, Thuasne), business dashboard connected to your industrial ERP or CMMS. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Étienne (42) sur site, dans le bassin stéphanois et les communes de Saint-Étienne Métropole. Nous accompagnons les TPE, PME industrielles et de services, ETI et grandes entreprises de la Loire — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : industrie manufacturière, textile médical, design, distribution et services B2B. Aucun lock-in, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Étienne (42) sur site, dans le bassin stéphanois et les communes de Saint-Étienne Métropole. Nous accompagnons les TPE, PME industrielles et de services, ETI et grandes entreprises de la Loire — diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Secteurs prioritaires : industrie manufacturière, textile médical, design, distribution et services B2B. Aucun lock-in, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Saint-Étienne (42) on site, across the Saint-Étienne basin and Saint-Étienne Métropole communes. We support Loire micro-businesses, industrial SMEs, mid-caps and large enterprises — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: manufacturing, medical textiles, design, distribution and B2B services. No lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that intervenes in Saint-Étienne (42) on site, across the Saint-Étienne basin and Saint-Étienne Métropole communes. We support Loire micro-businesses, industrial SMEs, mid-caps and large enterprises — costed diagnosis, demos on your real data, concrete action plan. Priority sectors: manufacturing, medical textiles, design, distribution and B2B services. No lock-in, your teams stay in control.",
 
   seoHook: "design, mécanique & santé",
 
@@ -83,14 +83,14 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre structure stéphanoise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles — des TPE artisanales et PME industrielles de la Loire aux ETI et grandes entreprises sièges (Casino Guichard-Perrachon, Thuasne, Aubert & Duval).",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre structure stéphanoise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles — des TPE artisanales et PME industrielles de la Loire aux ETI et grandes entreprises sièges (Casino Guichard-Perrachon, Thuasne, Aubert & Duval).",
         whyHere: [
           "Saint-Étienne concentre un tissu industriel reconverti unique en France : mécanique de précision, textile médical, design industriel — autant de workflows répétitifs à fort potentiel d'automatisation IA.",
           "Le quartier Châteaucreux (pôle tertiaire gare TGV) et le Technopôle (Cité du Design / Manufacture) accueillent des ETI et PME B2B qui bénéficient directement de cas IA opérationnels.",
           "Nos consultants se déplacent sur site dans tout Saint-Étienne Métropole : Châteaucreux, Cité du Design, Molina-La-Chazotte, Firminy, Saint-Chamond, Andrézieux-Bouthéon.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux, livrable chiffré ROI/complexité remis en main propre à votre direction.",
           "Tarifs publics affichés, aucun devis opaque — vous savez exactement ce que vous payez avant de signer.",
-          "Plan d'action exécutable par n'importe quel prestataire ou en interne après notre audit : aucun lock-in Axion-IA.",
+          "Plan d'action exécutable par n'importe quel prestataire ou en interne après notre audit : aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -147,7 +147,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Saint-Étienne ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Saint-Étienne ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Le rythme est calé avec vous lors du brief de cadrage initial.",
           },
           {
@@ -175,14 +175,14 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated in your Saint-Étienne structure and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size — from Loire micro-businesses and industrial SMEs to large-enterprise HQs (Casino Guichard-Perrachon, Thuasne, Aubert & Duval).",
+        hero: "Axion-IA.com's AI audit maps what can be automated in your Saint-Étienne structure and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size — from Loire micro-businesses and industrial SMEs to large-enterprise HQs (Casino Guichard-Perrachon, Thuasne, Aubert & Duval).",
         whyHere: [
           "Saint-Étienne hosts a reconverted industrial fabric unique in France: precision mechanics, medical textiles, industrial design — all sectors with repetitive workflows at high AI automation potential.",
           "The Châteaucreux district (TGV business hub) and the Technopôle (Cité du Design / Manufacture) host B2B mid-caps and SMEs that directly benefit from operational AI use cases.",
           "Our consultants travel on site across Saint-Étienne Métropole: Châteaucreux, Cité du Design, Molina-La-Chazotte, Firminy, Saint-Chamond, Andrézieux-Bouthéon.",
           "Read-outs always in person: ideation workshops at your premises, costed ROI/complexity deliverable handed over face to face.",
           "Public pricing, no opaque quote — you know exactly what you pay before signing.",
-          "Action plan executable by any vendor or in-house after our audit: no Axion-IA lock-in.",
+          "Action plan executable by any vendor or in-house after our audit: no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -239,7 +239,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Saint-Étienne?",
+            q: "How long does an Axion-IA.com AI audit take in Saint-Étienne?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the framing brief.",
           },
           {
@@ -270,7 +270,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
 
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Saint-Étienne se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur activité réelle — industrie, design, commerce ou santé.",
+        hero: "Les interventions IA Axion-IA.com à Saint-Étienne se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur activité réelle — industrie, design, commerce ou santé.",
         whyHere: [
           "Saint-Étienne est un bassin industriel en reconversion numérique accélérée — nos interventions s'adressent aux équipes qui n'ont jamais touché à l'IA autant qu'aux pionniers du design.",
           "Tous les secteurs stéphanois couverts : ateliers industriels (opérateurs, bureau d'études), agences design Cité du Design / ESADSE, équipes de vente Casino/distribution, équipes RH et support PME.",
@@ -334,7 +334,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Saint-Étienne ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Saint-Étienne ?",
             a: "Cela dépend du format retenu. Le format collectif (1 journée) se déroule sur une journée, le format approfondi (2 jours) sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -343,7 +343,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI selon le profil. Aucun lock-in Axion-IA.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI selon le profil. Aucun lock-in Axion-IA.com.",
           },
           {
             q: "Pouvez-vous intervenir dans les communes du bassin stéphanois ?",
@@ -362,7 +362,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur stéphanois, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Saint-Étienne come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real activity — manufacturing, design, retail or healthcare.",
+        hero: "Axion-IA.com's AI sessions in Saint-Étienne come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real activity — manufacturing, design, retail or healthcare.",
         whyHere: [
           "Saint-Étienne is an industrial basin undergoing accelerated digital transformation — our sessions serve teams who have never touched AI as much as design pioneers.",
           "All Saint-Étienne sectors covered: industrial workshops (operators, engineering), design agencies at Cité du Design / ESADSE, Casino/distribution sales teams, HR and support teams in SMEs.",
@@ -426,7 +426,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Saint-Étienne take?",
+            q: "How long does an Axion-IA.com session in Saint-Étienne take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -435,7 +435,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or employee subscription) on ChatGPT, Claude, Mistral, Notion AI per profile. No Axion-IA lock-in.",
+            a: "Yes, they are individual accounts (free or employee subscription) on ChatGPT, Claude, Mistral, Notion AI per profile. No Axion-IA.com lock-in.",
           },
           {
             q: "Can you intervene in communes of the Saint-Étienne basin?",
@@ -457,7 +457,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
 
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Saint-Étienne met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire dans vos locaux stéphanois. Cas prioritaires : automatisation documentaire industrielle, IA appliquée au textile médical, agents support distribution.",
+        hero: "L'implémentation IA Axion-IA.com à Saint-Étienne met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Mode hybride sur site / distance, avec un kick-off obligatoire dans vos locaux stéphanois. Cas prioritaires : automatisation documentaire industrielle, IA appliquée au textile médical, agents support distribution.",
         whyHere: [
           "Le tissu industriel stéphanois génère un volume documentaire élevé — devis techniques, bons de commande, fiches de non-conformité, rapports qualité — idéal pour les premières implémentations IA à ROI rapide.",
           "Le kick-off se déroule systématiquement en présentiel dans vos locaux stéphanois : alignement des équipes, accès aux données, validation des intégrations ERP/CRM/GMAO.",
@@ -511,12 +511,12 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour les sièges stéphanois : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour les sièges stéphanois : cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Saint-Étienne ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Saint-Étienne ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -544,7 +544,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Saint-Étienne brings your AI cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, with a mandatory kick-off at your Saint-Étienne premises. Priority cases: industrial document automation, AI applied to medical textiles, distribution support agents.",
+        hero: "Axion-IA.com's AI implementation in Saint-Étienne brings your AI cases to production with contractually-costed ROI, team training included. Hybrid on-site / remote mode, with a mandatory kick-off at your Saint-Étienne premises. Priority cases: industrial document automation, AI applied to medical textiles, distribution support agents.",
         whyHere: [
           "Saint-Étienne's industrial fabric generates high document volumes — technical quotes, purchase orders, non-conformity records, quality reports — ideal for first AI implementations with fast ROI.",
           "Kick-off always happens in person at your Saint-Étienne premises: team alignment, data access, ERP/CRM/CMMS integration validation.",
@@ -598,12 +598,12 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Saint-Étienne HQs: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Saint-Étienne HQs: cascaded multi-site use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Saint-Étienne take?",
+            q: "How long does an Axion-IA.com implementation in Saint-Étienne take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -634,7 +634,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA à Saint-Étienne est un accompagnement individuel sur mesure : vous progressez à votre rythme, sur vos propres cas métier, avec un consultant dédié. À partir de {{price:intervention-dirigeants|flat}}. Adapté aux dirigeants industriels, designers, responsables textile médical et managers de distribution de la Loire.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Saint-Étienne est un accompagnement individuel sur mesure : vous progressez à votre rythme, sur vos propres cas métier, avec un consultant dédié. À partir de {{price:intervention-dirigeants|flat}}. Adapté aux dirigeants industriels, designers, responsables textile médical et managers de distribution de la Loire.",
         whyHere: [
           "Saint-Étienne est la seule ville française UNESCO Creative City en design : les profils sont très spécialisés — ingénieur mécanique, designer industriel, responsable qualité textile médical — et ont besoin d'un coaching ancré dans leur réalité métier, pas d'un cours générique.",
           "Le tissu industriel stéphanois (mécanique de précision, aciers spéciaux, textile médical) génère des workflows documentaires denses (plans techniques, fiches qualité, bons de commande) : chaque séance travaille directement sur vos vrais documents.",
@@ -667,7 +667,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           {
             step: "Bilan + feuille de route autonomie",
             detail:
-              "En fin de coaching, un bilan chiffré de vos gains et une feuille de route pour continuer à progresser sans dépendance envers Axion-IA.",
+              "En fin de coaching, un bilan chiffré de vos gains et une feuille de route pour continuer à progresser sans dépendance envers Axion-IA.com.",
           },
         ],
         pricing: [
@@ -726,7 +726,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           "Pas de lock-in : aucun engagement de durée imposé. Confidentialité stricte sans accord de confidentialité requis — vos données et plans techniques restent dans votre environnement. Conformité RGPD.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Saint-Étienne is an individual, bespoke engagement: you progress at your own pace, on your own business cases, with a dedicated consultant. Price on request. Suited to industrial executives, designers, medical textile managers and distribution leaders in the Loire.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Saint-Étienne is an individual, bespoke engagement: you progress at your own pace, on your own business cases, with a dedicated consultant. Price on request. Suited to industrial executives, designers, medical textile managers and distribution leaders in the Loire.",
         whyHere: [
           "Saint-Étienne is France's only UNESCO Creative City for design: profiles are highly specialised — mechanical engineer, industrial designer, medical textile quality manager — and need coaching rooted in their real work, not a generic course.",
           "Saint-Étienne's industrial fabric (precision mechanics, specialty steels, medical textiles) generates dense document workflows (technical drawings, quality records, purchase orders): each session works directly on your real documents.",
@@ -759,7 +759,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           {
             step: "Debrief + autonomy roadmap",
             detail:
-              "At coaching end, a costed gains summary and an autonomy roadmap to keep progressing without dependence on Axion-IA.",
+              "At coaching end, a costed gains summary and an autonomy roadmap to keep progressing without dependence on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -820,7 +820,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Étienne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Étienne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Étienne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Étienne, itérations à distance.",
         whyHere: [
           "Projets web & SaaS stéphanois : industries créatives & design (Cité du design, UNESCO Design), industrie de précision & mécanique, retail (siège Casino), santé-textile, PME de la Loire.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -877,7 +877,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -906,7 +906,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région stéphanoise ou repris en interne.",
       },
       en: {
-        hero: "In Saint-Étienne, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Saint-Étienne kick-off, remote iterations.",
+        hero: "In Saint-Étienne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Saint-Étienne kick-off, remote iterations.",
         whyHere: [
           "Saint-Étienne web & SaaS projects: creative industries & design (Cité du design, UNESCO Design), precision industry & mechanics, retail (Casino HQ), health-textile, Loire SMEs.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -963,7 +963,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -1000,7 +1000,7 @@ export const SAINT_ETIENNE_COPY: VilleCopy = {
       a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
     },
     {
-      q: "Axion-IA intervient-il dans les communes du bassin stéphanois ?",
+      q: "Axion-IA.com intervient-il dans les communes du bassin stéphanois ?",
       a: "Oui. Nous couvrons tout Saint-Étienne Métropole et les communes du bassin : Saint-Chamond, Firminy, Le Chambon-Feugerolles, Roche-la-Molière, La Ricamarie, Andrézieux-Bouthéon.",
     },
     {

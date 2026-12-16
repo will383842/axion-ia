@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FENOUILLET_COPY: VilleCopy = {
   pitchFr:
-    "Fenouillet (31), commune du nord de Toulouse avec près de 5 800 habitants. Tissu TPE artisans, PME de services et commerciales, commerces de proximité, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes de la couronne nord de Toulouse.",
+    "Fenouillet (31), commune du nord de Toulouse avec près de 5 800 habitants. Tissu TPE artisans, PME de services et commerciales, commerces de proximité, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes de la couronne nord de Toulouse.",
   pitchEn:
-    "Fenouillet (31), commune du nord de Toulouse avec près de 5 800 habitants. Tissu TPE artisans, PME de services et commerciales, commerces de proximité, professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes de la couronne nord de Toulouse.",
+    "Fenouillet (31), commune du nord de Toulouse avec près de 5 800 habitants. Tissu TPE artisans, PME de services et commerciales, commerces de proximité, professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes de la couronne nord de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fenouillet (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fenouillet (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fenouillet (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fenouillet (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du nord Toulouse. Audit sur place sur mesure.",
   seoHook: "commerce détail & artisanat",
   ecosystemFr:
     "Fenouillet est une commune commerçante du nord de Toulouse, avec une zone commerciale importante. Tissu TPE artisans, PME commerciales et de services, professions libérales.",
@@ -48,8 +48,8 @@ export const FENOUILLET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fenouillet ?",
-      a: "Oui, Axion-IA intervient à Fenouillet et dans tout le nord de Toulouse (Aucamville, Beauzelle, Saint-Alban). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Fenouillet ?",
+      a: "Oui, Axion-IA.com intervient à Fenouillet et dans tout le nord de Toulouse (Aucamville, Beauzelle, Saint-Alban). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Fenouillet ?",

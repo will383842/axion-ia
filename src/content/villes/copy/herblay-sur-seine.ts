@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Herblay-sur-Seine, ville du Val-d'Oise (95) en bord de Seine, mêle résidentiel haut de gamme, tissu de TPE/PME locales (commerces, artisanat, services) et activité tertiaire. Axion-IA y intervient pour les artisans, indépendants, PME herblaysiennes et entreprises du bassin nord-ouest parisien.",
+    "Herblay-sur-Seine, ville du Val-d'Oise (95) en bord de Seine, mêle résidentiel haut de gamme, tissu de TPE/PME locales (commerces, artisanat, services) et activité tertiaire. Axion-IA.com y intervient pour les artisans, indépendants, PME herblaysiennes et entreprises du bassin nord-ouest parisien.",
   pitchEn:
-    "Herblay-sur-Seine, ville du Val-d'Oise (95) en bord de Seine, mêle résidentiel haut de gamme, tissu de TPE/PME locales (commerces, artisanat, services) et activité tertiaire. Axion-IA y intervient pour les artisans, indépendants, PME herblaysiennes et entreprises du bassin nord-ouest parisien.",
+    "Herblay-sur-Seine, ville du Val-d'Oise (95) en bord de Seine, mêle résidentiel haut de gamme, tissu de TPE/PME locales (commerces, artisanat, services) et activité tertiaire. Axion-IA.com y intervient pour les artisans, indépendants, PME herblaysiennes et entreprises du bassin nord-ouest parisien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Herblay-sur-Seine (95). Nous accompagnons les TPE artisanales, indépendants, PME tertiaires herblaysiennes (cabinets professionnels, commerces, services) et entreprises du bassin nord-ouest parisien sur leurs cas IA opérationnels — diagnostic chiffré, démos sur données réelles, plan d'action concret.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Herblay-sur-Seine (95). Nous accompagnons les TPE artisanales, indépendants, PME tertiaires herblaysiennes (cabinets professionnels, commerces, services) et entreprises du bassin nord-ouest parisien sur leurs cas IA opérationnels — diagnostic chiffré, démos sur données réelles, plan d'action concret.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Herblay-sur-Seine (95). Nous accompagnons les TPE artisanales, indépendants, PME tertiaires herblaysiennes (cabinets professionnels, commerces, services) et entreprises du bassin nord-ouest parisien sur leurs cas IA opérationnels — diagnostic chiffré, démos sur données réelles, plan d'action concret.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Herblay-sur-Seine (95). Nous accompagnons les TPE artisanales, indépendants, PME tertiaires herblaysiennes (cabinets professionnels, commerces, services) et entreprises du bassin nord-ouest parisien sur leurs cas IA opérationnels — diagnostic chiffré, démos sur données réelles, plan d'action concret.",
   seoHook: "artisanat services & tertiaires",
   ecosystemFr:
     "Herblay-sur-Seine s'intègre au tissu résidentiel et économique de la communauté d'agglomération Val Parisis (Cormeilles-en-Parisis, Saint-Leu-la-Forêt, Eaubonne) : commerces, artisanat haut de gamme, cabinets professionnels, PME tertiaires. Proximité Pontoise (10 min) et Roissy-CDG (35 min). Tissu B2B local dense.",
@@ -49,7 +49,7 @@ export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Herblay-sur-Seine, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique d'abord façonné par le commerce de détail à grande surface : la Patte d'Oie d'Herblay est présentée par Val Parisis comme le premier axe commercial de France en chiffre d'affaires, avec IKEA, Leroy Merlin, Conforama, Decathlon, deux hypermarchés Carrefour et un E.Leclerc sur 65 hectares, auxquels s'ajoute la ZAE Les Copistes (Celio France, Fournier Retail, Ludendo, Herblay Auto Plus). Nous bâtissons pour ces enseignes, leurs franchisés et leurs prestataires des plateformes phygitales (drive-to-store, click-and-collect, catalogue produit, configurateurs cuisine type MLR Cuisines), avec recherche sémantique, agents conversationnels et hébergement Europe conforme RGPD — code custom, multi-CMS, zéro verrou éditeur.",
+        hero: "À Herblay-sur-Seine, Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique d'abord façonné par le commerce de détail à grande surface : la Patte d'Oie d'Herblay est présentée par Val Parisis comme le premier axe commercial de France en chiffre d'affaires, avec IKEA, Leroy Merlin, Conforama, Decathlon, deux hypermarchés Carrefour et un E.Leclerc sur 65 hectares, auxquels s'ajoute la ZAE Les Copistes (Celio France, Fournier Retail, Ludendo, Herblay Auto Plus). Nous bâtissons pour ces enseignes, leurs franchisés et leurs prestataires des plateformes phygitales (drive-to-store, click-and-collect, catalogue produit, configurateurs cuisine type MLR Cuisines), avec recherche sémantique, agents conversationnels et hébergement Europe conforme RGPD — code custom, multi-CMS, zéro verrou éditeur.",
         whyHere: [
           "Herblay concentre une densité d'enseignes de grande distribution rare en France sur la ZI de la Patte d'Oie - Branly Langevin (65 ha, ~379 entreprises) : IKEA 21 500 m², Leroy Merlin 16 500 m², Conforama, Decathlon 11 500 m², deux Carrefour, E.Leclerc — un terrain idéal pour des plateformes e-commerce et drive-to-store pilotées par l'IA.",
           "La ZAE Les Copistes (13,91 ha, 44 entreprises : Celio France, Fournier Retail, Ludendo Commerce France, Decathlon France) et son centre commercial Les Copistes représentent un vivier de sites marchands, catalogues produit et tunnels click-and-collect à moderniser avec search sémantique et recommandation IA.",
@@ -135,7 +135,7 @@ export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
           "Devis à partir de 24 à 48 h selon la complexité, périmètre défini avant signature. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et l'intégration IA (recherche sémantique, recommandation, agents conversationnels). Hébergement en Europe conforme RGPD par défaut. Vous conservez l'intégralité du code, des contenus et des modèles : la plateforme est reprenable par vos équipes ou tout intégrateur Val Parisis, sans verrou éditeur ni dépendance contractuelle obligatoire.",
       },
       en: {
-        hero: "In Herblay-sur-Seine, Axion-IA builds AI-augmented websites and SaaS platforms for a local economy shaped above all by big-box retail: the Patte d'Oie d'Herblay is described by Val Parisis as France's leading commercial axis by turnover, with IKEA, Leroy Merlin, Conforama, Decathlon, two Carrefour hypermarkets and an E.Leclerc across 65 hectares, alongside the Les Copistes business park (Celio France, Fournier Retail, Ludendo, Herblay Auto Plus). For these brands, their franchisees and their suppliers we build phygital platforms (drive-to-store, click-and-collect, product catalogue, kitchen configurators such as MLR Cuisines) with semantic search, conversational agents and GDPR-compliant European hosting — custom code, multi-CMS, no vendor lock-in.",
+        hero: "In Herblay-sur-Seine, Axion-IA.com builds AI-augmented websites and SaaS platforms for a local economy shaped above all by big-box retail: the Patte d'Oie d'Herblay is described by Val Parisis as France's leading commercial axis by turnover, with IKEA, Leroy Merlin, Conforama, Decathlon, two Carrefour hypermarkets and an E.Leclerc across 65 hectares, alongside the Les Copistes business park (Celio France, Fournier Retail, Ludendo, Herblay Auto Plus). For these brands, their franchisees and their suppliers we build phygital platforms (drive-to-store, click-and-collect, product catalogue, kitchen configurators such as MLR Cuisines) with semantic search, conversational agents and GDPR-compliant European hosting — custom code, multi-CMS, no vendor lock-in.",
         whyHere: [
           "Herblay concentrates a density of big-box retailers rare in France on the Patte d'Oie - Branly Langevin industrial zone (65 ha, ~379 companies): IKEA 21,500 m², Leroy Merlin 16,500 m², Conforama, Decathlon 11,500 m², two Carrefour stores, E.Leclerc — an ideal ground for AI-driven e-commerce and drive-to-store platforms.",
           "The Les Copistes business park (13.91 ha, 44 companies: Celio France, Fournier Retail, Ludendo Commerce France, Decathlon France) and its Les Copistes shopping centre form a pool of online stores, product catalogues and click-and-collect funnels to modernise with semantic search and AI recommendation.",
@@ -225,8 +225,8 @@ export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Herblay-sur-Seine ?",
-      a: "Oui, Axion-IA intervient à Herblay-sur-Seine et toute la CA Val Parisis (Cormeilles-en-Parisis, Saint-Leu-la-Forêt, Pierrelaye, Bessancourt).",
+      q: "Axion-IA.com intervient-il à Herblay-sur-Seine ?",
+      a: "Oui, Axion-IA.com intervient à Herblay-sur-Seine et toute la CA Val Parisis (Cormeilles-en-Parisis, Saint-Leu-la-Forêt, Pierrelaye, Bessancourt).",
     },
     {
       q: "Accompagnez-vous les TPE et artisans d'Herblay ?",
@@ -234,7 +234,7 @@ export const HERBLAY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME herblaysiennes ?",
-      a: "Pour les PME tertiaires d'Herblay, nous proposons les 5 services Axion-IA : audit IA (Sur place {{price:audit-flash|compact}} à Stratégique selon taille), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires d'Herblay, nous proposons les 5 services Axion-IA.com : audit IA (Sur place {{price:audit-flash|compact}} à Stratégique selon taille), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se passe une intervention pour un cabinet professionnel ?",

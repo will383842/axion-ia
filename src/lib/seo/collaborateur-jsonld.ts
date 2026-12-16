@@ -286,7 +286,7 @@ export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: Co
       : competences.length > 0
         ? { knowsAbout: competences }
         : {}),
-    // Un collaborateur indépendant est affilié au réseau ; il ne « travaille pas pour » Axion-IA (contrat art. 1 et 2, ADR A11). Seul Williams porte worksFor.
+    // Un collaborateur indépendant est affilié au réseau ; il ne « travaille pas pour » Axion-IA.com (contrat art. 1 et 2, ADR A11). Seul Williams porte worksFor.
     affiliation: ORGANISATION,
     memberOf: ORGANISATION,
     ...(lieu

@@ -126,7 +126,7 @@ export default async function ParticiperPage({ params }: Props) {
     about: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
+      name: "Axion-IA.com",
       url: SITE_URL,
     },
   });

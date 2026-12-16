@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GAILLON_COPY: VilleCopy = {
   pitchFr:
-    "Gaillon (27), commune de l'Eure en bords de Seine, connue pour son château Renaissance (premier de France). Tissu TPE artisans, PME industrie et logistique vallée de Seine, commerces, agriculture, services aux entreprises. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Gaillon (27), commune de l'Eure en bords de Seine, connue pour son château Renaissance (premier de France). Tissu TPE artisans, PME industrie et logistique vallée de Seine, commerces, agriculture, services aux entreprises. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Gaillon (27), commune de l'Eure en bords de Seine, connue pour son château Renaissance (premier de France). Tissu TPE artisans, PME industrie et logistique vallée de Seine, commerces, agriculture, services aux entreprises. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Gaillon (27), commune de l'Eure en bords de Seine, connue pour son château Renaissance (premier de France). Tissu TPE artisans, PME industrie et logistique vallée de Seine, commerces, agriculture, services aux entreprises. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gaillon (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et logistique vallée de Seine, commerces, exploitants agricoles, indépendants et services aux entreprises de Seine Normandie Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gaillon (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et logistique vallée de Seine, commerces, exploitants agricoles, indépendants et services aux entreprises de Seine Normandie Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gaillon (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et logistique vallée de Seine, commerces, exploitants agricoles, indépendants et services aux entreprises de Seine Normandie Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gaillon (27). Nous accompagnons tous types d'activités : TPE artisans, PME industrie et logistique vallée de Seine, commerces, exploitants agricoles, indépendants et services aux entreprises de Seine Normandie Agglomération.",
   seoHook: "industrie logistique & agriculture grandes",
   ecosystemFr:
     "Gaillon est une commune de l'Eure sur les bords de Seine, célèbre pour son château Renaissance (premier château de style Renaissance en France). Position stratégique sur l'axe Seine entre Paris et Rouen. Zones d'activité industrielles et logistiques, agriculture, commerces de proximité. Seine Normandie Agglomération.",
@@ -48,8 +48,8 @@ export const GAILLON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gaillon et dans Seine Normandie Agglomération ?",
-      a: "Oui, Axion-IA intervient à Gaillon et dans toute Seine Normandie Agglomération (Les Andelys, Vernon, Aubevoye, Courcelles-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Gaillon et dans Seine Normandie Agglomération ?",
+      a: "Oui, Axion-IA.com intervient à Gaillon et dans toute Seine Normandie Agglomération (Les Andelys, Vernon, Aubevoye, Courcelles-sur-Seine). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises industrielles et logistiques de la vallée de Seine ?",

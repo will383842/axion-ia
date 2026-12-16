@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_DE_BOISEAU_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jean-de-Boiseau (44), commune résidentielle en bords de Loire au sud-ouest de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA opère pour entreprises et indépendants du secteur du sud-ouest nantais.",
+    "Saint-Jean-de-Boiseau (44), commune résidentielle en bords de Loire au sud-ouest de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA.com opère pour entreprises et indépendants du secteur du sud-ouest nantais.",
   pitchEn:
-    "Saint-Jean-de-Boiseau (44), commune résidentielle en bords de Loire au sud-ouest de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA opère pour entreprises et indépendants du secteur du sud-ouest nantais.",
+    "Saint-Jean-de-Boiseau (44), commune résidentielle en bords de Loire au sud-ouest de l'agglomération nantaise en Loire-Atlantique. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne, restauration. Axion-IA.com opère pour entreprises et indépendants du secteur du sud-ouest nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Boiseau (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises du sud-ouest de l'agglomération nantaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Boiseau (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises du sud-ouest de l'agglomération nantaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Boiseau (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises du sud-ouest de l'agglomération nantaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-de-Boiseau (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, services à la personne et entreprises du sud-ouest de l'agglomération nantaise.",
   seoHook: "artisanat commerce & tertiaires services",
   ecosystemFr:
     "Saint-Jean-de-Boiseau est une commune résidentielle en bords de Loire, entre Bouguenais et Le Pellerin. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et services à la personne. Cadre de vie Loire attractif, proximité Nantes Métropole.",
@@ -48,8 +48,8 @@ export const SAINT_JEAN_DE_BOISEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jean-de-Boiseau ?",
-      a: "Oui, Axion-IA intervient à Saint-Jean-de-Boiseau et tout le sud-ouest nantais (La Montagne, Bouguenais, Le Pellerin, Indre). Nous intervenons partout en France, sur place ou à distance. Couverture complète sud-ouest métropole.",
+      q: "Axion-IA.com intervient-il à Saint-Jean-de-Boiseau ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Jean-de-Boiseau et tout le sud-ouest nantais (La Montagne, Bouguenais, Le Pellerin, Indre). Nous intervenons partout en France, sur place ou à distance. Couverture complète sud-ouest métropole.",
     },
     {
       q: "Accompagnez-vous les professions libérales ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VALENTON_COPY: VilleCopy = {
   pitchFr:
-    "Valenton (94), commune du sud du Val-de-Marne, abrite la plus grande gare de triage d'Île-de-France et des zones logistiques et industrielles majeures. TPE artisans, PME transport ferroviaire et routier, logistique, BTP, commerces, services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Valenton (94), commune du sud du Val-de-Marne, abrite la plus grande gare de triage d'Île-de-France et des zones logistiques et industrielles majeures. TPE artisans, PME transport ferroviaire et routier, logistique, BTP, commerces, services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Valenton (94), commune du sud du Val-de-Marne, abrite la plus grande gare de triage d'Île-de-France et des zones logistiques et industrielles majeures. TPE artisans, PME transport ferroviaire et routier, logistique, BTP, commerces, services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Valenton (94), commune du sud du Val-de-Marne, abrite la plus grande gare de triage d'Île-de-France et des zones logistiques et industrielles majeures. TPE artisans, PME transport ferroviaire et routier, logistique, BTP, commerces, services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valenton (94). Nous accompagnons TPE et PME : entreprises logistiques et transport autour de la gare de triage, PME industrielles, artisans BTP, commerçants, prestataires de services du sud Val-de-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valenton (94). Nous accompagnons TPE et PME : entreprises logistiques et transport autour de la gare de triage, PME industrielles, artisans BTP, commerçants, prestataires de services du sud Val-de-Marne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valenton (94). Nous accompagnons TPE et PME : entreprises logistiques et transport autour de la gare de triage, PME industrielles, artisans BTP, commerçants, prestataires de services du sud Val-de-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valenton (94). Nous accompagnons TPE et PME : entreprises logistiques et transport autour de la gare de triage, PME industrielles, artisans BTP, commerçants, prestataires de services du sud Val-de-Marne. Audit sur place sur mesure.",
   seoHook: "TPE & PME Val-de-Marne",
   ecosystemFr:
     "Valenton est une commune du sud du Val-de-Marne structurée autour de la gare de triage de Villeneuve-Saint-Georges/Valenton, la plus grande d'Île-de-France. Zones logistiques et industrielles actives, PME transport, TPE artisans BTP, commerces de proximité et services aux entreprises.",
@@ -48,8 +48,8 @@ export const VALENTON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Valenton et sud Val-de-Marne ?",
-      a: "Oui, Axion-IA intervient à Valenton et dans tout le sud du Val-de-Marne (Villeneuve-Saint-Georges, Limeil-Brévannes, Bonneuil-sur-Marne, Créteil).",
+      q: "Axion-IA.com intervient-il à Valenton et sud Val-de-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Valenton et dans tout le sud du Val-de-Marne (Villeneuve-Saint-Georges, Limeil-Brévannes, Bonneuil-sur-Marne, Créteil).",
     },
     {
       q: "Travaillez-vous avec les entreprises de transport et logistique ?",

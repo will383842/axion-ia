@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VEXIN_SUR_EPTE_COPY: VilleCopy = {
   pitchFr:
-    "Vexin-sur-Epte (27), commune nouvelle de l'Eure au cœur du Vexin normand, le long de la vallée de l'Epte. Tissu TPE artisans, PME agriculture grandes cultures Vexin, commerces, services aux entreprises, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Vexin-sur-Epte (27), commune nouvelle de l'Eure au cœur du Vexin normand, le long de la vallée de l'Epte. Tissu TPE artisans, PME agriculture grandes cultures Vexin, commerces, services aux entreprises, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Vexin-sur-Epte (27), commune nouvelle de l'Eure au cœur du Vexin normand, le long de la vallée de l'Epte. Tissu TPE artisans, PME agriculture grandes cultures Vexin, commerces, services aux entreprises, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Vexin-sur-Epte (27), commune nouvelle de l'Eure au cœur du Vexin normand, le long de la vallée de l'Epte. Tissu TPE artisans, PME agriculture grandes cultures Vexin, commerces, services aux entreprises, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vexin-sur-Epte (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture grandes cultures Vexin normand, commerces ruraux, professions libérales, indépendants et services aux entreprises du canton de Gisors.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vexin-sur-Epte (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture grandes cultures Vexin normand, commerces ruraux, professions libérales, indépendants et services aux entreprises du canton de Gisors.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vexin-sur-Epte (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture grandes cultures Vexin normand, commerces ruraux, professions libérales, indépendants et services aux entreprises du canton de Gisors.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vexin-sur-Epte (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture grandes cultures Vexin normand, commerces ruraux, professions libérales, indépendants et services aux entreprises du canton de Gisors.",
   seoHook: "agriculture grandes & élevage productions",
   ecosystemFr:
     "Vexin-sur-Epte est une commune nouvelle de l'Eure issue de la fusion de plusieurs communes le long de la vallée de l'Epte, au cœur du Vexin normand. Territoire rural dynamique, grandes cultures céréalières, élevage, artisanat, commerces de proximité. Proximité Gisors (sous-préfecture) et frontière Île-de-France.",
@@ -48,8 +48,8 @@ export const VEXIN_SUR_EPTE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vexin-sur-Epte et dans le Vexin normand ?",
-      a: "Oui, Axion-IA intervient à Vexin-sur-Epte et dans tout le Vexin normand (Gisors, Étrépagny, Écouis, Lyons-la-Forêt). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vexin-sur-Epte et dans le Vexin normand ?",
+      a: "Oui, Axion-IA.com intervient à Vexin-sur-Epte et dans tout le Vexin normand (Gisors, Étrépagny, Écouis, Lyons-la-Forêt). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles céréalières du Vexin ?",

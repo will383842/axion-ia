@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PLESSIS_TREVISE_COPY: VilleCopy = {
   pitchFr:
-    "Le Plessis-Trévise (21 112 habitants, Val-de-Marne) est une commune urbaine dense (4 887 hab/km²) du Grand Paris Sud Est Avenir (GPSEA), urbanisée depuis les années 1950. Située à 18 km à l'est de Paris, elle est desservie par le RER E (gare Villiers-sur-Marne - Le Plessis-Trévise) et bordée par l'A4 au nord. Axion-IA accompagne les TPE et PME locales (commerce de proximité, services, BTP) avec des interventions code custom sur site.",
+    "Le Plessis-Trévise (21 112 habitants, Val-de-Marne) est une commune urbaine dense (4 887 hab/km²) du Grand Paris Sud Est Avenir (GPSEA), urbanisée depuis les années 1950. Située à 18 km à l'est de Paris, elle est desservie par le RER E (gare Villiers-sur-Marne - Le Plessis-Trévise) et bordée par l'A4 au nord. Axion-IA.com accompagne les TPE et PME locales (commerce de proximité, services, BTP) avec des interventions code custom sur site.",
   pitchEn:
-    "Le Plessis-Trévise (21 112 habitants, Val-de-Marne) est une commune urbaine dense (4 887 hab/km²) du Grand Paris Sud Est Avenir (GPSEA), urbanisée depuis les années 1950. Située à 18 km à l'est de Paris, elle est desservie par le RER E (gare Villiers-sur-Marne - Le Plessis-Trévise) et bordée par l'A4 au nord. Axion-IA accompagne les TPE et PME locales (commerce de proximité, services, BTP) avec des interventions code custom sur site.",
+    "Le Plessis-Trévise (21 112 habitants, Val-de-Marne) est une commune urbaine dense (4 887 hab/km²) du Grand Paris Sud Est Avenir (GPSEA), urbanisée depuis les années 1950. Située à 18 km à l'est de Paris, elle est desservie par le RER E (gare Villiers-sur-Marne - Le Plessis-Trévise) et bordée par l'A4 au nord. Axion-IA.com accompagne les TPE et PME locales (commerce de proximité, services, BTP) avec des interventions code custom sur site.",
   directAnswerFr:
-    "Axion-IA intervient au Plessis-Trévise pour les TPE et PME du Val-de-Marne : commerçants de proximité, artisans BTP, services aux entreprises et professions libérales du centre dense (4 887 hab/km², 67,7 % d'appartements). Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). Nous nous déplaçons chez vous, partout en France. La commune appartient au territoire GPSEA regroupant 16 communes du Val-de-Marne.",
+    "Axion-IA.com intervient au Plessis-Trévise pour les TPE et PME du Val-de-Marne : commerçants de proximité, artisans BTP, services aux entreprises et professions libérales du centre dense (4 887 hab/km², 67,7 % d'appartements). Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). Nous nous déplaçons chez vous, partout en France. La commune appartient au territoire GPSEA regroupant 16 communes du Val-de-Marne.",
   directAnswerEn:
-    "Axion-IA intervient au Plessis-Trévise pour les TPE et PME du Val-de-Marne : commerçants de proximité, artisans BTP, services aux entreprises et professions libérales du centre dense (4 887 hab/km², 67,7 % d'appartements). Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). Nous nous déplaçons chez vous, partout en France. La commune appartient au territoire GPSEA regroupant 16 communes du Val-de-Marne.",
+    "Axion-IA.com intervient au Plessis-Trévise pour les TPE et PME du Val-de-Marne : commerçants de proximité, artisans BTP, services aux entreprises et professions libérales du centre dense (4 887 hab/km², 67,7 % d'appartements). Nous proposons des audits IA sur place à {{price:audit-flash|flat}}, des interventions sur site et des implémentations code custom (pas de no-code). Nous nous déplaçons chez vous, partout en France. La commune appartient au territoire GPSEA regroupant 16 communes du Val-de-Marne.",
   seoHook: "commerce proximité & artisanat GPSEA",
   ecosystemFr:
     "Le Plessis-Trévise s'inscrit dans le territoire Grand Paris Sud Est Avenir (GPSEA), aux côtés de Champigny-sur-Marne, Chennevières-sur-Marne, Noisy-le-Grand, Pontault-Combault, La Queue-en-Brie et Villiers-sur-Marne. Le tissu économique de cette commune urbaine de peuplement récent (existence administrative depuis 1899, urbanisation post-1950) repose sur le commerce de proximité, les services aux entreprises et les professions libérales, avec un taux de propriétaires de 56,8 %.",
@@ -51,7 +51,7 @@ export const LE_PLESSIS_TREVISE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente au Plessis-Trévise des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune urbaine dense du Val-de-Marne (21 112 habitants, 4 887 hab/km²) du territoire Grand Paris Sud Est Avenir, où cohabitent TPE du commerce de proximité, artisans BTP, professions libérales et les entreprises des zones d'activité Ponroy et Clara. Que vous soyez un commerçant de l'avenue Ardouin ou une PME des zones Ponroy et Clara, on conçoit l'expérience complète et on greffe l'IA sur votre existant, sans refonte imposée. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, aucun verrou propriétaire. Cadrage en présentiel au Plessis-Trévise via le RER E (gare Villiers-sur-Marne - Le Plessis-Trévise) ou l'A4, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Plessis-Trévise des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune urbaine dense du Val-de-Marne (21 112 habitants, 4 887 hab/km²) du territoire Grand Paris Sud Est Avenir, où cohabitent TPE du commerce de proximité, artisans BTP, professions libérales et les entreprises des zones d'activité Ponroy et Clara. Que vous soyez un commerçant de l'avenue Ardouin ou une PME des zones Ponroy et Clara, on conçoit l'expérience complète et on greffe l'IA sur votre existant, sans refonte imposée. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, aucun verrou propriétaire. Cadrage en présentiel au Plessis-Trévise via le RER E (gare Villiers-sur-Marne - Le Plessis-Trévise) ou l'A4, itérations à distance.",
         whyHere: [
           "Centre-ville dense et commerce de proximité (avenue Ardouin, marché communal) : nous construisons des vitrines e-commerce et des boutiques en ligne click-and-collect pour les détaillants, restaurateurs et primeurs qui veulent vendre au-delà de leur rue, en WordPress, Shopify ou WooCommerce, avec un parcours d'achat mobile-first et une recherche sémantique de catalogue.",
           "Zones d'activité Ponroy (10,23 ha) et Clara (3,86 ha) regroupant des centaines de PME et artisans : pour ces acteurs du BTP, de la logistique et des services aux entreprises, on greffe l'IA sur l'existant — formulaires de devis intelligents, prise de rendez-vous, agents de suivi de chantier et de relance — sans imposer une refonte coûteuse.",
@@ -108,7 +108,7 @@ export const LE_PLESSIS_TREVISE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs du Grand Paris Sud Est Avenir : refonte de plateformes, design system, recherche sémantique à grande échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs du Grand Paris Sud Est Avenir : refonte de plateformes, design system, recherche sémantique à grande échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const LE_PLESSIS_TREVISE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans couper l'activité d'un commerce de l'avenue Ardouin ou d'une PME des zones Ponroy et Clara. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble est documenté et transférable à tout prestataire local d'Île-de-France ou repris en interne.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente au Plessis-Trévise des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune urbaine dense du Val-de-Marne (21 112 habitants, 4 887 hab/km²) du territoire Grand Paris Sud Est Avenir, où cohabitent TPE du commerce de proximité, artisans BTP, professions libérales et les entreprises des zones d'activité Ponroy et Clara. Que vous soyez un commerçant de l'avenue Ardouin ou une PME des zones Ponroy et Clara, on conçoit l'expérience complète et on greffe l'IA sur votre existant, sans refonte imposée. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, aucun verrou propriétaire. Cadrage en présentiel au Plessis-Trévise via le RER E (gare Villiers-sur-Marne - Le Plessis-Trévise) ou l'A4, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Plessis-Trévise des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune urbaine dense du Val-de-Marne (21 112 habitants, 4 887 hab/km²) du territoire Grand Paris Sud Est Avenir, où cohabitent TPE du commerce de proximité, artisans BTP, professions libérales et les entreprises des zones d'activité Ponroy et Clara. Que vous soyez un commerçant de l'avenue Ardouin ou une PME des zones Ponroy et Clara, on conçoit l'expérience complète et on greffe l'IA sur votre existant, sans refonte imposée. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, aucun verrou propriétaire. Cadrage en présentiel au Plessis-Trévise via le RER E (gare Villiers-sur-Marne - Le Plessis-Trévise) ou l'A4, itérations à distance.",
         whyHere: [
           "Centre-ville dense et commerce de proximité (avenue Ardouin, marché communal) : nous construisons des vitrines e-commerce et des boutiques en ligne click-and-collect pour les détaillants, restaurateurs et primeurs qui veulent vendre au-delà de leur rue, en WordPress, Shopify ou WooCommerce, avec un parcours d'achat mobile-first et une recherche sémantique de catalogue.",
           "Zones d'activité Ponroy (10,23 ha) et Clara (3,86 ha) regroupant des centaines de PME et artisans : pour ces acteurs du BTP, de la logistique et des services aux entreprises, on greffe l'IA sur l'existant — formulaires de devis intelligents, prise de rendez-vous, agents de suivi de chantier et de relance — sans imposer une refonte coûteuse.",
@@ -194,7 +194,7 @@ export const LE_PLESSIS_TREVISE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs du Grand Paris Sud Est Avenir : refonte de plateformes, design system, recherche sémantique à grande échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs du Grand Paris Sud Est Avenir : refonte de plateformes, design system, recherche sémantique à grande échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -239,11 +239,11 @@ export const LE_PLESSIS_TREVISE_COPY: VilleCopy = {
       a: "Williams intervient habituellement sous 5 à 10 jours ouvrés au Plessis-Trévise. Les délais d'implémentation varient selon la complexité du projet, généralement 2 à 6 semaines pour une PME locale.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD lors de ses interventions au Plessis-Trévise ?",
-      a: "Oui. Axion-IA développe du code custom hébergé en Europe, sans no-code ni outils opaques. Les données des TPE et PME du Plessis-Trévise restent souveraines et conformes au RGPD.",
+      q: "Axion-IA.com respecte-t-il le RGPD lors de ses interventions au Plessis-Trévise ?",
+      a: "Oui. Axion-IA.com développe du code custom hébergé en Europe, sans no-code ni outils opaques. Les données des TPE et PME du Plessis-Trévise restent souveraines et conformes au RGPD.",
     },
     {
-      q: "Axion-IA intervient-il dans les communes autour du Plessis-Trévise ?",
+      q: "Axion-IA.com intervient-il dans les communes autour du Plessis-Trévise ?",
       a: "Oui, nous intervenons également dans les communes limitrophes du territoire GPSEA : Champigny-sur-Marne, Chennevières-sur-Marne, Noisy-le-Grand, Pontault-Combault, La Queue-en-Brie et Villiers-sur-Marne.",
     },
   ],
