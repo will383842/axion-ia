@@ -6,12 +6,37 @@
  * sans échouer (il est indépendant du déploiement).
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ENDPOINT_MICROSOFT, alerteRefusMicrosoft } from "../../../scripts/daily-indexnow-resubmit";
 
+const magasinRedis = new Set<string>();
+const sendTelegram = vi.fn(async (_m: { tag: string; body: string }) => true);
+vi.mock("@/lib/telegram", () => ({
+  sendTelegram: (m: { tag: string; body: string }) => sendTelegram(m),
+}));
+vi.mock("@/lib/redis", () => ({
+  redis: {
+    set: vi.fn(async (cle: string) => {
+      if (magasinRedis.has(cle)) return null;
+      magasinRedis.add(cle);
+      return "OK";
+    }),
+  },
+}));
+
+import { ENDPOINTS, signalerAuxMoteurs, submitToIndexNow } from "@/lib/indexnow";
+import { reinitialiserAntiBruit } from "@/lib/seo/signalement-moteurs";
+
 const ROOT = path.resolve(__dirname, "../../..");
+const HOST = "axion-ia.com";
+// Clé fictive, en toutes lettres (gitleaks signale les hexadécimaux de 32 caractères).
+const CLE = "cle-fictive-indexnow-non-secrete";
+const URLS = ["https://axion-ia.com/fr/essai"];
+const BING = "https://www.bing.com/indexnow";
+const YANDEX = "https://yandex.com/indexnow";
+const ENV = { ...process.env };
 
 describe("alerteRefusMicrosoft", () => {
   it("Microsoft accepte : aucune alerte", () => {
@@ -68,5 +93,124 @@ describe("workflow daily-indexnow-resubmit", () => {
 
   it("documente l'annotation du refus Microsoft", () => {
     expect(wf).toMatch(/IndexNow Microsoft refuse/);
+  });
+});
+
+describe("cascade IndexNow — ordre et 202", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("ordre des ENDPOINTS verrouillé", () => {
+    expect([...ENDPOINTS]).toEqual([
+      "https://api.indexnow.org/indexnow",
+      "https://www.bing.com/indexnow",
+      "https://yandex.com/indexnow",
+      "https://search.seznam.cz/indexnow",
+      "https://searchadvisor.naver.com/indexnow",
+    ]);
+  });
+
+  it("un 202 d'un autre endpoint déclenche une tentative www.bing.com, une seule fois", async () => {
+    const appels: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      appels.push(url);
+      if (url === BING)
+        return new Response('{"errorCode":"UserForbiddedToAccessSite"}', { status: 403 });
+      if (url === YANDEX) return new Response("", { status: 202 });
+      return new Response("refus", { status: 403 });
+    });
+    const r = await submitToIndexNow(HOST, CLE, URLS);
+    expect(r.accepted).toBe(YANDEX);
+    expect(appels.filter((u) => u === BING)).toHaveLength(1);
+    expect(r.journal?.[1]).toEqual({
+      endpoint: BING,
+      statut: 403,
+      errorCode: "UserForbiddedToAccessSite",
+    });
+  });
+
+  it("202 dès le premier endpoint : www.bing.com est tenté ensuite", async () => {
+    const appels: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      appels.push(url);
+      return new Response("", { status: 202 });
+    });
+    const r = await submitToIndexNow(HOST, CLE, URLS);
+    expect(r.accepted).toBe("https://api.indexnow.org/indexnow");
+    expect(appels).toEqual(["https://api.indexnow.org/indexnow", BING]);
+  });
+
+  it("un 200 s'arrête là, sans tentative bing", async () => {
+    const f = vi.fn(async () => new Response("", { status: 200 }));
+    vi.stubGlobal("fetch", f);
+    await submitToIndexNow(HOST, CLE, URLS);
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("alerte microsoft-refus", () => {
+  let sorties: string[];
+  beforeEach(() => {
+    magasinRedis.clear();
+    reinitialiserAntiBruit();
+    sendTelegram.mockClear();
+    sorties = [];
+    process.env = { ...ENV };
+    delete process.env["BULLMQ_DISABLED"];
+    delete process.env["NEXT_PHASE"];
+    process.env["REDIS_URL"] = "redis://localhost:6379";
+    process.env["DATABASE_URL"] = "postgresql://u:p@localhost:5432/d";
+    for (const m of ["error", "warn", "log", "info"] as const) {
+      vi.spyOn(console, m).mockImplementation((...a: unknown[]) => {
+        sorties.push(a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
+      });
+    }
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    process.env = { ...ENV };
+  });
+
+  const reseau = (parUrl: (u: string) => number) =>
+    vi.stubGlobal("fetch", async (u: string) => {
+      const st = parUrl(u);
+      return new Response(st < 300 ? "" : `{"errorCode":"E${st}","echo":"${CLE}"}`, { status: st });
+    });
+  const corps = () => sendTelegram.mock.calls.map((c) => c[0].body);
+
+  it("403 Microsoft seul (Yandex accepte) → alerte microsoft-refus", async () => {
+    reseau((u) => (u === YANDEX ? 202 : 403));
+    await signalerAuxMoteurs(HOST, CLE, URLS, "test", { bing: "repli" });
+    expect(corps()).toHaveLength(1);
+    expect(corps()[0]).toContain("microsoft-refus");
+    expect(corps()[0]).toContain("par jour");
+  });
+
+  it("403 + Yandex 5xx → alerte 5xx ET alerte microsoft-refus", async () => {
+    reseau((u) => (u === YANDEX ? 503 : 403));
+    await signalerAuxMoteurs(HOST, CLE, URLS, "test", { bing: "repli" });
+    const tout = corps().join("\n");
+    expect(tout).toContain("erreur-5xx");
+    expect(tout).toContain("microsoft-refus");
+  });
+
+  it("au plus une alerte microsoft-refus par jour", async () => {
+    reseau((u) => (u === YANDEX ? 202 : 403));
+    await signalerAuxMoteurs(HOST, CLE, URLS, "test", { bing: "repli" });
+    await signalerAuxMoteurs(HOST, CLE, URLS, "test", { bing: "repli" });
+    expect(corps()).toHaveLength(1);
+  });
+
+  it("aucun refus Microsoft → aucune alerte microsoft-refus", async () => {
+    reseau(() => 200);
+    await signalerAuxMoteurs(HOST, CLE, URLS, "test", { bing: "repli" });
+    expect(corps().join("")).not.toContain("microsoft-refus");
+  });
+
+  it("aucune sortie (journal, alerte, résultat) ne contient la clé fictive", async () => {
+    reseau((u) => (u === YANDEX ? 503 : 403));
+    const r = await signalerAuxMoteurs(HOST, CLE, URLS, "test", { bing: "repli" });
+    const tout = [...sorties, ...corps(), JSON.stringify(r)].join("\n");
+    expect(tout).not.toContain(CLE);
   });
 });

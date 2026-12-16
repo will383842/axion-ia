@@ -149,6 +149,14 @@ async function pingBatch(urls: string[], host: string, key: string): Promise<str
   // bascule, ce cron re-soumettait dans le vide tous les jours, en silence.
   const result = await submitToIndexNow(host, key, urls);
   const gha = process.env["GITHUB_ACTIONS"] === "true";
+  // Journal par point d'accès : {endpoint, statut, errorCode}, jamais la clé.
+  for (const j of result.journal ?? []) {
+    console.log(
+      `[daily-indexnow-resubmit] ${j.endpoint} → ${j.statut ?? "pas de réponse"}` +
+        (j.errorCode ? ` (${j.errorCode})` : "") +
+        (j.statut === 202 ? " — 202 = clé en attente de validation" : ""),
+    );
+  }
   const alerte = alerteRefusMicrosoft(result, urls.length, gha);
   if (alerte) {
     console.warn(alerte);
