@@ -60,10 +60,87 @@ export function articlePageSeoDefaults(
 export function clampTitle(title: string, max = 60): string {
   const t = (title ?? "").trim();
   if (t.length <= max) return t;
+  const garde = clampEnGardantLaFin(t, max);
+  if (garde) return garde;
   let cut = t.slice(0, max);
   const lastSpace = cut.lastIndexOf(" ");
   if (lastSpace > max * 0.5) cut = cut.slice(0, lastSpace);
   return cut.replace(/[\s:—–,;.-]+$/u, "").trim();
+}
+
+/** Mots-outils qu'on ne laisse jamais pendre en fin de début de titre. */
+const MOTS_OUTILS = new Set([
+  "de",
+  "du",
+  "des",
+  "la",
+  "le",
+  "les",
+  "un",
+  "une",
+  "et",
+  "ou",
+  "pour",
+  "à",
+  "a",
+  "au",
+  "aux",
+  "en",
+  "sur",
+  "avec",
+  "dans",
+  "par",
+  "votre",
+  "vos",
+  "notre",
+  "nos",
+  "d'",
+  "l'",
+]);
+
+/**
+ * Fin distinctive d'un titre : « … à Lyon », « … en Bretagne », « … — Nantes ».
+ * C'est là que vit le nom de ville : la couper rend deux titres identiques.
+ * Rend [début, jonction+fin] ou null si aucune fin repérable.
+ */
+function separerFinDistinctive(t: string): [string, string] | null {
+  const sep = /^(.*\S)(\s+[—–:|-]\s+\S.*)$/u.exec(t);
+  const prep =
+    /^(.*\S)(\s+(?:à|en|au|aux|sur|près de|autour de)\s+[\p{Lu}][^\s]*(?:[\s-]\p{Lu}[^\s]*)*)$/u.exec(
+      t,
+    );
+  // La fin la plus courte (donc la plus proche de la fin du titre) l'emporte.
+  const candidats = [sep, prep].filter((m): m is RegExpExecArray => m !== null);
+  if (candidats.length === 0) return null;
+  const m = candidats.reduce((a, b) => (a[2]!.length <= b[2]!.length ? a : b));
+  return [m[1]!, m[2]!];
+}
+
+function clampEnGardantLaFin(t: string, max: number): string | null {
+  const parts = separerFinDistinctive(t);
+  if (!parts) return null;
+  const [debut, fin] = parts;
+  const finNette = fin.replace(/^\s+[—–:|-]\s+/u, " — ");
+  const place = max - finNette.length;
+  // Fin trop longue, ou début qui ne garderait rien de lisible : ancien repli.
+  if (place < 15) return null;
+  if (debut.length <= place) return `${debut}${finNette}`;
+  let cut = debut.slice(0, place);
+  const lastSpace = cut.lastIndexOf(" ");
+  if (lastSpace < 15) return null;
+  cut = cut.slice(0, lastSpace);
+  // Retire ponctuation traînante, puis tout mot-outil pendant.
+  for (;;) {
+    cut = cut.replace(/[\s:—–,;.-]+$/u, "");
+    const dernier = cut.slice(cut.lastIndexOf(" ") + 1).toLowerCase();
+    if (cut.includes(" ") && MOTS_OUTILS.has(dernier)) {
+      cut = cut.slice(0, cut.lastIndexOf(" "));
+      continue;
+    }
+    break;
+  }
+  if (cut.length < 15) return null;
+  return `${cut}${finNette}`;
 }
 
 /**

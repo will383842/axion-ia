@@ -64,6 +64,7 @@ import {
   segmentForArticleType,
 } from "@/server/content-gen/links/related-articles";
 import { getVille } from "@/content/villes";
+import { titrePageAvecVille } from "@/lib/blog/titre-page-ville";
 // VIS-01 (audit visibilité 2026-06-05) — rendu HTML sanitisé du body des
 // articles DB (bodyHtml) + injection d'ancres h2. Aligne /blog sur le chemin
 // correct déjà utilisé par /connaissances (avant : parseBody rendait le HTML
@@ -144,7 +145,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: `/blog/${slug}`,
-    title: view.metaTitle ?? view.title,
+    title: titrePageAvecVille({
+      metaTitle: view.metaTitle,
+      title: view.title,
+      nomVille: view.villeSlug ? getVille(view.villeSlug)?.nameFr : null,
+    }),
     description: articleDescription,
     ogType: "article", // VIS-05/SEO-05
     // D2 (VIS-08) — utilise la hero réelle comme og:image quand dispo (au lieu
