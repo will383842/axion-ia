@@ -11,6 +11,7 @@ import {
   etatVide,
   lireEtat,
   retenirParCodeHttp,
+  retireesEnAttente,
   type EtatEnvois,
 } from "@/lib/seo/indexnow-delta";
 
@@ -63,8 +64,14 @@ describe("retenirParCodeHttp", () => {
       ["c", 301],
       ["d", 200],
       ["e", 500],
+      ["g", 308],
     ]);
-    expect(retenirParCodeHttp(["a", "b", "c", "d", "e", "f"], codes)).toEqual(["a", "b", "c"]);
+    expect(retenirParCodeHttp(["a", "b", "c", "d", "e", "f", "g"], codes)).toEqual([
+      "a",
+      "b",
+      "c",
+      "g",
+    ]);
   });
 
   it("plafond 300", () => {
@@ -109,5 +116,67 @@ describe("appliquerRetirees", () => {
     const relu = lireEtat(JSON.stringify(e));
     expect(relu?.planPrecedent).toEqual(plan(3));
     expect(relu?.retireesEnvoyees).toEqual({ [u(0)]: "2026-12-15" });
+  });
+});
+
+describe("retirée non signalée : gardée en attente (deux passages)", () => {
+  it("lot refusé, au-delà du plafond, HEAD 500 ou -1 : redonnée le lendemain ; 200 abandonnée", () => {
+    const hier = avecPlan(plan(30));
+    const courant = plan(25);
+    const j1 = choisirRetirees(hier, courant, NOW);
+    expect(j1.candidates).toEqual([u(25), u(26), u(27), u(28), u(29)]);
+    const codes = new Map([
+      [u(25), 410],
+      [u(26), 500],
+      [u(27), -1],
+      [u(28), 200],
+    ]);
+    // u(25) vérifiée mais lot refusé ; u(29) jamais vérifiée (plafond).
+    const attente = retireesEnAttente(j1.candidates, codes, [u(25)], false);
+    expect(attente).toEqual([u(25), u(26), u(27), u(29)]);
+    const apres = appliquerRetirees(hier, courant, [u(25)], false, false, NOW, attente);
+    const j2 = choisirRetirees(apres, courant, new Date("2026-12-17T02:00:00Z"));
+    expect(j2.candidates).toEqual([u(25), u(26), u(27), u(29)]);
+  });
+
+  it("signalée et acceptée : sort de l'attente", () => {
+    expect(retireesEnAttente([u(25), u(26)], new Map([[u(25), 404]]), [u(25)], true)).toEqual([
+      u(26),
+    ]);
+  });
+});
+
+describe("chute du plan : référence figée au plus 3 jours", () => {
+  const jour = (n: number) => new Date(`2026-12-${String(16 + n)}T02:00:00Z`);
+  it("chute stable 3 jours : nouveau plan accepté, retirées à signaler comprises", () => {
+    let etat = avecPlan(plan(100));
+    const courant = plan(50);
+    for (const n of [0, 1, 2]) {
+      const c = choisirRetirees(etat, courant, jour(n));
+      expect(c.chute).toBe(true);
+      expect(c.candidates).toEqual([]);
+      etat = appliquerRetirees(etat, courant, [], false, true, jour(n));
+      expect(etat.planPrecedent).toHaveLength(100);
+    }
+    const c = choisirRetirees(etat, courant, jour(3));
+    expect(c.chute).toBe(false);
+    expect(c.chuteAcceptee).toBe(true);
+    expect(c.candidates).toHaveLength(50);
+    const apres = appliquerRetirees(etat, courant, c.candidates.slice(0, 2), true, false, jour(3));
+    expect(apres.planPrecedent).toHaveLength(50);
+    expect(apres.chuteDepuis).toBeUndefined();
+  });
+
+  it("taille instable : le compteur repart", () => {
+    let etat = avecPlan(plan(100));
+    etat = appliquerRetirees(etat, plan(50), [], false, true, jour(0));
+    etat = appliquerRetirees(etat, plan(30), [], false, true, jour(2));
+    expect(etat.chuteDepuis).toEqual({ jour: "2026-12-18", taille: 30 });
+    expect(choisirRetirees(etat, plan(30), jour(3)).chute).toBe(true);
+  });
+
+  it("l'état de chute survit à la sérialisation", () => {
+    const e = { ...avecPlan(plan(3)), chuteDepuis: { jour: "2026-12-16", taille: 2 } };
+    expect(lireEtat(JSON.stringify(e))?.chuteDepuis).toEqual({ jour: "2026-12-16", taille: 2 });
   });
 });

@@ -34,6 +34,8 @@ import {
   choisirRetirees,
   choisirUrlsAEnvoyer,
   retenirParCodeHttp,
+  retireesEnAttente,
+  jourUtc,
   lireEtat,
   ligneJournal,
   type UrlSitemap,
@@ -219,7 +221,8 @@ async function codeHttp(url: string): Promise<number> {
 async function verifierRetirees(
   candidates: ReadonlyArray<string>,
   host: string,
-): Promise<string[]> {
+  plafond: number,
+): Promise<{ retenues: string[]; codes: ReadonlyMap<string, number> }> {
   const codes = new Map<string, number>();
   const sures = candidates.filter((u) => {
     try {
@@ -232,9 +235,9 @@ async function verifierRetirees(
     const groupe = sures.slice(i, i + 10);
     const rendus = await Promise.all(groupe.map((u) => codeHttp(u)));
     groupe.forEach((u, k) => codes.set(u, rendus[k] ?? -1));
-    if (retenirParCodeHttp(sures, codes, PLAFOND_RETIREES + 1).length > PLAFOND_RETIREES) break;
+    if (retenirParCodeHttp(sures, codes, plafond + 1).length > plafond) break;
   }
-  return retenirParCodeHttp(sures, codes, PLAFOND_RETIREES);
+  return { retenues: retenirParCodeHttp(sures, codes, plafond), codes };
 }
 
 function chargerEtat() {
@@ -271,9 +274,15 @@ async function main(): Promise<void> {
   // Retirées du plan (hier → aujourd'hui) : elles partent AVANT les pages modifiées et
   // comptent dans le plafond commun du jour.
   const planCourant = candidates.map((u) => u.loc);
-  const retirees = choisirRetirees(etat, planCourant);
-  const retenues =
-    retirees.candidates.length > 0 ? await verifierRetirees(retirees.candidates, host) : [];
+  const retirees = choisirRetirees(etat, planCourant, maintenant);
+  // Les retirées ne dépassent jamais ce qui reste du quota du jour.
+  const quotaRestant = Math.max(0, PLAFOND_QUOTIDIEN - (etat?.quota[jourUtc(maintenant)] ?? 0));
+  const plafondRetirees = Math.min(PLAFOND_RETIREES, quotaRestant);
+  const verif =
+    retirees.candidates.length > 0 && plafondRetirees > 0
+      ? await verifierRetirees(retirees.candidates, host, plafondRetirees)
+      : { retenues: [] as string[], codes: new Map<string, number>() };
+  const retenues = verif.retenues;
   if (retirees.chute) {
     const message = `le plan du site a perdu plus de 20 % de ses adresses depuis hier (${etat?.planPrecedent?.length ?? 0} → ${new Set(planCourant).size}) : aucune adresse retirée n'est signalée, plan d'hier conservé comme référence. À vérifier (sitemap tronqué ?).`;
     console.warn(
@@ -285,7 +294,7 @@ async function main(): Promise<void> {
     console.log("[daily-indexnow-resubmit] pas de plan d'hier en cache : aucune retirée signalée.");
   } else {
     console.log(
-      `[daily-indexnow-resubmit] retirées : ${retirees.candidates.length} candidates · à signaler ${retenues.length} (404/410/301, plafond ${PLAFOND_RETIREES})`,
+      `[daily-indexnow-resubmit] retirées : ${retirees.candidates.length} candidates · à signaler ${retenues.length} (404/410/301, plafond ${plafondRetirees})${retirees.chuteAcceptee ? " · chute stable depuis 3 jours : nouveau plan accepté" : ""}`,
     );
   }
   const choix = choisirUrlsAEnvoyer(
@@ -308,6 +317,8 @@ async function main(): Promise<void> {
   const acceptee = urls.length > 0 ? await pingBatch(urls, host, key) : null;
 
   const apresEnvoi = appliquerEnvoi(etat, candidates, choix, acceptee, maintenant);
+  const retireesSignalees = acceptee !== null ? retenues.length : 0;
+  console.log(`[daily-indexnow-resubmit] retirées signalées : ${retireesSignalees}`);
   const nouvelEtat = appliquerRetirees(
     apresEnvoi,
     planCourant,
@@ -315,6 +326,7 @@ async function main(): Promise<void> {
     acceptee !== null,
     retirees.chute,
     maintenant,
+    retireesEnAttente(retirees.candidates, verif.codes, retenues, acceptee !== null),
   );
   try {
     mkdirSync(path.dirname(FICHIER_ETAT), { recursive: true });
@@ -334,7 +346,7 @@ async function main(): Promise<void> {
     try {
       appendFileSync(
         resume,
-        `### Journal IndexNow\n\n${nouvelEtat.journal
+        `### Journal IndexNow\n\nretirées signalées : ${retireesSignalees}\n\n${nouvelEtat.journal
           .slice(-14)
           .map((j) => `- ${ligneJournal(j)}`)
           .join("\n")}\n`,

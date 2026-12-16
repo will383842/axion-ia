@@ -57,6 +57,11 @@ export interface EtatEnvois {
   readonly planPrecedent?: ReadonlyArray<string> | undefined;
   /** Adresse retirée → jour UTC de son signalement (une seule fois par adresse). */
   readonly retireesEnvoyees?: Record<string, string> | undefined;
+  /**
+   * Chute du plan en cours : jour UTC où elle a été vue pour la première fois et taille du
+   * plan ce jour-là. Après `JOURS_CHUTE_STABLE` jours à taille stable, le nouveau plan est accepté.
+   */
+  readonly chuteDepuis?: { readonly jour: string; readonly taille: number } | undefined;
 }
 
 export function etatVide(): EtatEnvois {
@@ -83,10 +88,17 @@ export function lireEtat(brut: string | null | undefined): EtatEnvois | null {
         typeof o.retireesEnvoyees === "object" && o.retireesEnvoyees !== null
           ? o.retireesEnvoyees
           : undefined,
+      chuteDepuis: lireChute(o.chuteDepuis),
     };
   } catch {
     return null;
   }
+}
+
+function lireChute(v: unknown): EtatEnvois["chuteDepuis"] {
+  if (typeof v !== "object" || v === null) return undefined;
+  const { jour, taille } = v as { jour?: unknown; taille?: unknown };
+  return typeof jour === "string" && typeof taille === "number" ? { jour, taille } : undefined;
 }
 
 export function jourUtc(d: Date): string {
@@ -210,6 +222,7 @@ export function appliquerEnvoi(
     // Conserve la mémoire des retirées : `appliquerRetirees` la met à jour.
     planPrecedent: base.planPrecedent,
     retireesEnvoyees: base.retireesEnvoyees,
+    chuteDepuis: base.chuteDepuis,
   };
 }
 
@@ -225,7 +238,7 @@ export function ligneJournal(j: JournalEnvoi): string {
 // ─── Adresses retirées du plan du site (P-bing-4) ────────────────────────────────────────
 // Bing doit apprendre qu'une page a disparu (404, 410) ou déménagé (301). On compare le plan
 // d'hier à celui d'aujourd'hui, on vérifie le code HTTP ACTUEL de chaque retirée, et on
-// n'envoie que 404, 410 ou 301, une seule fois par adresse.
+// n'envoie que 404, 410, 301 ou 308 (redirection permanente de Next), une seule fois par adresse.
 
 /** Plafond de retirées signalées par jour (elles partent avant les pages modifiées). */
 export const PLAFOND_RETIREES = 300;
@@ -234,7 +247,21 @@ export const PLAFOND_RETIREES = 300;
 export const SEUIL_CHUTE_PLAN = 0.2;
 
 /** Codes HTTP qui justifient de signaler une retirée. */
-export const CODES_RETIREE: ReadonlyArray<number> = [404, 410, 301];
+export const CODES_RETIREE: ReadonlyArray<number> = [404, 410, 301, 308];
+
+/** Jours de chute stable après lesquels le nouveau plan devient la référence. */
+export const JOURS_CHUTE_STABLE = 3;
+
+/** Écart de taille toléré entre deux jours pour dire que la chute est « stable ». */
+export const TOLERANCE_CHUTE_STABLE = 0.05;
+
+function tailleStable(reference: number, courant: number): boolean {
+  return reference > 0 && Math.abs(courant - reference) / reference <= TOLERANCE_CHUTE_STABLE;
+}
+
+function joursEntre(depuis: string, jour: string): number {
+  return Math.round((Date.parse(jour) - Date.parse(depuis)) / 86_400_000);
+}
 
 /** Adresses présentes dans `precedent` et absentes de `courant` (triées, sans doublon). */
 export function adressesRetirees(
@@ -258,6 +285,8 @@ export interface ChoixRetirees {
   readonly chute: boolean;
   /** Pas d'état d'hier (cache évincé) : aucune retirée envoyée. */
   readonly sansReference: boolean;
+  /** Chute restée stable assez longtemps : le nouveau plan est accepté, les retirées partent. */
+  readonly chuteAcceptee: boolean;
   /** Retirées candidates (hors déjà signalées), avant vérification HTTP. */
   readonly candidates: ReadonlyArray<string>;
 }
@@ -266,16 +295,39 @@ export interface ChoixRetirees {
 export function choisirRetirees(
   etat: EtatEnvois | null,
   courant: ReadonlyArray<string>,
+  maintenant: Date = new Date(),
 ): ChoixRetirees {
   const precedent = etat?.planPrecedent;
-  if (!precedent) return { aSignaler: [], chute: false, sansReference: true, candidates: [] };
+  if (!precedent) {
+    return {
+      aSignaler: [],
+      chute: false,
+      sansReference: true,
+      chuteAcceptee: false,
+      candidates: [],
+    };
+  }
   const uniques = new Set(courant).size;
+  let chuteAcceptee = false;
   if (chuteDuPlan(new Set(precedent).size, uniques)) {
-    return { aSignaler: [], chute: true, sansReference: false, candidates: [] };
+    const ref = etat?.chuteDepuis;
+    chuteAcceptee =
+      ref !== undefined &&
+      tailleStable(ref.taille, uniques) &&
+      joursEntre(ref.jour, jourUtc(maintenant)) >= JOURS_CHUTE_STABLE;
+    if (!chuteAcceptee) {
+      return {
+        aSignaler: [],
+        chute: true,
+        sansReference: false,
+        chuteAcceptee: false,
+        candidates: [],
+      };
+    }
   }
   const deja = etat?.retireesEnvoyees ?? {};
   const candidates = adressesRetirees(precedent, courant).filter((u) => !(u in deja));
-  return { aSignaler: [], chute: false, sansReference: false, candidates };
+  return { aSignaler: [], chute: false, sansReference: false, chuteAcceptee, candidates };
 }
 
 /**
@@ -293,6 +345,25 @@ export function retenirParCodeHttp(
 }
 
 /**
+ * Retirées à garder en attente dans le plan de référence : celles qui n'ont pas été signalées
+ * pour une raison passagère (lot refusé, au-delà du plafond, pas vérifiées, HEAD en erreur
+ * ou sans réponse). Une adresse revenue en 200 ou à un autre code définitif est abandonnée.
+ */
+export function retireesEnAttente(
+  candidates: ReadonlyArray<string>,
+  codes: ReadonlyMap<string, number>,
+  signalees: ReadonlyArray<string>,
+  acceptee: boolean,
+): string[] {
+  const parties = acceptee ? new Set(signalees) : new Set<string>();
+  return candidates.filter((u) => {
+    if (parties.has(u)) return false;
+    const c = codes.get(u);
+    return c === undefined || c < 0 || c >= 500 || CODES_RETIREE.includes(c);
+  });
+}
+
+/**
  * Mémoire et plan après un passage : le plan d'aujourd'hui devient celui de référence (sauf en
  * cas de chute : on garde l'ancien, le plan tronqué n'est pas une base fiable) ; les retirées
  * signalées (lot accepté) sont mémorisées ; toute adresse revenue au plan est oubliée ; le
@@ -305,6 +376,7 @@ export function appliquerRetirees(
   acceptee: boolean,
   chute: boolean,
   maintenant: Date,
+  enAttente: ReadonlyArray<string> = [],
 ): EtatEnvois {
   const jour = jourUtc(maintenant);
   const present = new Set(courant);
@@ -315,10 +387,19 @@ export function appliquerRetirees(
   if (acceptee) for (const u of signalees) memoire[u] = jour;
   const quota = { ...etat.quota };
   if (acceptee) quota[jour] = (quota[jour] ?? 0) + signalees.length;
+  const taille = new Set(courant).size;
+  const ref = etat.chuteDepuis;
+  const chuteDepuis = chute
+    ? ref && tailleStable(ref.taille, taille)
+      ? ref
+      : { jour, taille }
+    : undefined;
   return {
     ...etat,
     quota,
-    planPrecedent: chute ? etat.planPrecedent : [...new Set(courant)].sort(),
+    // Les retirées non signalées restent dans la référence : elles seront redemandées demain.
+    planPrecedent: chute ? etat.planPrecedent : [...new Set([...courant, ...enAttente])].sort(),
     retireesEnvoyees: memoire,
+    chuteDepuis,
   };
 }
