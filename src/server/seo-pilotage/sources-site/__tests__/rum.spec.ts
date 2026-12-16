@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { agregerParGabarit, lireRum, p75 } from "../rum";
 
-const serie = (pageType: string | null, metric: string, valeurs: number[]) =>
+const serie = (pageType: string | null | undefined, metric: string, valeurs: number[]) =>
   valeurs.map((value) => ({ pageType, metric, value }));
 
 describe("agregerParGabarit", () => {
