@@ -5,6 +5,7 @@ import {
   estPlanDePages,
   locEstCanonique,
   IMAGES_PAR_PAGE_MAX,
+  MOTIFS_INFO,
 } from "../qualite";
 
 const H = "https://axion-ia.com";
@@ -44,8 +45,25 @@ describe("qualité des plans", () => {
     ]);
     expect(doublonsEntrePlans([a])).toEqual([]);
   });
-  it("plan d'images distingué d'un plan de pages", () => {
-    expect(estPlanDePages(plan(url(`${H}/a`)))).toBe(true);
-    expect(estPlanDePages(plan(url(`${H}/a`, [`${H}/i.jpg`])))).toBe(false);
+  it("plan d'images distingué d'un plan de pages par son chemin (carrières annote des images)", () => {
+    expect(estPlanDePages("/sitemap/pages.xml")).toBe(true);
+    expect(estPlanDePages("/sitemap-carrieres.xml")).toBe(true);
+    expect(estPlanDePages("/sitemap-images-blog.xml")).toBe(false);
+    expect(estPlanDePages("/sitemaps/images-fr.xml")).toBe(false);
+  });
+  it("loc avec majuscule ou de plus de 2 048 caractères : non canonique", () => {
+    expect(locEstCanonique(`${H}/fr/A`)).toBe(false);
+    expect(locEstCanonique(`${H}/fr/${"a".repeat(2_048)}`)).toBe(false);
+  });
+  it("images Unsplash et balises ignorées : comptées, motifs « info » (sans alerte)", () => {
+    const xml = `<urlset><url><loc>${H}/fr/a</loc><changefreq>weekly</changefreq><priority>0.5</priority><image:image><image:loc>https://images.unsplash.com/photo-1</image:loc><image:title>t</image:title></image:image></url></urlset>`;
+    const r = defautsDUnPlan("/sitemap-carrieres.xml", xml);
+    expect(r.map((d) => [d.motif, d.nombre]).sort()).toEqual(
+      [
+        ["balise_ignoree", 3],
+        ["image_unsplash", 1],
+      ].sort(),
+    );
+    for (const d of r) expect(MOTIFS_INFO.has(d.motif)).toBe(true);
   });
 });

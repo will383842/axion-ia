@@ -211,7 +211,7 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
   const plansDePages: Array<{ chemin: string; xml: string }> = [];
   for (const [chemin, corps] of corpsPlans) {
     defauts.push(...defautsDUnPlan(chemin, corps));
-    if (estPlanDePages(corps)) plansDePages.push({ chemin, xml: corps });
+    if (estPlanDePages(chemin)) plansDePages.push({ chemin, xml: corps });
   }
   defauts.push(...doublonsEntrePlans(plansDePages));
   const defautsAlertes = defauts.filter((d) => !MOTIFS_INFO.has(d.motif));
