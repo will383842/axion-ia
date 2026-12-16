@@ -1,7 +1,7 @@
 /**
- * Rattrapage des fiches « approuvées » qui n'ont jamais été publiées (suite de #3619).
+ * Rattrapage des fiches « approuvées » qui n'ont jamais été publiées (suite de la PR 3619).
  *
- * Avant #3619, une approbation dont l'envoi dans la file `content-publish` échouait laissait la fiche
+ * Avant la PR 3619, une approbation dont l'envoi dans la file `content-publish` échouait laissait la fiche
  * `approved` à vie : le worker ne la voyait jamais. Ce module les retrouve et les remet en file.
  *
  * Module SANS « use server » (la Server Action est dans `actions/content-gen/rattrapage.ts`).
