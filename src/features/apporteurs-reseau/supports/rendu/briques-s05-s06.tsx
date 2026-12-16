@@ -1041,7 +1041,7 @@ export function ContactMaquette({
             fontSize: 9,
             marginTop: mm(1),
             textAlign: "center",
-            color: m.couleurs.contactTitre,
+            color: C.papier,
           }}
         >
           {txt(m.libelleQr)}
