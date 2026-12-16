@@ -8,8 +8,10 @@ const { authMock, enableMock, disableMock } = vi.hoisted(() => ({
   disableMock: vi.fn(),
 }));
 vi.mock("@/auth", () => ({ auth: authMock }));
+const { setMock } = vi.hoisted(() => ({ setMock: vi.fn() }));
 vi.mock("next/headers", () => ({
   draftMode: async () => ({ isEnabled: false, enable: enableMock, disable: disableMock }),
+  cookies: async () => ({ get: () => ({ value: "abc" }), set: setMock }),
 }));
 
 import { GET } from "@/app/api/refonte/apercu/route";
@@ -18,15 +20,16 @@ import { ROUTES } from "@/lib/routes";
 import { tousLesLiens } from "@/components/nav/v2027/nav-registre";
 import type { NextRequest } from "next/server";
 
-function requete(query: string): NextRequest {
+function requete(query: string, entetes: Record<string, string> = {}): NextRequest {
   const url = new URL(`https://axion-ia.com/api/refonte/apercu${query}`);
-  return { nextUrl: url } as unknown as NextRequest;
+  return { nextUrl: url, headers: new Headers(entetes) } as unknown as NextRequest;
 }
 
 beforeEach(() => {
   authMock.mockReset();
   enableMock.mockReset();
   disableMock.mockReset();
+  setMock.mockReset();
 });
 
 describe("route d'aperçu de la refonte", () => {
@@ -34,6 +37,13 @@ describe("route d'aperçu de la refonte", () => {
     authMock.mockResolvedValue(null);
     const r = await GET(requete("?on=1"));
     expect(r.status).toBe(401);
+    expect(enableMock).not.toHaveBeenCalled();
+  });
+
+  it("403 pour une navigation cross-site, aucun cookie", async () => {
+    authMock.mockResolvedValue({ user: { role: "admin" } });
+    const r = await GET(requete("?on=1", { "sec-fetch-site": "cross-site" }));
+    expect(r.status).toBe(403);
     expect(enableMock).not.toHaveBeenCalled();
   });
 
@@ -49,6 +59,9 @@ describe("route d'aperçu de la refonte", () => {
     authMock.mockResolvedValue({ user: { role: "admin" } });
     const r = await GET(requete("?on=1"));
     expect(enableMock).toHaveBeenCalledOnce();
+    expect(setMock).toHaveBeenCalledWith(
+      expect.objectContaining({ sameSite: "lax", secure: true, httpOnly: true }),
+    );
     expect(r.status).toBe(307);
     expect(r.headers.get("location")).toBe("/fr");
     expect(r.headers.get("x-robots-tag")).toContain("noindex");
@@ -78,12 +91,9 @@ describe("interrupteur", () => {
 
 describe("registre de navigation v2027", () => {
   const racine = resolve(__dirname, "../../..");
-  const config = readFileSync(resolve(racine, "next.config.ts"), "utf8");
-  const routing = readFileSync(resolve(racine, "src/i18n/routing.ts"), "utf8");
-  const routes = new Set<string>(Object.values(ROUTES) as string[]);
-  /** Une page existe sur disque sous `src/app/[locale]` (segment dynamique `[slug]` accepté). */
-  const pageSurDisque = (h: string): boolean => {
-    let dir = resolve(racine, "src/app/[locale]");
+  /** Une page existe sur disque sous `base` (un segment dynamique `[slug]` couvre un slug inconnu : limite assumée). */
+  const pageSurDisque = (base: string, h: string): boolean => {
+    let dir = resolve(racine, base);
     for (const seg of h.split("/").filter(Boolean)) {
       const direct = resolve(dir, seg);
       if (existsSync(direct)) {
@@ -96,20 +106,19 @@ describe("registre de navigation v2027", () => {
     }
     return existsSync(resolve(dir, "page.tsx"));
   };
-  const existe = (h: string) =>
-    pageSurDisque(h) ||
-    routes.has(h) ||
-    routing.includes(`"${h}"`) ||
-    config.includes(`"${h}"`) ||
-    config.includes(`"/fr${h}"`);
 
-  it("chaque href existe dans ROUTES ou dans les redirections de next.config", () => {
+  it("chaque href mène à une page qui existe sur disque (ou à son repli)", () => {
     const manquants = tousLesLiens()
-      .filter((l) => !l.horsRoutage)
       // Une page « à créer » (champ `repli`) peut manquer tant que son repli existe.
-      .map((l) => (l.repli ? l.repli : l.href).split(/[?#]/)[0])
-      .filter((h) => !existe(h) && !h.endsWith(".xml"));
+      .map((l) => ({ h: (l.repli ?? l.href).split(/[?#]/)[0] ?? "", hors: Boolean(l.horsRoutage) }))
+      .filter(({ h }) => !h.endsWith(".xml"))
+      .filter(({ h, hors }) => !pageSurDisque(hors ? "src/app" : "src/app/[locale]", h))
+      .map(({ h }) => h);
     expect(manquants).toEqual([]);
+  });
+
+  it("l'observatoire pointe vers ROUTES.barometre (réserve 7)", () => {
+    expect(tousLesLiens().some((l) => l.href === ROUTES.barometre)).toBe(true);
   });
 
   it("aucun hex ni rgba en dur dans la feuille de style", () => {

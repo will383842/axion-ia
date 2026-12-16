@@ -5,7 +5,7 @@
  * super_admin). Sans session → 401 ; connecté sans rôle admin → 403. Aucun cookie n'est posé dans ces cas.
  * Réponse toujours `noindex`, jamais mise en cache. Redirige ensuite vers /fr.
  */
-import { draftMode } from "next/headers";
+import { cookies, draftMode } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/auth";
 
@@ -17,6 +17,10 @@ const ENTETES = {
 } as const;
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
+  // Un GET change un état : refus des navigations venues d'un autre site (anti-CSRF).
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403, headers: ENTETES });
+  }
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: ENTETES });
@@ -35,8 +39,25 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   }
 
   const brouillon = await draftMode();
-  if (on === "1") brouillon.enable();
-  else brouillon.disable();
+  if (on === "1") {
+    brouillon.enable();
+    // Next pose ce cookie en SameSite=None : on le repose en Lax, durée de 8 h.
+    const jar = await cookies();
+    const valeur = jar.get("__prerender_bypass")?.value;
+    if (valeur) {
+      jar.set({
+        name: "__prerender_bypass",
+        value: valeur,
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 8 * 3600,
+      });
+    }
+  } else {
+    brouillon.disable();
+  }
 
   // Chemin relatif fixe : jamais d'adresse prise dans la requête (pas de redirection ouverte).
   return new NextResponse(null, { status: 307, headers: { ...ENTETES, Location: "/fr" } });
