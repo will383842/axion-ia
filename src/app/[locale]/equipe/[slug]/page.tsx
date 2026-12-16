@@ -28,6 +28,10 @@ import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound, permanentRedirect } from "next/navigation";
+import {
+  SectionEquipeWilliams,
+  chargerSectionEquipe,
+} from "@/components/equipe/SectionEquipeWilliams";
 import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
@@ -176,7 +180,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `${SITE_URL}/api/og/equipe-williams`,
       width: 1200,
       height: 630,
-      alt: `${FOUNDER.fullName}, ${WILLIAMS_FONCTION}`,
+      alt: `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`,
     };
     return {
       ...meta,
@@ -335,10 +339,11 @@ export default async function PublicAuthorPage({ params }: Props) {
 
     // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
     const v2 = await chargerPageFondateurV2();
+    const equipe = await chargerSectionEquipe();
     if (v2) {
       return (
         <>
-          {/* Un seul `@graph` : Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage. */}
+          {/* Deux `<script>` JSON-LD : le `@graph` (Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage) et, dans la section de l'équipe, l'`ItemList`. */}
           <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
           {/* Même fil d'Ariane qu'une fiche de collaborateur (le JSON-LD est dans le @graph ci-dessus). */}
           <Container className="border-border border-b py-3">
@@ -351,6 +356,7 @@ export default async function PublicAuthorPage({ params }: Props) {
             />
           </Container>
           <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
+          <SectionEquipeWilliams elements={equipe} />
           <TransparenceIaAuteur />
           {infographies}
         </>
@@ -363,9 +369,10 @@ export default async function PublicAuthorPage({ params }: Props) {
     return (
       <>
         {/*
-          Un seul `<script>` `@graph` : Person (l'entité, déléguée à
-          `williams-person.ts`), ProfilePage, BreadcrumbList (Accueil > Équipe >
-          Williams Jullin) et FAQPage. `<Breadcrumbs>` reçoit donc
+          Deux `<script>` JSON-LD : le `@graph` (Person, déléguée à
+          `williams-person.ts`, ProfilePage, BreadcrumbList (Accueil > Équipe >
+          Williams Jullin) et FAQPage) puis l'`ItemList` de la section de
+          l'équipe (`SectionEquipeWilliams`, absente si la liste est vide). `<Breadcrumbs>` reçoit donc
           `emitJsonLd={false}`. Rendu `inline` : les crawlers de LLM
           n'exécutent pas tous le JS, et c'est eux qu'on vise.
         */}
@@ -380,6 +387,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           />
         </Container>
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
+        <SectionEquipeWilliams elements={equipe} />
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
