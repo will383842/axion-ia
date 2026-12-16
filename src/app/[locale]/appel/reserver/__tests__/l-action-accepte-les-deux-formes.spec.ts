@@ -181,6 +181,9 @@ describe("l'action de réservation", () => {
     process.env.RESERVATION_DIRECTE_ACTIVE = "false";
     const sortie = await soumettre(formulaire({ [CHAMPS.unMot]: "x".repeat(900) }));
     expect(sortie).toContain("NEXT_REDIRECT");
+    // Pas un renvoi vers NOTRE formulaire (ce serait la validation) : le repli vers le calendrier.
+    expect(sortie).not.toContain("/appel/reserver?debut=");
+    expect(deposerLaReprise).not.toHaveBeenCalled();
     expect(reserverCreneau).not.toHaveBeenCalled();
   });
 });
