@@ -777,3 +777,65 @@ export async function sweepStrandedQualityJobs(
   }
   return { requeued, skipped, closed: 0 };
 }
+
+/** Sortie relisible : un titre et un corps, hors état de chaîne. */
+export function estUnArticle(sortie: unknown): boolean {
+  if (!sortie || typeof sortie !== "object" || "chaine" in sortie) return false;
+  const s = sortie as { title?: unknown; bodyHtml?: unknown };
+  return typeof s.title === "string" && typeof s.bodyHtml === "string" && s.bodyHtml !== "";
+}
+
+/**
+ * Balayage « `needs_review` ou `approved` sans fiche de relecture » (audit complétude, constat 7).
+ *
+ * Un job peut passer en `needs_review` (ou `approved`, auto-publication) puis perdre son worker
+ * (mise en ligne, coupure de base) avant la création de la `ReviewQueue` : la console lit la file
+ * de relecture, l'article payé n'y apparaît jamais et rien ne le retrouve. On crée la fiche
+ * manquante : `pending` pour `needs_review`, `approved` pour `approved` (le rattrapage des fiches
+ * approuvées la publie). L'unicité sur `jobId` rend l'opération idempotente (`skipDuplicates`).
+ * Seul un VRAI article (titre et corps) reçoit une fiche : la chaîne met ses jobs
+ * `en_attente` / `a_trancher` en `needs_review` sans fiche, exprès.
+ * Fenêtre : jobs de plus de `delaiMinutes` (laisse finir un worker vivant) et de moins de 30 jours.
+ */
+export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Promise<number> {
+  const avant = new Date(Date.now() - delaiMinutes * MS_PER_MINUTE);
+  const depuis = new Date(Date.now() - 30 * 24 * 60 * MS_PER_MINUTE);
+  const candidats = await prisma.contentGenJob.findMany({
+    where: {
+      status: { in: ["needs_review", "approved"] },
+      reviewQueue: { is: null },
+      updatedAt: { lt: avant, gte: depuis },
+    },
+    orderBy: { updatedAt: "asc" },
+    take: max * 4,
+    select: {
+      id: true,
+      status: true,
+      outputJsonRaw: true,
+      idempotencyKey: true,
+      inputPayload: true,
+    },
+  });
+  const orphelins = candidats
+    .filter((job) => estUnArticle(job.outputJsonRaw) && !estJobEssaiClaude(job))
+    .slice(0, max);
+  if (orphelins.length === 0) return 0;
+  const maintenant = new Date();
+  const r = await prisma.reviewQueue.createMany({
+    data: orphelins.map((j) =>
+      j.status === "approved"
+        ? {
+            jobId: j.id,
+            status: "approved" as const,
+            reviewedAt: maintenant,
+            reviewNotes: "[balayage] fiche recréée pour un job approuvé sans fiche",
+          }
+        : { jobId: j.id, status: "pending" as const },
+    ),
+    skipDuplicates: true,
+  });
+  if (r.count > 0) {
+    console.warn(`[backlog-recovery] ${r.count} fiche(s) de relecture manquante(s) recréée(s)`);
+  }
+  return r.count;
+}

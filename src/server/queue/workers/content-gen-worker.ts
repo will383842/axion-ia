@@ -96,6 +96,20 @@ import {
 } from "@/server/content-gen/fact-check/fact-check-claude";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
 import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
+import {
+  BudgetJobEpuiseError,
+  contexteDuBrouillon,
+  creerFicheRelecture,
+  erreurNonRelancableOpenAI,
+  plafondJobUsd,
+  reprendreBrouillon,
+  sauvegarderBrouillon,
+  verifierBudgetJob,
+} from "@/server/content-gen/queue/reprise-et-budget";
+import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-en-chef";
+import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
+import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
+import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
 import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
 import {
@@ -288,13 +302,6 @@ async function loadPlagiarismCorpus(size = PLAGIARISM_CORPUS_SIZE): Promise<Map<
   return corpus;
 }
 
-class KillSwitchActiveError extends Error {
-  constructor() {
-    super("Kill switch content-gen actif — job requeue");
-    this.name = "KillSwitchActiveError";
-  }
-}
-
 const QUEUE_NAME = "content-gen";
 
 let qualityImproverQueue: Queue | null = null;
@@ -311,21 +318,6 @@ function getQualityImproverQueue(): Queue | null {
     defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
   });
   return qualityImproverQueue;
-}
-
-let publishQueue: Queue | null = null;
-function getPublishQueue(): Queue | null {
-  if (publishQueue) return publishQueue;
-  const redisUrl = process.env.REDIS_URL;
-  if (!redisUrl) return null;
-  // Fix 2026-08-15 (audit e2e, C2) — même correctif que ci-dessus : la file
-  // publish ad-hoc n'avait qu'une tentative, un incident passager au publish
-  // (Redis/DB/kill switch) perdait le job définitivement.
-  publishQueue = new Queue("content-publish", {
-    connection: { url: redisUrl },
-    defaultJobOptions: CONTENT_GEN_JOB_OPTIONS,
-  });
-  return publishQueue;
 }
 
 export interface ContentGenJobPayload {
@@ -444,6 +436,21 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
   );
 }
 
+/** Balayage des `needs_review` sans fiche : au plus une fois par 10 min et par processus. */
+let dernierBalayageFiches = 0;
+async function balayerFichesManquantes(): Promise<void> {
+  if (Date.now() - dernierBalayageFiches < 10 * 60_000) return;
+  dernierBalayageFiches = Date.now();
+  try {
+    await sweepNeedsReviewSansFiche();
+  } catch (err) {
+    console.warn(
+      "[content-gen-worker] balayage des fiches manquantes échoué:",
+      err instanceof Error ? err.message : err,
+    );
+  }
+}
+
 async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
   const { contentGenJobId, contentType, inputPayload } = job.data;
   // Intent EFFECTIF du job — réassignable. Le garde-fou (plus bas, après la
@@ -456,14 +463,20 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
   const explicitTemplateId = job.data.templateId;
 
   // 0. Kill switch hard-gate (§ 12 master prompt) — checked AVANT lookup DB
-  // pour économiser les queries quand le switch est ON. Le worker BullMQ
-  // requeue le job avec backoff exponentiel quand on throw — pas de fail.
+  // pour économiser les queries quand le switch est ON. Le job est REPORTÉ de 15 min
+  // (`moveToDelayed` + `DelayedError`) : un `throw` simple épuisait les 5 essais en ~7,5 min.
   // Fix 2026-08-15 (C8) — lecture fail-SAFE : si l'état du switch est illisible
   // (panne DB), on le considère ACTIF au lieu de continuer à produire.
+  void balayerFichesManquantes();
   const killSwitch = await readKillSwitchFailSafe();
   if (killSwitch.active) {
-    await logStep(contentGenJobId, "kill_switch_check", "Kill switch active — job requeued");
-    throw new KillSwitchActiveError();
+    await logStep(
+      contentGenJobId,
+      "kill_switch_check",
+      "Kill switch active — job reporté de 15 min (aucun essai consommé)",
+    );
+    // Report (motif de la fenêtre horaire) : le backoff de 5 essais épuisait le job en ~7,5 min.
+    return reporterPourCoupeCircuit(job);
   }
 
   // Tâche nommée de la chaîne éditoriale (lot L6a) : relecture d'un article DÉPOSÉ hors de
@@ -583,11 +596,29 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // B.5 P1.5 — Si aucun primaryKeyword dans le payload, selectionner depuis
     // les seeds (rotation equitable lastUsedAt ASC, fallback in-memory 747 seeds).
     // Applicable pour blog_article, blog_from_keywords, guide_pilier, landing_ville.
-    let resolvedKeyword: string | undefined =
-      typeof inputPayload["primaryKeyword"] === "string"
-        ? inputPayload["primaryKeyword"]
+    // BUG-4 — Feedback LLM-judge : si c'est une re-génération (quality-improver
+    // a persisté outputJsonRaw.judgeIssues), on l'injecte comme
+    // improvementFeedback pour que le generator ré-oriente le prompt.
+    const prevOutput = dbJob.outputJsonRaw as Record<string, unknown> | null;
+    const improvementFeedback =
+      prevOutput && typeof prevOutput["judgeIssues"] === "string"
+        ? prevOutput["judgeIssues"]
         : undefined;
-    if (!resolvedKeyword && contentType !== "blog_from_rss") {
+    // Reprise d'un brouillon payé : mot-clé, intention et gabarit décidés à la première passe sont
+    // réutilisés tels quels, sans refaire la sélection (sinon le brouillon serait ignoré).
+    const contexteRepris =
+      reprendreBrouillon(prevOutput, improvementFeedback) !== null
+        ? contexteDuBrouillon(prevOutput)
+        : null;
+    let resolvedKeyword: string | undefined =
+      contexteRepris?.resolvedKeyword ??
+      (typeof inputPayload["primaryKeyword"] === "string"
+        ? inputPayload["primaryKeyword"]
+        : undefined);
+    if (contexteRepris?.targetSearchIntent) {
+      targetSearchIntent = contexteRepris.targetSearchIntent as SearchIntent;
+    }
+    if (!contexteRepris && !resolvedKeyword && contentType !== "blog_from_rss") {
       // P1 2026-06-13 — Fix bug : le vertical était lu sur un champ INEXISTANT
       // (`dbJob.campaignSector` via cast) → toujours "transversal", donc les
       // pools par vertical (audits/formations/…) n'étaient jamais ciblés. On le
@@ -756,11 +787,6 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // BUG-4 — Feedback LLM-judge : si c'est une re-génération (quality-improver
     // a persisté outputJsonRaw.judgeIssues), on l'injecte comme
     // improvementFeedback pour que le generator ré-oriente le prompt.
-    const prevOutput = dbJob.outputJsonRaw as Record<string, unknown> | null;
-    const improvementFeedback =
-      prevOutput && typeof prevOutput["judgeIssues"] === "string"
-        ? prevOutput["judgeIssues"]
-        : undefined;
 
     // Phase A BUG-5 — Métadonnées RSS pour blog_from_rss : extraites de
     // inputPayload (rempli par content-rss-fetch-worker) et passées au
@@ -793,7 +819,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // — on résout CE template précis (même s'il n'est pas le plus récent / pas
     // `isActive`), pour que « Tester » teste bien le template affiché. Sinon
     // (campagnes, quick actions) → résolution par contentType+isActive (inchangé).
-    const targetTemplateId = explicitTemplateId ?? dbJob.templateId ?? undefined;
+    const targetTemplateId =
+      explicitTemplateId ?? contexteRepris?.templateId ?? dbJob.templateId ?? undefined;
     const templateOverride = targetTemplateId
       ? await resolveTemplateById(targetTemplateId, contentType)
       : await resolveTemplateOverride(contentType);
@@ -1105,6 +1132,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         ...(rssItemLink ? { rssItemLink } : {}),
       });
     let output: GeneratorOutput;
+    let brouillonASauvegarder = false;
     if (parChaine && sujetChaine) {
       const r = await produireParChaine({
         jobId: contentGenJobId,
@@ -1166,11 +1194,77 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       }
       output = premiere.output;
     } else {
-      output = await genererArticle();
+      // Constat 2 — une génération déjà payée (brouillon marqué) est reprise, pas refaite.
+      const brouillon = reprendreBrouillon(prevOutput, improvementFeedback);
+      if (brouillon) {
+        output = brouillon;
+        await logStep(
+          contentGenJobId,
+          "llm_call",
+          "Reprise du brouillon déjà généré (aucun nouvel appel au modèle)",
+          { cout_usd_deja_depense: brouillon.totalCostUsd },
+        );
+      } else {
+        // Constat 5 — budget cumulé du job, toutes tentatives confondues. Chemin Claude actif :
+        // le plafond vaut au moins celui d'un article (PLAFOND_COUT_ARTICLE_USD).
+        const plancherUsd =
+          interrupteurBlogClaude() && typeClaudeAutorise(contentType)
+            ? PLAFOND_COUT_ARTICLE_USD
+            : 0;
+        try {
+          await verifierBudgetJob(
+            contentGenJobId,
+            coutCumuleJobUsd,
+            plafondJobUsd(process.env, plancherUsd),
+          );
+        } catch (err) {
+          if (!(err instanceof BudgetJobEpuiseError)) throw err;
+          // Dépassement : jamais d'erreur (relancée, elle écraserait le job en `failed`).
+          // Reprise de la boucle qualité : l'article existe, on le garde en relecture.
+          // Sinon : annulé, verrou du mot-clé libéré.
+          await logStep(contentGenJobId, "validation", err.message, { issue: "plafond_job" });
+          leverSiDelaiDepasse(contentGenJobId);
+          await prisma.contentGenJob.update({
+            where: { id: contentGenJobId },
+            data: {
+              status: reprise ? "needs_review" : "cancelled",
+              errorMessage: err.message.slice(0, 1000),
+              completedAt: new Date(),
+            },
+          });
+          if (reprise) {
+            await creerFicheRelecture(
+              prisma,
+              contentGenJobId,
+              { status: "pending" },
+              (message, e) =>
+                logStepError(contentGenJobId, "error", message, {
+                  error_name: e instanceof Error ? e.name : "Unknown",
+                }),
+            );
+          } else {
+            await libererVerrouMotCle();
+          }
+          return;
+        }
+        output = await genererArticle();
+        // Sauvegarde de la sortie payée : écrite plus bas, APRÈS `leverSiDelaiDepasse`.
+        brouillonASauvegarder = improvementFeedback === undefined;
+      }
     }
     // Délai maximal : si le job a été abandonné pendant la génération, on s'arrête ici
     // (aucune étape en aval, donc aucun coût ni écriture supplémentaire).
     leverSiDelaiDepasse(contentGenJobId);
+
+    // Constat 2 — sortie payée sauvegardée (après le contrôle du délai, par `updateMany` limité
+    // aux statuts « en cours » : un job clos entre-temps n'est jamais écrasé).
+    if (brouillonASauvegarder) {
+      await sauvegarderBrouillon(prisma, contentGenJobId, output, {
+        ...(resolvedKeyword ? { resolvedKeyword } : {}),
+        targetSearchIntent,
+        ...(templateOverride ? { templateId: templateOverride.templateId } : {}),
+      });
+    }
 
     // B.5 — Validation keyword dans le titre (warning si absent, pas de blocage).
     if (resolvedKeyword && output.title) {
@@ -2272,29 +2366,29 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Sans cette row, /review-queue/[id] ne trouve rien et le flow approve/promote
     // n'a pas de cible. Idempotent via unique jobId.
     const reviewStatus = nextStatus === "approved" ? "approved" : "pending";
-    try {
-      await prisma.reviewQueue.create({
-        data: {
-          jobId: contentGenJobId,
-          status: reviewStatus,
-          ...(nextStatus === "approved"
-            ? {
-                reviewedAt: new Date(),
-                reviewNotes: rssAutoPublishRequested
-                  ? `[auto-pub RSS] score ${score} ≥ seuil ${rssAutoPublishMinScore}`
-                  : plan365AutoRequested && !fullAutoPublishRequested
-                    ? "[auto-pub plan 365] vérification des faits réussie ; porte qualité rejouée à la publication"
-                    : `[auto-pub] score ${score} ≥ seuil ${qualityThreshold}`,
-              }
-            : {}),
-        },
-      });
-    } catch (err) {
-      // P2002 unique conflict = déjà créé (retry idempotent), no-op
-      if (process.env.NODE_ENV !== "production") {
-        console.warn(`[content-gen-worker] reviewQueue create skipped (likely retry):`, err);
-      }
-    }
+    // Échec de création : JAMAIS relancé (le job serait écrasé en `failed` et l'article repayé).
+    // Journalisé ; le balayage des fiches manquantes (needs_review ET approved) la recrée.
+    await creerFicheRelecture(
+      prisma,
+      contentGenJobId,
+      {
+        status: reviewStatus,
+        ...(nextStatus === "approved"
+          ? {
+              reviewedAt: new Date(),
+              reviewNotes: rssAutoPublishRequested
+                ? `[auto-pub RSS] score ${score} ≥ seuil ${rssAutoPublishMinScore}`
+                : plan365AutoRequested && !fullAutoPublishRequested
+                  ? "[auto-pub plan 365] vérification des faits réussie ; porte qualité rejouée à la publication"
+                  : `[auto-pub] score ${score} ≥ seuil ${qualityThreshold}`,
+            }
+          : {}),
+      },
+      (message, err) =>
+        logStepError(contentGenJobId, "error", message, {
+          error_name: err instanceof Error ? err.name : "Unknown",
+        }),
+    );
 
     if (nextStatus === "needs_review") {
       // C2 : après « Demander des modifications » (fiche `needs_edits`) puis régénération, la
@@ -2332,13 +2426,22 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         where: { jobId: contentGenJobId },
         select: { id: true },
       });
-      const queue = getPublishQueue();
-      if (review && queue) {
-        await queue.add(
-          "publish",
-          { reviewQueueId: review.id, promoteToTier1: shouldPromoteTier1 },
-          { jobId: `publish-${review.id}` },
-        );
+      if (review) {
+        // Constat 8 — passe par `enqueuePublish` (garde anti-zombie : un ancien job `publish-<id>`
+        // terminé ne fait plus ignorer silencieusement la nouvelle approbation).
+        try {
+          await enqueuePublish(review.id, shouldPromoteTier1);
+        } catch (err) {
+          // Fiche `approved` non enfilée : le rattrapage des fiches approuvées la reprend. Le job,
+          // lui, a réussi : ne pas le rejouer (ce serait payer la génération pour rien).
+          console.error(`[content-gen-worker] publication non enfilée review=${review.id}:`, err);
+          await logStepError(
+            contentGenJobId,
+            "error",
+            `Publication non enfilée (rattrapage attendu) : ${err instanceof Error ? err.message : String(err)}`,
+            { review_queue_id: review.id },
+          ).catch(() => undefined);
+        }
         await logStep(
           contentGenJobId,
           "publish",
@@ -2407,7 +2510,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Le comportement OpenAI (autres fournisseurs, interrupteur éteint) ne change pas.
     // Erreur transitoire de l'équipe avant écriture : BullMQ réessaie (rien d'écrit, rien de payé deux fois).
     if (err instanceof ErreurEquipeTransitoire) throw err;
-    const convertie = erreurNonRelancableCheminClaude(err, contentType);
+    const convertie =
+      erreurNonRelancableCheminClaude(err, contentType) ?? erreurNonRelancableOpenAI(err);
     if (convertie) throw convertie;
     throw err;
   } finally {
