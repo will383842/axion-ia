@@ -1,5 +1,7 @@
 /** Avenant « demandes-page-v2 » : texte validé au caractère près, v1 intacte, remplacement sans migration. */
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => {
@@ -57,61 +59,36 @@ describe("texte v2", () => {
   });
 });
 
-describe("dépôt : la v2 se range hors de l'index unique partiel", () => {
-  it("une proposition v2 est « propose_v2 », jamais « propose »", async () => {
-    m.prisma.teamPageAvenant.findFirst.mockResolvedValue(null);
-    m.prisma.teamPageAvenant.create.mockResolvedValue({ id: "n1" });
-    await creerPropositionPage({
-      apporteurId: "a1",
-      texte: "t",
-      texteSha256: "s",
-      version: VERSION_AVENANT_PAGE_V2,
-    });
-    const data = m.prisma.teamPageAvenant.create.mock.calls[0]![0].data;
-    expect(data).toMatchObject({ version: "demandes-page-v2", statut: "propose_v2" });
-  });
-  it("la v1 se propose comme avant", async () => {
+describe("décision du 16/12/2026 : un seul avenant, à la fin — la v2 ne se propose ni ne s'accepte", () => {
+  it("creerPropositionPage ne crée que la v1, en « propose »", async () => {
     m.prisma.teamPageAvenant.create.mockResolvedValue({ id: "n1" });
     await creerPropositionPage({ apporteurId: "a1", texte: "t", texteSha256: "s" });
     expect(m.prisma.teamPageAvenant.create.mock.calls[0]![0].data).toMatchObject({
       version: "demandes-page-v1",
       statut: "propose",
     });
+    expect(m.prisma.teamPageAvenant.findFirst).not.toHaveBeenCalled();
   });
-  it("une v2 déjà proposée ou acceptée n'est pas proposée deux fois", async () => {
-    m.prisma.teamPageAvenant.findFirst.mockResolvedValue({ id: "x" });
-    await expect(
-      creerPropositionPage({
-        apporteurId: "a1",
-        texte: "t",
-        texteSha256: "s",
-        version: VERSION_AVENANT_PAGE_V2,
-      }),
-    ).rejects.toMatchObject({ code: "deja_actif" });
-  });
-  it("transitions de la v2", () => {
-    expect(transitionAutoriseePage("propose_v2", "accepte")).toBe(true);
-    expect(transitionAutoriseePage("propose_v2", "decline")).toBe(true);
+  it("une ligne « propose_v2 » héritée ne peut plus qu'être retirée", () => {
+    expect(transitionAutoriseePage("propose_v2", "accepte")).toBe(false);
+    expect(transitionAutoriseePage("propose_v2", "decline")).toBe(false);
+    expect(transitionAutoriseePage("propose_v2", "retire")).toBe(true);
     expect(transitionAutoriseePage("accepte", "retire")).toBe(false);
   });
-  it("accepter la v2 retire la v1 dans la MÊME transaction, avant d'activer la v2", async () => {
-    const ordre: string[] = [];
-    m.tx.teamPageAvenant.findUnique.mockResolvedValue({ apporteurId: "a1", statut: "propose_v2" });
-    m.tx.teamPageAvenant.updateMany.mockImplementation(
-      async (a: { where: { id?: string; version?: string } }) => {
-        ordre.push(a.where.version === "demandes-page-v1" ? "retire-v1" : "active-v2");
-        return { count: 1 };
-      },
-    );
-    await changerStatutPage("v2id", "propose_v2", "accepte", { preuve: {} });
-    expect(ordre).toEqual(["retire-v1", "active-v2"]);
-    expect(m.prisma.$transaction).toHaveBeenCalledTimes(1);
-  });
-  it("une ligne qui a changé entre-temps : rien n'est retiré", async () => {
-    m.tx.teamPageAvenant.findUnique.mockResolvedValue({ apporteurId: "a1", statut: "decline" });
+  it("changerStatutPage refuse d'accepter une v2 : aucune transaction, aucune écriture", async () => {
     await expect(changerStatutPage("v2id", "propose_v2", "accepte")).rejects.toMatchObject({
-      code: "ligne_changee",
+      code: "transition_interdite",
     });
-    expect(m.tx.teamPageAvenant.updateMany).not.toHaveBeenCalled();
+    expect(m.prisma.$transaction).not.toHaveBeenCalled();
+    expect(m.prisma.teamPageAvenant.updateMany).not.toHaveBeenCalled();
+  });
+  it("aucune action de proposition v2 dans la console, aucun bouton", () => {
+    const lire = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
+    const actions = lire("src/features/apporteurs-reseau/avenant-page/console-actions.ts");
+    const prop = lire("src/features/apporteurs-reseau/avenant-page/proposition.ts");
+    const bloc = lire("src/components/admin/apporteurs/fiche/BlocAvenantPage.tsx");
+    expect(actions).not.toMatch(/V2/);
+    expect(prop).not.toMatch(/proposerAvenantPageV2|VERSION_AVENANT_PAGE_V2|TEXTE_AVENANT_PAGE_V2/);
+    expect(bloc).not.toMatch(/version 2|V2/);
   });
 });

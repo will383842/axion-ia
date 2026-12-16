@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { LIBELLE_REFUS_SUIVI } from "@/features/apporteurs-reseau/suivi-demande-page";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
@@ -32,8 +33,10 @@ export const metadata: Metadata = {
 
 export default async function DemandesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<{ suivi?: string | string[]; d?: string | string[] }>;
 }) {
   const { id, jeton } = await params;
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
@@ -58,6 +61,14 @@ export default async function DemandesPage({
     demandes = await lireDemandesPourEspace(dossier.id, maintenant);
   } catch {
     demandes = null;
+  }
+  // Refus du formulaire de suivi : un code de la liste fermée et l'identifiant de la demande, jamais du texte libre.
+  const q = (await searchParams) ?? {};
+  const code = Array.isArray(q.suivi) ? q.suivi[0] : q.suivi;
+  const cible = Array.isArray(q.d) ? q.d[0] : q.d;
+  const phrase = code && Object.hasOwn(LIBELLE_REFUS_SUIVI, code) ? code : null;
+  if (demandes && phrase && cible) {
+    demandes = demandes.map((x) => (x.id === cible ? { ...x, refusSuivi: phrase } : x));
   }
 
   if (espaceV10Pour(dossier.id))

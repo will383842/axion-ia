@@ -23,7 +23,6 @@ import {
 } from "./depot";
 import { avenantPageEligible } from "./eligibilite";
 import { remplirTexteAvenantPage, sha256Texte } from "./texte";
-import { TEXTE_AVENANT_PAGE_V2, VERSION_AVENANT_PAGE_V2 } from "./texte-v2";
 
 export type RetourAvenantPage = { ok: true; message: string } | { ok: false; message: string };
 
@@ -43,8 +42,6 @@ function libelleStatut(valeur: string): string {
 export interface AvenantPageConsoleVue {
   /** `equipe.fenetre_declaration_page` allumé : « Proposer » est possible. */
   fonctionAllumee: boolean;
-  /** `equipe.avenant_page_v2` allumé : « Proposer la version 2 » est possible. */
-  fonctionV2Allumee?: boolean;
   eligible: boolean;
   /** La ligne la plus récente (tout statut), ou `null`. */
   ligne: LigneAvenantPage | null;
@@ -59,13 +56,12 @@ export async function lireAvenantPageConsole(
     select: { id: true, statut: true, signatureApporteur: true },
   });
   if (!a) return null;
-  const [fonctionAllumee, fonctionV2Allumee, eligible, ligne] = await Promise.all([
+  const [fonctionAllumee, eligible, ligne] = await Promise.all([
     interrupteurEquipeActif(CLES_EQUIPE.fenetreDeclarationPage),
-    interrupteurEquipeActif(CLES_EQUIPE.avenantPageV2),
     avenantPageEligible(a, maintenant),
     lireAvenantPage(apporteurId),
   ]);
-  return { fonctionAllumee, fonctionV2Allumee, eligible, ligne };
+  return { fonctionAllumee, eligible, ligne };
 }
 
 /** Crée la ligne « propose » (une seule ligne active par apporteur). Aucun e-mail. */
@@ -73,27 +69,7 @@ export async function proposerAvenantPage(
   apporteurId: string,
   maintenant: Date = new Date(),
 ): Promise<RetourAvenantPage> {
-  return proposer(apporteurId, maintenant, false);
-}
-
-/**
- * Propose la VERSION 2 (`demandes-page-v2`), derrière `equipe.avenant_page_v2` (éteint par défaut). Elle se range en
- * `propose_v2` : une v1 acceptée reste en vigueur tant que la v2 n'est pas acceptée, puis la v2 la remplace.
- */
-export async function proposerAvenantPageV2(
-  apporteurId: string,
-  maintenant: Date = new Date(),
-): Promise<RetourAvenantPage> {
-  return proposer(apporteurId, maintenant, true);
-}
-
-async function proposer(
-  apporteurId: string,
-  maintenant: Date,
-  v2: boolean,
-): Promise<RetourAvenantPage> {
-  const cle = v2 ? CLES_EQUIPE.avenantPageV2 : CLES_EQUIPE.fenetreDeclarationPage;
-  if (!(await interrupteurEquipeActif(cle))) {
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreDeclarationPage))) {
     return { ok: false, message: MESSAGE_FONCTION_ETEINTE };
   }
   const a = await prisma.apporteurReseau.findUnique({
@@ -112,19 +88,16 @@ async function proposer(
   const v = valeursDuContrat(dossier, maintenant);
   let texte: string;
   try {
-    texte = remplirTexteAvenantPage(
-      {
-        societeIdentite: identiteDeLaSociete(),
-        apporteurPartie: v.denomination ?? v.identite,
-        apporteurStatut: libelleStatut(v.statutJuridique),
-        apporteurSiren: v.siren,
-        versionSignee: version,
-        dateContresignature: dateFrancaise(a.signeParSocieteAt),
-        // Un dossier sans contresignature archivée garde une mention explicite plutôt qu'un champ vide.
-        contratSigneSha256: dossier.contratSigneSha256 ?? "empreinte non disponible",
-      },
-      v2 ? TEXTE_AVENANT_PAGE_V2 : undefined,
-    );
+    texte = remplirTexteAvenantPage({
+      societeIdentite: identiteDeLaSociete(),
+      apporteurPartie: v.denomination ?? v.identite,
+      apporteurStatut: libelleStatut(v.statutJuridique),
+      apporteurSiren: v.siren,
+      versionSignee: version,
+      dateContresignature: dateFrancaise(a.signeParSocieteAt),
+      // Un dossier sans contresignature archivée garde une mention explicite plutôt qu'un champ vide.
+      contratSigneSha256: dossier.contratSigneSha256 ?? "empreinte non disponible",
+    });
   } catch {
     return {
       ok: false,
@@ -137,7 +110,6 @@ async function proposer(
       texte,
       texteSha256: sha256Texte(texte),
       proposeAt: maintenant,
-      ...(v2 ? { version: VERSION_AVENANT_PAGE_V2 } : {}),
     });
   } catch (err) {
     if (err instanceof AvenantPageErreur && err.code === "deja_actif") {

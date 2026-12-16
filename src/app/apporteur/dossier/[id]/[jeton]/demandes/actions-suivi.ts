@@ -11,11 +11,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 import {
   enregistrerGeste,
+  enregistrerSiretSeul,
   LIBELLE_REFUS_SUIVI,
   suiviAllume,
 } from "@/features/apporteurs-reseau/suivi-demande-page";
@@ -24,7 +26,8 @@ import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 
-export type ResultatSuivi = { ok: true } | { ok: false; message: string };
+export type ResultatSuivi =
+  { ok: true } | { ok: false; message: string; motif?: keyof typeof LIBELLE_REFUS_SUIVI };
 
 const LIMITE = {
   limit: 30,
@@ -62,6 +65,18 @@ export async function noterSuiviAction(fd: FormData): Promise<ResultatSuivi> {
     const demandeId = texte(fd, "demandeId", 40);
     if (!UUID.test(demandeId)) return refus(REFUS_NEUTRE);
 
+    // Demande sans SIRET : formulaire réduit au seul SIRET (aucun geste).
+    if (texte(fd, "siretSeul", 1) === "1") {
+      const rs = await enregistrerSiretSeul({
+        demandeId,
+        apporteurId: dossier.id,
+        siret: texte(fd, "siret", 30) || null,
+      });
+      if (!rs.ok) return { ok: false, message: LIBELLE_REFUS_SUIVI[rs.motif], motif: rs.motif };
+      revalidatePath("/apporteur/dossier/[id]/[jeton]/demandes", "page");
+      return { ok: true };
+    }
+
     const rappel = texte(fd, "rappelPrevu", 16);
     // `<input type="datetime-local">` : heure de Paris, sans fuseau.
     const rappelPrevuAt = rappel ? fromParisLocalInput(rappel) : null;
@@ -76,7 +91,7 @@ export async function noterSuiviAction(fd: FormData): Promise<ResultatSuivi> {
       rappelPrevuAt,
       siret: texte(fd, "siret", 30) || null,
     });
-    if (!r.ok) return refus(LIBELLE_REFUS_SUIVI[r.motif]);
+    if (!r.ok) return { ok: false, message: LIBELLE_REFUS_SUIVI[r.motif], motif: r.motif };
     revalidatePath("/apporteur/dossier/[id]/[jeton]/demandes", "page");
     return { ok: true };
   } catch {
@@ -84,7 +99,16 @@ export async function noterSuiviAction(fd: FormData): Promise<ResultatSuivi> {
   }
 }
 
-/** Pour le formulaire de la page : même action, sans valeur rendue (la page se recharge). */
+/**
+ * Pour le formulaire de la page : même action. Un refus RECHARGE la page avec son code (`?suivi=…&d=<demande>`), que
+ * l'écran traduit en phrase près du formulaire ; sinon la page se recharge telle quelle (la saisie est notée).
+ */
 export async function formulaireSuivi(fd: FormData): Promise<void> {
-  await noterSuiviAction(fd);
+  const r = await noterSuiviAction(fd);
+  if (r.ok || !r.motif) return;
+  const id = texte(fd, "id", 100);
+  const jeton = texte(fd, "jeton", 100);
+  const demandeId = texte(fd, "demandeId", 40);
+  if (!UUID.test(id) || !/^[A-Za-z0-9_.-]{1,100}$/.test(jeton) || !UUID.test(demandeId)) return;
+  redirect(`/apporteur/dossier/${id}/${jeton}/demandes?suivi=${r.motif}&d=${demandeId}`);
 }

@@ -13,12 +13,11 @@
 import { prisma } from "@/lib/prisma";
 import { tableAbsente } from "../reservation-presentation";
 import { VERSION_AVENANT_PAGE } from "./texte";
-import { VERSION_AVENANT_PAGE_V2 } from "./texte-v2";
 
 /**
- * `propose_v2` : proposition de la version 2. Elle est HORS de l'index unique partiel (`propose`, `accepte`) : une v1
- * acceptée ne l'empêche pas d'être proposée, et refuser la v2 laisse la v1 en vigueur. L'acceptation de la v2 retire
- * la v1 dans la même transaction (aucune migration).
+ * `propose_v2` : statut hérité, NE SE CRÉE PLUS (décision du responsable, 16/12/2026 : un seul avenant, à la toute fin ;
+ * rien à proposer ni à faire signer maintenant). Une telle ligne ne peut plus qu'être retirée ; elle n'est jamais
+ * présentée ni acceptable. Le statut reste dans l'énumération : aucune migration.
  */
 export const STATUTS_AVENANT_PAGE = [
   "propose",
@@ -34,7 +33,7 @@ export const STATUTS_ACTIFS_PAGE: readonly StatutAvenantPage[] = ["propose", "ac
 
 const TRANSITIONS: Readonly<Record<StatutAvenantPage, readonly StatutAvenantPage[]>> = {
   propose: ["accepte", "decline", "retire"],
-  propose_v2: ["accepte", "decline", "retire"],
+  propose_v2: ["retire"],
   accepte: [],
   decline: [],
   retire: [],
@@ -108,25 +107,15 @@ export async function creerPropositionPage(e: {
   texte: string;
   texteSha256: string;
   proposeAt?: Date;
-  /** Défaut : la v1. La v2 est rangée en `propose_v2`. */
-  version?: string;
 }): Promise<{ id: string }> {
-  const version = e.version ?? VERSION_AVENANT_PAGE;
   try {
-    if (version === VERSION_AVENANT_PAGE_V2) {
-      const deja = await prisma.teamPageAvenant.findFirst({
-        where: { apporteurId: e.apporteurId, version, statut: { in: ["propose_v2", "accepte"] } },
-        select: { id: true },
-      });
-      if (deja) throw new AvenantPageErreur("deja_actif", "La version 2 est déjà proposée.");
-    }
     return await prisma.teamPageAvenant.create({
       data: {
         apporteurId: e.apporteurId,
-        version,
+        version: VERSION_AVENANT_PAGE,
         texte: e.texte,
         texteSha256: e.texteSha256,
-        statut: version === VERSION_AVENANT_PAGE_V2 ? "propose_v2" : "propose",
+        statut: "propose",
         ...(e.proposeAt ? { proposeAt: e.proposeAt } : {}),
       },
       select: { id: true },
@@ -166,31 +155,9 @@ export async function changerStatutPage(
     ...(extra.preuve !== undefined ? { preuve: extra.preuve as object } : {}),
     ...(extra.pdfCle !== undefined ? { pdfCle: extra.pdfCle } : {}),
   };
-  let compte: number;
-  if (de === "propose_v2" && vers === "accepte") {
-    // La v2 REMPLACE la v1 : la v1 (proposée ou acceptée) est retirée dans la même transaction, avant que la v2 ne
-    // devienne active (index unique partiel). Un échec défait les deux écritures.
-    compte = await prisma.$transaction(async (tx) => {
-      const ligne = await tx.teamPageAvenant.findUnique({
-        where: { id },
-        select: { apporteurId: true, statut: true },
-      });
-      if (!ligne || ligne.statut !== de) return 0;
-      await tx.teamPageAvenant.updateMany({
-        where: {
-          apporteurId: ligne.apporteurId,
-          version: VERSION_AVENANT_PAGE,
-          statut: { in: ["propose", "accepte"] },
-        },
-        data: { statut: "retire", retireAt: maintenant },
-      });
-      return (await tx.teamPageAvenant.updateMany({ where: { id, statut: de }, data: donnees }))
-        .count;
-    });
-  } else {
-    compte = (await prisma.teamPageAvenant.updateMany({ where: { id, statut: de }, data: donnees }))
-      .count;
-  }
+  const compte = (
+    await prisma.teamPageAvenant.updateMany({ where: { id, statut: de }, data: donnees })
+  ).count;
   if (compte !== 1) {
     throw new AvenantPageErreur("ligne_changee", "L'avenant a changé entre-temps.");
   }

@@ -66,12 +66,12 @@ export async function deciderAvenantPage(e: {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_PAGE.non_eligible };
   }
   const ligne = await lireAvenantPage(dossier.id);
-  if (!ligne || ligne.statut === "retire") {
+  if (!ligne || ligne.statut === "retire" || ligne.statut === "propose_v2") {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_PAGE.rien_a_accepter };
   }
   // Idempotence : un double clic ne réécrit jamais.
   if (ligne.statut === e.decision) return { ok: true, statut: e.decision };
-  if (ligne.statut !== "propose" && ligne.statut !== "propose_v2") {
+  if (ligne.statut !== "propose") {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_AVENANT_PAGE.statut_final };
   }
 

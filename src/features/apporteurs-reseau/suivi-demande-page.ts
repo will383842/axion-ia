@@ -50,7 +50,7 @@ export const LIBELLE_AFFECTATION: Readonly<Record<Affectation, string>> = {
 };
 
 export const LIBELLE_REFUS_SUIVI: Readonly<
-  Record<MotifGesteRefuse | "siret_invalide" | "interdit", string>
+  Record<MotifGesteRefuse | "siret_invalide" | "siret_manquant" | "interdit", string>
 > = {
   geste_inconnu: "Geste inconnu.",
   rappel_manquant: "Indiquez la date à laquelle vous rappellerez l'entreprise.",
@@ -58,6 +58,7 @@ export const LIBELLE_REFUS_SUIVI: Readonly<
   choix_invalide: "Choix inconnu.",
   note_trop_longue: "La note fait 280 caractères au plus.",
   siret_invalide: "Numéro SIRET invalide : vérifiez les 14 chiffres, ou laissez le champ vide.",
+  siret_manquant: "Indiquez le SIRET de l'entreprise : 14 chiffres.",
   interdit: "Cette demande n'est pas la vôtre.",
 };
 
@@ -227,6 +228,65 @@ export async function enregistrerGeste(s: SaisieGeste): Promise<ResultatGeste> {
     } catch {
       // Les relances sont aussi arrêtées par `rappelAxionIssue` ; le geste est écrit.
     }
+  }
+  let affectation: Affectation | null = null;
+  try {
+    const r = await evaluerEtAppliquerAffectation(d.id, { maintenant });
+    if (r.ok) affectation = r.affectation;
+  } catch {
+    affectation = null;
+  }
+  return { ok: true, affectation };
+}
+
+/**
+ * Demande SANS SIRET affectée : la personne n'a pas les coordonnées de l'entreprise, donc aucun geste ; elle peut seulement
+ * indiquer le SIRET. Une ligne de suivi au geste « siret » (jamais un geste : `gesteDe` l'ignore partout) le porte ; il
+ * n'est pas de confiance, la console le confirme. Aucune migration : `geste` est une chaîne libre de 12 caractères.
+ */
+export const GESTE_SIRET_SEUL = "siret";
+
+export async function enregistrerSiretSeul(s: {
+  demandeId: string;
+  apporteurId: string;
+  siret: string | null;
+  maintenant?: Date;
+}): Promise<ResultatGeste> {
+  const maintenant = s.maintenant ?? new Date();
+  if (!s.siret || !s.siret.trim()) return { ok: false, motif: "siret_manquant" };
+  const c = checkSiretFormat(s.siret);
+  if (!c.ok) return { ok: false, motif: "siret_invalide" };
+  const d = await prisma.teamMemberDemande.findFirst({
+    where: {
+      id: s.demandeId,
+      apporteurId: s.apporteurId,
+      affectation: { not: null },
+      siret: null,
+    },
+    select: { id: true, memberId: true },
+  });
+  if (!d) return { ok: false, motif: "interdit" };
+  await prisma.teamMemberSuivi.create({
+    data: {
+      demandeId: d.id,
+      memberId: d.memberId,
+      apporteurId: s.apporteurId,
+      geste: GESTE_SIRET_SEUL,
+      gesteAt: maintenant,
+      siret: c.value,
+    },
+  });
+  try {
+    await prisma.teamMemberEvent.create({
+      data: {
+        memberId: d.memberId,
+        action: "demande.siret_saisi",
+        actor: "collaborateur",
+        details: { demandeId: d.id },
+      },
+    });
+  } catch {
+    // La trace manque, le SIRET est écrit.
   }
   let affectation: Affectation | null = null;
   try {

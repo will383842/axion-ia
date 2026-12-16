@@ -11,8 +11,8 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ProviderError } from "@/server/content-gen/providers/IProvider";
 import type { GeneratorOutput } from "@/server/content-gen/generators/types";
 
-/** Marqueur du brouillon : la génération a eu lieu (et été payée), l'aval n'est pas terminé. */
-export const MARQUEUR_GENERATION_TERMINEE = "generationTerminee";
+export { MARQUEUR_GENERATION_TERMINEE } from "./effacer-brouillon";
+import { MARQUEUR_GENERATION_TERMINEE } from "./effacer-brouillon";
 
 /** Clé du contexte de génération (mot-clé, intention, gabarit) rangé dans le brouillon. */
 export const CLE_CONTEXTE_GENERATION = "contexteGeneration";
@@ -226,4 +226,21 @@ export function erreurNonRelancableOpenAI(err: unknown): UnrecoverableError | nu
 /** Seul le conflit d'unicité Prisma (fiche déjà créée par une tentative précédente) est toléré. */
 export function estConflitUnique(err: unknown): boolean {
   return typeof err === "object" && err !== null && (err as { code?: unknown }).code === "P2002";
+}
+
+/**
+ * Coût à inscrire sur un job qui échoue après des appels payés : le total du registre de coûts
+ * du job (réservations comprises, on compte large). `undefined` si rien n'a été dépensé ou si le
+ * registre est illisible : on n'écrit alors rien (l'échec ne doit jamais être masqué par la lecture).
+ */
+export async function coutAEnregistrerPourEchec(
+  jobId: string,
+  cumul: (jobId: string) => Promise<number>,
+): Promise<number | undefined> {
+  try {
+    const total = await cumul(jobId);
+    return Number.isFinite(total) && total > 0 ? Math.round(total * 10_000) / 10_000 : undefined;
+  } catch {
+    return undefined;
+  }
 }

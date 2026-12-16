@@ -5,7 +5,6 @@
 
 import {
   proposerAvenantPageAction,
-  proposerAvenantPageV2Action,
   retirerPropositionAvenantPageAction,
 } from "@/features/apporteurs-reseau/avenant-page/console-actions";
 import type { AvenantPageConsoleVue } from "@/features/apporteurs-reseau/avenant-page/proposition";
@@ -47,14 +46,9 @@ export function BlocAvenantPage({
   vue: AvenantPageConsoleVue | null;
 }) {
   if (!vue) return <p className="text-fg-soft text-sm">Avenant indisponible pour le moment.</p>;
-  const { ligne, eligible, fonctionAllumee, fonctionV2Allumee } = vue;
+  const { ligne, eligible, fonctionAllumee } = vue;
   const active = ligne?.statut === "propose" || ligne?.statut === "accepte";
   const peutProposer = fonctionAllumee && eligible && !active;
-  // La version 2 se propose aussi à qui a accepté la v1 (elle la remplace à l'acceptation).
-  const v2Active =
-    ligne?.statut === "propose_v2" || (ligne?.version === "demandes-page-v2" && active);
-  const peutProposerV2 =
-    Boolean(fonctionV2Allumee) && eligible && !v2Active && ligne?.statut !== "propose";
   return (
     <div className="grid gap-3 text-sm">
       <p>
@@ -75,14 +69,6 @@ export function BlocAvenantPage({
             Proposer
           </button>
         </form>
-        {fonctionV2Allumee ? (
-          <form action={proposerAvenantPageV2Action}>
-            <input type="hidden" name="apporteurId" value={apporteurId} />
-            <button type="submit" className={BOUTON} disabled={!peutProposerV2}>
-              Proposer la version 2
-            </button>
-          </form>
-        ) : null}
         {ligne?.statut === "propose" || ligne?.statut === "propose_v2" ? (
           <form action={retirerPropositionAvenantPageAction}>
             <input type="hidden" name="apporteurId" value={apporteurId} />

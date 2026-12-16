@@ -61,6 +61,11 @@ export const TEXTES_SUIVI = {
     "Noter un geste est facultatif. Que vous le notiez ou non, l'entreprise reste réservée pour vous : Axion-IA.com la rappelle.",
   sansCoordonnees:
     "L'entreprise vous est réservée à la date de sa demande. Axion-IA.com lui répond et vous tient informé(e).",
+  siretSeulTitre: "Vous connaissez cette entreprise ?",
+  siretSeulAide:
+    "Indiquez son SIRET (14 chiffres) si vous le connaissez : Axion-IA.com le vérifie. Facultatif ; sinon, Axion-IA.com le complète.",
+  siretSeulEnvoi: "Indiquer le SIRET",
+  siretRecu: "Le SIRET que vous avez indiqué est reçu : Axion-IA.com le vérifie.",
   gestes: "Ce que vous avez noté",
   rappelPrevu: (jour: string) => `rappel prévu le ${jour}`,
   geste: "Votre geste",

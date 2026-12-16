@@ -45,6 +45,7 @@ import {
   attribuerCasATrancher,
   completerSiretConsole,
   enregistrerGeste,
+  enregistrerSiretSeul,
   lireVueSuiviConsole,
 } from "../suivi-demande-page";
 
@@ -374,5 +375,47 @@ describe("console", () => {
       siretConsole: SIRET,
       parId: "admin1",
     });
+  });
+});
+
+describe("D1 : demande sans SIRET, SIRET seul (aucun geste)", () => {
+  it("écrit une ligne au geste « siret », n'est jamais un geste, puis réévalue", async () => {
+    const r = await enregistrerSiretSeul({
+      demandeId: "d1",
+      apporteurId: "a1",
+      siret: SIRET,
+      maintenant: NOW,
+    });
+    expect(r).toEqual({ ok: true, affectation: "gardee" });
+    expect(h.demandeFindFirst.mock.calls[0]![0].where).toMatchObject({
+      id: "d1",
+      apporteurId: "a1",
+      affectation: { not: null },
+      siret: null,
+    });
+    expect(h.suiviCreate.mock.calls[0]![0].data).toMatchObject({
+      geste: "siret",
+      siret: SIRET,
+      apporteurId: "a1",
+    });
+    expect(JSON.stringify(h.eventCreate.mock.calls[0]![0])).not.toContain(SIRET);
+    expect(h.evaluer).toHaveBeenCalledTimes(1);
+  });
+  it("SIRET absent ou invalide : refus, rien d'écrit", async () => {
+    for (const [siret, motif] of [
+      [null, "siret_manquant"],
+      ["  ", "siret_manquant"],
+      ["12", "siret_invalide"],
+    ] as const) {
+      const r = await enregistrerSiretSeul({ demandeId: "d1", apporteurId: "a1", siret });
+      expect(r).toEqual({ ok: false, motif });
+    }
+    expect(h.suiviCreate).not.toHaveBeenCalled();
+  });
+  it("demande d'une autre personne, ou déjà munie d'un SIRET : « interdit »", async () => {
+    h.demandeFindFirst.mockResolvedValue(null);
+    const r = await enregistrerSiretSeul({ demandeId: "d1", apporteurId: "a2", siret: SIRET });
+    expect(r).toEqual({ ok: false, motif: "interdit" });
+    expect(h.suiviCreate).not.toHaveBeenCalled();
   });
 });

@@ -33,6 +33,7 @@ import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
+import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
 import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
@@ -279,7 +280,13 @@ function Pages({
   );
 }
 
-function Requetes({ lignes }: { readonly lignes: LigneRequeteEcran[] | null }) {
+function Requetes({
+  lignes,
+  marqueLibelle,
+}: {
+  readonly lignes: LigneRequeteEcran[] | null;
+  readonly marqueLibelle?: string | undefined;
+}) {
   if (lignes === null) return <Indisponible quoi="La liste des requêtes" />;
   const colonnes: AdminTableColumn<LigneRequeteEcran>[] = [
     { key: "req", header: "Ce que les gens tapent", cell: (l) => <strong>{l.requete}</strong> },
@@ -310,6 +317,7 @@ function Requetes({ lignes }: { readonly lignes: LigneRequeteEcran[] | null }) {
   ];
   return (
     <div className="space-y-2">
+      {marqueLibelle ? <p className="admin-meta-block">{marqueLibelle}</p> : null}
       <p className="admin-meta-block">
         Les requêtes rares (moins de 3 affichages) ne sont pas montrées, par prudence sur les
         données personnelles.
@@ -508,6 +516,8 @@ interface Props {
   readonly sitemaps?: SitemapsEcran | null | undefined;
   /** Onglet « Santé » : vue du jour déjà construite (`null` = illisible). */
   readonly aujourdhui?: VueAujourdhui | null | undefined;
+  /** Onglet « Santé » : alertes envoyées et leur état (`null` = illisible, `undefined` = non chargé). */
+  readonly alertesSeo?: ReadonlyArray<LigneAlerteSeo> | null | undefined;
   /** Onglet « Santé » : site réclamé chez Google et Bing. */
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
@@ -516,6 +526,8 @@ interface Props {
   readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
+  /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
+  readonly marqueLibelle?: string | undefined;
   /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
   readonly prospects?: ProspectsEcran | null | undefined;
   /** Onglet « Prospects » : le rôle peut-il voir les demandes ? (administrateurs seulement) */
@@ -594,11 +606,13 @@ export function PilotageV2({
   prospectsObjectifs,
   calendrier = null,
   requeteProspect = null,
+  marqueLibelle,
   opportunitesValeur,
   objectifs,
   inventaire,
   sortiesPlan,
   voitLArgent = false,
+  alertesSeo,
   resultat,
   adminPrefix,
   onglet,
@@ -676,6 +690,15 @@ export function PilotageV2({
               </>
             )}
           </Section>
+          {alertesSeo !== undefined ? (
+            <Section id="sec-alertes-seo" titre="Alertes envoyées">
+              {alertesSeo === null ? (
+                <Indisponible quoi="La liste des alertes" />
+              ) : (
+                <AlertesSeoEtats lignes={alertesSeo} />
+              )}
+            </Section>
+          ) : null}
           {objectifs !== undefined ? <ObjectifsTendance vue={objectifs} base={base} /> : null}
           <VerificationsMoteurs verifications={verifications} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
@@ -712,7 +735,7 @@ export function PilotageV2({
             <Pages lignes={m.pages} base={base} type={type} />
           </Section>
           <Section id="sec-recherches" titre="Recherches des internautes">
-            <Requetes lignes={m.requetes} />
+            <Requetes lignes={m.requetes} marqueLibelle={marqueLibelle} />
           </Section>
           <Section id="sec-prospects-requetes" titre="Recherches et prospects (estimé)">
             {prospectsAutorise ? (

@@ -47,6 +47,10 @@ const ATTRIBUTION: Record<string, readonly string[]> = {
   // Correction de coordonnées par la console : lignes de trace du changement d'adresse (et « adresse vérifiée par appel »).
   "/correction-coordonnees.ts:ancienEmail": ["apporteurChangementEmail"],
   "/correction-coordonnees.ts:nouvelEmail": ["apporteurChangementEmail"],
+  // Réservation automatique d'une demande de page (#3825) : la présentation reçoit le contact de la demande, chiffré.
+  "/affectation-demande-page.ts:personneNom": ["presentationEntreprise"],
+  "/affectation-demande-page.ts:personneEmail": ["presentationEntreprise"],
+  "/affectation-demande-page.ts:personneTelephone": ["presentationEntreprise"],
   "/affectation-forcee.ts:personneNom": ["presentationEntreprise"],
   "/affectation-forcee.ts:personneEmail": ["presentationEntreprise"],
   "/affectation-forcee.ts:personneTelephone": ["presentationEntreprise"],

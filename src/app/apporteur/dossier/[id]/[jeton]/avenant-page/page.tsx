@@ -81,7 +81,8 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
   const ligne = await lireAvenantPage(dossier.id);
   const titre = TEXTES.bonjour(dossier.prenom);
 
-  if (!ligne || ligne.statut === "retire") {
+  // `propose_v2` : statut hérité, jamais présenté (un seul avenant, à la fin).
+  if (!ligne || ligne.statut === "retire" || ligne.statut === "propose_v2") {
     return (
       <Coquille titre={titre}>
         <EcranEtat pastilleTexte={T.titre} titre={T.aucun} ligne={PHRASE_FACULTATIF_AVENANT_PAGE} />

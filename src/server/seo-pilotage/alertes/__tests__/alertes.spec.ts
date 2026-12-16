@@ -7,6 +7,7 @@ import {
   alertesDepense,
   alertesDesindexation,
   alertesPagesEnPanne,
+  alertesRobotsIaRefuses,
   alertesSortiesPlan,
   SEUIL_CHUTE,
   SEUIL_SORTIES_PAR_JOUR,
@@ -230,6 +231,7 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
             ? { value: opts.registre }
             : null,
         ),
+        upsert: vi.fn(async () => ({})),
       },
       $queryRaw: lire,
     } as unknown as DepsAlertes["prisma"];
@@ -335,6 +337,37 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     echec = false;
     expect(await tacheAlertes(f.deps)).toMatchObject({ envoyees: 1 });
   });
+  it("envoi raté : états enregistrés sans alerte envoyée, l'alerte repart au passage suivant", async () => {
+    let echec = true;
+    const f = fabrique({
+      depense: async () => ({ jourUsd: 1.9, moisUsd: 0, plafondJourUsd: 2, plafondMoisUsd: 30 }),
+      envoyer: async () => {
+        if (echec) throw new Error("smtp");
+        return { messageId: "m3" };
+      },
+    });
+    // Base d'états en mémoire : lecture possible, toute écriture est comptée.
+    let stocke: unknown = null;
+    const upsert = vi.fn(async (a: { update: { value: unknown } }) => {
+      stocke = a.update.value;
+      return {};
+    });
+    const cfg = f.deps.prisma.contentGenConfig as unknown as Record<string, unknown>;
+    cfg["findUnique"] = vi.fn(async (a: { where: { key: string } }) =>
+      a.where.key === "exploration_stats_gsc" || a.where.key === "exploration_sondeur_robots"
+        ? null
+        : stocke === null
+          ? null
+          : { value: stocke },
+    );
+    cfg["upsert"] = upsert;
+    await expect(tacheAlertes(f.deps)).rejects.toThrow("smtp");
+    // Envoi raté : les états sont enregistrés avec une liste vide (aucune alerte tenue pour envoyée).
+    expect(upsert).toHaveBeenCalledTimes(1);
+    echec = false;
+    expect(await tacheAlertes(f.deps)).toMatchObject({ envoyees: 1 });
+    expect(f.envoyer).toHaveBeenCalledTimes(2);
+  });
   it("registre des sorties du plan : plus de 20 URL sorties dans la journée = une alerte", async () => {
     const disparues = Object.fromEntries(
       Array.from({ length: 21 }, (_, i) => [`https://axion-ia.com/fr/p${i}`, { le: "2026-12-04" }]),
@@ -403,5 +436,23 @@ describe("sorties du plan du site (P-technique-2)", () => {
     expect(
       alertesSortiesPlan({ jour, sortiesDuJour: 3, passage: { jour, issue: "fait" } }, MAINTENANT),
     ).toEqual([]);
+  });
+});
+
+describe("robots d'IA de recherche refusés (P-obs-7)", () => {
+  const lu = (requetes: number, refus: number, mesureLe = "2026-12-04T05:00:00Z") => ({
+    mesureLe,
+    robots: [{ robot: "oai-searchbot", requetes, refus }],
+  });
+  it("déclenchée : ≥ 20 requêtes et plus de 5 % de refus", () => {
+    const a = alertesRobotsIaRefuses(lu(20, 2), MAINTENANT);
+    expect(a.map((x) => x.cle)).toEqual(["robot-ia-refuse-oai-searchbot"]);
+    expect(a[0]?.quoi).toContain("10 %");
+  });
+  it("non déclenchée : 5 % pile, trop peu de requêtes, donnée ancienne ou absente", () => {
+    expect(alertesRobotsIaRefuses(lu(100, 5), MAINTENANT)).toEqual([]);
+    expect(alertesRobotsIaRefuses(lu(19, 19), MAINTENANT)).toEqual([]);
+    expect(alertesRobotsIaRefuses(lu(100, 50, "2026-11-20T00:00:00Z"), MAINTENANT)).toEqual([]);
+    expect(alertesRobotsIaRefuses(null, MAINTENANT)).toEqual([]);
   });
 });

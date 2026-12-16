@@ -10,6 +10,7 @@
  */
 import { classerCouverture } from "../ecran/indexation";
 import type { Totaux } from "../rapport";
+import { PLANCHER_REQUETES_REFUS, SEUIL_PART_REFUS, type RefusRobot } from "../geo/robots-ia";
 
 /** Chute des affichages ou des clics Google (7 jours contre les 7 précédents), en proportion. */
 export const SEUIL_CHUTE = 0.4;
@@ -31,6 +32,8 @@ export interface Alerte {
   readonly titre: string;
   readonly quoi: string;
   readonly action: string;
+  /** Grave : part aussi sur Telegram si `SEO_ALERTES_TELEGRAM_ENABLED` est allumé (P-mesure-5). */
+  readonly grave?: boolean;
 }
 
 const pct = (n: number): string => `${Math.round(n * 100)} %`;
@@ -219,11 +222,13 @@ export function alertesSondeurRobots(s: SondeurRobotsLu | null, maintenant: Date
     const m = Date.parse(s.robotsTxtModifieLe);
     if (Number.isFinite(m) && maintenant.getTime() - m <= FENETRE_ROBOTS_TXT_JOURS * 86_400_000) {
       sortie.push({
-        cle: "robots-txt-modifie",
+        // La date de modification est dans la clé : « fausse/réglée » sur une modification ne tait pas la suivante.
+        cle: `robots-txt-modifie:${s.robotsTxtModifieLe}`,
         titre: "robots.txt a changé",
         quoi: "Le contenu de robots.txt servi par le site n'est plus celui du passage précédent.",
         action:
           "Vérifier que la modification est voulue (aucun moteur de recherche bloqué par erreur).",
+        grave: true,
       });
     }
   }
@@ -373,4 +378,29 @@ export function alertesSortiesPlan(s: SortiesPlanLues | null, maintenant: Date):
     });
   }
   return out;
+}
+
+/** Instantané `robots_ia_refus` (P-obs-7), déjà lu : robots de recherche, 24 h, des nombres seulement. */
+export interface RefusRobotsIaLu {
+  readonly mesureLe: string;
+  readonly robots: readonly RefusRobot[];
+}
+
+export const FRAICHEUR_REFUS_ROBOTS_IA_JOURS = 3;
+
+/** Un robot d'IA de recherche (≥ 20 requêtes sur 24 h) refusé à plus de 5 % : il ne pourra pas nous citer. */
+export function alertesRobotsIaRefuses(s: RefusRobotsIaLu | null, maintenant: Date): Alerte[] {
+  if (!s) return [];
+  const t = Date.parse(s.mesureLe);
+  if (!Number.isFinite(t)) return [];
+  if (maintenant.getTime() - t > FRAICHEUR_REFUS_ROBOTS_IA_JOURS * 86_400_000) return [];
+  return s.robots
+    .filter((r) => r.requetes >= PLANCHER_REQUETES_REFUS && r.refus / r.requetes > SEUIL_PART_REFUS)
+    .map((r) => ({
+      cle: `robot-ia-refuse-${r.robot}`,
+      titre: `Un robot d'IA de recherche est refusé (${r.robot})`,
+      quoi: `${r.refus} refus (403/429) sur ${r.requetes} requêtes en 24 h, soit ${pct(r.refus / r.requetes)} (seuil ${pct(SEUIL_PART_REFUS)}).`,
+      action:
+        "Vérifier Cloudflare (Security Events, Bot Fight Mode, règles WAF) : un robot de recherche refusé ne peut pas citer le site dans ses réponses.",
+    }));
 }

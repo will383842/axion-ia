@@ -1,6 +1,7 @@
 // [Partie B, PR 12] « Où en est cette entreprise ? » : formulaire natif (sans JavaScript), jamais obligatoire.
 import {
   LIBELLE_AFFECTATION,
+  LIBELLE_REFUS_SUIVI,
   LIBELLE_GESTE,
   CHOIX_SUIVI,
 } from "@/features/apporteurs-reseau/suivi-demande-page";
@@ -14,11 +15,52 @@ export function SuiviDemande({ d, id, jeton }: { d: DemandeEspace; id: string; j
   const s = d.suivi;
   if (!s || s.affectation === "aucune") return null;
   const phrase = LIBELLE_AFFECTATION[s.affectation];
+  const refus =
+    d.refusSuivi && Object.hasOwn(LIBELLE_REFUS_SUIVI, d.refusSuivi)
+      ? LIBELLE_REFUS_SUIVI[d.refusSuivi as keyof typeof LIBELLE_REFUS_SUIVI]
+      : null;
+  const messageRefus = refus ? (
+    <p role="alert" className="text-terracotta-deep mt-3 text-[16px] font-bold">
+      {refus}
+    </p>
+  ) : null;
   if (!d.avecCoordonnees) {
+    // Sans coordonnées : aucun geste (rien à rappeler). Seul le SIRET peut être indiqué, s'il n'est pas déjà connu.
+    const peutIndiquerSiret =
+      !s.siret && (s.affectation === "provisoire" || s.affectation === "gardee");
     return (
-      <p className="mt-3 text-[17px]">
-        {phrase} {T.sansCoordonnees}
-      </p>
+      <div className="mt-3">
+        <p className="text-[17px]">
+          {phrase} {T.sansCoordonnees}
+        </p>
+        {s.siret ? <p className="text-fg-soft mt-2 text-[15px]">{T.siretRecu}</p> : null}
+        {peutIndiquerSiret ? (
+          <form action={formulaireSuivi} className="mt-3 space-y-2" aria-label={T.siretSeulTitre}>
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="jeton" value={jeton} />
+            <input type="hidden" name="demandeId" value={d.id} />
+            <input type="hidden" name="siretSeul" value="1" />
+            <label className="block text-[16px]">
+              {T.siretLabel}
+              <input
+                type="text"
+                name="siret"
+                inputMode="numeric"
+                maxLength={17}
+                className="border-border mt-1 block min-h-[44px] rounded-lg border px-3"
+              />
+              <span className="text-fg-soft block text-[14px]">{T.siretSeulAide}</span>
+            </label>
+            {messageRefus}
+            <button
+              type="submit"
+              className="bg-terracotta min-h-[48px] rounded-xl px-4 text-[17px] font-bold text-white"
+            >
+              {T.siretSeulEnvoi}
+            </button>
+          </form>
+        ) : null}
+      </div>
     );
   }
   const vivante = s.affectation === "provisoire" || s.affectation === "gardee";
@@ -37,7 +79,7 @@ export function SuiviDemande({ d, id, jeton }: { d: DemandeEspace; id: string; j
           <p className="text-[16px] font-bold">{T.gestes}</p>
           <ul className="mt-1 space-y-1 text-[16px]">
             {s.gestes.map((g) => (
-              <li key={g.id}>
+              <li key={g.id} className="break-words">
                 {jjmm(g.gesteAt)} · {LIBELLE_GESTE[g.geste]}
                 {g.choix && CHOIX_SUIVI[g.choix] ? ` · ${CHOIX_SUIVI[g.choix]}` : ""}
                 {g.rappelPrevuAt ? ` (${T.rappelPrevu(jourLong(g.rappelPrevuAt))})` : ""}
@@ -107,6 +149,7 @@ export function SuiviDemande({ d, id, jeton }: { d: DemandeEspace; id: string; j
               <span className="text-fg-soft block text-[14px]">{T.siretAide}</span>
             </label>
           )}
+          {messageRefus}
           <button
             type="submit"
             className="bg-terracotta min-h-[48px] rounded-xl px-4 text-[17px] font-bold text-white"

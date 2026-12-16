@@ -14,11 +14,7 @@ import { auth } from "@/auth";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { erreurNeutre } from "../nom-erreur-neutre";
-import {
-  proposerAvenantPage,
-  proposerAvenantPageV2,
-  retirerPropositionAvenantPage,
-} from "./proposition";
+import { proposerAvenantPage, retirerPropositionAvenantPage } from "./proposition";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -48,19 +44,6 @@ export async function proposerAvenantPageAction(fd: FormData): Promise<void> {
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-avenant-page-proposer" },
-    });
-  }
-}
-
-export async function proposerAvenantPageV2Action(fd: FormData): Promise<void> {
-  const id = identifiant(fd);
-  if (!id || !(await autorise())) return;
-  try {
-    const r = await proposerAvenantPageV2(id);
-    if (r.ok) rafraichir(id);
-  } catch (err) {
-    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
-      tags: { action: "apporteurs-avenant-page-proposer-v2" },
     });
   }
 }

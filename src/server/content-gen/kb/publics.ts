@@ -269,7 +269,7 @@ export const PUBLICS: readonly PublicCible[] = [
     id: "directeur-operations-production",
     libelle: "Directeur des opérations ou de production",
     promesse:
-      "Moins de temps perdu à chercher l'information ; des comptes rendus et des alertes qui ne dépendent plus de la mémoire de chacun.",
+      "Moins de recherches à la main pour retrouver l'information ; des comptes rendus et des alertes qui ne dépendent plus de la mémoire de chacun.",
     objections: [
       "Mes équipes sont sur le terrain, pas devant un écran.",
       "Nos process sont trop spécifiques.",

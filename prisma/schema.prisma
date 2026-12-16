@@ -21252,6 +21252,25 @@ model SeoPageEmpreinte {
   @@map("seo_pages_empreintes")
 }
 
+/// Journal des déploiements (P-obs-3a), alimenté par `api/internal/deploy-notify` sous SEO_JOURNAL_DEPLOIEMENTS_ENABLED.
+/// `cle` = sha256(sha|runId|cible) : un même passage rejoué ne crée jamais une seconde ligne. `prs` = numéros de PR (entiers).
+/// rgpd: technique — SHA, numéro de run et de PR ; aucune donnée sur une personne
+model SeoDeploiement {
+  id      String   @id @default(cuid())
+  cle     String   @unique @db.VarChar(64)
+  sha     String   @db.VarChar(64)
+  succes  Boolean
+  cible   String?  @db.VarChar(40)
+  runId   String?  @map("run_id") @db.VarChar(40)
+  prs     Json?
+  branche String?  @db.VarChar(200)
+  creeLe  DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@index([creeLe], map: "seo_deploiements_cree_le_idx")
+  @@index([sha], map: "seo_deploiements_sha_idx")
+  @@map("seo_deploiements")
+}
+
 /// Appels de relance d'un candidat apporteur au dossier non signé (2026-12-09). Sans clé étrangère (fenêtre app/worker),
 /// lecture tolérante (P2021). `notes` chiffrées (`encryptPii`). « Clore » = `apporteur_reseau_retrait` (motif là-bas).
 /// rgpd: dossier-client

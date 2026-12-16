@@ -19,6 +19,8 @@ export interface DemandeEspace {
   rappelSouhaite: boolean;
   /** Partie B : affectation et gestes notés ; absent interrupteur éteint ou demande non affectée. */
   suivi?: SuiviEspace | null;
+  /** Phrase de refus du dernier « Noter » sur cette demande (code de la liste fermée, traduit par la page). */
+  refusSuivi?: string | null;
 }
 
 /** Pour l'accueil : un lien et un encart neutre, jamais un nombre. */
