@@ -3,6 +3,7 @@
 # Requête minimale (max_tokens 1). Une clé est « vide » si elle est absente/vide, refusée (401),
 # ou si l'API répond 400 avec « credit balance ». Les autres codes (429, 5xx, réseau) ne prouvent
 # pas un crédit épuisé : la clé est gardée (le passage lui-même rebascule si « credit balance »).
+# Entrée : AUTORISES (liste de comptes, défaut « A », cf. vars.COMPTES_ROBOT_AUTORISES).
 # Sorties ($GITHUB_OUTPUT) : etat=ok|vide  compte=A|B|C  restants=<comptes utilisables, ex. "A B">
 #                            vides=<comptes vides>  absents=<comptes sans secret>
 # Sécurité : aucune valeur de clé en argument (config curl lue sur stdin), jamais `set -x`,
@@ -34,8 +35,27 @@ if [ "${1:-}" = "alerte" ]; then
   exit 0
 fi
 
+# P-autonomie-2 : seuls les comptes de AUTORISES (ordre de la liste) sont essayés. Découpe sur les virgules
+# et les espaces SEULEMENT ; chaque morceau doit être exactement A, B ou C. Un seul morceau autre (« aucun »,
+# « tous sauf B », « A;B »…), ou une liste vide : repli sur A seul. Un compte hors liste n'est ni lu ni testé
+# (sa clé n'est jamais envoyée nulle part).
+autorises=""; invalide=non
+for tok in $(printf '%s' "${AUTORISES:-}" | tr ',' ' '); do
+  case "$tok" in
+    A|B|C) case " $autorises " in *" $tok "*) ;; *) autorises="$autorises $tok" ;; esac ;;
+    *) invalide=oui ;;
+  esac
+done
+if [ "$invalide" = "oui" ] || [ -z "$(echo $autorises)" ]; then
+  [ "$invalide" = "oui" ] && echo "::warning::Liste de comptes autorisés illisible : repli sur le compte A seul."
+  autorises=" A"
+fi
+
+# Dernier compte autorisé de la liste (pour ne pas annoncer une clé suivante qui n'existe pas).
+dernier=""; for X in $autorises; do dernier="$X"; done
+
 vides=""; absents=""; restants=""; choisi=""
-for X in A B C; do
+for X in $autorises; do
   var="ANTHROPIC_API_KEY_COMPTE_$X"
   cle="${!var:-}"
   if [ -z "$cle" ]; then
@@ -61,12 +81,20 @@ for X in A B C; do
   if [ "$vide" = "oui" ]; then
     echo "Compte $X : vide ou refusé (HTTP $code)."
     vides="$vides $X"
-    alerte_telegram "🔧 Technique : clé API compte $X vide (équipe SEO, secours). Passage sur la clé suivante."
+    if [ "$X" = "$dernier" ]; then
+      alerte_telegram "🔧 Technique : clé API compte $X vide (équipe SEO, secours). Crédit du compte $X épuisé."
+    else
+      alerte_telegram "🔧 Technique : clé API compte $X vide (équipe SEO, secours). Passage sur la clé suivante."
+    fi
   else
     echo "Compte $X : utilisable (HTTP $code)."
     restants="$restants $X"
     [ -z "$choisi" ] && choisi="$X"
   fi
+done
+
+for X in A B C; do
+  case " $autorises " in *" $X "*) ;; *) echo "Compte $X non autorisé : ignoré." ;; esac
 done
 
 {
