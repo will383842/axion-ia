@@ -187,4 +187,33 @@ describe("client Bing : GetUrlInfo, GetCrawlStats, quota (forme documentée)", (
     expect(await bingWmtGetQuota()).toEqual({ dailyQuota: 10, monthlyQuota: null });
     expect(fetchMock.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
   });
+
+  describe("garanties de lecture", () => {
+    it("GetCrawlStats : plus de 28 lignes croissantes, aucune perdue ni la plus récente", async () => {
+      const brut = Array.from({ length: 40 }, (_, i) => ({
+        Date: `/Date(${1_700_000_000_000 + i * 86_400_000})/`,
+        CrawledPages: i,
+      }));
+      fetchMock.mockResolvedValue(reponse(brut));
+      const r = (await bingWmtGetCrawlStats())!;
+      expect(r).toHaveLength(40);
+      expect(Math.max(...r.map((x) => x.date.getTime()))).toBe(1_700_000_000_000 + 39 * 86_400_000);
+    });
+
+    it("délai de 15 s sur GetUrlInfo, GetCrawlStats et le quota ; URL de page jamais journalisée", async () => {
+      const spy = vi.spyOn(AbortSignal, "timeout");
+      fetchMock.mockResolvedValue(reponse(null, 500));
+      await bingWmtGetUrlInfo("https://axion-ia.com/page-inventee");
+      await bingWmtGetCrawlStats();
+      await bingWmtGetQuota();
+      expect(spy).toHaveBeenCalledTimes(3);
+      expect(spy).toHaveBeenCalledWith(15_000);
+      expect(sortie).not.toContain("page-inventee");
+    });
+
+    it("quota absent : null, pas 0", async () => {
+      fetchMock.mockResolvedValue(reponse({ MonthlyQuota: 300 }));
+      expect(await bingWmtGetQuota()).toEqual({ dailyQuota: null, monthlyQuota: 300 });
+    });
+  });
 });
