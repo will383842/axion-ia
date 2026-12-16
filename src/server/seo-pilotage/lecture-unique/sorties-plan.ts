@@ -21,7 +21,10 @@ export interface LigneSortiePlan {
 export interface VueSortiesPlan {
   readonly total: number;
   readonly dernierJour: string | null;
+  /** Inclut les sorties constatées mais non inscrites (registre plein). */
   readonly sortiesDuJour: number;
+  /** Sorties du dernier jour non inscrites parce que le registre était plein (0 = aucune). */
+  readonly ignorees: number;
   /** Les plus récentes d'abord, bornées à `LIGNES_MAX`. */
   readonly lignes: ReadonlyArray<LigneSortiePlan>;
   readonly tronquee: boolean;
@@ -40,7 +43,8 @@ export async function lireSortiesPlan(prisma: LecteurSortiesPlan): Promise<VueSo
     });
     if (!ligne) return null;
     const r = lireRegistre(ligne.value);
-    if (!r.dernierJour && !r.dernierPassage) return null;
+    // Aucun relevé sain : pas de faux zéro.
+    if (!r.dernierJour) return null;
     const toutes = Object.entries(r.disparues)
       .map(([adresse, e]) => ({
         adresse,
@@ -52,7 +56,9 @@ export async function lireSortiesPlan(prisma: LecteurSortiesPlan): Promise<VueSo
     return {
       total: toutes.length,
       dernierJour: r.dernierJour || null,
-      sortiesDuJour: toutes.filter((l) => l.sortieLe === r.dernierJour).length,
+      sortiesDuJour:
+        toutes.filter((l) => l.sortieLe === r.dernierJour).length + (r.ignoreesDuJour ?? 0),
+      ignorees: r.ignoreesDuJour ?? 0,
       lignes: toutes.slice(0, LIGNES_MAX),
       tronquee: toutes.length > LIGNES_MAX,
     };

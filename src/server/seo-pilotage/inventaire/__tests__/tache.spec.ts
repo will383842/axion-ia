@@ -344,6 +344,27 @@ describe("tâche inventaire-urls", () => {
     expect(urls.some((u) => u.includes("images-fr"))).toBe(false);
   });
 
+  it("une panne du registre laisse l'inventaire réussir (motif « erreur »)", async () => {
+    const { prisma, lignes } = fauxPrisma({ routes: [], chemins: [] });
+    const contentGenConfig = {
+      findUnique: vi.fn(async () => {
+        throw new Error("base indisponible");
+      }),
+      upsert: vi.fn(),
+    };
+    const p = Object.assign(prisma, { contentGenConfig }) as never;
+    const r = await tacheInventaireUrls({
+      prisma: p,
+      env: ENV,
+      base: BASE,
+      fetchImpl: fauxReseau(PLAN),
+      maintenant: () => MAINTENANT,
+    });
+    expect(r).toMatchObject({ issue: "fait", registre: { issue: "saute", motif: "erreur" } });
+    expect(lignes.size).toBe(2);
+    expect(contentGenConfig.upsert).not.toHaveBeenCalled();
+  });
+
   it("registre des disparues : plan en panne = jamais « tout disparu »", async () => {
     const { prisma, lignes } = fauxPrisma({ routes: [], chemins: [] });
     let config: unknown = null;

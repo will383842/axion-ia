@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   CLE_REGISTRE_DISPARUES,
+  REGISTRE_MAX,
   SEUIL_CHUTE,
   majRegistreDisparues,
+  reamorcerRegistreDisparues,
   type RegistreDisparues,
 } from "../registre-disparues";
 
@@ -24,7 +26,9 @@ const reference = (n: number): RegistreDisparues => ({
 });
 
 interface Opts {
-  vus: Array<string | { adresse: string; famille?: string; siteRouteId?: string | null }>;
+  vus: Array<
+    string | { adresse: string; famille?: string; siteRouteId?: string | null; vuPlanLe?: Date }
+  >;
   config?: unknown;
   routes?: Array<{
     id: string;
@@ -40,17 +44,26 @@ function faux(opts: Opts) {
   const ecritures: unknown[] = [];
   const prisma = {
     seoUrlConnue: {
-      findMany: vi.fn(async () =>
-        opts.vus.map((v) => {
-          const o = typeof v === "string" ? { adresse: v } : v;
-          return {
-            adresse: o.adresse,
-            vuPlanLe: J1,
-            famille: "famille" in o ? o.famille : "au_plan",
-            siteRouteId: "siteRouteId" in o ? o.siteRouteId : null,
-          };
-        }),
-      ),
+      // Le faux respecte `where.vuPlanLe` (not: null, gte: date).
+      findMany: vi.fn(async (a?: { where?: { vuPlanLe?: { not?: null; gte?: Date } } }) => {
+        const w = a?.where?.vuPlanLe;
+        return opts.vus
+          .map((v) => {
+            const o = typeof v === "string" ? { adresse: v } : v;
+            return {
+              adresse: o.adresse,
+              vuPlanLe: ("vuPlanLe" in o && o.vuPlanLe) || J1,
+              famille: "famille" in o ? o.famille : "au_plan",
+              siteRouteId: "siteRouteId" in o ? o.siteRouteId : null,
+            };
+          })
+          .filter(
+            (r) =>
+              !w ||
+              ((w.not === undefined || r.vuPlanLe !== null) &&
+                (w.gte === undefined || r.vuPlanLe >= w.gte)),
+          );
+      }),
       deleteMany: vi.fn(),
     },
     siteRoute: { findMany: vi.fn(async () => opts.routes ?? []) },
@@ -207,6 +220,53 @@ describe("registre des URL disparues du plan", () => {
       env: { EN_LOCALE_ENABLED: "true" },
     });
     expect(f.lire().disparues[`${B}/en/about`]?.cause).toBe("inconnue");
+  });
+
+  it("une sortie ancienne (vue avant le dernier relevé sain) n'est pas datée d'aujourd'hui", async () => {
+    const f = faux({
+      vus: [
+        ...plan(10).map((adresse) => ({ adresse })),
+        { adresse: `${B}/fr/ancienne`, vuPlanLe: new Date("2026-11-01T00:00:00.000Z") },
+      ],
+      config: reference(10),
+    });
+    const r = await majRegistreDisparues(f.prisma, { adressesPlan: plan(10), jour: J2 });
+    expect(r).toMatchObject({ issue: "fait", nouvelles: 0 });
+    expect(f.lire().disparues[`${B}/fr/ancienne`]).toBeUndefined();
+  });
+
+  it("registre plein : les sorties ignorées sont comptées, incluses dans le nombre du jour et signalées", async () => {
+    const pleines: Record<string, { le: string; vuLe: string | null }> = {};
+    for (let i = 0; i < REGISTRE_MAX; i++)
+      pleines[`${B}/fr/old${i}`] = { le: "2026-12-01", vuLe: null };
+    const f = faux({
+      vus: [...plan(10), `${B}/fr/s1`, `${B}/fr/s2`, `${B}/fr/s3`],
+      config: { ...reference(10), disparues: pleines },
+    });
+    const r = await majRegistreDisparues(f.prisma, { adressesPlan: plan(10), jour: J2 });
+    expect(r).toMatchObject({ issue: "fait", nouvelles: 0, ignorees: 3 });
+    expect(f.lire().ignoreesDuJour).toBe(3);
+  });
+
+  it("réamorçage explicite : dernierTotal repart de zéro, la liste est gardée, le prochain plan sain devient la référence", async () => {
+    const f = faux({
+      vus: plan(100),
+      config: {
+        ...reference(100),
+        enAttente: { total: 30, jour: "2026-12-10" },
+        disparues: { [u(500)]: { le: "2026-12-01", vuLe: null } },
+      },
+    });
+    expect((await majRegistreDisparues(f.prisma, { adressesPlan: plan(30), jour: J2 })).issue).toBe(
+      "saute",
+    );
+    await reamorcerRegistreDisparues(f.prisma);
+    expect(f.lire().dernierTotal).toBe(0);
+    expect(f.lire().enAttente).toBeNull();
+    expect(Object.keys(f.lire().disparues)).toEqual([u(500)]);
+    const r = await majRegistreDisparues(f.prisma, { adressesPlan: plan(30), jour: J3 });
+    expect(r).toMatchObject({ issue: "fait", nouvelles: 0, premierPassage: true });
+    expect(f.lire().dernierTotal).toBe(30);
   });
 
   it("aucune suppression de données", async () => {

@@ -52,4 +52,31 @@ describe("lecteur « Sorties du plan »", () => {
     expect(v?.total).toBe(LIGNES_MAX + 5);
     expect(v?.tronquee).toBe(true);
   });
+
+  it("aucun relevé sain (dernierJour vide) : null, jamais un faux zéro", async () => {
+    const v = await lireSortiesPlan(
+      avec({
+        version: 1,
+        dernierTotal: 0,
+        dernierJour: "",
+        dernierPassage: { jour: "2026-12-11", issue: "plan_illisible" },
+        disparues: {},
+      }),
+    );
+    expect(v).toBeNull();
+  });
+
+  it("les sorties ignorées (registre plein) comptent dans le nombre du jour et sont signalées", async () => {
+    const v = await lireSortiesPlan(
+      avec({
+        version: 1,
+        dernierTotal: 10,
+        dernierJour: "2026-12-11",
+        ignoreesDuJour: 7,
+        disparues: { "https://axion-ia.com/fr/b": { le: "2026-12-11", vuLe: null } },
+      }),
+    );
+    expect(v?.sortiesDuJour).toBe(8);
+    expect(v?.ignorees).toBe(7);
+  });
 });

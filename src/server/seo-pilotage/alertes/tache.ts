@@ -231,7 +231,9 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     if (!r.dernierJour && !r.dernierPassage) return null;
     return {
       jour: r.dernierJour,
-      sortiesDuJour: Object.values(r.disparues).filter((e) => e.le === r.dernierJour).length,
+      sortiesDuJour:
+        Object.values(r.disparues).filter((e) => e.le === r.dernierJour).length +
+        (r.ignoreesDuJour ?? 0),
       passage: r.dernierPassage ?? null,
     };
   });

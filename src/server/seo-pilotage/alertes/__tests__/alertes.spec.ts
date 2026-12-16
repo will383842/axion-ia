@@ -380,6 +380,18 @@ describe("sorties du plan du site (P-technique-2)", () => {
     expect(a.map((x) => x.cle)).toEqual(["plan-illisible"]);
   });
 
+  it("alerte « plan tronqué » et « plan vide », avec la procédure de réamorçage", () => {
+    for (const issue of ["plan_tronque", "plan_vide"]) {
+      const a = alertesSortiesPlan(
+        { jour: "2026-12-01", sortiesDuJour: 0, passage: { jour, issue } },
+        MAINTENANT,
+      );
+      expect(a.map((x) => x.cle)).toEqual([issue.replace("_", "-")]);
+      expect(a[0]?.action).toContain("reamorcerRegistreDisparues");
+      expect(a[0]?.action).toContain("dernierTotal");
+    }
+  });
+
   it("se tait : registre absent, passage trop ancien, passage sain", () => {
     expect(alertesSortiesPlan(null, MAINTENANT)).toEqual([]);
     expect(

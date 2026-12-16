@@ -49,6 +49,8 @@ export interface RegistreDisparues {
   /** Dernière taille de plan REFUSÉE (information seulement : jamais une référence). */
   readonly enAttente: { readonly total: number; readonly jour: string } | null;
   readonly dernierPassage?: DernierPassage | null;
+  /** Sorties du dernier jour NON inscrites parce que le registre était plein (comptées dans le nombre du jour). */
+  readonly ignoreesDuJour?: number;
   readonly disparues: Readonly<Record<string, EntreeDisparue>>;
 }
 
@@ -62,6 +64,8 @@ export type IssueRegistre =
       readonly nouvelles: number;
       readonly revenues: number;
       readonly total: number;
+      /** Sorties constatées mais non inscrites (registre plein) : à signaler, jamais perdues du décompte. */
+      readonly ignorees?: number;
       /** Vrai quand aucune référence n'existait : rien n'a été inscrit comme disparu. */
       readonly premierPassage?: boolean;
     };
@@ -104,6 +108,9 @@ export function lireRegistre(valeur: unknown): RegistreDisparues {
     dernierTotal: typeof v["dernierTotal"] === "number" ? v["dernierTotal"] : 0,
     dernierJour: typeof v["dernierJour"] === "string" ? v["dernierJour"] : "",
     dernierPassage: lirePassage(v["dernierPassage"]),
+    ...(typeof v["ignoreesDuJour"] === "number" && v["ignoreesDuJour"] > 0
+      ? { ignoreesDuJour: v["ignoreesDuJour"] }
+      : {}),
     enAttente:
       att && typeof att.total === "number" && typeof att.jour === "string"
         ? { total: att.total, jour: att.jour }
@@ -213,9 +220,14 @@ export async function majRegistreDisparues(
     return sauter("plan_tronque", { total: auPlan.size, jour });
   }
 
-  // L'inventaire d'hier : toute adresse déjà vue au plan un jour passé.
+  // L'inventaire d'hier : toute adresse vue au plan depuis le dernier relevé sain (00:00Z). Une sortie plus
+  // ancienne était déjà absente à ce relevé : la dater d'aujourd'hui serait faux.
+  const depuis = registre.dernierJour ? new Date(`${registre.dernierJour}T00:00:00.000Z`) : null;
   const vues = await prisma.seoUrlConnue.findMany({
-    where: { vuPlanLe: { not: null } },
+    where: {
+      vuPlanLe:
+        depuis && !Number.isNaN(depuis.getTime()) ? { not: null, gte: depuis } : { not: null },
+    },
     select: { adresse: true, vuPlanLe: true, famille: true, siteRouteId: true },
   });
   const disparues: Record<string, EntreeDisparue> = { ...registre.disparues };
@@ -228,10 +240,14 @@ export async function majRegistreDisparues(
     }
   }
   const sorties: typeof vues = [];
+  let ignorees = 0;
   let taille = Object.keys(disparues).length;
   for (const v of vues) {
     if (auPlan.has(v.adresse) || disparues[v.adresse]) continue;
-    if (taille >= REGISTRE_MAX) break;
+    if (taille >= REGISTRE_MAX) {
+      ignorees += 1;
+      continue;
+    }
     sorties.push(v);
     taille += 1;
   }
@@ -251,7 +267,38 @@ export async function majRegistreDisparues(
     dernierJour: jour,
     enAttente: null,
     dernierPassage: { jour, issue: "fait" },
+    ...(ignorees > 0 ? { ignoreesDuJour: ignorees } : {}),
     disparues,
   });
-  return { issue: "fait", nouvelles, revenues, total: Object.keys(disparues).length };
+  return {
+    issue: "fait",
+    nouvelles,
+    revenues,
+    total: Object.keys(disparues).length,
+    ...(ignorees > 0 ? { ignorees } : {}),
+  };
+}
+
+/**
+ * Réamorçage EXPLICITE de la référence : `dernierTotal` repart à 0 et la taille refusée est oubliée. La liste
+ * des disparues est gardée. Le prochain plan complet et non vide devient la nouvelle référence (premier
+ * passage : rien n'est inscrit comme disparu). À n'utiliser que si la chute du plan est voulue et constatée.
+ */
+export async function reamorcerRegistreDisparues(
+  prisma: Pick<PrismaRegistre, "contentGenConfig">,
+): Promise<void> {
+  const ligne = await prisma.contentGenConfig.findUnique({
+    where: { key: CLE_REGISTRE_DISPARUES },
+  });
+  const r = lireRegistre(ligne?.value);
+  const neuf: RegistreDisparues = { ...r, dernierTotal: 0, enAttente: null };
+  await prisma.contentGenConfig.upsert({
+    where: { key: CLE_REGISTRE_DISPARUES },
+    create: {
+      key: CLE_REGISTRE_DISPARUES,
+      value: neuf as never,
+      description: "P-technique-2 : URL sorties du plan du site, avec leur date",
+    },
+    update: { value: neuf as never },
+  });
 }

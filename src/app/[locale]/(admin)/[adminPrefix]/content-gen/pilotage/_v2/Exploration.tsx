@@ -52,6 +52,23 @@ const CAUSES: Readonly<Record<string, string>> = {
   inconnue: "Cause inconnue",
 };
 
+/** Date du dernier plan sain relevé + signal si le registre plein a laissé des sorties non inscrites. */
+function ReleveSain({ sorties }: { readonly sorties: VueSortiesPlan }) {
+  return (
+    <>
+      {sorties.dernierJour ? (
+        <p className="text-sm">Dernier relevé sain : {dateFr(sorties.dernierJour)}</p>
+      ) : null}
+      {sorties.ignorees > 0 ? (
+        <p className="text-sm">
+          Le registre est plein : {nombre(sorties.ignorees)} sorties du dernier jour ne sont pas
+          listées (elles sont comptées dans le nombre du jour).
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 function SortiesDuPlan({ sorties }: { readonly sorties: VueSortiesPlan | null | undefined }) {
   if (sorties === undefined) return null;
   return (
@@ -65,9 +82,13 @@ function SortiesDuPlan({ sorties }: { readonly sorties: VueSortiesPlan | null | 
           n&apos;a pas pu être lu). Ce n&apos;est pas un zéro.
         </p>
       ) : sorties.total === 0 ? (
-        <p className="text-sm">Aucune adresse n&apos;est sortie du plan du site.</p>
+        <>
+          <p className="text-sm">Aucune adresse n&apos;est sortie du plan du site.</p>
+          <ReleveSain sorties={sorties} />
+        </>
       ) : (
         <>
+          <ReleveSain sorties={sorties} />
           <p className="text-sm">
             {nombre(sorties.total)}{" "}
             {sorties.total > 1 ? "adresses sont sorties" : "adresse est sortie"} du plan du site ;
