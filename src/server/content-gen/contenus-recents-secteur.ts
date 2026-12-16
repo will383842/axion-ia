@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { guideConvictionActif } from "./brand/guide-conviction";
 import { publicDuJob } from "./kb/public-du-job";
 import { sujetDepuisCharge } from "./chaine/branchement/execution-io";
-import { PLAN_365 } from "./plan-365/donnees";
+import { PLAN_COMPLET } from "./plan-365/plan-complet";
 import { tacheDuSujet } from "./plan-365/plan-365";
 import { logStep } from "./shared/generation-log";
 import type { CompanySize, OrganisationType } from "../../../prisma/generated/client";
@@ -28,7 +28,7 @@ export async function chargerContenusRecentsSecteur(
   secteur: string,
   jobId: string,
 ): Promise<ContenuRecentSecteur[]> {
-  const idsPlan = PLAN_365.filter((s) => s.secteurSlug === secteur).map((s) => s.id);
+  const idsPlan = PLAN_COMPLET.filter((s) => s.secteurSlug === secteur).map((s) => s.id);
   const depuis = new Date(Date.now() - FENETRE_JOURS * 24 * 3600 * 1000);
   const jobs = await prisma.contentGenJob.findMany({
     where: {

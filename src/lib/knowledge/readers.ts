@@ -11,6 +11,7 @@
  * Pattern adapter / strangler fig — permet bascule progressive sans casser.
  */
 
+import { LectureBaseIndisponibleError } from "./lecture-indisponible";
 import { prisma } from "@/lib/prisma";
 import { isKbBackendUnifiedFor, type KbBackendTarget } from "./feature-flag";
 import { ALL_GLOSSARY_TERMS_EXTENDED } from "@/content/glossary-extension";
@@ -442,10 +443,9 @@ export async function getFaqBySlug(slug: string): Promise<FaqItem | null> {
     const row = await prisma.fAQ.findFirst({ where: { ...WHERE_FAQ_LISIBLES, slug } });
     return row ? faqRowToItem(row) : null;
   } catch (err) {
-    if (process.env.NODE_ENV !== "production") {
-      console.warn("[readers.getFaqBySlug] FAQ DB read failed:", err);
-    }
-    return null;
+    // Panne ≠ absent : `null` ferait un 404 + noindex caché. On lève (5xx non caché).
+    console.error("[faq] lecture indisponible", slug, err);
+    throw new LectureBaseIndisponibleError("faq", err);
   }
 }
 

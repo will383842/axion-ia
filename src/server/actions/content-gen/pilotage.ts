@@ -48,6 +48,7 @@ import {
   lireOpportunitesParValeur,
   type OpportunitePageValeur,
 } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
+import { lireEtalonnage } from "@/server/seo-pilotage/lecture-unique/etalonnage-indexation";
 import { lireObjectifs, type VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
@@ -119,29 +120,32 @@ export async function chargerAujourdhui(
 ): Promise<VueAujourdhui> {
   await requireAdmin();
   const maintenant = new Date();
-  const [decisions, indexation, maj, changements, depenses, taches] = await Promise.all([
-    lireDecisions(prisma),
-    chargerIndexationSeo().catch(() => null),
-    chargerMajArticlesAValider().catch(() => null),
-    lireChangementsRecents(prisma, maintenant),
-    lireDepenses(prisma),
-    lireTaches(async () => {
-      const { Queue } = await import("bullmq");
-      const { getBullConnection } = await import("@/server/queue/connection");
-      const connexion = getBullConnection();
-      if (!connexion) throw new Error("file indisponible");
-      const file = new Queue("seo-pilotage", { connection: connexion });
-      try {
-        const [reussis, echoues] = await Promise.all([
-          file.getJobs(["completed"], 0, 199, false),
-          file.getJobs(["failed"], 0, 199, false),
-        ]);
-        return { reussis, echoues };
-      } finally {
-        await file.close().catch(() => undefined);
-      }
-    }),
-  ]);
+  const [decisions, indexation, maj, changements, depenses, taches, etalonnage] = await Promise.all(
+    [
+      lireDecisions(prisma),
+      chargerIndexationSeo().catch(() => null),
+      chargerMajArticlesAValider().catch(() => null),
+      lireChangementsRecents(prisma, maintenant),
+      lireDepenses(prisma),
+      lireTaches(async () => {
+        const { Queue } = await import("bullmq");
+        const { getBullConnection } = await import("@/server/queue/connection");
+        const connexion = getBullConnection();
+        if (!connexion) throw new Error("file indisponible");
+        const file = new Queue("seo-pilotage", { connection: connexion });
+        try {
+          const [reussis, echoues] = await Promise.all([
+            file.getJobs(["completed"], 0, 199, false),
+            file.getJobs(["failed"], 0, 199, false),
+          ]);
+          return { reussis, echoues };
+        } finally {
+          await file.close().catch(() => undefined);
+        }
+      }),
+      lireEtalonnage(prisma, maintenant),
+    ],
+  );
   return construireAujourdhui({
     maintenant: maintenant.toISOString(),
     source,
@@ -151,6 +155,7 @@ export async function chargerAujourdhui(
     taches,
     indexation,
     depenses,
+    etalonnage,
   });
 }
 
