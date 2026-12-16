@@ -122,8 +122,20 @@ describe("noms et e-mails longs", () => {
     expect(e.length).toBeGreaterThanOrEqual(45);
     const r = mettreEmail(e);
     expect(r.lignes.join("")).toBe(e);
-    expect(r.lignes).toHaveLength(2);
-    expect(r.lignes[1]?.startsWith("@")).toBe(true);
+    expect(r.lignes.at(-1)?.startsWith("@")).toBe(true);
+    // Aucune ligne ne dépasse la colonne de 40 mm (≈ 29 signes à 7 pt) : l'e-mail ne passe plus sous le QR.
+    for (const l of r.lignes.filter((x) => !x.startsWith("@")))
+      expect(l.length).toBeLessThanOrEqual(26);
+  });
+  it("identifiant très long : coupé au séparateur le plus proche du milieu, sans rien perdre", () => {
+    const e = "marie-charlotte.de-villeneuve-montmorency@cabinet-conseil-exemple.test";
+    const r = mettreEmail(e);
+    expect(r.lignes).toEqual([
+      "marie-charlotte.de-",
+      "villeneuve-montmorency",
+      "@cabinet-conseil-exemple.test",
+    ]);
+    expect(r.lignes.join("")).toBe(e);
   });
   it("e-mail : 8 pt, puis 7 pt au-delà de 30", () => {
     expect(mettreEmail("a@b.test").taille).toBe(8);

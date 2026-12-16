@@ -1060,7 +1060,7 @@ function ContactS07({ m, fp }: { m: ModeleFiche; fp: number }) {
             fontWeight: GRAS,
             fontSize: 9,
             lineHeight: 1.15,
-            color: m.couleurs.contactTitre,
+            color: C.papier,
             marginTop: mm(1),
             textAlign: "center",
           }}

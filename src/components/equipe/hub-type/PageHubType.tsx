@@ -77,6 +77,7 @@ export function PageHubType({
         reponse={type.phraseHub ?? null}
         majIso={derniereMaj ? derniereMaj.toISOString().slice(0, 10) : null}
         nbCollaborateurs={hub.total}
+        accordsCollaborateurs={hub.fiches.map((f) => f.accord)}
         nbVilles={nbVilles}
         carteDispo={pointsCarte > 0}
         carteHref="#hub-type-carte"

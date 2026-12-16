@@ -4,9 +4,11 @@
  * Pause / reprise de l'information vers un collaborateur (fiche E11). Formulaire natif, rôle
  * administrateur revérifié, motif fermé obligatoire pour la pause. Aucun e-mail au collaborateur.
  */
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { idSchema } from "@/lib/equipe/console/schemas";
+import { prisma } from "@/lib/prisma";
 import { exigerAdministrateur } from "@/server/equipe-garde";
 import { ecrireInformation, estMotifPause } from "@/server/equipe/demandes/reglages";
 
@@ -27,6 +29,16 @@ export async function basculerInformationAction(fd: FormData): Promise<void> {
   } else if (demande === "pause" && estMotifPause(motif)) {
     await ecrireInformation(id, "pause", motif, admin.userId);
     issue = "ok";
+  }
+  if (issue === "ok") {
+    // La fiche publique calcule la promesse des 4 heures au rendu : sans cela, une personne mise en pause
+    // garderait « est prévenue et dispose de 4 heures » jusqu'à la prochaine régénération.
+    try {
+      const m = await prisma.teamMember.findUnique({ where: { id }, select: { slug: true } });
+      if (m?.slug) revalidatePath(`/fr/equipe/${m.slug}`);
+    } catch {
+      // Jamais bloquant : la fiche se régénère d'elle-même (revalidate).
+    }
   }
   redirect(`${fiche}?information=${issue}`);
 }

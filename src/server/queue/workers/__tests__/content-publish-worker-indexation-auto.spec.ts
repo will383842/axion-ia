@@ -180,7 +180,12 @@ describe("content-publish-worker — indexation automatique des articles vérifi
     vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
     reviewFindMock.mockReset();
     articleCreateMock.mockReset();
-    articleCreateMock.mockResolvedValue({ id: "art-1", slug: "titre" });
+    // Le vrai `create` renvoie la ligne écrite : le worker relit `article.indexationTier`.
+    articleCreateMock.mockImplementation(async (a: { data: { indexationTier?: string } }) => ({
+      id: "art-1",
+      slug: "titre",
+      indexationTier: a.data.indexationTier,
+    }));
     enqueueIndexingMock.mockReset();
     enqueueIndexingMock.mockResolvedValue({
       url: "x",
