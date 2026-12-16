@@ -68,11 +68,11 @@ describe("lien de section vers le hub par type", () => {
     expect(html).not.toContain("/fr/equipe/mise-en-relation");
   });
 
-  it("hub indexable du type `apporteur` : le titre « Collaborateurs » y mène", async () => {
+  it("hub indexable du type `apporteur` : le titre, accordé à la fiche (une collaboratrice), y mène", async () => {
     h.hubs = [{ hubSlug: "mise-en-relation", type: { slug: "apporteur" } }];
     const html = await rendre();
     expect(html).toMatch(
-      /<a href="\/fr\/equipe\/mise-en-relation" data-lien-hub-type[^>]*>Collaborateurs<\/a>/,
+      /<a href="\/fr\/equipe\/mise-en-relation" data-lien-hub-type[^>]*>Collaboratrice<\/a>/,
     );
   });
 

@@ -31,7 +31,7 @@ import {
   controlerGroupesV2,
   schemaReponse,
 } from "@/lib/equipe/donnees";
-import { racineSlugPage } from "@/lib/equipe/regles";
+import { racineSlugPage, textesLibresContiennentFamille } from "@/lib/equipe/regles";
 import {
   Abandon,
   PHOTO_QUESTIONNAIRE_MAX_OCTETS,
@@ -216,6 +216,23 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   const prenom = prenomPourLaPage(v.commun.prenom, `${dossier.prenom} ${dossier.nom}`);
   if (!prenom.ok) {
     return refus("prenom", "Indiquez votre prénom seulement, sans votre nom de famille.");
+  }
+  // E3 : aucun texte libre ne porte le nom de famille du dossier (le prénom est contrôlé ci-dessus). Le message
+  // ne cite jamais le nom.
+  const textesLibres = [
+    v.commun.presentation,
+    v.commun.intitule,
+    v.commun.apport,
+    v.commun.presenteeComme,
+    ...Object.values(v.categorie),
+  ];
+  if (
+    textesLibresContiennentFamille(textesLibres, dossier.prenom, `${dossier.prenom} ${dossier.nom}`)
+  ) {
+    return refus(
+      "prenom",
+      "Votre nom de famille ne doit pas figurer dans vos textes : la page se présente à votre prénom seulement.",
+    );
   }
   // Limites par apporteur et anti double clic : après la validation, avant tout effet.
   const parApporteur = await checkRateLimit(`apporteur-page-equipe:id:${dossier.id}`, {

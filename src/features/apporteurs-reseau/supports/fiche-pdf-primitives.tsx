@@ -1840,7 +1840,7 @@ export function Pied({
         height: mm(hauteur + fp),
         backgroundColor: t.pied,
         alignItems: "center",
-        paddingTop: mm(2.4),
+        paddingTop: mm(1.9),
         paddingHorizontal: mm(l < L ? 5 : 0),
       }}
     >
