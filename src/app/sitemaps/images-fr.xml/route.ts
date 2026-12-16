@@ -22,6 +22,7 @@
 // publiée → XML vide valide (sitemap-index ignore proprement).
 
 import { prisma } from "@/lib/prisma";
+import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 
 import {
@@ -114,8 +115,8 @@ async function fetchPublishedImages(): Promise<ImageRow[]> {
       take: MAX_URLS,
     });
   } catch {
-    // P2021 (table absente bootstrap) — fail-soft XML vide
-    return [];
+    // Panne ≠ « aucune image » : 503 côté route.
+    throw new SitemapDbIndisponibleError("images-fr");
   }
 }
 
@@ -154,7 +155,16 @@ ${e.images
 }
 
 export async function GET(): Promise<Response> {
-  const rows = await fetchPublishedImages();
+  let rows: Awaited<ReturnType<typeof fetchPublishedImages>>;
+  try {
+    rows = await fetchPublishedImages();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-images-fr] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
 
   const urlBlocks: string[] = [];
 

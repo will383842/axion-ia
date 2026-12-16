@@ -703,7 +703,9 @@ async function construireSitemap(props: {
       return filterEnIfDisabled(buildGlossarySitemap(editorialFor("glossaire")));
     case "presse":
       // `publishedAt` réel par communiqué côté builder ; défaut ici.
-      return filterEnIfDisabled(await buildPresseSitemap(editorialFor("presse")));
+      return filterEnIfDisabled(
+        await buildPresseSitemap(editorialFor("presse"), props.strict === true),
+      );
     case "implementation":
       return filterEnIfDisabled(buildImplementationSitemap(editorialFor("implementation")));
     case "implantations":
@@ -1501,7 +1503,7 @@ function buildGlossarySitemap(_now: Date): MetadataRoute.Sitemap {
  * canoniques typés `lancement-plateforme-axion-ia-2026` non traduits — la
  * traduction est dans le titre + body, pas l'URL).
  */
-async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
+async function buildPresseSitemap(_now: Date, strict = false): Promise<MetadataRoute.Sitemap> {
   // DB-driven (même source que la page). Slug par locale via la translation
   // correspondante (FR canonique requis, EN miroir si présent + EN activé).
   // try/catch défensif : une table absente / DB down ne doit jamais casser le
@@ -1524,6 +1526,8 @@ async function buildPresseSitemap(_now: Date): Promise<MetadataRoute.Sitemap> {
       },
     });
   } catch {
+    // Mode strict (route runtime) : panne ≠ « aucun communiqué » → 503, pas un plan vide.
+    if (strict) throw new SitemapDbIndisponibleError("presse");
     rows = [];
   }
 

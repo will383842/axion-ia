@@ -9,6 +9,7 @@
 
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
+import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 import {
   getOffreFacets,
   getCityFacets,
@@ -63,8 +64,10 @@ export async function GET(): Promise<Response> {
       getDepartmentFacets(),
     ]);
   } catch (err) {
-    // Fail-soft mais OBSERVABLE (un sitemap vide inaperçu = avis invisibles Google).
+    // Panne ≠ « aucun avis » : 503 + Retry-After + no-store, jamais un plan réduit en 200.
     console.error("[sitemap-avis] échec lecture DB:", err);
+    console.error(`[sitemap-avis] ${new SitemapDbIndisponibleError("avis").message} — réponse 503`);
+    return reponseSitemap503();
   }
 
   const hubLastmod =

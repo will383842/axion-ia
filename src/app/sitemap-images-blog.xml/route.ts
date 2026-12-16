@@ -17,6 +17,7 @@
 // Fail-soft + stub-safe (ADR 0026) : XML vide valide si DB absente / build stub.
 
 import { prisma } from "@/lib/prisma";
+import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 import {
   ARTICLE_PLAN_BLOG_WHERE,
   articleEstAuPlanBlog,
@@ -60,7 +61,8 @@ async function fetchArticles(): Promise<Row[]> {
       take: MAX_URLS,
     });
   } catch {
-    return [];
+    // Panne ≠ « aucune image » : la route répond 503 (jamais un plan vide en 200).
+    throw new SitemapDbIndisponibleError("images-blog");
   }
 }
 
@@ -100,7 +102,16 @@ function absoluteImage(src: string): string {
 }
 
 export async function GET(): Promise<Response> {
-  const rows = await fetchArticles();
+  let rows: Awaited<ReturnType<typeof fetchArticles>>;
+  try {
+    rows = await fetchArticles();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-images-blog] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
   const casMasques = await slugsCasNonConformes();
   const urlBlocks: string[] = [];
 

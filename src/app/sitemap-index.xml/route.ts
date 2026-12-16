@@ -32,6 +32,7 @@ import sitemap, {
   editorialLastmodForSitemapId,
 } from "../sitemap";
 import { SITE_URL } from "@/lib/seo";
+import { SitemapDbIndisponibleError, reponseSitemap503 } from "@/lib/seo/sitemap-erreur";
 import { prisma } from "@/lib/prisma";
 import { listKnowledgeSitemapEntries } from "@/server/exporters/knowledge-sitemap";
 // Gating anti-vide des sitemaps news (fenêtres glissantes 48h / 90j → vides en
@@ -242,6 +243,21 @@ function lastmodForGeneratedId(
   return editorialLastmodForSitemapId(id).toISOString();
 }
 
+/**
+ * Un compteur conditionnel (KB, blog, presse, news, evergreen) qui lève une PANNE de base
+ * ne vaut pas « 0 » : l'omettre ferait disparaître le plan de l'index, et Google le
+ * lirait comme « le plan a disparu ». Tout l'index répond donc 503 + Retry-After + no-store.
+ * (« 0 » réussi = vide voulu = plan non listé ; build stub = 200.)
+ */
+function reponse503Index(err: SitemapDbIndisponibleError): Response {
+  console.error(`[sitemap-index] ${err.message} — réponse 503`);
+  const r = reponseSitemap503();
+  return new Response(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></sitemapindex>\n`,
+    { status: r.status, headers: r.headers },
+  );
+}
+
 export async function GET(): Promise<Response> {
   const sitemaps = await generateSitemaps();
   const lastmods = await getDifferentiatedLastmod();
@@ -259,6 +275,8 @@ export async function GET(): Promise<Response> {
   // `sitemap-knowledge.xml` → cohérence index↔route garantie. Stub-safe
   // (`listKnowledgeSitemapEntries()` => [] au build stub → non listé ; recompté
   // au runtime via ISR/revalidate).
+  // P-sitemap-4 : une PANNE de base (SitemapDbIndisponibleError) répond 503 no-store ;
+  // seule une erreur autre que la panne tombe en « 0 ».
   // Durcissement 2026-07-03 — le sitemap-index NE DOIT JAMAIS 500 (c'est l'entrée
   // que Google lit à chaque crawl). Le fail-soft de `knowledge-sitemap.ts` couvre
   // P2021/P1001/P1012/ECONNREFUSED, mais PAS un `PrismaClientInitializationError`
@@ -268,8 +286,11 @@ export async function GET(): Promise<Response> {
   // l'index quand même (il réapparaît au prochain render réussi via ISR).
   let kbEmittableCount = 0;
   try {
-    kbEmittableCount = (await listKnowledgeSitemapEntries(buildExcludeSlugsByType())).length;
-  } catch {
+    kbEmittableCount = (
+      await listKnowledgeSitemapEntries(buildExcludeSlugsByType(), { strict: true })
+    ).length;
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     kbEmittableCount = 0;
   }
 
@@ -279,8 +300,9 @@ export async function GET(): Promise<Response> {
   // Fail-soft : un hoquet DB ne doit JAMAIS 500 l'index (entrée lue à chaque crawl).
   let blogEmittableCount = 0;
   try {
-    blogEmittableCount = (await sitemap({ id: Promise.resolve("blog") })).length;
-  } catch {
+    blogEmittableCount = (await sitemap({ id: Promise.resolve("blog"), strict: true })).length;
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     blogEmittableCount = 0;
   }
 
@@ -293,8 +315,9 @@ export async function GET(): Promise<Response> {
   // dès qu'un communiqué est publié. Fail-soft (jamais 500 l'index).
   let presseEmittableCount = 0;
   try {
-    presseEmittableCount = (await sitemap({ id: Promise.resolve("presse") })).length;
-  } catch {
+    presseEmittableCount = (await sitemap({ id: Promise.resolve("presse"), strict: true })).length;
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     presseEmittableCount = 0;
   }
 
@@ -305,13 +328,15 @@ export async function GET(): Promise<Response> {
   let newsEmittableCount = 0;
   try {
     newsEmittableCount = (await listRecentNewsEntries()).length;
-  } catch {
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     newsEmittableCount = 0;
   }
   let evergreenEmittableCount = 0;
   try {
     evergreenEmittableCount = (await listEvergreenNewsEntries()).length;
-  } catch {
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) return reponse503Index(err);
     evergreenEmittableCount = 0;
   }
 
