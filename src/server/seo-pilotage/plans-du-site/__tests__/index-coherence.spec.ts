@@ -301,3 +301,38 @@ describe("lastmod honnêtes (P-sitemap-3)", () => {
     );
   });
 });
+
+describe("tâche : mémoire des dates d'un plan illisible un jour", () => {
+  const indexDate = (d: string) =>
+    `<sitemapindex><sitemap><loc>https://exemple.test/a.xml</loc><lastmod>${d}</lastmod></sitemap></sitemapindex>`;
+  const contenu = `<urlset><url><loc>https://exemple.test/p</loc><lastmod>2026-12-01T00:00:00Z</lastmod></url></urlset>`;
+  it("plan lu, puis en 503, puis relu : la mémoire de la veille est gardée", async () => {
+    const m = monde({
+      "/sitemap-index.xml": { statut: 200, xml: indexDate("2026-12-16T08:00:00Z") },
+      "/a.xml": { statut: 200, xml: contenu },
+    });
+    await tachePlansDuSiteIndex({ ...m, env: ENV, base: "https://exemple.test" });
+    const j2 = monde(
+      {
+        "/sitemap-index.xml": { statut: 200, xml: indexDate("2026-12-17T08:00:00Z") },
+        "/a.xml": { statut: 503, xml: "" },
+      },
+      "2026-12-17",
+    );
+    await tachePlansDuSiteIndex({
+      ...m,
+      fetchImpl: j2.fetchImpl,
+      maintenant: j2.maintenant,
+      env: ENV,
+      base: "https://exemple.test",
+    });
+    const etat = (
+      m.prisma as unknown as {
+        contentGenConfig: { upsert: { mock: { calls: Array<[{ update: { value: unknown } }]> } } };
+      }
+    ).contentGenConfig.upsert.mock.calls[1]![0].update.value as {
+      lastmods: Record<string, { lastmodIndex: string | null }>;
+    };
+    expect(etat.lastmods["/a.xml"]?.lastmodIndex).toBe("2026-12-16T08:00:00.000Z");
+  });
+});

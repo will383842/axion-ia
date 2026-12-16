@@ -172,7 +172,13 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
   // P-sitemap-3 : dates honnêtes, plan par plan (un plan illisible n'a pas de constat : un doute se tait).
   const maintenant = (deps.maintenant ?? (() => new Date()))();
   const datesIndex = lastmodsDeLIndex(index.corps);
+  // Un plan listé mais illisible aujourd'hui garde sa mémoire de la veille (sinon il repartirait de zéro et
+  // un plan lu un jour sur deux ne serait jamais comparé).
   const lastmods: Record<string, MemoireLastmod> = {};
+  for (const chemin of chemins) {
+    const avant = precedent?.lastmods?.[chemin];
+    if (avant && !corpsPlans.has(chemin)) lastmods[chemin] = avant;
+  }
   const constatsDates: Array<{ chemin: string; motif: string; libelle: string }> = [];
   for (const [chemin, corps] of corpsPlans) {
     const e = evaluerLastmod({
@@ -216,10 +222,12 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
     }
   }
 
+  // Copie JSON pure : les types `readonly` de l'état ne sont pas des `InputJsonValue` pour Prisma.
+  const valeur = JSON.parse(JSON.stringify({ leJour: jour, plans: chemins, lastmods })) as object;
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_CONFIG_PLANS_INDEX },
-    create: { key: CLE_CONFIG_PLANS_INDEX, value: { leJour: jour, plans: chemins, lastmods } },
-    update: { value: { leJour: jour, plans: chemins, lastmods } },
+    create: { key: CLE_CONFIG_PLANS_INDEX, value: valeur },
+    update: { value: valeur },
   });
   return {
     issue: "fait",
