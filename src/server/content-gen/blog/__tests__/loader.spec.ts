@@ -1,4 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { segmentForArticleType } from "@/server/content-gen/links/related-articles";
+import { lienSansPrefixeLangue } from "@/lib/content/liens-internes";
 
 vi.mock("@/lib/knowledge/readers", () => ({
   findArticleBySlug: vi.fn(),
@@ -445,14 +447,43 @@ describe("liens internes — préfixe de langue (V1-6)", () => {
 });
 
 describe("liens internes — pages sans lien /blog/ nu (V1-6)", () => {
-  it.each([
+  const PAGES = [
     "src/app/[locale]/connaissances/[slug]/page.tsx",
     "src/app/[locale]/guides/[slug]/page.tsx",
-  ])("%s n'émet aucun href commençant par /blog/", async (fichier) => {
-    const { readFileSync } = await import("node:fs");
-    const { resolve } = await import("node:path");
-    const source = readFileSync(resolve(process.cwd(), fichier), "utf8");
-    expect(source).not.toMatch(/href:\s*`\/blog\//);
-    expect(source).toMatch(/href:\s*`\/fr\/blog\//);
+  ];
+
+  // Les pages passent un href SANS préfixe (`/blog/<slug>`) à `ArticleCard`, dont le `Link`
+  // next-intl ajoute `/fr`. Ce href est construit par `segmentForArticleType` : on teste la
+  // sortie réelle de cette fonction, puis le chemin complet jusqu'à l'URL rendue.
+  const hrefDePage = (type: Parameters<typeof segmentForArticleType>[0] | null, slug: string) =>
+    `/${segmentForArticleType(type ?? "blog")}/${slug}`;
+  const urlRendue = (href: string, locale = "fr") => `/${locale}${lienSansPrefixeLangue(href)}`;
+
+  it.each(PAGES)(
+    "%s : aucun href /blog/ nu en dur, aucun /fr doublé, passe par la fonction",
+    async (fichier) => {
+      const { readFileSync } = await import("node:fs");
+      const { resolve } = await import("node:path");
+      const source = readFileSync(resolve(process.cwd(), fichier), "utf8");
+      expect(source).not.toMatch(/href:\s*`\/blog\//);
+      expect(source).not.toMatch(/\/fr\/fr\//);
+      expect(source).toMatch(/href:\s*`\/\$\{segmentForArticleType\(/);
+    },
+  );
+
+  it.each(["blog", "guides", "news", null] as const)(
+    "chaque page produit un lien rendu /fr/<segment>/<slug> (type %s), sans /fr doublé",
+    (type) => {
+      const segment = type === "news" ? "actualites" : type === "guides" ? "guides" : "blog";
+      const href = hrefDePage(type, "mon-article");
+      expect(href).toBe(`/${segment}/mon-article`);
+      expect(urlRendue(href)).toBe(`/fr/${segment}/mon-article`);
+      expect(urlRendue(href)).not.toMatch(/\/fr\/fr\//);
+    },
+  );
+
+  it("un href déjà préfixé n'est jamais doublé au rendu", () => {
+    expect(urlRendue("/fr/blog/mon-article")).toBe("/fr/blog/mon-article");
+    expect(urlRendue("/fr/fr/blog/mon-article")).toBe("/fr/blog/mon-article");
   });
 });
