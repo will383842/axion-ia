@@ -34,6 +34,7 @@ async function lireFiche(redis: RedisLecture | undefined): Promise<FicheMensuell
 import { CLE_TENDANCES_INDEXATION } from "../ecran/tendances-indexation";
 import { CLE_CONFIG_HOTE } from "../hote/tache";
 import { CLE_CONFIG_SONDES } from "../sondes/tache";
+import { lireRum } from "../sources-site/rum";
 import { CLE_EXPLORATION } from "../exploration/tache";
 import { CLE_CONFIG_CITABILITE } from "../citabilite/tache";
 import { lireObjectifs } from "../lecture-unique/objectifs";
@@ -80,6 +81,8 @@ export interface Dossier {
   ameliorations: unknown;
   /** Lot 29 : sondes hors API (CrUX, Safe Browsing, HTTPS, vidéo). */
   sondes: unknown;
+  /** P-technique-7 : Web Vitals réels (p75 LCP, INP, CLS) par gabarit, lus dans l'instantané du worker. */
+  rum: unknown;
   exploration: unknown;
   hote: unknown;
   /** Lot 29 : aucun relevé de liens n'est encore stocké (la tâche `liens` ne rend qu'un compte-rendu). */
@@ -158,6 +161,7 @@ export async function construireDossier(
     sitemaps: "indisponible",
     ameliorations: "indisponible",
     sondes: "indisponible",
+    rum: "indisponible",
     exploration: "indisponible",
     hote: "indisponible",
     liens: "indisponible",
@@ -181,6 +185,7 @@ export async function construireDossier(
     sitemaps,
     ameliorations,
     sondes,
+    rum,
     exploration,
     hote,
     geo,
@@ -325,6 +330,11 @@ export async function construireDossier(
       };
     }),
     lire(() => lireConfig(prisma, CLE_CONFIG_SONDES).then(assainir)),
+    lire(async () => {
+      const r = lireRum(await lireConfig(prisma, "web_vitals_p75"));
+      if (r.statut === "indisponible") throw new Error(r.raison);
+      return assainir(r);
+    }),
     lire(() => lireConfig(prisma, CLE_EXPLORATION).then(assainir)),
     lire(() => lireConfig(prisma, CLE_CONFIG_HOTE).then(assainir)),
     (async () => {
@@ -472,6 +482,7 @@ export async function construireDossier(
     sitemaps,
     ameliorations,
     sondes,
+    rum,
     exploration,
     hote,
     geo,
@@ -495,6 +506,7 @@ export async function construireDossier(
         "sitemaps",
         "ameliorations",
         "sondes",
+        "rum",
         "exploration",
         "hote",
         "liens",
