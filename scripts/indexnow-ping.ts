@@ -15,13 +15,13 @@ export {};
 //   - Si `INDEXNOW_KEY` ou `NEXT_PUBLIC_SITE_URL` non définis → no-op exit 0.
 //     C'est attendu en dev / preview Vercel / CI sans secret.
 //   - Sinon → POST des seules URLs stratégiques (villes et galerie : voir ci-dessous).
-//   - Errors non-fatales (log warn + exit 0 — un build ne doit pas échouer
-//     parce qu'IndexNow est down).
+//   - Échec total (ni IndexNow ni l'API Bing directe) : code de sortie 1, le job post-déploiement
+//     devient rouge. Une clé absente reste un no-op exit 0.
 //
 // 🔴 2026-12-07 : les villes et la galerie ne sont PLUS soumises ici (ce ping part à chaque mise
 // en ligne). `daily-indexnow-resubmit.ts` les signale une fois par `lastmod`, sous plafond.
 
-import { submitToIndexNow } from "../src/lib/indexnow";
+import { signalerAuxMoteurs } from "../src/lib/indexnow";
 import { STRATEGIC_PATHS } from "../src/lib/seo/indexnow-chemins";
 
 async function main(): Promise<void> {
@@ -66,8 +66,18 @@ async function main(): Promise<void> {
   // Cascade d'endpoints (SSOT `src/lib/indexnow.ts`) : `api.indexnow.org`
   // renvoie 403 `UserForbiddedToAccessSite` pour ce domaine — problème back-end
   // Microsoft, pas un défaut de notre clé (cf. le commentaire du SSOT).
-  const result = await submitToIndexNow(host, key, urlList);
-  if (result.accepted) {
+  //
+  // M11 : l'API Bing directe part AUSSI, quoi que dise IndexNow (Yandex qui accepte ne prouve rien
+  // pour Bing), et le job devient ROUGE quand aucune des deux portes n'a pris les URLs : avant,
+  // `|| true` et `exit 0` rendaient l'échec invisible.
+  const rapport = await signalerAuxMoteurs(host, key, urlList, "indexnow-ping", {
+    bing: "toujours",
+    timeoutMs: 15_000,
+  });
+  const result = rapport.indexnow;
+  const bing = rapport.bing;
+  const bingOk = bing != null && bing.configured && bing.failed === 0 && bing.submitted > 0;
+  if (result?.accepted) {
     console.log(`[indexnow-ping] OK — ${urlList.length} URLs acceptées par ${result.accepted}.`);
     // Un endpoint a beau accepter, si l'agrégateur refuse c'est que Bing ne
     // reçoit rien : on le dit, sinon le run reste vert et l'anomalie invisible.
@@ -75,11 +85,21 @@ async function main(): Promise<void> {
     if (refus.length > 0) {
       warn(`endpoint(s) en échec malgré le succès global — ${refus.join(" | ")}`);
     }
+  }
+  if (bingOk) {
+    console.log(`[indexnow-ping] OK — ${bing.submitted} URLs acceptées par l'API Bing directe.`);
   } else {
-    // ⚠️ On n'échoue PAS le déploiement pour une indisponibilité tierce, mais on
-    // laisse une annotation VISIBLE dans le résumé du run. Le `|| true` du
-    // workflow rendait ce cas totalement muet auparavant.
-    warn(`AUCUN endpoint n'a accepté les ${urlList.length} URLs — ${result.attempts.join(" | ")}`);
+    warn(
+      bing?.configured
+        ? "API Bing directe : soumission en échec ou incomplète."
+        : "API Bing directe non configurée (BING_WMT_API_KEY absente) : Bing n'est pas notifié.",
+    );
+  }
+  if (!result?.accepted && !bingOk) {
+    console.error(
+      `[indexnow-ping] AUCUNE porte n'a pris les ${urlList.length} URLs — ${(result?.attempts ?? []).join(" | ")}`,
+    );
+    process.exitCode = 1;
   }
 }
 

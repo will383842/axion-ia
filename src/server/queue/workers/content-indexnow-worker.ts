@@ -121,7 +121,9 @@ async function processJob(job: Job<IndexNowJobPayload>): Promise<void> {
       validUrls,
       "content-indexnow",
       {
-        bing: "repli",
+        // M11 : « toujours ». Microsoft répond 403 à IndexNow et Yandex accepte : en « repli »,
+        // Bing direct n'était jamais appelé.
+        bing: "toujours",
         timeoutMs: 20_000,
       },
     );

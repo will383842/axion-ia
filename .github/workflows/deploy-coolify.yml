@@ -1372,9 +1372,9 @@ jobs:
   # `INDEXNOW_KEY` (secret Coolify scope RUN) est ABSENT → le ping no-op (exit 0)
   # → les ~1776 villes indexables n'étaient JAMAIS soumises à IndexNow
   # (Bing/Yandex/Seznam/Naver). Ce job ré-exécute le ping APRÈS le deploy, avec la
-  # clé injectée, contre la prod live. Best-effort : `if: always()`-friendly via
-  # `|| true`, ne bloque jamais le verdict pipeline (la soumission moteur est une
-  # optimisation, pas un critère de santé du deploy).
+  # clé injectée, contre la prod live. Le job rougit si NI IndexNow NI l'API Bing
+  # directe n'ont accepté (audit M11) ; aucun autre job n'en dépend, le déploiement
+  # n'est pas touché.
   indexnow:
     name: IndexNow ping (post-deploy)
     needs: deploy
@@ -1418,9 +1418,9 @@ jobs:
             echo "::warning::INDEXNOW_KEY secret absent — ping IndexNow skip (no-op)."
             exit 0
           fi
-          # Le script gère lui-même l'absence de clé (no-op exit 0) et n'échoue pas
-          # le pipeline ; `|| true` en ceinture-bretelles.
-          pnpm exec tsx scripts/indexnow-ping.ts || true
+          # Le script gère lui-même l'absence de clé (no-op exit 0). Il sort en 1 quand NI IndexNow
+          # NI l'API Bing directe n'ont pris les URLs : le job rougit (rien d'autre n'en dépend).
+          pnpm exec tsx scripts/indexnow-ping.ts
 
   # ───────────────────────────────────────────────────────────────────────
   # Cache warmer post-deploy — Audit indexation 2026-06-20, ÉTENDU 2026-06-23.
