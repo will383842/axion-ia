@@ -18,8 +18,12 @@
 
 import * as fs from "fs";
 import * as path from "path";
+import { fileURLToPath } from "url";
 import { PrismaClient } from "../../generated/client";
 import type { PrismaClient as PrismaClientType } from "../../generated/client";
+
+// L'équivalent CommonJS du dossier courant n'existe pas en ESM.
+const DOSSIER = path.dirname(fileURLToPath(import.meta.url));
 
 interface CityRaw {
   slug: string;
@@ -42,12 +46,12 @@ function getPopulationTier(pop: number): number {
 }
 
 function hasEconomicDataFile(slug: string): boolean {
-  const filePath = path.resolve(__dirname, "../../../src/data/villes/economic-data", `${slug}.ts`);
+  const filePath = path.resolve(DOSSIER, "../../../src/data/villes/economic-data", `${slug}.ts`);
   return fs.existsSync(filePath);
 }
 
 export async function seedCities(prisma: PrismaClientType): Promise<number> {
-  const jsonPath = path.resolve(__dirname, "cities-france-5000plus.json");
+  const jsonPath = path.resolve(DOSSIER, "cities-france-5000plus.json");
   if (!fs.existsSync(jsonPath)) {
     console.warn("[seed-cities] cities-france-5000plus.json introuvable — skip");
     return 0;
@@ -106,7 +110,8 @@ export async function seedCities(prisma: PrismaClientType): Promise<number> {
 }
 
 // CLI standalone
-if (require.main === module) {
+// `require.main` n'existe pas en ESM (« require is not defined » au lancement) : on compare l'URL du module au fichier lancé.
+if (process.argv[1] != null && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/"))) {
   const prisma = new PrismaClient();
 
   seedCities(prisma as unknown as PrismaClientType)

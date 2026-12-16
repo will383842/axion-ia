@@ -105,10 +105,11 @@ const ALLOWED_ATTR = [
  */
 export function sanitizeContentGenHtml(html: string): string {
   if (typeof html !== "string") return "";
-  // Un H1 dans le corps est retiré AVEC son texte : le titre de la page est déjà rendu en H1,
-  // et DOMPurify ne retirerait que la balise (le texte resterait, doublon du titre).
-  const sansH1 = html.replace(/<h1\b[^>]*>[\s\S]*?<\/h1\s*>/gi, "");
-  const sanitized = DOMPurify.sanitize(sansH1, {
+  // La balise H1 tombe (FORBID_TAGS) mais son texte est gardé : au rendu, un H1 déjà publié ou saisi
+  // en admin ne doit pas perdre son contenu. Le retrait AVEC texte se fait à la génération,
+  // par `sanitizeContentGenHtmlSansH1` (réconciliation des lots 2 et 4 : le correctif B11 de lot2
+  // avait retiré cette ligne, la fusion avec le P8 de lot4 l'avait rétablie).
+  const sanitized = DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
     // Forbidden tags/attrs explicite (défense en profondeur — DOMPurify gère

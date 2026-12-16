@@ -16,6 +16,8 @@ describe("liste des générations — en-tête à 390 px", () => {
   );
   it("le <details> et son résumé sont bornés à la largeur disponible", () => {
     expect(tsx).toMatch(/<details className="max-w-full min-w-0">/);
-    expect(tsx).toMatch(/admin-button-ghost-danger max-w-full[^"]*whitespace-normal/);
+    expect(tsx).toMatch(/admin-button-ghost admin-button-ghost-danger cursor-pointer/);
+    const css = readFileSync(join(process.cwd(), "src/app/admin.css"), "utf8");
+    expect(css).toMatch(/\.admin-button-ghost-danger\s*\{[^}]*white-space:\s*normal/);
   });
 });

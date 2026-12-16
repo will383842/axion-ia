@@ -1335,6 +1335,10 @@
 .admin-button-ghost-danger {
   color: var(--color-admin-destructive);
   border-color: color-mix(in srgb, var(--color-admin-destructive) 35%, transparent);
+  /* Libellé long (« Supprimer définitivement N jobs… ») : revient à la ligne au lieu de dépasser
+     l'écran à 390 px. */
+  max-width: 100%;
+  white-space: normal;
 }
 .admin-button-ghost-danger:hover:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--color-admin-destructive-soft);

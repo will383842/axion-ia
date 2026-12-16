@@ -252,7 +252,7 @@ export async function JobsListV2({
                 rôle super_admin requis). */}
             {deletableCount > 0 ? (
               <details className="max-w-full min-w-0">
-                <summary className="admin-button-ghost admin-button-ghost-danger max-w-full cursor-pointer list-none whitespace-normal">
+                <summary className="admin-button-ghost admin-button-ghost-danger cursor-pointer list-none">
                   Supprimer définitivement {deletableCount} job{deletableCount > 1 ? "s" : ""} en
                   échec/quarantaine…
                 </summary>

@@ -73,7 +73,8 @@ export async function seedCountries(client: PrismaClient): Promise<number> {
 }
 
 // Standalone execution (pnpm tsx prisma/seeds/image-bank/seed-countries.ts)
-if (require.main === module) {
+// `require.main` n'existe pas en ESM (« require is not defined » au lancement) : on compare l'URL du module au fichier lancé.
+if (process.argv[1] != null && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/"))) {
   const prisma = new PrismaClient();
   seedCountries(prisma as unknown as PrismaClient)
     .then((count) => {
