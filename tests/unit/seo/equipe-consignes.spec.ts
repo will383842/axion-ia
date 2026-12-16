@@ -9,6 +9,7 @@
  * - aucune consigne ne contient le nom de la ville du siège ;
  * - les exigences du dirigeant sont écrites noir sur blanc dans CONSIGNE.md et GARDE-FOUS.md.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -177,6 +178,17 @@ describe("équipe SEO/GEO : contenu non fiable (P-autonomie-4)", () => {
     const interdits = (champs.disallowedTools ?? "").split(",").map((o) => o.trim());
     for (const o of ["Bash", "Edit", "Write", "Agent", "WebFetch"]) expect(interdits).toContain(o);
     expect(lire(".claude/agents/seo-extracteur.md")).toContain("extraction-non-fiable/v1");
+  });
+
+  it("chaque rôle seo-*.md est suivi par git (aucun n'est avalé par .gitignore)", () => {
+    // Le rôle R13 a d'abord été livré ignoré par `.claude/*` : présent sur la machine de son auteur,
+    // absent du dépôt. Les noms de ROLES doivent donc passer la règle d'ignorance du dépôt.
+    for (const nom of Object.keys(ROLES)) {
+      const r = spawnSync("git", ["check-ignore", "-q", "--no-index", `.claude/agents/${nom}.md`], {
+        cwd: racine,
+      });
+      expect(r.status, `${nom}.md est ignoré par .gitignore`).toBe(1);
+    }
   });
 
   it("GARDE-FOUS.md garde la section « Contenu non fiable »", () => {
