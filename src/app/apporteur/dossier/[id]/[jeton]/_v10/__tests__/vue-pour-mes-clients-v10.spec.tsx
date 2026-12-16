@@ -43,7 +43,7 @@ const rendre = async (p: Partial<Parameters<typeof VuePourMesClientsV10>[0]> = {
 
 describe("E-08 : les fiches", () => {
   it("la fiche Journée IA est en tête, avec « Imprimer » vers le PDF existant et l'avis", async () => {
-    const html = await rendre();
+    const html = await rendre({ afficheJourneeIa: true });
     const t = texte(html);
     expect(html.indexOf("data-fiche-vedette")).toBeGreaterThan(-1);
     expect(html.indexOf("data-fiche-vedette")).toBeLessThan(html.indexOf("data-carte-support"));
@@ -141,7 +141,11 @@ describe("E-10 : la carte de visite", () => {
     const html = await rendre();
     const images = [...html.matchAll(/<img[^>]*>/g)].map((m) => m[0]);
     expect(images.length).toBeGreaterThan(0);
-    for (const i of images) expect(i).toMatch(/src="data:image\/svg\+xml;base64,/);
+    // Le QR en `data:` ; le logo de la marque (fichier SVG du site, ajouté par main) n'est pas une photo.
+    for (const i of images)
+      expect(i).toMatch(
+        /src="(data:image\/svg\+xml;base64,|\/images\/axion-ia-logo-vectoriel-couleur\.svg")/,
+      );
     expect(html).not.toMatch(/<img[^>]*(?:photo|\.jpe?g|\.png|\.webp)/i);
   });
 

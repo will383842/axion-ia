@@ -1,7 +1,7 @@
 import { urlCarte } from "@/features/apporteurs-reseau/carte-code";
 import { modeleCarte, type IdentiteCarte } from "@/features/apporteurs-reseau/carte-visite";
 import type { ContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
-import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { LienInerte } from "../../_vues/LienInerte";
@@ -15,8 +15,8 @@ export interface DonneesCarte {
   readonly identite: IdentiteCarte;
   readonly code: string;
   readonly contexteCarte: ContexteCarte;
-  /** « f » ou « m » : celui de la page si elle tranche, sinon le choix de la personne (`?accord=`). */
-  readonly accord: "f" | "m";
+  /** Le choix explicite de la personne (`?accord=`), « f » ou « m » ; null si elle n'a pas choisi. */
+  readonly accord: "f" | "m" | null;
 }
 
 const BOUTON =
@@ -37,15 +37,19 @@ export async function CarteDeVisite({
   q: string;
 }): Promise<React.JSX.Element> {
   const { accord, contexteCarte } = carte;
+  const apparence = apparenceCarte(contexteCarte, accord);
   const modele = modeleCarte(carte.identite, {
-    palette: clePalette(contexteCarte.pageEnLigne, contexteCarte.palette),
-    accord,
+    palette: apparence.cle,
+    accord: apparence.accord,
     pageEnLigne: contexteCarte.pageEnLigne,
     urlQr: urlCarte(carte.code),
   });
   const qr = await qrEnDonnees(modele.urlQr);
   const pdf = (format: string): string | null =>
-    lienDocument(ctx, `/supports/carte/pdf?format=${format}&accord=${accord}&dl=1`);
+    lienDocument(
+      ctx,
+      `/supports/carte/pdf?format=${format}${apparence.connu ? `&accord=${apparence.accord}` : ""}&dl=1`,
+    );
   const boutons = [
     ["recto", T.carte.recto_pdf],
     ["verso", T.carte.verso_pdf],

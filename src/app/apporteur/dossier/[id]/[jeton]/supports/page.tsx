@@ -103,10 +103,11 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
                   identite: identiteCarteDe(dossier),
                   code,
                   contexteCarte,
-                  accord: contexteCarte.accordPage === "n" ? choisi : contexteCarte.accordPage,
+                  accord: choisi,
                 }
               : null,
           kitReseaux: kitReseauxActif(),
+          afficheJourneeIa: await afficheJourneeIaActive(),
         }),
       );
     const carte =

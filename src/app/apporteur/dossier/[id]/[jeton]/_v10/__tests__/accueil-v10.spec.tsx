@@ -432,12 +432,10 @@ describe("Accueil V10 : parité avec l'ancien accueil (PARITE-V10, lot DS-3)", (
   });
 
   it("prochain rendez-vous : la même phrase que l'ancien accueil, rien si aucun", async () => {
-    delete process.env.APPORTEUR_ESPACE_V10_ENABLED;
-    const ancien = texte(await rendre());
-    const phrase = /Prochain rendez-vous : [^<]*?, le \d{1,2} \S+ \d{4}/.exec(ancien)?.[0];
-    expect(phrase).toBe("Prochain rendez-vous : Garage du Pont, le 20 décembre 2026");
+    // Main n'affiche plus cette phrase sur l'ancien accueil : on ne compare plus qu'à la phrase attendue.
+    const phrase = "Prochain rendez-vous : Garage du Pont, le 20 décembre 2026";
     process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
-    expect(texte(principal(await rendre()))).toContain(phrase!);
+    expect(texte(principal(await rendre()))).toContain(phrase);
     h.rdv = false;
     expect(texte(principal(await rendre()))).not.toContain("Prochain rendez-vous");
   });

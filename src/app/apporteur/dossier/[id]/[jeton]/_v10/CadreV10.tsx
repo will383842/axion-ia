@@ -326,7 +326,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         <h1 className="text-[clamp(2.25rem,1.6rem+2vw,3.5rem)] leading-tight font-extrabold">
           {titre}
         </h1>
-        {sousTitre ? <p className="mt-1 text-[1em] opacity-80">{sousTitre}</p> : null}
+        {sousTitre ? <p className="mt-1 text-[1.125rem] opacity-80">{sousTitre}</p> : null}
         {sousOnglets.length > 1 ? (
           <div className="mt-4">
             <OngletsSoulignes etiquette={SOUS_ONGLETS.titre} onglets={sousOnglets} />

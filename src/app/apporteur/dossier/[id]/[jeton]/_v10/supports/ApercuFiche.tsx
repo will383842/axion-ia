@@ -8,10 +8,6 @@ const FAMILLES: Record<SupportCatalogue["categorie"], { vif: string; doux: strin
     vif: "var(--color-pep-mandarine-deep)",
     doux: "var(--color-pep-mandarine-soft)",
   },
-  "Événements et challenges": {
-    vif: "var(--color-pep-framboise)",
-    doux: "var(--color-pep-framboise-soft)",
-  },
   "Pour moi": { vif: "var(--color-pep-or)", doux: "var(--color-pep-or-soft)" },
 };
 

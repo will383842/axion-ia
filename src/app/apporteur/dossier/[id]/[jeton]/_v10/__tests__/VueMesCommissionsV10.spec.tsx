@@ -254,6 +254,7 @@ describe("états", () => {
           etat: "a_l_etude",
           reserveeJusquAu: null,
           jusquAu: null,
+          joursRestants: null,
           valideeLe: null,
           commissions: [],
         },

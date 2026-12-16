@@ -3,6 +3,7 @@
 // seulement : S11 et S17 n'y sont jamais), les liens PDF sont ceux de l'ancienne vue. Lecture seule en console.
 
 import {
+  CLE_AFFICHE_JOURNEE_IA,
   fichesAffichables,
   fichesCorrespondantes,
 } from "@/features/apporteurs-reseau/supports/catalogue";
@@ -26,6 +27,8 @@ export interface PropsVuePourMesClientsV10 {
   readonly carte: DonneesCarte | null;
   /** « Mon kit réseaux » (la PR 3403) : un lien de plus, absent si son interrupteur est éteint. */
   readonly kitReseaux?: boolean;
+  /** L'affiche « Journée IA » : comme l'ancienne vue, absente tant que son interrupteur est éteint. */
+  readonly afficheJourneeIa?: boolean;
 }
 
 const LIEN_ANCRE =
@@ -36,11 +39,14 @@ export async function VuePourMesClientsV10({
   q,
   carte,
   kitReseaux = false,
+  afficheJourneeIa = false,
 }: PropsVuePourMesClientsV10): Promise<React.JSX.Element> {
   const recherche = q.trim();
-  const clientes = fichesAffichables().filter((f) => f.audience === "client");
+  const clientes = fichesAffichables().filter(
+    (f) => f.audience === "client" && (f.cle !== CLE_AFFICHE_JOURNEE_IA || afficheJourneeIa),
+  );
   const trouvees = fichesCorrespondantes(clientes, recherche);
-  const vedette = trouvees.find((f) => f.cle === "journee-ia") ?? null;
+  const vedette = trouvees.find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA) ?? null;
   const autres = trouvees.filter((f) => f !== vedette);
   const sansResultat = recherche !== "" && trouvees.length === 0;
   // Appelée comme une fonction : un composant asynchrone imbriqué ne se rend pas en HTML statique.
