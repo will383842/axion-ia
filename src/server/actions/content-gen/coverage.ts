@@ -494,10 +494,15 @@ export async function launchCampaign(id: string): Promise<void> {
       const queue = getContentGenQueue();
       if (queue) {
         try {
-          await queue.removeRepeatable(`campaign-${id}-recurring`, {
-            pattern: campaign.recurringSchedule,
-            tz: "Europe/Paris",
-          });
+          await queue.removeRepeatable(
+            `campaign-${id}-recurring`,
+            {
+              pattern: campaign.recurringSchedule,
+              tz: "Europe/Paris",
+            },
+            // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+            `campaign-${id}-recurring`,
+          );
         } catch (err) {
           console.warn(
             `[launchCampaign] failed to remove legacy repeatable for campaign ${id}:`,
@@ -580,10 +585,15 @@ export async function pauseCampaign(id: string): Promise<void> {
     const queue = getContentGenQueue();
     if (queue) {
       try {
-        await queue.removeRepeatable(`campaign-${id}-recurring`, {
-          pattern: campaignBeforePause.recurringSchedule,
-          tz: "Europe/Paris",
-        });
+        await queue.removeRepeatable(
+          `campaign-${id}-recurring`,
+          {
+            pattern: campaignBeforePause.recurringSchedule,
+            tz: "Europe/Paris",
+          },
+          // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+          `campaign-${id}-recurring`,
+        );
       } catch (err) {
         console.warn(`[pauseCampaign] failed to remove repeatable job for campaign ${id}:`, err);
       }
@@ -1044,10 +1054,15 @@ export async function deleteCampaignPermanently(
     const queue = getContentGenQueue();
     if (queue) {
       try {
-        await queue.removeRepeatable(`campaign-${id}-recurring`, {
-          pattern: campaign.recurringSchedule,
-          tz: "Europe/Paris",
-        });
+        await queue.removeRepeatable(
+          `campaign-${id}-recurring`,
+          {
+            pattern: campaign.recurringSchedule,
+            tz: "Europe/Paris",
+          },
+          // Le répétable a été posé avec ce jobId : sans lui, rien n'est retiré.
+          `campaign-${id}-recurring`,
+        );
       } catch (err) {
         console.warn(`[deleteCampaignPermanently] removeRepeatable failed for ${id}:`, err);
       }
