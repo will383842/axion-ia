@@ -152,12 +152,26 @@ describe("helpers", () => {
 });
 
 describe("image d'un autre site", () => {
-  it("Unsplash : motifs notés, aucune barrière (publication non bloquée)", async () => {
+  it("Unsplash : image hors charte, barrière bloquante (relecture) — charte v3.4", async () => {
     const r = await controlerImageHero({
       image: "https://images.unsplash.com/photo-1?w=1080",
       origine: ORIGINE,
     });
     expect(r.motifs).toContain("hote-non-autorise");
-    expect(barriereImageHero(r)).toBeNull();
+    expect(r.motifs).toContain("hors-charte");
+    const barriere = barriereImageHero(r);
+    expect(barriere?.code).toBe("image-hero");
+    expect(barriere?.libelle).toContain("hors charte");
+  });
+
+  it("l'illustration de rubrique du site est dans la charte (4:3 et 1:1 aussi)", async () => {
+    for (const chemin of ["/api/og/article/audit", "/api/og/article/audit/4x3"]) {
+      const r = await controlerImageHero({
+        image: chemin,
+        origine: ORIGINE,
+        lire: lecture({ octets: await png(1200, 675) }),
+      });
+      expect(r.motifs).not.toContain("hors-charte");
+    }
   });
 });
