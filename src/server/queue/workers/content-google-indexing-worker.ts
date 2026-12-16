@@ -54,10 +54,11 @@ async function processJob(job: Job<GoogleIndexingJobPayload>): Promise<void> {
     return;
   }
 
-  const ok = await indexingPublishUrl(url, type);
-  // Compteur du jour (quota Google 200/j) : chaque appel réellement passé à l'API compte.
-  await incrementerQuotaGoogle();
-  if (ok) {
+  const resultat = await indexingPublishUrl(url, type);
+  // Compteur du jour (quota Google 200/j) : seul un appel réellement passé à l'API compte
+  // (accepté ou refusé par elle) ; « non appelé » (OAuth en échec, identifiants absents) ne compte pas.
+  if (resultat !== "non-appele") await incrementerQuotaGoogle();
+  if (resultat === "accepte") {
     console.log(`[google-indexing] published ${url} type=${type}`);
   } else {
     // indexingPublishUrl log déjà le détail — pas de retry car payload

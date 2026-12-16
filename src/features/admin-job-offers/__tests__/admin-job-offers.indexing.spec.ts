@@ -77,7 +77,12 @@ import { upsertJobOfferAction } from "../actions";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 
-function formulaire(o: { status: string; slug: string; tier: string }): FormData {
+function formulaire(o: {
+  status: string;
+  slug: string;
+  tier: string;
+  validThrough?: string;
+}): FormData {
   const f = new FormData();
   f.set("id", ID);
   f.set("slug", o.slug);
@@ -88,6 +93,7 @@ function formulaire(o: { status: string; slug: string; tier: string }): FormData
   f.set("summaryFr", "Un résumé assez long.");
   f.set("bodyFr_html", "<p>Corps</p>");
   f.set("bodyFr_text", "Corps");
+  if (o.validThrough) f.set("validThrough", o.validThrough);
   return f;
 }
 const etat: Avant = {
@@ -127,6 +133,28 @@ describe("upsert : URL_DELETED vers Google", () => {
       formulaire({ status: "published", slug: "monteur-video-2", tier: "tier_1_indexable" }),
     );
     expect(evenements()).toEqual(["delete:monteur-video", "publish:monteur-video-2"]);
+  });
+
+  it("offre publiée indexable puis repassée en brouillon → delete", async () => {
+    await upsertJobOfferAction(
+      { ok: false, error: "" },
+      formulaire({ status: "draft", slug: "monteur-video", tier: "tier_1_indexable" }),
+    );
+    expect(evenements()).toEqual(["delete:monteur-video"]);
+  });
+
+  it("validThrough passé posé par le formulaire sur une offre indexable → delete, jamais publish", async () => {
+    const hier = new Date(Date.now() - 24 * 3_600_000).toISOString().slice(0, 10);
+    await upsertJobOfferAction(
+      { ok: false, error: "" },
+      formulaire({
+        status: "published",
+        slug: "monteur-video",
+        tier: "tier_1_indexable",
+        validThrough: hier,
+      }),
+    );
+    expect(evenements()).toEqual(["delete:monteur-video"]);
   });
 
   it("offre non publiée avant (brouillon) → aucun delete", async () => {

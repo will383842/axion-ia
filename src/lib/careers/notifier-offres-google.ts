@@ -74,13 +74,17 @@ export async function notifierOffresGoogle(opts: {
   ) => Promise<void>;
   /** Notifications déjà parties aujourd'hui (compteur Redis) : le quota de 200/jour est partagé. */
   readonly dejaEnvoyees?: number;
+  /** Tâche quotidienne du worker : retraits seulement, aucune URL_UPDATED. */
+  readonly retraitsSeulement?: boolean;
   readonly now?: Date;
 }): Promise<RapportNotification> {
   const now = opts.now ?? new Date();
   const place = Math.max(0, QUOTA_JOURNALIER - (opts.dejaEnvoyees ?? 0));
   // URL_DELETED d'abord : un retrait vaut plus qu'un rafraîchissement ; un seul quota pour les deux.
   const urlsSupprimees = urlsOffresExpireesDepuis(opts.offres, now).slice(0, place);
-  const urls = urlsOffresAnnoncees(opts.offres, now).slice(0, place - urlsSupprimees.length);
+  const urls = opts.retraitsSeulement
+    ? []
+    : urlsOffresAnnoncees(opts.offres, now).slice(0, place - urlsSupprimees.length);
   if (!opts.appliquer) {
     return { urls, urlsSupprimees, envoyees: 0, appliquer: false, raison: "essai-a-blanc" };
   }

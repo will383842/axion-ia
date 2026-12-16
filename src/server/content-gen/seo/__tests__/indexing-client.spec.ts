@@ -30,7 +30,7 @@ describe("indexing-client", () => {
     process.env["GSC_OAUTH_CLIENT_SECRET"] = "secret";
     const { indexingPublishUrl, isIndexingApiReady } = await import("../indexing-client");
     expect(isIndexingApiReady()).toBe(false);
-    expect(await indexingPublishUrl("https://axion-ia.com/x", "URL_UPDATED")).toBe(false);
+    expect(await indexingPublishUrl("https://axion-ia.com/x", "URL_UPDATED")).toBe("non-appele");
   });
 
   it("publie correctement avec OAuth refresh + Bearer", async () => {
@@ -53,7 +53,7 @@ describe("indexing-client", () => {
 
     const { indexingPublishUrl } = await import("../indexing-client");
     const ok = await indexingPublishUrl("https://axion-ia.com/fr/actualites/test", "URL_UPDATED");
-    expect(ok).toBe(true);
+    expect(ok).toBe("accepte");
 
     // OAuth call
     expect(fetchMock).toHaveBeenNthCalledWith(
@@ -116,7 +116,9 @@ describe("indexing-client", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const { indexingPublishUrl } = await import("../indexing-client");
-    expect(await indexingPublishUrl("https://axion-ia.com/x", "URL_UPDATED")).toBe(false);
+    // Rafraîchissement OAuth en échec : l'API Indexing n'est jamais appelée (un seul fetch, celui du jeton).
+    expect(await indexingPublishUrl("https://axion-ia.com/x", "URL_UPDATED")).toBe("non-appele");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("retourne false si Indexing publish 403/4xx (graceful)", async () => {
@@ -138,7 +140,7 @@ describe("indexing-client", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const { indexingPublishUrl } = await import("../indexing-client");
-    expect(await indexingPublishUrl("https://axion-ia.com/x", "URL_UPDATED")).toBe(false);
+    expect(await indexingPublishUrl("https://axion-ia.com/x", "URL_UPDATED")).toBe("refuse");
   });
 
   it("isIndexingApiReady() true ssi 3 credentials présents", async () => {

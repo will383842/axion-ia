@@ -22,6 +22,7 @@ import {
   PATTERN_SEO_COHERENCE_PLAN,
   PATTERN_SEO_BATTEMENT,
   PATTERN_SEO_INSPECTION_HORS_LISTE,
+  PATTERN_SEO_OFFRES_GOOGLE,
   PATTERN_SEO_INVENTAIRE,
   PATTERN_SEO_PROPOSITIONS_MAJ,
   PATTERN_SEO_LIENS,
@@ -2140,6 +2141,8 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_INSPECTION_HORS_LISTE,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // Retraits d'offres expirées vers Google : à la FIN (un ancien worker ignore le nom). Éteinte par `GOOGLE_INDEXING_API_ENABLED`.
+      { tache: "offres-google", pattern: PATTERN_SEO_OFFRES_GOOGLE, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

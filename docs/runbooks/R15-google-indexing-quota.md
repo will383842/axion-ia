@@ -19,6 +19,7 @@
 - Indexing API activée sur le projet Google Cloud.
 - Compteur du jour : clé Redis `google-indexing:quota:<jour Pacifique>`, incrémentée par le worker ; affichée dans la console (Pilotage SEO, onglet Google, bloc « Indexation ») : « envoyées aujourd'hui / 200, interrupteur allumé|éteint ».
 - Envois : URL_UPDATED (publication) et URL_DELETED (archivage, tier abaissé, offre dépubliée, changement d'adresse, offre expirée depuis moins de 48 h). `scripts/seo/notifier-offres-google.ts` envoie les retraits avant les mises à jour, avec un quota commun de 200/jour.
+- **Retraits quotidiens automatiques** : la tâche `offres-google` du worker `seo-pilotage` (tous les jours, 08 h 12 à Paris ; suivie par le battement, cadence 24 h) envoie URL_DELETED pour les offres dont `validThrough` est dépassé depuis moins de 48 h. Elle ne fait QUE les retraits ; les URL_UPDATED restent au script, à la main. Éteinte sans `GOOGLE_INDEXING_API_ENABLED=true` (et `CONTENT_PILOTAGE_SEO`) ; saute si le compteur Redis est illisible ou si le quota du jour est consommé. Le compteur ne compte que les appels réellement passés à l'API (acceptés ou refusés par elle) : un rafraîchissement OAuth en échec ne consomme rien.
 
 ## Étapes V1.5+
 
