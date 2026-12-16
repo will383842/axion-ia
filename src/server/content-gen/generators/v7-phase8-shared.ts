@@ -70,6 +70,7 @@ import {
   buildLocalAnchorBlock,
   villeEconomicToAnchorFacts,
 } from "@/server/content-gen/local/local-anchor";
+import { inscrireCoutOriginality } from "@/server/content-gen/lib/couts-tiers";
 
 const ORIGINALITY_SCAN_TIMEOUT_MS = 5_000;
 const ORIGINALITY_MIN_BODY_CHARS = 100;
@@ -532,6 +533,8 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
         ),
       ]);
       originalityCostUsd = scan.costUsd;
+      // Constat 5 — scan Originality.ai payant : inscrit au registre (fail-soft).
+      await inscrireCoutOriginality({ costUsd: scan.costUsd, fallback: scan.fallback });
       const gate = passesOriginalityGate(scan);
       originalityPassed = gate.passed;
       originalityReason = gate.reason;
