@@ -36,6 +36,9 @@ import {
   lireIaGenerative,
   type IaGenerative,
 } from "@/server/seo-pilotage/lecture-unique/ia-generative";
+  lirePagesTemoins,
+  type PagesTemoinsLues,
+} from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import {
   lireCalendrierGoogle,
   type CalendrierGoogle,
@@ -206,4 +209,10 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
 export async function chargerProspectsObjectifs(): Promise<ProspectsObjectifs | null> {
   await requireAdmin();
   return lireProspectsObjectifs(prisma, new Date());
+}
+
+/** Onglet « Santé » (G6) : pages témoins relevées à la dernière mise en ligne. `null` = illisible. Lecture seule. */
+export async function chargerPagesTemoins(): Promise<PagesTemoinsLues | null> {
+  await requireAdmin();
+  return lirePagesTemoins(prisma, new Date());
 }
