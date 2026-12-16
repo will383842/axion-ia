@@ -99,6 +99,9 @@ export async function traiterVerrou(req: Request, d: DepsRoute): Promise<NextRes
   if (b?.["run_id"] !== undefined && texteBorne(b["run_id"], 40) === null)
     return json({ erreur: "corps invalide : run_id" }, 400);
   const detenteur = texteBorne(b?.["run_id"], 40) ?? undefined;
+  // Forme `{passage, type}` : run_id obligatoire (seul le détenteur conclut, jeton comparé).
+  if (formePassage && detenteur === undefined)
+    return json({ erreur: "corps invalide : run_id requis pour {passage, type}" }, 400);
   // L6 : les cumuls ne sont rendus QUE pour `"depense_v": 1` (valeur exacte), que seul le workflow
   // de L7 enverra. L'ancien workflow ne reçoit pas `cumul_mois_usd` et échoue donc toujours FERMÉ.
   // Lus AVANT de poser le verrou : table absente ⇒ 503, aucun verrou posé, aucune dépense.
