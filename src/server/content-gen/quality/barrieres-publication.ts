@@ -71,7 +71,8 @@ export type CodeBarriere =
   | "fact-check-claude"
   | "journee-ia"
   | "equipe-editoriale"
-  | "lisibilite-v2";
+  | "lisibilite-v2"
+  | "image-hero";
 
 export interface BarriereRelecture {
   readonly code: CodeBarriere;

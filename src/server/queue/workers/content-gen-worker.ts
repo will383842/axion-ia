@@ -62,6 +62,12 @@ import {
   observerTutoiement,
 } from "@/server/content-gen/quality/barrieres-publication";
 import {
+  barriereImageHero,
+  controlerImageHero,
+  controleImageHeroActif,
+} from "@/server/content-gen/quality/controle-image-hero";
+import { SITE_URL } from "@/lib/site-url";
+import {
   decisionFidelite,
   modeControleFidelite,
 } from "@/server/content-gen/fact-check/fidelite-branchement";
@@ -1530,6 +1536,21 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
       ancreVille: Boolean(dbJob.anchorVilleSlug),
     });
     barrieresRelecture.push(...barrieresEquipe);
+
+    // Lot 6 (16/12/2026) — contrôle RÉEL de la hero et de l'og:image : existence, type, dimensions,
+    // poids. Une anomalie envoie en relecture avec le motif (libellé + détail de la barrière, donc
+    // journal et file de relecture) ; jamais de refus. Seulement quand une hero était attendue
+    // (mot-clé de recherche d'image), jamais sur les contenus déjà en ligne.
+    if (controleImageHeroActif() && (hero || (!heroFromRss && heroKeyword))) {
+      try {
+        const barriereImage = barriereImageHero(
+          await controlerImageHero({ image: hero?.url ?? null, origine: SITE_URL }),
+        );
+        if (barriereImage) barrieresRelecture.push(barriereImage);
+      } catch (e) {
+        console.warn("[content-gen] contrôle image hero ignoré :", e);
+      }
+    }
 
     // Vague 3 (11/11/2026) — contrôle de FIDÉLITÉ aux fiches (`CONTENT_FIDELITY_CHECK`, ÉTEINT
     // par défaut ; « dry-run » = journal seul). Actif : envoie en RELECTURE, jamais de
