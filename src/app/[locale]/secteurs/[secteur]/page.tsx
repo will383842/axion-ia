@@ -1,3 +1,4 @@
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 import { dateRoute } from "@/lib/seo/fraicheur";
 import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
@@ -456,7 +457,7 @@ export default async function SecteurPilier({ params }: Props) {
                   <div className="mt-4 text-center">
                     <p className="text-fg text-lg font-semibold">{FOUNDER.displayName}</p>
                     <p className="text-fg-muted text-sm">
-                      {isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn}
+                      {marqueInsecable(isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn)}
                     </p>
                   </div>
                 </div>
