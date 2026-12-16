@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { lireDepensesGenerateurDepuisUsd } from "../../seo-pilotage/lecture-unique/depenses";
 import { debutJourParis } from "../plan-365/plan-365";
 
 /**
@@ -65,12 +66,5 @@ export async function verifierPlafondJour(
  * `jobId` appartient à `content_gen_jobs` (même filtre que `seo-pilotage/alertes/tache.ts`).
  */
 export async function depenseDuJourParisUsd(maintenant: Date = new Date()): Promise<number> {
-  const depuis = debutJourParis(maintenant);
-  const rows = await prisma.$queryRaw<
-    Array<{ total: number | string | null }>
-  >`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS total
-      FROM cost_ledger
-      WHERE "timestamp" >= ${depuis}
-        AND "jobId" IN (SELECT id FROM content_gen_jobs)`;
-  return Number(rows[0]?.total ?? 0);
+  return lireDepensesGenerateurDepuisUsd(prisma, debutJourParis(maintenant));
 }
