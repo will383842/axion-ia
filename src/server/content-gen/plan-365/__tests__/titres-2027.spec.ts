@@ -29,14 +29,14 @@ describe("liste prioritaire 2027 — données", () => {
     expect(csv).not.toMatch(/axion-plans-prive/);
   });
 
-  it("264 sujets, identifiants uniques et disjoints du plan 365, tous prioritaires", () => {
-    expect(TITRES_2027_PRIORITE).toHaveLength(264);
+  it("202 sujets, identifiants uniques et disjoints du plan 365, tous prioritaires", () => {
+    expect(TITRES_2027_PRIORITE).toHaveLength(202);
     const ids = TITRES_2027_PRIORITE.map((s) => s.id);
-    expect(new Set(ids).size).toBe(264);
+    expect(new Set(ids).size).toBe(202);
     const plan = new Set(PLAN_365.map((s) => s.id));
     for (const id of ids) expect(plan.has(id), id).toBe(false);
     expect(TITRES_2027_PRIORITE.every((s) => s.prioritaire === true)).toBe(true);
-    expect(PLAN_COMPLET).toHaveLength(365 + 264);
+    expect(PLAN_COMPLET).toHaveLength(365 + 202);
   });
 
   it("aucun titre de la liste ne double ni ne cannibalise un titre du plan 365 ou de la liste", () => {

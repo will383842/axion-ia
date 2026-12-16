@@ -940,7 +940,11 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   try {
     // Ce que la reprise a déjà pris (allowedNow - globalRoom) est retiré de la place du plan.
     const placePlan365 = Math.max(0, allowedPlan365 - (allowedNow - globalRoom));
-    const r = await tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_COMPLET, placePlan365);
+    const r = await tickPlan365(
+      creerPortsPlan365(getContentGenQueue()),
+      PLAN_COMPLET,
+      placePlan365,
+    );
     globalRoom = Math.max(0, globalRoom - r.placesConsommees);
     if (r.issue !== "eteint") {
       console.log(`[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}`);
