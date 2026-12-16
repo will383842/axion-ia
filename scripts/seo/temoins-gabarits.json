@@ -1,0 +1,25 @@
+{
+  "commentaire": "Pages témoins de la garde O3 : chemins du site seulement, 1 à 3 par gabarit. `depuis` + `motif` = première (ou dernière) adresse de la page `depuis` dont le chemin satisfait `motif`.",
+  "temoins": [
+    { "gabarit": "accueil", "chemin": "/fr" },
+    { "gabarit": "a-propos", "chemin": "/fr/a-propos" },
+    { "gabarit": "faq", "chemin": "/fr/faq" },
+    { "gabarit": "tarifs", "chemin": "/fr/tarifs" },
+    { "gabarit": "carrieres", "chemin": "/fr/carrieres" },
+    {
+      "gabarit": "offre-premiere",
+      "depuis": "/fr/carrieres",
+      "motif": "^/fr/carrieres/[^/]+$",
+      "rang": "premier"
+    },
+    {
+      "gabarit": "offre-derniere",
+      "depuis": "/fr/carrieres",
+      "motif": "^/fr/carrieres/[^/]+$",
+      "rang": "dernier"
+    },
+    { "gabarit": "implantations", "chemin": "/fr/implantations" },
+    { "gabarit": "galerie", "chemin": "/fr/galerie" },
+    { "gabarit": "blog", "chemin": "/fr/blog" }
+  ]
+}
