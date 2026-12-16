@@ -14,7 +14,7 @@ import { Link } from "@/i18n/navigation";
 import { avecMarque } from "./marque";
 import { anneesDeMetier } from "./RepereCollaborateur";
 import { nomDepartement } from "@/lib/equipe/departements";
-import { phraseMessageArrive } from "@/lib/equipe/phrase-message-arrive";
+import { phraseAccroche } from "@/lib/equipe/promesse-reponse";
 
 /** « 27 novembre 2026 » : jour civil à Paris (une mise à jour à 00 h 30 heure de Paris est du jour même). */
 export function dateLisible(iso: string): string {
@@ -38,6 +38,7 @@ export function HeroCollaborateur({
   filAriane = false,
   contact,
   hub,
+  promesse = false,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -47,6 +48,8 @@ export function HeroCollaborateur({
   filAriane?: boolean;
   /** Hub du type, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane + lien vers le hub. */
   hub?: { href: string; libelle: string };
+  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  promesse?: boolean;
 }) {
   // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
   // fiches gardent le rendu historique.
@@ -183,10 +186,8 @@ export function HeroCollaborateur({
                 </svg>
                 <span>
                   <span>
-                    {phraseMessageArrive(fiche.nom, fiche.accord)} Vous recevez aussitôt un e-mail
-                    d&apos;
-                    <span className="nw">Axion-IA.com</span> pour réserver une visio si vous le
-                    souhaitez.
+                    {phraseAccroche(fiche.nom, fiche.accord, promesse)} Vous pouvez aussi réserver
+                    une visio.
                   </span>
                 </span>
               </p>
