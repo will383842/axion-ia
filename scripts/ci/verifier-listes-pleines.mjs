@@ -8,7 +8,7 @@
  * Usage : node scripts/ci/verifier-listes-pleines.mjs
  * Env   : SITE (défaut https://axion-ia.com), REVALIDATE_SECRET (requis pour réparer),
  *         CLOUDFLARE_API_TOKEN + CLOUDFLARE_ZONE_ID (purge de l'edge après réparation),
- *         GITHUB_SHA (attendre que la bonne version soit servie), TENTATIVES, PAUSE_MS.
+ *         GITHUB_SHA (attendre que la bonne version soit servie), TENTATIVES, PAUSE_MS, ATTENTE_ESSAIS (× 10 s).
  * Aucun secret ni corps de réponse n'est écrit dans les journaux.
  */
 import { pathToFileURL } from "node:url";
@@ -133,13 +133,14 @@ export async function verifierListesPleines({
   sha = "",
   cf = null,
   tentatives = 4,
+  essaisAttente = 30,
   pauseMs = 20_000,
   fetchImpl = fetch,
   pause = (ms) => new Promise((r) => setTimeout(r, ms)),
   log = console.log,
 } = {}) {
   if (sha) {
-    const servie = await attendreVersion({ site, sha, fetchImpl, pause });
+    const servie = await attendreVersion({ site, sha, fetchImpl, pause, essais: essaisAttente });
     if (!servie)
       log(
         "::warning::nouvelle version non vue dans l'en-tête x-axion-build-sha, contrôle tenté quand même",
@@ -178,7 +179,8 @@ async function main() {
       process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ZONE_ID
         ? { token: process.env.CLOUDFLARE_API_TOKEN, zone: process.env.CLOUDFLARE_ZONE_ID }
         : null,
-    tentatives: Number(process.env.TENTATIVES) || 4,
+    essaisAttente: Number(process.env.ATTENTE_ESSAIS) || 18,
+    tentatives: Number(process.env.TENTATIVES) || 3,
     pauseMs: Number(process.env.PAUSE_MS) || 20_000,
   });
   if (r.ok) {

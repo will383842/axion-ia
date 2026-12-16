@@ -1618,8 +1618,17 @@ jobs:
       # elles le restent (annotation ::error::). Ce job n'est pas dans `needs` de `notify` :
       # l'échec rougit `warm` sans toucher au verdict de la mise en ligne.
       # Ce job n'a pas de checkout : le script est lu au commit déployé (dépôt public).
+      # `continue-on-error` + `timeout-minutes: 8` : un échec ici ne saute plus les étapes
+      # suivantes (hubs villes, préchauffage, contrôle services × villes) ; il est rendu par
+      # la DERNIÈRE étape du job (« Échec si listes vides »). L'attente de version du script
+      # (ATTENTE_ESSAIS × 10 s) est bornée pour tenir dans les 8 minutes.
       - name: Contrôler que les listes portent des fiches (anti-coquille vide)
+        id: listes
+        continue-on-error: true
+        timeout-minutes: 8
         env:
+          ATTENTE_ESSAIS: "18"
+          TENTATIVES: "3"
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
         run: |
@@ -1890,6 +1899,13 @@ jobs:
             -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
             --data "${payload}") || true
           echo "Alerte Telegram : HTTP ${acode:-000}"
+
+      # DERNIÈRE étape du job : rend rouge `warm` si les listes sont restées vides, après
+      # que toutes les autres étapes ont tourné. Ne pas placer d'étape après celle-ci
+      # (verrouillé par tests/unit/ci/verifier-listes-pleines.spec.ts).
+      - name: Echec si listes vides
+        if: ${{ !cancelled() && steps.listes.outcome == 'failure' }}
+        run: exit 1
 
   # ══════════════════════════════════════════════════════════════════════════
   # notify — annonce Telegram du résultat du déploiement (2026-07-29)

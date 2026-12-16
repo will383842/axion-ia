@@ -117,11 +117,21 @@ describe("verifierListesPleines", () => {
 
 describe("deploy-coolify.yml", () => {
   const wf = readFileSync(path.join(process.cwd(), ".github/workflows/deploy-coolify.yml"), "utf8");
-  it("lance le contrôle dans le job warm, sans masquer l'échec", () => {
+  it("lance le contrôle dans le job warm, sans sauter les étapes suivantes, et rend l'échec en dernière étape", () => {
     const i = wf.indexOf("Contrôler que les listes portent des fiches");
     expect(i).toBeGreaterThan(wf.indexOf("  warm:"));
     const etape = wf.slice(i, wf.indexOf("# ── Hubs villes pré-rendus"));
     expect(etape).toContain("node /tmp/verifier-listes-pleines.mjs");
-    expect(etape).not.toContain("continue-on-error");
+    expect(etape).toContain("id: listes");
+    expect(etape).toContain("continue-on-error: true");
+    expect(etape).toContain("timeout-minutes: 8");
+    const debutWarm = wf.indexOf("\n  warm:");
+    const finWarm = wf.indexOf("\n  notify:");
+    const warm = wf.slice(debutWarm, finWarm);
+    const derniere = warm.lastIndexOf("      - name: ");
+    const bloc = warm.slice(derniere);
+    expect(bloc).toContain("name: Echec si listes vides");
+    expect(bloc).toContain("if: ${{ !cancelled() && steps.listes.outcome == 'failure' }}");
+    expect(bloc).toContain("run: exit 1");
   });
 });
