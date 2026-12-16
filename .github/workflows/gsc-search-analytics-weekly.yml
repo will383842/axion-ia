@@ -104,9 +104,9 @@ jobs:
           fi
           node scripts/perf/export-gsc-search-analytics.mjs
 
-      # Suivi galerie (G6) : totaux seulement (le depot est public, les journaux
-      # aussi) — ni requete de recherche ni URL. Lecture seule, fail-soft.
-      - name: Suivi galerie (totaux)
+      # Suivi galerie (G6) : le depot est public, les journaux et résumés aussi. Rien de
+      # chiffré n'en sort : seulement « réussie » ou « échouée ». Lecture seule, fail-soft.
+      - name: Suivi galerie (verdict seul)
         env:
           GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
           GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
@@ -114,12 +114,9 @@ jobs:
           GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
         run: |
           set -uo pipefail
-          node scripts/perf/suivi-gsc-galerie.mjs | tee galerie-gsc-resume.md
-          if [ "${{ inputs.dry_run }}" != "true" ]; then
-            cat galerie-gsc-resume.md >> "$GITHUB_STEP_SUMMARY"
-          fi
+          node scripts/perf/suivi-gsc-galerie.mjs --sans-totaux
 
-      # Aucun artefact pour le suivi galerie : ses totaux sont déjà dans le résumé.
+      # Aucun artefact ni résumé pour le suivi galerie : le verdict est au journal.
 
       - name: Chiffrer (dépôt public, rien ne sort en clair)
         id: chiffrer

@@ -7,22 +7,37 @@
  * dit pas « rien ne fuit » ; il dit « aucun des motifs connus n'est présent ». La relecture
  * humaine d'un workflow qui touche à des données reste nécessaire.
  *
+ * CE QUI N'EST PAS CONTRÔLÉ (à relire à la main) : un script externe (`node x.mjs`, `./x.sh`) dont
+ * le CONTENU imprime une donnée ou un montant (seul son nom et ses arguments sont lus) ; un
+ * montant ou une donnée construits à l'exécution (concaténation, variable calculée, API) ; un
+ * fichier sensible renommé avant d'être publié ; une variable qui désigne le résumé après un
+ * `eval`, un `source`, une substitution de commande ou une écriture dans `GITHUB_ENV` pour une
+ * étape suivante ; un fichier désigné par une variable, ou au nom neutre, qui reçoit une donnée
+ * sensible ou un secret avant d'être publié ou encodé ; un `core.summary` qui lit un nom bâti
+ * à l'exécution ; une action tierce (`uses:`) qui publie ou affiche ; un secret transformé dans
+ * un script externe, une action ou un conteneur ; un artefact dont le contenu change entre
+ * l'écriture et l'envoi. Le test lit des lignes, il n'exécute rien.
+ *
  * Le dépôt est PUBLIC : les journaux, les résumés d'étape et les artefacts d'un run y sont lisibles
  * par tout le monde. Ce test lit tous les fichiers de `.github/workflows` (texte, sans analyseur
  * YAML : aucune dépendance ajoutée) et refuse cinq choses :
  *
- *  1. `GITHUB_STEP_SUMMARY` ou `upload-artifact` alimenté par un fichier GSC / Bing / prospects
- *     non chiffré. « Chiffré » se juge sur l'EXTENSION du chemin (`.enc`, `.gpg`, `.age`), jamais
+ *  1. `GITHUB_STEP_SUMMARY` (redirection, tube, groupe, ici-document, `exec >>`, variable qui
+ *     le désigne, `core.summary`) ou `upload-artifact` alimenté par un fichier GSC / Bing /
+ *     prospects non chiffré ; un artefact dont le chemin est `.` ou un dossier entier (hors
+ *     garde), ou un fichier de données `.csv` / `.json` non chiffré. « Chiffré » se juge sur l'EXTENSION du chemin (`.enc`, `.gpg`, `.age`), jamais
  *     sur le titre d'une étape ni sur un commentaire. Un DOSSIER n'est accepté que si une étape
  *     antérieure du même job vérifie, en échouant, que tout son contenu est en `*.enc`/`*.gpg`/`*.age` ;
  *  2. le déclencheur `pull_request_target` ;
  *  3. `workflow_run` sans filtre `branches` ;
- *  4. un montant en dollars écrit en clair ;
- *  5. une transformation d'un secret dans un `run` (base64, cut, sous-chaîne, etc.), qui contourne
- *     le masquage des journaux, ou `toJSON(secrets)`.
+ *  4. un montant en dollars ou en euros écrit en clair ;
+ *  5. une transformation d'un secret dans un `run` (base64, cut, tr, sous-chaîne, etc.), y compris
+ *     écrit dans un fichier puis encodé, qui contourne le masquage des journaux, ou `toJSON(secrets)`.
+ *     Seuls `tr -cd 'A-Za-z0-9._-'` et `tr -d '\r'` sont tolérés.
  *
  * Les exceptions sont NOMMÉES (un fichier, une règle), DATÉES, SANS JOKER, et liées à un nombre de
- * constats attendu (et, si possible, à une étape). Un constat de plus, ou de moins, fait échouer
+ * constats attendu, à une étape et/ou à un EXTRAIT de la ligne (pour un artefact : son nom et son
+ * chemin), de sorte qu'un autre artefact de la même étape ne passe pas sous le même numéro. Un constat de plus, ou de moins, fait échouer
  * le test. Leur texte reste neutre : il ne décrit pas ce qui est visible.
  * Chaque règle a son cas rouge : un workflow factice, en mémoire.
  */
@@ -38,7 +53,7 @@ type Regle =
   | "fuite-resume-ou-artefact"
   | "pull-request-target"
   | "workflow-run-sans-branches"
-  | "montant-en-dollars"
+  | "montant-en-clair"
   | "secret-transforme";
 
 interface Constat {
@@ -54,6 +69,8 @@ interface Exception {
   readonly regle: Regle;
   /** Si présent, seuls les constats de cette étape sont couverts. */
   readonly etape?: string;
+  /** Si présent, seuls les constats dont l'extrait contient ce texte sont couverts. */
+  readonly extrait?: string;
   /** Nombre EXACT de constats couverts : ni plus, ni moins. */
   readonly attendus: number;
   readonly depuis: string; // AAAA-MM-JJ
@@ -66,44 +83,102 @@ interface Exception {
  * raison neutre.
  */
 export const EXCEPTIONS: readonly Exception[] = [
-  {
-    fichier: "galerie-reecriture.yml",
+  // Chaque ligne = un artefact précis (nom + chemin dans `extrait`) : un autre artefact de la même
+  // étape, ou le même sous un autre nom, n'est pas couvert.
+  ...[
+    [
+      "galerie-reecriture.yml",
+      "name=galerie-g9-11-propositions",
+      "Écart connu, repris par la session galerie.",
+    ],
+    [
+      "galerie-reecriture.yml",
+      "name=galerie-g9-11-sauvegarde",
+      "Écart connu, repris par la session galerie.",
+    ],
+    [
+      "galerie-reecriture.yml",
+      "name=galerie-g9-11-journal",
+      "Écart connu, repris par la session galerie.",
+    ],
+    [
+      "galerie-reecriture.yml",
+      "name=galerie-g9-11-verification",
+      "Écart connu, repris par la session galerie.",
+    ],
+    [
+      "galerie-textes-images.yml",
+      "name=galerie-textes-images-avant",
+      "Écart connu, repris par la session galerie.",
+    ],
+    [
+      "galerie-textes-images.yml",
+      "name=galerie-textes-images-inventaire-avant",
+      "Écart connu, repris par la session galerie.",
+    ],
+    [
+      "galerie-textes-images.yml",
+      "name=galerie-textes-images-rapport",
+      "Écart connu, repris par la session galerie.",
+    ],
+    [
+      "ci.yml",
+      "name=ombre-liste-",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+    [
+      "ci.yml",
+      "name=a11y-console-mesure-",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+    [
+      "essai-modele-tiers.yml",
+      "name=essai-${{ inputs.fournisseur }}",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+    [
+      "essai-modele-tiers.yml",
+      "name=correctif-valide-",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+    [
+      "essai-modele-tiers.yml",
+      "name=relecture-seule-",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+    [
+      "mesure-poids-routes.yml",
+      "name=poids-routes path=avant.json",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+    [
+      "nightly.yml",
+      "name=zap-baseline-report",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+    [
+      "retrait-prix-residuels.yml",
+      "name=retrait-prix-residuels-copie",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+    [
+      "retrait-prix-residuels.yml",
+      "name=retrait-prix-residuels-${{ inputs.mode }}",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+    [
+      "seo-controle-metadonnees.yml",
+      "name=controle-metadonnees ",
+      "Constat du durcissement du 2026-12-16, à relire par la session du fichier.",
+    ],
+  ].map(([fichier, extrait, raison]): Exception => ({
+    fichier: fichier as string,
     regle: "fuite-resume-ou-artefact",
-    attendus: 5,
-    depuis: "2026-12-16",
-    raison: "Écart connu, repris par la session galerie.",
-  },
-  {
-    fichier: "galerie-textes-images.yml",
-    regle: "fuite-resume-ou-artefact",
-    attendus: 3,
-    depuis: "2026-12-16",
-    raison: "Écart connu, repris par la session galerie.",
-  },
-  {
-    fichier: "gsc-search-analytics-weekly.yml",
-    regle: "fuite-resume-ou-artefact",
-    etape: "Suivi galerie (totaux)",
+    extrait: extrait as string,
     attendus: 1,
     depuis: "2026-12-16",
-    raison: "Écart connu, à faire relire par la session GSC.",
-  },
-  {
-    fichier: "calendly-jeton-vers-coolify.yml",
-    regle: "secret-transforme",
-    etape: "Valider les secrets",
-    attendus: 1,
-    depuis: "2026-12-16",
-    raison: "Écart connu, à lever une fois l'étape de diagnostic close.",
-  },
-  {
-    fichier: "coolify-cles-anthropic.yml",
-    regle: "secret-transforme",
-    etape: "Tester les clés du worker et aligner (jamais une valeur dans le journal)",
-    attendus: 1,
-    depuis: "2026-12-16",
-    raison: "Écart connu, à lever à la prochaine reprise du workflow.",
-  },
+    raison: raison as string,
+  })),
 ];
 
 const RE_SENSIBLE = /(?:\bgsc\b|gsc[-_]|[-_/]gsc|\bbing\b|bing[-_]|[-_/]bing|prospect|\bgalerie-)/i;
@@ -380,11 +455,73 @@ function nomEtape(bloc: L[]): string {
   return nettoyerChemin(m?.[1] ?? "");
 }
 
+const RE_DONNEES = /\.(?:csv|tsv|json|jsonl|ndjson|xlsx?|parquet)$/i;
+/** `.`, `*`, `**`, `./`, l'espace de travail : tout le dossier du run. */
+const RE_RACINE =
+  /^(?:\.\/?|\.\/\*{1,2}|\*{1,2}|\$\{\{\s*github\.workspace\s*\}\}\/?|\$\{?GITHUB_WORKSPACE\}?\/?)$/i;
+
+const RESUME = "$GITHUB_STEP_SUMMARY";
+
+/**
+ * Outils qui changent la forme d'un secret et défont son masquage. `tr` aussi, sauf l'idiome
+ * `tr -cd 'A-Za-z0-9._-'` (ne garde que les caractères d'un jeton) et `tr -d '\r'` (retire un CR).
+ */
+const OUTIL =
+  /\b(?:base64|base32|cut|xxd|rev|od|hexdump)\b|\bopenssl\s+(?:enc|base64)\b|\btr\b(?!\s+-cd\s+(["'])A-Za-z0-9\._-\1|\s+-d\s+(["'])\\r\2)/;
+
+/** Variables de l'étape qui désignent le résumé (`S="$GITHUB_STEP_SUMMARY"`, `env: S: ${{ env.GITHUB_STEP_SUMMARY }}`). */
+function alias(bloc: L[]): string[] {
+  const noms = new Set<string>();
+  for (const { t } of bloc) {
+    const a =
+      /^\s*(?:-\s+)?(?:(?:export|declare(?:\s+-x)?|local|readonly)\s+)?([A-Za-z_]\w*)=["']?\$\{?GITHUB_STEP_SUMMARY\}?["']?\s*$/.exec(
+        t,
+      );
+    if (a?.[1]) noms.add(a[1]);
+    const e =
+      /^\s*(?:-\s+)?([A-Za-z_]\w*)\s*:\s*["']?\$\{\{\s*env\.GITHUB_STEP_SUMMARY\s*\}\}/.exec(t);
+    if (e?.[1]) noms.add(e[1]);
+  }
+  return [...noms];
+}
+
+/** Remplace `$S` / `${S}` par le résumé pour chaque variable qui le désigne. */
+function sansAlias(t: string, noms: string[]): string {
+  let r = t;
+  for (const n of noms) r = r.replace(new RegExp(`\\$\\{${n}\\}|\\$${n}(?![\\w])`, "g"), RESUME);
+  return r;
+}
+
+/** Une substitution `$(…)` ou `` `…` `` d'un texte qui lit ou lance quelque chose de sensible et non chiffré. */
+function substitutionSensible(texte: string): boolean {
+  const subs = [...texte.matchAll(/\$\((?!\()([^)]*)\)|`([^`]*)`/g)].map((m) => m[1] ?? m[2] ?? "");
+  return subs.some((x) =>
+    sansComptes(x)
+      .split(/[\s"'<>|;&()={}`,]+/)
+      .some((jeton) => RE_SENSIBLE.test(jeton) && !estChiffre(jeton)),
+  );
+}
+
+/** `cat <<EOF >> "$GITHUB_STEP_SUMMARY"` : lignes d'en-tête des ici-documents non cités dont le corps lit du sensible. */
+function heredocsVersResume(bloc: L[]): L[] {
+  const res: L[] = [];
+  for (let i = 0; i < bloc.length; i++) {
+    const l = bloc[i] as L;
+    const m = /<<-?\s*(["']?)([A-Za-z_]\w*)\1/.exec(l.t);
+    if (!m || !l.t.includes("GITHUB_STEP_SUMMARY") || m[1] !== "") continue;
+    const corps: string[] = [];
+    for (let j = i + 1; j < bloc.length && (bloc[j] as L).t.trim() !== m[2]; j++)
+      corps.push((bloc[j] as L).t);
+    if (substitutionSensible(corps.join("\n"))) res.push(l);
+  }
+  return res;
+}
+
 export function analyser(texte: string): Constat[] {
   const lignes = lignesDeCode(texte);
   const constats: Constat[] = [];
-  const poser = (regle: Regle, l: { n: number; t: string }, etape = "") =>
-    constats.push({ regle, ligne: l.n, extrait: l.t.trim().slice(0, 120), etape });
+  const poser = (regle: Regle, l: { n: number; t: string }, etape = "", extrait?: string) =>
+    constats.push({ regle, ligne: l.n, extrait: (extrait ?? l.t).trim().slice(0, 160), etape });
 
   // 2 et 3 : déclencheurs.
   const on = declencheurs(lignes);
@@ -418,9 +555,12 @@ export function analyser(texte: string): Constat[] {
       /(?<![\w$])\d[\d\s.,]*\s?(?:\$|USD\b|dollars?\b)(?![\w{(])/i.test(t) ||
       /(?<![\w$])\$\s?\d+[.,]\d{2}(?!\d)/.test(t) ||
       (!programme && /(?<![\w$])\$\d{2,}(?![\w])/.test(t)) ||
-      /[A-Z_]*USD\s*:\s*["']?\d/.test(t)
+      /[A-Z_]*USD\s*:\s*["']?\d/.test(t) ||
+      /(?<![\w$])\d[\d\s.,]*\s?(?:€|EUR\b|euros?\b)/i.test(t) ||
+      /€\s?\d/.test(t) ||
+      /(?:^|[^A-Za-z])EUR\s*:\s*["']?\d/.test(t)
     ) {
-      poser("montant-en-dollars", l);
+      poser("montant-en-clair", l);
     }
     // 5 (bloc) : tous les secrets d'un coup (`toJSON(secrets)`) contournent le masquage des journaux.
     if (/toJSON\s*\(\s*secrets\b/i.test(t)) poser("secret-transforme", l);
@@ -431,9 +571,43 @@ export function analyser(texte: string): Constat[] {
   const toutes = etapes(lignes);
   toutes.forEach(({ job, lignes: bloc }, indice) => {
     const etape = nomEtape(bloc);
-    const cmds = commandes(fusionnerGroupes(bloc));
+    const noms = alias(bloc);
+    const cmds = commandes(fusionnerGroupes(bloc)).map((c) => ({
+      n: c.n,
+      t: sansAlias(c.t, noms),
+    }));
     // 1a. résumé d'étape alimenté par un fichier ou un programme sensible non chiffré.
-    for (const c of cmds) if (fuiteVersResume(c.t)) poser("fuite-resume-ou-artefact", c, etape);
+    let execVersResume = false;
+    for (const c of cmds) {
+      if (fuiteVersResume(c.t)) poser("fuite-resume-ou-artefact", c, etape);
+      // `exec >> "$GITHUB_STEP_SUMMARY"` : tout ce qui suit, dans l'étape, part vers le résumé.
+      else if (
+        execVersResume &&
+        !c.t.includes("GITHUB_STEP_SUMMARY") &&
+        fuiteVersResume(`${c.t} >> "${RESUME}"`)
+      )
+        poser("fuite-resume-ou-artefact", c, etape);
+      if (
+        /^(?:-\s+run\s*:\s*\|?\s*)?exec\s+(?:\d*>>?\s*|>\s*>\(\s*tee\s+(?:-a\s+)?)["']?\$\{?GITHUB_STEP_SUMMARY/.test(
+          c.t,
+        )
+      )
+        execVersResume = true;
+    }
+    // 1a. ici-document vers le résumé dont le corps lance ou lit une donnée sensible.
+    for (const l of heredocsVersResume(bloc.map((x) => ({ n: x.n, t: sansAlias(x.t, noms) }))))
+      poser("fuite-resume-ou-artefact", l, etape);
+    // 1a. `core.summary` (actions/github-script) qui cite un fichier ou un nom sensible non chiffré.
+    const iCore = bloc.findIndex(({ t }) => /\bcore\.summary\b/.test(t));
+    if (
+      iCore !== -1 &&
+      bloc
+        .filter(({ t }) => !/^\s*(?:-\s+)?name\s*:/.test(t))
+        .some(({ t }) =>
+          t.split(/[\s"'<>|;&()={}`,[\]]+/).some((j) => RE_SENSIBLE.test(j) && !estChiffre(j)),
+        )
+    )
+      poser("fuite-resume-ou-artefact", bloc[iCore] as L, etape);
     // 1b. artefact dont le nom ou le chemin est sensible et non chiffré.
     const iUp = bloc.findIndex(({ t }) => /uses:\s*actions\/upload-artifact@/.test(t));
     if (iUp !== -1) {
@@ -454,12 +628,33 @@ export function analyser(texte: string): Constat[] {
           "",
         ),
       );
-      const fuiteChemin = chemins.some((c) => RE_SENSIBLE.test(c) && !chiffre(c));
+      // Un dossier entier est suspect si une étape antérieure du même job manipule une donnée sensible
+      // (hors titres et `uses:`) : il peut la contenir.
+      const producteurSensible = gardes.some((g) =>
+        g.lignes
+          .filter(({ t }) => !/^\s*(?:-\s+)?name\s*:|\buses\s*:/.test(t))
+          .some(({ t }) =>
+            t.split(/[\s"'<>|;&()={}`,]+/).some((j) => RE_SENSIBLE.test(j) && !estChiffre(j)),
+          ),
+      );
+      const fuiteChemin = chemins.some(
+        (c) =>
+          (RE_SENSIBLE.test(c) && !chiffre(c)) ||
+          RE_RACINE.test(c) ||
+          (RE_DONNEES.test(c) && !chiffre(c)) ||
+          (dossierDe(c) !== null && producteurSensible && !chiffre(c)),
+      );
       const tousChiffres = chemins.length > 0 && chemins.every(chiffre);
       // Un nom sensible seul fuit si les chemins ne sont pas tous chiffrés. Ni le titre de l'étape ni
       // le mot « chiffré » dans un nom ne comptent : seule l'extension ou le garde de dossier comptent.
       const fuiteNom = RE_SENSIBLE.test(nom) && !tousChiffres;
-      if (fuiteChemin || fuiteNom) poser("fuite-resume-ou-artefact", depart, etape);
+      if (fuiteChemin || fuiteNom)
+        poser(
+          "fuite-resume-ou-artefact",
+          depart,
+          etape,
+          `upload-artifact name=${nom} path=${chemins.join(",")}`,
+        );
     }
     // 5. secret transformé.
     // Les secrets viennent des trois niveaux : workflow, job, étape.
@@ -468,13 +663,36 @@ export function analyser(texte: string): Constat[] {
       ...(niveaux.jobs.get(job) ?? []),
       ...secretsDeclares(bloc),
     ]);
+    const fichiersSecrets = new Set<string>();
     for (const c of cmds) {
       if (/^\s*[A-Za-z_][A-Za-z0-9_]*\s*:\s*\$\{\{/.test(c.t) && !/\brun\s*:/.test(c.t)) continue; // déclaration d'env
       const cite_ = (x: string) =>
         /\$\{\{[^}]*\bsecrets\./.test(x) ||
         x.includes(MARQUEUR_SECRET) ||
         [...secrets].some((nom) => new RegExp(`\\$\\{?${nom}\\b`).test(x));
+      // Un secret écrit dans un fichier, puis ce fichier passé à un outil de transformation.
+      if (
+        fichiersSecrets.size > 0 &&
+        OUTIL.test(c.t) &&
+        [...fichiersSecrets].some((f) => c.t.includes(f))
+      ) {
+        poser("secret-transforme", c, etape);
+        continue;
+      }
       if (!cite_(c.t)) continue;
+      for (const m of c.t
+        .replace(/^(?:-\s+)?(?:run\s*:\s*\|?\s*)?/, "")
+        .replace(/\$\{\{[^}]*\}\}/g, MARQUEUR_SECRET)
+        .split(/&&|\|\||;/)) {
+        const f = /(?:>>?|\btee\s+(?:-a\s+)?)\s*["']?([^\s"'|;&<>]+)/.exec(m);
+        if (
+          f?.[1] &&
+          /^(?:echo|printf|cat)\b|<<</.test(m.trim()) &&
+          !f[1].startsWith("/dev/") &&
+          !f[1].startsWith("$")
+        )
+          fichiersSecrets.add(f[1]);
+      }
       // La source du flux est le secret lui-même (echo, printf, cat, ici-chaîne), puis un outil de
       // transformation ; ou une sous-chaîne `${NOM:0:4}`. Un secret passé à curl ne compte pas.
       // Une commande se coupe d'abord sur `;`, `&&`, `||` et sur les parenthèses / apostrophes inverses
@@ -488,13 +706,12 @@ export function analyser(texte: string): Constat[] {
         .replace(/\$\(|`|\(|\)/g, ";")
         .split(/&&|\|\||;/)
         .map((x) => x.trim().replace(/^(?:(?:then|do|else)\b\s*|[{(]\s*)+/, ""));
-      const outil = /\b(?:base64|cut|xxd|rev|od)\b/;
       const source = (x: string) => /^(?:echo|printf|cat)\b|<<</.test(x);
       const transforme =
         morceaux.some((morceau) => {
           const segments = morceau.split("|").map((x) => x.trim());
           return segments.some(
-            (x, i) => cite_(x) && source(x) && segments.slice(i).some((y) => outil.test(y)),
+            (x, i) => cite_(x) && source(x) && segments.slice(i).some((y) => OUTIL.test(y)),
           );
         }) || [...secrets].some((nom) => new RegExp(`\\$\\{${nom}:\\d+(?::\\d+)?\\}`).test(c.t));
       if (transforme) poser("secret-transforme", c, etape);
@@ -503,16 +720,25 @@ export function analyser(texte: string): Constat[] {
   return constats;
 }
 
+const couvre = (e: Exception, c: Constat) =>
+  c.regle === e.regle &&
+  (!e.etape || c.etape === e.etape) &&
+  (!e.extrait || c.extrait.includes(e.extrait));
+
 /** Constats d'un fichier que AUCUNE exception ne couvre, et exceptions dont le décompte ne tombe pas juste. */
-function jugerFichier(fichier: string, constats: Constat[]): string[] {
+function jugerFichier(
+  fichier: string,
+  constats: Constat[],
+  exceptions: readonly Exception[] = EXCEPTIONS,
+): string[] {
   const fautes: string[] = [];
   const couverts = new Set<Constat>();
-  for (const e of EXCEPTIONS.filter((x) => x.fichier === fichier)) {
-    const siens = constats.filter((c) => c.regle === e.regle && (!e.etape || c.etape === e.etape));
+  for (const e of exceptions.filter((x) => x.fichier === fichier)) {
+    const siens = constats.filter((c) => couvre(e, c));
     siens.forEach((c) => couverts.add(c));
     if (siens.length !== e.attendus)
       fautes.push(
-        `${fichier} [${e.regle}]${e.etape ? ` étape « ${e.etape} »` : ""} : ${siens.length} constat(s), ${e.attendus} attendu(s)`,
+        `${fichier} [${e.regle}]${e.etape ? ` étape « ${e.etape} »` : ""}${e.extrait ? ` extrait « ${e.extrait} »` : ""} : ${siens.length} constat(s), ${e.attendus} attendu(s)`,
       );
   }
   for (const c of constats)
@@ -548,7 +774,9 @@ describe("workflows : aucune fuite publique", () => {
           true,
         );
       }
-      const cles = EXCEPTIONS.map((e) => `${e.fichier}|${e.regle}|${e.etape ?? ""}`);
+      const cles = EXCEPTIONS.map(
+        (e) => `${e.fichier}|${e.regle}|${e.etape ?? ""}|${e.extrait ?? ""}`,
+      );
       expect(new Set(cles).size).toBe(cles.length);
     });
 
@@ -565,9 +793,7 @@ describe("workflows : aucune fuite publique", () => {
       const fautes: string[] = [];
       for (const e of EXCEPTIONS) {
         const constats = analyser(readFileSync(path.join(DOSSIER, e.fichier), "utf8"));
-        const n = constats.filter(
-          (c) => c.regle === e.regle && (!e.etape || c.etape === e.etape),
-        ).length;
+        const n = constats.filter((c) => couvre(e, c)).length;
         if (n !== e.attendus) fautes.push(`${e.fichier} [${e.regle}] : ${n} pour ${e.attendus}`);
       }
       expect(fautes, fautes.join("\n")).toEqual([]);
@@ -631,17 +857,17 @@ describe("workflows : aucune fuite publique", () => {
       expect(regles(avec)).not.toContain("workflow-run-sans-branches");
     });
 
-    it("4. montant en dollars en clair", () => {
-      expect(regles(`${ENTETE}      - run: echo "plafond 1 $"\n`)).toContain("montant-en-dollars");
-      expect(regles(`${ENTETE}      - run: echo "coût $999.99"\n`)).toContain("montant-en-dollars");
+    it("4. montant en clair", () => {
+      expect(regles(`${ENTETE}      - run: echo "plafond 1 $"\n`)).toContain("montant-en-clair");
+      expect(regles(`${ENTETE}      - run: echo "coût $999.99"\n`)).toContain("montant-en-clair");
       expect(
         regles(`${ENTETE}      - env:\n          PLAFOND_MENSUEL_USD: 999\n        run: true\n`),
-      ).toContain("montant-en-dollars");
+      ).toContain("montant-en-clair");
     });
 
     it("4 vert. $1, ${VAR}, $(cmd) et un secret ne sont pas des montants", () => {
       const ok = `${ENTETE}      - env:\n          PLAFOND_MENSUEL_USD: \${{ secrets.X }}\n        run: echo "$1 \${VAR} $(date)"\n`;
-      expect(regles(ok)).not.toContain("montant-en-dollars");
+      expect(regles(ok)).not.toContain("montant-en-clair");
     });
 
     it("5. secret passé par base64 ou cut dans un run", () => {
@@ -836,8 +1062,215 @@ describe("workflows : aucune fuite publique", () => {
       expect(
         regles(run(ligne(`awk '`) + ligne(`  { print $10 }`) + ligne(`' sortie.txt`))),
       ).toEqual([]);
-      expect(regles(run(ligne('echo "plafond $500"')))).toContain("montant-en-dollars");
+      expect(regles(run(ligne('echo "plafond $500"')))).toContain("montant-en-clair");
       expect(regles(run(ligne(`awk '{ print $10 }' x; echo "coût $999"`)))).toEqual([]);
+    });
+
+    describe("durcissement du 2026-12-16 : chaque cas a son test rouge", () => {
+      const env = `      - env:\n          JETON: \${{ secrets.JETON }}\n        run: |\n`;
+      const upload = (chemin: string, nom = "export") =>
+        `      - uses: actions/upload-artifact@v7\n        with:\n          name: ${nom}\n          path: ${chemin}\n`;
+
+      it("1a. ici-document vers le résumé : rouge si le corps lit du sensible, vert sinon", () => {
+        const heredoc = (delim: string, corps: string) =>
+          run(ligne(`cat <<${delim} >> ${SOMMAIRE}`) + ligne(corps) + ligne("EOF"));
+        expect(regles(heredoc("EOF", "$(cat gsc-export.csv)"))).toContain(
+          "fuite-resume-ou-artefact",
+        );
+        expect(regles(heredoc("EOF", "ligne `head -3 prospects.csv`"))).toContain(
+          "fuite-resume-ou-artefact",
+        );
+        const tube = run(
+          ligne("cat <<EOF | tee -a " + SOMMAIRE) +
+            ligne("$(tail -2 bing-clics.csv)") +
+            ligne("EOF"),
+        );
+        expect(regles(tube)).toContain("fuite-resume-ou-artefact");
+        // vert : délimiteur cité (texte littéral), compte par wc, texte fixe.
+        expect(regles(heredoc("'EOF'", "$(cat gsc-export.csv)"))).toEqual([]);
+        expect(regles(heredoc("EOF", "lignes : $(wc -l < gsc-export.csv)"))).toEqual([]);
+        expect(regles(heredoc("EOF", "Export GSC terminé."))).toEqual([]);
+      });
+
+      it("1a. exec >> résumé : tout ce qui suit dans l'étape part vers le résumé", () => {
+        const avec = run(ligne(`exec >> ${SOMMAIRE}`) + ligne("cat gsc-export.csv"));
+        expect(regles(avec)).toContain("fuite-resume-ou-artefact");
+        const tee = run(ligne(`exec > >(tee -a ${SOMMAIRE})`) + ligne("head -3 prospects.csv"));
+        expect(regles(tee)).toContain("fuite-resume-ou-artefact");
+        // vert : exec vers un fichier ; texte fixe après un exec vers le résumé.
+        expect(regles(run(ligne("exec >> sortie.log") + ligne("cat gsc-export.csv")))).toEqual([]);
+        expect(regles(run(ligne(`exec >> ${SOMMAIRE}`) + ligne('echo "export OK"')))).toEqual([]);
+      });
+
+      it("1a. une variable qui désigne le résumé ne le cache pas", () => {
+        for (const decl of [`S=${SOMMAIRE}`, `export S=$GITHUB_STEP_SUMMARY`]) {
+          for (const cible of ['"$S"', '"${S}"'])
+            expect(
+              regles(run(ligne(decl) + ligne(`cat gsc-export.csv >> ${cible}`))),
+              `${decl} ${cible}`,
+            ).toContain("fuite-resume-ou-artefact");
+        }
+        const viaEnv = `${ENTETE}      - env:\n          S: \${{ env.GITHUB_STEP_SUMMARY }}\n        run: cat prospects.csv >> "$S"\n`;
+        expect(regles(viaEnv)).toContain("fuite-resume-ou-artefact");
+        // vert : la variable désigne un autre fichier.
+        expect(regles(run(ligne("S=sortie.txt") + ligne('cat gsc-export.csv >> "$S"')))).toEqual(
+          [],
+        );
+      });
+
+      it("1a. core.summary (actions/github-script) qui lit du sensible", () => {
+        const script = (corps: string) =>
+          `${ENTETE}      - uses: actions/github-script@v8\n        with:\n          script: |\n            ${corps}\n`;
+        expect(
+          regles(script("core.summary.addRaw(fs.readFileSync('gsc-export.csv', 'utf8')).write()")),
+        ).toContain("fuite-resume-ou-artefact");
+        expect(
+          regles(script("await core.summary.addTable(require('./prospects.json')).write()")),
+        ).toContain("fuite-resume-ou-artefact");
+        expect(regles(script("await core.summary.addRaw('Export OK').write()"))).toEqual([]);
+      });
+
+      it("1b. artefact dont le chemin est la racine : rouge, même sous un nom neutre", () => {
+        for (const chemin of [
+          ".",
+          "./",
+          "**",
+          "*",
+          "./*",
+          "${{ github.workspace }}",
+          "$GITHUB_WORKSPACE",
+        ])
+          expect(regles(`${ENTETE}${upload(chemin)}`), chemin).toContain(
+            "fuite-resume-ou-artefact",
+          );
+        expect(regles(`${ENTETE}${upload("rapport.txt")}`)).toEqual([]);
+      });
+
+      it("1b. dossier entier : rouge si une étape antérieure manipule du sensible, vert sinon", () => {
+        const producteur = "      - run: node scripts/perf/gsc-export.mjs --sortie out\n";
+        expect(regles(`${ENTETE}${producteur}${upload("out/")}`)).toContain(
+          "fuite-resume-ou-artefact",
+        );
+        expect(regles(`${ENTETE}${producteur}${upload("out")}`)).toContain(
+          "fuite-resume-ou-artefact",
+        );
+        // vert : aucun producteur sensible avant ; ou fichier chiffré seul.
+        expect(regles(`${ENTETE}      - run: pnpm build\n${upload("out/")}`)).toEqual([]);
+        expect(regles(`${ENTETE}${producteur}${upload("out/export.csv.enc")}`)).toEqual([]);
+      });
+
+      it("1b. fichier de données .csv ou .json non chiffré : rouge sous un nom neutre", () => {
+        for (const chemin of [
+          "rapport.csv",
+          "out/resultat.json",
+          "out/*.csv",
+          "dossier/mesures.tsv",
+        ])
+          expect(regles(`${ENTETE}${upload(chemin)}`), chemin).toContain(
+            "fuite-resume-ou-artefact",
+          );
+        expect(regles(`${ENTETE}${upload("rapport.json.gpg")}`)).toEqual([]);
+        expect(regles(`${ENTETE}${upload("rapport.md")}`)).toEqual([]);
+      });
+
+      it("4. montant en euros en clair", () => {
+        for (const corps of [
+          'echo "coût 12 €"',
+          'echo "coût €12"',
+          'echo "plafond 1 500 EUR"',
+          'echo "reste 3,50 euros"',
+        ])
+          expect(regles(run(ligne(corps))), corps).toContain("montant-en-clair");
+        expect(
+          regles(`${ENTETE}      - env:\n          PLAFOND_EUR: 50\n        run: true\n`),
+        ).toContain("montant-en-clair");
+        // vert : un nom qui finit par EUR sans en être un, et un secret.
+        expect(
+          regles(`${ENTETE}      - env:\n          TOURS_RELECTEUR: "40"\n        run: true\n`),
+        ).toEqual([]);
+        expect(
+          regles(
+            `${ENTETE}      - env:\n          PLAFOND_EUR: \${{ secrets.X }}\n        run: true\n`,
+          ),
+        ).toEqual([]);
+      });
+
+      it("5. secret passé par tr (traduction ou suppression de caractères)", () => {
+        for (const cmd of [
+          `echo "$JETON" | tr 'a-z' 'n-za-m'`,
+          `printf '%s' "$JETON" | tr -d 'a'`,
+          `x=$(echo "$JETON" | tr -s 'a')`,
+        ])
+          expect(regles(`${ENTETE}${env}          ${cmd}\n`), cmd).toContain("secret-transforme");
+        // vert : les deux nettoyages qui gardent le jeton intact.
+        expect(
+          regles(`${ENTETE}${env}          J=$(printf '%s' "$JETON" | tr -cd 'A-Za-z0-9._-')\n`),
+        ).toEqual([]);
+        expect(
+          regles(`${ENTETE}${env}          printf '%s\\n' "$JETON" | tr -d '\\r' > k\n`),
+        ).toEqual([]);
+      });
+
+      it("5. secret écrit dans un fichier, puis encodé", () => {
+        const deux = (a: string, b: string) => `${ENTETE}${env}          ${a}\n          ${b}\n`;
+        expect(regles(deux('echo "$JETON" > /tmp/k', "base64 /tmp/k"))).toContain(
+          "secret-transforme",
+        );
+        expect(regles(deux("printf '%s' \"$JETON\" > work/k.txt", "xxd work/k.txt"))).toContain(
+          "secret-transforme",
+        );
+        expect(
+          regles(deux('echo "$JETON" | tee work/k.txt > /dev/null', "cat work/k.txt | cut -c1-4")),
+        ).toContain("secret-transforme");
+        expect(regles(deux('echo "$JETON" >> k.txt', "openssl enc -base64 -in k.txt"))).toContain(
+          "secret-transforme",
+        );
+        // vert : le fichier sert à curl ; un autre fichier est encodé.
+        expect(
+          regles(deux('echo "$JETON" > /tmp/k', "curl -H @/tmp/k https://example.invalid")),
+        ).toEqual([]);
+        expect(regles(deux('echo "$JETON" > /tmp/k', "base64 /tmp/autre"))).toEqual([]);
+      });
+
+      it("exception : liée à un extrait de la ligne, pas seulement à un nombre", () => {
+        const exc = (extrait?: string): Exception => ({
+          fichier: "x.yml",
+          regle: "fuite-resume-ou-artefact",
+          extrait,
+          attendus: 1,
+          depuis: "2026-12-16",
+          raison: "Raison neutre de test.",
+        });
+        const constat = (extrait: string): Constat => ({
+          regle: "fuite-resume-ou-artefact",
+          ligne: 1,
+          extrait,
+          etape: "Publier",
+        });
+        // Même fichier, même règle, même étape, même nombre : l'autre artefact n'est pas couvert.
+        expect(
+          jugerFichier("x.yml", [constat("upload-artifact name=a path=a.csv")], [exc("name=a ")]),
+        ).toEqual([]);
+        const autre = jugerFichier(
+          "x.yml",
+          [constat("upload-artifact name=b path=b.csv")],
+          [exc("name=a ")],
+        );
+        expect(autre.length).toBeGreaterThan(0);
+        // Sans extrait, le nombre seul suffit (ancien comportement) : c'est ce que l'extrait corrige.
+        expect(
+          jugerFichier("x.yml", [constat("upload-artifact name=b path=b.csv")], [exc()]),
+        ).toEqual([]);
+      });
+
+      it("le décompte réel des artefacts exceptés porte sur leur nom : tous les extraits existent", () => {
+        for (const e of EXCEPTIONS.filter((x) => x.extrait)) {
+          const constats = analyser(readFileSync(path.join(DOSSIER, e.fichier), "utf8"));
+          expect(constats.filter((c) => couvre(e, c)).length, `${e.fichier} « ${e.extrait} »`).toBe(
+            e.attendus,
+          );
+        }
+      });
     });
 
     it("un commentaire ne déclenche rien", () => {
