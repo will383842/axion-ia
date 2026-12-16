@@ -1,7 +1,9 @@
+import { classerCouverture } from "../../ecran/indexation";
 import { describe, expect, it } from "vitest";
 
 import {
   echantillonDepuisPoints,
+  estExclusionVoulue,
   etalonner,
   intervalleWilson,
   libelleIndexation,
@@ -105,6 +107,27 @@ describe("dénominateur de l'export comparable à l'échantillon", () => {
     // 60 / (140 - 40) = 60 % : même valeur que l'échantillon, donc aucune alerte.
     expect(await lireImportPages(db, MAINTENANT)).toEqual({ part: 60, jour: "2026-12-10" });
     expect(await lireEtalonnage(db, MAINTENANT)).toBeNull();
+  });
+  it("100 indexées, 100 non indexées dont 80 noindex : 83 %, pas 50 %", async () => {
+    const db = dbImport([
+      { date: "2026-12-10", motif: "indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "non_indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "noindex", nombre: 80 },
+    ]);
+    const i = await lireImportPages(db, MAINTENANT);
+    expect(Math.round(i!.part)).toBe(83);
+  });
+  it("canonique ailleurs (canonique_ok) est une exclusion voulue", async () => {
+    expect(estExclusionVoulue("canonique_ok")).toBe(true);
+    const db = dbImport([
+      { date: "2026-12-10", motif: "indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "non_indexe", nombre: 100 },
+      { date: "2026-12-10", motif: "canonique_ok", nombre: 80 },
+    ]);
+    expect(Math.round((await lireImportPages(db, MAINTENANT))!.part)).toBe(83);
+  });
+  it("classerCouverture : page alternative avec canonique = exclu", () => {
+    expect(classerCouverture(null, "Alternate page with proper canonical tag")).toBe("exclu");
   });
   it("une vraie divergence lève toujours l'alerte", async () => {
     const db = dbImport([
