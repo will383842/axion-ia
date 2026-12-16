@@ -56,7 +56,7 @@ export const DEBUT_PROMESSE = "la journée vous est remboursée intégralement";
 
 export const CONTENU = {
   accroche: {
-    surtitre: "PME et TPE",
+    surtitre: "Entreprises, associations, collectivités",
     titre:
       "La Journée IA, dans vos locaux : nous regardons comment vous travaillez, puis nous chiffrons vos gains.",
     // Mots mis en terracotta dans le titre.
@@ -64,9 +64,9 @@ export const CONTENU = {
     phrase: `La Journée IA est une journée sur place, dans vos locaux, partout en France, en français ou en anglais. Le matin, nous regardons comment votre entreprise tourne vraiment et repérons vos plus gros gains. L’après-midi, nous formons vos équipes sur leurs vraies tâches. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`,
     cta: LIBELLE_CTA,
     lienDecide: "Déjà décidé\u202f? Fixons la date ensemble",
-    microTexte: "Diagnostic IA gratuit et facultatif · en visio ou par téléphone · sans engagement",
+    microTexte: "Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement",
     tuiles: [
-      { valeur: JETON_PRIX, legende: "une fois, tout compris" },
+      { valeur: JETON_PRIX, legende: "prix forfaitaire, jusqu’à 15 personnes" },
       // Tuile mise en valeur (filet terracotta) : l’attestation remise à chaque personne formée.
       {
         valeur: "L’après-midi",
@@ -90,21 +90,21 @@ export const CONTENU = {
         "Un exemple, pas le vôtre\u202f: vos chiffres sont relevés sur place avec vous, service par service.",
       lignes: [
         {
-          libelle: "Veille réglementaire et concurrentielle",
+          libelle: "Veille concurrentielle",
           heures: "6\u00a0h",
           largeur: 100,
           plusGrosGain: "Plus gros gain",
         },
-        { libelle: "Factures fournisseurs et rapprochements", heures: "3\u00a0h", largeur: 50 },
-        { libelle: "Tri et réponses aux e-mails", heures: "2\u00a0h", largeur: 33 },
+        { libelle: "Factures fournisseurs", heures: "3\u00a0h", largeur: 50 },
+        { libelle: "Tri des e-mails", heures: "2\u00a0h", largeur: 33 },
         { libelle: "Préparation des réunions", heures: "1\u00a0h\u00a030", largeur: 25 },
       ],
       total: {
-        phrase: "Veille réglementaire et concurrentielle\u202f: {{HEURES_EXEMPLE}} par semaine",
+        phrase: "Veille concurrentielle\u202f: {{HEURES_EXEMPLE}} par semaine",
         montant: "{{GAIN_EXEMPLE}}",
         suite: "de temps payé par an",
       },
-      prix: { avant: "La Journée IA\u202f:", montant: JETON_PRIX, apres: ", une fois." },
+      prix: { avant: "La Journée IA\u202f:", montant: JETON_PRIX, apres: "." },
       // Le ruban de la carte des gains : audit le matin, formation l'après-midi, priorités dans le rapport détaillé.
       ruban: {
         audit: "Audit",
@@ -117,12 +117,12 @@ export const CONTENU = {
   enBref: EN_BREF_JOURNEE_IA,
   pourQui: {
     surtitre: "Avant de réserver",
-    titre: "La Journée IA, pour quelles PME et TPE\u202f?",
+    titre: "La Journée IA, pour quelles organisations\u202f?",
     titreOui: "C’est pour vous",
     titreNon: "Pas pour vous",
     pourVous: [
-      "Entreprise, association ou collectivité, de 2 à 250 salariés",
-      "Des heures perdues sur des tâches qui reviennent",
+      "Entreprise, association ou collectivité, de toute taille",
+      "Des tâches qui reviennent et prennent trop de place",
       "Chacun utilise l’IA dans son coin",
     ],
     pasPourVous: ["Un cours technique", "Une équipe indisponible ce jour-là"],
@@ -234,7 +234,11 @@ export const CONTENU = {
     titre: "Combien coûte la Journée IA\u202f?",
     montant: JETON_PRIX,
     unite: "la journée",
-    lignes: ["Dans vos locaux", "Audit, formation et rapport compris", "Devis écrit, rien à payer en ligne"],
+    lignes: [
+      "Dans vos locaux",
+      "Audit, formation et rapport compris",
+      "Devis écrit, rien à payer en ligne",
+    ],
     deduction: DEDUCTION_JOURNEE_IA,
     ancre: "Dans cet exemple type, la journée coûte moins de deux mois de ces heures.",
     titreGarantie: `Moins de ${SEUIL} de gains identifiés\u202f? Remboursement sur demande.`,
@@ -281,7 +285,7 @@ export const CONTENU = {
     titre: "Qui est derrière la Journée IA\u202f?",
     phrase:
       "Les intervenants d’Axion-IA.com qui viennent chez vous sont nommés dans votre devis, avec leurs qualités.",
-    citation: `«\u202fDans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons et nous les chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. Si le total chiffré n’atteint pas ${SEUIL} HT par an, la journée vous est remboursée sur demande écrite, selon nos CGV.\u202f»`,
+    citation: `«\u202fDans chaque entreprise, du temps file sans bruit. Nous le trouvons et nous les chiffrons dans le rapport\u202f; à vous de décider ce que vous en faites. Si le total chiffré n’atteint pas ${SEUIL} HT par an, la journée vous est remboursée sur demande écrite, selon nos CGV.\u202f»`,
     auteur: "Williams Jullin, fondateur d’Axion-IA.com",
     lien: "Le parcours de Williams Jullin",
     lienHref: "/equipe/williams",
@@ -331,17 +335,17 @@ export const CONTENU = {
       liens: [{ href: "/formations", libelle: "Nos formations IA" }],
       question: "Combien de personnes peuvent être formées\u202f?",
       reponse:
-        "L’audit du matin convient aux entreprises de 2 à 250 salariés\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour d’autres équipes, ou pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.",
+        "L’audit du matin convient aux entreprises, associations et collectivités de toute taille\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour d’autres équipes, ou pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.",
     },
     {
       id: "faq-apres",
       liens: [
-        { href: "/implementation", libelle: "L’implémentation IA" },
+        { href: "/implementation", libelle: "La mise en place" },
         { href: "/audit", libelle: "L’audit IA" },
       ],
       question: "Et après la journée\u202f?",
       reponse:
-        "Rien ne vous oblige à continuer\u00a0: le plan d’action est à vous. Si vous souhaitez que nous mettions en place les automatisations, vous recevez un devis écrit et forfaitaire, sans heures qui tournent\u00a0: l’implémentation IA. Pour un audit plus poussé, sur plusieurs sites ou plusieurs services\u00a0: l’audit IA.",
+        "Rien ne vous oblige à continuer\u00a0: le plan d’action est à vous. Si vous souhaitez que nous mettions en place les automatisations, vous recevez un devis écrit et forfaitaire, sans heures qui tournent\u00a0: la mise en place. Pour un audit plus poussé, sur plusieurs sites ou plusieurs services\u00a0: l’audit IA.",
     },
     {
       id: "faq-donnees",
@@ -384,9 +388,9 @@ export const CONTENU = {
   ],
   rendezVous: {
     surtitre: "Prochaine étape",
-    titre: "Diagnostic IA gratuit et facultatif\u202f: pour commencer",
+    titre: "Un échange gratuit et facultatif\u202f: pour commencer",
     etapes: [
-      "Diagnostic IA gratuit et facultatif\u202f: une première tâche chiffrée",
+      "Un échange gratuit et facultatif\u202f: une première tâche chiffrée",
       "Journée IA, chez vous",
       "Mise en place, seulement si vous le décidez",
     ],

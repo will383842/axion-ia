@@ -643,7 +643,7 @@ export function buildWilliamsFaq({
       id: "chiffre-d-affaires-sans-recruter",
       question: "Comment augmenter son chiffre d'affaires sans recruter ?",
       answer:
-        "En rendant à l'équipe actuelle le temps qu'elle perd sur des tâches répétitives : ressaisies, devis, relances, comptes rendus. L'IA peut en prendre une partie. La Journée IA chiffre ce temps et ce qu'il représente en euros, tâche par tâche, pour savoir où agir en premier.",
+        "En rendant à l'équipe actuelle le temps qu'elle consacre à des tâches répétitives : veille, factures fournisseurs, planning des équipes. L'IA peut en prendre une partie. La Journée IA chiffre ce temps et ce qu'il représente en euros, tâche par tâche, pour savoir où agir en premier.",
     },
     {
       id: "faut-il-s-y-connaitre",

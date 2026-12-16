@@ -35,7 +35,8 @@ describe("fin du trio « ressaisies, devis, comptes rendus » (16/12/2026)", () 
 
   it("williams.ts : les trois phrases corrigées ne remettent plus ressaisies + relances/devis en série", () => {
     for (const p of phrases("src/content/equipe/williams.ts")) {
-      if (/ressais/i.test(p)) expect(p, p.slice(0, 160)).not.toMatch(/relance|devis|comptes?[ -]rendus?/i);
+      if (/ressais/i.test(p))
+        expect(p, p.slice(0, 160)).not.toMatch(/relance|devis|comptes?[ -]rendus?/i);
     }
   });
 

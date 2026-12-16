@@ -68,7 +68,9 @@ describe("Bras droit IA : source unique", () => {
   });
 
   it("garde 16/12 : l'outil est présenté comme évolutif, sans liste de fonctions", () => {
-    expect(BRAS_DROIT_IA.benefices.join(" ")).toMatch(/s'enrichit de nouveaux outils au fil du temps/);
+    expect(BRAS_DROIT_IA.benefices.join(" ")).toMatch(
+      /s'enrichit de nouveaux outils au fil du temps/,
+    );
     expect(Object.keys(BRAS_DROIT_IA)).toEqual(["ligne", "paragraphe", "benefices", "faq"]);
   });
 });
