@@ -11,6 +11,7 @@ import { SITE_URL } from "@/lib/seo";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub } from "../interrupteur";
 import { plansDuSiteActif } from "./tache";
+import { abandonner, texteBorne } from "./lecture";
 import {
   PLANS_CANDIDATS_ORPHELINS,
   cheminDePlan,
@@ -33,7 +34,6 @@ import {
 export const CLE_CONFIG_PLANS_INDEX = "seo:plans-du-site-index";
 const SOUS_PLANS_MAX = 200;
 const DELAI_MS = 30_000;
-const OCTETS_LECTURE_MAX = 200_000_000;
 const AGENT = "Mozilla/5.0 (compatible; AxionIA-SEO-Plans/1.0; +https://axion-ia.com)";
 
 export interface EtatIndex {
@@ -91,16 +91,20 @@ function lireEtat(valeur: unknown): EtatIndex | null {
 async function lire(
   f: typeof fetch,
   url: string,
-): Promise<{ statut: number | null; corps: string }> {
+): Promise<{ statut: number | null; corps: string; sha: string | null }> {
   try {
     const r = await f(url, {
       headers: { "user-agent": AGENT },
       signal: AbortSignal.timeout(DELAI_MS),
     });
-    const corps = r.status === 200 ? (await r.text()).slice(0, OCTETS_LECTURE_MAX) : "";
-    return { statut: r.status, corps };
+    const sha = r.headers.get("x-axion-build-sha");
+    if (r.status !== 200) {
+      await abandonner(r);
+      return { statut: r.status, corps: "", sha };
+    }
+    return { statut: r.status, corps: await texteBorne(r), sha };
   } catch {
-    return { statut: null, corps: "" };
+    return { statut: null, corps: "", sha: null };
   }
 }
 
@@ -194,7 +198,9 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
         detail: `${a.chemin} : ${libelleMotif(a.motif)}.${
           a.motif === "inconnu_de_l_index_google"
             ? " Proposition : le retirer dans la Search Console (geste de Will, jamais fait par l'équipe)."
-            : ""
+            : a.motif === "plan_perdu"
+              ? ` Mise en ligne servie ce jour : ${index.sha ?? "inconnue"}.`
+              : ""
         }`,
         cle: `seo-plans-index:${a.motif}:${a.chemin}`,
       });

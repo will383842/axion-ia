@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+
+type Alerte = { titre: string; detail: string; cle: string };
 import { compterPlan, dateAvant80, evaluer, messagePalier, palierDe, type Releve } from "../mesure";
 import { plansDuSiteActif, tachePlansDuSite } from "../tache";
 
@@ -101,7 +103,7 @@ describe("tachePlansDuSite", () => {
     expect(f.fetchImpl).not.toHaveBeenCalled();
   });
   it("alerte au franchissement de 60 % puis de 80 %, une fois par palier", async () => {
-    const alerter = vi.fn(async () => true);
+    const alerter = vi.fn(async (_a: Alerte) => true);
     const f = fabrique(26_000); // 26 000 / 40 000 = 65 %
     const r = await tachePlansDuSite({ ...f, env: ENV, base: "https://exemple.test", alerter });
     expect(r).toEqual({ issue: "fait", plans: 1, alertes: 1 });
@@ -120,7 +122,7 @@ describe("tachePlansDuSite", () => {
     expect(alerter).toHaveBeenCalledTimes(1);
   });
   it("plan sous 60 % : aucune alerte", async () => {
-    const alerter = vi.fn(async () => true);
+    const alerter = vi.fn(async (_a: Alerte) => true);
     const f = fabrique(100);
     const r = await tachePlansDuSite({ ...f, env: ENV, base: "https://exemple.test", alerter });
     expect(r).toEqual({ issue: "fait", plans: 1, alertes: 0 });
