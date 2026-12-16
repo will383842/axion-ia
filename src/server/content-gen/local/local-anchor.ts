@@ -12,6 +12,7 @@
  * d'injection prompt à câbler lors de l'activation pilote (profil local/commercial).
  */
 
+import { seulementSiSourceReelle } from "../villes/stats-fiables";
 import type { VilleEconomicData } from "@/content/villes/economic-data/types";
 
 /** Données ville aplaties pour l'ancrage (shape consommée par buildLocalAnchorBlock). */
@@ -52,7 +53,7 @@ export function villeEconomicToAnchorFacts(
   const reseauxConsulaires = data.cciCompetente?.nom ? [data.cciCompetente.nom] : [];
 
   const economicData: string[] = [];
-  const insee = data.statsInsee;
+  const insee = seulementSiSourceReelle(data.statsInsee);
   if (insee?.etablissementsActifs) {
     economicData.push(
       `${insee.etablissementsActifs.toLocaleString("fr-FR")} établissements actifs (INSEE ${insee.anneeReference})`,
