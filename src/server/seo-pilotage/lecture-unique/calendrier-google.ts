@@ -11,12 +11,18 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { DERNIERE_VERIFICATION, MISES_A_JOUR_GOOGLE } from "../donnees/mises-a-jour-google";
 import {
+  baissePossiblementProvisoire,
   detecterBaisses,
+  encadrerBaisse,
   phraseBaisse,
+  phraseEncadrement,
+  shaCourt,
+  type MiseEnLigne,
   type BaisseDetectee,
   type EvenementVisibilite,
   type JourClics,
 } from "./baisse-expliquee";
+import { lireDeploiementsEntre } from "../../deploiements/journal";
 import { lireClicsGoogleParJour } from "./clics-google";
 import { lireIndexNowJours } from "./ia-bing";
 
@@ -31,7 +37,9 @@ export interface CalendrierGoogle {
   /** Clics par jour, même longueur ; un jour non reçu vaut `NaN` (coupure de la courbe, pas un zéro). */
   readonly clics: ReadonlyArray<number>;
   readonly evenements: ReadonlyArray<EvenementVisibilite>;
-  readonly baisses: ReadonlyArray<BaisseDetectee & { readonly phrase: string }>;
+  readonly baisses: ReadonlyArray<
+    BaisseDetectee & { readonly phrase: string; readonly provisoire: boolean }
+  >;
   /** Jour de la dernière relecture de la liste des mises à jour de Google. */
   readonly listeVerifieeLe: string;
   /** Une source de repères (journal des changements, IndexNow) était illisible. */
@@ -41,7 +49,8 @@ export interface CalendrierGoogle {
 export type LecteurCalendrier = Pick<
   PrismaClient,
   "gscPageJour" | "seoModification" | "generationLog"
->;
+> &
+  Partial<Pick<PrismaClient, "seoDeploiement">>;
 
 /** Mises à jour de Google qui touchent la période [debut, fin] (AAAA-MM-JJ). */
 export function misesAJourGoogleDans(debut: string, fin: string): EvenementVisibilite[] {
@@ -67,6 +76,21 @@ export function evenementsMisesEnLigne(dates: ReadonlyArray<Date>): EvenementVis
       debut: j,
       fin: j,
       libelle: `Mise en ligne du site (${n} changement${n > 1 ? "s" : ""} publié${n > 1 ? "s" : ""})`,
+    }));
+}
+
+/**
+ * Un repère « Mise en ligne <sha court> (n PR) » PAR mise en ligne du journal (deux SHA le même jour
+ * = deux repères). Fonction PURE.
+ */
+export function evenementsDeploiements(lignes: ReadonlyArray<MiseEnLigne>): EvenementVisibilite[] {
+  return [...lignes]
+    .sort((a, b) => a.jour.localeCompare(b.jour) || a.sha.localeCompare(b.sha))
+    .map((m) => ({
+      genre: "site" as const,
+      debut: m.jour,
+      fin: m.jour,
+      libelle: `Mise en ligne ${shaCourt(m.sha)} (${m.prs.length} PR)`,
     }));
 }
 
@@ -123,12 +147,20 @@ export async function lireCalendrierGoogle(
       incomplet = true;
       return [] as Date[];
     });
+  const deploiements = await lireDeploiementsEntre(db, new Date(debut), new Date(fin + MS_JOUR));
+  if (deploiements.illisible) incomplet = true;
+  const misesEnLigneJournal: MiseEnLigne[] = deploiements.lignes.map((l) => ({
+    sha: l.sha,
+    jour: iso(l.creeLe.getTime()),
+    prs: l.prs,
+  }));
   const indexNow = await lireIndexNowJours(db, maintenant);
   if (indexNow === null) incomplet = true;
 
   const evenements: EvenementVisibilite[] = [
     ...misesAJourGoogleDans(jours[0]!, jours[jours.length - 1]!),
     ...evenementsMisesEnLigne(misesEnLigne),
+    ...evenementsDeploiements(misesEnLigneJournal),
     ...(indexNow ? evenementsReindexation(indexNow.jours, indexNow.envois) : []),
   ].sort((a, b) => a.debut.localeCompare(b.debut));
 
@@ -136,7 +168,17 @@ export async function lireCalendrierGoogle(
     jours,
     clics: serie.map((s) => (s.clics === null ? Number.NaN : s.clics)),
     evenements,
-    baisses: detecterBaisses(serie, evenements).map((b) => ({ ...b, phrase: phraseBaisse(b) })),
+    baisses: detecterBaisses(serie, evenements).map((b) => {
+      const encadrement = encadrerBaisse(misesEnLigneJournal, b.debut);
+      const avecEncadrement = encadrement ? { ...b, encadrement } : b;
+      return {
+        ...avecEncadrement,
+        phrase: encadrement
+          ? `${phraseBaisse(b)} ${phraseEncadrement(encadrement)}`
+          : phraseBaisse(b),
+        provisoire: baissePossiblementProvisoire(b.fin, maintenant),
+      };
+    }),
     listeVerifieeLe: DERNIERE_VERIFICATION,
     incomplet,
   };

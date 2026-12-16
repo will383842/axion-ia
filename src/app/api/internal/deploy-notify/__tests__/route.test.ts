@@ -16,7 +16,7 @@ vi.mock("@/lib/rate-limit", () => ({
 }));
 
 const journalMock = vi.fn();
-vi.mock("@/server/seo-pilotage/deploiements/journal", () => ({
+vi.mock("@/server/deploiements/journal", () => ({
   enregistrerDeploiement: (...a: unknown[]) => journalMock(...a),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
