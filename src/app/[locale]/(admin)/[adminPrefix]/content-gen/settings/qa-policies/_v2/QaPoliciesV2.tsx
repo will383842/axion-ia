@@ -2,6 +2,7 @@
 //
 // QA policies V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { updateQaPolicies } from "@/server/actions/content-gen/policies";
 
@@ -18,7 +19,7 @@ interface Props {
 export function QaPoliciesV2({ cfg }: Props): React.ReactElement {
   async function save(formData: FormData) {
     "use server";
-    await updateQaPolicies({
+    return updateQaPolicies({
       autoCreatePages: formData.get("autoCreatePages") === "on",
       minWordsPerAnswer: Number(formData.get("minWordsPerAnswer") ?? 0),
       promoteTier1MinCtr: Number(formData.get("promoteTier1MinCtr") ?? 0),
@@ -33,7 +34,7 @@ export function QaPoliciesV2({ cfg }: Props): React.ReactElement {
       />
 
       <AdminCard>
-        <form action={save}>
+        <FormulaireAction action={save} messageSucces="Réglages enregistrés.">
           <div className="admin-field">
             <label className="admin-label">
               <input type="checkbox" name="autoCreatePages" defaultChecked={cfg.autoCreatePages} />{" "}
@@ -78,7 +79,7 @@ export function QaPoliciesV2({ cfg }: Props): React.ReactElement {
               Enregistrer
             </button>
           </div>
-        </form>
+        </FormulaireAction>
       </AdminCard>
     </AdminPageShell>
   );

@@ -69,6 +69,12 @@ import {
   observerTutoiement,
 } from "@/server/content-gen/quality/barrieres-publication";
 import {
+  barriereImageHero,
+  controlerImageHero,
+  controleImageHeroActif,
+} from "@/server/content-gen/quality/controle-image-hero";
+import { SITE_URL } from "@/lib/site-url";
+import {
   decisionFidelite,
   modeControleFidelite,
 } from "@/server/content-gen/fact-check/fidelite-branchement";
@@ -168,6 +174,7 @@ import {
   releaseKeywordLock,
   KEYWORD_LOCK_TTL_SEC,
 } from "@/server/content-gen/lib/keyword-lock";
+import { slugSujetDejaPris } from "@/server/content-gen/lib/sujet-deja-publie";
 import { inscrirePlafondJob } from "@/server/content-gen/providers/plafond-job";
 // 2026-06-15 — Branche les ContentTemplate (console) au pipeline (override prompt).
 import {
@@ -705,6 +712,45 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         keyword: resolvedKeyword,
         ttl_sec: KEYWORD_LOCK_TTL_SEC,
       });
+    }
+
+    // 2026-12-16 — Sujet déjà en ligne (ou slug déjà redirigé) : on arrête AVANT l'appel IA.
+    // Avant, ces jobs échouaient en `duplicate_slug` à la publication, article déjà
+    // généré et payé. Le contrôle de publication reste le filet pour le slug final.
+    if (!(typeof inputPayload["refreshArticleId"] === "string")) {
+      const slugPris = await slugSujetDejaPris(inputPayload, resolvedKeyword, async (slug) => {
+        const [courant, redirige] = await Promise.all([
+          prisma.articleTranslation.findFirst({
+            where: { locale: "fr", slug },
+            select: { id: true },
+          }),
+          prisma.articleSlugHistory.findFirst({
+            where: { oldLocale: "fr", oldSlug: slug },
+            select: { id: true },
+          }),
+        ]);
+        return Boolean(courant ?? redirige);
+      });
+      if (slugPris) {
+        await logStep(
+          contentGenJobId,
+          "dedup_check",
+          `Sujet déjà couvert : le slug "${slugPris}" est déjà en ligne — arrêt avant génération`,
+          { slug: slugPris, duplicate: true },
+        );
+        if (resolvedKeyword) {
+          await releaseKeywordLock(resolvedKeyword, contentGenJobId).catch(() => undefined);
+        }
+        await prisma.contentGenJob.update({
+          where: { id: contentGenJobId },
+          data: {
+            status: "cancelled",
+            errorMessage: `Sujet déjà couvert (slug déjà publié) : ${slugPris}`,
+            completedAt: new Date(),
+          },
+        });
+        return;
+      }
     }
 
     // BUG-4 — Feedback LLM-judge : si c'est une re-génération (quality-improver
@@ -1585,6 +1631,21 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       ancreVille: Boolean(dbJob.anchorVilleSlug),
     });
     barrieresRelecture.push(...barrieresEquipe);
+
+    // Lot 6 (16/12/2026) — contrôle RÉEL de la hero et de l'og:image : existence, type, dimensions,
+    // poids. Une anomalie envoie en relecture avec le motif (libellé + détail de la barrière, donc
+    // journal et file de relecture) ; jamais de refus. Seulement quand une hero était attendue
+    // (mot-clé de recherche d'image), jamais sur les contenus déjà en ligne.
+    if (controleImageHeroActif() && (hero || (!heroFromRss && heroKeyword))) {
+      try {
+        const barriereImage = barriereImageHero(
+          await controlerImageHero({ image: hero?.url ?? null, origine: SITE_URL }),
+        );
+        if (barriereImage) barrieresRelecture.push(barriereImage);
+      } catch (e) {
+        console.warn("[content-gen] contrôle image hero ignoré :", e);
+      }
+    }
 
     // Vague 3 (11/11/2026) — contrôle de FIDÉLITÉ aux fiches (`CONTENT_FIDELITY_CHECK`, ÉTEINT
     // par défaut ; « dry-run » = journal seul). Actif : envoie en RELECTURE, jamais de

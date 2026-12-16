@@ -4,6 +4,8 @@
 //
 // RSS detail V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { redirect } from "next/navigation";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
@@ -24,7 +26,8 @@ export function RssDetailV2({ adminPrefix, source }: Props): React.ReactElement 
 
   async function remove() {
     "use server";
-    await removeRssSourceFromDb(id);
+    const r = await removeRssSourceFromDb(id);
+    if (!r.ok) return r;
     redirect(`/fr/${adminPrefix}/content-gen/rss`);
   }
 
@@ -53,11 +56,14 @@ export function RssDetailV2({ adminPrefix, source }: Props): React.ReactElement 
         title={source.name}
         description={source.url}
         actions={
-          <form action={remove}>
-            <button type="submit" className="admin-button-ghost">
+          <FormulaireAction action={remove}>
+            <ConfirmSubmitButton
+              className="admin-button-ghost"
+              confirmMessage={`Supprimer la source « ${source.name} » ? Cette action est irréversible.`}
+            >
               Supprimer
-            </button>
-          </form>
+            </ConfirmSubmitButton>
+          </FormulaireAction>
         }
       />
 

@@ -47,7 +47,11 @@ const lire = (p: string) => readFileSync(resolve(SRC, p), "utf8");
 /** Découpe chaque `routerGenerate({ … })` / `expandOutlineChunked({ … })` d'un fichier. */
 function appels(source: string): string[] {
   const out: string[] = [];
-  for (const m of source.matchAll(/(routerGenerate|expandOutlineChunked)\(\{/g)) {
+  // Lot CG-L23 : `generateAvecRelance(routerGenerate, { … }, …)` est un appel au routeur
+  // enrobé (relance partagée) : sa requête doit être marquée comme les autres.
+  for (const m of source.matchAll(
+    /(?:(?:routerGenerate|expandOutlineChunked)\(|generateAvecRelance\(\s*routerGenerate,\s*)\{/g,
+  )) {
     let prof = 1;
     let i = (m.index ?? 0) + m[0].length;
     const debut = i;

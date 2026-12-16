@@ -15,6 +15,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { requireAdmin } from "./_auth";
+import { traduireErreurAction, type ResultatAction } from "./_roles";
 
 const VALID_SEVERITY = new Set(["warn", "block"]);
 
@@ -110,7 +111,7 @@ export async function toggleBannedPhrase(id: string, isActive: boolean): Promise
   }
 }
 
-export async function deleteBannedPhrase(id: string): Promise<void> {
+export async function deleteBannedPhrase(id: string): Promise<ResultatAction> {
   await requireAdmin();
   try {
     // Sprint Final P1-3 — Zod runtime validation.
@@ -119,9 +120,10 @@ export async function deleteBannedPhrase(id: string): Promise<void> {
     revalidatePath(
       `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/banned-phrases`,
     );
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "deleteBannedPhrase" } });
-    throw e;
+    return { ok: false, message: traduireErreurAction(e) };
   }
 }
 
