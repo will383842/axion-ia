@@ -14,6 +14,8 @@ export function donneesIllustrationRubrique(rubrique: Rubrique): DonneesEntree<"
   const libelle = LIBELLE_RUBRIQUE[rubrique];
   return {
     titre: libelle ? `${libelle} : le blog` : TITRE_GENERAL,
+    // Charte § 10 : un mot coloré et souligné dans le titre.
+    accent: libelle ? "blog" : "IA",
     rubrique,
     auteur: AUTEUR_ILLUSTRATION,
   };
