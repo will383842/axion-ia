@@ -36,6 +36,7 @@ import {
 } from "@/server/content-gen/plan-365/publication-auto";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
@@ -755,6 +756,22 @@ async function executePublishPipeline(
     typeof output.metaDescription === "string" ? output.metaDescription : "",
     160,
   );
+  // Faits AVANT mise en ligne (audit G7, M6, M10) : lien hors catalogue, reprise de la source RSS,
+  // chiffre sans source. Module à part ; remplace `output.bodyHtml` si des phrases sont retirées.
+  if (
+    !existingArticle &&
+    !review.reviewedBy &&
+    (await appliquerFaitsAvantPublication({
+      cgJobId: cgJob.id,
+      reviewQueueId,
+      contentType: cgJob.contentType,
+      output,
+      inputPayload: cgJob.inputPayload,
+      reviewNotes: review.reviewNotes,
+    }))
+  ) {
+    return;
+  }
   const bodyHtml = typeof output.bodyHtml === "string" ? output.bodyHtml : "";
   const bodyText = typeof output.bodyText === "string" ? output.bodyText : "";
 
