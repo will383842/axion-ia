@@ -18,17 +18,32 @@ describe("registre des 404 voulues (P-ia-8)", () => {
     expect(classer404("/api/markdown/faq/x", {}).voulue).toBe(false);
   });
 
-  it("/fr/avis/* est une 404 voulue (#2988)", () => {
-    expect(classer404("/fr/avis/un-avis", {}).voulue).toBe(true);
-    expect(classer404("/fr/avis", {}).voulue).toBe(true);
+  it("/fr/avis/* : voulue seulement si les avis sont masqués (#2988)", () => {
+    expect(classer404("/fr/avis/un-avis", { avisAffiches: false }).voulue).toBe(true);
+    expect(classer404("/fr/avis", { avisAffiches: false }).voulue).toBe(true);
+    expect(classer404("/fr/avis/un-avis", { avisAffiches: true }).voulue).toBe(false);
+    expect(classer404("/fr/avis", {}).voulue).toBe(false);
+  });
+
+  it("/fr/avis/charte et /fr/avis/deposer alertent toujours", () => {
+    for (const avisAffiches of [true, false]) {
+      expect(classer404("/fr/avis/charte", { avisAffiches }).voulue).toBe(false);
+      expect(classer404("/fr/avis/deposer", { avisAffiches }).voulue).toBe(false);
+    }
   });
 
   it("ignore la requête et la casse du schéma d'URL absolue", () => {
-    expect(classer404("https://axion-ia.com/fr/avis/x?utm_source=a", {}).voulue).toBe(true);
+    expect(
+      classer404("https://axion-ia.com/fr/avis/x?utm_source=a", { avisAffiches: false }).voulue,
+    ).toBe(true);
   });
 
-  it("hub galerie : filtre inconnu = voulue, hub nu = alerte", () => {
-    expect(classer404("/fr/galerie?filtre=inconnu", {}).voulue).toBe(true);
+  it("hub galerie : seul un module ou une page que le hub refuse est voulu", () => {
+    expect(classer404("/fr/galerie?module=foo", {}).voulue).toBe(true);
+    expect(classer404("/fr/galerie?page=0", {}).voulue).toBe(true);
+    expect(classer404("/fr/galerie?utm_source=x", {}).voulue).toBe(false);
+    expect(classer404("/fr/galerie?module=audits", {}).voulue).toBe(false);
+    expect(classer404("/fr/galerie?filtre=inconnu", {}).voulue).toBe(false);
     expect(classer404("/fr/galerie", {}).voulue).toBe(false);
   });
 

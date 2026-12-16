@@ -10,6 +10,13 @@
  * panne : elle alerte. Sans information sur la page, on ne devine pas : elle alerte aussi.
  */
 
+import {
+  type Filters,
+  FILTER_KEYS,
+  hasUnknownFilter,
+  parsePageNumber,
+} from "@/app/[locale]/galerie/filtres";
+
 export interface Entree404Voulue {
   /** Identifiant stable. */
   readonly id: string;
@@ -24,6 +31,12 @@ export interface Entree404Voulue {
   readonly seulementSiPageNoindex?: boolean;
   /** Vrai : voulue SEULEMENT si l'adresse porte une requête (`?filtre=…`). */
   readonly seulementAvecRequete?: boolean;
+  /** Vrai : voulue SEULEMENT si l'interrupteur des avis est éteint (`avis.affichage`). */
+  readonly seulementSiAvisMasques?: boolean;
+  /** Chemins qui alertent TOUJOURS, même si le motif correspond. */
+  readonly sauf?: RegExp;
+  /** Vrai : voulue SEULEMENT si la requête porte un filtre ou une page que le hub refuse. */
+  readonly seulementSiFiltreGalerieRefuse?: boolean;
 }
 
 export const REGISTRE_404_VOULUES: ReadonlyArray<Entree404Voulue> = [
@@ -46,9 +59,12 @@ export const REGISTRE_404_VOULUES: ReadonlyArray<Entree404Voulue> = [
   {
     id: "avis-retires",
     motif: /^\/fr\/avis(?:\/.*)?$/,
-    raison: "Pages d'avis retirées volontairement : 404 assumée.",
+    raison:
+      "Avis masqués par l'interrupteur avis.affichage : 404 assumée. /avis/charte et /avis/deposer alertent toujours.",
     pr: "#2988",
     date: "2026-12-05",
+    seulementSiAvisMasques: true,
+    sauf: /^\/fr\/avis\/(?:charte|deposer)\/?$/,
   },
   {
     id: "galerie-filtres-inconnus",
@@ -57,6 +73,7 @@ export const REGISTRE_404_VOULUES: ReadonlyArray<Entree404Voulue> = [
     pr: "#2705",
     date: "2026-12-02",
     seulementAvecRequete: true,
+    seulementSiFiltreGalerieRefuse: true,
   },
 ];
 
@@ -79,6 +96,8 @@ export const ABSENCES_VOULUES: ReadonlyArray<AbsenceVoulue> = [
 export interface ContexteClassement404 {
   /** La page HTML correspondante est indexable ? `undefined` = inconnu. */
   readonly pageIndexable?: boolean;
+  /** Les avis sont affichés (`avis.affichage`) ? `undefined` = inconnu : on ne devine pas, ça alerte. */
+  readonly avisAffiches?: boolean;
 }
 
 export type Classement404 =
@@ -93,6 +112,18 @@ function decouper(adresse: string): { chemin: string; requete: string } | null {
   }
 }
 
+/** Le hub galerie refuse-t-il cette requête (module inconnu, valeur mal formée, page non canonique) ? */
+function galerieRefuse(requete: string): boolean {
+  const params = new URLSearchParams(requete);
+  const filtres: Filters = {};
+  for (const cle of FILTER_KEYS) {
+    const v = params.get(cle);
+    if (v !== null) filtres[cle] = v;
+  }
+  const page = params.get("page") ?? undefined;
+  return hasUnknownFilter(filtres) || parsePageNumber(page) === null;
+}
+
 /** Une 404 sur cette adresse est-elle voulue ? Sinon, le détecteur doit alerter. */
 export function classer404(adresse: string, ctx: ContexteClassement404): Classement404 {
   const url = decouper(adresse);
@@ -100,6 +131,9 @@ export function classer404(adresse: string, ctx: ContexteClassement404): Classem
   for (const entree of REGISTRE_404_VOULUES) {
     if (!entree.motif.test(url.chemin)) continue;
     if (entree.seulementAvecRequete && url.requete === "") continue;
+    if (entree.sauf?.test(url.chemin)) continue;
+    if (entree.seulementSiAvisMasques && ctx.avisAffiches !== false) continue;
+    if (entree.seulementSiFiltreGalerieRefuse && !galerieRefuse(url.requete)) continue;
     if (entree.seulementSiPageNoindex && ctx.pageIndexable !== false) continue;
     return { voulue: true, entree };
   }
