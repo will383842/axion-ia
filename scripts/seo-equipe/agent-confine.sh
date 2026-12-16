@@ -128,7 +128,7 @@ verifier() {
   for d in $PATH; do
     [ -n "$d" ] || continue
     [ -d "$d" ] || continue
-    agent_peut_ecrire "$d" 1 && ko "l'agent peut écrire dans un dossier du PATH du runner."
+    agent_peut_ecrire "$d" 1 && ko "l'agent peut écrire dans un dossier du PATH du runner : $d"
   done
   IFS="$IFS_AVANT"
 
@@ -138,10 +138,11 @@ verifier() {
   "${COMME_AGENT[@]}" /usr/bin/ls -- "$RUNNER_TEMP" >/dev/null 2>&1 && ko "l'agent peut lister RUNNER_TEMP."
 
   # Fuite d'environnement : une variable canari et aucun nom sensible ne doivent passer au compte.
-  local env_vu
+  local env_vu fuites
   env_vu="$(AXION_CANARI_CONFINEMENT=fuite "${COMME_AGENT[@]}" /usr/bin/env 2>/dev/null)" || ko "env sous $U impossible."
-  if printf '%s\n' "$env_vu" | grep -Eq '^(AXION_CANARI|GITHUB_|RUNNER_|ACTIONS_|SEO_EQUIPE|ANTHROPIC|PLAFOND)'; then
-    ko "l'environnement du runner fuit vers l'agent."
+  fuites="$(printf '%s\n' "$env_vu" | grep -Eo '^(AXION_CANARI|GITHUB_|RUNNER_|ACTIONS_|SEO_EQUIPE|ANTHROPIC|PLAFOND)[A-Za-z0-9_]*' | tr '\n' ' ')"
+  if [ -n "$fuites" ]; then
+    ko "l'environnement du runner fuit vers l'agent (noms seulement) : $fuites"
   fi
 
   # Groupes, docker, sudo, cron, at.
