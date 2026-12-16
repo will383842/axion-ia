@@ -17,6 +17,8 @@
 import { propreLlms, auFormatNorme } from "@/app/_llms/faits-communs";
 import sitemap from "@/app/sitemap";
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/seo";
+import { isRoutableArticleSlug } from "@/server/content-gen/blog/resolve-article-route";
 
 export interface ArticleBlogLlms {
   readonly titre: string;
@@ -34,8 +36,11 @@ export const BLOG_LLMS_COURT_RESUME = 80;
 /** Titre en mode court : 12 titres de 110 caractères ne doivent pas faire dépasser 3 200 caractères à la section. */
 export const BLOG_LLMS_COURT_TITRE = 90;
 
-/** Un article du blog = `/fr/blog/<slug>` (un seul segment après `blog` ; les taxonomies en ont deux). */
-const MOTIF_ARTICLE = /\/fr\/blog\/([^/?#]+)$/;
+/**
+ * Un article du blog = `/fr/blog/<slug>` ; un guide pilier = `/fr/guides/<slug>` (le plan du blog
+ * les émet sous leur URL canonique). Un seul segment après le dossier : les taxonomies en ont deux.
+ */
+const MOTIF_ARTICLE = /\/fr\/(?:blog|guides)\/([^/?#]+)$/;
 
 /** Texte d'une ligne de liste : une seule ligne, sans crochets, borné à `max` caractères. */
 export function resumeCourt(texte: string | null | undefined, max = RESUME_MAX): string {
@@ -133,4 +138,63 @@ export function sectionBlogLlms(
       : []),
   ];
   return auFormatNorme(`## Blog\n\n${[...entete, ...lignes].join("\n")}\n\n`);
+}
+
+/** `llms.txt` (un index) : au plus 8 actualités récentes ; la liste longue va dans `llms-full.txt`. */
+export const ACTUALITES_LLMS_COURT_MAX = 8;
+export const ACTUALITES_LLMS_MAX = 100;
+
+/**
+ * Actualités publiées et indexables (`/fr/actualites/<slug>`), de la plus récente à la plus ancienne.
+ * Même règle que `sitemap-news.xml` (publié, tier 1, `isNews`), sans la fenêtre de 48 h : l'index
+ * llms est une liste de référence, pas un flux de fraîcheur. Panne de base : liste vide (la section
+ * est alors absente ; le blog, lui, signale la panne en `no-store`).
+ */
+export async function actualitesPourLlms(): Promise<ReadonlyArray<ArticleBlogLlms>> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return [];
+  try {
+    const lignes = await prisma.articleTranslation.findMany({
+      where: {
+        locale: "fr",
+        article: { status: "published", isNews: true, indexationTier: "tier_1_indexable" },
+      },
+      orderBy: { article: { publishedAt: "desc" } },
+      take: ACTUALITES_LLMS_MAX * 2,
+      select: { slug: true, title: true, excerpt: true, metaDescription: true },
+    });
+    const site = SITE_URL.replace(/\/+$/, "");
+    const vus = new Set<string>();
+    return lignes
+      .filter((l) => isRoutableArticleSlug(l.slug) && !vus.has(l.slug) && !!vus.add(l.slug))
+      .slice(0, ACTUALITES_LLMS_MAX)
+      .map((l) => ({
+        titre: titreSansCrochets(l.title),
+        url: `${site}/fr/actualites/${l.slug}`,
+        resume: resumeCourt(l.excerpt || l.metaDescription),
+      }))
+      .filter((a) => a.titre !== "");
+  } catch {
+    return [];
+  }
+}
+
+/** Section « ## Actualités » ; chaîne vide sans actualité publiée. Même filtre `propreLlms` que le blog. */
+export function sectionActualitesLlms(
+  actualites: ReadonlyArray<ArticleBlogLlms>,
+  _siteUrl: string,
+  court = false,
+): string {
+  const propres = actualites
+    .map((a) => ({
+      ...a,
+      titre: court ? resumeCourt(a.titre, BLOG_LLMS_COURT_TITRE) : a.titre,
+      resume: court ? resumeCourt(a.resume, BLOG_LLMS_COURT_RESUME) : a.resume,
+    }))
+    .filter((a) => propreLlms(`${a.titre} ${a.resume}`))
+    .slice(0, court ? ACTUALITES_LLMS_COURT_MAX : ACTUALITES_LLMS_MAX);
+  if (propres.length === 0) return "";
+  const lignes = propres.map((a) => `- [${a.titre}](${a.url})${a.resume ? `: ${a.resume}` : ""}`);
+  // Pas d'en-tête « Toutes les actualités » : ce lien est déjà dans « Ressources de référence »
+  // (llms.txt) et dans llms-full.txt ; le répéter violerait le contrat « aucun doublon ».
+  return auFormatNorme(`## Actualités\n\n${lignes.join("\n")}\n\n`);
 }

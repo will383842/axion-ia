@@ -55,7 +55,13 @@ import { avisPublies } from "@/server/reviews/presence";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
-import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import {
+  BlogLlmsIndisponibleError,
+  actualitesPourLlms,
+  articlesBlogPourLlms,
+  sectionActualitesLlms,
+  sectionBlogLlms,
+} from "@/app/_llms/blog";
 import {
   rubriquesGaleriePourLlms,
   sectionRubriquesGalerieLlms,
@@ -98,7 +104,9 @@ export async function GET() {
     blogIndisponible = true;
     return [];
   });
-  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL);
+  const sectionBlog =
+    sectionBlogLlms(articlesBlog, SITE_URL) +
+    sectionActualitesLlms(await actualitesPourLlms(), SITE_URL);
   // LLMS-1 : toutes les fiches indexables, éteint par défaut (`equipe.llms_collaborateurs`).
   const sectionCollaborateurs = sectionCollaborateursLlms(
     await collaborateursPourLlms(),

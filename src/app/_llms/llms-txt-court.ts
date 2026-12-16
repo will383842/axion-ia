@@ -31,7 +31,13 @@ import { SITE_URL } from "@/lib/seo";
 // R7 (ordre de Williams du 08/11/2026) : aucun montant public hors Journée IA.
 import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
-import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
+import {
+  BlogLlmsIndisponibleError,
+  actualitesPourLlms,
+  articlesBlogPourLlms,
+  sectionActualitesLlms,
+  sectionBlogLlms,
+} from "@/app/_llms/blog";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
 import {
   MAX_COLLABORATEURS_LLMS_COURT,
@@ -44,26 +50,36 @@ import { sectionVideosLlms } from "@/server/videos/llms";
 
 export async function construireLlmsTxt(): Promise<{ texte: string; blogIndisponible: boolean }> {
   let blogIndisponible = false;
-  const [videos, avisEnLigne, articlesBlog, pagesInfographies, collaborateurs, hubsType] =
-    await Promise.all([
-      videosPubliees(),
-      avisPublies(),
-      articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
-        if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
-        blogIndisponible = true;
-        return [];
-      }),
-      pagesAvecInfographiesPourLlms(),
-      collaborateursPourLlms(),
-      hubsTypePourLlms(),
-    ]);
+  const [
+    videos,
+    avisEnLigne,
+    articlesBlog,
+    actualites,
+    pagesInfographies,
+    collaborateurs,
+    hubsType,
+  ] = await Promise.all([
+    videosPubliees(),
+    avisPublies(),
+    articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
+      if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
+      blogIndisponible = true;
+      return [];
+    }),
+    actualitesPourLlms(),
+    pagesAvecInfographiesPourLlms(),
+    collaborateursPourLlms(),
+    hubsTypePourLlms(),
+  ]);
   const sectionCollaborateurs = sectionCollaborateursLlms(
     collaborateurs,
     SITE_URL,
     MAX_COLLABORATEURS_LLMS_COURT,
     hubsType,
   );
-  const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
+  const sectionBlog =
+    sectionBlogLlms(articlesBlog, SITE_URL, true) +
+    sectionActualitesLlms(actualites, SITE_URL, true);
 
   // La Journée IA : sa description (nœud Service), puis la garantie et la déduction, mot pour mot.
   const [journee, ...autourDeLaJournee] = offresLlms(SITE_URL, "journee");

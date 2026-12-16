@@ -21,6 +21,7 @@ vi.mock("@/lib/seo", async (importOriginal) => {
 const h = vi.hoisted(() => ({
   videos: [] as unknown[],
   articles: [] as unknown[],
+  actus: [] as unknown[],
   collab: [] as Array<{ slug: string; titre: string; genre: "collaboratrice" | "collaborateur" }>,
 }));
 vi.mock("@/server/videos/lecture", () => ({ videosPubliees: async () => h.videos }));
@@ -28,7 +29,13 @@ vi.mock("@/server/videos/lecture", () => ({ videosPubliees: async () => h.videos
 // servis ; la vraie `sectionBlogLlms` (bornes, format, filtre) reste celle testée.
 vi.mock("@/app/_llms/blog", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/app/_llms/blog")>();
-  return { ...actual, articlesBlogPourLlms: async () => h.articles };
+  // Actualités : 8 réalistes (plafond du fichier court), pour mesurer taille, ordre et doublons
+  // avec la section présente comme en production.
+  return {
+    ...actual,
+    articlesBlogPourLlms: async () => h.articles,
+    actualitesPourLlms: async () => h.actus,
+  };
 });
 // Collaborateurs (LLMS-1) : liste simulée ; la vraie section reste testée. Vide par défaut = interrupteur éteint.
 vi.mock("@/app/_llms/collaborateurs", async (importOriginal) => {
@@ -100,7 +107,15 @@ const ARTICLES_BLOG = Array.from({ length: 30 }, (_, i) => {
   };
 });
 
+const ACTUALITES = Array.from({ length: 8 }, (_, i) => ({
+  titre: `Actualité IA n° ${i + 1} : ce que les dirigeants de PME doivent retenir cette semaine`,
+  url: `https://axion-ia.com/fr/actualites/actualite-ia-${i + 1}`,
+  resume:
+    "Ce qui change pour une PME qui veut s’appuyer sur l’IA sans acheter d’outil au hasard : le fait, ce qu’il implique, et la première question à poser.",
+}));
+
 beforeEach(() => {
+  h.actus = ACTUALITES;
   h.videos = [];
   h.articles = ARTICLES_BLOG;
   h.collab = [];
@@ -144,6 +159,7 @@ const SECTIONS_LLMS = [
   "Ressources de référence",
   "Qui sommes-nous, contact",
   "Blog",
+  "Actualités",
   "Optional",
 ] as const;
 
@@ -303,6 +319,8 @@ describe("2. Format de la norme llms.txt", () => {
     // laisse que ~800 caractères de marge, pas de quoi réintroduire une longue liste.
     // Relevé à 19 500 (03/12/2026, G9-10c) pour les images phares de la galerie, section bornée
     // elle aussi (3 fiches au plus par thème).
+    // Avec 12 articles et 8 actualités (simulées ici), le fichier pèse ~19 000 caractères : il reste
+    // ~500 caractères de marge. Toute nouvelle section doit d'abord en retirer ailleurs.
     expect(corps.length).toBeLessThan(19500);
     // Rubriques et images phares de la galerie : dans llms-full.txt seulement (audit M-LLMS, G2-6).
     expect(titresH2(corps)).not.toContain("Images phares de la galerie");
