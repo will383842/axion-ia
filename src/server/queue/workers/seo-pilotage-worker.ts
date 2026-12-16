@@ -594,7 +594,7 @@ export async function runSeoPilotageJob(
       }
       // Des nombres seulement.
       console.log(
-        `[seo-pilotage-worker] veille-docs-google (${mode}) : ${b.entrees} entrée(s), ${b.nouvelles} nouvelle(s), ${b.touchent} touchent nos tables`,
+        `[seo-pilotage-worker] veille-docs-google (${mode}) : ${b.entrees} entrée(s), ${b.nouvelles} nouvelle(s), ${b.touchent} touchent nos tables, ${b.formatsInconnus} source(s) au format inconnu`,
       );
       return { issue: "fait", tache };
     }

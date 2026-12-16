@@ -151,6 +151,16 @@ export function lireEntreesDocs(html: string): EntreeDocs[] | null {
   return out;
 }
 
+/**
+ * Premier jour (AAAA-MM-JJ, UTC) de la fenêtre lue : le mois PRÉCÉDENT celui de `maintenant`. La tâche passe le 1er :
+ * elle lit le mois écoulé et le début du mois courant, jamais l'historique entier de la page (sinon le premier passage
+ * signalerait des années d'entrées, et une clé sortie de `vus` reviendrait comme « nouvelle »).
+ */
+export function debutFenetre(maintenant: Date): string {
+  const d = new Date(Date.UTC(maintenant.getUTCFullYear(), maintenant.getUTCMonth() - 1, 1));
+  return d.toISOString().slice(0, 10);
+}
+
 export function cleEntree(source: IdSourceVeille, e: EntreeDocs): string {
   return createHash("sha1")
     .update(`${source}\n${e.date}\n${e.titre}\n${e.texte}`)
@@ -183,6 +193,8 @@ export type IssueVeilleDocs =
       readonly entrees: number;
       readonly nouvelles: number;
       readonly touchent: number;
+      /** Sources lues mais dont la forme n'est plus reconnue (à signaler : la veille y est aveugle). */
+      readonly formatsInconnus: number;
     };
 
 export interface DepsVeilleDocs {
@@ -198,6 +210,7 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
   if (!veilleGoogleActive(env)) return { issue: "saute", motif: "eteint" };
   if (env["DATABASE_URL"]?.includes("stub.invalid")) return { issue: "saute", motif: "build_stub" };
   const maintenant = (deps.maintenant ?? (() => new Date()))();
+  const fenetre = debutFenetre(maintenant);
 
   let etat: EtatVeille;
   try {
@@ -216,6 +229,7 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
   let entrees = 0;
   let nouvelles = 0;
   let lues = 0;
+  let formatsInconnus = 0;
   for (const s of SOURCES_VEILLE_DOCS) {
     const r = await requeteBornee(deps.fetcher ?? fetch, s.url);
     if (!r.ok || !r.res.ok) continue; // un doute se tait : la source est relue le mois suivant
@@ -228,9 +242,13 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
     const empreinte = createHash("sha256").update(html).digest("hex");
     lues += 1;
     if (empreintes[s.id] === empreinte) continue; // page inchangée : rien de neuf
-    const liste = lireEntreesDocs(html);
-    if (liste === null) continue; // format inconnu : on garde l'ancienne empreinte, jamais d'exception
+    const toutes = lireEntreesDocs(html);
+    if (toutes === null) {
+      formatsInconnus += 1; // format inconnu : on garde l'ancienne empreinte, jamais d'exception
+      continue;
+    }
     empreintes[s.id] = empreinte;
+    const liste = toutes.filter((e) => e.date !== null && e.date >= fenetre);
     entrees += liste.length;
     for (const e of liste) {
       const cle = cleEntree(s.id, e);
@@ -251,6 +269,8 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
     }
   }
   if (lues === 0) return { issue: "saute", motif: "sources_illisibles" };
+  // Aucune source comprise : la veille serait aveugle en silence. Saut avec motif, l'état n'est pas réécrit.
+  if (formatsInconnus === lues) return { issue: "saute", motif: "format_inconnu" };
 
   const tickets = [...nouveaux, ...etat.tickets].slice(0, TICKETS_MAX);
   const valeur = {
@@ -280,5 +300,5 @@ export async function tacheVeilleDocsGoogle(deps: DepsVeilleDocs): Promise<Issue
       cle: `seo-veille-docs:${maintenant.toISOString().slice(0, 7)}`,
     });
   }
-  return { issue: "fait", entrees, nouvelles, touchent: nouveaux.length };
+  return { issue: "fait", entrees, nouvelles, touchent: nouveaux.length, formatsInconnus };
 }
