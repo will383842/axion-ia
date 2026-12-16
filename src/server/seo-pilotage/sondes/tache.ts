@@ -131,7 +131,9 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     }),
   );
 
-  const prives = await sans(() => sondePrives({ fetcher, hote, urls, env }));
+  const prives = await sans(() =>
+    sondePrives({ fetcher, hote, env, maintenant: () => maintenant }),
+  );
 
   const valeur = {
     releveLe: maintenant.toISOString(),

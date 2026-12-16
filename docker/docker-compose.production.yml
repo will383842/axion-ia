@@ -155,6 +155,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-axion_ia}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-axion_ia_prod}?schema=public
       DIRECT_URL: postgresql://${POSTGRES_USER:-axion_ia}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-axion_ia_prod}?schema=public
       REDIS_URL: redis://default:${REDIS_PASSWORD}@redis:6379
+      ADMIN_URL_PREFIX: ${ADMIN_URL_PREFIX:?required}
       SMTP_HOST: ${SMTP_HOST:-localhost}
       SMTP_PORT: ${SMTP_PORT:-2525}
       SMTP_FROM_ADDRESS: ${SMTP_FROM_ADDRESS:-noreply@axion-ia.com}
