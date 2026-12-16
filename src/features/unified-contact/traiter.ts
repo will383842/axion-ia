@@ -376,7 +376,7 @@ export async function traiterContactUnifie(
     let copieInterneMise = false;
     // Repli `/contact?depuis=equipe-<slug>` : pas de rattachement serveur, mais la source
     // `equipe-page:<slug>` retrouve le membre ; même copie interne (fail-soft).
-    let pageRepli: { slug: string; apporteurId: string } | null = null;
+    let pageRepli: Awaited<ReturnType<typeof resoudreMembreDepuisSource>> = null;
     if (!equipe && data.source?.startsWith("equipe-page:")) {
       pageRepli = await resoudreMembreDepuisSource(data.source);
       if (pageRepli) {

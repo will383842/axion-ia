@@ -300,7 +300,7 @@ export async function evaluerEtAppliquerAffectation(
           siret,
           siren,
           ...(presentationId
-            ? { presentationId, declareeAt: d.presentationId ? undefined : recueAt }
+            ? { presentationId, ...(d.presentationId ? {} : { declareeAt: recueAt }) }
             : {}),
         },
       });

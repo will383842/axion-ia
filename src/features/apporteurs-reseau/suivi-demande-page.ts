@@ -174,7 +174,7 @@ export async function enregistrerGeste(s: SaisieGeste): Promise<ResultatGeste> {
     geste: s.geste,
     gesteAt: maintenant,
     choix: s.choix || null,
-    note: s.note,
+    note: s.note ?? null,
     rappelPrevuAt: s.rappelPrevuAt ?? null,
   });
   if (!v.ok) return { ok: false, motif: v.motif };

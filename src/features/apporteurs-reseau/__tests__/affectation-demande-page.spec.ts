@@ -5,7 +5,7 @@ vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => {
   const tx = {
-    $executeRaw: vi.fn(async () => 1),
+    $executeRaw: vi.fn(async (..._a: unknown[]) => 1),
     presentationEntreprise: { create: vi.fn(), updateMany: vi.fn() },
     presentationReservation: { create: vi.fn() },
     teamMemberDemande: { update: vi.fn() },
@@ -112,12 +112,12 @@ describe("affectation automatique d'une demande de page", () => {
     const maintenant = new Date("2026-12-14T09:05:00Z");
     const r = await evaluerEtAppliquerAffectation("d1", { maintenant });
     expect(r).toMatchObject({ ok: true, affectation: "provisoire", presentationId: "p1" });
-    const data = h.tx.presentationEntreprise.create.mock.calls[0][0].data;
+    const data = h.tx.presentationEntreprise.create.mock.calls[0]![0].data;
     expect(data.recueAt).toEqual(RECUE);
     expect(data.statut).toBe("reservee");
     expect(data.note).toContain("Demande reçue par la page");
-    expect(h.tx.presentationReservation.create.mock.calls[0][0].data.regle).toBe("reservation");
-    expect(h.tx.teamMemberDemande.update.mock.calls[0][0].data).toMatchObject({
+    expect(h.tx.presentationReservation.create.mock.calls[0]![0].data.regle).toBe("reservation");
+    expect(h.tx.teamMemberDemande.update.mock.calls[0]![0].data).toMatchObject({
       affectation: "provisoire",
       presentationId: "p1",
     });
@@ -125,8 +125,8 @@ describe("affectation automatique d'une demande de page", () => {
 
   it("verrou par SIREN pris avant toute lecture des occupants", async () => {
     await evaluerEtAppliquerAffectation("d1", { maintenant: RECUE });
-    expect(h.tx.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(
-      h.occupants.mock.invocationCallOrder[0],
+    expect(h.tx.$executeRaw.mock.invocationCallOrder[0]!).toBeLessThan(
+      h.occupants.mock.invocationCallOrder[0]!,
     );
   });
 
@@ -176,7 +176,7 @@ describe("affectation automatique d'une demande de page", () => {
       maintenant: new Date("2026-12-16T09:00:00Z"),
     });
     expect(r).toMatchObject({ ok: true, affectation: "perdue" });
-    expect(h.tx.presentationEntreprise.updateMany.mock.calls[0][0].data.statut).toBe("terminee");
+    expect(h.tx.presentationEntreprise.updateMany.mock.calls[0]![0].data.statut).toBe("terminee");
     expect(h.libre).not.toHaveBeenCalled();
   });
 
@@ -201,7 +201,7 @@ describe("affectation automatique d'une demande de page", () => {
       presentationId: null,
     });
     expect(h.tx.presentationEntreprise.create).not.toHaveBeenCalled();
-    expect(h.demandeUpdate.mock.calls[0][0].data.affectation).toBe("provisoire");
+    expect(h.demandeUpdate.mock.calls[0]![0].data.affectation).toBe("provisoire");
   });
 
   it("SIRET complété en console : la réservation naît DATÉE DE LA RÉCEPTION, pas de l'identification", async () => {
@@ -211,7 +211,7 @@ describe("affectation automatique d'une demande de page", () => {
       siretConsole: SIRET,
     });
     expect(r).toMatchObject({ ok: true, affectation: "provisoire", presentationId: "p1" });
-    expect(h.tx.presentationEntreprise.create.mock.calls[0][0].data.recueAt).toEqual(RECUE);
+    expect(h.tx.presentationEntreprise.create.mock.calls[0]![0].data.recueAt).toEqual(RECUE);
   });
 
   it("SIRET saisi par la personne dans son suivi : retenu quand la demande n'en portait pas", async () => {

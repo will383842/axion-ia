@@ -56,7 +56,7 @@ describe("completerSiretDemande", () => {
     const r = await completerSiretDemande(ID, "73282932000074", maintenant);
     expect(r).toEqual({ ok: true, message: "SIRET complété." });
     expect(h.completer).toHaveBeenCalledWith(ID, "73282932000074", "admin1", maintenant);
-    expect(JSON.stringify(h.event.mock.calls[0][0])).not.toContain("73282932000074");
+    expect(JSON.stringify(h.event.mock.calls[0]![0])).not.toContain("73282932000074");
   });
 
   it("SIRET refusé par les règles : message rendu, aucune trace", async () => {

@@ -65,7 +65,7 @@ describe("enregistrerGeste", () => {
       maintenant: NOW,
     });
     expect(r).toEqual({ ok: true, affectation: "gardee" });
-    expect(h.suiviCreate.mock.calls[0][0].data).toMatchObject({
+    expect(h.suiviCreate.mock.calls[0]![0].data).toMatchObject({
       geste: "pas_joint",
       note: "Message laissé",
       rappelPrevuAt: null,
@@ -82,7 +82,7 @@ describe("enregistrerGeste", () => {
       note: "secret de la note",
       maintenant: NOW,
     });
-    expect(JSON.stringify(h.eventCreate.mock.calls[0][0])).not.toContain("secret");
+    expect(JSON.stringify(h.eventCreate.mock.calls[0]![0])).not.toContain("secret");
   });
 
   it("note de 281 caractères : refusée, jamais coupée", async () => {
@@ -157,7 +157,7 @@ describe("enregistrerGeste", () => {
       siret: SIRET,
       maintenant: NOW,
     });
-    expect(h.suiviCreate.mock.calls[0][0].data.siret).toBe(SIRET);
+    expect(h.suiviCreate.mock.calls[0]![0].data.siret).toBe(SIRET);
   });
 
   it("demande d'une autre personne ou non affectée : refus, aucune écriture", async () => {
@@ -170,7 +170,7 @@ describe("enregistrerGeste", () => {
     });
     expect(r).toEqual({ ok: false, motif: "interdit" });
     expect(h.suiviCreate).not.toHaveBeenCalled();
-    expect(h.demandeFindFirst.mock.calls[0][0].where).toMatchObject({ apporteurId: "a1" });
+    expect(h.demandeFindFirst.mock.calls[0]![0].where).toMatchObject({ apporteurId: "a1" });
   });
 
   it("une réévaluation qui échoue ne défait pas le geste écrit", async () => {
@@ -209,7 +209,7 @@ describe("console", () => {
     h.apporteurs.mockResolvedValue([{ id: "a1", prenom: "Marie" }]);
     const v = await lireVueSuiviConsole(NOW);
     expect(v.alertes).toHaveLength(1);
-    expect(v.alertes[0].prenom).toBe("Marie");
+    expect(v.alertes[0]?.prenom).toBe("Marie");
   });
 
   it("pas d'alerte quand un geste « joint » suit l'annonce ; SIRET manquant listé", async () => {
@@ -272,7 +272,7 @@ describe("console", () => {
       .mockResolvedValueOnce({ ok: true, affectation: "perdue" })
       .mockResolvedValueOnce({ ok: true, affectation: "provisoire" });
     expect(await reevaluerEcheances(NOW)).toBe(1);
-    const w = h.demandeFindMany.mock.calls[0][0].where;
+    const w = h.demandeFindMany.mock.calls[0]![0].where;
     expect(w.affectation).toBe("provisoire");
     expect(w.creeAt.lt).toEqual(new Date("2026-12-15T06:00:00Z"));
   });
