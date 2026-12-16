@@ -262,6 +262,12 @@ describe("alerte microsoft-refus", () => {
     expect(corps()[0]).toContain("par jour");
   });
 
+  it("api 403 + bing 200 → aucune alerte microsoft-refus", async () => {
+    reseau((u) => (u === BING ? 200 : 403));
+    await signalerAuxMoteurs(HOST, CLE, URLS, "test", { bing: "repli" });
+    expect(corps().join("")).not.toContain("microsoft-refus");
+  });
+
   it("403 + Yandex 5xx → alerte 5xx ET alerte microsoft-refus", async () => {
     reseau((u) => (u === YANDEX ? 503 : 403));
     await signalerAuxMoteurs(HOST, CLE, URLS, "test", { bing: "repli" });
