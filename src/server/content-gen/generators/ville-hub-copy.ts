@@ -34,6 +34,7 @@ import { prisma } from "@/lib/prisma";
 import { getVille } from "@/content/villes";
 import { ECONOMIC_DATA_BY_SLUG } from "@/content/villes/economic-data";
 import type { VilleEconomicData } from "@/content/villes/economic-data/types";
+import { seulementSiSourceReelle, sourceEstConnaissanceModele } from "../villes/stats-fiables";
 import { CONSIGNE_PRIX, FORMULE_SUR_DEVIS, JETON_PRIX_JOURNEE_IA } from "../brand/consigne-prix";
 // Prix (R7, 08/11/2026) : aucun montant au public sauf la Journée IA (jeton résolu au
 // rendu depuis pricing.ts) ; toute autre offre s'écrit « sur devis ».
@@ -174,13 +175,17 @@ function buildKbContext(eco: VilleEconomicData | undefined): {
         `Aéroport ${eco.distances.aeroportPrincipal.nom} (${eco.distances.aeroportPrincipal.distanceKm} km)`,
       );
     }
-    if (eco.distances.metroOuTram) {
+    if (
+      eco.distances.metroOuTram &&
+      !sourceEstConnaissanceModele(eco.distances.metroOuTram.source)
+    ) {
       d.push(`${eco.distances.metroOuTram.lignes} lignes métro/tram`);
     }
     if (d.length > 0) facts.push({ label: "Transport", value: d.join(" / ") });
   }
-  if (eco.statsInsee) {
-    const s = eco.statsInsee;
+  const statsReelles = seulementSiSourceReelle(eco.statsInsee);
+  if (statsReelles) {
+    const s = statsReelles;
     const parts: string[] = [];
     if (s.etablissementsActifs)
       parts.push(`${s.etablissementsActifs.toLocaleString("fr")} établissements actifs`);
