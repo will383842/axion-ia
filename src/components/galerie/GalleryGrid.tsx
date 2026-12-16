@@ -106,7 +106,10 @@ export function GalleryGrid({
 
         const detailUrl = `/${locale}/${segment}/${t.slug}`;
         const imgSrc = resolveImgSrc(img, baseUrl);
-        const lqipDataUrl = img.lqipDataUri ?? undefined;
+        // H7b — les vignettes d'une section du hub n'embarquent pas leur aperçu flou : il est
+        // écrit en base64 dans le HTML ET répété dans la charge RSC (≈ 1 Ko × ~190 vignettes ×
+        // 2-3). Le cadre est carré à taille fixe (`aspect-square`) : aucun décalage de mise en page.
+        const lqipDataUrl = isSection ? undefined : (img.lqipDataUri ?? undefined);
 
         return (
           <li key={img.id}>
