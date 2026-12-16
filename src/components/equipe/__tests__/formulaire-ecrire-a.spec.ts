@@ -84,14 +84,22 @@ describe.each([
   it("textes accordés, sans nom de famille", () => {
     expect(motInforme(accord)).toBe(informe);
     expect(motRappele(accord)).toBe(rappele);
+    // Sans promesse (défaut) : aucun délai, aucune information promise.
     expect(sousTitreEcrireA("Camille", accord)).toBe(
-      `Quelques lignes suffisent. Axion-IA.com vous répond, et Camille peut en être ${informe}.`,
+      "Quelques lignes suffisent. Votre message arrive chez Axion-IA.com, qui vous répond.",
     );
     expect(etapesApres("Camille", accord)).toHaveLength(3);
-    // Jamais une promesse ferme : l'information du collaborateur est conditionnelle (serveur).
     for (const t of [sousTitreEcrireA("Camille", accord), ...etapesApres("Camille", accord)]) {
-      expect(t).not.toMatch(/Camille est inform/);
+      expect(t).not.toMatch(/heures|prévenu|inform/);
     }
+    // Promesse permise : toujours avec la condition entière du SIRET.
+    expect(sousTitreEcrireA("Camille", accord, true)).toContain(
+      "si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com",
+    );
+    expect(etapesApres("Camille", accord, true)[1]).toContain(
+      "dispose de 4 heures ouvrées pour vous répondre, " +
+        "si vous indiquez le numéro SIRET d'une entreprise qui ne travaille pas encore avec Axion-IA.com",
+    );
     expect(mentionTransmission("Camille")).toContain("coordonnées à Camille");
     expect(
       corpsReussiteEquipe(

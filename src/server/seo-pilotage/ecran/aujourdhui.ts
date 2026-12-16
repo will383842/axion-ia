@@ -218,6 +218,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "etalonnage-marque",
+    libelle: "Part marque selon le classement officiel de Google",
+    cadence: "chaque mercredi",
+    quotidienne: false,
+  },
+  {
     cle: "offres-google",
     libelle: "Retraits des offres expirées auprès de Google",
     cadence: "chaque jour",

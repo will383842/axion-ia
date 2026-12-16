@@ -74,5 +74,7 @@ export const PATTERN_SEO_BATTEMENT = "23 * * * *";
 export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";
 /** Inspection hors liste (V2-4 b) : tous les jours à 07 h 52 à Paris, derrière l'`inspection` de 07 h 00 dans la même voie ; jamais sur la minute 0. Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`. */
 export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";
+/** Étalonnage marque officielle (P-gsc-5) : le mercredi, 07 h 37 à Paris ; jamais sur la minute 0. Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`. */
+export const PATTERN_SEO_ETALONNAGE_MARQUE = "37 7 * * 3";
 /** Retraits des offres expirées vers Google (URL_DELETED) : tous les jours à 08 h 12 à Paris ; jamais sur la minute 0. Éteinte par `GOOGLE_INDEXING_API_ENABLED`. */
 export const PATTERN_SEO_OFFRES_GOOGLE = "12 8 * * *";

@@ -101,6 +101,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-4 b : inspection hors liste (400 par jour, quota partagé), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.
   "inspection-hors-liste",
+  // P-gsc-5 : étalonnage de la part marque (classement officiel), À LA FIN (un ancien worker l'ignore).
+  // Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
+  "etalonnage-marque",
   // Retraits quotidiens des offres expirées vers Google (URL_DELETED), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `GOOGLE_INDEXING_API_ENABLED`.
   "offres-google",
@@ -566,6 +569,17 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), arrêt ${b.arret}`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "etalonnage-marque") {
+      const { tacheEtalonnageMarque } =
+        await import("@/server/seo-pilotage/opportunites/etalonnage-marque");
+      const b = await tacheEtalonnageMarque({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] etalonnage-marque sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] etalonnage-marque (${mode}) : ${b.etat}`);
       return { issue: "fait", tache };
     }
     if (tache === "offres-google") {

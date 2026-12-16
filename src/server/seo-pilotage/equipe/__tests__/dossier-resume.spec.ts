@@ -35,6 +35,7 @@ function dossierLeGrosPossible(): Dossier {
       parType: Array.from({ length: 50 }, (_, i) => ({ type: `t${i}`, pages: i, erreurs: 0 })),
     },
     sondes: { texte: "y".repeat(5000) },
+    rum: "indisponible",
     exploration: "indisponible",
     hote: "indisponible",
     liens: "indisponible",
