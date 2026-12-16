@@ -31,7 +31,7 @@ import { notify } from "@/server/notifications";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ipDepuisEntetes } from "@/lib/client-ip";
 import { prisma } from "@/lib/prisma";
-import { enregistrerDeploiement } from "@/server/seo-pilotage/deploiements/journal";
+import { enregistrerDeploiement } from "@/server/deploiement/journal";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
