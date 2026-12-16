@@ -16,12 +16,20 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { HOTE_SITE, TAILLE_HTML_MAX } from "../citabilite/score";
-import { analyserPage, cheminDe, extraireSitemapImages, type DefautPage } from "./analyse";
+import {
+  analyserPage,
+  cheminDe,
+  extraireSitemapImages,
+  PLANS_IMAGES_SERVIS,
+  plansImagesDeIndex,
+  type DefautPage,
+} from "./analyse";
 import { agreger, releverChemin, type AgregatImages, type ReleveChemin } from "./agregat";
 import { typePageDepuisChemin } from "../donnees/types-page";
 
 export const CLE_CONFIG_IMAGES = "seo:images";
 export const SITEMAP_IMAGES_FR = `https://${HOTE_SITE}/sitemaps/images-fr.xml`;
+export const SITEMAP_INDEX_IMAGES = `https://${HOTE_SITE}/sitemap-index.xml`;
 export const PAGES_PAR_PASSAGE = 150;
 /** Plafond de pages gardées dans l'instantané. */
 export const PAGES_MAX = 1500;
@@ -45,6 +53,8 @@ export type IssueImages =
       readonly images: number;
       readonly echecs: number;
       readonly alertes: number;
+      /** Plans d'images lus ce passage. */
+      readonly plans: number;
     };
 
 export interface DepsImages {
@@ -113,9 +123,32 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
   const attendre = deps.attendre ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms)));
   const maintenant = (deps.maintenant ?? (() => new Date()))();
 
-  const xml = await lire(SITEMAP_IMAGES_FR);
-  if (xml === null) return { issue: "saute", motif: "sitemap_images_indisponible" };
-  const dansSitemap = extraireSitemapImages(xml).map((p) => p.chemin);
+  // TOUS les plans d'images : ceux de l'index, plus ceux que le site sert (même hors index).
+  const index = await lire(SITEMAP_INDEX_IMAGES);
+  const urlsPlans = [
+    ...new Set(
+      [...PLANS_IMAGES_SERVIS, ...(index === null ? [] : plansImagesDeIndex(index))].map(
+        (c) => `https://${HOTE_SITE}${c}`,
+      ),
+    ),
+  ];
+  const locsParChemin = new Map<string, string[]>();
+  const dansSitemap: string[] = [];
+  let plansLus = 0;
+  for (const u of urlsPlans) {
+    const xml = await lire(u);
+    if (xml === null) continue;
+    plansLus += 1;
+    for (const p of extraireSitemapImages(xml)) dansSitemap.push(p.chemin);
+    for (const bloc of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+      const loc = /<loc>\s*([^<\s]+)\s*<\/loc>/.exec(bloc[1] ?? "")?.[1];
+      const c = loc ? cheminDe(loc) : null;
+      if (!c) continue;
+      const l = (bloc[1] ?? "").matchAll(/<image:loc>\s*([^<]+?)\s*<\/image:loc>/g);
+      locsParChemin.set(c, [...(locsParChemin.get(c) ?? []), ...[...l].map((m) => m[1] ?? "")]);
+    }
+  }
+  if (plansLus === 0) return { issue: "saute", motif: "sitemap_images_indisponible" };
 
   const routes = await prisma.siteRoute.findMany({
     where: {
@@ -154,8 +187,13 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
     if (html === null) {
       echecs += 1;
     } else {
-      const a = analyserPage(html.slice(0, TAILLE_HTML_MAX));
+      const a = analyserPage(html.slice(0, TAILLE_HTML_MAX), {
+        chemin,
+        locsDuPlan: locsParChemin.get(chemin) ?? [],
+      });
       const defautsPage: DefautPage[] = [];
+      if (a.locsAbsentes > 0) defautsPage.push("image_loc_absente_du_html");
+      if (a.ogDiffereJsonLd) defautsPage.push("og_image_differente_jsonld");
       if (a.ogImage === null) defautsPage.push("og_image_absente");
       else {
         const u = urlOg(a.ogImage);
@@ -209,6 +247,7 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
     images: [...nouveaux.values()].reduce((s, r) => s + r.images, 0),
     echecs,
     alertes: agregat.typesEnAlerte.length,
+    plans: plansLus,
   };
 }
 
