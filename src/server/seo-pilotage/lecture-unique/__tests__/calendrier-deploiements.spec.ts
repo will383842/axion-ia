@@ -6,7 +6,7 @@ import {
   phraseEncadrement,
 } from "../baisse-expliquee";
 import { evenementsDeploiements, lireCalendrierGoogle } from "../calendrier-google";
-import { releverShaEnLigne } from "../../../deploiements/journal";
+import { releverShaEnLigne } from "../../../deploiement/journal";
 
 const maintenant = new Date("2026-12-08T10:00:00Z");
 function base(over: Record<string, unknown> = {}) {

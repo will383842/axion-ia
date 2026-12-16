@@ -92,7 +92,7 @@ describe("méta besoin + ville", () => {
 });
 
 describe("FAQ client", () => {
-  const faq = faqClient("Gaëlle", "f", { ville: "Nantes", departement: "44" });
+  const faq = faqClient("Gaëlle", "f", { ville: "Nantes", departement: "44" }, true);
   it("4 questions, 2 phrases chacune, aucun mot interdit", () => {
     expect(faq).toHaveLength(4);
     for (const q of faq) {

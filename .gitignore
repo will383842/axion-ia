@@ -164,3 +164,8 @@ exploration.jsonl
 /_PRESSE/
 /audit-content-engine/
 /Documents/
+
+# Dossiers non techniques retirés de main (décision D2, copiés dans le dépôt privé).
+# `.pr/` reste suivi : le mode secours SEO (seo-equipe-api) y commite le corps des PR.
+_AUDIT/**/*.csv
+_PROSPECTION-BASE-ENTREPRISES/

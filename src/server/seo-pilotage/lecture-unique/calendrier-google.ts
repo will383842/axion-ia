@@ -22,7 +22,7 @@ import {
   type EvenementVisibilite,
   type JourClics,
 } from "./baisse-expliquee";
-import { lireDeploiementsEntre } from "../../deploiements/journal";
+import { lireDeploiementsEntre } from "../../deploiement/journal";
 import { lireClicsGoogleParJour } from "./clics-google";
 import { lireIndexNowJours } from "./ia-bing";
 

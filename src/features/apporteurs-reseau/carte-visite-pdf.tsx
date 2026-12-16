@@ -361,7 +361,7 @@ function Recto({ m }: { m: ModeleCarte }) {
     <View style={{ width: W, height: H }}>
       <FondRecto m={m} />
       {/* Logo officiel : 25 mm de large, sa pastille blanche est dans le dessin. */}
-      <View style={{ ...pos, left: cx(4.5), top: cx(4.5) }}>
+      <View style={{ ...pos, left: cx(5.2), top: cx(5.2) }}>
         <Logo variante="couleur" largeur={25} />
       </View>
       {/* Initiale en serif italique dans l'arche (la carte reste sans photo). */}
@@ -387,7 +387,7 @@ function Recto({ m }: { m: ModeleCarte }) {
         </Text>
       </View>
       {/* Identité : prénom 22 pt et trait ondulé, nom 13 pt (9,5 pt si long). */}
-      <View style={{ ...pos, left: cx(4.95), bottom: cx(12.2), width: mm(52) }}>
+      <View style={{ ...pos, left: cx(5.2), bottom: cx(13.2), width: mm(52) }}>
         <View style={{ position: "relative", alignSelf: "flex-start" }}>
           {m.prenomLignes.map((l, i) => (
             <Text
@@ -434,7 +434,7 @@ function Recto({ m }: { m: ModeleCarte }) {
         style={{
           ...pos,
           left: cx(4),
-          bottom: cx(4.6),
+          bottom: cx(5.6),
           transform: "rotate(-2deg)",
         }}
       >
@@ -499,7 +499,7 @@ function Verso({ m }: { m: ModeleCarte }) {
     <View style={{ width: W, height: H }}>
       <FondVerso m={m} />
       {/* Phrase : « Transformez » en Fraunces italique 12,5 pt + trait orange. */}
-      <View style={{ ...pos, left: cx(4.8), top: cx(4.5), width: mm(47) }}>
+      <View style={{ ...pos, left: cx(5.2), top: cx(5.2), width: mm(46.6) }}>
         <Text style={{ fontSize: 10.5, lineHeight: 1.1 }}>
           <Text style={{ fontFamily: F.serif, fontStyle: "italic", fontSize: 12.5, color: p.vif }}>
             {txt(premier)}
@@ -517,10 +517,10 @@ function Verso({ m }: { m: ModeleCarte }) {
         hauteur={1.8}
         couleur="#ff5a1f"
         epaisseur={3}
-        style={{ left: cx(4.5), top: cx(9.6) }}
+        style={{ left: cx(4.9), top: cx(10.3) }}
       />
       {/* Coordonnées : ronds de 4,4 mm, téléphone 9 pt (si renseigné), e-mail 8 pt. */}
-      <View style={{ ...pos, left: cx(4.5), bottom: cx(10.5), width: mm(46) }}>
+      <View style={{ ...pos, left: cx(5.2), bottom: cx(11.2), width: mm(45.4) }}>
         {m.telephone ? (
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: mm(1.5) }}>
             <PictoRond d={PICTO_TELEPHONE} couleur={p.vif} />
@@ -559,7 +559,7 @@ function Verso({ m }: { m: ModeleCarte }) {
         </View>
       </View>
       {/* Adresse du site, toujours en brique de la marque. */}
-      <View style={{ ...pos, left: cx(4.5), bottom: cx(4.3) }}>
+      <View style={{ ...pos, left: cx(5.2), bottom: cx(5.8) }}>
         <Text
           style={{
             fontFamily: F.sans,
