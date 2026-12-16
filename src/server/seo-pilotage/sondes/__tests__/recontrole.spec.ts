@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { sondeExploration } from "../exploration";
 import { alerteParDefaut, cheminsExplores, paginationPlusUn, tacheSondes } from "../tache";
 
-const notify = vi.hoisted(() => vi.fn(async () => ({ channels: {} })));
+const notify = vi.hoisted(() => vi.fn(async (_arg: unknown) => ({ channels: {} })));
 vi.mock("@/server/notifications", () => ({ notify }));
 
 const rep = (corps: string, init: ResponseInit = { status: 200 }) => new Response(corps, init);
