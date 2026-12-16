@@ -146,6 +146,11 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
   );
 }
 
+function dateLue(v: string | null): string {
+  const t = v ? Date.parse(v) : NaN;
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : "—";
+}
+
 export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | null }) {
   if (donnees === null || donnees.etat === "eteint") {
     return (
@@ -158,10 +163,6 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
     return <Indisponible quoi="Les plans du site envoyés à Google" />;
   const soumises = (s: GscSitemap) =>
     s.contenus.length ? s.contenus.reduce((a, c) => a + (c.soumises ?? 0), 0) : null;
-  const indexees = (s: GscSitemap) =>
-    s.contenus.length && s.contenus.every((c) => c.indexees !== null)
-      ? s.contenus.reduce((a, c) => a + (c.indexees ?? 0), 0)
-      : null;
   const colonnes: AdminTableColumn<GscSitemap>[] = [
     { key: "p", header: "Plan du site", cell: (s) => s.chemin },
     {
@@ -185,9 +186,9 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
     { key: "s", header: "Adresses envoyées", align: "right", cell: (s) => nombre(soumises(s)) },
     {
       key: "i",
-      header: "Adresses présentes dans Google",
+      header: "Lu par Google le",
       align: "right",
-      cell: (s) => nombre(indexees(s)),
+      cell: (s) => dateLue(s.derniereLecture),
     },
   ];
   return (

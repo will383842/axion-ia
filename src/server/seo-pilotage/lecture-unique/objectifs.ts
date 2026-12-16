@@ -11,6 +11,18 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { CLE_TENDANCES_INDEXATION } from "../ecran/tendances-indexation";
+import { CLE_APPARENCES, type ValeurApparences } from "../ingestion/apparences";
+import { misesAJourGoogleDans } from "./calendrier-google";
+import {
+  echantillonDepuisPoints,
+  etalonner,
+  libelleIndexation,
+  lireImportPages,
+  partIndexee,
+  type EchantillonIndexation,
+  type EtalonnageIndexation,
+  type ImportPages,
+} from "./etalonnage-indexation";
 import { lireSommeClicsGoogle, type LecteurClicsGoogle } from "./clics-google";
 import { compterProspectsRecherche, premierRendezVousLe } from "./prospects";
 import {
@@ -28,7 +40,8 @@ import {
 } from "../objectifs/evaluation";
 
 export type LecteurObjectifs = LecteurClicsGoogle &
-  Pick<PrismaClient, "rendezVousArrivee" | "geoPanelReponse" | "contentGenConfig">;
+  Pick<PrismaClient, "rendezVousArrivee" | "geoPanelReponse" | "contentGenConfig"> &
+  Partial<Pick<PrismaClient, "seoMotifJour" | "bingPageSemaine">>;
 
 /** Fenêtre de lecture : 28 jours, comme partout dans l'écran. */
 export const FENETRE_JOURS = 28;
@@ -69,6 +82,14 @@ export interface LigneObjectif {
   /** Idem pour la valeur d'il y a 90 jours. */
   readonly masqueIl90: boolean;
   readonly onglet: string;
+  /** Indexation seulement : l'échantillon mesuré (taille, intervalle de Wilson) et son libellé. */
+  readonly echantillon: EchantillonIndexation | null;
+  /** Indexation seulement : export « Pages » de moins de 35 jours, montré EN PREMIER. */
+  readonly importPages: ImportPages | null;
+  /** Indexation seulement : « Export Pages … · échantillon de N pages … ». */
+  readonly libelleMesure: string | null;
+  /** Indexation seulement : l'écart import / échantillon dépasse le seuil. */
+  readonly etalonnage: EtalonnageIndexation | null;
   /** Courbe : un point par décalage de `DECALAGES_COURBE`. */
   readonly courbe: {
     readonly jours: ReadonlyArray<string>;
@@ -201,25 +222,17 @@ interface AlerteMotifLue {
 
 interface LectureIndexation {
   readonly valeurs: Valeurs;
+  readonly echantillon: EchantillonIndexation | null;
+  readonly importPages: ImportPages | null;
   readonly alertes: ReadonlyArray<AlerteMotifLue>;
 }
 
-/**
- * % de pages INDEXABLES (tout sauf les exclusions voulues : noindex, doublon, canonique ailleurs)
- * qui sont indexées, d'après le dernier relevé hebdomadaire des motifs d'exclusion visé.
- */
-export function partIndexee(motifs: unknown): number | null {
-  if (typeof motifs !== "object" || motifs === null) return null;
-  const m = motifs as Record<string, unknown>;
-  const n = (k: string): number => (typeof m[k] === "number" ? (m[k] as number) : 0);
-  const total = Object.values(m).reduce<number>((s, v) => s + (typeof v === "number" ? v : 0), 0);
-  const indexables = total - n("exclu");
-  return indexables > 0 ? (n("indexe") / indexables) * 100 : null;
-}
+export { partIndexee };
 
 async function lireIndexation(
-  db: Pick<PrismaClient, "contentGenConfig">,
+  db: Pick<PrismaClient, "contentGenConfig"> & Partial<Pick<PrismaClient, "seoMotifJour">>,
   fins: ReadonlyArray<string>,
+  maintenant: Date,
 ): Promise<LectureIndexation> {
   const ligne = await db.contentGenConfig.findUnique({ where: { key: CLE_TENDANCES_INDEXATION } });
   const v = ligne?.value as { points?: unknown; alertes?: unknown } | null | undefined;
@@ -237,7 +250,73 @@ async function lireIndexation(
     }
     return meilleur === null ? null : partIndexation(meilleur);
   });
-  return { valeurs, alertes };
+  return {
+    valeurs,
+    alertes,
+    echantillon: echantillonDepuisPoints(points),
+    importPages: await lireImportPages(db, maintenant),
+  };
+}
+
+/** Clics Bing sur la fenêtre de 28 jours (somme des semaines relevées) ; aucune semaine : `null`. */
+async function lireBingClics(
+  db: Partial<Pick<PrismaClient, "bingPageSemaine">>,
+  fins: ReadonlyArray<string>,
+): Promise<Valeurs> {
+  const bing = db.bingPageSemaine;
+  if (!bing) return fins.map(() => null);
+  const l = await parFenetre(fins, async (fin) => {
+    const lignes = await bing.findMany({
+      where: { semaine: { gte: enDate(debutDe(fin)), lte: enDate(fin) } },
+      select: { clics: true },
+      take: 20_000,
+    });
+    return lignes.length > 0 ? lignes.reduce((s, x) => s + x.clics, 0) : null;
+  });
+  return l.map((v) => v ?? null);
+}
+
+/** Baisse minimale (en part) d'un type de résultat enrichi, et plancher de clics avant. */
+const SEUIL_BAISSE_ENRICHI = 0.2;
+const PLANCHER_CLICS_ENRICHI = 20;
+
+/**
+ * Nombre de types de résultats enrichis (type « web », par apparence) dont les clics ont baissé de
+ * plus de 20 % entre les 28 jours qui précèdent `fin` et les 28 d'avant, SANS mise à jour de Google
+ * dans la fenêtre. Le relevé couvre 90 jours : une fenêtre hors relevé donne `null`, jamais 0.
+ */
+async function lireResultatsEnrichis(
+  db: Pick<PrismaClient, "contentGenConfig">,
+  fins: ReadonlyArray<string>,
+): Promise<Valeurs> {
+  const ligne = await db.contentGenConfig.findUnique({ where: { key: CLE_APPARENCES } });
+  const web = (ligne?.value as ValeurApparences | null | undefined)?.types?.["web"];
+  const lignes = web && web.etat === "ok" && web.parDate ? web.lignes : null;
+  const debutReleve = (ligne?.value as ValeurApparences | null | undefined)?.debut;
+  const finReleve = (ligne?.value as ValeurApparences | null | undefined)?.fin;
+  if (!lignes || typeof debutReleve !== "string" || typeof finReleve !== "string") {
+    return fins.map(() => null);
+  }
+  return fins.map((fin) => {
+    const debut = debutDe(fin);
+    const debutAvant = debutDe(ajouterJours(debut, -1));
+    if (debutAvant < debutReleve || fin > finReleve) return null;
+    const somme = new Map<string, { avant: number; apres: number }>();
+    for (const x of lignes) {
+      if (x.date === null) continue;
+      const cas = somme.get(x.apparence) ?? { avant: 0, apres: 0 };
+      if (x.date >= debut && x.date <= fin) cas.apres += x.clics;
+      else if (x.date >= debutAvant && x.date < debut) cas.avant += x.clics;
+      somme.set(x.apparence, cas);
+    }
+    const expliquee = misesAJourGoogleDans(debutAvant, fin).length > 0;
+    let n = 0;
+    for (const c of somme.values()) {
+      if (c.avant < PLANCHER_CLICS_ENRICHI) continue;
+      if ((c.avant - c.apres) / c.avant > SEUIL_BAISSE_ENRICHI && !expliquee) n += 1;
+    }
+    return n;
+  });
 }
 
 const partIndexation = (p: PointIndexation): number | null => partIndexee(p.motifs);
@@ -272,6 +351,9 @@ function causeProbable(
     affichages: "Cause à chercher dans les pages dont les affichages ont baissé.",
     "citations-ia": "Cause à chercher dans les réponses du panel où Axion-IA.com n'est plus cité.",
     prospects: "Cause à chercher dans les pages d'arrivée des rendez-vous.",
+    "resultats-enrichis":
+      "Cause à chercher dans les types de résultats enrichis qui ont perdu des clics.",
+    "bing-clics": "Cause à chercher dans les pages dont les clics Bing ont baissé.",
   };
   return { texte: texte[def.cle], onglet: def.onglet };
 }
@@ -297,7 +379,7 @@ export async function lireObjectifs(
   const nbCourbe = jours.length;
 
   const vide = (): SerieMasquee => sansMasque(fins.map(() => null));
-  const [google, citations, prospects, indexation] = await Promise.all([
+  const [google, citations, prospects, indexation, enrichis, bingClics] = await Promise.all([
     lireGoogle(db, fins).catch((): PointsGoogle => ({
       clics: fins.map(() => null),
       affichages: fins.map(() => null),
@@ -305,10 +387,14 @@ export async function lireObjectifs(
     })),
     lireCitations(db, fins).then(sansMasque, vide),
     lireProspects(db, fins, nbCourbe).catch((): LectureProspects => ({ ...vide(), finsDepart })),
-    lireIndexation(db, fins).catch((): LectureIndexation => ({
+    lireIndexation(db, fins, maintenant).catch((): LectureIndexation => ({
       valeurs: fins.map(() => null),
       alertes: [],
+      echantillon: null,
+      importPages: null,
     })),
+    lireResultatsEnrichis(db, fins).catch(() => fins.map(() => null) as Valeurs),
+    lireBingClics(db, fins).catch(() => fins.map(() => null) as Valeurs),
   ]);
 
   prospectsDepart = prospects.finsDepart;
@@ -319,6 +405,8 @@ export async function lireObjectifs(
     "citations-ia": citations,
     prospects,
     indexation: sansMasque(indexation.valeurs),
+    "resultats-enrichis": sansMasque(enrichis),
+    "bing-clics": sansMasque(bingClics),
   };
 
   const lignes = defs.map<LigneObjectif>((def) => {
@@ -371,6 +459,14 @@ export async function lireObjectifs(
       masqueIl28: mIl28,
       masqueIl90: mIl90,
       onglet: def.onglet,
+      echantillon: def.cle === "indexation" ? indexation.echantillon : null,
+      importPages: def.cle === "indexation" ? indexation.importPages : null,
+      libelleMesure:
+        def.cle === "indexation" && indexation.echantillon !== null
+          ? libelleIndexation(indexation.echantillon, indexation.importPages)
+          : null,
+      etalonnage:
+        def.cle === "indexation" ? etalonner(indexation.echantillon, indexation.importPages) : null,
       courbe: { jours, valeurs: courbe, trajectoire: jours.map(attenduA) },
     };
   });

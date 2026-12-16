@@ -31,6 +31,8 @@ export interface Alerte {
   readonly titre: string;
   readonly quoi: string;
   readonly action: string;
+  /** Absent = « alerte ». « info » : à lire, sans urgence. */
+  readonly niveau?: "alerte" | "info";
 }
 
 const pct = (n: number): string => `${Math.round(n * 100)} %`;
@@ -147,6 +149,63 @@ export function alertesExploration(s: StatsExplorationLues | null, maintenant: D
         "Dans la Search Console (Paramètres → Statistiques d'exploration), regarder l'état de l'hôte, les erreurs serveur et le temps de réponse ; vérifier que robots.txt n'a pas changé.",
     },
   ];
+}
+
+/** Un plan du site « en attente » depuis plus de ce nombre d'heures est bloqué. */
+export const SITEMAP_ATTENTE_HEURES = 48;
+/** Un plan du site que Google n'a pas relu depuis ce nombre de jours est à regarder. */
+export const SITEMAP_LECTURE_JOURS = 7;
+
+export interface SitemapLu {
+  readonly chemin: string;
+  readonly erreurs: number | null;
+  readonly avertissements: number | null;
+  readonly enAttente: boolean;
+  readonly derniereLecture: string | null;
+}
+
+/**
+ * Plans du site déclarés à Google. UNE alerte par plan et par jour (la clé porte le jour), qui
+ * réunit ses problèmes. `enAttente` n'a pas de date propre : on la date par la dernière lecture.
+ * Date illisible ou absente : le critère de durée se tait, jamais de fausse alerte.
+ */
+export function alertesSitemaps(
+  sitemaps: ReadonlyArray<SitemapLu> | null,
+  maintenant: Date,
+): Alerte[] {
+  if (!sitemaps) return [];
+  const jour = maintenant.toISOString().slice(0, 10);
+  const sortie: Alerte[] = [];
+  for (const s of sitemaps) {
+    const t = s.derniereLecture ? Date.parse(s.derniereLecture) : NaN;
+    const ageH = Number.isFinite(t) ? (maintenant.getTime() - t) / 3_600_000 : null;
+    const graves: string[] = [];
+    if (s.erreurs !== null && s.erreurs > 0) graves.push(`${s.erreurs} erreur(s)`);
+    if (s.enAttente && ageH !== null && ageH > SITEMAP_ATTENTE_HEURES) {
+      graves.push(`en attente depuis plus de ${SITEMAP_ATTENTE_HEURES} h`);
+    }
+    if (ageH !== null && ageH > SITEMAP_LECTURE_JOURS * 24) {
+      graves.push(`pas relu par Google depuis plus de ${SITEMAP_LECTURE_JOURS} jours`);
+    }
+    const infos: string[] = [];
+    if (s.avertissements !== null && s.avertissements > 0) {
+      infos.push(`${s.avertissements} avertissement(s)`);
+    }
+    if (graves.length === 0 && infos.length === 0) continue;
+    const alerte = graves.length > 0;
+    const chemin = s.chemin.replace(/[^A-Za-z0-9._~:/-]/g, "_").slice(0, 200);
+    sortie.push({
+      cle: `sitemap:${chemin}:${jour}`,
+      titre: alerte
+        ? "Un plan du site pose problème à Google"
+        : "Un plan du site a des avertissements",
+      quoi: `${s.chemin.slice(0, 200)} : ${[...graves, ...infos].join(", ")}.`,
+      action:
+        "Ouvrir la Search Console (Plans du site), lire le détail du plan, corriger puis le renvoyer si besoin.",
+      niveau: alerte ? "alerte" : "info",
+    });
+  }
+  return sortie;
 }
 
 /** Instantané `exploration_sondeur_robots` (H8), déjà lu : des nombres et des dates seulement. */

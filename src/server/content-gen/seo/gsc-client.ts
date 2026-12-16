@@ -857,7 +857,6 @@ export async function gscSoumettreSitemap(
 export interface GscSitemapContenu {
   readonly type: string;
   readonly soumises: number | null;
-  readonly indexees: number | null;
 }
 
 export interface GscSitemap {
@@ -885,7 +884,7 @@ function normaliserSitemap(brut: unknown): GscSitemap | null {
     isPending?: unknown;
     isSitemapsIndex?: unknown;
     lastDownloaded?: unknown;
-    contents?: ReadonlyArray<{ type?: unknown; submitted?: unknown; indexed?: unknown }>;
+    contents?: ReadonlyArray<{ type?: unknown; submitted?: unknown }>;
   } | null;
   if (!b || typeof b.path !== "string") return null;
   return {
@@ -898,7 +897,6 @@ function normaliserSitemap(brut: unknown): GscSitemap | null {
     contenus: (b.contents ?? []).map((c) => ({
       type: typeof c.type === "string" ? c.type.slice(0, 40) : "inconnu",
       soumises: entierOuNull(c.submitted),
-      indexees: entierOuNull(c.indexed),
     })),
   };
 }

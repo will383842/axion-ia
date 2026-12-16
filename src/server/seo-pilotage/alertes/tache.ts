@@ -25,6 +25,8 @@ import {
   alertesDesindexation,
   alertesExploration,
   alertesSondeurRobots,
+  alertesSitemaps,
+  type SitemapLu,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
   type StatsExplorationLues,
@@ -85,6 +87,8 @@ export interface DepsAlertes {
   readonly fetcher?: Fetcher;
   readonly pause?: () => Promise<void>;
   readonly maintenant?: () => Date;
+  /** Injectable (tests) : par défaut, `sitemaps.list` de Google (si GSC_SITEMAPS_LECTURE_ENABLED). */
+  readonly listerSitemaps?: () => Promise<{ etat: string; sitemaps?: ReadonlyArray<SitemapLu> }>;
   /** Injectable (tests) : par défaut, lecture du registre des coûts. `null` = illisible. */
   readonly lireDepense?: () => Promise<Depense | null>;
 }
@@ -257,8 +261,21 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
   ]);
 
+  // Éteint sans GSC_SITEMAPS_LECTURE_ENABLED : aucun appel à Google.
+  const sitemaps =
+    env["GSC_SITEMAPS_LECTURE_ENABLED"] === "true"
+      ? await sans(async () => {
+          const lister =
+            d.listerSitemaps ??
+            (async () => (await import("@/server/content-gen/seo/gsc-client")).gscListerSitemaps());
+          const r = await lister();
+          return r.etat === "ok" && r.sitemaps ? [...r.sitemaps] : null;
+        })
+      : null;
+
   return [
     ...alertesPagesEnPanne(pages),
+    ...alertesSitemaps(sitemaps, maintenant),
     ...alertesDesindexation(inspections, maintenant),
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
     ...alertesExploration(statsExploration, maintenant),

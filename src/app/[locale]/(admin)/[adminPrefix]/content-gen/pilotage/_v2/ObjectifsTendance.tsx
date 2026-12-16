@@ -29,6 +29,7 @@ function Objectif({ l, base }: { readonly l: LigneObjectif; readonly base: strin
         <AdminFeu etat={l.feu} libelle={MOT_FEU[l.feu]} />
         <h3 className="text-base font-semibold">{l.titre}</h3>
         <p className="admin-meta-block">{l.explication}</p>
+        {l.libelleMesure ? <p className="admin-meta-block">{l.libelleMesure}</p> : null}
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
           <dt>Actuel</dt>
           <dd className="font-semibold">{valeur(l.actuelle, l.masquee, l)}</dd>

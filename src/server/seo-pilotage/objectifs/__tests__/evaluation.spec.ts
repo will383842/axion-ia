@@ -20,7 +20,7 @@ const INDEX = def("indexation");
 const MI = "2027-01-22";
 
 describe("objectifs : cibles en données", () => {
-  it("les six objectifs, cibles raisonnables et dates cohérentes", () => {
+  it("les huit objectifs, cibles raisonnables et dates cohérentes", () => {
     expect(OBJECTIFS.map((o) => o.cle)).toEqual([
       "indexation",
       "clics",
@@ -28,7 +28,11 @@ describe("objectifs : cibles en données", () => {
       "affichages",
       "citations-ia",
       "prospects",
+      "resultats-enrichis",
+      "bing-clics",
     ]);
+    expect(def("resultats-enrichis").cible).toEqual({ mode: "absolue", valeur: 0 });
+    expect(def("bing-clics").cible).toEqual({ mode: "relative", facteur: 1.3 });
     expect(def("indexation").cible).toEqual({ mode: "absolue", valeur: 90 });
     expect(CLICS.cible).toEqual({ mode: "relative", facteur: 1.3 });
     for (const o of OBJECTIFS) expect(o.echeanceLe > o.departLe).toBe(true);

@@ -19,7 +19,7 @@ export function construireCourrielAlertes(
     "Alerte du pilotage SEO",
     "",
     ...alertes.flatMap((a, i) => [
-      `${i + 1}. ${a.titre}`,
+      `${i + 1}. ${a.niveau === "info" ? "(Information) " : ""}${a.titre}`,
       `   Ce qui se passe : ${a.quoi}`,
       `   Quoi faire : ${a.action}`,
       "",
@@ -33,7 +33,7 @@ export function construireCourrielAlertes(
   ${alertes
     .map(
       (a) =>
-        `<div style="border-left:4px solid #c24a1b;padding:4px 12px;margin:16px 0"><p style="margin:0;font-weight:bold">${echapper(a.titre)}</p><p style="margin:6px 0"><b>Ce qui se passe :</b> ${echapper(a.quoi)}</p><p style="margin:6px 0"><b>Quoi faire :</b> ${echapper(a.action)}</p></div>`,
+        `<div style="border-left:4px solid #c24a1b;padding:4px 12px;margin:16px 0"><p style="margin:0;font-weight:bold">${echapper((a.niveau === "info" ? "(Information) " : "") + a.titre)}</p><p style="margin:6px 0"><b>Ce qui se passe :</b> ${echapper(a.quoi)}</p><p style="margin:6px 0"><b>Quoi faire :</b> ${echapper(a.action)}</p></div>`,
     )
     .join("")}
   <p><a href="${echapper(lienConsole)}" style="color:#1a4dd9">Ouvrir la console du pilotage</a></p>

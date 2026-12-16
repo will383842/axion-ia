@@ -43,7 +43,7 @@ describe("lecture des sitemaps GSC", () => {
       erreurs: 2,
       avertissements: 0,
       estIndex: true,
-      contenus: [{ type: "web", soumises: 100, indexees: null }],
+      contenus: [{ type: "web", soumises: 100 }],
     });
     const un = await gscLireSitemap("https://axion-ia.com/sitemap-index.xml", {
       fetchImpl: (async (u: string) =>
