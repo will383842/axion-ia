@@ -191,7 +191,7 @@ export const textesPublication = (a: Accord): { cle: string; libelle: string; te
 ];
 
 /** Signature d'e-mail : texte brut (repli) et HTML (collé dans Gmail ou Outlook). */
-export const LOGO_SIGNATURE = "https://axion-ia.com/email/axion-ia-logo-pill.png";
+export const LOGO_SIGNATURE = "https://axion-ia.com/logo-axion-ia-rectangle-clair.png";
 
 const echapper = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
