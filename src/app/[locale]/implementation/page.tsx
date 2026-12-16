@@ -12,6 +12,7 @@
  * Aucun montant : prix retirés de la metadata, du Service JSON-LD et du HowTo.
  */
 
+import { partageCarte } from "@/lib/images/cartes";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -75,6 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       loc === "fr"
         ? "Moins de ressaisies, des devis et des relances qui partent à la bonne date. Nous automatisons vos tâches avec l’IA, reliée à vos outils. Sur devis écrit."
         : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours, no subscription.",
+    ...partageCarte("implementation-ia", SITE_URL),
   });
 }
 

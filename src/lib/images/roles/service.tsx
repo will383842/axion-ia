@@ -6,7 +6,6 @@ import {
   estSombre,
   libelleRubrique,
   photosDeVisuel,
-  toucheDe,
   visuelDe,
   type Gabarit,
 } from "./commun";
@@ -15,7 +14,7 @@ export const service: Gabarit<"service"> = {
   fond: () => "ivoire",
   photos: (d) => photosDeVisuel(d.visuel),
   arbre: (d, ctx) => {
-    const touche = toucheDe(d.rubrique);
+    const touche = d.ton === "safran" ? "safran" : "mandarine";
     return (
       <Cadre
         touche={touche}

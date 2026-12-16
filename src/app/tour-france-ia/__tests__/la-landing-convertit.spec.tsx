@@ -921,9 +921,8 @@ describe("🔴 le vocabulaire de la landing", () => {
   });
 
   it("ni promesse de résultat ni construction du slogan d'Axion (« partout… sauf »)", () => {
-    // « partout » n'est permis que dans l'accroche validée : le H1, et le texte
-    // alternatif de l'image de partage, qui la recopie.
-    expect(texte.split(HEROS.titreAvant).length - 1).toBe(2);
+    // « partout » n'est permis que dans l'accroche validée : le H1.
+    expect(texte.split(HEROS.titreAvant).length - 1).toBe(1);
     expect(texte.replaceAll(HEROS.titreAvant, "")).not.toMatch(/\bpartout\b/i);
     expect(texte).not.toMatch(/\bsauf\b/i);
     expect(texte).not.toMatch(/d[èe]s le lendemain|ce que vous ne voyez plus|gagner du temps/i);

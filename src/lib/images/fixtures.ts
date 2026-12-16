@@ -38,6 +38,7 @@ export const FIXTURES: Record<Role, Fixture[]> = {
         accent: "équipes",
         sousTitre: "Des ateliers concrets, pas de la théorie.",
         rubrique: "formation",
+        ton: "safran",
       },
     },
     {
@@ -116,6 +117,15 @@ export const FIXTURES: Record<Role, Fixture[]> = {
   ],
   evenement: [
     {
+      nom: "itinerant",
+      donnees: {
+        titre: "Le Tour France IA arrive dans votre ville",
+        accent: "ville",
+        lieu: "Partout en France",
+        sousTitre: "Une journée offerte : audit et formation de votre équipe.",
+      },
+    },
+    {
       nom: "atelier",
       donnees: {
         titre: "Atelier IA pour dirigeants",
@@ -137,6 +147,17 @@ export const FIXTURES: Record<Role, Fixture[]> = {
     },
   ],
   offre: [
+    {
+      nom: "guide-pdf",
+      donnees: {
+        titre: "Le guide de l'IA pour dirigeants",
+        accent: "guide",
+        sousTitre: "Par où commencer, sans jargon.",
+        rubrique: "ressources",
+        objet: "Guide IA",
+        cachet: "Guide PDF",
+      },
+    },
     {
       nom: "defaut",
       donnees: {

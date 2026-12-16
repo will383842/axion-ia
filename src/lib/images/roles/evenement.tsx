@@ -6,7 +6,6 @@ import {
   altStandard,
   estSombre,
   photosDeVisuel,
-  toucheDe,
   visuelDe,
   texteSur,
   type Gabarit,
@@ -20,7 +19,7 @@ export const evenement: Gabarit<"evenement"> = {
   arbre: (d, ctx) => {
     const { geo } = ctx;
     const { e } = geo;
-    const touche = toucheDe(d.rubrique);
+    const touche = "safran" as const;
     const t = TOUCHES[touche];
     return (
       <Cadre
@@ -31,14 +30,16 @@ export const evenement: Gabarit<"evenement"> = {
         colonne={
           <div style={flex({ flexDirection: "column" })}>
             <div style={flex({ alignItems: "center", marginBottom: Math.round(20 * e) })}>
-              <Pastille
-                texte={majuscule(d.mois)}
-                fond={t.aplat}
-                couleur={texteSur(t.aplat)}
-                taille={Math.round(24 * e)}
-                angle={-2}
-              />
-              <div style={flex({ marginLeft: Math.round(18 * e) })}>
+              {d.mois ? (
+                <Pastille
+                  texte={majuscule(d.mois)}
+                  fond={t.aplat}
+                  couleur={texteSur(t.aplat)}
+                  taille={Math.round(24 * e)}
+                  angle={-2}
+                />
+              ) : null}
+              <div style={flex({ marginLeft: d.mois ? Math.round(18 * e) : 0 })}>
                 <TamponLieu
                   texte={d.lieu}
                   couleur={t.surSombre}
@@ -68,5 +69,10 @@ export const evenement: Gabarit<"evenement"> = {
       />
     );
   },
-  alt: (d) => altStandard(`Événement Axion-IA.com, ${d.mois}, ${d.lieu} : ${d.titre}`, d.visuel),
+  alt: (d) =>
+    altStandard(
+      `Axion-IA.com, ${d.mois ? `${d.mois}, ` : ""}${d.lieu} : ${d.titre}`,
+      d.visuel,
+      "Soleil et formes safran aux couleurs de la charte",
+    ),
 };

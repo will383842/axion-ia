@@ -153,6 +153,7 @@ const CHAMPS_TECHNIQUES = new Set([
   "rubrique",
   "accord",
   "famille",
+  "ton",
 ]);
 
 function textesAffiches(valeur: unknown, cle = ""): string[] {
@@ -209,7 +210,11 @@ export const SCHEMAS = {
       sousTitre: court(120).default("Start-up française. Nous auditons, formons et réalisons."),
     }),
   ),
-  service: avecRegles("service", z.object({ ...BASE })),
+  /** Carte service : fond orange (mandarine) ou safran. */
+  service: avecRegles(
+    "service",
+    z.object({ ...BASE, ton: z.enum(["orange", "safran"]).default("orange") }),
+  ),
   article: avecRegles(
     "article",
     z.object({
@@ -259,10 +264,22 @@ export const SCHEMAS = {
       ...BASE,
       rubrique: z.enum(RUBRIQUES).default("evenements"),
       lieu: court(40),
-      mois: z.enum(MOIS),
+      /** Facultatif : un événement itinérant (le Tour) n'a pas de mois. */
+      mois: z.enum(MOIS).optional(),
     }),
   ),
-  offre: avecRegles("offre", z.object({ ...BASE })),
+  offre: avecRegles(
+    "offre",
+    z.object({
+      ...BASE,
+      /** Mot porté par l'objet encre incliné devant le soleil (« Guide », « Diagnostic IA »…). */
+      objet: court(24).default("Guide"),
+      /** Cachet safran (« Guide PDF »). Jamais « Gratuit » seul : il faut dire de quoi il s'agit. */
+      cachet: court(24)
+        .refine((s) => !/^\s*gratuit(?:e|s|es)?\s*$/i.test(s), "« Gratuit » ne s'écrit jamais seul")
+        .optional(),
+    }),
+  ),
   fondateur: avecRegles("fondateur", z.object({})),
   collaborateur: avecRegles(
     "collaborateur",
