@@ -52,6 +52,7 @@ function chaines(v: unknown): string[] {
 function toutLeTexte(): string {
   const { BANDEAU_JOUR, ENTETE_RECTO, PROMESSE, CACHET, BRAS_DROIT, GAINS_RECTO, TOTAL_PILE } =
     AFFICHE;
+  const { TITRE_PILE } = AFFICHE;
   const { MENTION_RECTO, ENTETE_VERSO, EXEMPLE_VERSO, ETAPES_VERSO, TITRE_FRISE, TABLEAU_VERSO } =
     AFFICHE;
   const { CARTES_VERSO, QUESTIONS_VERSO, AI_ACT_VERSO, MENTION_VERSO, APPEL, LIBELLE_CONTACT } =
@@ -64,6 +65,7 @@ function toutLeTexte(): string {
     BRAS_DROIT,
     GAINS_RECTO,
     TOTAL_PILE,
+    TITRE_PILE,
     MENTION_RECTO,
     ENTETE_VERSO,
     EXEMPLE_VERSO,
@@ -91,7 +93,7 @@ function verifierInterdits(texte: string): void {
   expect(texte).not.toContain("!");
   expect(texte).not.toMatch(/obligatoire|collaborateurs?\b/i);
   expect(texte).not.toMatch(/Établi/i);
-  expect(texte).not.toMatch(/backlink|dofollow|SEO|Grenoble/i);
+  expect(texte).not.toMatch(/backlink|dofollow|SEO|(?<!RCS )Grenoble/i);
   expect(texte).not.toMatch(/TPE et PME/i);
 }
 
@@ -126,12 +128,14 @@ describe("textes de l'affiche V2.2 : les règles de la Journée IA", () => {
       "Le soir",
     ]);
   });
-  it("le Bras droit IA en vedette, gratuit 1 an ; le kit conformité IA est un cadeau distinct", () => {
+  it("le Bras droit IA en vedette, dit comme l'offre publique : jamais gratuit, offert ni durée ; aucun kit conformité", () => {
     expect(AFFICHE.BRAS_DROIT.titre).toBe("Le Bras droit IA");
     expect(AFFICHE.BRAS_DROIT.sous).toContain("votre assistant intelligent");
-    expect(AFFICHE.BRAS_DROIT.badge.replace(/\u00A0/g, " ")).toBe("GRATUIT 1 AN");
-    expect(AFFICHE.GAINS_RECTO.map((g) => g.titre)).toContain("Votre kit conformité IA, offert");
-    expect(texte).toContain("En plus, votre kit conformité IA, offert :");
+    expect(AFFICHE.BRAS_DROIT.badge).toBe("Dès que vous êtes client");
+    expect(texte).not.toMatch(/gratuit 1|offert|12 mois|kit conformité|pendant 1 an/i);
+    expect(AFFICHE.GAINS_RECTO.map((g) => g.titre)).not.toContain(
+      "Votre kit conformité IA, offert",
+    );
   });
   it("« remboursée INTÉGRALEMENT » (cachet, titre du verso, mentions) ; « vos équipes »", () => {
     expect(AFFICHE.CACHET.join(" ")).toBe("Sinon, la journée est remboursée INTÉGRALEMENT.");
@@ -147,19 +151,20 @@ describe("textes de l'affiche V2.2 : les règles de la Journée IA", () => {
     expect(texte).toContain(
       "L'AI Act vous demande d'agir pour la maîtrise de l'IA de vos équipes : la formation y répond, attestation pour chacun.",
     );
-    expect(texte).toContain("Il vous aide à être en règle (AI Act, RGPD).");
+    expect(texte).not.toMatch(/kit conformité|Il vous aide à être en règle/);
   });
-  it("zone : France, outre-mer compris, entreprises françaises à l'étranger, français ou anglais", () => {
-    expect(texte).toContain("partout en France, outre-mer compris,");
-    expect(texte).toContain("entreprises françaises à l'étranger · en français ou en anglais");
+  it("zone et prix : 1 490 € HT en France métropolitaine, 1 690 € HT outre-mer et hors de France", () => {
+    expect(texte).toContain("1 490 € HT en France métropolitaine");
+    expect(texte).toContain("1 690 € HT outre-mer et hors de France · en français ou en anglais");
+    expect(texte).not.toContain("outre-mer compris");
     expect(texte).toContain("Entreprises, associations, collectivités");
   });
-  it("le chiffre phare et la garantie sont ceux de la décision : au moins 10 000 €, plus de 6 fois", () => {
+  it("le chiffre phare et le remboursement : au moins 10 000 €, aucun « N fois le prix »", () => {
     expect(texte).toContain("Au moins 10 000 € trouvés");
-    expect(texte).toContain("Plus de 6 fois le prix.");
+    expect(texte).not.toMatch(/\d+ fois/);
     expect(texte).toContain("Au moins 10 000 € de gains identifiés par an.");
     expect(texte).toContain("Tout cela, pour");
-    expect(texte).toContain("Moins de 100 € HT par personne formée (groupe de 15).");
+    expect(texte).toContain("Moins de 100 € HT par personne formée (métropole, groupe de 15).");
   });
   it("A6 : « Sinon, remboursée » juste à côté de « Au moins 10 000 € … par an », aucun gain promis comme acquis", () => {
     const { PROMESSE, GAINS_RECTO, TOTAL_PILE, ENTETE_VERSO } = AFFICHE;
@@ -234,7 +239,7 @@ describe("rendu PDF", () => {
         expect(plat).toContain("Parlons-en : appelez Camille.");
         expect(plat).toContain("LE MATIN");
         expect(plat).toContain("Le Bras droit IA");
-        expect(plat).toContain("Votre kit conformité IA, offert");
+        expect(plat).not.toMatch(/kit conformité|GRATUIT 1|offert/i);
         expect(plat).not.toMatch(/Réserver un appel|axion-ia\.com\/appel/i);
         verifierInterdits(plat);
       }

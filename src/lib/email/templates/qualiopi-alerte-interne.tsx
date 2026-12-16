@@ -11,6 +11,7 @@
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
 import { objetCompose } from "../objet-email";
+import { segmentConsole } from "../../prefixe-admin";
 import type { Locale } from "../../../../prisma/generated/client";
 
 /** Une occurrence : ce qui distingue une alerte des autres du même code. */
@@ -113,7 +114,8 @@ export function QualiopiAlerteInterneEmail({
   // Lot 2 (2026-09-02) : le préfixe d'administration vient de l'environnement,
   // comme pour la console elle-même (`auth.config.ts`). La valeur codée en dur
   // était celle, PUBLIQUE, du dépôt : en production le bouton menait à un 404.
-  const prefixeAdmin = process.env["ADMIN_URL_PREFIX"] ?? "admin-dev-x7k2n9";
+  // Lecteur unique : en production sans variable, segment sentinelle (aucun repli public).
+  const prefixeAdmin = segmentConsole();
   const cheminAppo = cheminApporteurs(p);
   const alertesHref = `${baseUrl}/fr/${prefixeAdmin}/${cheminAppo ?? "qualiopi/alertes"}`;
   const occurrences = occurrencesDe(p);
