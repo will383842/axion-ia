@@ -58,6 +58,9 @@ if git rev-parse --verify --quiet origin/main >/dev/null; then
 
   if [ "${NB_MODIFIES}" -eq 0 ]; then
     echo "→ aucun .ts/.tsx modifié depuis origin/main : pas de test à jouer"
+  elif [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
+    echo "→ session Claude Code cloud : tests liés NON joués ici (${NB_MODIFIES} fichiers .ts/.tsx modifiés)."
+    echo "   Les tests sont laissés à la CI : « Gate A · couverture » rejoue la suite complète."
   elif [ "${NB_MODIFIES}" -gt 200 ]; then
     echo "⚠️ ${NB_MODIFIES} fichiers .ts/.tsx modifiés depuis origin/main — au-delà du"
     echo "   seuil de 200, « vitest related » ne cible plus rien d'utile : c'est la"
