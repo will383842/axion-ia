@@ -19,10 +19,10 @@ function fichiers(dossier: string, out: string[] = []): string[] {
 }
 
 describe("aucun repli de préfixe en production", () => {
-  it('aucun `ADMIN_URL_PREFIX ?? "admin-dev-…"` dans src/ (hors les deux fichiers nommés)', () => {
-    // Deux lecteurs hors périmètre de SEC-1c (csp.ts est « à ne pas toucher », le gabarit
-    // d'e-mail est un lien) gardent encore le repli : signalés dans la PR, pas corrigés ici.
-    const hors = new Set(["src/lib/csp.ts", "src/lib/email/templates/qualiopi-alerte-interne.tsx"]);
+  it('aucun `ADMIN_URL_PREFIX ?? "admin-dev-…"` dans src/', () => {
+    // Plus aucune exemption : `csp.ts` (route de lecture d'e-mails) et le gabarit d'alerte
+    // passent eux aussi par le lecteur unique.
+    const hors = new Set<string>();
     const motif = /ADMIN_URL_PREFIX["']?\]?\s*\?\?\s*(?:DEV_FALLBACK|["']admin-dev)/;
     const fautifs = fichiers(join(RACINE, "src"))
       .map((f) => relative(RACINE, f))

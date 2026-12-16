@@ -68,7 +68,16 @@ export const MIME_PAR_EXTENSION: Record<(typeof CONSOLE_DOC_ALLOWED_EXTENSIONS)[
 export function mimeAutorise(fichier: File): string | null {
   const ext = extname(fichier.name).toLowerCase();
   if (!Object.prototype.hasOwnProperty.call(MIME_PAR_EXTENSION, ext)) return null;
-  if (fichier.type && !(CONSOLE_DOC_ALLOWED_MIME as readonly string[]).includes(fichier.type)) {
+  // Type déclaré : vide, ou `application/octet-stream` (ce que le navigateur écrit dans le
+  // formulaire multipart quand il ne connaît pas le type, ex. un .docx sur un poste sans
+  // Office), ou un type de la liste. Comparaison sans casse. Le type stocké, lui, vient
+  // toujours de l'extension.
+  const declare = fichier.type.toLowerCase();
+  if (
+    declare !== "" &&
+    declare !== "application/octet-stream" &&
+    !(CONSOLE_DOC_ALLOWED_MIME as readonly string[]).includes(declare)
+  ) {
     return null;
   }
   return MIME_PAR_EXTENSION[ext as keyof typeof MIME_PAR_EXTENSION];

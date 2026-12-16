@@ -80,4 +80,25 @@ describe("dépôt console : types de fichiers", () => {
     expect(res).toEqual({ ok: true });
     expect(db.consoleDocument.create.mock.calls[0]?.[0]?.data.mimeType).toBe("image/png");
   });
+
+  it("x.docx déclaré application/octet-stream (type inconnu du navigateur) est accepté, stocké selon l'extension", async () => {
+    const res = await uploadConsoleDocAction(fd(fichier("x.docx", "application/octet-stream")));
+    expect(res).toEqual({ ok: true });
+    expect(db.consoleDocument.create.mock.calls[0]?.[0]?.data.mimeType).toBe(
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    );
+  });
+
+  it("type déclaré en majuscules et extension en majuscules : acceptés, stockés en minuscules", async () => {
+    const res = await uploadConsoleDocAction(fd(fichier("X.PDF", "APPLICATION/PDF")));
+    expect(res).toEqual({ ok: true });
+    expect(db.consoleDocument.create.mock.calls[0]?.[0]?.data.mimeType).toBe("application/pdf");
+  });
+
+  it("double extension x.html.pdf déclarée text/html est refusée ; x.pdf.html refusée", async () => {
+    expect((await uploadConsoleDocAction(fd(fichier("x.html.pdf", "text/html")))).ok).toBe(false);
+    expect((await uploadConsoleDocAction(fd(fichier("x.pdf.html", "")))).ok).toBe(false);
+    expect((await uploadConsoleDocAction(fd(fichier("x.svg", "image/svg+xml")))).ok).toBe(false);
+    expect(db.consoleDocument.create).not.toHaveBeenCalled();
+  });
 });
