@@ -8,7 +8,7 @@ Routine AX-AUDIT-FINAL. Code audité : `origin/main` au commit `e8b3d107` (#3776
 | ------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
 | 1. Notice « demandes depuis la page » | **2 écarts de fait**                              | Corrigés, PR #3788                                                       |
 | 2. Affiche S03 Journée IA             | **NO-GO**                                         | Rien d'allumé ; 4 arbitrages pour Williams                               |
-| 3. Recette du chantier                | Conforme sur la plupart des points ; **4 écarts** | 1 corrigé (PR « revalider la page Rejoindre »), 3 laissés à une décision |
+| 3. Recette du chantier                | Conforme sur la plupart des points ; **4 écarts** | 1 corrigé (PR #3797), 3 laissés à une décision |
 | 4. Budgets TBT et CLS                 | **Aucune cause dans nos changements récents**     | Aucun correctif (rien de prouvé)                                         |
 
 ---
@@ -141,7 +141,7 @@ La base légale, les durées, les destinataires et les données transmises ne ch
 
 ### Écarts
 
-- **E1 (corrigé, PR séparée « revalider la page Rejoindre »).** `/fr/devenir-commercial-ia` affiche le prénom, la ville et le lien de chaque personne publiée (`CarteRegions.tsx:79-87` via `chargerPresenceRegions`), en ISR de 1 h (`devenir-commercial-ia/page.tsx:48`). Elle n'était ni dans `cheminsPublicsFiche` ni dans `revaliderPagesEquipeApresMiseEnLigne`. Après un retrait d'accord, le prénom et un lien mort restaient jusqu'à 1 h, plus le cache de l'edge. Correctif :
+- **E1 (corrigé, PR #3797).** `/fr/devenir-commercial-ia` affiche le prénom, la ville et le lien de chaque personne publiée (`CarteRegions.tsx:79-87` via `chargerPresenceRegions`), en ISR de 1 h (`devenir-commercial-ia/page.tsx:48`). Elle n'était ni dans `cheminsPublicsFiche` ni dans `revaliderPagesEquipeApresMiseEnLigne`. Après un retrait d'accord, le prénom et un lien mort restaient jusqu'à 1 h, plus le cache de l'edge. Correctif :
   - le chemin est ajouté en fin de liste au retrait : toujours revalidé à l'origine, et la liste reste sous le plafond de 30 purges ;
   - il est ajouté juste après Williams à la mise en ligne.
 - **E2 (laissé, à décider).** Une page de département avec moins de 3 personnes montre jusqu'à 3 « plus proches » des départements voisins (`zone-departement.ts:43-75`). Le retrait ne purge que la région, le département, la ville et les grandes villes de la personne (`zone.ts:139-157`). Sur la page d'un département voisin, le prénom et le lien restent jusqu'à 1 h (ISR 3600) ; la photo, elle, tombe en 404 sous 5 min.
@@ -206,7 +206,7 @@ Données lues : 23 jobs « Lighthouse CI post-deploy gate » (passe mobile, 3 pa
 **Corrigé**
 
 - PR #3788 : la notice dit vrai sur le rappel et l'arrêt des relances, FR et EN, avec tests.
-- PR « revalider la page Rejoindre » : `/fr/devenir-commercial-ia` revalidée au retrait et à la publication (E1).
+- PR #3797 : `/fr/devenir-commercial-ia` revalidée au retrait et à la publication (E1).
 
 **Reste (décision de Williams)**
 
