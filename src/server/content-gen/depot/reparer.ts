@@ -11,7 +11,7 @@
  * 2 refus, 1 erreur d'usage ou panne.
  */
 
-import { PLAN_365 } from "../plan-365/donnees";
+import { PLAN_COMPLET } from "../plan-365/plan-complet";
 import { formaterRapportReparation, reparerJobDepose } from "./reparation";
 
 export function lireArgumentsReparation(
@@ -50,7 +50,7 @@ async function main(): Promise<number> {
   }
   const markdown = await lireEntree();
   const { creerPortsReparation } = await import("./depot-io");
-  const rapport = await reparerJobDepose(creerPortsReparation(), PLAN_365, {
+  const rapport = await reparerJobDepose(creerPortsReparation(), PLAN_COMPLET, {
     id: args.id,
     markdown,
     ecrire: args.ecrire,

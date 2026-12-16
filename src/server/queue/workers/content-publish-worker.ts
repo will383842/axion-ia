@@ -37,6 +37,11 @@ import {
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
+import {
+  chercherDoublonSujet,
+  estJobDuPlan,
+} from "@/server/content-gen/plan-365/controle-doublon-io";
+import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-sujet";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
@@ -961,6 +966,40 @@ async function executePublishPipeline(
       );
       await markPublishJobFailed(reviewQueueId, `duplicate_slug: ${slugCandidate}`);
       await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon de slug] ${slugCandidate}`);
+      return;
+    }
+  }
+  // Sujet imposé du plan : DERNIER contrôle avant publication, sur le titre et le slug finaux
+  // (le texte rédigé peut avoir dérivé du titre demandé), contre tous les contenus publiés et en
+  // file. Un doublon n'est jamais publié : le job est écarté avec son motif, la fiche rejetée, et
+  // les sujets suivants ne sont pas bloqués. Refresh et article existant : hors champ.
+  if (!refreshArticleId && !existingArticle && estJobDuPlan(cgJob.inputPayload)) {
+    const doublonSujet = await chercherDoublonSujet({
+      titre: title,
+      jobId: cgJob.id,
+      jobCreeLe: cgJob.createdAt,
+    });
+    if (doublonSujet) {
+      const motif = motifEcarteDoublon(doublonSujet, "avant publication");
+      await logStep(cgJob.id, "validation", `Publication refusée : ${motif}`, {
+        duplicate: true,
+        regle: doublonSujet.regle,
+      });
+      try {
+        await prisma.contentGenJob.updateMany({
+          where: {
+            id: cgJob.id,
+            status: { in: ["approved", "publishing", "needs_review"] },
+          },
+          data: { status: "cancelled", errorMessage: motif },
+        });
+      } catch (e) {
+        console.warn(
+          `[publish] could not cancel duplicate job ${cgJob.id}:`,
+          e instanceof Error ? e.message : String(e),
+        );
+      }
+      await retirerFicheApprouvee(reviewQueueId, "rejected", `[doublon] ${doublonSujet.detail}`);
       return;
     }
   }

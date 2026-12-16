@@ -1,0 +1,167 @@
+/**
+ * Garde de doublon d'un SUJET imposé (plan 365 et liste prioritaire 2027) — module PUR.
+ *
+ * Étend `dedup-guard.ts` (qui ne regarde que les jobs des 90 derniers jours) à tous les contenus :
+ * articles publiés (toutes dates) et contenus en file. Un sujet qui double OU cannibalise un
+ * contenu existant est écarté avec son motif ; il ne bloque jamais les suivants.
+ *
+ * Trois règles, de la plus stricte à la plus large (mêmes seuils partout : avant l'écriture
+ * payante, avant la publication, au moment de choisir le sujet) :
+ *  1. titre proche (Levenshtein ≥ 0,85, seuil de `dedup-guard`), ou identique une fois normalisé ;
+ *  2. cannibalisation : mêmes mots significatifs dans un autre ordre (Jaccard ≥ 0,75, au moins
+ *     quatre mots), contre le titre ET contre le slug de l'existant ;
+ *  3. mot-clé du plan contenu tel quel dans le slug d'un article publié.
+ */
+
+import { levenshteinSimilarity } from "./dedup-guard";
+
+export const SEUIL_TITRE_PROCHE = 0.85;
+export const SEUIL_MOTS_COMMUNS = 0.75;
+export const MOTS_SIGNIFICATIFS_MIN = 4;
+
+export interface ContenuExistant {
+  readonly titre: string;
+  readonly slug: string;
+  readonly source: "publie" | "en_file";
+}
+
+export interface SujetATester {
+  readonly titre: string;
+  readonly motCle?: string;
+}
+
+export interface DoublonDetecte {
+  readonly code: "doublon_publie" | "doublon_en_file";
+  readonly regle: "titre_proche" | "mots_communs" | "mot_cle_dans_slug";
+  /** Phrase lisible pour la console et le journal. */
+  readonly detail: string;
+  readonly avec: ContenuExistant;
+}
+
+export function normaliserSujet(t: string): string {
+  return t
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const MOTS_VIDES = new Set([
+  "dans",
+  "pour",
+  "avec",
+  "sans",
+  "vous",
+  "votre",
+  "vos",
+  "nous",
+  "notre",
+  "quel",
+  "quels",
+  "quelle",
+  "quelles",
+  "comment",
+  "faut",
+  "plus",
+  "mais",
+  "tout",
+  "tous",
+  "toute",
+  "toutes",
+  "cette",
+  "ces",
+  "une",
+  "des",
+  "les",
+  "aux",
+  "est",
+  "sont",
+  "que",
+  "qui",
+  "par",
+  "sur",
+  "entre",
+  "avant",
+  "apres",
+  "chez",
+  "vraiment",
+]);
+
+function motsSignificatifs(t: string): ReadonlySet<string> {
+  return new Set(
+    normaliserSujet(t)
+      .split(" ")
+      .filter((m) => m.length > 3 && !MOTS_VIDES.has(m)),
+  );
+}
+
+function jaccard(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
+  if (a.size === 0 || b.size === 0) return 0;
+  let commun = 0;
+  for (const m of a) if (b.has(m)) commun += 1;
+  return commun / (a.size + b.size - commun);
+}
+
+const pct = (x: number) => `${Math.round(x * 100)} %`;
+
+/** Premier doublon trouvé dans `corpus`, ou `null`. Ne lève jamais. */
+export function detecterDoublonSujet(
+  sujet: SujetATester,
+  corpus: ReadonlyArray<ContenuExistant>,
+): DoublonDetecte | null {
+  const titreNorm = normaliserSujet(sujet.titre);
+  if (titreNorm.length === 0) return null;
+  const motsSujet = motsSignificatifs(sujet.titre);
+  const motCleNorm = sujet.motCle ? normaliserSujet(sujet.motCle) : "";
+
+  for (const e of corpus) {
+    const code = e.source === "publie" ? "doublon_publie" : "doublon_en_file";
+    const nom = e.slug ? `« ${e.titre} » (${e.slug})` : `« ${e.titre} »`;
+    const lieu = e.source === "publie" ? "article publié" : "contenu déjà en file";
+
+    const sim = levenshteinSimilarity(sujet.titre, e.titre);
+    if (sim >= SEUIL_TITRE_PROCHE || normaliserSujet(e.titre) === titreNorm) {
+      return {
+        code,
+        regle: "titre_proche",
+        detail: `titre proche de ${nom}, ${lieu} (${pct(sim)})`,
+        avec: e,
+      };
+    }
+
+    if (motsSujet.size >= MOTS_SIGNIFICATIFS_MIN) {
+      const contreTitre = jaccard(motsSujet, motsSignificatifs(e.titre));
+      const contreSlug = e.slug ? jaccard(motsSujet, motsSignificatifs(e.slug)) : 0;
+      const meilleur = Math.max(contreTitre, contreSlug);
+      if (meilleur >= SEUIL_MOTS_COMMUNS) {
+        return {
+          code,
+          regle: "mots_communs",
+          detail: `mêmes mots que ${nom}, ${lieu} : cannibalisation (${pct(meilleur)})`,
+          avec: e,
+        };
+      }
+    }
+
+    if (
+      e.source === "publie" &&
+      motCleNorm.length > 0 &&
+      e.slug &&
+      ` ${normaliserSujet(e.slug)} `.includes(` ${motCleNorm} `)
+    ) {
+      return {
+        code,
+        regle: "mot_cle_dans_slug",
+        detail: `mot-clé contenu dans « ${e.slug} »`,
+        avec: e,
+      };
+    }
+  }
+  return null;
+}
+
+/** Motif écrit sur le job écarté (`errorMessage`) : le préfixe `plan365_` le rend non repris. */
+export function motifEcarteDoublon(d: DoublonDetecte, etape: string): string {
+  return `plan365_${d.code}: ${etape} : ${d.detail}`.slice(0, 500);
+}

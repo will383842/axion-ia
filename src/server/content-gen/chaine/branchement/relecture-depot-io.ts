@@ -24,7 +24,7 @@ import {
   fusionnerVerdict,
   texteAVerifier,
 } from "../../depot/verification";
-import { PLAN_365 } from "../../plan-365/donnees";
+import { PLAN_COMPLET } from "../../plan-365/plan-complet";
 import type { SujetPlan365 } from "../../plan-365/types";
 import { logStep } from "../../shared/generation-log";
 import type { ArticleDepose, IssueContenu } from "../orchestrateur";
@@ -271,5 +271,5 @@ export const dependancesRelecture: DependancesRelecture = {
   journaliser: async (jobId, message, detail) => {
     await logStep(jobId, "validation", message, detail).catch(() => undefined);
   },
-  plan: PLAN_365,
+  plan: PLAN_COMPLET,
 };

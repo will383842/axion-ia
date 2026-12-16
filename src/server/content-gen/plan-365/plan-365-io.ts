@@ -26,6 +26,7 @@ import {
   type BudgetCout,
   type JobPlanVue,
 } from "./reprise";
+import { lireArticlesPublies, lireContenusEnFile } from "./controle-doublon-io";
 import type { SujetPlan365 } from "./types";
 
 export async function prendreVerrouJourPlan365(
@@ -237,13 +238,8 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         update: { value: { signature }, updatedBy: "plan-365" },
       });
     },
-    articlesPublies: async () => {
-      const lignes = await prisma.articleTranslation.findMany({
-        where: { locale: "fr", article: { status: "published" } },
-        select: { title: true, slug: true },
-      });
-      return lignes.map((l) => ({ titre: l.title, slug: l.slug }));
-    },
+    articlesPublies: lireArticlesPublies,
+    contenusEnFile: () => lireContenusEnFile({}),
     ecarter: async (s: SujetPlan365, refus: RefusPreControle) => {
       const c = chargeUtilePlan365(s);
       try {

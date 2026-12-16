@@ -22,6 +22,11 @@
 import { entreesGuideConviction } from "@/server/content-gen/contenus-recents-secteur";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
+import {
+  chercherDoublonSujet,
+  estJobDuPlan,
+} from "@/server/content-gen/plan-365/controle-doublon-io";
+import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-sujet";
 import { barriereJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
 import {
   DelaiJobDepasseError,
@@ -618,6 +623,36 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         return;
       }
       await logStep(contentGenJobId, "dedup_check", "Dedup passed");
+
+      // Sujet imposé du plan (liste prioritaire 2027 + plan 365) : AVANT la rédaction payante, le
+      // titre est comparé à tous les contenus publiés et en file (garde étendue, mêmes règles qu'au
+      // choix du sujet et avant la publication). Un doublon est écarté avec son motif visible, sans
+      // appel payant, et ne bloque pas les suivants.
+      if (estJobDuPlan(inputPayload)) {
+        const doublonSujet = await chercherDoublonSujet({
+          titre: title,
+          jobId: contentGenJobId,
+          jobCreeLe: dbJob.createdAt,
+        });
+        if (doublonSujet) {
+          const motif = motifEcarteDoublon(doublonSujet, "avant rédaction");
+          await logStep(
+            contentGenJobId,
+            "dedup_check",
+            `Doublon écarté avant rédaction : ${doublonSujet.detail}`,
+            {
+              reason: doublonSujet.detail,
+              regle: doublonSujet.regle,
+            },
+          );
+          leverSiDelaiDepasse(contentGenJobId);
+          await prisma.contentGenJob.update({
+            where: { id: contentGenJobId },
+            data: { status: "cancelled", errorMessage: motif },
+          });
+          return;
+        }
+      }
     }
 
     // 4. Resolve generator + generate

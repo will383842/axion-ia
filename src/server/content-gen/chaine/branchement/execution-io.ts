@@ -18,7 +18,7 @@
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { readContentGenConfigDirect } from "../../config-store";
-import { PLAN_365 } from "../../plan-365/donnees";
+import { PLAN_COMPLET } from "../../plan-365/plan-complet";
 import { debutJourParis, jourParis } from "../../plan-365/plan-365";
 import type { SujetPlan365 } from "../../plan-365/types";
 import { logStep } from "../../shared/generation-log";
@@ -77,7 +77,7 @@ export const ISSUES_TERMINALES: ReadonlyArray<string> = ["a_relire", "abandonne"
  */
 export function sujetDepuisCharge(
   inputPayload: unknown,
-  plan: ReadonlyArray<SujetPlan365> = PLAN_365,
+  plan: ReadonlyArray<SujetPlan365> = PLAN_COMPLET,
 ): SujetPlan365 | null {
   if (typeof inputPayload !== "object" || inputPayload === null) return null;
   const p = (inputPayload as Record<string, unknown>)["plan365"];

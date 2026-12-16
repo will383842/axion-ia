@@ -1,0 +1,265 @@
+identifiant;titre;intention;type;ordre
+C490;Comment construire un parcours IA pour les PME de votre réseau ?;information;guide;1
+C491;Assistant documentaire pour agents publics : quels tests avant le déploiement ?;information;guide;2
+C492;Budget IA au comité de direction : le dossier de décision en une page;information;guide;3
+C493;Pilote d’IA en PME : quels tests avant de le mettre en production ?;information;guide;4
+C494;Comment vérifier qu’une équipe utilise vraiment son outil d’IA après le lancement ?;information;guide;5
+C495;Du pilote IA au multisite : quelles conditions valider dans une ETI ?;information;guide;6
+C496;Où trouver les appels d’offres publics qui correspondent à son entreprise ?;information;guide;7
+C497;Comment préparer les pièces d’un appel d’offres avant la date limite ?;information;guide;8
+C498;Préparez chaque mois les pièces à envoyer à votre expert-comptable.;information;guide;9
+C499;Comment éviter de retaper les factures fournisseurs ?;information;guide;10
+C500;Où votre entreprise reste invisible dans les recherches de ses clients ?;information;guide;11
+C501;Alimentez votre calendrier éditorial à partir des questions de vos clients.;information;guide;12
+C502;Pendant la présidentielle, comment éviter qu’une publication d’entreprise relaie une info trompeuse ?;information;guide;13
+C503;Quand les prix bougent, comment suivre sa marge sans attendre le bilan ?;décision;analyse;14
+C504;Comment changer de fournisseur d’IA sans refaire votre automatisation ?;information;guide;15
+C505;Prix et demande en PME : comment ajuster votre offre quand les budgets se serrent ?;information;guide;16
+C506;Agent IA en entreprise : quelles actions doivent rester à valider ?;information;guide;17
+C507;À quoi sert un architecte IA dans un projet d’automatisation ?;information;guide;18
+C508;Devis envoyés, ventes perdues : que peut-on réellement mesurer avant d’automatiser les relances ?;information;guide;19
+C509;Retrouver les justificatifs associés aux lignes bancaires.;information;guide;20
+C510;Veille concurrentielle : de l’alerte à la décision chaque semaine.;information;guide;21
+C511;Détectez les changements de votre marché avant la prochaine réunion commerciale.;information;guide;22
+C512;Heures supplémentaires en PME : repérez les tâches qui saturent l’équipe.;information;guide;23
+C513;Recruter, réorganiser ou automatiser : comparez les scénarios avant d’investir.;information;guide;24
+C514;Quelle tâche vous coûte le plus de marge, dossier par dossier ?;décision;analyse;25
+C515;Prouvez le gain après déploiement, quand l’équipe a pris en main l’outil.;information;guide;26
+C516;Réduisez le travail invisible qui ralentit vos équipes.;information;guide;27
+C517;Combien de baguettes et de viennoiseries produire demain ?;décision;analyse;28
+C518;Quels produits frais racheter et en quelles quantités ?;information;guide;29
+C519;Comment écouler les fins de série sans brader toute ma collection ?;information;guide;30
+C520;Comment proposer le retrait en magasin sans vendre deux fois le dernier article ?;information;guide;31
+C521;Comment repérer les bouteilles qui immobilisent ma trésorerie ?;information;guide;32
+C522;Comment comparer la rentabilité de mes magasins semaine après semaine ?;comparaison;comparatif;33
+C523;Comment savoir quels produits déplacer d’un magasin à l’autre ?;information;guide;34
+C524;Comment savoir si une promotion fait vraiment gagner de l’argent à mes magasins ?;décision;analyse;35
+C525;Comment trouver d’où viennent les écarts entre mon stock réel et ma caisse ?;information;guide;36
+C526;Comment réduire les demandes de suivi de commande dans une boutique en ligne ?;information;guide;37
+C527;Comment réduire les retours pour mauvaise taille sur ma boutique de vêtements ?;information;guide;38
+C528;Comment suivre les retours et remboursements sans chercher dans plusieurs logiciels ?;information;guide;39
+C529;Comment synchroniser prix et stock entre mon site et les marketplaces ?;information;guide;40
+C530;Comment calculer combien je gagne vraiment par commande sur une marketplace ?;décision;analyse;41
+C531;Comment aider mes clients à trouver la bonne pièce sur mon site marchand ?;information;guide;42
+C532;Comment réduire les réservations non honorées dans mon restaurant ?;information;guide;43
+C533;Quels plats rapportent vraiment une fois le coût des ingrédients déduit ?;information;guide;44
+C534;Comment prévoir mes achats de cuisine à partir des réservations et des ventes ?;information;guide;45
+C535;Qui prend les réservations quand le restaurant est en plein service ?;information;guide;46
+C536;Comment faire le planning des serveurs en fonction des heures d’affluence ?;information;guide;47
+C537;Comment gérer les commandes sur place, à emporter et en livraison depuis la même cuisine ?;information;guide;48
+C538;Comment mettre à jour ma carte et mes prix partout le même jour ?;information;guide;49
+C539;Comment faire un devis de traiteur sans oublier le matériel et le personnel ?;information;guide;50
+C540;Comment mesurer ce qu’on jette en cantine et réduire le coût du gaspillage ?;information;guide;51
+C541;Comment savoir si mes commandes en livraison me font gagner de l’argent ?;décision;analyse;52
+C542;Comment avoir plus de réservations en direct dans mon hôtel ?;information;guide;53
+C543;Comment éviter les doubles réservations dans un hôtel ?;information;guide;54
+C544;Qui répond aux clients de l’hôtel quand la réception est fermée ?;information;guide;55
+C545;Comment traiter une demande de groupe à l’hôtel sans perdre les informations clés ?;information;guide;56
+C546;Comment organiser le ménage des chambres quand les départs changent au dernier moment ?;information;guide;57
+C547;Comment faire un devis de séjour sur mesure sans refaire tout l’itinéraire ?;information;guide;58
+C548;Comment savoir quels acheteurs rappeler en premier dans mon agence immobilière ?;information;guide;59
+C549;Comment repérer les urgences parmi les demandes de mes locataires ?;information;guide;60
+C550;Comment suivre les loyers en retard sans refaire chaque semaine mon tableau Excel ?;information;guide;61
+C551;Comment suivre les travaux votés en copropriété jusqu’à leur réalisation ?;information;guide;62
+C552;Comment retrouver l’information d’un immeuble sans fouiller les mails de tous les copropriétaires ?;information;guide;63
+C553;Comment savoir quels lots sont réellement disponibles avant d’envoyer une offre ?;information;guide;64
+C554;Comment organiser mes tournées de livraison pour faire moins de kilomètres ?;information;guide;65
+C555;Comment réduire les retours à vide de mes camions ?;information;guide;66
+C556;Des bons de livraison rentrent de tournée. Lesquels permettent de facturer ?;information;guide;67
+C557;Comment calculer la vraie marge de chaque trajet de camion ?;décision;analyse;68
+C558;Comment éviter de repasser deux fois pour la même livraison ?;information;guide;69
+C559;Comment prévenir mes clients d’un retard de livraison avant qu’ils appellent ?;information;guide;70
+C560;Comment prévoir les entretiens des véhicules sans désorganiser mes tournées ?;information;guide;71
+C561;Comment organiser mon entrepôt pour préparer les commandes plus vite ?;information;guide;72
+C562;Comment repérer les écarts entre les marchandises reçues et ce qui était annoncé ?;information;guide;73
+C563;Quand l’atelier ne peut pas décrocher, qui traite les appels du garage ?;information;guide;74
+C564;Comment préparer un devis auto sans retaper les informations du véhicule ?;information;guide;75
+C565;Comment vérifier que les bonnes pièces seront là avant un rendez-vous au garage ?;information;guide;76
+C566;Comment organiser le planning des ponts pour traiter plus de voitures dans la journée ?;information;guide;77
+C567;Comment préparer un dossier de réparation carrosserie sans oublier les photos ou pièces ?;comparaison;comparatif;78
+C568;Comment rappeler les prochaines révisions sans envoyer des messages au hasard ?;information;guide;79
+C569;Comment suivre les interventions sous garantie sans perdre les demandes en attente ?;information;guide;80
+C570;Quelles prestations me rapportent vraiment le plus dans mon centre auto ?;information;guide;81
+C571;Qu’est-ce que l’IA peut faire pour mon organisme de formation ?;information;guide;82
+C572;Comment savoir quels enlèvements professionnels restent à facturer ?;information;guide;83
+C573;Une commande urgente arrive. Où peut-elle entrer dans le planning de l’atelier ?;information;guide;84
+C574;Comment promettre une date de livraison sans mettre tout l’atelier en retard ?;information;guide;85
+C575;Petites séries en usinage : comment savoir si je gagne de l’argent ?;décision;analyse;86
+C576;Comment transmettre les réglages d’usinage aux nouveaux opérateurs ?;information;guide;87
+C577;Comment éviter de perdre les infos entre les équipes du matin et du soir en usine ?;information;guide;88
+C578;Comment récupérer les chutes de tôle et mieux remplir les plaques ?;information;guide;89
+C579;Comment éviter de fabriquer une pièce sur une ancienne version de plan ?;information;guide;90
+C580;Comment retrouver quelles pièces sont concernées par une non-conformité fournisseur ?;information;guide;91
+C581;Comment éviter d’envoyer des pièces avec un dossier qualité incomplet ?;information;guide;92
+C582;Comment voir à l’avance quels composants vont bloquer mes fabrications ?;information;guide;93
+C583;Comment savoir quelles pannes de mes machines me coûtent le plus ?;information;guide;94
+C584;La maintenance prédictive vaut-elle le coup dans une petite usine ?;décision;analyse;95
+C585;ERP ou MES pour suivre ma production : de quoi ai-je besoin ?;comparaison;comparatif;96
+C586;Quelles pièces de rechange dois-je garder en stock pour éviter un arrêt ?;information;guide;97
+C587;Pourquoi mon atelier perd-il autant de temps entre deux séries ?;information;guide;98
+C588;Comment passer d’une commande de meuble sur mesure à une liste de pièces fiable ?;information;guide;99
+C589;Comment calculer le vrai prix de revient d’une série de vêtements ?;information;guide;100
+C590;Comment savoir si un petit tirage couvre vraiment ses coûts ?;information;guide;101
+C591;Comment remonter d’un lot vendu à tous les lots d’ingrédients ?;information;guide;102
+C592;Comment ranger les relevés de production et de contrôle dans une petite conserverie ?;information;guide;103
+C593;Comment produire la bonne quantité quand mes produits périment vite ?;information;guide;104
+C594;Comment calculer la marge réelle d’un lot de biscuits ?;décision;analyse;105
+C595;Comment éviter qu’une ancienne recette se retrouve sur une étiquette ?;information;guide;106
+C596;Comment détecter une mauvaise étiquette ou un lot illisible avant expédition ?;comparaison;comparatif;107
+C597;Comment éviter les retards de brassage quand mes cuves sont toutes occupées ?;information;guide;108
+C598;Comment savoir quels fromages seront prêts à vendre dans un mois ?;information;guide;109
+C599;Comment recevoir une alerte quand une chambre froide dérive ?;information;guide;110
+C600;Comment ne plus oublier les entretiens de chaudière de mes clients ?;information;guide;111
+C601;Comment préparer le matériel de chaque chantier électrique sans rien oublier ?;information;guide;112
+C602;Comment savoir si je dois me déplacer pour une fuite de toiture ?;information;guide;113
+C603;Comment faire valider les travaux supplémentaires avant de les réaliser ?;information;guide;114
+C604;Comment éviter les erreurs de cotes quand je commande des fenêtres sur mesure ?;information;guide;115
+C605;Comment réduire les déplacements à vide en serrurerie dépannage ?;information;guide;116
+C606;Comment planifier les engins et les équipes sur plusieurs chantiers de terrassement ?;information;guide;117
+C607;Comment éviter que des artisans arrivent avant que le chantier soit prêt ?;information;guide;118
+C608;Comment préparer ma situation de travaux sans attendre la fin du mois ?;information;guide;119
+C609;Comment suivre les heures réellement passées sur un chantier ?;information;guide;120
+C610;Comment suivre les réserves de chantier jusqu’à leur levée ?;information;guide;121
+C611;À quoi sert l’IA dans un cabinet d’architecture ?;information;guide;122
+C612;Comment présenter plusieurs ambiances à un client avec l’IA en architecture ?;information;guide;123
+C613;Comment passer de ses notes vocales et de ses photos à un compte rendu de chantier ?;information;guide;124
+C614;Quelle est la différence entre le BIM et une simple maquette 3D ?;information;guide;125
+C615;Comment repérer les modifications entre deux versions d’un plan de structure ?;information;guide;126
+C616;Comment repérer les collisions entre réseaux avant le chantier ?;information;guide;127
+C617;Comment savoir ce qui manque avant de lancer une étude thermique ?;information;guide;128
+C618;Comment réunir les pièces du DOE avant la réception du chantier ?;information;guide;129
+C619;Comment vérifier qu’un relevé de chantier est complet avant de repartir ?;information;guide;130
+C620;Comment réorganiser une tournée de maintenance en cas d’urgence ?;information;guide;131
+C621;Comment donner au technicien l’historique complet de l’équipement avant son arrivée ?;information;guide;132
+C622;Comment rédiger un rapport d’intervention à partir des notes et photos du technicien ?;information;guide;133
+C623;Comment savoir si mes contrats de maintenance me font perdre de l’argent ?;information;guide;134
+C624;Une GMAO sert à quoi dans une petite entreprise de maintenance ?;information;guide;135
+C625;Comment repérer un panneau solaire ou un onduleur qui produit moins que prévu ?;comparaison;comparatif;136
+C626;Comment savoir quels équipements arrivent à échéance de contrôle ?;information;guide;137
+C627;Comment garder un historique simple de ce que je fais sur chaque parcelle ?;information;guide;138
+C628;Comment gérer les commandes de mes paniers fermiers quand elles arrivent partout ?;information;guide;139
+C629;Comment organiser les réservations de matériel agricole partagé en pleine saison ?;information;guide;140
+C630;Comment retrouver quelles bouteilles proviennent de quelles cuves ?;information;guide;141
+C631;Comment planifier ses récoltes à partir des commandes et des ventes prévues ?;information;guide;142
+C632;Comment réduire les appels administratifs qui interrompent les consultations ?;information;guide;143
+C633;Comment réduire les rendez-vous non honorés dans un cabinet médical ?;information;guide;144
+C634;Comment vérifier qu’un dossier est prêt avant une première consultation d’ophtalmologie ?;information;guide;145
+C635;Comment traiter les demandes de visite envoyées par les employeurs à la médecine du travail ?;information;guide;146
+C636;Comment planifier le suivi des rendez-vous pendant un traitement orthodontique ?;information;guide;147
+C637;Comment suivre les ruptures de médicaments à l’officine ?;information;guide;148
+C638;Comment gérer les stocks qui approchent de leur date de péremption en pharmacie ?;information;guide;149
+C639;Comment organiser les créneaux de vaccination sans engorger le comptoir de la pharmacie ?;information;guide;150
+C640;Comment réduire les appels pour les horaires et les services de la pharmacie ?;information;guide;151
+C641;Comment partager les informations de stock et de service entre plusieurs officines ?;information;guide;152
+C642;Comment planifier et reprogrammer une série de séances de kiné ?;information;guide;153
+C643;Comment gérer la liste d’attente d’un cabinet d’orthophonie ?;information;guide;154
+C644;Comment suivre les dossiers d’admission et la liste d’attente d’un EHPAD ?;information;guide;155
+C645;Comment réorganiser les visites quand un intervenant à domicile est absent ?;information;guide;156
+C646;Comment tenir les familles au courant des passages d’un service d’aide à domicile ?;information;guide;157
+C647;Comment suivre les pièces manquantes d’une succession dans une étude notariale ?;information;guide;158
+C648;Comment suivre les pièces et les délais d’une vente immobilière dans une étude notariale ?;information;guide;159
+C649;Comment informer les clients de l’avancement de leur dossier dans une étude notariale ?;information;guide;160
+C650;Comment préparer la saisie des factures en cabinet comptable sans tout retaper ?;information;guide;161
+C651;Comment retrouver les pièces qui correspondent aux mouvements bancaires en cabinet comptable ?;information;guide;162
+C652;Comment collecter les variables de paie envoyées par les clients d’un cabinet comptable ?;information;guide;163
+C653;Comment mesurer le temps réellement gagné avec un outil d’IA en cabinet comptable ?;information;guide;164
+C654;Comment traiter un dossier de sinistre incomplet dans un cabinet de courtage ?;information;guide;165
+C655;Que peut faire l’IA dans un service de gestion des sinistres ?;information;guide;166
+C656;Comment éviter les dossiers incomplets lors de l’affiliation à une mutuelle d’entreprise ?;information;guide;167
+C657;Comment préparer un dossier de crédit professionnel complet avant de le transmettre à la banque ?;information;guide;168
+C658;Comment calculer le prix d’un contrat de nettoyage de bureaux sans perdre d’argent ?;information;guide;169
+C659;Comment prouver les passages de nettoyage dans une copropriété ?;information;guide;170
+C660;Comment faire un contrôle qualité de nettoyage qui évite les réclamations ?;information;guide;171
+C661;Comment facturer les prestations de nettoyage demandées en plus du contrat ?;information;guide;172
+C662;Comment préparer un devis de nettoyage de fin de chantier sans refaire deux visites ?;information;guide;173
+C663;Comment organiser les vacations quand un agent de sécurité manque à l’appel ?;information;guide;174
+C664;Comment retrouver rapidement un incident dans les mains courantes de sécurité ?;information;guide;175
+C665;Comment rapprocher les heures de gardiennage prévues, effectuées et facturées ?;information;guide;176
+C666;Comment répondre plus vite aux demandes de réparation d’électroménager ?;information;guide;177
+C667;Comment éviter les appels répétés pour savoir si un appareil est réparé ?;information;guide;178
+C668;Comment savoir quelles pièces emporter avant un dépannage électroménager ?;information;guide;179
+C669;Comment gérer les appareils réparés que les clients ne viennent pas récupérer ?;information;guide;180
+C670;Comment savoir si un forfait de communication rapporte vraiment ?;information;guide;181
+C671;Comment obtenir la validation des contenus par mes clients sans relancer dix fois ?;information;guide;182
+C672;Comment faire payer les demandes en plus sur un projet de site web ?;information;guide;183
+C673;Comment préparer le bilan mensuel d’une campagne client plus vite ?;information;guide;184
+C674;Comment savoir qu’une mission de conseil va dépasser le budget avant la fin ?;information;guide;185
+C675;Comment retrouver une méthode de travail dans les anciennes missions du cabinet ?;information;guide;186
+C676;Comment exploiter le vivier de candidats déjà connu d’un cabinet de recrutement ?;information;guide;187
+C677;Comment rédiger les comptes rendus d’entretien plus vite dans mon cabinet ?;information;guide;188
+C678;Comment récupérer les relevés d’heures des intérimaires avant la clôture ?;information;guide;189
+C679;Comment vérifier les dossiers des intérimaires avant leur prise de poste ?;information;guide;190
+C680;Comment trouver plus vite un intérimaire disponible pour une mission urgente ?;information;guide;191
+C681;Comment anticiper les fins de mission et les demandes de prolongation en intérim ?;information;guide;192
+C682;Comment organiser les plannings de ménage à domicile pour réduire les trajets ?;information;guide;193
+C683;Comment replanifier des interventions à domicile quand un client annule ?;information;guide;194
+C684;Comment vérifier que toutes les heures d’intervention à domicile sont facturées ?;information;guide;195
+C685;Comment trouver rapidement un intervenant pour une garde d’enfants à horaires atypiques ?;information;guide;196
+C686;Comment remplir les heures creuses dans un institut de beauté ?;information;guide;197
+C687;Comment mieux gérer le stock de produits dans un salon de coiffure ?;information;guide;198
+C688;Comment simplifier les inscriptions dans un club sportif ?;information;guide;199
+C689;Comment récupérer les informations des exposants avant un salon professionnel ?;information;guide;200
+C690;Comment éviter de bloquer une salle pour une demande qui ne se confirme pas ?;information;guide;201
+C691;Comment ajuster ses commandes traiteur quand le nombre d’invités change ?;information;guide;202
+C692;Comment transmettre les changements de dernière minute aux prestataires d’un événement ?;information;guide;203
+C693;Comment garder les mêmes termes dans toutes les traductions d’un client ?;information;guide;204
+C694;Comment savoir si une formation intra-entreprise est rentable ?;décision;analyse;205
+C695;Comment remplir les prochaines sessions d’un organisme de formation ?;information;guide;206
+C696;Comment l’IA peut-elle aider à créer des supports de formation professionnelle ?;information;guide;207
+C697;Comment orienter une demande de formation vers le bon programme ?;information;guide;208
+C698;Comment suivre les dossiers d’inscription dans une école privée ?;information;guide;209
+C699;Comment encadrer l’usage de l’IA dans une école privée ?;information;guide;210
+C700;Comment traiter plus vite les tickets de support informatique de mes clients ?;information;guide;211
+C701;Comment retrouver les solutions déjà appliquées sur un ticket informatique similaire ?;information;guide;212
+C702;Comment savoir quels contrats d’infogérance ne sont plus rentables ?;décision;analyse;213
+C703;Comment utiliser l’IA dans le support d’un logiciel B2B sans mélanger les données des clients ?;information;guide;214
+C704;Comment suivre les dates de renouvellement des contrats télécoms de mes clients ?;information;guide;215
+C705;Comment absorber plus de travail sans embaucher tout de suite ?;information;guide;216
+C706;Comment éviter de perdre des demandes entre le commercial et la production ?;information;guide;217
+C707;Comment suivre l’activité de plusieurs sites sans ressaisir les chiffres ?;information;guide;218
+C708;Comment savoir quels dossiers font perdre de l’argent ?;information;guide;219
+C709;Comment reprendre les appels manqués sans perdre de demandes clients ?;information;guide;220
+C710;Comment répondre aux clients en dehors des heures d’ouverture ?;information;guide;221
+C711;Que peut lire ou modifier une IA connectée à votre ERP ?;comparaison;comparatif;222
+C712;Présidentielle 2027 : comment vérifier une vidéo, un audio ou une image suspecte ?;comparaison;comparatif;223
+C713;Une grande annonce sur l’IA vaut-elle pour votre PME ? La grille pour vérifier les chiffres;décision;analyse;224
+C714;Que fait un apporteur d’affaires entre la recommandation et la vente ?;information;guide;225
+C715;Qui recommande, qui négocie et qui vend ?;information;guide;226
+C716;Comment préparer votre première mise en relation B2B ?;information;guide;227
+C717;Commercial indépendant : quels clients pouvez-vous aider par une mise en relation ?;information;guide;228
+C718;Comment présenter deux entreprises par e-mail ?;information;guide;229
+C719;Comment suivre les recommandations clients en PME ?;information;guide;230
+C720;Faire son budget avec une IA : quelles données utiliser ?;information;guide;231
+C721;Courses et promotions : comparer le prix réel d’un panier avec l’IA;comparaison;comparatif;232
+C722;Facture d’énergie : comment demander à l’IA de vous aider à la lire ?;information;guide;233
+C723;Abonnements oubliés : comment inventorier vos dépenses récurrentes ?;information;guide;234
+C724;Comment suivre les demandes des habitants en mairie ?;information;guide;235
+C725;Comment suivre les interventions des services techniques d’une collectivité ?;information;guide;236
+C726;Terminator et l’IA : que se passe-t-il vraiment en 2029 dans le film ?;information;guide;237
+C727;Comment tester l’IA dans quelques points de vente avant de l’étendre au réseau ?;information;guide;238
+C728;Mutualiser un assistant IA entre entreprises : quels usages et quelles données partager ?;information;guide;239
+C729;Bailleurs sociaux : comment orienter les demandes des locataires avec l’IA ?;information;guide;240
+C730;Comment passer d’une charte d’IA à des usages testés dans un établissement ?;information;guide;241
+C731;Consortium de recherche : comment tester une IA sur une documentation partagée ?;information;guide;242
+C732;Réseau d’eau : comment vérifier si l’IA aide à prioriser les recherches de fuite ?;information;guide;243
+C733;Transport : comment vérifier un assistant IA qui retrouve les consignes d’entretien ?;information;guide;244
+C734;Mutuelles et assureurs : comment choisir un premier usage IA dans la gestion des dossiers ?;décision;analyse;245
+C735;Finance : comment tester un assistant IA sur les procédures internes ?;information;guide;246
+C736;Coopératives : comment fiabiliser les remontées des adhérents avec l’IA ?;information;guide;247
+C737;Fondations et réseaux ESS : comment préparer les dossiers d’appel à projets avec l’IA ?;information;guide;248
+C738;Musées et archives : comment tester la recherche IA dans un fonds documentaire ?;information;guide;249
+C739;Comment connaître les vrais besoins IA des entreprises de votre réseau ?;information;guide;250
+C740;Quels critères vérifier avant d’orienter vos adhérents vers un prestataire IA ?;information;guide;251
+C741;Comment transformer les essais de vos adhérents en fiches que les autres PME peuvent réutiliser ?;information;guide;252
+C742;Comment répondre aux adhérents à partir des bonnes ressources de votre réseau ?;information;guide;253
+C743;Comment partager des règles IA entre une fédération et ses associations locales ?;information;guide;254
+C744;Comment vérifier qu’un outil d’IA allège vraiment un flux de travail ?;information;guide;255
+C745;Assistant IA pour les usagers : quand transmettre la demande à un agent ?;information;guide;256
+C746;Dossiers administratifs incomplets : comment tester l’IA pour repérer les pièces manquantes ?;information;guide;257
+C747;Charte IA d’une association : modèle par tâche pour bénévoles et salariés;information;guide;258
+C748;IA dans une association : quelles tâches alléger et par quoi commencer ?;information;guide;259
+C749;Comment réduire le nombre de dossiers incomplets avant l’admission dans une clinique ?;information;guide;260
+C750;Comment calculer la rentabilité d’un dossier traité au forfait dans un cabinet d’avocats ?;décision;analyse;261
+C751;Comment retrouver la dernière version validée d’un modèle d’acte dans un cabinet d’avocats ?;information;guide;262
+C752;Comment organiser les permanences quand les bénévoles ont des disponibilités variables ?;information;guide;263
+C753;Comment savoir à quelles subventions mon association peut candidater ?;information;guide;264

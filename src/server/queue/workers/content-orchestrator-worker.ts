@@ -47,7 +47,7 @@ import {
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
 import { tickPlan365 } from "@/server/content-gen/plan-365/plan-365";
 import { creerPortsPlan365 } from "@/server/content-gen/plan-365/plan-365-io";
-import { PLAN_365 } from "@/server/content-gen/plan-365/donnees";
+import { PLAN_COMPLET } from "@/server/content-gen/plan-365/plan-complet";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { buildWeightedSequence } from "@/server/content-gen/scheduler/type-sequence";
 // Fix 2026-07-18 — resync des compteurs de campagne (failedCount/publishedCount).
@@ -924,7 +924,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
   // place du plafond global du jour (jamais en plus). Éteint par défaut (CONTENT_PLAN_365 === "true").
   // Placé avant le retour « aucune campagne » : le plan part même sans campagne en cours.
   try {
-    const r = await tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_365, globalRoom);
+    const r = await tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_COMPLET, globalRoom);
     globalRoom = Math.max(0, globalRoom - r.placesConsommees);
     if (r.issue !== "eteint") {
       console.log(`[orchestrator] plan365 ${r.issue}${r.id ? ` ${r.id}` : ""}`);

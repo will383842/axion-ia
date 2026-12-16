@@ -11,7 +11,7 @@
  * 1 erreur d'usage ou panne.
  */
 
-import { PLAN_365 } from "../plan-365/donnees";
+import { PLAN_COMPLET } from "../plan-365/plan-complet";
 import { deposerArticle, formaterRapport } from "./depot";
 import { formaterRapportVerification, verifierJobDepose } from "./verification";
 
@@ -66,7 +66,7 @@ async function main(): Promise<number> {
   let code = 0;
   let deposeEtEcrit = false;
   if (avecFichier) {
-    const rapport = await deposerArticle(creerPortsDepot(), PLAN_365, {
+    const rapport = await deposerArticle(creerPortsDepot(), PLAN_COMPLET, {
       id: args.id,
       markdown,
       ecrire: args.ecrire,
@@ -81,7 +81,7 @@ async function main(): Promise<number> {
     }
   }
   if (args.verifier && (deposeEtEcrit || !avecFichier)) {
-    const v = await verifierJobDepose(creerPortsVerification(), PLAN_365, { id: args.id });
+    const v = await verifierJobDepose(creerPortsVerification(), PLAN_COMPLET, { id: args.id });
     process.stdout.write(`${formaterRapportVerification(v)}\n`);
     code = v.issue === "verifie" ? 0 : v.issue === "refuse" ? (avecFichier ? 3 : 2) : 3;
   }

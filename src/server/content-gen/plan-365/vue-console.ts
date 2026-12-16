@@ -82,7 +82,7 @@ export function construireVuePlan365(e: {
   return {
     jour,
     reportes: sujetsDus(e.plan, jour, e.dejaEnfiles, e.remisEnJeu)
-      .filter((s) => s.jourCible < jour)
+      .filter((s) => s.jourCible < jour && s.prioritaire !== true)
       .map((s) => ({ ...ligne(s), joursDeRetard: ecart(s.jourCible, jour) })),
     enReprise: lignesJobs
       .filter((l) => l.reprenable)
