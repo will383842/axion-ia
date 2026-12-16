@@ -38,6 +38,8 @@ const h = vi.hoisted(() => {
       findUnique: vi.fn(async () => null),
     },
     coverageCampaign: { findUnique: vi.fn(async () => null) },
+    // Plafond du jour : registre lisible et vide (sinon le worker reporte, registre illisible).
+    $queryRaw: vi.fn(async () => [{ total: 0 }]),
   };
   /** Tout ce que le worker lit en plus (articles voisins, config…) : vide par défaut. */
   const defauts = new Proxy(prisma as Record<string, unknown>, {
