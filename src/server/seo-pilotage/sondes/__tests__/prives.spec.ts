@@ -254,8 +254,7 @@ describe("tacheSondes : la sonde « privés » est rangée dans le relevé", () 
 
   it("redirection vers la connexion SANS Cache-Control privé : motif cache_non_prive (console et gabarits)", async () => {
     const f = conformes({
-      "/fr/prefixe-factice": () =>
-        rep("", { status: 302, headers: { location: "/fr/connexion" } }),
+      "/fr/prefixe-factice": () => rep("", { status: 302, headers: { location: "/fr/connexion" } }),
       "/apporteur/": () => rep("", { status: 302, headers: { location: "/fr/connexion" } }),
     });
     const r = await sonder(f);
@@ -266,7 +265,10 @@ describe("tacheSondes : la sonde « privés » est rangée dans le relevé", () 
     }
     const okPrive = conformes({
       "/apporteur/": () =>
-        rep("", { status: 302, headers: { "cache-control": "private", location: "/fr/connexion" } }),
+        rep("", {
+          status: 302,
+          headers: { "cache-control": "private", location: "/fr/connexion" },
+        }),
     });
     expect(
       (await sonder(okPrive)).familles.find((x) => x.famille === "apporteur")?.motifs,

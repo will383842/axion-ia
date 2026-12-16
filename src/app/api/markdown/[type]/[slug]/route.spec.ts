@@ -266,6 +266,8 @@ describe("/api/markdown — panne de base (FAQ, lecture de la date)", () => {
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     // Même erreur typée que les autres lectures publiques (readers.getFaqBySlug).
     const { LectureBaseIndisponibleError } = await import("@/lib/knowledge/lecture-indisponible");
-    expect(erreurs.mock.calls.some((c) => c.some((a) => a instanceof LectureBaseIndisponibleError))).toBe(true);
+    expect(
+      erreurs.mock.calls.some((c) => c.some((a) => a instanceof LectureBaseIndisponibleError)),
+    ).toBe(true);
   });
 });
