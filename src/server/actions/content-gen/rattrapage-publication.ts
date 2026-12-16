@@ -1,5 +1,5 @@
 /**
- * Content Generator — rattrapage des fiches approuvées jamais publiées (suite de #3619).
+ * Content Generator — rattrapage des fiches approuvées jamais publiées (suite de la PR 3619).
  *
  * Déclenché à la main par un administrateur (bouton avec nombre et confirmation, page « Suivi des
  * publications »). Jamais automatique. La logique et ses garanties d'idempotence sont dans
