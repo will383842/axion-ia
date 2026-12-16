@@ -61,6 +61,7 @@ export const TYPES_SANS_FAIT_DE_BASE: ReadonlySet<string> = new Set([
 
 export type CodeBarriere =
   | "section-indisponible"
+  | "sortie-tronquee"
   | "h2-hors-plan"
   | "soft-404"
   | "aucun-fait-de-base"
@@ -84,7 +85,13 @@ export interface BarriereRelecture {
 
 export type SortiePourBarrieres = Pick<
   GeneratorOutput,
-  "directAnswer" | "bodyHtml" | "faq" | "wordCount" | "kbEntryIds" | "plannedH2Count"
+  | "directAnswer"
+  | "bodyHtml"
+  | "faq"
+  | "wordCount"
+  | "kbEntryIds"
+  | "plannedH2Count"
+  | "sortieTronquee"
 >;
 
 export interface EntreeBarrieres {
@@ -106,6 +113,16 @@ export function evaluerBarrieresRelecture(entree: EntreeBarrieres): BarriereRele
   const { contentType, output, corpus } = entree;
   const html = output.bodyHtml ?? "";
   const barrieres: BarriereRelecture[] = [];
+
+  // Lot CG-L23 : une sortie du modèle coupée par la limite de jetons, restée
+  // coupée après les relances, n'est jamais publiée toute seule.
+  if (output.sortieTronquee === true) {
+    barrieres.push({
+      code: "sortie-tronquee",
+      libelle:
+        "Texte coupé par la limite de longueur du modèle, même après relance (contenu possiblement incomplet)",
+    });
+  }
 
   if (/section\s+indisponible/i.test(html)) {
     barrieres.push({
