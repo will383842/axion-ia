@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ValeurApparences } from "../../ingestion/apparences";
+import type { LigneApparence, ValeurApparences } from "../../ingestion/apparences";
 import { ajouterJours } from "../../ingestion/dates";
 import { alertesApparences } from "../detecteurs";
 
@@ -8,7 +8,7 @@ const FIN = "2026-11-28"; // dernier jour complet ; incomplet = 2026-11-29
 
 /** `ref` affichages/jour sur les 14 jours de référence, `recent` sur les 3 derniers jours complets. */
 function valeur(ref: number, recent: number): ValeurApparences {
-  const lignes = [];
+  const lignes: LigneApparence[] = [];
   for (let i = 0; i < 17; i++) {
     const date = ajouterJours(FIN, -i);
     lignes.push({ date, apparence: "VIDEO", clics: 0, impressions: i < 3 ? recent : ref });
