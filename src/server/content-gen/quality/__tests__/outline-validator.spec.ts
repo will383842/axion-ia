@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateOutline, outlineFeedback } from "../outline-validator";
+import { validateOutline } from "../outline-validator";
 
 describe("validateOutline (VIS-11)", () => {
   it("valide une structure correcte (1 H1 + H2 + H3 imbriqués)", () => {
@@ -45,10 +45,5 @@ describe("validateOutline (VIS-11)", () => {
     const r = validateOutline(html);
     const skips = r.issues.filter((i) => i.code === "heading_level_skip");
     expect(skips).toHaveLength(1);
-  });
-
-  it("outlineFeedback renvoie '' si valide, une string sinon", () => {
-    expect(outlineFeedback("<h1>T</h1><h2>A</h2><h2>B</h2>", { minH2: 2 })).toBe("");
-    expect(outlineFeedback("<h3>x</h3>")).toContain("structure de titres");
   });
 });

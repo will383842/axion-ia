@@ -251,6 +251,8 @@ vi.mock("@/lib/prisma", () => {
     },
     devis: { findMany: vi.fn(async () => db.devis) },
     client: { findMany: vi.fn(async () => []) },
+    // Étape « pages-provisoires-masquees » du passage : aucune page provisoire dans cette base en mémoire.
+    teamMember: { findMany: vi.fn(async () => []) },
     $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) => {
       const avant = {
         pres: db.pres.map((x) => ({ ...x })),
