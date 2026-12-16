@@ -5,7 +5,9 @@ import {
   cheminAutorise,
   diffRobots,
   etapeRobotsDiff,
+  lireRobotsTxt,
   parserRobots,
+  ROBOTS_TEXTE_MAX,
   robotsDiffActif,
 } from "../robots-diff";
 
@@ -146,5 +148,58 @@ describe("étape du passage quotidien", () => {
     const a = await etapeRobotsDiff(deps(f, { SEO_ROBOTS_DIFF_ENABLED: "true" }));
     expect(a.map((x) => x.cle)).toEqual(["robots-illisible"]);
     expect(f.upsert).not.toHaveBeenCalled();
+  });
+});
+
+describe("robots.txt — passe 2 : agents et encodage", () => {
+  it("un groupe dont le nom est contenu dans « googlebot » ne le vise pas", () => {
+    const g = parserRobots("User-agent: bot\nDisallow: /\n\nUser-agent: *\nAllow: /\n");
+    expect(cheminAutorise(g, "googlebot", "/fr")).toBe(true);
+    const vide = parserRobots("User-agent:\nDisallow: /\n\nUser-agent: *\nAllow: /\n");
+    expect(cheminAutorise(vide, "googlebot", "/fr")).toBe(true);
+    const casse = parserRobots("User-agent: GoogleBot/2.1\nDisallow: /fr/prive\n");
+    expect(cheminAutorise(casse, "googlebot", "/fr/prive")).toBe(false);
+  });
+  it("motif en UTF-8 brut ou en %xx minuscules = chemin encodé de l'adresse du plan", () => {
+    const chemin = new URL("https://exemple.test/fr/été").pathname;
+    expect(
+      cheminAutorise(parserRobots("User-agent: *\nDisallow: /fr/été\n"), "googlebot", chemin),
+    ).toBe(false);
+    expect(
+      cheminAutorise(
+        parserRobots("User-agent: *\nDisallow: /fr/%c3%a9t%c3%a9\n"),
+        "googlebot",
+        chemin,
+      ),
+    ).toBe(false);
+    expect(
+      cheminAutorise(parserRobots("User-agent: *\nDisallow: /fr/%7Ex\n"), "googlebot", "/fr/~x"),
+    ).toBe(false);
+  });
+});
+
+describe("robots.txt — passe 2 : lecture bornée", () => {
+  it("corps qui ne finit jamais : « délai dépassé », pas d'attente infinie", async () => {
+    const flux = new ReadableStream<Uint8Array>({
+      start(c) {
+        c.enqueue(new TextEncoder().encode("User-agent: *\n"));
+      },
+    });
+    const fetcher = vi.fn().mockResolvedValue(new Response(flux)) as unknown as typeof fetch;
+    expect(await lireRobotsTxt(fetcher, "exemple.test", 50)).toEqual({
+      etat: "illisible",
+      motif: "délai dépassé",
+    });
+  });
+  it("corps trop long : coupé à la dernière ligne entière, jamais un « Disallow: / » tronqué", async () => {
+    const debut = "User-agent: *\n" + "# remplissage\n".repeat(Math.ceil(ROBOTS_TEXTE_MAX / 14));
+    const corps = debut.slice(0, ROBOTS_TEXTE_MAX - 11) + "Disallow: /fr/prive\n";
+    const fetcher = vi.fn().mockResolvedValue(new Response(corps)) as unknown as typeof fetch;
+    const l = await lireRobotsTxt(fetcher, "exemple.test");
+    expect(l.etat).toBe("ok");
+    const texte = l.etat === "ok" ? l.texte : "";
+    expect(new TextEncoder().encode(texte).byteLength).toBeLessThanOrEqual(ROBOTS_TEXTE_MAX);
+    expect(texte).not.toMatch(/Disallow/);
+    expect(cheminAutorise(parserRobots(texte), "googlebot", "/fr")).toBe(true);
   });
 });

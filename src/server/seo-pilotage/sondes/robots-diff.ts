@@ -17,10 +17,10 @@ import {
   type GroupeRobots,
   type RegleRobots,
 } from "../hote/robots-txt";
-import { HOTE_PAR_DEFAUT, requeteBornee, texteBorne, type Fetcher } from "./http";
+import { DELAI_REQUETE_MS, HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "./http";
 
 export const CLE_ROBOTS_DERNIER = "seo:robots:dernier";
-/** Taille maximale du texte conservé (un robots.txt sain pèse quelques Ko). */
+/** Taille maximale lue et conservée, en octets (un robots.txt sain pèse quelques Ko). */
 export const ROBOTS_TEXTE_MAX = 50_000;
 const LIGNES_DIFF_MAX = 10;
 const CHEMINS_CITES_MAX = 5;
@@ -147,14 +147,72 @@ export interface DepsRobotsDiff {
   readonly urlsPlan: () => Promise<ReadonlyArray<string>>;
 }
 
+/**
+ * Corps lu au plus `maxOctets` octets et `delaiMs` millisecondes (le minuteur de `requeteBornee`
+ * s'arrête aux en-têtes). Coupé : la dernière ligne, peut-être tronquée, est retirée — un
+ * « Disallow: /fr/x » coupé en « Disallow: / » bloquerait tout le site.
+ */
+export async function corpsBorne(
+  res: Response,
+  maxOctets: number,
+  delaiMs: number,
+): Promise<{ texte: string } | { echec: "delai" | "reseau" }> {
+  const lecteur = res.body?.getReader();
+  if (!lecteur) return { texte: "" };
+  const morceaux: Uint8Array[] = [];
+  let total = 0;
+  let coupe = false;
+  let minuteur: ReturnType<typeof setTimeout> | undefined;
+  const expiration = new Promise<"delai">((ok) => {
+    minuteur = setTimeout(() => ok("delai"), delaiMs);
+  });
+  try {
+    for (;;) {
+      const lu = await Promise.race([lecteur.read(), expiration]);
+      if (lu === "delai") return { echec: "delai" };
+      if (lu.done) break;
+      morceaux.push(lu.value);
+      total += lu.value.byteLength;
+      if (total >= maxOctets) {
+        coupe = true;
+        break;
+      }
+    }
+  } catch {
+    return { echec: "reseau" };
+  } finally {
+    clearTimeout(minuteur);
+    lecteur.cancel().catch(() => undefined);
+  }
+  const octets = new Uint8Array(Math.min(total, maxOctets));
+  let pos = 0;
+  for (const m of morceaux) {
+    const part = m.subarray(0, octets.length - pos);
+    octets.set(part, pos);
+    pos += part.length;
+    if (pos >= octets.length) break;
+  }
+  let texte = new TextDecoder().decode(octets);
+  if (coupe) texte = texte.slice(0, Math.max(0, texte.lastIndexOf("\n") + 1));
+  return { texte };
+}
+
 export async function lireRobotsTxt(
   fetcher: Fetcher,
   hote = HOTE_PAR_DEFAUT,
+  delaiMs = DELAI_REQUETE_MS,
 ): Promise<LectureRobots> {
-  const r = await requeteBornee(fetcher, `https://${hote}/robots.txt`);
+  const r = await requeteBornee(fetcher, `https://${hote}/robots.txt`, {}, delaiMs);
   if (!r.ok) return { etat: "illisible", motif: r.motif === "delai" ? "délai dépassé" : "réseau" };
-  if (!r.res.ok) return { etat: "illisible", motif: `réponse ${r.res.status}` };
-  const texte = (await texteBorne(r.res, ROBOTS_TEXTE_MAX)).trim();
+  if (!r.res.ok) {
+    r.res.body?.cancel().catch(() => undefined);
+    return { etat: "illisible", motif: `réponse ${r.res.status}` };
+  }
+  const corps = await corpsBorne(r.res, ROBOTS_TEXTE_MAX, delaiMs);
+  if ("echec" in corps) {
+    return { etat: "illisible", motif: corps.echec === "delai" ? "délai dépassé" : "réseau" };
+  }
+  const texte = corps.texte.trim();
   if (texte === "") return { etat: "illisible", motif: "réponse vide" };
   return { etat: "ok", texte };
 }
