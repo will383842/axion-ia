@@ -305,13 +305,19 @@ jobs:
             [ -n "$2" ] && [ "$(printf '%s\n' "$c" | sha256sum | cut -d' ' -f1)" = "$2" ] || return 1
             printf '%s\n' "$c"
           }
-          DEPENSE_SH="$(charger scripts/seo-equipe/depense.sh "$EMPREINTE_DEPENSE")" ||
-            { echo "::error::scripts/seo-equipe/depense.sh modifié pendant le passage : aucun solde envoyé, réservations comptées au maximum."; exit 1; }
-          ALERTE_SH="$(charger scripts/seo-equipe/verifier-cles.sh "$EMPREINTE_ALERTE")" ||
-            { echo "::error::scripts/seo-equipe/verifier-cles.sh modifié pendant le passage : aucune alerte envoyée."; exit 1; }
+          # Chaque script est jugé SÉPARÉMENT : une alerte réécrite n'empêche pas de solder, et un
+          # depense.sh réécrit n'empêche pas d'alerter. L'échec visible vient à la fin.
+          trafic=""
+          DEPENSE_SH="$(charger scripts/seo-equipe/depense.sh "$EMPREINTE_DEPENSE")" || {
+            DEPENSE_SH=""; trafic="$trafic depense.sh"
+            echo "::error::scripts/seo-equipe/depense.sh modifié pendant le passage : aucun solde envoyé, réservations comptées au maximum."; }
+          ALERTE_SH="$(charger scripts/seo-equipe/verifier-cles.sh "$EMPREINTE_ALERTE")" || {
+            ALERTE_SH=""; trafic="$trafic verifier-cles.sh"
+            echo "::error::scripts/seo-equipe/verifier-cles.sh modifié pendant le passage : aucune alerte envoyée."; }
+          alerter() { [ -z "$ALERTE_SH" ] || bash -c "$ALERTE_SH" verifier-cles.sh alerte "$1"; }
           ouvertes="$RUNNER_TEMP/reservations-ouvertes"
           restees=0
-          if [ -s "$ouvertes" ]; then
+          if [ -n "$DEPENSE_SH" ] && [ -s "$ouvertes" ]; then
             while read -r id; do
               [ -n "$id" ] || continue
               restees=$((restees + 1))
@@ -319,12 +325,16 @@ jobs:
                 echo "::warning::Réservation $id non soldée : elle reste comptée au maximum."
             done < "$ouvertes"
           fi
-          rm -f "$ouvertes"
+          [ -z "$DEPENSE_SH" ] || rm -f "$ouvertes"
           if [ "$restees" -gt 0 ]; then
-            bash -c "$ALERTE_SH" verifier-cles.sh alerte "🔧 Technique : $restees réservation(s) de dépense SEO restée(s) ouverte(s) (passage tué ?), comptée(s) au maximum. Run $GITHUB_RUN_ID."
+            alerter "🔧 Technique : $restees réservation(s) de dépense SEO restée(s) ouverte(s) (passage tué ?), comptée(s) au maximum. Run $GITHUB_RUN_ID."
           fi
           if [ "$DEPASSEMENT" = "oui" ]; then
-            bash -c "$ALERTE_SH" verifier-cles.sh alerte "🔧 Technique : dépassement de la réservation sur un passage SEO (run $GITHUB_RUN_ID) : les passages suivants sont bloqués par les cumuls."
+            alerter "🔧 Technique : dépassement de la réservation sur un passage SEO (run $GITHUB_RUN_ID) : les passages suivants sont bloqués par les cumuls."
+          fi
+          if [ -n "$trafic" ]; then
+            alerter "🔧 Technique : script(s) d'argent réécrit(s) pendant le passage SEO ($trafic), run $GITHUB_RUN_ID : réservations ouvertes comptées au maximum, à vérifier."
+            exit 1
           fi
 
       - name: Bilan et libération du verrou (fini ou echoue)

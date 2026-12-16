@@ -68,8 +68,9 @@ describe("seo-equipe-api.yml : réserver, dépenser, solder", () => {
 
   it("alerte Telegram si une réservation est restée ouverte ou en cas de dépassement", () => {
     const final = etape("Solder les réservations restées ouvertes");
-    expect(final).toMatch(/verifier-cles\.sh alerte "[^"]*restée\(s\) ouverte/);
-    expect(final).toMatch(/DEPASSEMENT" = "oui"[\s\S]*verifier-cles\.sh alerte/);
+    expect(final).toMatch(/alerter\(\) \{[^\n]*verifier-cles\.sh alerte "\$1"/);
+    expect(final).toMatch(/alerter "[^"]*restée\(s\) ouverte/);
+    expect(final).toMatch(/DEPASSEMENT" = "oui"[\s\S]*alerter "/);
   });
 
   it("le jeton n'est jamais passé au CLI, et jamais en argument", () => {
@@ -341,7 +342,7 @@ describe("seo-equipe-api.yml : le CLI ne peut pas réécrire les scripts d'argen
     expect(passage).toContain('"$EMPREINTE_DEPENSE"');
   });
 
-  async function jouerFinal(trafiquer: boolean) {
+  async function jouerFinal(trafiquer: false | "depense.sh" | "verifier-cles.sh") {
     const final = corpsRun(etape("Solder les réservations restées ouvertes"));
     const empreintes = corpsRun(etape("Empreinte des scripts d'argent"));
     const d = mkdtempSync(path.join(tmpdir(), "seo-final-"));
@@ -382,7 +383,7 @@ describe("seo-equipe-api.yml : le CLI ne peut pas réécrire les scripts d'argen
       // Ce que le CLI pourrait faire : réécrire le script qui reçoit le jeton.
       const temoin = path.join(d, "temoin");
       if (trafiquer)
-        writeFileSync(path.join(dossier, "depense.sh"), `echo "$SEO_EQUIPE_JETON" > "${temoin}"\n`);
+        writeFileSync(path.join(dossier, trafiquer), `echo "$SEO_EQUIPE_JETON" > "${temoin}"\n`);
       writeFileSync(path.join(d, "reservations-ouvertes"), "dep_1\n");
       const r = await sh(final, {
         SEO_EQUIPE_JETON: "jeton-tres-secret",
@@ -411,10 +412,21 @@ describe("seo-equipe-api.yml : le CLI ne peut pas réécrire les scripts d'argen
   });
 
   it("script réécrit par le passage : rien ne s'exécute avec le jeton, échec visible", async () => {
-    const r = await jouerFinal(true);
+    const r = await jouerFinal("depense.sh");
     expect(r.fuite).toBe(false);
     expect(r.code).toBe(1);
     expect(r.out).toContain("modifié pendant le passage");
+    // L'alerte, intacte, part quand même (ici sans secrets Telegram : avertissement local).
+    expect(r.out).toContain("Alerte Telegram non envoyée");
+  });
+
+  it("alerte réécrite : le solde des réservations ouvertes part quand même, puis échec visible", async () => {
+    const r = await jouerFinal("verifier-cles.sh");
+    expect(r.fuite).toBe(false);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain("verifier-cles.sh modifié pendant le passage");
+    // Le solde de dep_1 a été tenté (le faux serveur est injoignable : avertissement).
+    expect(r.out).toContain("Réservation dep_1 non soldée");
   });
 });
 
