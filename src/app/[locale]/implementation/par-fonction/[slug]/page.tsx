@@ -236,7 +236,7 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
         titleTail={isFr ? "" : " It's yours."}
         description={
           isFr
-            ? "Devis écrit avant de démarrer. Livraison entre 2 et 6 semaines selon la complexité. Formation incluse. Pas de maintenance mensuelle imposée."
+            ? "Devis écrit avant de démarrer. Délai précisé au devis. Formation incluse. Pas de maintenance mensuelle imposée."
             : "Written quote before kick-off. Delivery in 2 to 6 weeks depending on complexity. Training included. No imposed monthly maintenance."
         }
         cta={

@@ -39,6 +39,7 @@ import type {
   ReponseDirecte,
 } from "@/lib/equipe/contenu";
 import {
+  CIBLE_PUBLIQUE,
   CONDITION_GARANTIE,
   DELAI_RAPPORT_JOURS_OUVRES,
   GARANTIE_PHRASE,
@@ -273,7 +274,7 @@ export const WILLIAMS_JOURNEE_IA = {
   lien: { href: "/journee-ia", libelle: "Tout savoir sur la Journée IA" },
   moments: ["Matin", "Après-midi", "Ensuite", "Engagement", "Votre choix"],
   chiffres: [
-    { valeur: "Dans vos locaux", libelle: "pour le diagnostic" },
+    { valeur: "Dans vos locaux", libelle: "pour l'audit" },
     { valeur: "4 h", libelle: "de formation pratique" },
     { valeur: "15", libelle: "participants au maximum" },
   ],
@@ -473,7 +474,7 @@ export const WILLIAMS_ENTETES = {
   faq: {
     surTitre: "Questions",
     question: `Questions fréquentes sur ${FOUNDER.fullName}`,
-    reponse: `${FOUNDER.fullName} dirige Axion-IA.com, ${NATURE_AXION_IA} française qui aide les TPE et PME à gagner en rentabilité grâce à l'IA. Le premier pas est un échange gratuit, sans engagement, en visio ou par téléphone. Les questions les plus posées portent sur la méthode, la Journée IA, les équipes et la mise en place.`,
+    reponse: `${FOUNDER.fullName} dirige Axion-IA.com, ${NATURE_AXION_IA} française qui aide les ${CIBLE_PUBLIQUE} à gagner en rentabilité grâce à l'IA. Le premier pas est un échange gratuit, sans engagement, en visio ou par téléphone. Les questions les plus posées portent sur la méthode, la Journée IA, les équipes et la mise en place.`,
   },
 } as const satisfies Record<IdSection, ReponseDirecte>;
 

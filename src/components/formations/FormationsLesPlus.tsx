@@ -65,7 +65,7 @@ export function FormationsLesPlus({
       titleEm={isFr ? "personne n'offre" : "no one else offers"}
       description={
         isFr
-          ? "Bien plus qu'une formation : des résultats immédiats, un financement optimisé et votre entreprise présentée sur Axion-IA.com."
+          ? "Bien plus qu'une formation : des résultats immédiats et votre entreprise présentée sur Axion-IA.com."
           : "Far more than a training: immediate results, optimised funding and your company presented on Axion-IA.com."
       }
     >

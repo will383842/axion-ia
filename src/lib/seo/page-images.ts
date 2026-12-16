@@ -1129,7 +1129,7 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = [
       },
       {
         src: "/illustrations/home-founder-william.avif",
-        nameFr: "Williams — Fondateur Axion-IA.com, partenaire 1-to-1 des dirigeants",
+        nameFr: "Williams — Fondateur Axion-IA.com, partenaire des dirigeants en tête-à-tête",
         nameEn:
           "Williams — Axion-IA.com founder, 1-on-1 partner for small business and SME executives",
         altFr:

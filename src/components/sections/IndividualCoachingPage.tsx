@@ -437,11 +437,11 @@ export function IndividualCoachingPage({ slug, locale }: Props): ReactNode {
 
       <CtaBlock
         eyebrow={isFr ? "Démarrer" : "Start"}
-        title={isFr ? "Diagnostic IA de 45 minutes" : "45-minute preliminary call"}
+        title={isFr ? "Un échange gratuit pour commencer" : "A free first call"}
         description={
           isFr
             ? "On vous appelle, on comprend votre contexte et votre poste, on chiffre. Devis écrit. Aucun engagement avant signature."
-            : "We call you, understand your context and workstation, quote. Quote within 48 business hours. No commitment before signing."
+            : "We call you, understand your context and workstation, quote. Written quote. No commitment before signing."
         }
         cta={
           <Cta

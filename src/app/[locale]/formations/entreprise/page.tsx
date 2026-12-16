@@ -309,7 +309,7 @@ export default async function FormationsEntreprise({ params }: Props) {
       ? "Comment réserver votre formation IA en entreprise"
       : "How to book your corporate AI training",
     description: isFr
-      ? "De la prise de contact à la présentation de votre entreprise : les 7 étapes pour réserver et organiser votre formation IA en entreprise, dossier de financement OPCO inclus."
+      ? "De la prise de contact à la présentation de votre entreprise : les 7 étapes pour réserver et organiser votre formation IA en entreprise."
       : "From first contact to the presentation of your company: the 7 steps to book and organise your corporate AI training, OPCO funding file included.",
     steps: reserveSteps.map((s) => ({ name: s.title, text: s.body })),
   });
@@ -753,7 +753,7 @@ export default async function FormationsEntreprise({ params }: Props) {
           </h2>
           <p className="text-fg-soft mt-4 text-lg leading-relaxed md:hidden">
             {isFr
-              ? "De la prise de contact à la présentation de votre entreprise sur Axion-IA.com : on s'occupe de tout, y compris du dossier de financement."
+              ? "De la prise de contact à la présentation de votre entreprise sur Axion-IA.com : on s'occupe de tout."
               : "From first contact to the presentation of your company on Axion-IA.com: we handle everything, including the funding file."}
           </p>
         </header>
