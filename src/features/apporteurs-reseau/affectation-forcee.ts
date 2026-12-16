@@ -95,7 +95,7 @@ function tableAbsente(e: unknown): boolean {
 }
 
 /** Le collaborateur peut-il recevoir une affectation ? Signé, non retiré, contrat non terminé. */
-async function collaborateurAffectable(
+export async function collaborateurAffectable(
   apporteurId: string,
   maintenant: Date,
 ): Promise<{ signature: unknown } | null> {
@@ -118,7 +118,7 @@ async function collaborateurAffectable(
   return { signature: a.signatureApporteur };
 }
 
-async function avenantDe(apporteurId: string): Promise<unknown> {
+export async function avenantDe(apporteurId: string): Promise<unknown> {
   try {
     return await lireAvenantEnregistre(apporteurId);
   } catch (e) {

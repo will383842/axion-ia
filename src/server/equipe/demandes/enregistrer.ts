@@ -17,6 +17,7 @@ import { entrepriseLibre } from "./entreprise-libre";
 import { reprendreSansFenetre } from "./fenetre";
 import { informerCollaborateur } from "./informer";
 import { lireInformation } from "./reglages";
+import { affecterApresDemande } from "@/features/apporteurs-reseau/affectation-demande-page";
 
 export interface MembreDemande {
   id: string;
@@ -172,6 +173,8 @@ export async function enregistrerDemandePage(
     } catch (err) {
       console.error("[equipe-demande] événement non écrit :", codeErreur(err) ?? "erreur");
     }
+    // Partie B : jamais bloquant, interrupteur éteint = aucun effet.
+    await affecterApresDemande(ligne.id, maintenant);
     return {
       informe: await informer(ligne.id, membre, args, motif, avenantPageId, maintenant),
       avecCoordonnees,
