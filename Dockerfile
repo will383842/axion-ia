@@ -199,10 +199,6 @@ ENV BUILD_TIME=${BUILD_TIME}
 # (assertion prod SHA === HEAD main au smoke 30+ routes).
 ARG BUILD_SHA
 ENV BUILD_SHA=${BUILD_SHA:-dev}
-# P-obs-5 — identifiants publics d'organisation/projet Sentry (pas des secrets),
-# lus par next.config.ts. Passés en build-args, uniquement au RUN pnpm build.
-ARG SENTRY_ORG
-ARG SENTRY_PROJECT
 # Sprint recovery 2026-05-16 build #5 : cache mount .next/cache retiré
 # pour limiter le peak disque GH Actions. Coût : +2-3 min sur builds
 # successifs (webpack rebuild from scratch), gain : ~10-15 GB de peak
@@ -217,21 +213,24 @@ ARG SENTRY_PROJECT
 # casse pas. ⚠️ Pour ACTIVER : poser le MÊME base64 dans le secret GH Actions
 # `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (build) ET dans l'env RUN Coolify
 # (runtime). Clés différentes build≠runtime = TOUTES les Server Actions cassent.
-# P-obs-5 — cartes de source Sentry. Le jeton d'envoi arrive UNIQUEMENT en secret
-# BuildKit (`sentry_auth_token`), lu pour la seule commande `pnpm build` : jamais
-# en ARG, ENV ni build-arg (image GHCR PUBLIQUE, `docker history` le montrerait).
+# P-obs-5 — cartes de source Sentry. Jeton, organisation et projet arrivent UNIQUEMENT
+# en secrets BuildKit (`sentry_auth_token`, `sentry_org`, `sentry_project`), lus pour
+# la seule commande `pnpm build` : jamais en ARG, ENV ni build-arg (image GHCR
+# PUBLIQUE, `docker history` le montrerait).
 # INERTE si le secret est absent : variable vide → `next.config.ts` coupe
 # l'envoi et le build passe. La release envoyée = BUILD_SHA, la même que celle
 # que le runtime déclare (ENV SENTRY_RELEASE de l'étage runner). Les .map sont
 # supprimés après envoi par le plugin (`deleteSourcemapsAfterUpload`).
 RUN --mount=type=secret,id=server_actions_key \
     --mount=type=secret,id=sentry_auth_token \
+    --mount=type=secret,id=sentry_org \
+    --mount=type=secret,id=sentry_project \
     BUILD_TIME="${BUILD_TIME:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}" \
     NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /run/secrets/server_actions_key 2>/dev/null || true)" \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
     SENTRY_RELEASE="${BUILD_SHA:-dev}" \
-    SENTRY_ORG="${SENTRY_ORG:-}" \
-    SENTRY_PROJECT="${SENTRY_PROJECT:-}" \
+    SENTRY_ORG="$(cat /run/secrets/sentry_org 2>/dev/null || true)" \
+    SENTRY_PROJECT="$(cat /run/secrets/sentry_project 2>/dev/null || true)" \
     pnpm build
 
 # -----------------------------------------------------------------------------

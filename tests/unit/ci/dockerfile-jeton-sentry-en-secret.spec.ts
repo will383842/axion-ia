@@ -29,15 +29,25 @@ describe("jeton Sentry de build", () => {
     expect(wf).toContain("sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}");
     expect(wf).not.toMatch(/^\s*SENTRY_AUTH_TOKEN=/m);
   });
-  it("SENTRY_ORG et SENTRY_PROJECT (non secrets) passent en build-args jusqu'au RUN build", () => {
+  it("SENTRY_ORG et SENTRY_PROJECT passent en secrets BuildKit, jamais en build-args", () => {
     const wf = lire(".github/workflows/deploy-coolify.yml");
-    expect(wf).toContain("SENTRY_ORG=${{ secrets.SENTRY_ORG_SLUG }}");
-    expect(wf).toContain("SENTRY_PROJECT=axion-ia");
-    expect(sansCommentaires).toMatch(/^ARG SENTRY_ORG$/m);
-    expect(sansCommentaires).toMatch(/^ARG SENTRY_PROJECT$/m);
-    expect(sansCommentaires).toMatch(
-      /SENTRY_ORG="\$\{SENTRY_ORG:-\}" \\\n\s+SENTRY_PROJECT="\$\{SENTRY_PROJECT:-\}" \\\n\s+pnpm build/,
-    );
+    expect(wf).toContain("sentry_org=${{ secrets.SENTRY_ORG_SLUG }}");
+    expect(wf).toContain("sentry_project=${{ secrets.SENTRY_PROJECT_SLUG }}");
+    expect(wf).not.toMatch(/^\s*SENTRY_(ORG|PROJECT)=/m);
+    expect(sansCommentaires).not.toMatch(/^\s*ARG\s+SENTRY_(ORG|PROJECT)/m);
+    expect(sansCommentaires).toContain("--mount=type=secret,id=sentry_org");
+    expect(sansCommentaires).toContain("--mount=type=secret,id=sentry_project");
+    expect(sansCommentaires).toContain("/run/secrets/sentry_org");
+    expect(sansCommentaires).toContain("/run/secrets/sentry_project");
+  });
+  it("le plugin Sentry n'est pas silencieux au build", () => {
+    expect(lire("next.config.ts")).toMatch(/silent: false,/);
+  });
+  it("sentry-query.yml n'écrit aucun JSON brut ni titre dans les journaux", () => {
+    const wf = lire(".github/workflows/sentry-query.yml");
+    expect(wf).not.toMatch(/head -c/);
+    expect(wf).not.toMatch(/\.title/);
+    expect(wf).not.toMatch(/\{contexts|\.request|breadcrumbs\[/);
   });
   it("ARG BUILD_SHA du runner vient après les COPY --from=builder, avant USER (cache)", () => {
     const runner = sansCommentaires.slice(sansCommentaires.indexOf("AS runner"));

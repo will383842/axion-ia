@@ -425,8 +425,6 @@ jobs:
             NEXT_PUBLIC_META_PIXEL_ID=${{ vars.NEXT_PUBLIC_META_PIXEL_ID }}
             BUILD_TIME=${{ steps.build_time.outputs.value }}
             BUILD_SHA=${{ github.sha }}
-            SENTRY_ORG=${{ secrets.SENTRY_ORG_SLUG }}
-            SENTRY_PROJECT=axion-ia
             SKIP_ENV_VALIDATION=true
             DATABASE_URL=postgresql://stub:stub@stub.invalid:5432/stub
             REDIS_URL=redis://stub.invalid:6379
@@ -446,6 +444,8 @@ jobs:
           secrets: |
             server_actions_key=${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
+            sentry_org=${{ secrets.SENTRY_ORG_SLUG }}
+            sentry_project=${{ secrets.SENTRY_PROJECT_SLUG }}
           # Cache de layers Docker en REGISTRY (GHCR) — ré-activé 2026-06-22.
           #
           # Historique : `cache-to type=gha` (inline) construisait un gros tarball
