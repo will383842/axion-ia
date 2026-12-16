@@ -9,6 +9,7 @@
 
 "use server";
 
+import { LIMITE_APPROBATION_MASSE } from "@/server/content-gen/shared/limite-approbation-masse";
 import {
   MOTIF_MAX_CARACTERES,
   demanderDerogation,
@@ -476,7 +477,7 @@ export async function approveReviewMalgreReserves(
  */
 export async function bulkApproveReviews(
   minScore: number = 75,
-  limit: number = 100,
+  limit: number = LIMITE_APPROBATION_MASSE,
 ): Promise<{ approved: number }> {
   const session = await requireAdmin();
   try {
@@ -485,6 +486,8 @@ export async function bulkApproveReviews(
     LimitSchema.parse(limit);
     if (minScore < 0 || minScore > 100) throw new Error("score_range");
     if (limit < 1 || limit > 500) throw new Error("limit_range");
+    // Approuver = marquer « relu par un humain » : jamais plus de 20 fiches par passage.
+    limit = Math.min(limit, LIMITE_APPROBATION_MASSE);
     // Les contenus écartés (Journée IA, fact-check Claude absent) sont filtrés AVANT la limite :
     // sinon, au-delà de `limit` revues écartées, chaque lancement relirait les mêmes lignes.
     const candidates: Array<{

@@ -104,6 +104,9 @@ export const TACHES_SEO_PILOTAGE = [
   // P-bing-5 : relevé Bing QUOTIDIEN (08 h 41), À LA FIN (un ancien worker l'ignore : tâche inconnue).
   // Éteint par `BING_RELEVE_ENABLED`.
   "bing-releve-jour",
+  // P-gsc-5 : étalonnage de la part marque (classement officiel), À LA FIN (un ancien worker l'ignore).
+  // Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
+  "etalonnage-marque",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -157,6 +160,11 @@ export interface TachesInjectees {
   readonly sourcesLiens?: import("@/server/seo-pilotage/liens/tache").SourcesLiens;
   /** P-bing-5 : lectures Bing du relevé quotidien (client du contenu automatisé). Absentes : la tâche saute. */
   readonly lecturesBingJour?: import("@/server/seo-pilotage/bing").LecturesBingJour;
+  /** Maillage par lots tournants (R9) : plan, lecture de page, stockage d'état. Absent : « non branché ». */
+  readonly liensRotation?: Pick<
+    Parameters<(typeof import("@/server/seo-pilotage/liens/rotation"))["passageLiens"]>[0],
+    "lirePlan" | "lirePage" | "stockage"
+  >;
 }
 
 function estTacheConnue(t: unknown): t is TacheSeoPilotage {
@@ -220,7 +228,7 @@ export async function runSeoPilotageJob(
     (tache === "propositions" && !autres?.propositions) ||
     (tache === "mesure-effets" && !autres?.mesureEffets) ||
     (tache === "propositions-maj" && !autres?.propositionsMaj) ||
-    (tache === "liens" && !autres?.sourcesLiens)
+    (tache === "liens" && !autres?.liensRotation)
   ) {
     console.log(`[seo-pilotage-worker] ${tache} sauté : non branché.`);
     return { issue: "saute", motif: "non_branche" };
@@ -398,18 +406,51 @@ export async function runSeoPilotageJob(
       return { issue: "fait", tache };
     }
     if (tache === "liens") {
-      const { tacheLiens } = await import("@/server/seo-pilotage/liens/tache");
-      const b = await tacheLiens({ sources: autres!.sourcesLiens! });
+      const { passageLiens, passagesNecessaires } =
+        await import("@/server/seo-pilotage/liens/rotation");
+      const { PASSAGES_LIENS_PAR_JOUR } = await import("@/server/seo-pilotage/planification");
+      const b = await passageLiens(autres!.liensRotation!);
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] liens sauté : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
       }
       // Des nombres et des statuts fixes seulement : jamais une URL ni un chemin.
+      const r = b.resume;
+      const necessaires = passagesNecessaires(b.couverture.plan);
       console.log(
-        `[seo-pilotage-worker] liens (${mode}) : graphe ${b.graphe} (${b.pages} page(s), ${b.orphelines} orpheline(s) dans l'échantillon, ` +
-          `${b.inatteignables ?? "indisponible"} inatteignable(s), profondeur ${b.profondeurMax ?? "indisponible"}), csv ${b.csv} (${b.lignesCsv} ligne(s)), ` +
-          `bing ${b.bing} (${b.pagesBing} page(s))`,
+        `[seo-pilotage-worker] liens (${mode}) : ${b.traitees} page(s) lue(s), ${b.illisibles} illisible(s)` +
+          `${b.curseurAvance ? "" : " (lot retenté)"}${b.cycleBoucle ? ", cycle bouclé" : ""} ; ` +
+          `${r.lues}/${b.couverture.plan} lue(s), ${r.orphelines ?? "indisponible"} orpheline(s), ` +
+          `profondeur > 3 : ${r.profondeurSup3 ?? "indisponible"}, ${r.versRedirection} lien(s) vers 3xx, ` +
+          `${r.versErreur} vers 4xx, ${r.horsNonSondees} cible(s) hors plan non sondée(s)` +
+          `${r.partiel ? ", résultat partiel" : ""}`,
       );
+      if (necessaires > PASSAGES_LIENS_PAR_JOUR * 14) {
+        console.warn(
+          `[seo-pilotage-worker] liens : ${necessaires} passage(s) pour couvrir le plan, la cadence en offre ${PASSAGES_LIENS_PAR_JOUR * 14} en 14 jours`,
+        );
+      }
+      if (b.alerte) {
+        console.warn(
+          `[seo-pilotage-worker] liens : couverture à 14 jours ${b.alerte.pourcent} % (${b.alerte.couvertes}/${b.alerte.plan})`,
+        );
+        try {
+          const { notify } = await import("@/server/notifications");
+          await notify({
+            category: "MONITORING_ALERT",
+            payload: {
+              kind: "seo_liens_couverture",
+              details: {
+                titre: "Maillage : couverture à 14 jours sous 80 %",
+                detail: `${b.alerte.couvertes} pages sur ${b.alerte.plan} lues en 14 jours (${b.alerte.pourcent} %).`,
+              },
+            },
+            dedupKey: "seo_liens_couverture",
+          });
+        } catch {
+          console.warn("[seo-pilotage-worker] liens : alerte de couverture non envoyée");
+        }
+      }
       return { issue: "fait", tache };
     }
     if (tache === "ingestion-gsc-types") {
@@ -585,6 +626,17 @@ export async function runSeoPilotageJob(
         `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), arrêt ${b.arret}`,
       );
+      return { issue: "fait", tache };
+    }
+    if (tache === "etalonnage-marque") {
+      const { tacheEtalonnageMarque } =
+        await import("@/server/seo-pilotage/opportunites/etalonnage-marque");
+      const b = await tacheEtalonnageMarque({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] etalonnage-marque sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(`[seo-pilotage-worker] etalonnage-marque (${mode}) : ${b.etat}`);
       return { issue: "fait", tache };
     }
     if (tache === "controle-images") {

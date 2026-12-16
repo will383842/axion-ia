@@ -355,7 +355,7 @@ describe("toutes les fiches du catalogue : polices incorporées et format exact,
       const A5 = textes.format === "A5";
       const mm = {
         bureau: A5 ? [148, 210] : [210, 297],
-        imprimeur: A5 ? [154, 216] : [216, 303],
+        imprimeur: A5 ? [151, 213] : [213, 300],
       } as const;
       expect(f.sorties.length).toBeGreaterThan(0);
       for (const sortie of f.sorties) {
