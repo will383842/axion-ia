@@ -7,6 +7,8 @@
 
 import { z } from "zod";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { compterOffresSansLieu, offreAUnLieu } from "@/lib/seo/offres-sans-lieu";
+import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freelance";
 import { auth } from "@/auth";
 import { peutConsulter, peutGererLesOffres, estSuperAdmin } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
@@ -23,6 +25,26 @@ import {
 } from "@/lib/careers/formateur-freelance";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/interrupteurs-lecture";
 import { CAREER_CATEGORY_SLUGS } from "@/content/careers/categories";
+
+/**
+ * L'offre est-elle lue comme une mission freelance (même décision que la page) ? Repli : non.
+ * Ici et non dans `src/lib/seo` : la lecture des interrupteurs relève du domaine Qualiopi, que ce
+ * fichier consomme déjà (cloisonnement, `qualiopi:isolation-check`).
+ */
+async function offreEstMissionFreelance(
+  offer: Parameters<typeof modeFormateurFreelance>[0]["offre"],
+): Promise<boolean> {
+  try {
+    const e = await lireEtatsEntree();
+    return modeFormateurFreelance({
+      formulaireAllume: e.formulaire_freelance,
+      natureLue: e.nature_offre,
+      offre: offer,
+    });
+  } catch {
+    return false;
+  }
+}
 import type {
   JobCategory,
   JobWorkMode,
@@ -47,6 +69,8 @@ function pingOfferIndexing(
   slug: string,
   event: "publish" | "delete",
   offer?: Pick<JobOffer, "status" | "filledAt" | "indexationTier" | "validThrough">,
+  /** Offre sans lieu : `buildJobPostingJsonLd` rendrait null, on ne signale pas à Google. */
+  sansLieu = false,
 ): void {
   const url = `${SITE_URL}/fr/carrieres/${slug}`;
   pingIndexNow([url], `joboffer:${event}`);
@@ -54,6 +78,7 @@ function pingOfferIndexing(
   // même chemin pour toutes, URL_UPDATED à la publication, URL_DELETED à l'archivage.
   // Guard : sur publish, ne pinger Google que si l'offre est réellement indexable.
   if (event === "publish" && offer && !isJobOfferIndexable(offer)) return;
+  if (event === "publish" && sansLieu) return;
   void enqueueGoogleIndexingForUrls({
     entityId: `joboffer-${slug}`,
     urls: [url],
@@ -462,8 +487,16 @@ export async function upsertJobOfferAction(
     if (existing?.slug && existing.slug !== d.slug) {
       revalidatePath(`/fr/carrieres/${existing.slug}`);
     }
-    if (d.status === "published") pingOfferIndexing(d.slug, "publish", offer);
-    else if (d.status === "archived") pingOfferIndexing(d.slug, "delete");
+    await compterOffresSansLieu(offreEstMissionFreelance).catch(() => null);
+    if (d.status === "published") {
+      const freelance = await offreEstMissionFreelance(offer);
+      pingOfferIndexing(
+        d.slug,
+        "publish",
+        offer,
+        !offreAUnLieu(offer, { formateurFreelance: freelance }),
+      );
+    } else if (d.status === "archived") pingOfferIndexing(d.slug, "delete");
     return { ok: true, id: offer.id, created };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "internal";
@@ -512,6 +545,7 @@ export async function archiveJobOfferAction(
   revalidatePath(adminPath("fr", "offres-emploi"));
   revalidatePath("/fr/carrieres");
   revalidateTag("admin:job-offers-stale", "default");
+  await compterOffresSansLieu(offreEstMissionFreelance).catch(() => null);
   if (archived?.slug) {
     revalidatePath(`/fr/carrieres/${archived.slug}`);
     pingOfferIndexing(archived.slug, "delete");
@@ -550,6 +584,7 @@ export async function setJobOfferFilledAction(
   revalidatePath("/fr/carrieres");
   revalidatePath(`/fr/carrieres/${offer.slug}`);
   revalidateTag("admin:job-offers-stale", "default");
+  await compterOffresSansLieu(offreEstMissionFreelance).catch(() => null);
   pingOfferIndexing(offer.slug, "delete");
   return { ok: true };
 }
@@ -609,7 +644,13 @@ export async function republishJobOfferAction(
   revalidatePath(`/fr/carrieres/${offer.slug}`);
   // Pastille sidebar « offres à republier » — recompte immédiat.
   revalidateTag("admin:job-offers-stale", "default");
-  pingOfferIndexing(offer.slug, "publish", offer);
+  const freelance = await offreEstMissionFreelance(offer);
+  pingOfferIndexing(
+    offer.slug,
+    "publish",
+    offer,
+    !offreAUnLieu(offer, { formateurFreelance: freelance }),
+  );
   return { ok: true, id: offer.id };
 }
 
@@ -752,6 +793,9 @@ export async function deleteJobOfferAction(
   });
   revalidatePath(adminPath("fr", "offres-emploi"));
   revalidatePath("/fr/carrieres");
+  revalidatePath(`/fr/carrieres/${offer.slug}`);
+  revalidateTag("admin:job-offers-stale", "default");
+  await compterOffresSansLieu(offreEstMissionFreelance).catch(() => null);
   pingOfferIndexing(offer.slug, "delete");
   return { ok: true };
 }
