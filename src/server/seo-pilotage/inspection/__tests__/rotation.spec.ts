@@ -120,19 +120,25 @@ describe("rotation d'inspection", () => {
     expect(champsDifferents(null, base)).toBe(true);
   });
 
-  it("s'arrête au plafond de la rotation : 1 400 appels au plus", async () => {
+  it("s'arrête au plafond de la rotation : 1 000 appels au plus", async () => {
     const liste = Array.from({ length: 1600 }, (_, i) => jamais(`/fr/p${i}`));
     const inspecter = vi.fn(async () => ({ etat: "ok" as const, resultat: { verdict: "PASS" } }));
     const d = deps(liste, { inspecter: inspecter as never });
     const r = await executerRotation(d);
-    expect(inspecter).toHaveBeenCalledTimes(1400);
-    expect(r).toMatchObject({ inspectees: 1400, arret: "quota_jour" });
+    expect(inspecter).toHaveBeenCalledTimes(1000);
+    expect(r).toMatchObject({ inspectees: 1000, arret: "quota_jour" });
   });
 
   it("le quota déjà entamé réduit d'autant la rotation", async () => {
     const liste = Array.from({ length: 50 }, (_, i) => jamais(`/fr/p${i}`));
     const d = deps(liste);
-    await d.magasinQuota.reserver("gsc:inspection:quota:2026-11-26", "rotation", 1380, 1400, 2000);
+    await d.magasinQuota.reserver(
+      "gsc:inspection:quota:axion-ia.com:2026-11-26",
+      "rotation",
+      980,
+      1000,
+      1800,
+    );
     const r = await executerRotation(d);
     expect(r.inspectees).toBe(20);
     expect(r.arret).toBe("quota_jour");
