@@ -565,3 +565,5 @@
 .p27 #taches:has(#r-tab-7:checked) #pan-7{display:grid}
 .p27 #taches:has(#r-tab-7:focus-visible) label[for=r-tab-7]{outline:var(--focus-ring);outline-offset:3px}
 
+
+.p27 .sr{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
