@@ -11,12 +11,17 @@ const FAMILLES: Record<SupportCatalogue["categorie"], { vif: string; doux: strin
   "Pour moi": { vif: "var(--color-pep-or)", doux: "var(--color-pep-or-soft)" },
 };
 
+/** Texte du bandeau : sombre sur le jaune or (contraste exigé par la charte), clair sur les autres familles. */
+const texteSur = (f: SupportCatalogue): string =>
+  f.categorie === "Pour moi" ? "var(--color-fg)" : "var(--color-paper)";
+
 export const couleursDe = (f: SupportCatalogue): { vif: string; doux: string } =>
   FAMILLES[f.categorie];
 
 /** Coupe un titre en au plus deux lignes de `max` caractères, aux espaces. */
 export function lignesTitre(titre: string, max: number): string[] {
-  const mots = titre.split(/\s+/).filter(Boolean);
+  const coupe = (m: string): string => (m.length > max ? `${m.slice(0, max - 1)}…` : m);
+  const mots = titre.split(/\s+/).filter(Boolean).map(coupe);
   const lignes: string[] = [];
   let cour = "";
   for (const m of mots) {
@@ -26,7 +31,10 @@ export function lignesTitre(titre: string, max: number): string[] {
     } else cour = cour === "" ? m : `${cour} ${m}`;
   }
   if (cour !== "") lignes.push(cour);
-  return lignes.slice(0, 2);
+  if (lignes.length <= 2) return lignes;
+  // Trop long : deux lignes, la seconde finit par « … » (le titre entier reste dit par la carte).
+  const seconde = lignes[1]!;
+  return [lignes[0]!, `${seconde.slice(0, Math.max(1, max - 1))}…`.slice(0, max)];
 }
 
 /**
@@ -57,7 +65,7 @@ export function ApercuFiche({ fiche }: { fiche: SupportCatalogue }): React.JSX.E
           x="10"
           y={titre.length === 1 ? 29 : 22 + i * 14}
           data-titre-apercu=""
-          style={{ fill: "var(--color-paper)", font: "800 11px/1 var(--font-manrope, sans-serif)" }}
+          style={{ fill: texteSur(fiche), font: "800 11px/1 var(--font-manrope, sans-serif)" }}
         >
           {t}
         </text>

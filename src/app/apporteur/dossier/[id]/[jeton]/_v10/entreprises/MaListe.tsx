@@ -17,7 +17,7 @@ export interface ColonneListe {
 }
 
 const PLEIN =
-  "bg-terracotta inline-flex min-h-[48px] items-center rounded-full px-5 text-[18px] font-bold text-white";
+  "bg-terracotta inline-flex min-h-[48px] items-center rounded-full px-5 text-[18px] font-bold text-paper";
 const CONTOUR =
   "text-terracotta-deep border-terracotta-deep inline-flex min-h-[48px] items-center rounded-full border-2 bg-transparent px-5 text-[18px] font-bold";
 

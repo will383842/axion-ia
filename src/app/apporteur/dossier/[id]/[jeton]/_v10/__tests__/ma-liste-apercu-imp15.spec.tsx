@@ -48,6 +48,20 @@ describe("IMP-15 · aperçu de fiche : un vrai visuel", () => {
       expect(h).not.toMatch(/blue|primary|#[0-9a-f]{0,2}[0-9a-f]{2}ff\b/i);
     }
   });
+  it("tronque avec « … » et ne déborde jamais d'une ligne", () => {
+    const l = lignesTitre(
+      "Journée intelligente extraordinairement longue pour dirigeants de PME",
+      13,
+    );
+    expect(l).toHaveLength(2);
+    expect(l.every((x) => x.length <= 13)).toBe(true);
+    expect(l[1]!.endsWith("…")).toBe(true);
+  });
+  it("texte sombre sur le jaune or (famille « Pour moi »)", () => {
+    const f = fichesAffichables().find((x) => x.categorie === "Pour moi");
+    if (!f) return;
+    expect(renderToStaticMarkup(<ApercuFiche fiche={f} />)).toContain("fill:var(--color-fg)");
+  });
   it("coupe un titre long en deux lignes au plus", () => {
     expect(lignesTitre("Journée IA pour les dirigeants de PME", 13).length).toBeLessThanOrEqual(2);
   });
