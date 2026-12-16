@@ -87,9 +87,6 @@ import {
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
-// Refonte templates 2026-06-22 — images Unsplash intercalées dans le corps
-// (best-effort, doctrine « Unsplash uniquement », attribution CGU §6).
-import { injectBodyImages } from "@/server/content-gen/images/inject-body-images";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
@@ -1457,17 +1454,10 @@ async function executePublishPipeline(
         .slice(0, 8)
     : [];
 
-  // Refonte templates 2026-06-22 — images Unsplash intercalées dans le corps.
-  // Calculé HORS transaction (appel réseau) et APRÈS lecture de `bodyHtml`
-  // d'origine : la détection de citations/liens (plus bas) tourne sur `bodyHtml`
-  // brut, donc les liens d'attribution Unsplash ne sont jamais comptés comme
-  // citations. Best-effort : `bodyHtml` inchangé si Unsplash indisponible.
-  const bodyHtmlWithImages = await injectBodyImages(bodyHtml, {
-    jobId: cgJob.id,
-    contentType: cgJob.contentType,
-    topicHint: primaryKeyword ?? title,
-    ...(heroImageFilePathRaw ? { heroImageUrl: heroImageFilePathRaw } : {}),
-  });
+  // Charte v3.4 (15/12/2026) : fin des photos Unsplash, plus aucune photo dans le corps des
+  // nouveaux articles (l'illustration de rubrique est posée en en-tête par la page). Le corps
+  // part tel quel ; `injectBodyImages` n'est plus appelé.
+  const bodyHtmlWithImages = bodyHtml;
   // Liens internes profonds vers d'autres articles tier-1 (maillage thématique),
   // après les images. Best-effort, sur la même chaîne persistée. Internal links
   // → n'affecte pas la détection de citations (qui tourne sur `bodyHtml` brut).
