@@ -23,7 +23,7 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
-import { traduireErreurAction, type ResultatAction } from "./_roles";
+import { refusEditeur, traduireErreurAction, type ResultatAction } from "./_roles";
 
 // ─── Schemas ──────────────────────────────────────────────────────────────
 
@@ -249,6 +249,8 @@ export async function updateRssSourceInDb(
 
 export async function removeRssSourceFromDb(id: string): Promise<ResultatAction> {
   const session = await requireAdminWriteRateLimited(`removeRssSourceFromDb:${id}`, { limit: 30 });
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
 
   try {
     const existing = await prisma.rssSource.findUnique({ where: { id } });

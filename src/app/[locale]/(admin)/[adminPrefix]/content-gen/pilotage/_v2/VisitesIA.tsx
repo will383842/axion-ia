@@ -57,7 +57,12 @@ export async function VisitesIA(): Promise<React.ReactElement> {
       {v.trente.parIA.length === 0 ? (
         <p className="admin-meta-block">Aucune visite venue d&apos;une IA sur la période.</p>
       ) : (
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Répartition des visites par IA"
+        >
           <table className="admin-table">
             <thead>
               <tr>
@@ -85,7 +90,12 @@ export async function VisitesIA(): Promise<React.ReactElement> {
       {v.semaines.length === 0 ? (
         <p className="admin-meta-block">Aucune visite venue d&apos;une IA sur 12 semaines.</p>
       ) : (
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Visites par IA sur 12 semaines"
+        >
           <table className="admin-table">
             <thead>
               <tr>
@@ -123,7 +133,12 @@ export async function VisitesIA(): Promise<React.ReactElement> {
       {v.pages.length === 0 ? (
         <p className="admin-meta-block">Aucune page d&apos;arrivée à afficher.</p>
       ) : (
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Pages d'arrivée des visites IA"
+        >
           <table className="admin-table">
             <thead>
               <tr>

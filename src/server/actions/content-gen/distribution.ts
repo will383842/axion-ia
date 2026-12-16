@@ -23,7 +23,7 @@ import { prisma } from "@/lib/prisma";
 import type { ServiceSector } from "../../../../prisma/generated/client";
 import { assertEditorialKeys, assertSum100 } from "@/server/content-gen/shared/editorial-mix-rules";
 import { requireAdmin } from "./_auth";
-import { traduireErreurAction, type ResultatAction } from "./_roles";
+import { refusEditeur, traduireErreurAction, type ResultatAction } from "./_roles";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
 const ServiceSectorSchema = z.enum([
@@ -152,7 +152,9 @@ export async function upsertDistributionProfile(input: {
 }
 
 export async function deleteDistributionProfile(slug: string): Promise<ResultatAction> {
-  await requireAdmin();
+  const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation.
   SlugSchema.parse(slug);
   try {
@@ -245,7 +247,9 @@ export async function upsertAudienceMixProfile(input: {
 }
 
 export async function deleteAudienceMixProfile(slug: string): Promise<ResultatAction> {
-  await requireAdmin();
+  const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation.
   SlugSchema.parse(slug);
   try {
