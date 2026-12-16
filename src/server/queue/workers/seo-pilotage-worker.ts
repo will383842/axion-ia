@@ -590,6 +590,22 @@ export async function runSeoPilotageJob(
           `[seo-pilotage-worker] controle-images/plans en échec : ${e instanceof Error ? e.name : "erreur"}`,
         );
       }
+      // R22 : compteur hebdomadaire équipe/apporteurs (nombres seulement), sous SEO_EMPREINTES_ENABLED.
+      try {
+        const { tacheCompteurEquipe } = await import("@/server/seo-pilotage/empreintes");
+        const c = await tacheCompteurEquipe({ prisma });
+        if (c.issue === "saute") {
+          console.log(`[seo-pilotage-worker] compteur-equipe sauté : ${c.motif}`);
+        } else {
+          console.log(
+            `[seo-pilotage-worker] compteur-equipe : ${c.compteur.equipe.pages} page(s) équipe, ${c.compteur.apporteurs.pages} page(s) apporteurs`,
+          );
+        }
+      } catch (e) {
+        console.error(
+          `[seo-pilotage-worker] compteur-equipe en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
+      }
       // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.
       (b.alertes > 0 ? console.warn : console.log)(
         `[seo-pilotage-worker] controle-images (${mode}) : ${b.pages} page(s), ${b.images} image(s), ${b.echecs} illisible(s), ${b.alertes} type(s) en alerte`,
