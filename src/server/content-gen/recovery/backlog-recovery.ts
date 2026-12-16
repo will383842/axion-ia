@@ -808,7 +808,13 @@ export async function sweepNeedsReviewSansFiche(delaiMinutes = 15, max = 50): Pr
     },
     orderBy: { updatedAt: "asc" },
     take: max * 4,
-    select: { id: true, status: true, outputJsonRaw: true, idempotencyKey: true, inputPayload: true },
+    select: {
+      id: true,
+      status: true,
+      outputJsonRaw: true,
+      idempotencyKey: true,
+      inputPayload: true,
+    },
   });
   const orphelins = candidats
     .filter((job) => estUnArticle(job.outputJsonRaw) && !estJobEssaiClaude(job))
