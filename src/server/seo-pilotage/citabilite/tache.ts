@@ -17,6 +17,8 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { enJour } from "../ingestion/dates";
+import { calculerEtalonnage, type BlocEtalonnage } from "./etalonnage";
+import { blocPrecedent, lireCheminsCites } from "./etalonnage-lecture";
 import { calculerCitabilite, HOTE_SITE, TAILLE_HTML_MAX } from "./score";
 
 export const CLE_CONFIG_CITABILITE = "seo_citabilite";
@@ -31,6 +33,8 @@ export interface NoteCitabilite {
   readonly chemin: string;
   readonly score: number;
   readonly penalites: readonly string[];
+  /** Critères de la grille remplis par la page (sert l'étalonnage, P-ia-10). */
+  readonly criteresOk?: readonly string[];
 }
 
 export interface NotesCitabilite {
@@ -40,6 +44,8 @@ export interface NotesCitabilite {
   readonly pages: readonly NoteCitabilite[];
   /** Moyenne arrondie des notes ; `null` s'il n'y a aucune note. */
   readonly moyenne: number | null;
+  /** Étalonnage mensuel contre les citations observées (P-ia-10) ; absent si non calculable. */
+  readonly etalonnage?: BlocEtalonnage;
 }
 
 export type IssueCitabilite =
@@ -52,7 +58,8 @@ export type IssueCitabilite =
     };
 
 export interface DepsCitabilite {
-  readonly prisma: Pick<PrismaClient, "siteRoute" | "contentGenConfig">;
+  readonly prisma: Pick<PrismaClient, "siteRoute" | "contentGenConfig"> &
+    Partial<Pick<PrismaClient, "geoPanelReponse">>;
   /** HTML public d'une URL, ou `null` si illisible. Défaut : lecture réelle du site. */
   readonly lireHtml?: (url: string) => Promise<string | null>;
   readonly maintenant?: () => Date;
@@ -170,7 +177,12 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
         pagesFortes: PAGES_FORTES,
         maintenant,
       });
-      notes.push({ chemin, score: r.score, penalites: r.penalites.map((p) => p.code) });
+      notes.push({
+        chemin,
+        score: r.score,
+        penalites: r.penalites.map((p) => p.code),
+        criteresOk: r.criteres.filter((c) => c.ok).map((c) => c.id),
+      });
     }
     await attendre(PAUSE_MS);
   }
@@ -183,7 +195,10 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
     pages: notes,
     moyenne,
   };
-  const json = JSON.parse(JSON.stringify(valeur)) as object;
+  const etalonnage = await etalonnerSansBloquer(deps, notes, maintenant);
+  const json = JSON.parse(
+    JSON.stringify(etalonnage ? { ...valeur, etalonnage } : valeur),
+  ) as object;
   await prisma.contentGenConfig.upsert({
     where: { key: CLE_CONFIG_CITABILITE },
     update: { value: json },
@@ -194,6 +209,41 @@ export async function tacheCitabilite(deps: DepsCitabilite): Promise<IssueCitabi
     },
   });
   return { issue: "fait", pages: chemins.length, notees: notes.length, echecs };
+}
+
+/**
+ * Étalonnage mensuel (P-ia-10) : une seule fois par mois, le bloc du mois en cours est repris tel
+ * quel aux passages suivants. Toute panne d'étalonnage est avalée : les notes de la semaine
+ * s'enregistrent quand même (l'étalonnage informe, il ne bloque rien).
+ */
+async function etalonnerSansBloquer(
+  deps: DepsCitabilite,
+  notes: readonly NoteCitabilite[],
+  maintenant: Date,
+): Promise<BlocEtalonnage | null> {
+  let precedent: BlocEtalonnage | null = null;
+  try {
+    const { prisma } = deps;
+    if (!prisma.geoPanelReponse) return null;
+    const mois = enJour(maintenant).slice(0, 7);
+    const ligne = await prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_CITABILITE },
+    });
+    precedent = blocPrecedent(ligne?.value);
+    if (precedent && precedent.mois === mois) return precedent;
+    const cites = await lireCheminsCites(
+      { geoPanelReponse: prisma.geoPanelReponse, contentGenConfig: prisma.contentGenConfig },
+      maintenant,
+    );
+    return calculerEtalonnage(
+      notes.map((n) => ({ chemin: n.chemin, criteresOk: n.criteresOk ?? [] })),
+      cites,
+      mois,
+      precedent,
+    );
+  } catch {
+    return precedent; // panne : on garde le dernier bloc connu plutôt que de perdre l'historique
+  }
 }
 
 /** Lecture tolérante pour l'écran : toute valeur illisible rend `null` (jamais un zéro). */
