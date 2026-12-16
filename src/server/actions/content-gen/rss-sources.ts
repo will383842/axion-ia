@@ -17,6 +17,7 @@
 
 "use server";
 
+import { estUrlFluxRssAcceptable } from "@/server/content-gen/shared/url-flux-rss";
 import * as Sentry from "@sentry/nextjs";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -31,7 +32,10 @@ const VERTICALE_VALUES = ["interventions", "audit", "implementations", "un_a_un"
 
 const RssSourceInputSchema = z
   .object({
-    url: z.string().url().max(500),
+    url: z.string().url().max(500).refine(estUrlFluxRssAcceptable, {
+      message:
+        "Adresse de flux refusée : http(s) public uniquement (pas d'adresse locale ou privée).",
+    }),
     name: z.string().min(2).max(200),
     enabled: z.boolean().default(true),
     verticale: z.enum(VERTICALE_VALUES).nullable().optional(),
