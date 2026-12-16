@@ -68,6 +68,7 @@ import { ServiceHero } from "@/components/sections/ServiceHero";
 import { ServiceJourneyBand } from "@/components/services/ServiceJourneyBand";
 
 import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { PORTEES } from "@/lib/reviews/portees";
 interface Props {
   params: Promise<{ locale: string }>;
@@ -90,6 +91,11 @@ function prixDes(tier: PricingTier, loc: "fr" | "en"): string {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Refonte 2027 : version nouvelle seulement si la clé vaut « nouvelle », ou en aperçu admin (noindex).
+  if (await pageNouvelle("coaching", locale)) {
+    const { metaCoaching2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("coaching", await metaCoaching2027());
+  }
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   return buildProductMetadata({
     locale,
@@ -110,6 +116,11 @@ export default async function UnAUnHubPage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  // Refonte 2027 : nouveau corps (serveur seulement) si la clé vaut « nouvelle » ou en aperçu admin. L'ancien code suit, inchangé.
+  if (await pageNouvelle("coaching", locale)) {
+    const { CorpsCoaching2027 } = await import("./_v2027/Corps");
+    return <CorpsCoaching2027 />;
+  }
   const loc = locale as Locale;
   const isFr = loc === "fr";
   const path = isFr ? "/un-a-un" : "/one-to-one";
