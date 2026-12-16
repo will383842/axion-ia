@@ -29,6 +29,10 @@ describe("classerCauseGoogle", () => {
     ["Blocked by robots.txt", "bloquee_robots"],
     ["Excluded by 'noindex' tag", "noindex"],
     ["Server error (5xx)", "erreur_serveur"],
+    ["URL is unknown to Google", "inconnue_google"],
+    ["Blocked due to unauthorized request (401)", "acces_refuse"],
+    ["Blocked due to access forbidden (403)", "acces_refuse"],
+    ["Blocked due to other 4xx issue", "acces_refuse"],
     ["Quelque chose d'inconnu", "autre"],
   ])("%s → %s", (couverture, attendu) => {
     expect(classerCauseGoogle(base({ couverture }))).toBe(attendu);
@@ -61,6 +65,26 @@ describe("classerCauseGoogle", () => {
     });
     expect(classerCauseGoogle(e)).toBe("canonique_differente");
   });
+
+  it("canonique correcte et adresses identiques → page normale, aucune cause", () => {
+    const e = base({
+      couverture: "Alternate page with proper canonical tag",
+      canoniqueGoogle: "https://exemple.test/a",
+      canoniqueDeclaree: "https://exemple.test/a",
+    });
+    expect(classerCauseGoogle(e)).toBeNull();
+    const d = diagnostiquer(e);
+    if (d.etat !== "ok") throw new Error("attendu ok");
+    expect(d.causeGoogle).toBeNull();
+    expect(d.recettes).toHaveLength(0);
+  });
+
+  it.each(["ACCESS_DENIED", "ACCESS_FORBIDDEN", "BLOCKED_4XX"])(
+    "état de lecture %s → accès refusé",
+    (pageFetchState) => {
+      expect(classerCauseGoogle(base({ couverture: "x", pageFetchState }))).toBe("acces_refuse");
+    },
+  );
 });
 
 describe("diagnostiquer", () => {

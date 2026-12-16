@@ -46,6 +46,9 @@ const PAR_ETAT_FETCH: Readonly<Record<string, CauseGoogle>> = {
   REDIRECT_ERROR: "redirection",
   SERVER_ERROR: "erreur_serveur",
   BLOCKED_ROBOTS_TXT: "bloquee_robots",
+  ACCESS_DENIED: "acces_refuse",
+  ACCESS_FORBIDDEN: "acces_refuse",
+  BLOCKED_4XX: "acces_refuse",
 };
 
 const PAR_CODE: Readonly<Record<string, CauseGoogle>> = {
@@ -59,6 +62,10 @@ const PAR_CODE: Readonly<Record<string, CauseGoogle>> = {
   robots_txt: "bloquee_robots",
   noindex: "noindex",
   erreur_5xx: "erreur_serveur",
+  inconnue_google: "inconnue_google",
+  erreur_4xx: "acces_refuse",
+  acces_interdit_403: "acces_refuse",
+  non_autorisee_401: "acces_refuse",
 };
 
 /** Cause Google, ou `null` si la page est indexée / sans motif d'exclusion. */
@@ -75,9 +82,10 @@ export function classerCauseGoogle(e: EntreeDiagnostic): CauseGoogle | null {
   const direct = PAR_CODE[code];
   if (direct) return direct;
   if (code === "canonique_ok") {
+    // Canonique Google = canonique déclarée : page alternative normale, rien à diagnostiquer.
     return canoniqueDivergente(e.canoniqueGoogle, e.canoniqueDeclaree)
       ? "canonique_differente"
-      : "autre";
+      : null;
   }
   return "autre";
 }

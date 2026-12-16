@@ -17,6 +17,8 @@ export const CAUSES_GOOGLE = [
   "bloquee_robots",
   "noindex",
   "erreur_serveur",
+  "inconnue_google",
+  "acces_refuse",
   "autre",
 ] as const;
 export type CauseGoogle = (typeof CAUSES_GOOGLE)[number];
@@ -49,6 +51,8 @@ export const LIBELLES_CAUSE: Readonly<Record<CauseDiagnostic, string>> = {
   bloquee_robots: "Bloquée par robots.txt",
   noindex: "Exclue par une balise noindex",
   erreur_serveur: "Erreur du serveur (5xx)",
+  inconnue_google: "Adresse inconnue de Google",
+  acces_refuse: "Accès refusé au robot (401, 403 ou autre 4xx)",
   autre: "Autre motif",
   page_orpheline: "Page orpheline (aucun lien interne)",
   absente_du_plan: "Absente du plan du site",
@@ -150,6 +154,25 @@ export const RECETTES: Readonly<Record<CauseDiagnostic, Recette>> = {
       "Reproduire l'erreur et lire les journaux du serveur.",
       "Corriger, puis demander un nouveau contrôle de l'adresse.",
       "Vérifier que l'erreur n'est pas ponctuelle (mise en ligne, surcharge).",
+    ],
+  },
+  inconnue_google: {
+    classe: "B",
+    titre: "Faire découvrir l'adresse à Google",
+    etapes: [
+      "Vérifier que la page existe, répond 200 et n'est ni noindex ni bloquée.",
+      "L'ajouter au plan du site et y faire pointer des liens internes depuis des pages indexées.",
+      "Demander l'indexation de quelques pages témoins avant d'étendre.",
+    ],
+  },
+  acces_refuse: {
+    classe: "C",
+    titre: "Lever le blocage d'accès opposé au robot",
+    etapes: [
+      "Reproduire la requête en se présentant comme Googlebot : quel code revient (401, 403, autre 4xx) ?",
+      "Chercher l'origine : pare-feu, protection anti-robots, authentification, règle du serveur.",
+      "Si le blocage est voulu : retirer l'adresse du plan du site et des liens.",
+      "Sinon autoriser le robot ; une règle de sécurité se change après validation humaine.",
     ],
   },
   autre: {
