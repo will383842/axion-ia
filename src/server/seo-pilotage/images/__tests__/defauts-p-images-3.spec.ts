@@ -10,8 +10,9 @@ const img = (o: { alt?: string; w?: number; h?: number; src?: string } = {}) =>
   `<img src="${o.src ?? "/i/a.webp"}" alt="${o.alt ?? ALT}" width="${o.w ?? 1600}" height="${o.h ?? 900}">`;
 const fig = (corps: string, legende = "Légende") =>
   `<figure>${corps}<figcaption>${legende}</figcaption></figure>`;
+const ldArticle = `<script type="application/ld+json">${JSON.stringify({ "@type": "BlogPosting", image: "/i/a.webp" })}</script>`;
 const defauts = (html: string, chemin = "/fr/blog/x") =>
-  analyserPage(html, { chemin }).images[0]!.defauts;
+  analyserPage(`${ldArticle}${html}`, { chemin }).images[0]!.defauts;
 
 describe("P-images-3 : nouveaux défauts", () => {
   it("les 14 défauts d'origine restent en tête, dans le même ordre", () => {
@@ -216,5 +217,48 @@ describe("P-images-3 : cas limites", () => {
         .mock.calls[0]![0] as { create: { value: { parDefaut: Record<string, number> } } }
     ).create.value;
     expect(v.parDefaut["plan_images_hors_index"]).toBe(0);
+  });
+  it("index illisible : contrôle sauté, rien d'écrit", async () => {
+    const prisma = prismaVide();
+    const r = await tacheControleImages({
+      prisma,
+      env: { CONTROLE_IMAGES_ENABLED: "true" },
+      attendre: async () => {},
+      lireTexte: async (u) => (u.endsWith("sitemap-index.xml") ? null : "<urlset></urlset>"),
+    });
+    expect(r).toEqual({ issue: "saute", motif: "sitemap_images_indisponible" });
+    expect(
+      (prisma as { contentGenConfig: { upsert: ReturnType<typeof vi.fn> } }).contentGenConfig
+        .upsert,
+    ).not.toHaveBeenCalled();
+  });
+  it("article : la vignette auteur 64x64 ne déclenche rien", () => {
+    const html = `${ld({ "@type": "BlogPosting", image: `${H}/i/a.webp` })}${img({ src: "/i/a.webp" })}${img({ src: "/i/auteur.webp", w: 64, h: 64 })}`;
+    const tous = analyserPage(html, { chemin: "/fr/blog/x" }).images.flatMap((i) => i.defauts);
+    expect(tous).not.toContain("image_article_trop_petite");
+  });
+  it("tacheControleImages transmet locsDuPlan et enregistre image_loc_absente_du_html", async () => {
+    const index = `<sitemapindex><sitemap><loc>${H}/sitemaps/images-fr.xml</loc></sitemap></sitemapindex>`;
+    const plan = `<urlset><url><loc>${H}/fr/a</loc><image:image><image:loc>${H}/i/absente.webp</image:loc></image:image></url></urlset>`;
+    const prisma = prismaVide();
+    await tacheControleImages({
+      prisma,
+      env: { CONTROLE_IMAGES_ENABLED: "true" },
+      attendre: async () => {},
+      statut: async () => 200,
+      lireTexte: async (u) =>
+        u.endsWith("sitemap-index.xml")
+          ? index
+          : u.endsWith("images-fr.xml")
+            ? plan
+            : u.endsWith(".xml")
+              ? null
+              : `<html>${img({ src: "/i/autre.webp" })}</html>`,
+    });
+    const v = (prisma as { contentGenConfig: { upsert: ReturnType<typeof vi.fn> } })
+      .contentGenConfig.upsert.mock.calls[0]![0] as {
+      create: { value: { agregat: { parDefaut: Record<string, number> } } };
+    };
+    expect(v.create.value.agregat.parDefaut["image_loc_absente_du_html"]).toBe(1);
   });
 });

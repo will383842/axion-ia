@@ -125,7 +125,9 @@ export async function tacheControleImages(deps: DepsImages): Promise<IssueImages
 
   // TOUS les plans d'images : ceux de l'index, plus ceux que le site sert (même hors index).
   const index = await lire(SITEMAP_INDEX_IMAGES);
-  const cheminsIndex = index === null ? [] : plansImagesDeIndex(index);
+  // Index illisible : on saute sans rien écrire ni avancer le curseur.
+  if (index === null) return { issue: "saute", motif: "sitemap_images_indisponible" };
+  const cheminsIndex = plansImagesDeIndex(index);
   const urlsPlans = [
     ...new Set([...PLANS_IMAGES_SERVIS, ...cheminsIndex].map((c) => `https://${HOTE_SITE}${c}`)),
   ];

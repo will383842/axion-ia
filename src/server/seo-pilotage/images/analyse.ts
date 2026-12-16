@@ -230,10 +230,9 @@ function collecterImageObjects(html: string): NoeudImageObject[] {
   return sortie;
 }
 
-const TYPES_NOEUD_PRINCIPAL =
-  /^(?:(?:Blog|News|Tech|Scholarly)?Article|BlogPosting|[A-Za-z]*Page)$/;
+const TYPES_NOEUD_PRINCIPAL = /^(?:Article|BlogPosting)$/;
 
-/** Fichiers désignés par la propriété `image` du seul noeud principal (Article, WebPage…). */
+/** Fichiers désignés par la propriété `image` du seul noeud BlogPosting ou Article. */
 function imagesJsonLd(html: string): Set<string> {
   const fichiers = new Set<string>();
   const ajouter = (v: unknown, profondeur: number): void => {
@@ -313,7 +312,8 @@ function metaContent(html: string, propriete: string): string | null {
 
 /** Analyse le HTML public d'une page. Les images décoratives (`alt=""` + rôle/aria) sont écartées. */
 export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAnalysee {
-  const estArticle = /\/blog\//.test(options.chemin ?? "");
+  const chemin = options.chemin ?? "";
+  const estArticle = /\/blog\//.test(chemin) && !/\/blog\/categorie(?:\/|$)/.test(chemin);
   const objets = collecterImageObjects(html);
   const figures = [...html.matchAll(/<figure\b[\s\S]*?<\/figure>/gi)].map((m) => m[0]);
 
@@ -330,11 +330,7 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
     brutes.push({ fichier: nomFichier(srcReel(src)), src, alt, balise });
   }
 
-  const ogPourPrincipale = metaContent(html, "og:image");
   const ldPrincipal = imagesJsonLd(html);
-  const principale =
-    [...ldPrincipal][0] ??
-    (ogPourPrincipale ? nomFichier(srcReel(ogPourPrincipale)) : (brutes[0]?.fichier ?? ""));
 
   const comptes = new Map<string, number>();
   for (const b of brutes) {
@@ -364,7 +360,7 @@ export function analyserPage(html: string, options: OptionsAnalyse = {}): PageAn
     if (texteLegende.some((t) => /^mise en situation/.test(normaliser(t.replace(/<[^>]*>/g, " ")))))
       d.push("legende_mise_en_situation");
     if (b.alt !== null && normaliser(b.alt).includes("generee par ia")) d.push("alt_genere_par_ia");
-    if (estArticle && (ldPrincipal.has(b.fichier) || b.fichier === principale)) {
+    if (estArticle && ldPrincipal.has(b.fichier)) {
       // Dimensions de l'ImageObject d'abord, celles d'affichage (width/height) en repli.
       const l = obj?.largeur || Number.parseInt(attr(b.balise, "width") ?? "", 10) || null;
       const h = obj?.hauteur || Number.parseInt(attr(b.balise, "height") ?? "", 10) || null;
