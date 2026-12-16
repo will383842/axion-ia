@@ -45,8 +45,46 @@ describe("alertesApparences", () => {
     expect(a).toHaveLength(1);
     expect(a[0]!.titre).toContain("GRAVE");
   });
-  it("référence sous le plancher : rien", () => {
-    expect(alertesApparences(valeur(5, 0))).toEqual([]);
+  it("référence sous le plancher de baisse (total < 50) : rien", () => {
+    expect(alertesApparences(valeur(3, 1))).toEqual([]); // total 42
+  });
+  it("disparition à référence entre 20 et 140 (total 70) : grave", () => {
+    const a = alertesApparences(valeur(5, 0));
+    expect(a).toHaveLength(1);
+    expect(a[0]!.titre).toContain("GRAVE");
+  });
+  it("disparition sous 20 au total : rien", () => {
+    expect(alertesApparences(valeur(1, 0))).toEqual([]); // total 14
+  });
+  it("sans premierJourIncomplet : borné au dernier jour ayant une ligne", () => {
+    const v = valeur(100, 100);
+    const { premierJourIncomplet: _p, ...court } = v.court!;
+    // le relevé court court jusqu'à aujourd'hui (jour partiel sans ligne) : pas de fausse baisse
+    expect(alertesApparences({ ...v, court: { ...court, fin: "2026-11-30" } })).toEqual([]);
+  });
+  it("jour incomplet présent : ignoré", () => {
+    const v = valeur(100, 100);
+    const court = v.court!;
+    const lignes = [
+      ...court.types["web"]!.lignes!,
+      { date: "2026-11-29", apparence: "VIDEO", clics: 0, impressions: 1 },
+    ];
+    const t = { etat: "ok" as const, parDate: true, lignes };
+    expect(alertesApparences({ ...v, court: { ...court, types: { web: t } } })).toEqual([]);
+  });
+  it("fusion : sur un même jour, le relevé court l'emporte sur la série longue", () => {
+    const v = valeur(100, 100);
+    const court = v.court!;
+    // la série longue porte un jour du recouvrement à 0 ; le court le corrige à 100
+    const l = {
+      etat: "ok" as const,
+      parDate: true,
+      lignes: [
+        ...v.types["web"]!.lignes!,
+        { date: court.debut, apparence: "VIDEO", clics: 0, impressions: 0 },
+      ],
+    };
+    expect(alertesApparences({ ...v, types: { web: l } })).toEqual([]);
   });
   it("sans relevé court : rien", () => {
     const { court: _c, ...sans } = valeur(100, 0);

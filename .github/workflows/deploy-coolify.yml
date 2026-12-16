@@ -1976,7 +1976,9 @@ jobs:
             --arg buildResult "${BUILD_RESULT}" \
             --arg deployResult "${deployLabel}" \
             --arg runUrl "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-            '{success:$success,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:$buildResult,deployResult:$deployResult,runUrl:$runUrl}')
+            --arg runId "${GITHUB_RUN_ID}" \
+            --arg cible "site" \
+            '{success:$success,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:$buildResult,deployResult:$deployResult,runUrl:$runUrl,runId:$runId,cible:$cible}')
 
           # `|| echo 000` : une app injoignable ne doit pas teinter le run.
           code=$(curl -sS -o /tmp/notify.out -w '%{http_code}' -m 20 \

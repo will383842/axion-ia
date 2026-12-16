@@ -316,8 +316,10 @@ export const JOURS_APPARENCES_RECENTS = 3;
 export const JOURS_APPARENCES_REFERENCE = 14;
 /** Baisse relative (moyenne récente contre référence) à partir de laquelle on alerte. */
 export const SEUIL_BAISSE_APPARENCE = 0.2;
-/** Sous cette moyenne d'affichages par jour en référence, une « chute » n'est que du bruit. */
-export const PLANCHER_APPARENCE_AFFICHAGES_JOUR = 10;
+/** Total d'affichages sur les 14 jours de référence, en dessous duquel une baisse n'est que du bruit. */
+export const PLANCHER_APPARENCE_BAISSE = 50;
+/** Même total, en dessous duquel même une disparition complète est ignorée. */
+export const PLANCHER_APPARENCE_DISPARITION = 20;
 
 const slug = (t: string): string =>
   t
@@ -335,18 +337,25 @@ const slug = (t: string): string =>
 export function alertesApparences(valeur: ValeurApparences | null): Alerte[] {
   const court = valeur?.court;
   if (!valeur || !court) return [];
-  const finComplet = court.premierJourIncomplet
-    ? ajouterJours(court.premierJourIncomplet, -1)
-    : court.fin;
-  const debutRecents = ajouterJours(finComplet, -(JOURS_APPARENCES_RECENTS - 1));
-  const finRef = ajouterJours(debutRecents, -1);
-  const debutRef = ajouterJours(finRef, -(JOURS_APPARENCES_REFERENCE - 1));
-  if (debutRef < valeur.debut) return [];
+  const j3 = ajouterJours(court.fin, -3);
 
   const sortie: Alerte[] = [];
   for (const [type, c] of Object.entries(court.types)) {
     const l = valeur.types[type];
     if (c.etat !== "ok" || !c.parDate || !l || l.etat !== "ok" || !l.parDate) continue;
+    // Fin des jours complets : avant le premier jour incomplet s'il est connu ; sinon dernier jour
+    // portant au moins une ligne (toutes apparences), repli à J-3 si rien de récent (disparition totale).
+    let dernier: string | null = null;
+    for (const x of c.lignes) if (x.date && (!dernier || x.date > dernier)) dernier = x.date;
+    const finComplet = court.premierJourIncomplet
+      ? ajouterJours(court.premierJourIncomplet, -1)
+      : dernier && dernier <= court.fin
+        ? dernier
+        : j3;
+    const debutRecents = ajouterJours(finComplet, -(JOURS_APPARENCES_RECENTS - 1));
+    const finRef = ajouterJours(debutRecents, -1);
+    const debutRef = ajouterJours(finRef, -(JOURS_APPARENCES_REFERENCE - 1));
+    if (debutRef < valeur.debut) continue;
     const series = new Map<string, Map<string, number>>();
     const poser = (ligne: { date: string | null; apparence: string; impressions: number }) => {
       if (!ligne.date) return;
@@ -357,14 +366,16 @@ export function alertesApparences(valeur: ValeurApparences | null): Alerte[] {
     for (const x of l.lignes) if (x.date && x.date < court.debut) poser(x);
     for (const x of c.lignes) poser(x);
     for (const [apparence, jours] of series) {
-      const somme = (de: string, a: string, nb: number): number => {
+      const somme = (de: string, a: string): number => {
         let t = 0;
         for (let j = de; j <= a; j = ajouterJours(j, 1)) t += jours.get(j) ?? 0;
-        return t / nb;
+        return t;
       };
-      const ref = somme(debutRef, finRef, JOURS_APPARENCES_REFERENCE);
-      if (ref < PLANCHER_APPARENCE_AFFICHAGES_JOUR) continue;
-      const cour = somme(debutRecents, finComplet, JOURS_APPARENCES_RECENTS);
+      const total = somme(debutRef, finRef);
+      const ref = total / JOURS_APPARENCES_REFERENCE;
+      const cour = somme(debutRecents, finComplet) / JOURS_APPARENCES_RECENTS;
+      if (total < (cour === 0 ? PLANCHER_APPARENCE_DISPARITION : PLANCHER_APPARENCE_BAISSE))
+        continue;
       const baisse = (ref - cour) / ref;
       if (baisse < SEUIL_BAISSE_APPARENCE) continue;
       const grave = cour === 0;
@@ -383,4 +394,72 @@ export function alertesApparences(valeur: ValeurApparences | null): Alerte[] {
     }
   }
   return sortie;
+}
+
+/** Résumé du registre des URL sorties du plan (P-technique-2), déjà lu : des nombres et des dates seulement. */
+export interface SortiesPlanLues {
+  /** Dernier jour où un plan sain a été enregistré (`AAAA-MM-JJ`). */
+  readonly jour: string;
+  /** Nombre d'URL dont la sortie a été constatée CE jour-là. */
+  readonly sortiesDuJour: number;
+  readonly passage: { readonly jour: string; readonly issue: string } | null;
+}
+
+/** Au-delà de ce nombre d'URL sorties du plan en un jour, on prévient. */
+export const SEUIL_SORTIES_PAR_JOUR = 20;
+/** Un passage plus vieux que cela ne dit plus rien de l'état actuel : on se tait. */
+export const FRAICHEUR_SORTIES_PLAN_JOURS = 2;
+
+/** Procédure écrite dans l'alerte : le refus ne se lève jamais seul, c'est voulu. */
+const ACTION_REAMORCAGE =
+  "Ouvrir /sitemap-index.xml et le dernier déploiement. Si le plan est bien tombé par erreur, corriger le site : la référence n'a pas bougé et le prochain plan sain reprend seul. " +
+  "Si la chute est voulue et constatée (retrait de pages décidé), réamorcer la référence : appeler reamorcerRegistreDisparues (src/server/seo-pilotage/inventaire/registre-disparues.ts), " +
+  "qui remet dernierTotal à 0 dans la valeur seo_registre_urls_disparues de ContentGenConfig (la liste des sorties est gardée) ; le prochain passage de l'inventaire posera la nouvelle référence sans rien inscrire comme disparu.";
+
+export function alertesSortiesPlan(s: SortiesPlanLues | null, maintenant: Date): Alerte[] {
+  if (!s) return [];
+  const frais = (jour: string | undefined): boolean => {
+    const t = jour ? Date.parse(`${jour}T00:00:00Z`) : NaN;
+    return (
+      Number.isFinite(t) &&
+      maintenant.getTime() - t <= (FRAICHEUR_SORTIES_PLAN_JOURS + 1) * 86_400_000
+    );
+  };
+  const out: Alerte[] = [];
+  if (s.passage?.issue === "plan_illisible" && frais(s.passage.jour)) {
+    out.push({
+      cle: "plan-illisible",
+      titre: "Le plan du site est illisible",
+      quoi: "Le registre des URL sorties du plan n'a pas pu lire le plan du site : rien n'a été conclu ce jour-là.",
+      action:
+        "Ouvrir /sitemap-index.xml et chaque sous-plan : un seul en erreur suffit. Regarder le dernier déploiement.",
+    });
+  }
+  const frais_ = s.passage && frais(s.passage.jour);
+  if (frais_ && s.passage?.issue === "plan_tronque") {
+    out.push({
+      cle: "plan-tronque",
+      titre: "Le plan du site a perdu plus de 20 % de ses adresses",
+      quoi: "Le registre des URL sorties du plan a refusé le plan du jour (chute de plus de 20 % par rapport à la référence) : rien n'a été conclu, et la référence n'a pas bougé.",
+      action: ACTION_REAMORCAGE,
+    });
+  }
+  if (frais_ && s.passage?.issue === "plan_vide") {
+    out.push({
+      cle: "plan-vide",
+      titre: "Le plan du site est vide",
+      quoi: "Le registre des URL sorties du plan a lu un plan sans aucune adresse : rien n'a été conclu ce jour-là.",
+      action: ACTION_REAMORCAGE,
+    });
+  }
+  if (frais(s.jour) && s.sortiesDuJour > SEUIL_SORTIES_PAR_JOUR) {
+    out.push({
+      cle: "sorties-plan",
+      titre: "Beaucoup d'URL sont sorties du plan du site",
+      quoi: `${s.sortiesDuJour} URL sont sorties du plan du site en une journée (seuil : ${SEUIL_SORTIES_PAR_JOUR}).`,
+      action:
+        "Ouvrir l'onglet Exploration du pilotage SEO, liste « Sorties du plan » : la cause présumée est indiquée pour chaque adresse.",
+    });
+  }
+  return out;
 }

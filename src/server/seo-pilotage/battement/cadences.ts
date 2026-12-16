@@ -39,7 +39,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   sondes: 7 * 24 * H,
   liens: 31 * 24 * H,
   "ingestion-gsc-types": 24 * H,
-  "apparences-gsc": 7 * 24 * H,
+  "apparences-gsc": 24 * H,
   hote: 24 * H,
   "controle-images": 7 * 24 * H,
   "sources-site": 24 * H,

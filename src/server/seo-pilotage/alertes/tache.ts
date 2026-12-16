@@ -18,6 +18,7 @@ import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
+import { CLE_REGISTRE_DISPARUES, lireRegistre } from "../inventaire/registre-disparues";
 import { construireCourrielAlertes } from "./courriel";
 import {
   alertesApparences,
@@ -29,6 +30,8 @@ import {
   alertesSondeurRobots,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
+  alertesSortiesPlan,
+  type SortiesPlanLues,
   type StatsExplorationLues,
   type Alerte,
   type Depense,
@@ -221,6 +224,22 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const sortiesPlan = await sans<SortiesPlanLues | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_REGISTRE_DISPARUES },
+    });
+    if (!ligne) return null;
+    const r = lireRegistre(ligne.value);
+    if (!r.dernierJour && !r.dernierPassage) return null;
+    return {
+      jour: r.dernierJour,
+      sortiesDuJour:
+        Object.values(r.disparues).filter((e) => e.le === r.dernierJour).length +
+        (r.ignoreesDuJour ?? 0),
+      passage: r.dernierPassage ?? null,
+    };
+  });
+
   const sondeurRobots = await sans<SondeurRobotsLu | null>(async () => {
     const ligne = await d.prisma.contentGenConfig.findUnique({
       where: { key: "exploration_sondeur_robots" },
@@ -258,7 +277,10 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     if (env["GSC_APPARENCES_ENABLED"] !== "true") return null;
     const ligne = await d.prisma.contentGenConfig.findUnique({ where: { key: CLE_APPARENCES } });
     const v = ligne?.value as ValeurApparences | null | undefined;
-    return v && typeof v === "object" && typeof v.debut === "string" ? v : null;
+    if (!v || typeof v !== "object" || typeof v.debut !== "string") return null;
+    // Donnée périmée (ingestion en panne) : se taire plutôt que d'alerter sur un relevé vieux.
+    const t = Date.parse(v.calculeLe);
+    return Number.isFinite(t) && maintenant.getTime() - t <= 48 * 3_600_000 ? v : null;
   });
 
   const [pages, depense] = await Promise.all([
@@ -272,6 +294,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
     ...alertesApparences(apparences),
     ...alertesExploration(statsExploration, maintenant),
+    ...alertesSortiesPlan(sortiesPlan, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
