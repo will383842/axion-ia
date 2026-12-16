@@ -257,6 +257,13 @@ const LIBELLES: Record<MotifImageHero, string> = {
 /** Barrière de relecture (motif en français dans le libellé), ou `null` si l'image est saine. */
 export function barriereImageHero(r: ResultatImageHero): BarriereRelecture | null {
   if (r.ok) return null;
+  // Image d'un autre site (Unsplash, seule source du générateur aujourd'hui) : observée
+  // seulement. La bloquer enverrait presque tout en relecture ; à durcir quand le
+  // générateur posera les illustrations de rubrique (charte v3.4).
+  if (r.motifs.includes("hote-non-autorise")) {
+    console.warn("[content-gen] image hero externe (observation, sans blocage) :", r.motifs);
+    return null;
+  }
   return {
     code: "image-hero",
     libelle: `Image d'en-tête à revoir : ${r.motifs.map((m) => LIBELLES[m]).join(" ; ")}`,
