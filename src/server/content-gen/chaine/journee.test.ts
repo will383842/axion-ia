@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  contenusApiParJour,
   lancerJournee,
   lireReglageChaine,
   sujetsAutorises,
@@ -22,7 +23,7 @@ describe("réglage console", () => {
     expect(lireReglageChaine({}).actif).toBe(false);
     expect(lireReglageChaine("oui").actif).toBe(false);
     expect(lireReglageChaine({ actif: "true" }).actif).toBe(false);
-    expect(lireReglageChaine({ actif: true, sujetsParJour: 50 }).actif).toBe(false);
+    expect(lireReglageChaine({ actif: true, sujetsParJour: 101 }).actif).toBe(false);
     expect(lireReglageChaine({ actif: true, extra: 1 }).actif).toBe(false);
     expect(lireReglageChaine({ actif: true })).toEqual({ actif: true, sujetsParJour: 3 });
   });
@@ -92,5 +93,25 @@ describe("lancerJournee", () => {
     const { p, lancer } = ports({ actif: true }, { n: 2 });
     await lancerJournee(p);
     expect(lancer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("B5 — limites par jour réglables, défauts inchangés", () => {
+  it("défauts : 3 sujets, 2 contenus API", () => {
+    expect(lireReglageChaine({ actif: true })).toEqual({ actif: true, sujetsParJour: 3 });
+    expect(contenusApiParJour(lireReglageChaine({ actif: true }))).toBe(2);
+  });
+  it("sujetsParJour et contenusApiParJour se règlent (jusqu'à 100)", () => {
+    const r = lireReglageChaine({ actif: true, sujetsParJour: 20, contenusApiParJour: 20 });
+    expect(r.sujetsParJour).toBe(20);
+    expect(contenusApiParJour(r)).toBe(20);
+    expect(lireReglageChaine({ actif: true, contenusApiParJour: 101 }).actif).toBe(false);
+  });
+  it("sujetsAutorises dépasse 3 quand le réglage le permet", () => {
+    expect(
+      sujetsAutorises(
+        etat({ reglage: { actif: true, sujetsParJour: 20 }, budgetJourRestantUsd: 200 }),
+      ),
+    ).toBe(10);
   });
 });

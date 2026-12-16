@@ -23,7 +23,12 @@ import { debutJourParis, jourParis } from "../../plan-365/plan-365";
 import type { SujetPlan365 } from "../../plan-365/types";
 import { logStep } from "../../shared/generation-log";
 import type { CodeRefus } from "../codes-refus";
-import { CLE_REGLAGE_CHAINE, lireReglageChaine } from "../journee";
+import {
+  CLE_REGLAGE_CHAINE,
+  CONTENUS_API_PAR_JOUR_DEFAUT,
+  contenusApiParJour,
+  lireReglageChaine,
+} from "../journee";
 import { lancerContenu, type IssueContenu } from "../orchestrateur";
 import { PLAFOND_COUT_CONTENU_USD, type RoleChaine } from "../roles/commun";
 import { chaineAllumee, ChaineEteinteError } from "../roles/interrupteur";
@@ -32,8 +37,8 @@ import { ROLES_VOIE_API } from "./selection";
 import { creerPortsChaine, estUrlStub } from "./ports-io";
 import type { SortieGeneratorChaine } from "./adaptateurs";
 
-/** Décision du propriétaire (Q3) : 2 contenus par jour au plus par la voie API. */
-export const CONTENUS_API_PAR_JOUR_MAX = 2;
+/** Défaut (décision Q3) : 2 contenus par jour par la voie API ; réglable (`contenusApiParJour`). */
+export const CONTENUS_API_PAR_JOUR_MAX = CONTENUS_API_PAR_JOUR_DEFAUT;
 
 /**
  * Place du jour : un seul script Redis (donc atomique) — le job qui a déjà sa place la garde, sinon
@@ -88,6 +93,17 @@ export function sujetDepuisCharge(
   if (!sujet) return null;
   if (typeof motCle === "string" && motCle.trim() !== "" && motCle !== sujet.motCle) return null;
   return sujet;
+}
+
+/** Plafond du jour de la voie API : réglage console, sinon 2. Illisible ou en panne = 2 (jamais plus). */
+export async function lirePlafondApiParJour(): Promise<number> {
+  try {
+    return contenusApiParJour(
+      lireReglageChaine(await readContentGenConfigDirect<unknown>(CLE_REGLAGE_CHAINE, null)),
+    );
+  } catch {
+    return CONTENUS_API_PAR_JOUR_DEFAUT;
+  }
 }
 
 /** Réglage de la console (`chaine_editoriale`) : éteint par défaut, illisible = éteint. */
@@ -147,7 +163,7 @@ export const dependancesReelles: DependancesFacade = {
         1,
         cle,
         jobId,
-        String(CONTENUS_API_PAR_JOUR_MAX),
+        String(await lirePlafondApiParJour()),
         String(3 * 86_400),
       );
       return Number(r) === 1;
@@ -213,7 +229,7 @@ export async function produireParChaine(
   if (!(await deps.prendrePlaceDuJour(e.jobId))) {
     return {
       issue: "reporte",
-      detail: `limite de ${CONTENUS_API_PAR_JOUR_MAX} contenus par jour par la voie API atteinte`,
+      detail: "limite de contenus par jour par la voie API atteinte",
       coutUsd: 0,
     };
   }

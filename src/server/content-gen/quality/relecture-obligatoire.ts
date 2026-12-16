@@ -101,10 +101,18 @@ export function tierNaissancePublication(input: {
 export function plafondGenerationEffectif(
   cap: { readonly maxPerDay?: number } | null | undefined,
   politiques: PolitiquesRelecture | null | undefined,
+  /**
+   * Vrai quand `CONTENT_PLAN_365_PUBLICATION_AUTO` est allumé : la voie du plan 365 est alors
+   * publiée sans humain (vérification des faits ET porte qualité bloquantes, rejouées à la
+   * publication) ; la file de relecture ne sature pas, le plafond de 3 ne la concerne plus.
+   * Ne concerne que ce plafond : les campagnes et les actualités gardent leur bride.
+   */
+  plan365PublicationAuto = false,
 ): number {
   const brut = cap?.maxPerDay;
   const herite =
     typeof brut === "number" && Number.isFinite(brut) && brut > 0 ? brut : PLAFOND_HERITE_DEFAUT;
+  if (plan365PublicationAuto) return herite;
   return relectureObligatoire(politiques) ? Math.min(herite, ARTICLES_MAX_JOUR_DEFAUT) : herite;
 }
 
