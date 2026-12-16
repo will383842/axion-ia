@@ -8,14 +8,12 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { estTableAbsente } from "../interrupteur";
-import { motifDepuisInspection } from "../motifs/codes";
+import { codeMotif, motifDepuisInspection } from "../motifs/codes";
 
 export interface ResultatARecopier {
   readonly couverture: string | null;
   readonly verdict: string | null;
   readonly pageFetchState?: string | null | undefined;
-  readonly indexingState?: string | null | undefined;
-  readonly robotsTxtState?: string | null | undefined;
 }
 
 type PrismaInventaire = Pick<PrismaClient, "seoUrlConnue">;
@@ -38,14 +36,22 @@ export async function recopierStatut(
     const code = motifDepuisInspection({
       coverageState: r.couverture,
       pageFetchState: r.pageFetchState,
-      indexingState: r.indexingState,
-      robotsTxtState: r.robotsTxtState,
     });
     const change = code !== null && ligne.dernierCode !== null && code !== ligne.dernierCode;
     await table.update({
       where: { adresse },
       data: {
-        ...(r.couverture ? { dernierMotif: r.couverture.slice(0, 200) } : {}),
+        // Le motif affiché doit expliquer le code : s'il ne vient pas du texte de couverture, on le vide.
+        ...(code !== null
+          ? {
+              dernierMotif:
+                r.couverture && codeMotif(r.couverture.trim()) === code
+                  ? r.couverture.slice(0, 200)
+                  : null,
+            }
+          : r.couverture
+            ? { dernierMotif: r.couverture.slice(0, 200) }
+            : {}),
         ...(code !== null ? { dernierCode: code.slice(0, 60) } : {}),
         dernierVerdict: r.verdict ? r.verdict.slice(0, 40) : null,
         inspecteLe: quand,

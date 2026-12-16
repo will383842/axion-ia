@@ -176,4 +176,17 @@ describe("la rotation recopie le motif à l'écriture d'une ligne", () => {
     await expect(acces.ecrireLigne(ligne)).resolves.toBeUndefined();
     expect(create).toHaveBeenCalledTimes(1);
   });
+
+  it("code tiré de pageFetchState (texte inconnu ou vide) : dernierMotif est vidé", async () => {
+    const { prisma, update } = prismaInventaire("indexe");
+    await recopierDansInventaire(
+      prisma as never,
+      "https://axion-ia.com/fr/a",
+      { couverture: null, verdict: "FAIL", pageFetchState: "NOT_FOUND" },
+      QUAND,
+    );
+    const data = update.mock.calls[0]![0].data;
+    expect(data.dernierCode).toBe("introuvable_404");
+    expect(data.dernierMotif).toBeNull();
+  });
 });

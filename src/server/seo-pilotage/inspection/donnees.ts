@@ -233,8 +233,6 @@ export function accesLignes(
             couverture: l.couverture,
             verdict: l.verdict,
             pageFetchState: l.pageFetchState,
-            indexingState: l.indexingState,
-            robotsTxtState: l.robotsTxtState,
           },
           new Date(),
         );

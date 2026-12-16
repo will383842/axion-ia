@@ -242,8 +242,6 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
           couverture: apres.couverture,
           verdict: apres.verdict,
           pageFetchState: apres.pageFetchState,
-          indexingState: apres.indexingState,
-          robotsTxtState: apres.robotsTxtState,
         },
         quand,
       );

@@ -109,6 +109,13 @@ describe("codes de motifs", () => {
       "autre:Truc inédit",
     );
     expect(m({ pageFetchState: "SOFT_404" })).toBe("soft_404");
+    // Conflit : le texte de couverture reconnu prime sur pageFetchState.
+    expect(m({ coverageState: "Submitted and indexed", pageFetchState: "SOFT_404" })).toBe(
+      "indexe",
+    );
+    expect(m({ coverageState: "Page with redirect", pageFetchState: "NOT_FOUND" })).toBe(
+      codeMotif("Page with redirect"),
+    );
     // Couverture vide + état absent de la table : rien de décisif, jamais « autre: ».
     for (const etat of ["SUCCESSFUL", "UNSPECIFIED", "INTERNAL_CRAWL_ERROR", "INCONNU_X"]) {
       expect(m({ pageFetchState: etat })).toBeNull();

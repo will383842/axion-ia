@@ -220,8 +220,6 @@ export function libelleMotif(code: string): string {
 export interface EtatsInspection {
   readonly coverageState?: string | null | undefined;
   readonly pageFetchState?: string | null | undefined;
-  readonly indexingState?: string | null | undefined;
-  readonly robotsTxtState?: string | null | undefined;
 }
 
 /** Correspondance `pageFetchState` (API d'inspection) → code canonique. */
@@ -237,12 +235,11 @@ const CODE_DEPUIS_FETCH: Readonly<Record<string, CodeMotif>> = {
 };
 
 /**
- * Code canonique d'une inspection. PUR. Priorité : (1) le texte de couverture reconnu l'emporte, sauf si
- * `pageFetchState` donne un code précis autre que `robots_txt` (dans ce cas il prime : `indexe_bloque_robots`
- * reste donc reconnu quand le blocage robots.txt est signalé) ; (2) sinon `pageFetchState` connu ;
- * (3) sinon texte de couverture inconnu → `autre:<brut>`. Couverture vide ET `pageFetchState` absent de la
- * table (SUCCESSFUL, UNSPECIFIED, INTERNAL_CRAWL_ERROR…) : `null`, Google n'a rien dit de décisif et
- * l'appelant ne doit pas écraser un motif connu.
+ * Code canonique d'une inspection. PUR. Priorité : (1) le texte de couverture reconnu l'emporte toujours
+ * (même si `pageFetchState` dit autre chose : « Submitted and indexed » + SOFT_404 donne `indexe`) ;
+ * (2) sinon le code tiré de `pageFetchState` ; (3) sinon texte de couverture inconnu → `autre:<brut>`.
+ * Couverture vide ET `pageFetchState` absent de la table (SUCCESSFUL, UNSPECIFIED…) : `null`, Google n'a
+ * rien dit de décisif et l'appelant ne doit pas écraser un motif connu.
  */
 export function motifDepuisInspection(e: EtatsInspection): string | null {
   const fetch = (e.pageFetchState ?? "").trim().toUpperCase();
@@ -250,10 +247,7 @@ export function motifDepuisInspection(e: EtatsInspection): string | null {
   const couverture = e.coverageState?.trim() ?? "";
   if (couverture) {
     const depuisTexte = codeMotif(couverture);
-    // Le texte de couverture reconnu est plus précis que « BLOCKED_ROBOTS_TXT » (indexée malgré le blocage).
-    if (!depuisTexte.startsWith(PREFIXE_AUTRE) && (code === undefined || code === "robots_txt")) {
-      return depuisTexte;
-    }
+    if (!depuisTexte.startsWith(PREFIXE_AUTRE)) return depuisTexte;
   }
   if (code) return code;
   if (couverture) return codeMotif(couverture);
