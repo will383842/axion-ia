@@ -21,6 +21,7 @@
 //
 // Référencé dans `app/sitemap-index.xml/route.ts` (CUSTOM_SITEMAPS).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
@@ -119,7 +120,7 @@ const PAGES_REDIRIGEES = new Set([
 // simplement OMISE : l'image reste indexable, elle n'est juste pas licenciée.
 const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 
-export function GET(): Response {
+export function GET(req?: Request): Response {
   const urlBlocks: string[] = [];
   let totalImages = 0;
 
@@ -159,10 +160,8 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
   });
 }

@@ -21,6 +21,7 @@
 // Fail-soft : si table `image_assets` absente (P2021 bootstrap) ou aucune image
 // publiée → XML vide valide (sitemap-index ignore proprement).
 
+import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/seo";
 
@@ -153,7 +154,7 @@ ${e.images
   );
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
   const rows = await fetchPublishedImages();
 
   const urlBlocks: string[] = [];
@@ -247,11 +248,9 @@ ${urlBlocks.join("\n")}
 </urlset>
 `;
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": SITEMAP_CACHE_HEADER,
-      "X-Sitemap-Tag": CACHE_TAGS.sitemap,
-    },
+  return reponseSitemapConditionnelle(req, body, {
+    "Content-Type": "application/xml; charset=utf-8",
+    "Cache-Control": SITEMAP_CACHE_HEADER,
+    "X-Sitemap-Tag": CACHE_TAGS.sitemap,
   });
 }
