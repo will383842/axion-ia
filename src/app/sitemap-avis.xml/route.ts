@@ -10,6 +10,11 @@
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
 import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
+import {
   getOffreFacets,
   getCityFacets,
   getSectorFacets,
@@ -19,7 +24,7 @@ import { FACET_MIN_COUNT } from "@/lib/reviews/config";
 import { isOffre } from "@/lib/reviews/offres";
 import { slugFacetteOffre } from "@/lib/reviews/offre-avis";
 import { isClientSectorSlug } from "@/content/sectors";
-import { avisPublies } from "@/server/reviews/presence";
+import { avisPubliesStrict } from "@/server/reviews/presence";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +48,14 @@ function urlNode(loc: string, lastmod: string, priority: string, imageLoc?: stri
 export async function GET(): Promise<Response> {
   // Règle automatique (src/content/preuves-sociales.ts) : 0 avis publié → les pages
   // /avis sont en 404, le sitemap aussi (et sitemap-index ne le liste pas).
-  if (!(await avisPublies())) return new Response("Not found", { status: 404 });
+  // Lecture stricte : une panne de base lève (503 ci-dessous), seul « aucun avis » donne 404.
+  try {
+    if (!(await avisPubliesStrict())) return new Response("Not found", { status: 404 });
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
+    console.error("[sitemap-avis] échec lecture présence:", err);
+    return reponseSitemap503();
+  }
   let reviews: Array<{ slug: string; updatedAt: Date; photoUrl: string | null }> = [];
   let serviceFacets: { key: string; count: number }[] = [];
   let cityFacets: { key: string; count: number }[] = [];
@@ -63,8 +75,12 @@ export async function GET(): Promise<Response> {
       getDepartmentFacets(),
     ]);
   } catch (err) {
-    // Fail-soft mais OBSERVABLE (un sitemap vide inaperçu = avis invisibles Google).
+    // Panne ≠ « aucun avis » : 503 + Retry-After + no-store, jamais un plan réduit en 200.
+    // Autre erreur (bug de code) : elle remonte.
+    if (!estPanneBase(err)) throw err;
     console.error("[sitemap-avis] échec lecture DB:", err);
+    console.error(`[sitemap-avis] ${new SitemapDbIndisponibleError("avis").message} — réponse 503`);
+    return reponseSitemap503();
   }
 
   const hubLastmod =
