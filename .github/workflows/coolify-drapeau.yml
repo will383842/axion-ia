@@ -188,12 +188,6 @@ on:
           # Dépôt d'un export « Pages » de la Search Console dans la console (V2-5) : lu par l'action serveur
           # du SITE seulement : cible « site ». Valeurs : true | false. ÉTEINT par défaut.
           - "SEO_IMPORT_GSC_ENABLED"
-          # Pilotage SEO, ajouts de « drapeaux-lecture » (V0) : deux interrupteurs lus par le WORKER (cible « worker »)
-          # et l'envoi à l'API d'indexation de Google, lu par le SITE et par le worker de la file Google
-          # (cible « les-deux »). Valeurs : true | false. ÉTEINTS par défaut ; aucun n'est allumé ici.
-          - "SEO_INSPECTION_HORS_LISTE_ENABLED"
-          - "EXPLORATION_SONDEUR_ROBOTS_ENABLED"
-          - "GOOGLE_INDEXING_API_ENABLED"
           # Équipe éditoriale (docs/pilotage-seo-geo/DECOUPAGE.md) : lue par le WORKER (génération, vérification,
           # mise à jour) ET par le SITE (données structurées des articles, console) : cible « les-deux ».
           # Valeurs : true | false. ÉTEINT par défaut. Ne suffit pas seule : voir les prérequis de la PR.
@@ -238,6 +232,12 @@ on:
           # ses en-têtes (SPF, DKIM, DMARC, Message-ID, délai). Lu par le WORKER seulement : cible « worker ».
           # Valeurs : true | false. ÉTEINT par défaut. Exige l'alias Zoho de la sonde (docs/guides-reseau-interrupteurs.md).
           - "SONDE_LIVRAISON_ENABLED"
+          # Pilotage SEO, ajouts de « drapeaux-lecture » (V0) : deux interrupteurs lus par le WORKER (cible « worker »)
+          # et l'envoi à l'API d'indexation de Google, lu par le SITE et par le worker de la file Google
+          # (cible « les-deux »). Valeurs : true | false. ÉTEINTS par défaut ; aucun n'est allumé ici.
+          - "SEO_INSPECTION_HORS_LISTE_ENABLED"
+          - "EXPLORATION_SONDEUR_ROBOTS_ENABLED"
+          - "GOOGLE_INDEXING_API_ENABLED"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false

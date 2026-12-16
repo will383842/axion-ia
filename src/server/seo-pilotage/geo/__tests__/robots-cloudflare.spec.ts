@@ -201,6 +201,20 @@ describe("tâche robots-ia", () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
+  it("seul CLOUDFLARE_API_TOKEN (jeton de purge, écriture) présent : saute, anormal false, aucun appel", async () => {
+    const prisma = { $transaction: vi.fn(), robotIaJour: { deleteMany: vi.fn() } };
+    const f = vi.fn();
+    const r = await tacheRobotsIa({
+      prisma: prisma as never,
+      env: { CLOUDFLARE_API_TOKEN: "jeton-de-purge", CLOUDFLARE_ZONE_ID: "zone-test" },
+      fetchFn: f as never,
+      maintenant: NOW,
+    });
+    expect(r).toMatchObject({ tache: "robots-ia", issue: "saute", anormal: false });
+    expect(f).not.toHaveBeenCalled();
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
   it("refus 403 : saut ANORMAL avec la raison", async () => {
     const prisma = { $transaction: vi.fn(), robotIaJour: { deleteMany: vi.fn() } };
     const f = vi.fn(async () => new Response("x", { status: 403 }));

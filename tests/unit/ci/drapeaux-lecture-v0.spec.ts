@@ -15,6 +15,12 @@ function cles(): string[] {
   if (!m) throw new Error("liste fermée introuvable");
   return JSON.parse(m[1]!) as string[];
 }
+/** Les clés de la liste fermée de `coolify-drapeau.yml` (options du choix « cle »). */
+function posables(): string[] {
+  const bloc = drapeau.match(/^ {6}cle:\n[\s\S]*?^ {8}options:\n([\s\S]*?)^ {6}valeur:/m);
+  if (!bloc) throw new Error("liste posable introuvable");
+  return [...bloc[1]!.matchAll(/^\s+- "([A-Z0-9_]+)"$/gm)].map((m) => m[1]!);
+}
 function programmeJq(): string {
   const m = lire.match(/jq -r --argjson cles "\$cles" '\n([\s\S]*?)'\n\s+done/);
   if (!m) throw new Error("programme jq introuvable");
@@ -60,17 +66,26 @@ describe("coolify-drapeau.yml : trois noms existants ajoutés, une seule fois", 
 });
 
 describe("coolify-lire-drapeaux.yml : liste fermée complétée", () => {
-  it("lit chaque interrupteur du pilotage SEO que le code lit", () => {
+  /** Noms en toutes lettres (pas seulement `env.X` : un nom passé en chaîne ou en constante compte). */
+  function nomsDuCode(): Set<string> {
     const lus = new Set<string>();
     for (const f of fichiersSource("src/server/seo-pilotage")) {
       for (const m of readFileSync(f, "utf8").matchAll(
-        /env(?:\.|\[")([A-Z0-9_]+_ENABLED|CONTENT_PILOTAGE_ALERTES|CONTENT_PILOTAGE_SEO)\b/g,
+        /\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_ENABLED|CONTENT_PILOTAGE_ALERTES|CONTENT_PILOTAGE_SEO)\b/g,
       ))
         lus.add(m[1]!);
     }
-    lus.delete("EN_LOCALE_ENABLED");
+    return lus;
+  }
+  it("lit chaque interrupteur du pilotage SEO que le code lit", () => {
+    const lus = nomsDuCode();
     expect(lus.size).toBeGreaterThan(15);
+    lus.delete("EN_LOCALE_ENABLED"); // posable, mais lu par le site : hors de la lecture du pilotage
     const manquants = [...lus].filter((c) => !cles().includes(c));
+    expect(manquants).toEqual([]);
+  });
+  it("chaque interrupteur que le code lit se POSE aussi (liste de coolify-drapeau.yml)", () => {
+    const manquants = [...nomsDuCode()].filter((c) => !posables().includes(c));
     expect(manquants).toEqual([]);
   });
   it.each([...NOUVEAUX_WORKER, NOUVEAU_LES_DEUX, "CONTENT_PILOTAGE_SEO", "GSC_APPARENCES_ENABLED"])(
@@ -99,8 +114,13 @@ describe("coolify-lire-drapeaux.yml : liste fermée complétée", () => {
   });
 });
 
-describe("R37 décrit les deux interrupteurs du worker", () => {
+describe("R37 décrit les interrupteurs ajoutés", () => {
   it.each(NOUVEAUX_WORKER)("%s est au tableau, cible worker", (cle) => {
     expect(runbook).toMatch(new RegExp(`^\\|\\s*\`${cle}\`\\s*\\|\\s*worker\\s*\\|`, "m"));
+  });
+  it("GOOGLE_INDEXING_API_ENABLED est au tableau, cible les-deux", () => {
+    expect(runbook).toMatch(
+      new RegExp(`^\\|\\s*\`${NOUVEAU_LES_DEUX}\`\\s*\\|\\s*les-deux\\s*\\|`, "m"),
+    );
   });
 });
