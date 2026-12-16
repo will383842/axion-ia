@@ -99,6 +99,7 @@ function formulaire(extra: Record<string, string> = {}): FormData {
   fd.set("email", "camille@example.invalid");
   fd.set("telephone", "+33 6 39 98 12 34");
   fd.set("ville", "Lyon");
+  fd.set("companyName", "Société Exemple");
   fd.set("message", "Bonjour, une question.");
   fd.set("locale", "fr");
   fd.set("consent", "true");
