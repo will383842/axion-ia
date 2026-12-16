@@ -424,7 +424,7 @@ function ChoixDuRendezVous({
               Le Diagnostic IA est un échange gratuit de 45 minutes, en visio ou par téléphone, avec
               un collaborateur d’Axion-IA.com.
             </p>
-            <p className="text-fg-soft mt-1 text-[15px] leading-relaxed">
+            <p className="text-fg-soft mt-1 text-[15px] leading-relaxed max-sm:min-h-[9.25rem]">
               Vous décrivez votre activité et ce qui vous prend du temps ; vous repartez avec des
               pistes concrètes pour savoir par où commencer. Sans engagement : vous décidez ensuite
               de la suite.

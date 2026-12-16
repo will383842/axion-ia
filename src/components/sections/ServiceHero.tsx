@@ -134,7 +134,10 @@ export function ServiceHero({
               {description}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">{ctas}</div>
+            {/* Mobile : colonne, pour que le retour à la ligne ne dépende pas de la largeur du texte (CLS à l'échange de police). */}
+            <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+              {ctas}
+            </div>
           </div>
 
           {/* Colonne droite — customVisual prioritaire, sinon schéma orbital */}

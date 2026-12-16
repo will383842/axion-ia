@@ -175,7 +175,10 @@ export default async function Home({ params }: HomeProps) {
                   <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
                   Je réserve un appel
                 </Link>
-                <Link href="/journee-ia" className={`${BOUTON_CONTOUR} sm:whitespace-nowrap`}>
+                <Link
+                  href="/journee-ia"
+                  className={`${BOUTON_CONTOUR} max-sm:min-h-[4.5rem] sm:whitespace-nowrap`}
+                >
                   {T(heros.lienJournee)}
                 </Link>
               </div>
