@@ -1985,7 +1985,7 @@ jobs:
           fi
 
           subject=$(git log -1 --pretty=%s 2>/dev/null || echo "")
-          # P-obs-3b : PR du lot (#n des sujets de commit entre la prod d'avant et ce commit), 100 au
+          # P-obs-3b : PR du lot (#n des fusions squash, `(#n)` en fin de sujet, entre la prod d'avant et ce commit), 100 au
           # plus ; au-delà, `prsTronque` = true. Best-effort : SHA absent ou introuvable = champs omis.
           previousSha=""
           prs='[]'
@@ -1993,7 +1993,7 @@ jobs:
           if [ -n "${PROD_AVANT:-}" ] && git rev-parse --verify --quiet "${PROD_AVANT}^{commit}" >/dev/null 2>&1; then
             previousSha="${PROD_AVANT:0:8}"
             tous=$(git log --format=%s "${PROD_AVANT}..${GITHUB_SHA}" 2>/dev/null \
-              | grep -oE '#[0-9]+' | tr -d '#' | awk '!vu[$0]++' || true)
+              | grep -oE '\(#[0-9]+\)$' | tr -d '()#' | awk '!vu[$0]++' || true)
             if [ -n "${tous}" ]; then
               if [ "$(printf '%s\n' "${tous}" | wc -l)" -gt 100 ]; then prsTronque=true; fi
               prs=$(printf '%s\n' "${tous}" | head -n 100 | jq -Rsc 'split("\n") | map(select(length>0) | tonumber)')
