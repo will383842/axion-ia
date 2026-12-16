@@ -45,7 +45,23 @@ export const CHAMPS = {
   fuseau: "fuseau",
   invites: "invites",
   consent: "consent",
+  // Contrat du formulaire de rendez-vous (16/12/2026) : trois champs FACULTATIFS côté serveur
+  // pendant la transition. L'ancien formulaire ne les envoie pas et continue de passer à l'identique.
+  entreprise: "entreprise",
+  unMot: "un_mot",
+  porte: "porte",
 } as const;
+
+/** Les deux portes du nouveau parcours. Toute autre valeur postée est ignorée, jamais recopiée. */
+export const PORTES = ["rendez-vous", "demande-diagnostic"] as const;
+export type Porte = (typeof PORTES)[number];
+
+/** Longueurs maximales des champs facultatifs (« un mot » : décision de Williams, 500 caractères). */
+export const ENTREPRISE_MAX = 120;
+export const UN_MOT_MAX = 500;
+
+/** Caractères de commande (hors saut de ligne et tabulation) : jamais conservés. */
+const CARACTERES_DE_COMMANDE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 /**
  * Deux champs cachés qui ne portent pas de saisie, mais du contexte.
@@ -339,6 +355,29 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
     reponses.push({ question: q.libelle, reponse: valeur, position: q.position });
   }
 
+  // -- Champs facultatifs du nouveau parcours (contrat du 16/12/2026)
+  //
+  // 🔑 Absents = comme avant : rien n'est exigé, rien n'est ajouté à la demande. Présents, ils sont
+  // validés comme tout le reste. Rien n'est tronqué en silence : un « mot » trop long est REFUSÉ avec
+  // son compte, comme la liste d'invités.
+  const entreprise = lire(fd, CHAMPS.entreprise).replace(CARACTERES_DE_COMMANDE, "");
+  const entrepriseUneLigne = entreprise.replace(/\s+/g, " ");
+  if (entreprise !== "") valeurs[CHAMPS.entreprise] = entrepriseUneLigne;
+  if (entrepriseUneLigne.length > ENTREPRISE_MAX)
+    erreurs[CHAMPS.entreprise] = `Nom trop long (${ENTREPRISE_MAX} caractères maximum).`;
+
+  const unMot = lire(fd, CHAMPS.unMot).replace(/\r\n?/g, "\n").replace(CARACTERES_DE_COMMANDE, "");
+  if (unMot !== "") valeurs[CHAMPS.unMot] = unMot;
+  if (unMot.length > UN_MOT_MAX)
+    erreurs[CHAMPS.unMot] =
+      `Un peu long : ${unMot.length} caractères, ${UN_MOT_MAX} au maximum. Retirez-en ${unMot.length - UN_MOT_MAX}.`;
+
+  // La porte : une liste fermée. Un champ caché se réécrit en deux secondes ; toute autre valeur est
+  // ignorée (jamais une erreur affichée sur un champ que le visiteur ne voit pas).
+  const porteBrute = lire(fd, CHAMPS.porte);
+  const porte: Porte | null = PORTES.find((p) => p === porteBrute) ?? null;
+  if (porte) valeurs[CHAMPS.porte] = porte;
+
   // -- Consentement
   const consent = lire(fd, CHAMPS.consent);
   valeurs[CHAMPS.consent] = consent;
@@ -369,6 +408,9 @@ export function validerFormulaire(fd: FormData, o: OptionsValidation): ResultatV
       telephone: normaliserTelephone(telephone),
       ...(reponses.length > 0 ? { reponses } : {}),
       ...(invites.length > 0 ? { invites } : {}),
+      ...(entrepriseUneLigne !== "" ? { entreprise: entrepriseUneLigne } : {}),
+      ...(unMot !== "" ? { unMot } : {}),
+      ...(porte ? { porte } : {}),
       utmSource: o.utmSource ?? o.utmSourceParDefaut ?? null,
       utmMedium: o.utmMedium ?? null,
       utmCampaign: o.utmCampaign ?? null,
