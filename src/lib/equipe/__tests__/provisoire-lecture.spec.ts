@@ -47,8 +47,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("DATABASE_URL", "postgresql://u:p@db.example:5432/x");
   h.interrupteur.mockResolvedValue(true);
-  h.accord.mockResolvedValue({ retireAt: null });
-  h.accordMany.mockResolvedValue([{ apporteurId: "a1", retireAt: null }]);
+  h.accord.mockResolvedValue({ retireAt: null, departementCode: "38", afficherVille: false });
+  h.accordMany.mockResolvedValue([
+    { apporteurId: "a1", retireAt: null, departementCode: "38", afficherVille: false },
+  ]);
   h.tmFind.mockResolvedValue(LIGNE);
   h.app.mockResolvedValue({
     statut: "signe",
@@ -91,8 +93,20 @@ describe("lireFicheProvisoire", () => {
     });
   });
   it("la ville n'apparaît que si la personne l'a choisie", async () => {
+    h.accord.mockResolvedValue({ retireAt: null, departementCode: "38", afficherVille: true });
     h.tmFind.mockResolvedValue({ ...LIGNE, afficherVille: true, locationLabel: "Grenoble (38)" });
     expect((await lireFicheProvisoire("marie-grenoble", MAINTENANT))?.ville).toBe("Grenoble");
+  });
+  it("« Ma page » ne va pas au-delà de l'accord : ville cochée ensuite, accord au département seul → pas de ville", async () => {
+    h.tmFind.mockResolvedValue({
+      ...LIGNE,
+      afficherVille: true,
+      departmentCode: "73",
+      locationLabel: "Chambéry (73)",
+    });
+    const f = await lireFicheProvisoire("marie-isere", MAINTENANT);
+    expect(f?.ville).toBeNull();
+    expect(f?.departementCode).toBe("38");
   });
   it("interrupteur éteint : null, sans lire la base", async () => {
     h.interrupteur.mockResolvedValue(false);
@@ -190,6 +204,30 @@ describe("listPointsProvisoires (carte)", () => {
         longitude: 5.72,
       },
     ]);
+  });
+  it("« Ma page » ne va pas au-delà de l'accord : ni ville, ni libellé, ni coordonnées de la ville", async () => {
+    h.tmMany.mockResolvedValue([
+      {
+        ...LIGNE,
+        category: "apporteur",
+        citySlug: "chambery",
+        afficherVille: true,
+        departmentCode: "73",
+        locationLabel: "Chambéry (73)",
+        latitude: 45.56,
+        longitude: 5.92,
+      },
+    ]);
+    const [p] = await listPointsProvisoires(MAINTENANT);
+    expect(p).toMatchObject({
+      citySlug: null,
+      afficherVille: false,
+      locationLabel: null,
+      departmentCode: "38",
+      latitude: null,
+      longitude: null,
+    });
+    expect(JSON.stringify(p)).not.toContain("Chamb");
   });
   it("l'un ou l'autre éteint : aucun point", async () => {
     h.interrupteur.mockImplementation(async (c: string) => c !== "equipe.provisoire_sur_carte");

@@ -80,7 +80,7 @@ export async function lireFicheProvisoire(
     if (!dossier?.signeParSocieteAt) return null;
     const accord = await prisma.apporteurPageProvisoireAccord.findUnique({
       where: { apporteurId: m.apporteurReseauId },
-      select: { retireAt: true },
+      select: { retireAt: true, departementCode: true, afficherVille: true },
     });
     const etat = etatPublic(
       {
@@ -100,8 +100,11 @@ export async function lireFicheProvisoire(
     return {
       slug: m.slug,
       prenom: m.firstName,
-      departementCode: m.departmentCode,
-      ville: m.afficherVille ? nomDeLaVille(m.locationLabel) : null,
+      // Le lieu public ne va jamais au-delà de l'accord signé : « Ma page » réécrit le lieu de la fiche avant toute
+      // validation, et une ville cochée là ne doit pas apparaître si l'accord ne portait que le département.
+      departementCode: accord?.departementCode ?? m.departmentCode,
+      ville:
+        m.afficherVille && accord?.afficherVille === true ? nomDeLaVille(m.locationLabel) : null,
       signeAt: dossier.signeParSocieteAt,
       provisoireEnLigneAt: m.provisoireEnLigneAt,
     };
@@ -168,9 +171,9 @@ export async function listPointsProvisoires(
       (
         await prisma.apporteurPageProvisoireAccord.findMany({
           where: { apporteurId: { in: ids } },
-          select: { apporteurId: true, retireAt: true },
+          select: { apporteurId: true, retireAt: true, departementCode: true, afficherVille: true },
         })
-      ).map((a) => [a.apporteurId, a.retireAt] as const),
+      ).map((a) => [a.apporteurId, a] as const),
     );
     return l
       .filter(
@@ -185,23 +188,30 @@ export async function listPointsProvisoires(
               dossierSigne: signes.has(m.apporteurReseauId!),
               maintenant,
               accordRetireAt: accords.has(m.apporteurReseauId!)
-                ? accords.get(m.apporteurReseauId!)!
+                ? accords.get(m.apporteurReseauId!)!.retireAt
                 : maintenant,
               preavisOuvert: (signes.get(m.apporteurReseauId!) ?? null) !== null,
             },
           ) === "provisoire",
       )
-      .map((m) => ({
-        slug: m.slug,
-        firstName: m.firstName,
-        category: m.category,
-        citySlug: m.citySlug,
-        afficherVille: m.afficherVille,
-        locationLabel: m.locationLabel,
-        departmentCode: m.departmentCode,
-        latitude: m.latitude,
-        longitude: m.longitude,
-      }));
+      .map((m) => {
+        // Même borne que la page : jamais plus précis que l'accord signé (ville seulement si l'accord la portait).
+        const accord = accords.get(m.apporteurReseauId!);
+        const ville = m.afficherVille && accord?.afficherVille === true;
+        // Ville cochée dans « Ma page » mais pas dans l'accord : libellé et coordonnées de la ville écartés.
+        const villeEcartee = m.afficherVille && !ville;
+        return {
+          slug: m.slug,
+          firstName: m.firstName,
+          category: m.category,
+          citySlug: ville ? m.citySlug : null,
+          afficherVille: ville,
+          locationLabel: villeEcartee ? null : m.locationLabel,
+          departmentCode: accord?.departementCode ?? m.departmentCode,
+          latitude: villeEcartee ? null : m.latitude,
+          longitude: villeEcartee ? null : m.longitude,
+        };
+      });
   } catch (e) {
     if (estTableAbsente(e)) return [];
     throw e;
