@@ -24,6 +24,14 @@ import {
   type LecturePlan,
 } from "./index-coherence";
 import {
+  MOTIFS_INFO,
+  defautsDUnPlan,
+  doublonsEntrePlans,
+  estPlanDePages,
+  libelleQualite,
+  type DefautQualite,
+} from "./qualite";
+import {
   evaluerLastmod,
   lastmodsDeLIndex,
   libelleLastmod,
@@ -54,6 +62,8 @@ export type IssueIndex =
       readonly illisibles: number;
       /** P-sitemap-3 : constats de dates (hors « info »). */
       readonly constatsLastmod: number;
+      /** P-sitemap-7 : défauts de contenu des plans (hors « info »). */
+      readonly defautsQualite: number;
     };
 
 export interface DepsIndex {
@@ -196,6 +206,16 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
     }
   }
 
+  // P-sitemap-7 : qualité du contenu des plans (lecture seule ; une valeur en cause par motif et par plan).
+  const defauts: DefautQualite[] = [];
+  const plansDePages: Array<{ chemin: string; xml: string }> = [];
+  for (const [chemin, corps] of corpsPlans) {
+    defauts.push(...defautsDUnPlan(chemin, corps));
+    if (estPlanDePages(corps)) plansDePages.push({ chemin, xml: corps });
+  }
+  defauts.push(...doublonsEntrePlans(plansDePages));
+  const defautsAlertes = defauts.filter((d) => !MOTIFS_INFO.has(d.motif));
+
   let alertes = 0;
   if (deps.alerter) {
     for (const a of anomalies) {
@@ -222,6 +242,17 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
     }
   }
 
+  if (deps.alerter) {
+    for (const d of defautsAlertes) {
+      const parti = await deps.alerter({
+        titre: `Plans du site : ${libelleQualite(d.motif)}`,
+        detail: `${d.chemin} : ${d.nombre} cas, par exemple ${d.exemple}. Aucune modification automatique.`,
+        cle: `seo-plans-qualite:${d.motif}:${d.chemin}`,
+      });
+      if (parti) alertes += 1;
+    }
+  }
+
   // Copie JSON pure : les types `readonly` de l'état ne sont pas des `InputJsonValue` pour Prisma.
   const valeur = JSON.parse(JSON.stringify({ leJour: jour, plans: chemins, lastmods })) as object;
   await deps.prisma.contentGenConfig.upsert({
@@ -236,5 +267,6 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
     alertes,
     illisibles,
     constatsLastmod: constatsDates.length,
+    defautsQualite: defautsAlertes.length,
   };
 }
