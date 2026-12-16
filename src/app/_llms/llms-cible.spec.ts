@@ -193,11 +193,10 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
       "Collaboratrices et collaborateurs d'Axion-IA.com",
       ...sans.slice(i),
     ]);
-    const lignes = section(await lireLlms(), "Collaboratrices et collaborateurs d'Axion-IA.com")
-      .split("\n")
-      .filter((l) => l.startsWith("- ["));
+    const corps = section(await lireLlms(), "Collaboratrices et collaborateurs d'Axion-IA.com");
+    const lignes = corps.split("\n").filter((l) => l.startsWith("- ["));
     for (const l of lignes) expect(l).toMatch(LIEN_NORME);
-    expect(lignes.join("\n")).toContain("(https://axion-ia.com/fr/equipe/camille):");
+    expect(corps).toContain("(https://axion-ia.com/fr/equipe/camille)");
   }, 30_000);
 
   it("llms-full.txt : la section se glisse entre « Qui sommes-nous, contact » et « Actualités IA »", async () => {

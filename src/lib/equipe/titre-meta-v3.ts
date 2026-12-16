@@ -8,7 +8,7 @@
  * Méta : 140 à 155 caractères, ville + région, un bénéfice concret choisi par le slug, une invitation à
  * contacter. Ville masquée : la région seule. Aucune formule interdite (prix, durée, « gratuit », etc.).
  */
-import { nomRegionDuDepartement } from "./departements";
+import { localiserDansDepartement, nomRegionDuDepartement } from "./departements";
 import { normaliserMarque } from "./normaliser-marque";
 
 export const TITRE_V3_MAX = 60;
@@ -274,6 +274,113 @@ function repliMeta(prenom: string, lieu: string, benefice: number, h: number): s
     const coupe = corps.slice(0, place);
     const mot = coupe.lastIndexOf(" ");
     t = `${coupe.slice(0, mot > 0 ? mot : place).replace(/[\s,;:.\-–]+$/, "")}.${fin}`;
+  }
+  return t;
+}
+
+/* ───────────────────────── Titre et méta « besoin + ville » (collaborateur) ─────────────────────────
+ * Les dirigeants ne cherchent jamais « apporteur » : ils cherchent leur besoin et leur ville. Le titre et la
+ * méta d'une fiche de collaborateur parlent donc du besoin (former ses équipes à l'IA, automatiser des tâches)
+ * et du lieu. La personne présente Axion-IA.com et met en relation : elle ne réalise jamais la prestation.
+ */
+
+export interface EntreeBesoinVilleV3 extends EntreeTitreMetaV3 {
+  /** Pays hors de France (fiche à l'étranger) : remplace le lieu. Absent pour la France et l'outre-mer. */
+  pays?: string | null | undefined;
+}
+
+/** « à Nantes », « au Havre », « aux Mureaux ». */
+function aVilleV3(nom: string): string {
+  if (nom.startsWith("Le ")) return `au ${nom.slice(3)}`;
+  if (nom.startsWith("Les ")) return `aux ${nom.slice(4)}`;
+  return `à ${nom}`;
+}
+
+/**
+ * Lieu du besoin : la ville affichée ; ville masquée : le département (« dans le Rhône », « à Paris »,
+ * « en Guyane ») ; hors de France : le pays. `null` sans lieu connu. Jamais de rue.
+ */
+export function lieuBesoinV3(e: EntreeBesoinVilleV3): string | null {
+  const pays = (e.pays ?? "").trim();
+  if (pays) return `(${pays})`;
+  const { ville } = lieuDe(e);
+  if (ville) return aVilleV3(ville);
+  return localiserDansDepartement(e.departement);
+}
+
+/**
+ * `<title>` d'une fiche de collaborateur : « {Prénom}, votre contact IA pour les entreprises à {Ville} ·
+ * Axion-IA.com » (≤ 60) ; trop long : « {Prénom}, votre contact IA à {Ville} · Axion-IA.com » ; sans place
+ * pour le lieu : « {Prénom}, votre contact IA · Axion-IA.com ». « contact » est invariable.
+ */
+export function titreBesoinVilleV3(e: EntreeBesoinVilleV3): string {
+  const prenom = e.nom.trim();
+  const lieu = lieuBesoinV3(e);
+  const sep = (l: string | null) => (l ? ` ${l}` : "");
+  const candidats = [
+    `${prenom}, votre contact IA pour les entreprises${sep(lieu)}${SUFFIXE}`,
+    `${prenom}, votre contact IA${sep(lieu)}${SUFFIXE}`,
+    `${prenom}, votre contact IA${SUFFIXE}`,
+  ];
+  return candidats.find((t) => t.length <= TITRE_V3_MAX) ?? `${prenom}${SUFFIXE}`;
+}
+
+/**
+ * Méta d'une fiche de collaborateur (140 à 155) : commence par le lieu et le besoin (« À Nantes, Gaëlle vous
+ * met en relation avec Axion-IA.com pour former vos équipes à l'IA, automatiser des tâches… »). La mention
+ * `depuis` (« collaboratrice d'Axion-IA.com depuis décembre 2026 ») est ajoutée quand elle tient.
+ */
+export function metaBesoinVilleV3(e: EntreeBesoinVilleV3): string {
+  const prenom = e.nom.trim();
+  const lieu = lieuBesoinV3(e);
+  const h = indiceSlugV3(e.slug);
+  const depuis = (e.depuis ?? "").trim();
+  const majuscule = (t: string) => t.charAt(0).toLocaleUpperCase("fr") + t.slice(1);
+  const tete = !lieu
+    ? `${prenom} vous met en relation avec Axion-IA.com`
+    : lieu.startsWith("(")
+      ? `${prenom} ${lieu} vous met en relation avec Axion-IA.com`
+      : `${majuscule(lieu)}, ${prenom} vous met en relation avec Axion-IA.com`;
+  const besoins = [
+    "pour former vos équipes à l'IA, automatiser des tâches et gagner du temps dans votre entreprise",
+    "pour former vos équipes à l'IA et automatiser des tâches dans votre entreprise",
+    "pour former vos équipes à l'IA et automatiser des tâches",
+    "pour former vos équipes à l'IA",
+  ];
+  const fins = [
+    ...(depuis ? [""] : []),
+    `Axion-IA.com prend ensuite en charge la mission.`,
+    `Écrivez à ${prenom} via Axion-IA.com.`,
+    `Contactez ${prenom} sur Axion-IA.com.`,
+  ];
+  const valides: Array<{ texte: string; rang: number }> = [];
+  for (let bi = 0; bi < besoins.length; bi++) {
+    for (let fi = 0; fi < fins.length; fi++) {
+      const base = `${tete} ${besoins[bi]}.${fins[fi] ? ` ${fins[fi]}` : ""}`;
+      const avec = depuis ? `${base} ${prenom}, ${depuis}.` : "";
+      for (const [texte, r] of [
+        [avec, 0],
+        [base, 1],
+      ] as const) {
+        if (!texte || texte.length < META_V3_MIN || texte.length > META_V3_MAX) continue;
+        if (contientInterditV3(texte)) continue;
+        valides.push({ texte, rang: r * 10 + bi });
+      }
+    }
+  }
+  if (valides.length > 0) {
+    const meilleur = Math.min(...valides.map((v) => v.rang));
+    const groupe = valides.filter((v) => v.rang === meilleur);
+    return groupe[h % groupe.length]!.texte;
+  }
+  // Repli : prénom ou lieu hors normes, texte complété à 140 et borné à 155 sans couper un mot.
+  let t = `${tete} ${besoins[2]}. ${fins[0]}`;
+  const rallonge = " Un échange rapide suffit pour voir ce qui est possible chez vous.";
+  if (t.length < META_V3_MIN) t = `${t}${rallonge}`;
+  if (t.length > META_V3_MAX) {
+    const coupe = t.slice(0, META_V3_MAX - 1);
+    const mot = coupe.lastIndexOf(" ");
+    t = `${coupe.slice(0, mot > 0 ? mot : coupe.length).replace(/[\s,;:.\-–]+$/, "")}.`;
   }
   return t;
 }

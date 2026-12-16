@@ -406,14 +406,17 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(personne).toBeDefined();
       expect(personne).toHaveProperty("affiliation");
       const secteurs = c.contenu.v2?.secteurs.map((s) => s.nom) ?? [];
-      expect(personne?.["knowsAbout"]).toEqual(secteurs);
+      // knowsAbout = les secteurs affichés + les besoins (IA en entreprise, formation, automatisation).
+      expect(personne?.["knowsAbout"]).toEqual(expect.arrayContaining(secteurs));
       for (const s of secteurs) expect(c.texte).toContain(s);
       const langues = c.contenu.v2?.langues ?? [];
       if (langues.length > 0) expect(personne?.["knowsLanguage"]).toEqual(langues);
       else expect(personne).not.toHaveProperty("knowsLanguage");
       const faq = c.graphe.find((n) => n["@type"] === "FAQPage");
       const entrees = (faq?.["mainEntity"] as unknown[] | undefined) ?? [];
-      expect(entrees).toHaveLength(5);
+      // 5 questions de la personne + 2 questions de client (contact et automatiser sont déjà dans la
+      // question localisée de la ville) : contenu visible = FAQPage.
+      expect(entrees).toHaveLength(7);
     }
     // La FAQ ne dépend plus de l'ancienne indexabilité (13/12/2026) : l'option est ignorée.
     const ancienneOption = rendre(membre(fixtureAvec(CAMILLE_V2)), { indexable: false });

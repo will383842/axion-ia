@@ -12,7 +12,14 @@ import { describe, it, expect, vi } from "vitest";
 vi.mock("@/lib/seo", () => ({ SITE_URL: "https://axion-ia.com" }));
 
 const h = vi.hoisted(() => ({
-  collab: [] as Array<{ slug: string; titre: string; genre: "collaborateur" | "collaboratrice" }>,
+  collab: [] as Array<{
+    slug: string;
+    titre: string;
+    genre: "collaborateur" | "collaboratrice";
+    prenom?: string;
+    ville?: string;
+    departement?: string;
+  }>,
 }));
 vi.mock("@/app/_llms/collaborateurs", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/app/_llms/collaborateurs")>();
@@ -48,6 +55,9 @@ describe("un collaborateur à Grenoble", () => {
         slug: "paul",
         titre: "Paul, collaborateur Axion-IA.com à Grenoble",
         genre: "collaborateur",
+        prenom: "Paul",
+        ville: "Grenoble",
+        departement: "38",
       },
     ];
     for (const get of [getLlms, getLlmsFull]) {
