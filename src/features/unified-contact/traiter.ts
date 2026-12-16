@@ -35,6 +35,7 @@ import { unifiedContactSchemaHerite } from "./schema-herite";
 import { unifiedContactSchemaEquipe } from "./schema-equipe";
 import { siretNet, siretValide } from "@/features/apporteurs-reseau/etablissement-presentation";
 import { enregistrerDemandePage } from "@/server/equipe/demandes/enregistrer";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import {
   envoyerCopieInterne,
   resoudreMembreDepuisSource,
@@ -392,6 +393,32 @@ export async function traiterContactUnifie(
         });
         nomCollaborateur = copie.nom;
         copieInterneMise = copie.mis;
+        // Partie B (D17) : un clic sur la fiche qui mène au formulaire vaut demande de cette page, ni plus ni moins.
+        // Aucun témoin. Interrupteur éteint : comportement inchangé. Jamais bloquant.
+        if (pageRepli.memberId) {
+          try {
+            if (await interrupteurEquipeActif(CLES_EQUIPE.affectationAutoPage)) {
+              await enregistrerDemandePage({
+                submissionId: submission.id,
+                membre: {
+                  id: pageRepli.memberId,
+                  slug: pageRepli.slug,
+                  prenom: pageRepli.prenom,
+                  apporteurReseauId: pageRepli.apporteurId,
+                  publicationConsentVersion: pageRepli.publicationConsentVersion,
+                },
+                siret: null,
+                rappelSouhaite: false,
+                contact: { nom: nomComplet, email: data.email, telephone },
+                message: data.message ?? "",
+                ville: data.ville ?? null,
+                entreprise: data.companyName ?? null,
+              });
+            }
+          } catch (err) {
+            Sentry.captureException(err, { tags: { feature: "equipe-demande-repli" } });
+          }
+        }
       }
     }
     if (equipe) {

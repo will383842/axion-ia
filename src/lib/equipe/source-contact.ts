@@ -16,5 +16,8 @@ export function sourceContactDepuis(depuis: unknown): string {
   if (typeof valeur !== "string") return SOURCE_CONTACT_DEFAUT;
   const m = FORME_DEPUIS.exec(valeur);
   if (!m || m[1]!.length > SLUG_MAX) return SOURCE_CONTACT_DEFAUT;
-  return `equipe-page:${m[1]}`;
+  // Les liens d'e-mail portent `equipe-<slug>-email` (`depuisEmailEquipe`) : le suffixe n'est pas un morceau du slug.
+  const slug =
+    m[1]!.length > "-email".length && m[1]!.endsWith("-email") ? m[1]!.slice(0, -6) : m[1]!;
+  return `equipe-page:${slug}`;
 }

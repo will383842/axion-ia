@@ -104,6 +104,10 @@ export default async function DemandesDesPagesPage({
           <Link className="underline" href={`${base}/collaborateurs`}>
             ← Retour aux collaborateurs
           </Link>
+          {" · "}
+          <Link className="underline" href={`${base}/collaborateurs/demandes/suivi`}>
+            Affectations et suivi
+          </Link>
         </p>
         {file === null ? (
           <p role="alert">

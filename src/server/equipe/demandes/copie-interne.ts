@@ -45,9 +45,14 @@ export const nettoyerNom = (v: string): string =>
  * Repli `/contact?depuis=equipe-<slug>` : la source `equipe-page:<slug>` retrouve le membre publié
  * et son apporteur. Introuvable ou en erreur : `null` (jamais d'exception).
  */
-export async function resoudreMembreDepuisSource(
-  source: string | undefined | null,
-): Promise<{ slug: string; apporteurId: string } | null> {
+export async function resoudreMembreDepuisSource(source: string | undefined | null): Promise<{
+  slug: string;
+  apporteurId: string;
+  /** Pour enregistrer la demande (partie B). */
+  memberId: string | null;
+  prenom: string;
+  publicationConsentVersion: string | null;
+} | null> {
   const m = /^equipe-page:([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(source ?? "");
   if (!m) return null;
   try {
@@ -55,9 +60,22 @@ export async function resoudreMembreDepuisSource(
     if (!r || r.type !== "membre") return null;
     const ligne = await prisma.teamMember.findFirst({
       where: { slug: m[1]!, apporteurReseauId: { not: null } },
-      select: { apporteurReseauId: true },
+      select: {
+        id: true,
+        firstName: true,
+        publicationConsentVersion: true,
+        apporteurReseauId: true,
+      },
     });
-    return ligne?.apporteurReseauId ? { slug: m[1]!, apporteurId: ligne.apporteurReseauId } : null;
+    return ligne?.apporteurReseauId
+      ? {
+          slug: m[1]!,
+          apporteurId: ligne.apporteurReseauId,
+          memberId: ligne.id ?? null,
+          prenom: ligne.firstName ?? "",
+          publicationConsentVersion: ligne.publicationConsentVersion ?? null,
+        }
+      : null;
   } catch {
     return null;
   }
