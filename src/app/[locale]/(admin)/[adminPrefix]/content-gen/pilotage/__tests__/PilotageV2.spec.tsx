@@ -1,6 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/server/actions/content-gen/marquer-alerte-seo", () => ({
+  marquerAlerteSeoAction: async () => ({ ok: true, fausses: 0 }),
+}));
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   validerPropositionSeo: async () => {},
   refuserPropositionSeo: async () => {},
