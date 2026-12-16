@@ -93,6 +93,11 @@ import { injectBodyImages } from "@/server/content-gen/images/inject-body-images
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
+import {
+  BARRIERE_RESSEMBLANCE_MAX,
+  tierEffectifArticle,
+  type IndexationTierDb,
+} from "@/lib/seo/indexabilite-article";
 import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
 import {
   refreshRenommeLeSlug,
@@ -352,6 +357,9 @@ async function executePublishPipeline(
       id: true,
       indexationTier: true,
       status: true,
+      qualityScore: true,
+      plagiarismScore: true,
+      publishedAt: true,
       translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
     },
   });
@@ -1063,7 +1071,12 @@ async function executePublishPipeline(
   // coupure entre le commit et ces étapes la rejoue (branche `existingArticle`).
   // La revalidation ISR passe en premier, avant tout ce qui peut échouer.
   const effetsPostPublication = async (
-    article: { id: string; publishedAt?: Date | null },
+    article: {
+      id: string;
+      publishedAt?: Date | null;
+      qualityScore?: number | null;
+      plagiarismScore?: { toString(): string } | number | null;
+    },
     indexationTier: string,
     // Slug RÉEL de l'article en ligne (à la relance, `slugCandidate` est recalculé depuis la
     // sortie du générateur et peut différer de l'URL publiée).
@@ -1206,7 +1219,15 @@ async function executePublishPipeline(
     // juin — ni au tier, ni désormais au ping. Rétablir un vrai tier-2 reste une
     // décision ouverte, à prendre côté doctrine d'indexation, pas ici.
     // C2 : pas de ping moteurs pour une page `noindex` (contenu non relu, retour arrière).
-    if (indexationTier === "tier_1_indexable") {
+    // V5-4 : un article noindex pour ressemblance (ou note) n'est pas annoncé non plus.
+    const tierServi = tierEffectifArticle({
+      indexationTier: indexationTier as IndexationTierDb,
+      isNews,
+      qualityScore: article.qualityScore,
+      plagiarismScore: article.plagiarismScore,
+      publishedAt: article.publishedAt,
+    });
+    if (tierServi === "tier_1_indexable") {
       try {
         // Fix 2026-08-15 (D6 audit e2e) — le helper retourne des booléens
         // (indexnowEnqueued/googleEnqueued) qui étaient IGNORÉS : on logguait
@@ -1493,8 +1514,12 @@ async function executePublishPipeline(
             ...(cgJob.readabilityScore !== null
               ? { readabilityScore: cgJob.readabilityScore }
               : {}),
-            // V5-4 : la ressemblance de la PREMIÈRE publication fait foi ; un rafraîchissement ne la recopie pas
-            // (sinon un article indexé pourrait passer en noindex sans changer de date de publication).
+            // V5-4 : un rafraîchissement ne recopie qu'une ressemblance sous la barrière : un article passé en
+            // noindex peut ainsi en sortir une fois réécrit, mais un article indexé n'y bascule jamais.
+            ...(cgJob.plagiarismScore !== null &&
+            Number(cgJob.plagiarismScore) <= BARRIERE_RESSEMBLANCE_MAX
+              ? { plagiarismScore: cgJob.plagiarismScore }
+              : {}),
             ...(cgJob.editorialScore !== null ? { editorialScore: cgJob.editorialScore } : {}),
             generatedByJobId: cgJob.id,
             ...(cgJob.campaignId ? { campaignId: cgJob.campaignId } : {}),

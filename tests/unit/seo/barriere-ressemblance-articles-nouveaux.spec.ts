@@ -94,14 +94,25 @@ describe("V5-4 : jamais de noindex sur un article déjà publié", () => {
       Date.parse("2026-12-17T00:00:00.000Z"),
     );
   });
-  it("le rafraîchissement d'un article (update) ne recopie pas plagiarismScore : la première publication fait foi", () => {
+  it("le rafraîchissement ne recopie plagiarismScore que sous la barrière : un article noindex en sort, un indexé n'y tombe pas", () => {
     const src = readFileSync("src/server/queue/workers/content-publish-worker.ts", "utf8");
     const debut = src.indexOf("await tx.article.update({");
     const fin = src.indexOf(": await tx.article.create({");
     expect(debut).toBeGreaterThan(0);
     expect(fin).toBeGreaterThan(debut);
-    expect(src.slice(debut, fin)).not.toMatch(/plagiarismScore\s*:/);
+    const maj = src.slice(debut, fin);
+    expect(maj).toMatch(/Number\(cgJob\.plagiarismScore\)\s*<=\s*BARRIERE_RESSEMBLANCE_MAX/);
+    expect(maj).toMatch(/\{\s*plagiarismScore:\s*cgJob\.plagiarismScore\s*\}/);
     // la création, elle, l'écrit une fois
     expect(src.slice(fin, fin + 6000)).toMatch(/plagiarismScore/);
+  });
+  it("IndexNow : un article noindex pour ressemblance n'est pas annoncé", () => {
+    const src = readFileSync("src/server/queue/workers/content-publish-worker.ts", "utf8");
+    const i = src.indexOf("tierEffectifArticle({");
+    expect(i).toBeGreaterThan(0);
+    const bloc = src.slice(i, src.indexOf("enqueueIndexingForTier1({", i));
+    expect(bloc).toMatch(/plagiarismScore:\s*article\.plagiarismScore/);
+    expect(bloc).toMatch(/tierServi === "tier_1_indexable"/);
+    expect(src).not.toMatch(/if \(indexationTier === "tier_1_indexable"\) \{\s*try \{/);
   });
 });
