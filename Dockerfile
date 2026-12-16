@@ -229,6 +229,7 @@ RUN --mount=type=secret,id=server_actions_key \
     NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /run/secrets/server_actions_key 2>/dev/null || true)" \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
     SENTRY_RELEASE="${BUILD_SHA:-dev}" \
+    NEXT_PUBLIC_SENTRY_RELEASE="${BUILD_SHA:-dev}" \
     SENTRY_ORG="$(cat /run/secrets/sentry_org 2>/dev/null || true)" \
     SENTRY_PROJECT="$(cat /run/secrets/sentry_project 2>/dev/null || true)" \
     pnpm build

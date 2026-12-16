@@ -105,6 +105,7 @@ jobs:
               echo "──── Latest event — identifiants et comptes seulement ────"
               jq -r '"eventID=\(.eventID // "null") dateCreated=\(.dateCreated // "null") platform=\(.platform // "null") entries=\([.entries[]? | .type] | join(","))"' /tmp/event.json || true
               echo "exception types: $(jq -r '[.entries[]? | select(.type == "exception") | .data.values[]?.type] | join(", ")' /tmp/event.json || true)"
+              echo "frames (fichier:ligne): $(jq -r '[.entries[]? | select(.type == "exception") | .data.values[]?.stacktrace.frames[]? | "\(.filename // "?"):\(.lineNo // "?")"] | .[-10:] | join(", ")' /tmp/event.json || true)"
               echo "breadcrumbs: $(jq '[.entries[]? | select(.type == "breadcrumbs") | .data.values[]?] | length' /tmp/event.json || true)"
               rm -f /tmp/event.json
               ;;

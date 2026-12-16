@@ -48,6 +48,20 @@ describe("jeton Sentry de build", () => {
     expect(wf).not.toMatch(/head -c/);
     expect(wf).not.toMatch(/\.title/);
     expect(wf).not.toMatch(/\{contexts|\.request|breadcrumbs\[/);
+    // Seuls identifiants, comptes, dates, statut, type d'exception et fichier:ligne.
+    const code = wf
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("#"))
+      .join("\n");
+    expect(code).not.toMatch(/\.(title|message|culprit|user|request|contexts|tags|metadata)\b/);
+    expect(code).not.toMatch(/\|\s*jq\s+['"]?\.['"]?\s*(\||$)/m);
+    expect(code).not.toMatch(/cat \/tmp\/(issue|event)\.json/);
+    expect(code).toContain("lineNo");
+  });
+  it("le build passe NEXT_PUBLIC_SENTRY_RELEASE (release navigateur) = BUILD_SHA", () => {
+    expect(sansCommentaires).toMatch(
+      /NEXT_PUBLIC_SENTRY_RELEASE="\$\{BUILD_SHA:-dev\}"[^\n]*\\\n[\s\S]*?pnpm build/,
+    );
   });
   it("ARG BUILD_SHA du runner vient après les COPY --from=builder, avant USER (cache)", () => {
     const runner = sansCommentaires.slice(sansCommentaires.indexOf("AS runner"));
