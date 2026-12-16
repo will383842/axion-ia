@@ -351,7 +351,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           // (D9/D10 : redirections). L'adresse actuelle est gardée si elle est déjà la bonne (racine ou racine-N).
           // Une page provisoire déjà en ligne fige l'adresse dès sa mise en ligne (D4) : elle est partagée depuis
           // le premier jour, la changer la mettrait en 404.
-          if (existant.publishedAt === null && existant.provisoireEnLigneAt === null) {
+          if (existant.publishedAt === null && !existant.provisoireEnLigneAt) {
             const racine =
               racineSlugPage(prenom.prenom, {
                 ville: communeNom ?? null,
