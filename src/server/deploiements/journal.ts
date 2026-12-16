@@ -7,7 +7,7 @@
  * Au build GitHub Actions (base `stub.invalid`) : aucune écriture. Une panne de base ne lève jamais.
  */
 import crypto from "node:crypto";
-import type { PrismaClient } from "../../../../prisma/generated/client";
+import type { PrismaClient } from "../../../prisma/generated/client";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
