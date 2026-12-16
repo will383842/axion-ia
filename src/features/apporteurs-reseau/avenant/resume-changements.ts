@@ -10,13 +10,13 @@
 export const RESUME_CE_QUI_CHANGE: Readonly<Record<string, readonly [string, string, string]>> =
   Object.freeze({
     "2.8": [
-      "Une entreprise déclarée vous est réservée 60 jours ; elle devient la vôtre pour 6 mois au premier rendez-vous qui a eu lieu, ou à une commande signée.",
-      "Commissions : 500 € pour une Journée IA, 1 000 € au plus pour une formation de 3 jours ou plus (moins favorable), 15 % sur le développement web. Rien sur les sommes mensuelles, le coaching et les conférences (moins favorable) ; le silence de l'entreprise ne vaut plus confirmation (moins favorable).",
+      "Une entreprise déclarée vous est réservée 60 jours ; elle devient la vôtre pour 6 mois au premier rendez-vous qui a eu lieu, s'il a été pris pendant ces 60 jours, ou à une commande signée pendant ces 60 jours ; le silence de l'entreprise ne vaut plus confirmation (moins favorable).",
+      "Commissions : 500 € pour une Journée IA, 1 000 € au plus pour une formation de 3 jours ou plus (moins favorable), 15 % sur le développement web. Rien sur les sommes mensuelles, le coaching et les conférences (moins favorable).",
       "La commission est due dès que le client a tout payé, calculée une seule fois ; la résiliation se fait par e-mail, avec un préavis de 30 jours.",
     ],
     "2.11": [
       "L'entreprise que vous déclarez vous est réservée 60 jours, comme aujourd'hui.",
-      "Elle devient la vôtre pour 6 mois dès la réservation du premier rendez-vous avec Axion-IA.com, si cette réservation est faite pendant les 60 jours ; le rendez-vous peut se tenir plus tard. Ne vaut pas réservation celle que vous faites vous-même.",
+      "Elle devient la vôtre pour 6 mois dès la réservation du premier rendez-vous avec Axion-IA.com, si cette réservation est faite pendant les 60 jours ; le rendez-vous peut se tenir plus tard. Ne vaut pas réservation celle que vous faites vous-même, ou qu'une personne agissant pour votre compte fait. Vous ne déclarez ni votre propre société ni votre employeur.",
       "Aucune commission déjà acquise n'est réduite, et la grille de commissions ne change pas.",
     ],
   });

@@ -116,6 +116,18 @@ export default async function AvenantPage({ params }: PageProps) {
   const texteContrat = VERSIONS_TEXTE_COMPLET_AFFICHABLE.includes(avenant.versionCible)
     ? texteDuContrat(valeursDuContrat(dossier, new Date()), avenant.versionCible)
     : null;
+  // Sans texte complet affichable, rien ne s'accepte : l'article 5 exige la lecture du texte intégral.
+  if (texteContrat === null) {
+    return (
+      <Coquille titre={titre}>
+        <EcranEtat
+          pastilleTexte="Bientôt disponible"
+          titre="Cette mise à jour n'est pas encore prête à être lue"
+          ligne="Rien à faire de votre côté : votre contrat actuel continue de s'appliquer. Nous vous écrirons quand le texte complet pourra être lu et accepté."
+        />
+      </Coquille>
+    );
+  }
   const resume = resumeCeQuiChange(avenant.versionCible);
   const titreContrat = AVENANT.contratComplet(avenant.versionCible);
   const empreinteLue = empreinte(avenant.texteAvenant);

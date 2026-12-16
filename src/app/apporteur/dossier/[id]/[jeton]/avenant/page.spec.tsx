@@ -122,13 +122,14 @@ describe("la page d'acceptation de l'avenant", () => {
     expect(bloc.match(/<li>/g)).toHaveLength(3);
   });
 
-  it("IMP-34 : l'avenant de la version du contrat (2.11) : résumé 2.11, jamais le texte 2.8", async () => {
+  it("IMP-34 : version 2.11 sans texte complet affichable : rien à accepter, ni cases ni bouton", async () => {
     h.avenant = avenantPropose({ versionCible: "2.11" });
-    const t = texte(renderToStaticMarkup(await Page(params())));
-    expect(t).toContain("la version 2.11");
-    expect(t).toContain("réservation du premier rendez-vous");
+    const html = renderToStaticMarkup(await Page(params()));
+    const t = texte(html);
+    expect(t).toContain("Bientôt disponible");
     expect(t).not.toContain("CONTRAT-2.8-COMPLET");
-    expect(t).not.toContain("500 € pour une Journée IA");
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).not.toContain("data-barre-avenant");
   });
 
   it("IMP-34 : après acceptation, la version est celle de l'avenant (phrase interpolée)", async () => {
@@ -138,11 +139,12 @@ describe("la page d'acceptation de l'avenant", () => {
     expect(t).not.toContain("${");
   });
 
-  it("IMP-34 : version sans résumé écrit : rien d'inventé, texte de l'avenant seul", async () => {
+  it("IMP-34 : version inconnue (9.9) : rien d'inventé, rien à accepter", async () => {
     h.avenant = avenantPropose({ versionCible: "9.9" });
     const html = renderToStaticMarkup(await Page(params()));
     expect(html).not.toContain("avenant-resume");
-    expect(texte(html)).toContain("Les changements");
+    expect(html).not.toContain('type="checkbox"');
+    expect(texte(html)).toContain("Bientôt disponible");
   });
 
   it("avenant proposé : version signée, date, empreinte, changements, texte 2.8, cases", async () => {

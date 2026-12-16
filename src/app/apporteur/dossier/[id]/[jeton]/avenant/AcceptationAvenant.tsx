@@ -196,7 +196,7 @@ export function AcceptationAvenant({
           {/* Barre collante : « Accepter » reste à portée du pouce, sans descendre tout le texte. */}
           <div
             data-barre-avenant=""
-            className="bg-paper border-border fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t px-4 py-3"
+            className="bg-paper border-border fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
           >
             <button
               type="button"
