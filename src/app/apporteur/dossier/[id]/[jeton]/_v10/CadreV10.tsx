@@ -218,7 +218,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       libelle: T.barre.journee,
       icone: "journee",
       href: lien("supports"),
-      actif: false,
+      actif: actifMenu === "supports",
     });
   if (visibles.includes("entreprises"))
     poser(
@@ -237,7 +237,10 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       actifMenu === "commissions",
     );
   const horsBarre = visibles.filter((o) => !enBarre.includes(o));
-  const plusActif = horsBarre.includes(actifMenu);
+  // « Journée » porte déjà « Mes supports » : la page n'allume alors qu'une case, et n'est pas redite dans « Plus ».
+  const journeeEnBarre = casesBarre.some((c) => c.cle === "journee");
+  const dansPlus = journeeEnBarre ? horsBarre.filter((o) => o !== "supports") : horsBarre;
+  const plusActif = dansPlus.includes(actifMenu);
   const travail = visibles.filter((o) => TRAVAIL.includes(o));
   const ressources = visibles.filter((o) => !TRAVAIL.includes(o) && o !== "documents");
   const aMonCompte = visibles.includes("documents");
@@ -275,7 +278,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const listePlus = (
     <nav aria-label={T.plusAutres}>
       <ul className="flex flex-col">
-        {horsBarre.map((o) =>
+        {dansPlus.map((o) =>
           lien(o) === null ? null : (
             <li key={o}>
               <a

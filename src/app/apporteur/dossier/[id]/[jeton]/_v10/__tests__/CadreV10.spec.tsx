@@ -184,6 +184,13 @@ describe("CadreV10 : téléphone", () => {
     expect(barre(cadre("factures"))).toMatch(/aria-current="page"[^>]*>[\s\S]*?Commissions/);
   });
 
+  it("« Journée » est active sur Mes supports, une seule case allumée, et « Mes supports » n'est pas redite dans « Plus »", () => {
+    const bas = barre(cadre("supports"));
+    expect((bas.match(/aria-current="page"/g) ?? []).length).toBe(1);
+    expect(bas).toMatch(/aria-current="page"[^>]*>[\s\S]*?Journée/);
+    expect((bas.match(new RegExp(`href="${BASE}/supports"`, "g")) ?? []).length).toBe(1);
+  });
+
   it("console : « Plus » est un <details> natif, sans bouton, sans déconnexion ni formulaire", () => {
     const bas = barre(cadre("accueil", console_));
     expect(bas).toContain("<details");
