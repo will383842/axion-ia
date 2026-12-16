@@ -335,7 +335,7 @@ export default async function Home({ params }: HomeProps) {
               </p>
             </article>
 
-            {/* Carte blanche : l'appel de 45 minutes. */}
+            {/* Carte blanche : l'échange gratuit. */}
             <article
               id="appel"
               className={`${styles.blanche} ${styles.carte} flex flex-col gap-3 rounded-3xl p-6 sm:p-8 lg:sticky lg:top-24 lg:col-span-5`}
@@ -759,7 +759,7 @@ export default async function Home({ params }: HomeProps) {
       <StickyMobileCta
         href="/appel"
         evenementDepuis="accueil-mobile"
-        label="Échanger 45 min — sans engagement"
+        label="Échanger, sans engagement"
         track="home-sticky-mobile"
         threshold={600}
       />

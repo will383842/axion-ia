@@ -261,12 +261,12 @@ function Pastilles({ m, fp }: { m: ModeleFiche; fp: number }) {
             backgroundColor: fonds[i % 3] ?? C.safran,
             borderRadius: 99,
             paddingVertical: mm(1.4),
-            paddingHorizontal: mm(5),
-            marginRight: mm(2.5),
+            paddingHorizontal: mm(3.4),
+            marginRight: mm(2),
             transform: `rotate(${rot[i % 3]})`,
           }}
         >
-          <Text style={{ fontFamily: SANS_XB, fontSize: 12, lineHeight: 1.4, color: C.encre }}>
+          <Text style={{ fontFamily: SANS_XB, fontSize: 11.5, lineHeight: 1.4, color: C.encre }}>
             {txt(p)}
           </Text>
         </View>
@@ -843,19 +843,22 @@ function Contact({ m, fp }: { m: ModeleFiche; fp: number }) {
         }}
       >
         <QrArrondi url={m.urlQr} cote={cote} />
-        <Text
-          style={{
-            fontFamily: F.sans,
-            fontWeight: GRAS,
-            fontSize: 10.5,
-            lineHeight: 1.12,
-            color: m.couleurs.contactTitre,
-            marginTop: mm(1.2),
-            textAlign: "center",
-          }}
-        >
-          {txt(m.libelleQr)}
-        </Text>
+        {/* Blanc, jamais rose : la légende passe sur le disque orange du pied. Une ligne, centrée sous le QR. */}
+        <View style={{ width: mm(46), marginLeft: mm(-6) }}>
+          <Text
+            style={{
+              fontFamily: F.sans,
+              fontWeight: GRAS,
+              fontSize: 9,
+              lineHeight: 1.12,
+              color: C.papier,
+              marginTop: mm(1.2),
+              textAlign: "center",
+            }}
+          >
+            {txt(m.libelleQr)}
+          </Text>
+        </View>
       </View>
     </>
   );
