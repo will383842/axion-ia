@@ -29,12 +29,15 @@ const DRAPEAUX_WORKER = [
   "SOURCES_SITE_ENABLED",
   "SOURCES_SITE_INDEXNOW_ENABLED",
   "TENDANCES_INDEXATION_ENABLED",
+  "SEO_INSPECTION_HORS_LISTE_ENABLED",
+  "EXPLORATION_SONDEUR_ROBOTS_ENABLED",
 ];
 // Lu par la console du site seulement.
 const DRAPEAUX_SITE = ["GSC_SITEMAPS_LECTURE_ENABLED", "SEO_IMPORT_GSC_ENABLED"];
 const runbook = readFileSync("docs/runbooks/R37-pilotage-seo-interrupteurs.md", "utf8");
 const VARIABLES = [
   "CLOUDFLARE_ZONE_ID",
+  "CLOUDFLARE_ANALYTICS_TOKEN",
   "PANEL_GEO_OPENAI_API_KEY",
   "PANEL_GEO_PERPLEXITY_API_KEY",
   "PANEL_GEO_GEMINI_API_KEY",
@@ -105,6 +108,22 @@ describe("interrupteurs des tâches du pilotage SEO dans coolify-drapeau.yml", (
   );
   it.each([...DRAPEAUX_WORKER, ...DRAPEAUX_SITE])("%s figure au runbook R37", (cle) => {
     expect(runbook).toContain(`\`${cle}\``);
+  });
+});
+
+describe("CLOUDFLARE_ANALYTICS_TOKEN (jeton de lecture, sans repli)", () => {
+  it("est déclaré dans .env.example et dans src/env.ts (schéma et lecture)", () => {
+    expect(readFileSync(".env.example", "utf8")).toMatch(/^CLOUDFLARE_ANALYTICS_TOKEN=$/m);
+    const env = readFileSync("src/env.ts", "utf8");
+    expect(env).toContain("CLOUDFLARE_ANALYTICS_TOKEN: z.string().optional()");
+    expect(env).toContain("CLOUDFLARE_ANALYTICS_TOKEN: process.env.CLOUDFLARE_ANALYTICS_TOKEN");
+  });
+  it("le runbook R37 le nomme, et n'attribue plus à CLOUDFLARE_API_TOKEN la lecture des statistiques", () => {
+    expect(runbook).toContain("CLOUDFLARE_ANALYTICS_TOKEN");
+    const lignes = runbook
+      .split("\n")
+      .filter((l) => /EXPLORATION_(MAISON|DOSSIERS)_ENABLED/.test(l));
+    for (const l of lignes) expect(l).not.toContain("CLOUDFLARE_API_TOKEN");
   });
 });
 

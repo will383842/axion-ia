@@ -242,8 +242,8 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // `/connaissances/[slug]` (triple filtre public : publiée, audience et
     // confidentialité publiques, embargo respecté). Un brouillon ou une fiche
     // interne répond donc 404, jamais du Markdown. Aucun accès base au build :
-    // la route est dynamique (lecture à la requête) et le lecteur est fail-soft
-    // (stub.invalid → null → 404).
+    // la route est dynamique (lecture à la requête). Stub de build → vide → 404 ;
+    // panne de base → le lecteur lève → `catch` ci-dessous → 503.
     const { fetchPublicKbBySlug } = await import("@/lib/knowledge/public-fetch");
     const { sanitizeTiptapHtml } = await import("@/lib/knowledge/tiptap-sanitize");
     const entry = await fetchPublicKbBySlug(slug);
@@ -271,10 +271,19 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // interrogée en second pour récupérer un `updatedAt` réel quand la Q/R en
     // a un ; sinon on retombe sur la date de révision éditoriale.
     const { getFaqBySlug, isFaqItemIndexable } = await import("@/lib/knowledge/readers");
+    const { LectureBaseIndisponibleError } = await import("@/lib/knowledge/lecture-indisponible");
     const entry = await getFaqBySlug(slug);
     if (!entry) return null;
 
-    const dbRow = await prisma.fAQ.findFirst({ where: { slug }, select: { updatedAt: true } });
+    // Panne ≠ absent, comme `getFaqBySlug` : la lecture de la date ne se
+    // dégrade pas en date de repli, elle lève l'erreur typée (503 non caché).
+    let dbRow: { updatedAt: Date } | null;
+    try {
+      dbRow = await prisma.fAQ.findFirst({ where: { slug }, select: { updatedAt: true } });
+    } catch (err) {
+      console.error("[faq] lecture indisponible", slug, err);
+      throw new LectureBaseIndisponibleError("faq", err);
+    }
     return {
       title: entry.questionFr,
       excerpt: null,
@@ -367,7 +376,11 @@ export async function GET(req: NextRequest, ctx: RouteParams): Promise<Response>
     console.error("[markdown-route]", err);
     return new Response("Markdown service temporarily unavailable", {
       status: 503,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "120",
+      },
     });
   }
 }

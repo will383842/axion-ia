@@ -526,6 +526,9 @@ export const env = createEnv({
     // compartiment de sauvegarde.
     CLOUDFLARE_API_TOKEN: z.string().optional(),
     CLOUDFLARE_ZONE_ID: z.string().optional(),
+    // Jeton de LECTURE des statistiques (Analytics : lecture seule), dédié au pilotage SEO ; aucun repli
+    // sur CLOUDFLARE_API_TOKEN (jeton de purge, droit d'écriture).
+    CLOUDFLARE_ANALYTICS_TOKEN: z.string().optional(),
 
     R2_ACCOUNT_ID: z.string().optional(),
     R2_ACCESS_KEY_ID: z.string().optional(),
@@ -982,6 +985,7 @@ export const env = createEnv({
     DOCUSEAL_CONTRACT_TEMPLATE_ID: process.env.DOCUSEAL_CONTRACT_TEMPLATE_ID,
     CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN,
     CLOUDFLARE_ZONE_ID: process.env.CLOUDFLARE_ZONE_ID,
+    CLOUDFLARE_ANALYTICS_TOKEN: process.env.CLOUDFLARE_ANALYTICS_TOKEN,
     R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
     R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
     R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,

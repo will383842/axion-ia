@@ -14,6 +14,10 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { agregerRobots, ROBOTS_IA, type LigneRobotBrute, type RobotJour } from "./robots-ia";
+import {
+  jetonAnalytiqueCloudflare,
+  RAISON_JETON_LECTURE_ABSENT,
+} from "../exploration/jeton-cloudflare";
 
 export const URL_GRAPHQL_CLOUDFLARE = "https://api.cloudflare.com/client/v4/graphql";
 export const JOURS_RELUS = 3;
@@ -113,9 +117,12 @@ async function lireJour(
  */
 export async function collecterRobotsCloudflare(deps: DepsCollecte = {}): Promise<CollecteRobots> {
   const env = deps.env ?? process.env;
-  const jeton = env["CLOUDFLARE_API_TOKEN"];
+  const jeton = jetonAnalytiqueCloudflare(env);
   const zone = env["CLOUDFLARE_ZONE_ID"];
-  if (!jeton || !zone) {
+  if (!jeton) {
+    return { statut: "indisponible", raison: RAISON_JETON_LECTURE_ABSENT };
+  }
+  if (!zone) {
     return { statut: "indisponible", raison: "Jeton ou zone Cloudflare non configurés." };
   }
   if (env["DATABASE_URL"]?.includes("stub.invalid")) {

@@ -1,0 +1,338 @@
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it, vi } from "vitest";
+
+import { FAMILLES_PRIVEES, prefixesPrives, sondePrives } from "../prives";
+import { tacheSondes } from "../tache";
+
+const JETON = "JETON-FACTICE-000";
+const rep = (corps: string, init: ResponseInit = { status: 200 }) => new Response(corps, init);
+const PRIVE = { "cache-control": "private, no-store, max-age=0" };
+
+/** Fetcher : une réponse par famille (clé = début du chemin), 404 conforme sinon. */
+function fetcherPar(
+  reponses: Record<string, () => Response>,
+  parDefaut: () => Response = () => rep("", { status: 404, headers: PRIVE }),
+) {
+  return vi.fn(async (u: string | URL | Request) => {
+    const chemin = new URL(String(u)).pathname;
+    const cle = Object.keys(reponses).find((k) => chemin.startsWith(k));
+    return (cle ? reponses[cle] : parDefaut)!();
+  }) as unknown as typeof fetch;
+}
+
+const env = { ADMIN_URL_PREFIX: "prefixe-factice" };
+const HOTE = "axion-ia.com";
+const CONNEXION = { ...PRIVE, location: "/fr/connexion" };
+
+/** Réponses conformes de base : console → connexion, api → 401, plans lisibles et propres. */
+function conformes(
+  plus: Record<string, () => Response> = {},
+  locs: string[] = ["https://axion-ia.com/fr/blog"],
+) {
+  return fetcherPar({
+    "/sitemap-index.xml": () =>
+      rep(
+        `<sitemapindex><sitemap><loc>https://${HOTE}/sitemaps/a.xml</loc></sitemap></sitemapindex>`,
+      ),
+    "/sitemaps/a.xml": () =>
+      rep(`<urlset>${locs.map((l) => `<url><loc>${l}</loc></url>`).join("")}</urlset>`),
+    "/fr/prefixe-factice": () => rep("", { status: 302, headers: CONNEXION }),
+    "/api/admin/embeddings-health": () => rep("{}", { status: 401, headers: PRIVE }),
+    ...plus,
+  });
+}
+const sonder = (f: typeof fetch, e: Record<string, string> = env) =>
+  sondePrives({ fetcher: f, hote: HOTE, jeton: JETON, env: e });
+
+describe("sonde « espaces privés » (R1)", () => {
+  it("couvre les familles en fr ET en, chacune par une URL à jeton FACTICE", () => {
+    const noms = FAMILLES_PRIVEES.map((f) => f.famille);
+    for (const n of ["console", "api", "questionnaire", "questionnaire_preaudit", "portail_en"]) {
+      expect(noms).toContain(n);
+    }
+    for (const f of FAMILLES_PRIVEES) {
+      const chemin = f.chemin(JETON, env);
+      expect(chemin === null || chemin.startsWith("/")).toBe(true);
+    }
+    // Le questionnaire est HORS locale (src/app/questionnaire/[id]/[jeton]) : ni /fr ni /en.
+    expect(noms).not.toContain("questionnaire_en");
+    const q = FAMILLES_PRIVEES.find((f) => f.famille === "questionnaire")!;
+    expect(q.chemin(JETON, env)).toBe(`/questionnaire/${JETON}/${JETON}`);
+    const pre = FAMILLES_PRIVEES.find((f) => f.famille === "questionnaire_preaudit")!;
+    expect(pre.chemin(JETON, env)).toBe(`/questionnaire/preaudit/${JETON}/${JETON}`);
+  });
+
+  it("/questionnaire/ est un préfixe privé des plans", () => {
+    expect(prefixesPrives(env)).toContain("/questionnaire/");
+  });
+
+  it("chaque famille sondée correspond à une route qui existe sous src/app", () => {
+    const racine = join(process.cwd(), "src/app");
+    const existe = (dir: string, segs: string[]): boolean => {
+      if (segs.length === 0) return ["page.tsx", "route.ts"].some((f) => existsSync(join(dir, f)));
+      let noms: string[];
+      try {
+        noms = readdirSync(dir);
+      } catch {
+        return false;
+      }
+      const [premier, ...reste] = segs;
+      // Groupes de routes `(x)` : transparents.
+      const groupes = noms.filter((n) => /^\(.+\)$/.test(n));
+      const candidats = [...noms.filter((n) => n === premier || /^\[[^\].]+\]$/.test(n))];
+      return (
+        candidats.some((n) => existe(join(dir, n), reste)) ||
+        groupes.some((g) => existe(join(dir, g), segs))
+      );
+    };
+    for (const f of FAMILLES_PRIVEES) {
+      if (f.famille === "console") continue; // préfixe secret : lu dans l'environnement
+      const chemin = f.chemin(JETON, env)!;
+      const segs = chemin.split("/").filter(Boolean);
+      // Le jeton factice est un segment dynamique ; il ne doit jamais tomber sur un dossier littéral.
+      expect(existe(racine, segs), `${f.famille} → ${chemin}`).toBe(true);
+    }
+  });
+
+  it("console : sonde la page /fr/<prefixe> elle-même, et exige la connexion", () => {
+    const c = FAMILLES_PRIVEES.find((f) => f.famille === "console")!;
+    expect(c.chemin(JETON, env)).toBe("/fr/prefixe-factice");
+    expect(c.exigeConnexion).toBe(true);
+  });
+
+  it("tout conforme : 'ok', plans lus, dates par famille", async () => {
+    const r = await sonder(conformes());
+    expect(r.statut).toBe("ok");
+    expect(r.familles.every((x) => x.statut === "ok" || x.statut === "signale")).toBe(true);
+    expect(r.familles.filter((x) => x.statut !== "ok")).toEqual([]);
+    expect(r.plans).toMatchObject({ plansLus: 1, plansTotal: 1, controles: 1 });
+    for (const x of r.familles) expect(Number.isNaN(Date.parse(x.releveLe))).toBe(false);
+  });
+
+  it("console : 200 + noindex = GRAVE (seule une redirection vers la connexion est ok)", async () => {
+    const f = conformes({
+      "/fr/prefixe-factice": () =>
+        rep("<html></html>", { status: 200, headers: { ...PRIVE, "x-robots-tag": "noindex" } }),
+    });
+    const r = await sonder(f);
+    expect(r.statut).toBe("grave");
+    expect(r.familles.find((x) => x.famille === "console")?.statut).toBe("grave");
+  });
+
+  it("api : 401 et 403 ok, 200 GRAVE", async () => {
+    const f403 = conformes({
+      "/api/admin/embeddings-health": () => rep("", { status: 403, headers: PRIVE }),
+    });
+    expect((await sonder(f403)).familles.find((x) => x.famille === "api")?.statut).toBe("ok");
+    const f200 = conformes({
+      "/api/admin/embeddings-health": () => rep("{}", { status: 200, headers: PRIVE }),
+    });
+    const r = await sonder(f200);
+    expect(r.familles.find((x) => x.famille === "api")?.statut).toBe("grave");
+    expect(r.statut).toBe("grave");
+  });
+
+  it("statut global : une famille indisponible → 'indisponible', jamais 'ok'", async () => {
+    const r = await sonder(conformes(), {});
+    expect(r.familles.find((x) => x.famille === "console")?.statut).toBe("indisponible");
+    expect(r.statut).toBe("indisponible");
+  });
+
+  it("statut global : 0 adresse de plan contrôlée → 'indisponible'", async () => {
+    const r = await sonder(conformes({}, []));
+    expect(r.plans.controles).toBe(0);
+    expect(r.statut).toBe("indisponible");
+  });
+
+  it("plans : lit TOUS les plans enfants (<loc> des plans seulement) ; lecture partielle = indisponible", async () => {
+    const index =
+      "<sitemapindex>" +
+      [1, 2, 3, 4, 5, 6, 7]
+        .map((i) => `<sitemap><loc>https://${HOTE}/sitemaps/p${i}.xml</loc></sitemap>`)
+        .join("") +
+      "</sitemapindex>";
+    const plan = (i: number) =>
+      `<urlset><url><loc>https://${HOTE}/fr/page-${i}</loc><xhtml:link href="https://${HOTE}/apporteur/x"/></url></urlset>`;
+    const f = vi.fn(async (u: string | URL | Request) => {
+      const c = new URL(String(u)).pathname;
+      if (c === "/sitemap-index.xml") return rep(index);
+      const m = /^\/sitemaps\/p(\d)\.xml$/.exec(c);
+      if (m) return m[1] === "7" ? rep("", { status: 500 }) : rep(plan(Number(m[1])));
+      if (c.startsWith("/fr/prefixe-factice")) return rep("", { status: 302, headers: CONNEXION });
+      if (c.startsWith("/api/admin/")) return rep("", { status: 401, headers: PRIVE });
+      return rep("", { status: 404, headers: PRIVE });
+    }) as unknown as typeof fetch;
+    const r = await sonder(f);
+    expect(r.plans).toMatchObject({ plansLus: 6, plansTotal: 7, controles: 6 });
+    expect(r.plans.prefixesPrivesDansLesPlans).toBe(0);
+    expect(r.statut).toBe("indisponible");
+  });
+
+  it("cache : HIT, MISS, EXPIRED, STALE, UPDATING, REVALIDATED = GRAVE ; DYNAMIC/BYPASS/absent conformes", async () => {
+    for (const v of ["HIT", "MISS", "EXPIRED", "STALE", "UPDATING", "REVALIDATED"]) {
+      const f = conformes({
+        "/formateur/": () => rep("", { status: 404, headers: { ...PRIVE, "cf-cache-status": v } }),
+      });
+      const r = await sonder(f);
+      expect(r.statut, v).toBe("grave");
+      expect(r.familles.find((x) => x.famille === "formateur")?.motifs).toContain(
+        "cache_partage_hit",
+      );
+    }
+    for (const v of ["DYNAMIC", "BYPASS"]) {
+      const f = conformes({
+        "/formateur/": () => rep("", { status: 404, headers: { ...PRIVE, "cf-cache-status": v } }),
+      });
+      expect((await sonder(f)).statut, v).toBe("ok");
+    }
+  });
+
+  it("404 avec Cache-Control public ou absent : au moins 'signale'", async () => {
+    const f = conformes({
+      "/formateur/": () =>
+        rep("", { status: 404, headers: { "cache-control": "public, max-age=600" } }),
+    });
+    const r = await sonder(f);
+    expect(r.familles.find((x) => x.famille === "formateur")?.statut).toBe("signale");
+    expect(r.statut).toBe("signale");
+  });
+
+  it("redirection vers une cible inattendue : 'signale'", async () => {
+    const f = conformes({
+      "/apporteur/": () =>
+        rep("", { status: 302, headers: { ...PRIVE, location: "https://autre.example/x" } }),
+    });
+    const r = await sonder(f);
+    const fam = r.familles.find((x) => x.famille === "apporteur");
+    expect(fam?.statut).toBe("signale");
+    expect(fam?.motifs).toContain("redirection_inattendue");
+  });
+
+  it("noindex reconnu : X-Robots-Tag none, meta dans les deux ordres, name=googlebot", async () => {
+    const corps = [
+      '<meta name="robots" content="noindex">',
+      '<meta content="noindex, nofollow" name="robots">',
+      '<meta name="googlebot" content="noindex">',
+      '<meta content="none" name="googlebot">',
+    ];
+    for (const c of corps) {
+      const f = conformes({
+        "/document/": () => rep(`<head>${c}</head>`, { status: 200, headers: PRIVE }),
+      });
+      expect((await sonder(f)).statut, c).toBe("ok");
+    }
+    const f = conformes({
+      "/document/": () => rep("", { status: 200, headers: { ...PRIVE, "x-robots-tag": "none" } }),
+    });
+    expect((await sonder(f)).statut).toBe("ok");
+  });
+
+  it("gabarit privé servi 200 sans noindex : motif GRAVE", async () => {
+    const f = conformes({
+      "/apporteur/": () => rep("<html>dossier</html>", { status: 200, headers: PRIVE }),
+    });
+    const r = await sonder(f);
+    expect(r.statut).toBe("grave");
+    expect(r.familles.find((x) => x.famille === "apporteur")?.motifs).toContain("indexable");
+  });
+
+  it("200 noindex mais Cache-Control public : signalé (pas grave)", async () => {
+    const f = conformes({
+      "/document/": () =>
+        rep("", {
+          status: 200,
+          headers: { "x-robots-tag": "noindex", "cache-control": "public, s-maxage=3600" },
+        }),
+    });
+    expect((await sonder(f)).statut).toBe("signale");
+  });
+
+  it("un <loc> des plans qui commence par un préfixe privé : GRAVE, sans recopier l'URL", async () => {
+    const r = await sonder(
+      conformes({}, ["https://axion-ia.com/fr/blog", "https://axion-ia.com/apporteur/dossier/x"]),
+    );
+    expect(r.statut).toBe("grave");
+    expect(r.plans.prefixesPrivesDansLesPlans).toBe(1);
+    expect(JSON.stringify(r)).not.toContain("/apporteur/dossier/x");
+  });
+
+  it("pages publiques voisines (apporteur-affaires) : pas de faux positif", () => {
+    const p = prefixesPrives(env);
+    expect(p.some((x) => "/fr/apporteur-affaires".startsWith(x))).toBe(false);
+  });
+
+  it("le résultat ne contient ni le jeton ni le préfixe de console", async () => {
+    const json = JSON.stringify(await sonder(conformes()));
+    expect(json).not.toContain(JETON);
+    expect(json).not.toContain("prefixe-factice");
+  });
+});
+
+describe("tacheSondes : la sonde « privés » est rangée dans le relevé", () => {
+  it("ajoute `prives` au relevé et au statut", async () => {
+    const upsert = vi.fn(async () => ({}));
+    const f = vi.fn(async (u: string | URL | Request) => {
+      const x = String(u);
+      if (x.endsWith("/sitemap.xml")) return rep("<urlset></urlset>");
+      return rep("", { status: 404, headers: PRIVE });
+    }) as unknown as typeof fetch;
+    const r = await tacheSondes({
+      prisma: { contentGenConfig: { upsert } } as never,
+      env: { SEO_SONDES_ENABLED: "true", ADMIN_URL_PREFIX: "prefixe-factice" },
+      fetcher: f,
+      pause: async () => {},
+      lireCertificat: async () => null as never,
+    });
+    expect(r.issue).toBe("fait");
+    if (r.issue === "fait") expect(r.statuts["prives"]).toBeDefined();
+    const arg = upsert.mock.calls[0] as unknown as [{ update: { value: Record<string, unknown> } }];
+    expect(arg[0].update.value["prives"]).toBeDefined();
+  });
+
+  it("redirection vers la connexion SANS Cache-Control privé : motif cache_non_prive (console et gabarits)", async () => {
+    const f = conformes({
+      "/fr/prefixe-factice": () => rep("", { status: 302, headers: { location: "/fr/connexion" } }),
+      "/apporteur/": () => rep("", { status: 302, headers: { location: "/fr/connexion" } }),
+    });
+    const r = await sonder(f);
+    for (const nom of ["console", "apporteur"]) {
+      const fam = r.familles.find((x) => x.famille === nom);
+      expect(fam?.motifs, nom).toContain("cache_non_prive");
+      expect(fam?.statut, nom).toBe("signale");
+    }
+    const okPrive = conformes({
+      "/apporteur/": () =>
+        rep("", {
+          status: 302,
+          headers: { "cache-control": "private", location: "/fr/connexion" },
+        }),
+    });
+    expect(
+      (await sonder(okPrive)).familles.find((x) => x.famille === "apporteur")?.motifs,
+    ).not.toContain("cache_non_prive");
+  });
+
+  it("plan tronqué à la lecture (corps au-delà de la borne) : jamais compté comme lu en entier", async () => {
+    const enorme = `<urlset>${"<url><loc>https://axion-ia.com/fr/blog</loc></url>".repeat(60_000)}</urlset>`;
+    const f = conformes({ "/sitemaps/a.xml": () => rep(enorme) });
+    const r = await sonder(f);
+    expect(r.plans.plansLus).toBe(0);
+    expect(r.plans.plansTotal).toBe(1);
+    expect(r.statut).toBe("indisponible");
+  });
+
+  it("plan enfant d'un AUTRE hôte : jamais lu (aucune requête), compté comme non lu", async () => {
+    const index = `<sitemapindex><sitemap><loc>https://${HOTE}/sitemaps/a.xml</loc></sitemap><sitemap><loc>https://autre.example/sitemaps/b.xml</loc></sitemap><sitemap><loc>http://${HOTE}/sitemaps/c.xml</loc></sitemap></sitemapindex>`;
+    const f = conformes({ "/sitemap-index.xml": () => rep(index) });
+    const r = await sonder(f);
+    const appels = (f as unknown as { mock: { calls: unknown[][] } }).mock.calls.map((c) =>
+      String(c[0]),
+    );
+    expect(appels.some((u) => u.includes("autre.example"))).toBe(false);
+    expect(appels.some((u) => u.startsWith("http://"))).toBe(false);
+    expect(r.plans).toMatchObject({ plansLus: 1, plansTotal: 3 });
+    expect(r.statut).toBe("indisponible");
+  });
+});

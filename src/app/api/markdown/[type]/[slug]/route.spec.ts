@@ -29,12 +29,13 @@ vi.mock("@/lib/seo", () => ({
 
 // Aucune DB en test : le mock rend `null` / `[]` pour toutes les lectures, ce
 // qui suffit — les types vérifiés de bout en bout lisent des SSOT fichiers.
+const faqFindFirstMock = vi.hoisted(() => vi.fn(async () => null));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     articleTranslation: { findFirst: async () => null },
     caseStudyTranslation: { findFirst: async () => null },
     helpArticleTranslation: { findFirst: async () => null },
-    fAQ: { findFirst: async () => null, findMany: async () => [] },
+    fAQ: { findFirst: faqFindFirstMock, findMany: async () => [] },
     knowledgeEntry: { findMany: async () => [] },
   },
 }));
@@ -204,6 +205,17 @@ describe("/api/markdown — base de connaissances (V2-18)", () => {
   });
 });
 
+describe("/api/markdown — panne de base (KB)", () => {
+  it("lecteur qui lève → 503 non caché avec Retry-After (jamais 404)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchPublicKbBySlugMock.mockRejectedValueOnce(new Error("base injoignable"));
+    const res = await fetchMarkdown("connaissances", "fiche-kb-test");
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Retry-After")).toBe("120");
+  });
+});
+
 describe("/api/markdown — en-têtes anti-indexation (tous types)", () => {
   it("envoie Link canonical vers la page HTML et X-Robots-Tag noindex", async () => {
     const cas: Array<[string, string]> = [
@@ -235,5 +247,27 @@ describe("/api/markdown — les types inconnus restent en 404", () => {
     const res = await fetchMarkdown("recettes-de-cuisine", "quiche");
     expect(res.status).toBe(404);
     expect(await res.text()).toMatch(/Unknown content type/);
+  });
+});
+
+describe("/api/markdown — panne de base (FAQ, lecture de la date)", () => {
+  it("fiche éditoriale présente mais lecture de la date en panne → 503 non caché, jamais une 200 à date inventée", async () => {
+    const erreurs = vi.spyOn(console, "error").mockImplementation(() => {});
+    faqFindFirstMock.mockRejectedValueOnce(new Error("base injoignable"));
+    const readers = await import("@/lib/knowledge/readers");
+    vi.spyOn(readers, "getFaqBySlug").mockResolvedValueOnce({
+      slug: "faq-test",
+      questionFr: "Question ?",
+      answerFr: "Réponse.",
+    } as never);
+    const slug = "faq-test";
+    const res = await fetchMarkdown("faq", slug);
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    // Même erreur typée que les autres lectures publiques (readers.getFaqBySlug).
+    const { LectureBaseIndisponibleError } = await import("@/lib/knowledge/lecture-indisponible");
+    expect(
+      erreurs.mock.calls.some((c) => c.some((a) => a instanceof LectureBaseIndisponibleError)),
+    ).toBe(true);
   });
 });
