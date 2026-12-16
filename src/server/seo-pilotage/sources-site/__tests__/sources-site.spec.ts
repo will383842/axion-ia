@@ -100,11 +100,10 @@ describe("Sentry", () => {
     );
     expect(r.statut).toBe("indisponible");
   });
-  it("seul SENTRY_AUTH_TOKEN (jeton de build) → indisponible, sans appel", async () => {
-    const appel = vi.fn();
-    const r = await lireSentry(new Set(), { SENTRY_AUTH_TOKEN: "t", SENTRY_ORG_SLUG: "o" }, appel);
-    expect(r).toEqual({ statut: "indisponible", raison: "sentry_non_configure" });
-    expect(appel).not.toHaveBeenCalled();
+  it("seul SENTRY_AUTH_TOKEN (repli) → utilisé tant que SENTRY_READ_TOKEN manque", async () => {
+    const appel = vi.fn(async () => reponse({}, false));
+    await lireSentry(new Set(), { SENTRY_AUTH_TOKEN: "t", SENTRY_ORG_SLUG: "o" }, appel);
+    expect(appel).toHaveBeenCalledTimes(2);
   });
   it("organisation absente → indisponible, sans valeur par défaut ni appel", async () => {
     const appel = vi.fn();

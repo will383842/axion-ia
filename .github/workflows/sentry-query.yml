@@ -55,11 +55,11 @@ jobs:
     steps:
       - name: Validate secrets
         env:
-          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG_SLUG }}
         run: |
           if [ -z "${SENTRY_READ_TOKEN:-}" ]; then
-            echo "::error::Missing SENTRY_READ_TOKEN secret (jeton de lecture, distinct du jeton de build)."
+            echo "::error::Missing SENTRY_READ_TOKEN secret (ni repli SENTRY_AUTH_TOKEN)."
             exit 1
           fi
           if [ -z "${SENTRY_ORG:-}" ]; then
@@ -70,7 +70,7 @@ jobs:
 
       - name: Sentry query
         env:
-          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN }}
+          SENTRY_READ_TOKEN: ${{ secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG_SLUG }}
           ACTION: ${{ inputs.action }}
           ISSUE_ID: ${{ inputs.issue_id }}

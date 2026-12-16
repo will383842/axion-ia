@@ -199,6 +199,10 @@ ENV BUILD_TIME=${BUILD_TIME}
 # (assertion prod SHA === HEAD main au smoke 30+ routes).
 ARG BUILD_SHA
 ENV BUILD_SHA=${BUILD_SHA:-dev}
+# P-obs-5 — identifiants publics d'organisation/projet Sentry (pas des secrets),
+# lus par next.config.ts. Passés en build-args, uniquement au RUN pnpm build.
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
 # Sprint recovery 2026-05-16 build #5 : cache mount .next/cache retiré
 # pour limiter le peak disque GH Actions. Coût : +2-3 min sur builds
 # successifs (webpack rebuild from scratch), gain : ~10-15 GB de peak
@@ -226,6 +230,8 @@ RUN --mount=type=secret,id=server_actions_key \
     NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(cat /run/secrets/server_actions_key 2>/dev/null || true)" \
     SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token 2>/dev/null || true)" \
     SENTRY_RELEASE="${BUILD_SHA:-dev}" \
+    SENTRY_ORG="${SENTRY_ORG:-}" \
+    SENTRY_PROJECT="${SENTRY_PROJECT:-}" \
     pnpm build
 
 # -----------------------------------------------------------------------------
@@ -264,11 +270,6 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
-
-# P-obs-5 — release Sentry = SHA déployé. Une variable Coolify (RUN) prime.
-# BUILD_SHA est redéclaré ici : un ARG ne traverse pas les étages.
-ARG BUILD_SHA
-ENV SENTRY_RELEASE=${BUILD_SHA}
 
 # ── Qualiopi — divulgation publique + affirmation de la certification ────────
 # Décision Will 2026-08-10 : ces deux drapeaux sont pilotés DEPUIS LE DÉPÔT
@@ -353,6 +354,13 @@ RUN mkdir -p /var/data/guides-reseau && chown nextjs:nodejs /var/data/guides-res
 # nommé commun à l'app et au worker (tous deux uid 1001) reprend ce propriétaire à sa
 # première création ; sans ce chown, l'écriture échouerait en EACCES.
 RUN mkdir -p /var/data/image-bank && chown nextjs:nodejs /var/data/image-bank
+
+# P-obs-5 — release Sentry = SHA déployé. Une variable Coolify (RUN) prime.
+# BUILD_SHA est redéclaré ici : un ARG ne traverse pas les étages. Placé après
+# les COPY --from=builder pour que le SHA, qui change à chaque commit, n'invalide
+# pas le cache des couches précédentes.
+ARG BUILD_SHA
+ENV SENTRY_RELEASE=${BUILD_SHA}
 
 USER nextjs
 

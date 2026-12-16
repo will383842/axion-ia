@@ -1,7 +1,7 @@
 /**
  * Erreurs par chemin public sur 7 jours (lot 31) — API Discover de Sentry, lecture SEULE.
- * Jeton : `SENTRY_READ_TOKEN` seul (lecture ; jamais de repli sur `SENTRY_AUTH_TOKEN`, jeton de
- * build) ; organisation : `SENTRY_ORG_SLUG`, sans valeur par défaut (absente = indisponible) ; hôte : `SENTRY_API_URL` (défaut `https://sentry.io`).
+ * Jeton : `SENTRY_READ_TOKEN`, avec repli sur `SENTRY_AUTH_TOKEN` tant que le jeton de lecture
+ * n'existe pas ; organisation : `SENTRY_ORG_SLUG`, sans valeur par défaut (absente = indisponible) ; hôte : `SENTRY_API_URL` (défaut `https://sentry.io`).
  * Absent, refusé ou injoignable : « indisponible », jamais zéro. Ni jeton ni URL complète ni requête
  * n'en sortent : seuls des chemins (sans paramètres) et des nombres.
  * « Serveur » = événement sans navigateur ; « client » = événement avec navigateur.
@@ -59,7 +59,7 @@ export async function lireSentry(
   env: Env = process.env,
   appel: Fetcheur = (u, i) => fetch(u, i),
 ): Promise<ResultatSentry> {
-  const jeton = env["SENTRY_READ_TOKEN"]?.trim();
+  const jeton = (env["SENTRY_READ_TOKEN"] || env["SENTRY_AUTH_TOKEN"])?.trim();
   if (!jeton) return { statut: "indisponible", raison: "sentry_non_configure" };
   const orgBrute = env["SENTRY_ORG_SLUG"]?.trim();
   if (!orgBrute) return { statut: "indisponible", raison: "organisation_non_configuree" };

@@ -3,7 +3,7 @@
 // Agrège dans une seule vue les alertes provenant de :
 //  - UptimeRobot (monitors DOWN ou en degraded)
 //  - Coolify (deployments en failed récents)
-//  - Sentry (issues unresolved récents — si SENTRY_AUTH_TOKEN configuré)
+//  - Sentry (issues unresolved récents — si SENTRY_READ_TOKEN ou SENTRY_AUTH_TOKEN configuré)
 //
 // Évite à Will d'avoir à checker chaque outil séparément. Email Sentry
 // reste actif pour notif push, cette page = vue agrégée pull.
@@ -152,14 +152,14 @@ async function fetchSentryAlerts(): Promise<{
   configured: boolean;
   err: string | null;
 }> {
-  const token = process.env["SENTRY_AUTH_TOKEN"];
+  const token = process.env["SENTRY_READ_TOKEN"] || process.env["SENTRY_AUTH_TOKEN"];
   const orgSlug = process.env["SENTRY_ORG_SLUG"] ?? "axion-ia-prod";
   const projectSlug = process.env["SENTRY_PROJECT_SLUG"] ?? "axion-ia";
   if (!token) {
     return {
       alerts: [],
       configured: false,
-      err: "SENTRY_AUTH_TOKEN manquant — créer un Internal Integration sur sentry.io (Settings → Custom Integrations → Create New Integration → Permissions: Project:Read, Issue:Read)",
+      err: "SENTRY_READ_TOKEN (ou SENTRY_AUTH_TOKEN) manquant — créer un Internal Integration sur sentry.io (Settings → Custom Integrations → Create New Integration → Permissions: Project:Read, Issue:Read)",
     };
   }
   try {

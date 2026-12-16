@@ -1431,8 +1431,9 @@ const sentryBuildOptions = {
   // surface d'attaque sans monitoring tunnelé en place.
   // tunnelRoute: "/monitoring",
   hideSourceMaps: true,
-  // P-obs-5 : les .map sont supprimés une fois envoyés (rien de lisible ne reste
-  // dans l'image publique). Sans jeton, rien n'est envoyé ni supprimé.
+  // P-obs-5 : les .map clients sont supprimés de l'image publique même sans jeton
+  // (hideSourceMaps) ; `deleteSourcemapsAfterUpload` supprime en plus ceux qui
+  // viennent d'être envoyés. Sans jeton, rien n'est envoyé à Sentry.
   sourcemaps: { deleteSourcemapsAfterUpload: true },
   widenClientFileUpload: true,
   reactComponentAnnotation: { enabled: false },
