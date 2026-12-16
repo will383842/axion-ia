@@ -44,3 +44,17 @@ describe("dates honnêtes des articles", () => {
     expect(src).toMatch(/articleTranslation\.findFirst/);
   });
 });
+
+describe("dates honnêtes : sitemaps blog et actus evergreen", () => {
+  it("sitemap.ts : lastmod blog lit la traduction", () => {
+    const src = lire("src/app/sitemap.ts");
+    expect(src).toMatch(/updatedAt: t\.updatedAt/);
+    expect(src).not.toMatch(/updatedAt: r\.updatedAt/);
+  });
+
+  it("sitemap-news-evergreen : lastmod lit la traduction", () => {
+    const src = lire("src/app/sitemap-news-evergreen.xml/route.ts");
+    expect(src).toMatch(/t\.updatedAt/);
+    expect(src).not.toMatch(/row\.updatedAt/);
+  });
+});

@@ -1069,11 +1069,15 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
       where: { status: "published", ...WHERE_ARTICLE_DANS_LE_PLAN_BLOG },
       select: {
         publishedAt: true,
-        updatedAt: true,
         // `templateVariant` requis pour router les guides vers `/guides/:slug`
         // (fix 2026-07-06, cf. `resolveArticleRoute` — SSOT du redirect canonique).
         templateVariant: true,
-        translations: { where: { locale: "fr" }, take: 1, select: { slug: true } },
+        translations: {
+          where: { locale: "fr" },
+          take: 1,
+          // Date honnête : celle du texte (traduction), la même que la page et son JSON-LD.
+          select: { slug: true, updatedAt: true },
+        },
       },
       take: BLOG_SITEMAP_MAX_URLS,
     });
@@ -1087,7 +1091,7 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
         if (!isRoutableArticleSlug(t.slug)) return null;
         return {
           slug: t.slug,
-          updatedAt: r.updatedAt,
+          updatedAt: t.updatedAt,
           publishedAt: r.publishedAt,
           templateVariant: r.templateVariant,
         };
