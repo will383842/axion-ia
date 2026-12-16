@@ -36,6 +36,7 @@ import {
 } from "@/server/content-gen/plan-365/publication-auto";
 import { doubleConditionArticleVerifiee } from "@/server/content-gen/quality/double-condition-article";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
+import { appliquerFaitsAvantPublication } from "@/server/content-gen/quality/faits-avant-publication-io";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
@@ -87,9 +88,6 @@ import {
   resumerViolations,
 } from "@/server/content-gen/quality/barrieres-publication";
 import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
-// Refonte templates 2026-06-22 — images Unsplash intercalées dans le corps
-// (best-effort, doctrine « Unsplash uniquement », attribution CGU §6).
-import { injectBodyImages } from "@/server/content-gen/images/inject-body-images";
 // Refonte 2026-06-22 — liens internes profonds article->article (best-effort).
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
@@ -764,6 +762,22 @@ async function executePublishPipeline(
     typeof output.metaDescription === "string" ? output.metaDescription : "",
     160,
   );
+  // Faits AVANT mise en ligne (audit G7, M6, M10) : lien hors catalogue, reprise de la source RSS,
+  // chiffre sans source. Module à part ; remplace `output.bodyHtml` si des phrases sont retirées.
+  if (
+    !existingArticle &&
+    !review.reviewedBy &&
+    (await appliquerFaitsAvantPublication({
+      cgJobId: cgJob.id,
+      reviewQueueId,
+      contentType: cgJob.contentType,
+      output,
+      inputPayload: cgJob.inputPayload,
+      reviewNotes: review.reviewNotes,
+    }))
+  ) {
+    return;
+  }
   const bodyHtml = typeof output.bodyHtml === "string" ? output.bodyHtml : "";
   const bodyText = typeof output.bodyText === "string" ? output.bodyText : "";
 
@@ -1485,17 +1499,10 @@ async function executePublishPipeline(
         .slice(0, 8)
     : [];
 
-  // Refonte templates 2026-06-22 — images Unsplash intercalées dans le corps.
-  // Calculé HORS transaction (appel réseau) et APRÈS lecture de `bodyHtml`
-  // d'origine : la détection de citations/liens (plus bas) tourne sur `bodyHtml`
-  // brut, donc les liens d'attribution Unsplash ne sont jamais comptés comme
-  // citations. Best-effort : `bodyHtml` inchangé si Unsplash indisponible.
-  const bodyHtmlWithImages = await injectBodyImages(bodyHtml, {
-    jobId: cgJob.id,
-    contentType: cgJob.contentType,
-    topicHint: primaryKeyword ?? title,
-    ...(heroImageFilePathRaw ? { heroImageUrl: heroImageFilePathRaw } : {}),
-  });
+  // Charte v3.4 (15/12/2026) : fin des photos Unsplash, plus aucune photo dans le corps des
+  // nouveaux articles (l'illustration de rubrique est posée en en-tête par la page). Le corps
+  // part tel quel ; `injectBodyImages` n'est plus appelé.
+  const bodyHtmlWithImages = bodyHtml;
   // Liens internes profonds vers d'autres articles tier-1 (maillage thématique),
   // après les images. Best-effort, sur la même chaîne persistée. Internal links
   // → n'affecte pas la détection de citations (qui tourne sur `bodyHtml` brut).

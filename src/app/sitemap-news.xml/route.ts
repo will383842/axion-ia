@@ -176,7 +176,7 @@ export async function GET(): Promise<Response> {
     <loc>${entry.loc}</loc>
     <news:news>
       <news:publication>
-        <news:name>Axion-IA</news:name>
+        <news:name>Axion-IA.com</news:name>
         <news:language>fr</news:language>
       </news:publication>
       <news:publication_date>${entry.pubDate}</news:publication_date>

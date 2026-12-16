@@ -25,10 +25,10 @@ export function construireCourrielAlertes(
   const urgentes = alertes.filter((a) => a.niveau !== "info").length;
   const subject =
     urgentes > 0
-      ? `🚨 Alerte SEO Axion-IA — ${urgentes} problème${urgentes > 1 ? "s" : ""} à regarder`
-      : `ℹ️ Information SEO Axion-IA — ${n} point${n > 1 ? "s" : ""} à lire`;
+      ? `Alerte SEO Axion-IA.com — ${urgentes} problème${urgentes > 1 ? "s" : ""} à regarder`
+      : `Information SEO Axion-IA.com — ${n} point${n > 1 ? "s" : ""} à lire`;
   const text = [
-    "Alerte du pilotage SEO",
+    "Alerte du pilotage SEO Axion-IA.com",
     "",
     ...alertes.flatMap((a, i) => [
       `${i + 1}. ${a.niveau === "info" ? "(Information) " : ""}${a.titre}`,
@@ -41,7 +41,7 @@ export function construireCourrielAlertes(
   const html = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"></head>
 <body style="font-family:sans-serif;color:#333;max-width:600px;margin:0 auto;padding:20px">
-  <h2 style="color:#c24a1b">🚨 Alerte du pilotage SEO</h2>
+  <h2 style="color:#c24a1b">Alerte du pilotage SEO</h2>
   ${alertes
     .map(
       (a) =>
@@ -49,7 +49,7 @@ export function construireCourrielAlertes(
     )
     .join("")}
   <p><a href="${echapper(lienConsole)}" style="color:#1a4dd9">Ouvrir la console du pilotage</a></p>
-  <p style="margin-top:30px;font-size:12px;color:#999">Alerte automatique du pilotage SEO — axion-ia.com. ${dureeRepetition(alertes)}</p>
+  <p style="margin-top:30px;font-size:12px;color:#999">Alerte automatique du pilotage SEO — Axion-IA.com. ${dureeRepetition(alertes)}</p>
 </body></html>`;
   return { subject, html, text };
 }

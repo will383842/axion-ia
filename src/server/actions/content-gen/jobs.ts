@@ -324,7 +324,7 @@ export async function retryJob(id: string): Promise<void> {
     }
     // Le module partagé ne passe la DB à `queued` qu'APRÈS la vérification d'un
     // job en vol : aucune fenêtre d'état incohérent.
-    const enfile = await requeueContentGenJob(queue, dbJob);
+    const enfile = await requeueContentGenJob(queue, dbJob, { effacerBrouillon: true });
     if (!enfile) {
       throw new Error(
         "job_deja_en_vol : un job BullMQ actif porte déjà cette clé — rien n'a été modifié.",
@@ -463,7 +463,7 @@ export async function retryAllFailed(): Promise<number> {
       try {
         // Fix 2026-07-17 (conservé) — isolation par job : une exception au job k
         // ne doit pas empêcher k+1..N d'être repris.
-        const enfile = await requeueContentGenJob(queue, f);
+        const enfile = await requeueContentGenJob(queue, f, { effacerBrouillon: true });
         if (enfile) enqueued++;
         else skippedInFlight.push(f.id);
       } catch (e) {

@@ -47,6 +47,7 @@ import { isAutoRetryable, isTopicStillFresh } from "./failure-classifier";
 import { PREFIXE_CLE_PLAN_365 } from "../plan-365/plan-365";
 import { idTacheRelecture, replierEnRelectureHumaine } from "../chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
+import { effacerBrouillon } from "../queue/effacer-brouillon";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
@@ -244,6 +245,11 @@ export async function requeueContentGenJob(
     readonly inputPayload: unknown;
     readonly retryCount: number;
   },
+  /**
+   * `effacerBrouillon` : rejeu VOLONTAIRE depuis la console (texte neuf voulu). Faux par défaut :
+   * toute reprise automatique garde le brouillon déjà payé.
+   */
+  options: { readonly effacerBrouillon?: boolean } = {},
 ): Promise<boolean> {
   // Un brouillon d'essai (script essai-blog-claude-brouillon) ne se rejoue JAMAIS : le worker
   // le régénérerait via OpenAI puis le publierait seul. Point commun de tous les rejeux.
@@ -257,6 +263,9 @@ export async function requeueContentGenJob(
   if (action === "remove-then-enqueue" && existing) {
     await existing.remove();
   }
+
+  // Après la garde « en vol » (rien n'est touché si le job tourne), avant le statut `queued`.
+  if (options.effacerBrouillon === true) await effacerBrouillon(prisma, job.id);
 
   // Le statut DB passe à `queued` AVANT le `add` : si le `add` échoue, le job
   // reste visible comme en attente et le tick suivant le reprendra (plutôt qu'un

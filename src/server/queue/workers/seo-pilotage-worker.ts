@@ -192,6 +192,50 @@ async function tacheBattementWorker(): Promise<IssueJob> {
   return { issue: "fait", tache: "battement" };
 }
 
+/**
+ * R22 : compteur hebdomadaire équipe/apporteurs (nombres seulement), sous SEO_EMPREINTES_ENABLED.
+ * Lancé AVANT le contrôle des images : il ne dépend ni de `CONTROLE_IMAGES_ENABLED` ni de son échec,
+ * et une panne ici ne fait pas échouer le reste.
+ */
+export async function lancerCompteurEquipe(
+  prisma: Parameters<
+    typeof import("@/server/seo-pilotage/empreintes").tacheCompteurEquipe
+  >[0]["prisma"],
+): Promise<void> {
+  try {
+    const { tacheCompteurEquipe } = await import("@/server/seo-pilotage/empreintes");
+    const c = await tacheCompteurEquipe({
+      prisma,
+      // Lecture directe : une base illisible LÈVE ici (le plan, lui, n'affiche alors que le fondateur).
+      lireFiches: async () => {
+        const [{ listPublishedMembers }, { membresIndexablesEquipe }] = await Promise.all([
+          import("@/lib/equipe/collaborateurs"),
+          import("@/lib/equipe/hub"),
+        ]);
+        return membresIndexablesEquipe(await listPublishedMembers()).map((m) => ({
+          slug: m.slug,
+          category: m.category,
+        }));
+      },
+    });
+    if (c.issue === "saute") {
+      console.log(`[seo-pilotage-worker] compteur-equipe sauté : ${c.motif}`);
+    } else if (c.issue === "illisible") {
+      console.error(
+        `[seo-pilotage-worker] compteur-equipe NON LU : ${c.motif} (relevé précédent conservé)`,
+      );
+    } else {
+      console.log(
+        `[seo-pilotage-worker] compteur-equipe : ${c.compteur.equipe.pages} page(s) équipe, ${c.compteur.apporteurs.pages} page(s) apporteurs`,
+      );
+    }
+  } catch (e) {
+    console.error(
+      `[seo-pilotage-worker] compteur-equipe en échec : ${e instanceof Error ? e.name : "erreur"}`,
+    );
+  }
+}
+
 export async function runSeoPilotageJob(
   job: Pick<Job<SeoPilotageJobData>, "data">,
   panelGeo?: TachePanelGeoInjectee,
@@ -616,6 +660,7 @@ export async function runSeoPilotageJob(
       return { issue: "fait", tache };
     }
     if (tache === "controle-images") {
+      await lancerCompteurEquipe(prisma);
       const { tacheControleImages } = await import("@/server/seo-pilotage/images/tache");
       const b = await tacheControleImages({ prisma });
       if (b.issue === "saute") {
