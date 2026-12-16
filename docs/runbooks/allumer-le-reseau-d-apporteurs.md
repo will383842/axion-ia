@@ -15,20 +15,21 @@ lue par les deux se pose sur les deux.
 
 ## Variables
 
-| Variable                                            | Conteneur                        | Rôle                                                                                                                               |
-| --------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `APPORTEURS_VALIDATION_RDV`                         | app **et** worker                | Validation d'une entreprise par rendez-vous (règle du contrat 2.8).                                                                |
-| `APPORTEURS_EMAIL_REFUS`                            | app (après le worker)            | E-mail à l'apporteur quand une entreprise est écartée (`refus-annonce.ts`).                                                        |
-| `APPORTEUR_MES_COMMISSIONS_ENABLED`                 | app                              | Page « Mes commissions » et téléchargement des factures.                                                                           |
-| `APPORTEUR_CHALLENGES_CONSOLE_ENABLED`              | app                              | Challenges : écrans de la console.                                                                                                 |
-| `APPORTEUR_CHALLENGES_ESPACE_ENABLED`               | app                              | Challenges visibles dans l'espace. ⛔ Ne pas allumer tant qu'aucun chemin ne verse la prime (point 4 de #2464).                    |
-| `APPORTEUR_CHALLENGES_ANNONCE_ENABLED`              | app **et** worker                | Annonce d'un challenge par e-mail (une seule fois par personne). Éteint par défaut.                                                |
-| `APPORTEUR_CHALLENGES_PRIMES_ENABLED`               | app **et** worker                | Constat des primes de challenge (étape « constat-primes » du worker). Éteint par défaut.                                           |
-| `APPORTEUR_CHANGEMENT_IBAN_ENABLED`                 | app (après #2453)                | Changement de RIB par l'apporteur. Voir `apporteurs-changement-iban-retour-arriere.md`.                                            |
-| `RESERVATION_DIRECTE_ACTIVE`                        | app                              | Formulaire de réservation directe et liens de rendez-vous.                                                                         |
-| `PII_ENCRYPTION_KEY`                                | app **et** worker, **identique** | Chiffre IBAN et pièces. Une valeur différente rend les données illisibles d'un côté.                                               |
-| `CALENDLY_APPORTEUR_URL`, `CALENDLY_API_TOKEN`      | app **et** worker                | Lien et lecture des rendez-vous. Lien absent = passage suspendu (dit au journal).                                                  |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID_APPORTEURS` | app **et** worker                | Alertes Telegram (facultatives). Sur le worker : alertes de surveillance (passage absent). Sans elles, seul l'e-mail interne part. |
+| Variable                                            | Conteneur                        | Rôle                                                                                                                                                                     |
+| --------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `APPORTEURS_VALIDATION_RDV`                         | app **et** worker                | Validation d'une entreprise par rendez-vous (règle du contrat 2.8).                                                                                                      |
+| `APPORTEURS_EMAIL_REFUS`                            | app (après le worker)            | E-mail à l'apporteur quand une entreprise est écartée (`refus-annonce.ts`).                                                                                              |
+| `APPORTEURS_DECLARATION_EMAILS_ENABLED`             | site ET worker (après le worker) | E-mails de réservation à l'apporteur : accusé de déclaration, point des 10 jours, fin de réservation (`emails-reservation.ts`). Éteint par défaut, valeur exacte `true`. |
+| `APPORTEUR_MES_COMMISSIONS_ENABLED`                 | app                              | Page « Mes commissions » et téléchargement des factures.                                                                                                                 |
+| `APPORTEUR_CHALLENGES_CONSOLE_ENABLED`              | app                              | Challenges : écrans de la console.                                                                                                                                       |
+| `APPORTEUR_CHALLENGES_ESPACE_ENABLED`               | app                              | Challenges visibles dans l'espace. ⛔ Ne pas allumer tant qu'aucun chemin ne verse la prime (point 4 de #2464).                                                          |
+| `APPORTEUR_CHALLENGES_ANNONCE_ENABLED`              | app **et** worker                | Annonce d'un challenge par e-mail (une seule fois par personne). Éteint par défaut.                                                                                      |
+| `APPORTEUR_CHALLENGES_PRIMES_ENABLED`               | app **et** worker                | Constat des primes de challenge (étape « constat-primes » du worker). Éteint par défaut.                                                                                 |
+| `APPORTEUR_CHANGEMENT_IBAN_ENABLED`                 | app (après #2453)                | Changement de RIB par l'apporteur. Voir `apporteurs-changement-iban-retour-arriere.md`.                                                                                  |
+| `RESERVATION_DIRECTE_ACTIVE`                        | app                              | Formulaire de réservation directe et liens de rendez-vous.                                                                                                               |
+| `PII_ENCRYPTION_KEY`                                | app **et** worker, **identique** | Chiffre IBAN et pièces. Une valeur différente rend les données illisibles d'un côté.                                                                                     |
+| `CALENDLY_APPORTEUR_URL`, `CALENDLY_API_TOKEN`      | app **et** worker                | Lien et lecture des rendez-vous. Lien absent = passage suspendu (dit au journal).                                                                                        |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID_APPORTEURS` | app **et** worker                | Alertes Telegram (facultatives). Sur le worker : alertes de surveillance (passage absent). Sans elles, seul l'e-mail interne part.                                       |
 
 L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRESENTATIONS` (app seulement, facultative).
 
@@ -65,3 +66,33 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
 - Un apporteur « à vérifier » depuis plus de 2 jours ouvrés déclenche une alerte interne.
 - Limite : un worker entièrement arrêté ne peut pas s'alerter lui-même ; la supervision
   Coolify reste nécessaire.
+
+## Paiements Telegram
+
+Le salon Telegram « paiements apporteurs » annonce chaque autofacture à virer (prénom + initiale, montant, numéro, date limite : jamais d'IBAN ni de nom complet) et porte le bouton « Payé ». Le bouton n'envoie aucun argent : il enregistre « Virement fait » (`marquerVerse`) après un virement fait à la main. La console affiche alors la pastille « Payé via Telegram » sur la ligne de l'autofacture (page Commissions).
+
+**Variables** (noms seulement ; les valeurs se posent dans Coolify, site, runtime) :
+
+| Variable                                     | Rôle                                                                                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS`      | identifiant du salon (voir ci-dessous : il change quand le groupe devient supergroupe) |
+| `APPORTEUR_PAIEMENT_TELEGRAM_ENABLED`        | annonces et rappels                                                                    |
+| `APPORTEUR_PAIEMENT_TELEGRAM_BOUTON_ENABLED` | webhook : le bouton « Payé » répond                                                    |
+| `APPORTEUR_PAIEMENT_TELEGRAM_ADMINS`         | liste blanche `idTelegram:uuidAdmin`, séparés par des virgules                         |
+| `TELEGRAM_PAIEMENTS_BOT_TOKEN`               | jeton du bot dédié aux paiements                                                       |
+| `TELEGRAM_PAIEMENTS_WEBHOOK_SECRET`          | secret du webhook (en-tête `X-Telegram-Bot-Api-Secret-Token`) ; absent ou faux → 401   |
+
+Absent = éteint pour chaque interrupteur : seule la valeur exacte `true` allume.
+
+**Webhook.** Dans le terminal Coolify du conteneur du site :
+
+```bash
+node scripts/telegram-paiements-webhook.ts            # pose le webhook
+node scripts/telegram-paiements-webhook.ts --info     # état du webhook
+node scripts/telegram-paiements-webhook.ts --retirer  # retire le webhook
+node scripts/telegram-paiements-webhook.ts --purger   # s'ajoute à la pose du webhook ou à --retirer ; jette aussi les mises à jour en attente ; employé seul il repose le webhook
+```
+
+**Supergroupe.** Quand le bot est promu administrateur du groupe, Telegram convertit le groupe en supergroupe et son identifiant change : relever le nouvel identifiant, mettre à jour `TELEGRAM_CHAT_ID_PAIEMENTS_APPORTEURS`, redémarrer, puis vérifier avec `--info`. Tant que l'identifiant est ancien, le webhook ignore le salon.
+
+**Outil de test 1 €** : `APPORTEUR_COMMISSION_TEST_ENABLED` (valeur exacte `true`). Il est posé à la main dans Coolify (site, runtime) et n'est PAS dans `coolify-drapeau.yml`. Il crée UNE commission de 1,00 € HT (1,20 € TTC si l'apporteur facture la TVA) par apporteur signé, pour essayer le circuit complet ; réservé au super administrateur. Éteindre (retirer la variable) après l'essai.

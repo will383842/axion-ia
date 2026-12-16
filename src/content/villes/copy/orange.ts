@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ORANGE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Orange (84), en Vaucluse. Ville du théâtre antique romain classé UNESCO, des Chorégies et de l'arc de triomphe, Orange est aussi un carrefour logistique entre A7 et A9. Tourisme patrimonial, commerce, agriculture et transport y nourrissent un tissu de petites entreprises que nous outillons d'une IA concrète.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Orange (84), en Vaucluse. Ville du théâtre antique romain classé UNESCO, des Chorégies et de l'arc de triomphe, Orange est aussi un carrefour logistique entre A7 et A9. Tourisme patrimonial, commerce, agriculture et transport y nourrissent un tissu de petites entreprises que nous outillons d'une IA concrète.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Orange (84), en Vaucluse. Ville du théâtre antique romain classé UNESCO, des Chorégies et de l'arc de triomphe, Orange est aussi un carrefour logistique entre A7 et A9. Tourisme patrimonial, commerce, agriculture et transport y nourrissent un tissu de petites entreprises que nous outillons d'une IA concrète.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Orange (84), en Vaucluse. Ville du théâtre antique romain classé UNESCO, des Chorégies et de l'arc de triomphe, Orange est aussi un carrefour logistique entre A7 et A9. Tourisme patrimonial, commerce, agriculture et transport y nourrissent un tissu de petites entreprises que nous outillons d'une IA concrète.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orange (84), en Vaucluse. Nous accompagnons en priorité les TPE puis les PME : acteurs du tourisme patrimonial autour du théâtre antique et des Chorégies, commerces, transporteurs et logisticiens du carrefour A7-A9, agriculteurs et artisans. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orange (84), en Vaucluse. Nous accompagnons en priorité les TPE puis les PME : acteurs du tourisme patrimonial autour du théâtre antique et des Chorégies, commerces, transporteurs et logisticiens du carrefour A7-A9, agriculteurs et artisans. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orange (84), en Vaucluse. Nous accompagnons en priorité les TPE puis les PME : acteurs du tourisme patrimonial autour du théâtre antique et des Chorégies, commerces, transporteurs et logisticiens du carrefour A7-A9, agriculteurs et artisans. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orange (84), en Vaucluse. Nous accompagnons en priorité les TPE puis les PME : acteurs du tourisme patrimonial autour du théâtre antique et des Chorégies, commerces, transporteurs et logisticiens du carrefour A7-A9, agriculteurs et artisans. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   seoHook: "tourisme romain & logistique",
   ecosystemFr:
     "Orange, en Vaucluse, vit au rythme de son patrimoine romain : le théâtre antique classé à l'UNESCO et l'arc de triomphe attirent un tourisme culturel amplifié l'été par le festival lyrique des Chorégies. Cette économie touristique côtoie un commerce de proximité actif, une agriculture provençale productive et, surtout, une forte fonction logistique au carrefour des autoroutes A7 et A9. Ce tissu de TPE et PME est un terrain idéal pour des automatisations IA pragmatiques.",
@@ -229,8 +229,8 @@ export const ORANGE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Orange ?",
-      a: "Oui, Axion-IA intervient à Orange et dans tout le Haut-Vaucluse (Caderousse, Sérignan-du-Comtat, Piolenc, Courthézon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Orange ?",
+      a: "Oui, Axion-IA.com intervient à Orange et dans tout le Haut-Vaucluse (Caderousse, Sérignan-du-Comtat, Piolenc, Courthézon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Orange ?",
@@ -245,7 +245,7 @@ export const ORANGE_COPY: VilleCopy = {
       a: "Oui. Pour les transporteurs et logisticiens installés au carrefour A7-A9, nous automatisons gestion de tournées, suivi des stocks, devis et relances avec des outils IA fiables.",
     },
     {
-      q: "Axion-IA se déplace-t-il dans les communes autour d'Orange ?",
+      q: "Axion-IA.com se déplace-t-il dans les communes autour d'Orange ?",
       a: "Oui, nous intervenons aussi à Caderousse, Sérignan-du-Comtat, Piolenc et Courthézon, sur l'ensemble du bassin du Haut-Vaucluse.",
     },
     {

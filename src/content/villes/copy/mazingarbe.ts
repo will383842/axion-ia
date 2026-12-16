@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAZINGARBE_COPY: VilleCopy = {
   pitchFr:
-    "Mazingarbe (62), commune du bassin minier du Pas-de-Calais au passé chimique reconverti, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du bassin minier.",
+    "Mazingarbe (62), commune du bassin minier du Pas-de-Calais au passé chimique reconverti, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du bassin minier.",
   pitchEn:
-    "Mazingarbe (62), commune du bassin minier du Pas-de-Calais au passé chimique reconverti, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA répond aux besoins des activités professionnelles présentes du bassin minier.",
+    "Mazingarbe (62), commune du bassin minier du Pas-de-Calais au passé chimique reconverti, accueille TPE artisanales, commerces, PME de services et professions libérales. Axion-IA.com répond aux besoins des activités professionnelles présentes du bassin minier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazingarbe (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthuno-lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazingarbe (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthuno-lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazingarbe (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthuno-lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mazingarbe (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier béthuno-lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Mazingarbe est une commune du bassin minier entre Lens et Béthune, avec un passé industriel chimique (ancienne usine de produits chimiques). Économie reconvertie vers le commerce, l'artisanat BTP, les services aux particuliers et les professions libérales.",
@@ -48,12 +48,12 @@ export const MAZINGARBE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mazingarbe ?",
-      a: "Oui, Axion-IA intervient à Mazingarbe et dans le bassin béthuno-lensois (Lens, Béthune, Nœux-les-Mines, Wingles). Déplacements sur site ou sessions en visio.",
+      q: "Axion-IA.com intervient-il à Mazingarbe ?",
+      a: "Oui, Axion-IA.com intervient à Mazingarbe et dans le bassin béthuno-lensois (Lens, Béthune, Nœux-les-Mines, Wingles). Déplacements sur site ou sessions en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Mazingarbe  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans de Mazingarbe ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GEMENOS_COPY: VilleCopy = {
   pitchFr:
-    "Gémenos (13), commune entre Aubagne et la Sainte-Baume, allie patrimoine naturel (parc de Saint-Pons) et dynamisme économique (zone d'activités technologique). Tissu de PME tech, TPE artisans, commerçants et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Gémenos (13), commune entre Aubagne et la Sainte-Baume, allie patrimoine naturel (parc de Saint-Pons) et dynamisme économique (zone d'activités technologique). Tissu de PME tech, TPE artisans, commerçants et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Gémenos (13), commune entre Aubagne et la Sainte-Baume, allie patrimoine naturel (parc de Saint-Pons) et dynamisme économique (zone d'activités technologique). Tissu de PME tech, TPE artisans, commerçants et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Gémenos (13), commune entre Aubagne et la Sainte-Baume, allie patrimoine naturel (parc de Saint-Pons) et dynamisme économique (zone d'activités technologique). Tissu de PME tech, TPE artisans, commerçants et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gémenos (13). Nous accompagnons PME technologiques, TPE artisans, professions libérales, commerçants et entreprises de la zone d'activités gémenoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gémenos (13). Nous accompagnons PME technologiques, TPE artisans, professions libérales, commerçants et entreprises de la zone d'activités gémenoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gémenos (13). Nous accompagnons PME technologiques, TPE artisans, professions libérales, commerçants et entreprises de la zone d'activités gémenoise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gémenos (13). Nous accompagnons PME technologiques, TPE artisans, professions libérales, commerçants et entreprises de la zone d'activités gémenoise. Audit sur place sur mesure.",
   seoHook: "technologiques numérique & artisanat services",
   ecosystemFr:
     "Gémenos accueille une zone d'activités dynamique (technologie, services aux entreprises, logistique) au pied du massif de la Sainte-Baume. Parc de Saint-Pons (abbaye cistercienne, forêt classée). Tissu de PME tech et services, TPE artisans, professions libérales et résidentiel de cadres travaillant à Aubagne ou Marseille.",
@@ -48,8 +48,8 @@ export const GEMENOS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gémenos et dans l'est marseillais ?",
-      a: "Oui, Axion-IA intervient à Gémenos et dans tout l'est marseillais (Aubagne, Cassis, La Bouilladisse, Cuges-les-Pins, Roquevaire). Zone d'activités gémenoise directement desservie.",
+      q: "Axion-IA.com intervient-il à Gémenos et dans l'est marseillais ?",
+      a: "Oui, Axion-IA.com intervient à Gémenos et dans tout l'est marseillais (Aubagne, Cassis, La Bouilladisse, Cuges-les-Pins, Roquevaire). Zone d'activités gémenoise directement desservie.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une PME tech à Gémenos ?",

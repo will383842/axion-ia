@@ -139,4 +139,20 @@ describe("AdminCourbe", () => {
     );
     expect(container.querySelectorAll("svg path")).toHaveLength(2);
   });
+
+  it("repères : une bande par événement, infobulle native, bornes recadrées", () => {
+    const { container } = render(
+      <AdminCourbe
+        titre="Clics"
+        series={[{ nom: "Clics", valeurs: [1, 2, 3, 4] }]}
+        reperes={[
+          { libelle: "Mise à jour A", debut: -5, fin: 1, genre: "google" },
+          { libelle: "Mise en ligne B", debut: 3, genre: "site" },
+          { libelle: "Hors courbe", debut: 9, genre: "site" },
+        ]}
+      />,
+    );
+    const titres = [...container.querySelectorAll("g > title")].map((t) => t.textContent);
+    expect(titres).toEqual(["Mise à jour A", "Mise en ligne B"]);
+  });
 });

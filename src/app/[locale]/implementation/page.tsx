@@ -12,6 +12,7 @@
  * Aucun montant : prix retirés de la metadata, du Service JSON-LD et du HowTo.
  */
 
+import { partageCarte } from "@/lib/images/cartes";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
@@ -69,12 +70,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/implementation",
     title:
       loc === "fr"
-        ? "Automatiser votre entreprise avec l’IA · Axion-IA"
-        : "Custom AI implementation & AI agents · Axion-IA",
+        ? "Automatiser votre entreprise avec l’IA · Axion-IA.com"
+        : "Custom AI implementation & AI agents · Axion-IA.com",
     description:
       loc === "fr"
         ? "Moins de ressaisies, des devis et des relances qui partent à la bonne date. Nous automatisons vos tâches avec l’IA, reliée à vos outils. Sur devis écrit."
         : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours, no subscription.",
+    ...partageCarte("implementation-ia", SITE_URL),
   });
 }
 
@@ -114,8 +116,8 @@ export default async function ImplementationListing({ params }: Props) {
       locale: loc,
       path: "/implementation",
       name: isFr
-        ? "Implémentation IA opérationnelle & agents IA · Axion-IA"
-        : "Operational AI implementation & AI agents · Axion-IA",
+        ? "Implémentation IA opérationnelle & agents IA · Axion-IA.com"
+        : "Operational AI implementation & AI agents · Axion-IA.com",
       description: isFr
         ? "Implémentation IA opérationnelle sur-mesure : agents IA conversationnels, chatbots, automatisation des processus, intégration CRM/ERP, traitement de documents et IA custom. Du code livré, à vous, sans abonnement. Partout en France."
         : "Custom operational AI implementation: conversational AI agents, chatbots, process automation, CRM/ERP integration, document processing and custom AI. Code delivered, yours, no subscription. Across France.",
@@ -125,8 +127,8 @@ export default async function ImplementationListing({ params }: Props) {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: isFr
-        ? "Services d'implémentation IA · Axion-IA"
-        : "AI implementation services · Axion-IA",
+        ? "Services d'implémentation IA · Axion-IA.com"
+        : "AI implementation services · Axion-IA.com",
       itemListElement: IMPLEMENTATION_OFFERS.map((o) => ({
         "@type": "Offer",
         itemOffered: { "@type": "Service", name: isFr ? o.nameFr : o.nameEn },
@@ -137,13 +139,13 @@ export default async function ImplementationListing({ params }: Props) {
   // ItemList JSON-LD — énumère les 8 piliers d'implémentation. Parité AEO avec
   // /audit (qui émet un ItemList des tiers) : permet aux LLMs d'énumérer les
   // offres quand on demande « quels services d'implémentation IA propose
-  // Axion-IA ? ». Dérivé de la même source `IMPLEMENTATION_OFFERS`.
+  // Axion-IA.com ? ». Dérivé de la même source `IMPLEMENTATION_OFFERS`.
   const itemListJsonLd = buildItemListJsonLd({
     locale: loc,
     path: "/implementation",
     name: isFr
-      ? "Piliers de l'implémentation IA · Axion-IA"
-      : "AI implementation pillars · Axion-IA",
+      ? "Piliers de l'implémentation IA · Axion-IA.com"
+      : "AI implementation pillars · Axion-IA.com",
     items: IMPLEMENTATION_OFFERS.map((o, idx) => ({
       position: idx + 1,
       name: isFr ? o.nameFr : o.nameEn,
@@ -159,8 +161,8 @@ export default async function ImplementationListing({ params }: Props) {
       ? "Comment déployer une implémentation IA opérationnelle"
       : "How to deploy an operational AI implementation",
     description: isFr
-      ? "3 étapes pour cadrer, construire et mettre en production une solution IA sur-mesure avec Axion-IA — agents IA, chatbots, automatisations métier, intégrations CRM/ERP."
-      : "3 steps to scope, build and deploy a custom AI solution with Axion-IA — AI agents, chatbots, business automations, CRM/ERP integrations.",
+      ? "3 étapes pour cadrer, construire et mettre en production une solution IA sur-mesure avec Axion-IA.com — agents IA, chatbots, automatisations métier, intégrations CRM/ERP."
+      : "3 steps to scope, build and deploy a custom AI solution with Axion-IA.com — AI agents, chatbots, business automations, CRM/ERP integrations.",
     steps: [
       {
         name: isFr ? "Cadrage du besoin" : "Need scoping",
@@ -201,8 +203,8 @@ export default async function ImplementationListing({ params }: Props) {
     locale: loc,
     path: "/implementation",
     name: isFr
-      ? "Automatiser votre entreprise avec l’IA · Axion-IA"
-      : "Custom AI implementation & AI agents · Axion-IA",
+      ? "Automatiser votre entreprise avec l’IA · Axion-IA.com"
+      : "Custom AI implementation & AI agents · Axion-IA.com",
     description: isFr
       ? "Implémentation IA sur-mesure pour TPE, PME, ETI et grands groupes : agents IA, chatbots, automatisations, intégrations CRM/ERP. Du vrai code, à vous, sans abonnement."
       : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours, no subscription.",

@@ -11,6 +11,11 @@ const h = vi.hoisted(() => ({
   enqueueEmail: vi.fn(),
   sentry: vi.fn(),
   enregistrer: vi.fn(),
+  telegram: vi.fn(),
+}));
+
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
+  alerterDemandeAide: (...a: unknown[]) => h.telegram(...a),
 }));
 
 vi.mock("@/features/apporteurs-reseau/messages-recus", () => ({
@@ -59,6 +64,7 @@ beforeEach(() => {
   h.limite.mockResolvedValue({ allowed: true });
   h.enqueueEmail.mockResolvedValue({ enqueued: true });
   h.enregistrer.mockResolvedValue(true);
+  h.telegram.mockResolvedValue("envoye");
 });
 
 describe("la demande est tracée sur la fiche", () => {
@@ -315,5 +321,24 @@ describe("retours à la ligne", () => {
     const message = "a".repeat(1980) + "\r\n".repeat(20); // 2 020 bruts, 2 000 pour le navigateur
     const r = await demande({ sujet: "autre", message });
     expect(r).toEqual({ ok: true });
+  });
+});
+
+describe("alerte Telegram « Message apporteur »", () => {
+  it("part après l'e-mail, sans le corps du message ni coordonnée", async () => {
+    expect(await demande({ sujet: "contrat", message: MESSAGE })).toEqual({ ok: true });
+    expect(h.telegram).toHaveBeenCalledTimes(1);
+    const arg = h.telegram.mock.calls[0]![0] as Record<string, string>;
+    expect(arg.apporteurId).toBe(ID);
+    expect(arg.lienConsole).toContain(`apporteurs/${ID}`);
+    const tout = JSON.stringify(arg);
+    expect(tout).not.toContain(MESSAGE);
+    expect(tout).not.toContain("claire@exemple.fr");
+  });
+
+  it("un échec ou une exception de Telegram n'empêche pas l'enregistrement", async () => {
+    h.telegram.mockRejectedValue(new Error("boom"));
+    expect(await demande({ sujet: "contrat", message: MESSAGE })).toEqual({ ok: true });
+    expect(h.enregistrer).toHaveBeenCalledTimes(1);
   });
 });

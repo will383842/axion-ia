@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOUAYE_COPY: VilleCopy = {
   pitchFr:
-    "Bouaye (44), commune du sud-ouest de Nantes Métropole en Loire-Atlantique, en bordure du lac de Grand-Lieu, mêle tissu résidentiel, TPE artisanales, commerces de proximité et PME tertiaires. Axion-IA opère sur l'ensemble des activités professionnelles locales du bassin nantais sud-ouest.",
+    "Bouaye (44), commune du sud-ouest de Nantes Métropole en Loire-Atlantique, en bordure du lac de Grand-Lieu, mêle tissu résidentiel, TPE artisanales, commerces de proximité et PME tertiaires. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du bassin nantais sud-ouest.",
   pitchEn:
-    "Bouaye (44), commune du sud-ouest de Nantes Métropole en Loire-Atlantique, en bordure du lac de Grand-Lieu, mêle tissu résidentiel, TPE artisanales, commerces de proximité et PME tertiaires. Axion-IA opère sur l'ensemble des activités professionnelles locales du bassin nantais sud-ouest.",
+    "Bouaye (44), commune du sud-ouest de Nantes Métropole en Loire-Atlantique, en bordure du lac de Grand-Lieu, mêle tissu résidentiel, TPE artisanales, commerces de proximité et PME tertiaires. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du bassin nantais sud-ouest.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bouaye (44). Nous accompagnons les TPE, indépendants, PME tertiaires, commerçants et professions libérales de cette commune résidentielle du sud-ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bouaye (44). Nous accompagnons les TPE, indépendants, PME tertiaires, commerçants et professions libérales de cette commune résidentielle du sud-ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bouaye (44). Nous accompagnons les TPE, indépendants, PME tertiaires, commerçants et professions libérales de cette commune résidentielle du sud-ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bouaye (44). Nous accompagnons les TPE, indépendants, PME tertiaires, commerçants et professions libérales de cette commune résidentielle du sud-ouest nantais sur leurs cas IA opérationnels. Audit sur place sur mesure.",
   seoHook: "artisanat & services aux",
   ecosystemFr:
     "Bouaye est une commune résidentielle du sud-ouest de Nantes Métropole, en bordure du lac de Grand-Lieu (réserve naturelle). Tissu TPE artisans, commerces de proximité, PME tertiaires, professions libérales. Voisinage du pôle économique de Bouguenais.",
@@ -48,8 +48,8 @@ export const BOUAYE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bouaye ?",
-      a: "Oui, Axion-IA intervient à Bouaye et toute Nantes Métropole (Bouguenais, Rezé, Saint-Herblain, Nantes centre). Couverture complète Loire-Atlantique.",
+      q: "Axion-IA.com intervient-il à Bouaye ?",
+      a: "Oui, Axion-IA.com intervient à Bouaye et toute Nantes Métropole (Bouguenais, Rezé, Saint-Herblain, Nantes centre). Couverture complète Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Bouaye ?",

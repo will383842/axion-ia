@@ -22,6 +22,9 @@ vi.mock("@/components/admin/collaborateurs/BlocAmeliorationTextes", async (orig)
 });
 vi.mock("@/server/actions/equipe/plafonds", () => ({ enregistrerPlafondsAction: async () => {} }));
 vi.mock("@/server/actions/equipe/precisions", () => ({ demanderPrecisionsAction: async () => {} }));
+vi.mock("@/server/actions/equipe/correction-agents", () => ({
+  demanderCorrectionAgentsAction: async () => {},
+}));
 vi.mock("@/features/dossier-client/acces", () => ({
   gardeLectureEchanges: async () => ({ autorise: true }),
 }));
@@ -96,12 +99,9 @@ describe("page à valider : visible par Google", () => {
     expect(html).toContain('aria-label="Visible par Google"');
   });
 
-  it("photo d'apporteur non validée : non, la raison, et la mise en ligne reste possible", async () => {
+  it("photo d'apporteur non validée : non, avec la raison", async () => {
     const html = await rendre({ apporteurReseauId: "app-1", photoValideeAt: null });
     expect(html).toContain("la photo n&#x27;est pas encore validée : la page sortirait sans photo");
-    expect(html).toContain(
-      "Vous pouvez quand même la mettre en ligne : elle sera visible sur le site, mais pas dans Google.",
-    );
     expect(html.indexOf("Cette page sera visible par Google")).toBeLessThan(
       html.indexOf("Valider et mettre en ligne"),
     );
@@ -109,7 +109,7 @@ describe("page à valider : visible par Google", () => {
 
   it("éléments propres manquants : « il manque … »", async () => {
     const html = await rendre({ bioMd: null, skills: [] });
-    expect(html).toContain("Cette page sera visible par Google : non.");
+    expect(html).toContain("Cette page sera visible par Google : oui.");
     expect(html).toContain("il manque ");
   });
 });

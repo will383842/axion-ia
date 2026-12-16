@@ -2,6 +2,8 @@
 //
 // Coverage distribution V2 — AdminPageShell + AdminPageHeader + AdminCard.
 
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import {
   AdminPageShell,
   AdminPageHeader,
@@ -68,7 +70,7 @@ export function CoverageDistributionV2({ rows }: Props): React.ReactElement {
 
   async function remove(formData: FormData) {
     "use server";
-    await deleteDistributionProfile(String(formData.get("slug")));
+    return deleteDistributionProfile(String(formData.get("slug")));
   }
 
   return (
@@ -175,12 +177,15 @@ export function CoverageDistributionV2({ rows }: Props): React.ReactElement {
                       </span>
                     </td>
                     <td>
-                      <form action={remove} className="inline">
+                      <FormulaireAction action={remove} className="inline">
                         <input type="hidden" name="slug" value={r.slug} />
-                        <button type="submit" className="admin-button-ghost">
+                        <ConfirmSubmitButton
+                          className="admin-button-ghost"
+                          confirmMessage={`Supprimer le profil « ${r.slug} » ? Cette action est irréversible.`}
+                        >
                           Supprimer
-                        </button>
-                      </form>
+                        </ConfirmSubmitButton>
+                      </FormulaireAction>
                     </td>
                   </tr>
                 ))

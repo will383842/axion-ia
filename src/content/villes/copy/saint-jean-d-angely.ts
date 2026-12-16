@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JEAN_D_ANGELY_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jean-d'Angély (17), sous-préfecture de Charente-Maritime, étape historique du chemin de Compostelle (abbaye royale UNESCO). Tissu de TPE artisans, PME agroalimentaires, agriculture (céréales, élevage), commerces de centre-ville et services publics. Axion-IA répond aux besoins des activités professionnelles présentes du bassin angérien.",
+    "Saint-Jean-d'Angély (17), sous-préfecture de Charente-Maritime, étape historique du chemin de Compostelle (abbaye royale UNESCO). Tissu de TPE artisans, PME agroalimentaires, agriculture (céréales, élevage), commerces de centre-ville et services publics. Axion-IA.com répond aux besoins des activités professionnelles présentes du bassin angérien.",
   pitchEn:
-    "Saint-Jean-d'Angély (17), sous-préfecture de Charente-Maritime, étape historique du chemin de Compostelle (abbaye royale UNESCO). Tissu de TPE artisans, PME agroalimentaires, agriculture (céréales, élevage), commerces de centre-ville et services publics. Axion-IA répond aux besoins des activités professionnelles présentes du bassin angérien.",
+    "Saint-Jean-d'Angély (17), sous-préfecture de Charente-Maritime, étape historique du chemin de Compostelle (abbaye royale UNESCO). Tissu de TPE artisans, PME agroalimentaires, agriculture (céréales, élevage), commerces de centre-ville et services publics. Axion-IA.com répond aux besoins des activités professionnelles présentes du bassin angérien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-d'Angély (17). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, exploitants agricoles, commerçants, professions libérales et indépendants de cette sous-préfecture historique du chemin de Compostelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-d'Angély (17). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, exploitants agricoles, commerçants, professions libérales et indépendants de cette sous-préfecture historique du chemin de Compostelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-d'Angély (17). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, exploitants agricoles, commerçants, professions libérales et indépendants de cette sous-préfecture historique du chemin de Compostelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jean-d'Angély (17). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, exploitants agricoles, commerçants, professions libérales et indépendants de cette sous-préfecture historique du chemin de Compostelle.",
   seoHook: "bassin angérien",
   ecosystemFr:
     "Saint-Jean-d'Angély est sous-préfecture de Charente-Maritime, étape du chemin de Compostelle (abbaye royale classée UNESCO). Pôle agroalimentaire (céréales, élevage, distillation), PME transformation alimentaire, TPE artisans BTP, commerces de centre-ville, services publics et de santé. Patrimoine médiéval attractif.",
@@ -48,8 +48,8 @@ export const SAINT_JEAN_D_ANGELY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jean-d'Angély ?",
-      a: "Oui, Axion-IA intervient à Saint-Jean-d'Angély et tout le bassin angérien. Nous intervenons partout en France, sur place ou à distance. Saint-Jean-d'Angély occupe une position centrale entre Cognac, Niort et La Rochelle.",
+      q: "Axion-IA.com intervient-il à Saint-Jean-d'Angély ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Jean-d'Angély et tout le bassin angérien. Nous intervenons partout en France, sur place ou à distance. Saint-Jean-d'Angély occupe une position centrale entre Cognac, Niort et La Rochelle.",
     },
     {
       q: "Quels services IA pour l'agroalimentaire à Saint-Jean-d'Angély ?",

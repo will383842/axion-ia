@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * G10 — Organization / Service complets, une seule source.
- *  - sameAs : Instagram et TikTok présents, sans doublon, LinkedIn entreprise conservé ;
+ *  - sameAs : aucun profil personnel du fondateur, LinkedIn entreprise présent, sans doublon ;
  *  - logo, areaServed France ;
  *  - un `Service` par offre réelle, noms et descriptions lus dans `pricing.ts`, jamais de prix
  *    inventé (aucun `price` hors Journée IA, qui est citée par `@id`) ;
@@ -11,6 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import { jsonLdAccueil } from "@/app/[locale]/_accueil/jsonld";
 import { AUDIT_TIERS } from "@/content/pricing";
+import { FOUNDER } from "@/lib/brand";
 import { buildOrganizationJsonLd, JOURNEE_IA_SERVICE_ID, ORGANIZATION_SAME_AS } from "@/lib/seo";
 import { OFFRES_ORGANISATION } from "@/lib/seo/organisation-offres";
 
@@ -18,13 +19,13 @@ type Noeud = Record<string, unknown>;
 const org = JSON.parse(JSON.stringify(buildOrganizationJsonLd({ locale: "fr" }))) as Noeud;
 
 describe("G10 — Organization", () => {
-  it("sameAs porte Instagram, TikTok et LinkedIn, sans doublon", () => {
+  it("sameAs de l'Organization : aucun profil personnel du fondateur, LinkedIn entreprise present, sans doublon", () => {
     const sameAs = org.sameAs as string[];
-    expect(sameAs).toContain("https://www.instagram.com/williamsjullin/");
-    expect(sameAs).toContain("https://www.tiktok.com/@williamsjullin");
+    for (const u of FOUNDER.profilsSociaux) expect(sameAs).not.toContain(u);
     expect(sameAs.some((u) => u.includes("linkedin.com/company/"))).toBe(true);
     expect(new Set(sameAs).size).toBe(sameAs.length);
     for (const u of ORGANIZATION_SAME_AS) expect(sameAs).toContain(u);
+    expect((org.founder as { sameAs: string[] }).sameAs).toEqual([...FOUNDER.profilsSociaux]);
   });
 
   it("logo et zone desservie (France)", () => {

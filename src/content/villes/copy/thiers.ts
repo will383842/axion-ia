@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THIERS_COPY: VilleCopy = {
   pitchFr:
-    "Thiers (63), sous-préfecture du Puy-de-Dôme, est la capitale mondiale de la coutellerie (80 % de la production française, plus de 100 entreprises). Vallée des usines, métallurgie fine, TPE artisans couteliers, tourisme industriel, commerces. Axion-IA accompagne tout le tissu professionnel local.",
+    "Thiers (63), sous-préfecture du Puy-de-Dôme, est la capitale mondiale de la coutellerie (80 % de la production française, plus de 100 entreprises). Vallée des usines, métallurgie fine, TPE artisans couteliers, tourisme industriel, commerces. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Thiers (63), sous-préfecture du Puy-de-Dôme, est la capitale mondiale de la coutellerie (80 % de la production française, plus de 100 entreprises). Vallée des usines, métallurgie fine, TPE artisans couteliers, tourisme industriel, commerces. Axion-IA accompagne tout le tissu professionnel local.",
+    "Thiers (63), sous-préfecture du Puy-de-Dôme, est la capitale mondiale de la coutellerie (80 % de la production française, plus de 100 entreprises). Vallée des usines, métallurgie fine, TPE artisans couteliers, tourisme industriel, commerces. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thiers (63). Nous accompagnons TPE et PME : couteliers et métallurgistes, artisans couteliers indépendants, acteurs tourisme industriel (vallée des usines), commerçants et prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thiers (63). Nous accompagnons TPE et PME : couteliers et métallurgistes, artisans couteliers indépendants, acteurs tourisme industriel (vallée des usines), commerçants et prestataires de services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thiers (63). Nous accompagnons TPE et PME : couteliers et métallurgistes, artisans couteliers indépendants, acteurs tourisme industriel (vallée des usines), commerçants et prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thiers (63). Nous accompagnons TPE et PME : couteliers et métallurgistes, artisans couteliers indépendants, acteurs tourisme industriel (vallée des usines), commerçants et prestataires de services.",
   seoHook: "coutellerie couteaux & métallurgie fine",
   ecosystemFr:
     "Thiers est la capitale mondiale de la coutellerie, sous-préfecture du Puy-de-Dôme. Plus de 100 entreprises coutelières, métallurgie fine, TPE artisans couteliers, tourisme industriel (vallée des usines classée), commerces centre-ville historique.",
@@ -48,8 +48,8 @@ export const THIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thiers et bassin coutelier ?",
-      a: "Oui. Axion-IA intervient à Thiers et dans tout le bassin coutelier, notamment à Clermont-Ferrand et Vichy.",
+      q: "Axion-IA.com intervient-il à Thiers et bassin coutelier ?",
+      a: "Oui. Axion-IA.com intervient à Thiers et dans tout le bassin coutelier, notamment à Clermont-Ferrand et Vichy.",
     },
     {
       q: "Travaillez-vous avec les couteliers et métallurgistes ?",

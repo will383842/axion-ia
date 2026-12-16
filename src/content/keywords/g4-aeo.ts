@@ -8,9 +8,9 @@
  *   - 5-12 mots, naturel, oral, se termine par "?"
  *   - Commence par : comment, combien, pourquoi, quelle, quel, est-ce que, faut-il,
  *     quelle différence, par où, en combien
- *   - Réponse snippet ≤ 60 mots (QAPage schema via `buildQAPageJsonLd` factories)
+ *   - Réponse snippet ≤ 60 mots (WebPage + Question via `buildQAPageJsonLd` factories)
  *   - intent "aeo" + kbType "faq" sur toutes les entrées
- *   - urlCible sous `/fr/faq/[slug]` (template QAPage opérationnel)
+ *   - urlCible sous `/fr/faq/[slug]` (template WebPage + Question opérationnel)
  *   - niveau 1 + priorite 1 interdit (règle types.ts)
  *
  * Couverture : 65 seeds répartis sur 5 modules
@@ -51,7 +51,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/roi-audit-ia-pme",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/audit/pme et /fr/roi. Snippet : ROI médian 159 % en 7 mois (études 2025-2026).",
+    note: "Schéma WebPage + Question. Lier vers /fr/audit/pme et /fr/roi. Snippet : ROI médian 159 % en 7 mois (études 2025-2026).",
   },
 
   {
@@ -77,7 +77,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/duree-audit-ia",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema + HowTo eligible. Lier vers /fr/audit/tpe-1-jour et /fr/audit/strategique-pme.",
+    note: "Schéma WebPage + Question + HowTo eligible. Lier vers /fr/audit/tpe-1-jour et /fr/audit/strategique-pme.",
   },
 
   {
@@ -103,7 +103,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/contenu-audit-ia-entreprise",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Aligne avec HELP_ARTICLES slug perimetre-audit-ia.",
+    note: "Schéma WebPage + Question. Aligne avec HELP_ARTICLES slug perimetre-audit-ia.",
   },
 
   {
@@ -129,7 +129,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/audit-ia-avant-automatisation",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/implementation et /fr/methodologie.",
+    note: "Schéma WebPage + Question. Lier vers /fr/implementation et /fr/methodologie.",
   },
 
   {
@@ -154,7 +154,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/audit-flash-vs-strategique",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Déclinable en page /fr/comparaisons/audit-flash-vs-strategique.",
+    note: "Schéma WebPage + Question. Déclinable en page /fr/comparaisons/audit-flash-vs-strategique.",
   },
 
   {
@@ -179,7 +179,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/prix-audit-ia-entreprise",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Ne pas afficher de prix fixe dans le snippet. Lier vers les 4 pages audit détail.",
+    note: "Schéma WebPage + Question. Ne pas afficher de prix fixe dans le snippet. Lier vers les 4 pages audit détail.",
   },
 
   {
@@ -204,7 +204,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/audit-ia-vs-diagnostic-ia",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Capte les requêtes PAA confusion sémantique.",
+    note: "Schéma WebPage + Question. Capte les requêtes PAA confusion sémantique.",
   },
 
   {
@@ -229,7 +229,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/preparer-entreprise-audit-ia",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema + HowTo eligible (5 étapes). Aligne avec HELP_ARTICLES preparer-une-intervention.",
+    note: "Schéma WebPage + Question + HowTo eligible (5 étapes). Aligne avec HELP_ARTICLES preparer-une-intervention.",
   },
 
   {
@@ -255,7 +255,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/processus-prioritaires-audit-ia",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Fort potentiel PAA sur requêtes 'IA pour quoi faire'.",
+    note: "Schéma WebPage + Question. Fort potentiel PAA sur requêtes 'IA pour quoi faire'.",
   },
 
   {
@@ -280,7 +280,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/definition-audit-ia-operationnel",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Aligne FAQ_GLOBAL + /centre-aide/perimetre-audit-ia.",
+    note: "Schéma WebPage + Question. Aligne FAQ_GLOBAL + /centre-aide/perimetre-audit-ia.",
   },
 
   {
@@ -306,7 +306,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/audit-ia-avant-recrutement",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Capte décideurs RH + DG. Croiser avec /fr/codage-developpement.",
+    note: "Schéma WebPage + Question. Capte décideurs RH + DG. Croiser avec /fr/codage-developpement.",
   },
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -336,7 +336,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/heures-formation-ia-equipe",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Fort volume PAA. Lier vers /fr/interventions/collectives.",
+    note: "Schéma WebPage + Question. Fort volume PAA. Lier vers /fr/interventions/collectives.",
   },
 
   {
@@ -362,7 +362,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/delai-autonomie-ia-equipes",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/centre-aide/preparer-une-intervention.",
+    note: "Schéma WebPage + Question. Lier vers /fr/centre-aide/preparer-une-intervention.",
   },
 
   {
@@ -388,7 +388,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/formation-ia-non-techniques",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Objection fréquente. Lier vers /fr/interventions/essentielle.",
+    note: "Schéma WebPage + Question. Objection fréquente. Lier vers /fr/interventions/essentielle.",
   },
 
   {
@@ -413,7 +413,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/formation-ia-generale-vs-outil",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/interventions/intervention-claude.",
+    note: "Schéma WebPage + Question. Lier vers /fr/interventions/intervention-claude.",
   },
 
   {
@@ -438,7 +438,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/formation-ia-dirigeants-pme",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/interventions/coaching-decouverte et /fr/un-a-un.",
+    note: "Schéma WebPage + Question. Lier vers /fr/interventions/coaching-decouverte et /fr/un-a-un.",
   },
 
   {
@@ -463,7 +463,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/mesurer-progres-formation-ia",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Objection ROI formation fréquente chez les DRH.",
+    note: "Schéma WebPage + Question. Objection ROI formation fréquente chez les DRH.",
   },
 
   {
@@ -489,7 +489,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/formation-ia-artisans-tpe",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Segment TPE/artisans = souvent ignoré par la concurrence. Différenciateur fort.",
+    note: "Schéma WebPage + Question. Segment TPE/artisans = souvent ignoré par la concurrence. Différenciateur fort.",
   },
 
   {
@@ -514,7 +514,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/une-journee-formation-ia-suffit",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Objection budget récurrente. Lier vers /fr/interventions/essentielle et /fr/interventions/approfondie.",
+    note: "Schéma WebPage + Question. Objection budget récurrente. Lier vers /fr/interventions/essentielle et /fr/interventions/approfondie.",
   },
 
   {
@@ -539,7 +539,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/intervention-ia-vs-formation-ia",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Clarification sémantique importante pour les décideurs.",
+    note: "Schéma WebPage + Question. Clarification sémantique importante pour les décideurs.",
   },
 
   {
@@ -563,7 +563,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/prix-journee-formation-ia-entreprise",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Ne pas afficher de prix fixe dans le snippet.",
+    note: "Schéma WebPage + Question. Ne pas afficher de prix fixe dans le snippet.",
   },
 
   {
@@ -588,7 +588,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/prerequis-formation-ia-collective",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Lever l'objection initiation. Aligne FAQ Collectives existantes.",
+    note: "Schéma WebPage + Question. Lever l'objection initiation. Aligne FAQ Collectives existantes.",
   },
 
   {
@@ -613,7 +613,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/formation-ia-site-vs-distanciel",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Question PAA fréquente post-COVID.",
+    note: "Schéma WebPage + Question. Question PAA fréquente post-COVID.",
   },
 
   {
@@ -639,7 +639,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/comment-former-equipes-ia-entreprise",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema + HowTo eligible (4 étapes). P0 volume. Gap identifié audit A7 Q1.",
+    note: "Schéma WebPage + Question + HowTo eligible (4 étapes). P0 volume. Gap identifié audit A7 Q1.",
   },
 
   {
@@ -664,7 +664,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/formation-ia-vs-prompt-engineering",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Différenciateur fort vs MOOC/tutos YouTube.",
+    note: "Schéma WebPage + Question. Différenciateur fort vs MOOC/tutos YouTube.",
   },
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -694,7 +694,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/delai-deploiement-ia-pme",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Gap identifié audit A7 Q13. Aligne HELP_ARTICLES phases-implementation.",
+    note: "Schéma WebPage + Question. Gap identifié audit A7 Q13. Aligne HELP_ARTICLES phases-implementation.",
   },
 
   {
@@ -720,7 +720,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/implementer-ia-sans-competences-techniques",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/implementation/no-code.",
+    note: "Schéma WebPage + Question. Lier vers /fr/implementation/no-code.",
   },
 
   {
@@ -746,7 +746,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/implementation-ia-vs-developpement-ia",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/implementation et /fr/codage-developpement.",
+    note: "Schéma WebPage + Question. Lier vers /fr/implementation et /fr/codage-developpement.",
   },
 
   {
@@ -771,7 +771,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/prioriser-projets-ia-entreprise",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema + HowTo eligible. Lier vers /fr/audit et /fr/methodologie.",
+    note: "Schéma WebPage + Question + HowTo eligible. Lier vers /fr/audit et /fr/methodologie.",
   },
 
   {
@@ -796,7 +796,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/integrer-ia-logiciel-metier",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/implementation/crm-erp et /fr/implementation/integrations.",
+    note: "Schéma WebPage + Question. Lier vers /fr/implementation/crm-erp et /fr/implementation/integrations.",
   },
 
   {
@@ -822,7 +822,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/budget-premier-projet-ia-pme",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Gap critique audit A7 Q16. Lier vers /fr/roi.",
+    note: "Schéma WebPage + Question. Gap critique audit A7 Q16. Lier vers /fr/roi.",
   },
 
   {
@@ -848,7 +848,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/ia-no-code-vs-sur-mesure",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Gap A7 Q17. Lier vers /fr/implementation/no-code et /fr/implementation/ia-custom.",
+    note: "Schéma WebPage + Question. Gap A7 Q17. Lier vers /fr/implementation/no-code et /fr/implementation/ia-custom.",
   },
 
   {
@@ -874,7 +874,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/mesurer-roi-implementation-ia",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Gap A7 Q18. Lier vers /fr/roi simulateur.",
+    note: "Schéma WebPage + Question. Gap A7 Q18. Lier vers /fr/roi simulateur.",
   },
 
   {
@@ -900,7 +900,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/deployer-chatbot-ia-pme",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/implementation/chatbot.",
+    note: "Schéma WebPage + Question. Lier vers /fr/implementation/chatbot.",
   },
 
   {
@@ -925,7 +925,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/par-ou-commencer-implementation-ia",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema + HowTo eligible (3 étapes). Volume élevé. Lier vers /fr/methodologie.",
+    note: "Schéma WebPage + Question + HowTo eligible (3 étapes). Volume élevé. Lier vers /fr/methodologie.",
   },
 
   {
@@ -950,7 +950,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/ressources-internes-projet-ia",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Objection 'on n'a pas le temps' fréquente.",
+    note: "Schéma WebPage + Question. Objection 'on n'a pas le temps' fréquente.",
   },
 
   {
@@ -975,7 +975,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/automatiser-rapports-ia",
     canonicalParent: "/fr/implementation",
     source: "manuel",
-    note: "QAPage schema. Cas d'usage très concret à fort potentiel long traîne.",
+    note: "Schéma WebPage + Question. Cas d'usage très concret à fort potentiel long traîne.",
   },
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -1006,7 +1006,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/obligations-ai-act-2026-pme",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. P0 URGENT. Gap A7 Q25. Créer cette page avant juillet 2026. JSON-LD aiGenerated:true si contenu généré.",
+    note: "Schéma WebPage + Question. P0 URGENT. Gap A7 Q25. Créer cette page avant juillet 2026. JSON-LD aiGenerated:true si contenu généré.",
   },
 
   {
@@ -1031,7 +1031,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/entreprise-soumise-ai-act",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. P0 URGENT. Gap A7 Q26. Article 50 applicable depuis le 2 août 2026.",
+    note: "Schéma WebPage + Question. P0 URGENT. Gap A7 Q26. Article 50 applicable depuis le 2 août 2026.",
   },
 
   {
@@ -1056,7 +1056,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/conformite-ai-act-pme",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema + HowTo eligible (5 étapes). P0 URGENT. Gap A7 Q27.",
+    note: "Schéma WebPage + Question + HowTo eligible (5 étapes). P0 URGENT. Gap A7 Q27.",
   },
 
   {
@@ -1082,7 +1082,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/sanctions-non-conformite-ai-act",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Urgence déclencheur achat. P0.",
+    note: "Schéma WebPage + Question. Urgence déclencheur achat. P0.",
   },
 
   {
@@ -1107,7 +1107,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/formation-ia-obligatoire-ai-act",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Croise formation + AI Act. Fort potentiel PAA.",
+    note: "Schéma WebPage + Question. Croise formation + AI Act. Fort potentiel PAA.",
   },
 
   {
@@ -1132,7 +1132,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/ia-rgpd-conformite-2026",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Croiser avec AI Act. Mentionner les 6 DPA Axion-IA (audit A10 P0).",
+    note: "Schéma WebPage + Question. Croiser avec AI Act. Mentionner les 6 DPA Axion-IA (audit A10 P0).",
   },
 
   {
@@ -1157,7 +1157,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/documenter-usage-ia-entreprise",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Capte la longue traîne AI Act praticien.",
+    note: "Schéma WebPage + Question. Capte la longue traîne AI Act praticien.",
   },
 
   {
@@ -1182,7 +1182,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/calendrier-ai-act-pme",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Urgence maximale. Fort trafic attendu sur la requête date.",
+    note: "Schéma WebPage + Question. Urgence maximale. Fort trafic attendu sur la requête date.",
   },
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -1211,7 +1211,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/par-ou-commencer-ia-entreprise",
     canonicalParent: "/fr/methodologie",
     source: "manuel",
-    note: "QAPage schema + HowTo eligible. Volume élevé. Lier vers /fr/methodologie.",
+    note: "Schéma WebPage + Question + HowTo eligible. Volume élevé. Lier vers /fr/methodologie.",
   },
 
   {
@@ -1241,7 +1241,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/heures-liberees-ia-pme",
     canonicalParent: "/fr/roi",
     source: "manuel",
-    note: "QAPage schema. Lier vers /fr/roi simulateur. Chiffre issu des données Axion-IA.",
+    note: "Schéma WebPage + Question. Lier vers /fr/roi simulateur. Chiffre issu des données Axion-IA.",
   },
 
   {
@@ -1266,7 +1266,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/cabinet-ia-vs-agence-ia",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
-    note: "QAPage schema. Gap A7 Q30. Positionnement différenciateur Axion-IA.",
+    note: "Schéma WebPage + Question. Gap A7 Q30. Positionnement différenciateur Axion-IA.",
   },
 
   {
@@ -1291,7 +1291,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/choisir-prestataire-ia-france",
     canonicalParent: "/fr/comparaisons",
     source: "manuel",
-    note: "QAPage schema. Intent comparatif fort. Lier vers /fr/comparaisons.",
+    note: "Schéma WebPage + Question. Intent comparatif fort. Lier vers /fr/comparaisons.",
   },
 
   {
@@ -1317,7 +1317,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/ia-remplace-t-elle-employes",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Volume très élevé. Objection émotionnelle clé.",
+    note: "Schéma WebPage + Question. Volume très élevé. Objection émotionnelle clé.",
   },
 
   {
@@ -1343,7 +1343,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/budget-ia-pme-2026",
     canonicalParent: "/fr/roi",
     source: "manuel",
-    note: "QAPage schema. Gap A7 Q16. Fort volume. Lier vers /fr/roi.",
+    note: "Schéma WebPage + Question. Gap A7 Q16. Fort volume. Lier vers /fr/roi.",
   },
 
   {
@@ -1369,7 +1369,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/ia-pour-tpe-accessible",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Gap audit A7 Q28. Segment TPE sous-couvert par la concurrence.",
+    note: "Schéma WebPage + Question. Gap audit A7 Q28. Segment TPE sous-couvert par la concurrence.",
   },
 
   {
@@ -1394,7 +1394,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/quelle-ia-choisir-pme-france-2026",
     canonicalParent: "/fr/stack-ia",
     source: "manuel",
-    note: "QAPage schema. Gap A7 Q14. Lier vers /fr/stack-ia et /fr/comparaisons.",
+    note: "Schéma WebPage + Question. Gap A7 Q14. Lier vers /fr/stack-ia et /fr/comparaisons.",
   },
 
   {
@@ -1419,7 +1419,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/securiser-donnees-projet-ia",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Gap A7 Q29. Aligne HELP_ARTICLES securite-donnees.",
+    note: "Schéma WebPage + Question. Gap A7 Q29. Aligne HELP_ARTICLES securite-donnees.",
   },
 
   {
@@ -1444,7 +1444,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/ia-pme-vs-grand-groupe",
     canonicalParent: "/fr/roi",
     source: "manuel",
-    note: "QAPage schema. Différenciateur positionnement cabinet PME.",
+    note: "Schéma WebPage + Question. Différenciateur positionnement cabinet PME.",
   },
 
   {
@@ -1470,7 +1470,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/delai-premiers-resultats-ia",
     canonicalParent: "/fr/roi",
     source: "manuel",
-    note: "QAPage schema. Objection impatience fréquente en cycle de vente.",
+    note: "Schéma WebPage + Question. Objection impatience fréquente en cycle de vente.",
   },
 
   {
@@ -1496,7 +1496,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/rentabilite-ia-pme",
     canonicalParent: "/fr/roi",
     source: "manuel",
-    note: "QAPage schema. Gap A7 Q23. Lier vers /fr/roi simulateur.",
+    note: "Schéma WebPage + Question. Gap A7 Q23. Lier vers /fr/roi simulateur.",
   },
 
   {
@@ -1521,7 +1521,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/maturite-ia-entreprise",
     canonicalParent: "/fr/audit",
     source: "manuel",
-    note: "QAPage schema. Entrée de funnel qualification. Lier vers /fr/audit/tpe-1-jour.",
+    note: "Schéma WebPage + Question. Entrée de funnel qualification. Lier vers /fr/audit/tpe-1-jour.",
   },
 
   {
@@ -1546,7 +1546,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/ia-vs-automatisation-differences",
     canonicalParent: "/fr/glossaire",
     source: "manuel",
-    note: "QAPage schema. Clarification sémantique fréquemment recherchée.",
+    note: "Schéma WebPage + Question. Clarification sémantique fréquemment recherchée.",
   },
 
   {
@@ -1571,7 +1571,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/cabinet-ia-vs-freelance",
     canonicalParent: "/fr/comparaisons",
     source: "manuel",
-    note: "QAPage schema. Intent comparatif fort. Lier vers /fr/comparaisons.",
+    note: "Schéma WebPage + Question. Intent comparatif fort. Lier vers /fr/comparaisons.",
   },
 
   {
@@ -1597,7 +1597,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/ia-croissance-pme",
     canonicalParent: "/fr/roi",
     source: "manuel",
-    note: "QAPage schema. Requête découverte intent informationnel fort.",
+    note: "Schéma WebPage + Question. Requête découverte intent informationnel fort.",
   },
 
   {
@@ -1622,7 +1622,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/ia-dans-mon-secteur",
     canonicalParent: "/fr/cas-concrets",
     source: "manuel",
-    note: "QAPage schema. Entrée générique vers les pages sectorielles. Lier vers /fr/cas-concrets.",
+    note: "Schéma WebPage + Question. Entrée générique vers les pages sectorielles. Lier vers /fr/cas-concrets.",
   },
 
   {
@@ -1647,6 +1647,6 @@ export const KW_AEO_G4: KeywordSeed[] = [
     urlCible: "/fr/faq/gerer-equipe-reticente-ia",
     canonicalParent: "/fr/interventions",
     source: "manuel",
-    note: "QAPage schema. Requête long traîne forte chez les managers et DRH.",
+    note: "Schéma WebPage + Question. Requête long traîne forte chez les managers et DRH.",
   },
 ];

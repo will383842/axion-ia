@@ -10,6 +10,7 @@ import {
   plan365Allume,
   preControleSujet,
   sujetsDus,
+  cadencePlan365,
   SUJETS_PLAN_PAR_JOUR,
   tickPlan365,
   type PortsPlan365,
@@ -44,6 +45,7 @@ function ports(over: Partial<PortsPlan365> & { now?: string; faits?: string[] } 
     env: { CONTENT_PLAN_365: "true" },
     maintenant: () => new Date(over.now ?? "2026-12-10T10:00:00Z"),
     compterEnAttenteRelecture: async () => 0,
+    compterFileRelectureTotale: async () => 0,
     compterPlanCreesDepuis: async () => enfiles.length,
     identifiantsDejaEnfiles: async () => new Set([...faits, ...enfiles]),
     prendreVerrouJour: async () => true,
@@ -85,6 +87,47 @@ describe("SUJETS_PLAN_PAR_JOUR", () => {
   });
 });
 
+describe("B4 : cadence réglable, défaut inchangé", () => {
+  it("défaut : 5 par jour, 0 jour d'avance ; valeurs invalides = défaut", () => {
+    expect(cadencePlan365({})).toEqual({ parJour: 5, avanceJours: 0 });
+    expect(
+      cadencePlan365({ CONTENT_PLAN_365_PAR_JOUR: "abc", CONTENT_PLAN_365_AVANCE_JOURS: "-2" }),
+    ).toEqual({ parJour: 5, avanceJours: 0 });
+    expect(cadencePlan365({ CONTENT_PLAN_365_PAR_JOUR: "999" }).parJour).toBe(5);
+  });
+  it("réglée à 12 par jour et 3 jours d'avance", async () => {
+    expect(
+      cadencePlan365({ CONTENT_PLAN_365_PAR_JOUR: "12", CONTENT_PLAN_365_AVANCE_JOURS: "3" }),
+    ).toEqual({ parJour: 12, avanceJours: 3 });
+    const verrou = vi.fn(async () => true);
+    const { p } = ports({ prendreVerrouJour: verrou });
+    await tickPlan365(
+      { ...p, env: { CONTENT_PLAN_365: "true", CONTENT_PLAN_365_PAR_JOUR: "12" } },
+      PLAN,
+      3,
+    );
+    expect(verrou).toHaveBeenCalledWith("2026-12-10", 12);
+  });
+  it("sujets à venir : dus seulement si l'avance le demande", () => {
+    const s = sujet(1, "2026-12-12");
+    expect(sujetsDus([s], "2026-12-10", new Set())).toHaveLength(0);
+    expect(sujetsDus([s], "2026-12-10", new Set(), new Set(), 2)).toHaveLength(1);
+    expect(sujetsDus([s], "2026-12-10", new Set(), new Set(), 1)).toHaveLength(0);
+  });
+  it("tick : un sujet à venir est enfilé quand l'avance est réglée, jamais par défaut", async () => {
+    const futur = [sujet(1, "2026-12-11")];
+    const a = ports();
+    expect((await tickPlan365(a.p, futur, 3)).issue).toBe("rien_a_faire");
+    const b = ports();
+    const r = await tickPlan365(
+      { ...b.p, env: { CONTENT_PLAN_365: "true", CONTENT_PLAN_365_AVANCE_JOURS: "1" } },
+      futur,
+      3,
+    );
+    expect(r.issue).toBe("enfile");
+  });
+});
+
 describe("tickPlan365", () => {
   it("éteint : aucun port n'est appelé", async () => {
     const boom = () => {
@@ -121,6 +164,25 @@ describe("tickPlan365", () => {
     const { p } = ports({ compterEnAttenteRelecture: async () => 10, enfiler });
     expect((await tickPlan365(p, PLAN, 3)).issue).toBe("file_relecture_pleine");
     expect(enfiler).not.toHaveBeenCalled();
+  });
+
+  it("10 jobs hors plan en attente : le tick enfile et une seule alerte « file » part", async () => {
+    const alertes: Array<{ signature: string; fileRelectureTotale?: number | undefined }> = [];
+    let derniere: string | null = null;
+    const enfiler = vi.fn(async () => "enfile" as const);
+    const { p } = ports({
+      compterFileRelectureTotale: async () => 10,
+      derniereSignatureAlerte: async () => derniere,
+      alerter: async (signature, resume) => {
+        derniere = signature;
+        alertes.push({ signature, fileRelectureTotale: resume.fileRelectureTotale });
+      },
+      enfiler,
+    });
+    expect((await tickPlan365(p, [PLAN[0]!], 3)).issue).toBe("enfile");
+    expect((await tickPlan365(p, [PLAN[0]!], 3)).issue).not.toBe("file_relecture_pleine");
+    expect(alertes).toHaveLength(1);
+    expect(alertes[0]!.fileRelectureTotale).toBe(10);
   });
 
   it("déjà cinq sujets aujourd'hui → deja_fait_aujourdhui malgré dix sujets dus", async () => {

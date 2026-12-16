@@ -38,7 +38,7 @@ describe("pages services × villes : JSON-LD", () => {
   it("un Service avec nom, description, fournisseur et zone desservie (ville)", () => {
     const [service] = parType("Service") as Noeud[];
     expect(service).toBeDefined();
-    expect(service!["name"]).toBe("Audit IA à Lyon · Axion-IA");
+    expect(service!["name"]).toBe("Audit IA à Lyon · Axion-IA.com");
     expect(typeof service!["description"]).toBe("string");
     expect(service!["provider"]).toBeDefined();
     const zones = JSON.stringify(service!["areaServed"]);

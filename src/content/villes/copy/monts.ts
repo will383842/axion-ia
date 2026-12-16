@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTS_COPY: VilleCopy = {
   pitchFr:
-    "Monts (37), commune résidentielle du sud de Tours dans la vallée de l'Indre, bénéficie de la proximité immédiate de l'agglomération tourangelle. Cadre de vie attractif entre coteaux et rivière. Tissu TPE artisans, commerçants de proximité, PME tertiaires, professions libérales et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Monts (37), commune résidentielle du sud de Tours dans la vallée de l'Indre, bénéficie de la proximité immédiate de l'agglomération tourangelle. Cadre de vie attractif entre coteaux et rivière. Tissu TPE artisans, commerçants de proximité, PME tertiaires, professions libérales et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Monts (37), commune résidentielle du sud de Tours dans la vallée de l'Indre, bénéficie de la proximité immédiate de l'agglomération tourangelle. Cadre de vie attractif entre coteaux et rivière. Tissu TPE artisans, commerçants de proximité, PME tertiaires, professions libérales et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Monts (37), commune résidentielle du sud de Tours dans la vallée de l'Indre, bénéficie de la proximité immédiate de l'agglomération tourangelle. Cadre de vie attractif entre coteaux et rivière. Tissu TPE artisans, commerçants de proximité, PME tertiaires, professions libérales et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monts (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, prestataires de services, indépendants et entreprises de la vallée de l'Indre sud-tourangelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monts (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, prestataires de services, indépendants et entreprises de la vallée de l'Indre sud-tourangelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monts (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, prestataires de services, indépendants et entreprises de la vallée de l'Indre sud-tourangelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monts (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, prestataires de services, indépendants et entreprises de la vallée de l'Indre sud-tourangelle.",
   seoHook: "artisanat second & tertiaires services",
   ecosystemFr:
     "Monts est une commune résidentielle dynamique du sud de l'agglomération de Tours, traversée par l'Indre. Sa proximité immédiate avec Tours (15 min) attire des actifs et des entreprises de services. Tissu TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales et prestataires de services. Zone d'activités économiques au croisement des axes Tours-Chinon et Tours-Loches.",
@@ -48,8 +48,8 @@ export const MONTS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Monts et sud Tours ?",
-      a: "Oui, Axion-IA intervient à Monts et dans tout le sud de l'agglomération tourangelle (Artannes-sur-Indre, Sorigny, Veigné, Montbazon).",
+      q: "Axion-IA.com intervient-il à Monts et sud Tours ?",
+      a: "Oui, Axion-IA.com intervient à Monts et dans tout le sud de l'agglomération tourangelle (Artannes-sur-Indre, Sorigny, Veigné, Montbazon).",
     },
     {
       q: "Quels services pour les TPE et artisans montois ?",
@@ -64,7 +64,7 @@ export const MONTS_COPY: VilleCopy = {
       a: "L'audit sur place s'adapte à votre périmètre. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible sous 5 jours ouvrés après validation.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Monts ?",
+      q: "Comment se passe une mission Axion-IA.com à Monts ?",
       a: "Nous intervenons sur place à Monts, comme partout en France, ou à distance.",
     },
   ],

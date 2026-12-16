@@ -34,7 +34,15 @@ import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { MotifsGoogle } from "./MotifsGoogle";
 import { Aujourdhui } from "./Aujourdhui";
+import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
+import { Exploration } from "./Exploration";
+import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
+import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import type { JournalEquipe } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { SanteFeux } from "./SanteFeux";
+import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
+import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
+import { IaGenerativeBloc } from "./IaGenerative";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
@@ -45,6 +53,8 @@ import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
+import { CalendrierGoogleBloc } from "./CalendrierGoogle";
+import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { RequeteProspect } from "./RequeteProspect";
 import type { EstimationRequeteProspect } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
 import { Depenses, type DonneesDepenses } from "./Depenses";
@@ -272,7 +282,13 @@ function Pages({
   );
 }
 
-function Requetes({ lignes }: { readonly lignes: LigneRequeteEcran[] | null }) {
+function Requetes({
+  lignes,
+  marqueLibelle,
+}: {
+  readonly lignes: LigneRequeteEcran[] | null;
+  readonly marqueLibelle?: string | undefined;
+}) {
   if (lignes === null) return <Indisponible quoi="La liste des requêtes" />;
   const colonnes: AdminTableColumn<LigneRequeteEcran>[] = [
     { key: "req", header: "Ce que les gens tapent", cell: (l) => <strong>{l.requete}</strong> },
@@ -303,6 +319,7 @@ function Requetes({ lignes }: { readonly lignes: LigneRequeteEcran[] | null }) {
   ];
   return (
     <div className="space-y-2">
+      {marqueLibelle ? <p className="admin-meta-block">{marqueLibelle}</p> : null}
       <p className="admin-meta-block">
         Les requêtes rares (moins de 3 affichages) ne sont pas montrées, par prudence sur les
         données personnelles.
@@ -454,6 +471,18 @@ const RESULTATS: Readonly<Record<string, string>> = {
   import_eteint: "Le dépôt d'exports est éteint : rien n'a été écrit.",
   lecture_refusee:
     "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
+  ia_deposee: "Fichier déposé : les chiffres sont à jour.",
+  ia_deja_deposee: "Ce fichier est identique au dernier dépôt : rien n'a changé.",
+  ia_interdit: "Le dépôt est réservé aux administrateurs : rien n'a été écrit.",
+  ia_type_inconnu: "Type de fichier inconnu : rien n'a été écrit.",
+  ia_fichier_vide: "Fichier vide ou absent : rien n'a été écrit.",
+  ia_fichier_trop_gros: "Fichier trop gros (2 Mo au plus) : rien n'a été écrit.",
+  ia_colonnes_google:
+    "Colonnes non reconnues : il faut une colonne « Clics » ou « Impressions », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Google et que le type choisi est le bon : rien n'a été écrit.",
+  ia_colonnes_bing:
+    "Colonnes non reconnues : il faut une colonne « Citations », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Bing et que le type choisi est le bon : rien n'a été écrit.",
+  ia_aucune_ligne: "Aucune ligne lisible dans ce fichier : rien n'a été écrit.",
+  ia_indisponible: "Fichier non déposé : le stockage est indisponible, réessayer.",
   lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
   deja_traitee: "Cette proposition a déjà été traitée.",
   eteint: "Le pilotage est éteint : rien n'a été écrit.",
@@ -491,24 +520,38 @@ interface Props {
   readonly sitemaps?: SitemapsEcran | null | undefined;
   /** Onglet « Santé » : vue du jour déjà construite (`null` = illisible). */
   readonly aujourdhui?: VueAujourdhui | null | undefined;
+  /** Onglet « Santé » : alertes envoyées et leur état (`null` = illisible, `undefined` = non chargé). */
+  readonly alertesSeo?: ReadonlyArray<LigneAlerteSeo> | null | undefined;
   /** Onglet « Santé » : site réclamé chez Google et Bing. */
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
+  readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
+  /** Onglet « Google » : part marque officielle / heuristique, ou « classement officiel indisponible ». */
+  readonly marqueLibelle?: string | undefined;
   /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
   readonly prospects?: ProspectsEcran | null | undefined;
   /** Onglet « Prospects » : le rôle peut-il voir les demandes ? (administrateurs seulement) */
   readonly prospectsAutorise?: boolean | undefined;
   /** Onglet « Dépenses » : lecture déjà faite, ou `"reserve"` pour un éditeur. */
   readonly depenses?: DonneesDepenses | undefined;
+  /** Onglet « Santé » : journal des dépenses de l'équipe pour son feu (`null` = illisible, absent = non chargé ou rôle sans accès). */
+  readonly depensesEquipeSante?: JournalEquipe | null | undefined;
   /** Onglet « Dépenses » : instant de la lecture (ISO). */
   readonly depensesLueLe?: string | undefined;
+  /** Onglet « Prospects » : conversions par page d'arrivée × objectif (`null` = illisible, absent = non chargé). */
+  readonly prospectsObjectifs?: ProspectsObjectifs | null | undefined;
   /** Onglet « Santé » : pages à pistes classées par valeur prospects (`null` = illisible, absent = non chargé). */
   readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Onglet « Santé » : objectifs chiffrés et tendance (G14) ; `null` = illisible, absent = non chargé. */
   readonly objectifs?: VueObjectifs | null | undefined;
+  /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
+  readonly inventaire?: VueInventaire | null | undefined;
+  /** Onglet « Exploration » : liste « Sorties du plan » (`null` = illisible, absent = non chargée). */
+  readonly sortiesPlan?: VueSortiesPlan | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -539,15 +582,6 @@ function Section({
   );
 }
 
-function BientotDisponible({ titre }: { readonly titre: string }) {
-  return (
-    <AdminEmptyState
-      title="Bientôt disponible"
-      description={`${titre} : cet onglet sera rempli dans une prochaine mise à jour. Rien n'est perdu, rien n'est à faire ici pour l'instant.`}
-    />
-  );
-}
-
 function SuiviEteint() {
   return (
     <AdminEmptyState
@@ -571,12 +605,19 @@ export function PilotageV2({
   prospectsAutorise = false,
   depenses,
   depensesLueLe,
+  depensesEquipeSante,
   indexNowConfigure = false,
   iaBing = null,
+  prospectsObjectifs,
+  calendrier = null,
   requeteProspect = null,
+  marqueLibelle,
   opportunitesValeur,
   objectifs,
+  inventaire,
+  sortiesPlan,
   voitLArgent = false,
+  alertesSeo,
   resultat,
   adminPrefix,
   onglet,
@@ -647,11 +688,22 @@ export function PilotageV2({
                   base={base}
                   maintenant={maintenantIso}
                   opportunites={opportunitesValeur}
+                  inventaire={inventaire}
+                  depensesEquipe={depensesEquipeSante}
                 />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>
             )}
           </Section>
+          {alertesSeo !== undefined ? (
+            <Section id="sec-alertes-seo" titre="Alertes envoyées">
+              {alertesSeo === null ? (
+                <Indisponible quoi="La liste des alertes" />
+              ) : (
+                <AlertesSeoEtats lignes={alertesSeo} />
+              )}
+            </Section>
+          ) : null}
           {objectifs !== undefined ? <ObjectifsTendance vue={objectifs} base={base} /> : null}
           <VerificationsMoteurs verifications={verifications} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
@@ -661,6 +713,9 @@ export function PilotageV2({
       ) : null}
       {actif === "prospects" ? (
         <div className="space-y-8">
+          {prospectsObjectifs !== undefined ? (
+            <ProspectsObjectifsBloc donnees={prospectsObjectifs} />
+          ) : null}
           {audience ? <AudienceSite audience={audience} /> : null}
           {prospectsAutorise ? (
             <Prospects donnees={prospects} />
@@ -678,11 +733,14 @@ export function PilotageV2({
           <Section id="sec-resultats" titre="Résultats par type de page">
             <VueEnsemble modele={m} />
           </Section>
+          <Section id="sec-calendrier" titre="Mises à jour de Google et baisses">
+            <CalendrierGoogleBloc donnees={calendrier} />
+          </Section>
           <Section id="sec-pages" titre="Pages du site">
             <Pages lignes={m.pages} base={base} type={type} />
           </Section>
           <Section id="sec-recherches" titre="Recherches des internautes">
-            <Requetes lignes={m.requetes} />
+            <Requetes lignes={m.requetes} marqueLibelle={marqueLibelle} />
           </Section>
           <Section id="sec-prospects-requetes" titre="Recherches et prospects (estimé)">
             {prospectsAutorise ? (
@@ -702,7 +760,9 @@ export function PilotageV2({
           </Section>
         </div>
       ) : null}
-      {actif === "exploration" ? <BientotDisponible titre="L'exploration du site" /> : null}
+      {actif === "exploration" ? (
+        <Exploration inventaire={inventaire} adminPrefix={adminPrefix} sorties={sortiesPlan} />
+      ) : null}
       {actif === "ia-bing" ? (
         <div className="space-y-8">
           <Section id="sec-citabilite" titre="Note de citabilité">
@@ -714,6 +774,18 @@ export function PilotageV2({
           </Section>
           <Section id="sec-bing" titre="Bing">
             <BingBloc donnees={iaBing?.bing ?? null} />
+          </Section>
+          <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
+            <IaGenerativeBloc
+              source="google"
+              donnees={iaBing?.iaGenerative?.google ?? null}
+              peutDeposer={voitLArgent}
+            />
+            <IaGenerativeBloc
+              source="bing"
+              donnees={iaBing?.iaGenerative?.bing ?? null}
+              peutDeposer={voitLArgent}
+            />
           </Section>
           <Section id="sec-indexnow" titre="IndexNow">
             <IndexNowJoursBloc donnees={iaBing?.indexNow ?? null} />

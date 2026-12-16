@@ -12,7 +12,7 @@ import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupte
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 
 const TEXTE_ENTETE =
-  "Des collaborateurs du réseau Axion-IA.com présentent Axion-IA.com aux dirigeants près de chez eux. Le travail est réalisé par Axion-IA.com.";
+  "Des collaboratrices et collaborateurs d'Axion-IA.com présentent Axion-IA.com aux dirigeants près de chez eux. Le travail est réalisé par Axion-IA.com.";
 
 function titreCarte(c: CollaborateurZone): string {
   return c.accord === "f" ? "Collaboratrice" : "Collaborateur";
@@ -51,7 +51,7 @@ export async function CollaborateursProches({
       className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6"
     >
       <h2 id="collaborateurs-proches-titre" className="text-fg text-2xl font-semibold">
-        Les collaborateurs d&apos;Axion-IA.com {lieu}
+        Les collaborateurs d&apos;<span className="whitespace-nowrap">Axion-IA.com</span> {lieu}
       </h2>
       <p className="text-fg-soft mt-2 max-w-3xl text-base">{TEXTE_ENTETE}</p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -78,7 +78,11 @@ export async function CollaborateursProches({
               </p>
               <p className="text-fg-soft text-[15px]">{titreCarte(c)}</p>
               {c.intitule ? <p className="text-fg-soft text-[15px]">{c.intitule}</p> : null}
-              {c.lieu ? <p className="text-fg-soft text-[15px]">{c.lieu}</p> : null}
+              {c.zoneVoisine ? (
+                <p className="text-fg-soft text-[15px]">{c.zoneVoisine}</p>
+              ) : c.lieu ? (
+                <p className="text-fg-soft text-[15px]">{c.lieu}</p>
+              ) : null}
             </div>
           </li>
         ))}

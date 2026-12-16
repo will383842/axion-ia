@@ -27,14 +27,23 @@ vi.mock("@/lib/prisma", () => ({
       }),
     },
     presentationEntreprise: { findMany: async () => [] },
+    presentationCoordonnees: { findMany: async () => [] },
     pieceApporteur: { findMany: async () => [] },
     commissionApporteur: { findMany: async () => [] },
     apporteurMessageRecu: { findMany: async () => [] },
+    apporteurAppel: { findMany: async () => [] },
     teamPageBrouillon: { findUnique: async () => null },
     teamPageRefus: { findUnique: async () => null },
     challengePrime: { findMany: async () => [] },
     challengeAnnonce: { findMany: async () => [] },
+    teamMember: { findMany: async () => [] },
+    teamMemberPhoto: { findMany: async () => [] },
     apporteurConnexion: { findMany: (...a: unknown[]) => m.connexions(...a) },
+    apporteurChangementEmail: {
+      findMany: async () => [],
+      findFirst: async () => null,
+      updateMany: async () => ({ count: 0 }),
+    },
   },
 }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));

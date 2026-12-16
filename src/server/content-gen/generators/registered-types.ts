@@ -47,3 +47,28 @@ export const REGISTERED_CONTENT_TYPES: ReadonlySet<ContentType> = new Set(
 export function isContentTypeRegistered(contentType: ContentType): boolean {
   return REGISTERED_CONTENT_TYPES.has(contentType);
 }
+
+/**
+ * Types générables mais PAS par une campagne : `blog_from_rss` a besoin d'un
+ * article RSS précis (item) que l'orchestrateur ne fournit pas ; sans lui le
+ * sujet devient « actualité intelligence artificielle » et l'article est publié
+ * en actualité sans source. Il reste produit par le flux RSS dédié
+ * (content-rss-fetch-worker).
+ */
+export const CAMPAIGN_EXCLUDED_CONTENT_TYPES: readonly string[] = ["blog_from_rss"];
+
+export function isCampaignExcludedContentType(t: string): boolean {
+  return CAMPAIGN_EXCLUDED_CONTENT_TYPES.includes(t);
+}
+
+/**
+ * Garde uniquement les types qu'une campagne peut réellement générer (enregistrés
+ * ET non exclus). Un poids absent ou à 0 pour un type exclu ne change rien.
+ */
+export function typesGenerablesParCampagne<V>(dist: Record<string, V>): Record<string, V> {
+  return Object.fromEntries(
+    Object.entries(dist).filter(
+      ([t]) => isContentTypeRegistered(t as ContentType) && !isCampaignExcludedContentType(t),
+    ),
+  ) as Record<string, V>;
+}

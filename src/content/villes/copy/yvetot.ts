@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const YVETOT_COPY: VilleCopy = {
   pitchFr:
-    "Yvetot (76), chef-lieu du pays de Caux en Seine-Maritime, reunit pres de 11 440 habitants. Ville de services et de commerce, dotee de son eglise moderne aux vitraux remarquables, elle concentre TPE de services, PME commerciales, professions liberales et activites agricoles. Axion-IA y intervient pour tous types d'activites.",
+    "Yvetot (76), chef-lieu du pays de Caux en Seine-Maritime, reunit pres de 11 440 habitants. Ville de services et de commerce, dotee de son eglise moderne aux vitraux remarquables, elle concentre TPE de services, PME commerciales, professions liberales et activites agricoles. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Yvetot (76), chef-lieu du pays de Caux en Seine-Maritime, reunit pres de 11 440 habitants. Ville de services et de commerce, dotee de son eglise moderne aux vitraux remarquables, elle concentre TPE de services, PME commerciales, professions liberales et activites agricoles. Axion-IA y intervient pour tous types d'activites.",
+    "Yvetot (76), chef-lieu du pays de Caux en Seine-Maritime, reunit pres de 11 440 habitants. Ville de services et de commerce, dotee de son eglise moderne aux vitraux remarquables, elle concentre TPE de services, PME commerciales, professions liberales et activites agricoles. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "commerce, services & pays de Caux",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Yvetot (76). Nous accompagnons les TPE, PME et professions liberales du pays de Caux : commercants, artisans, prestataires de services, acteurs agricoles et agroalimentaires. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Yvetot (76). Nous accompagnons les TPE, PME et professions liberales du pays de Caux : commercants, artisans, prestataires de services, acteurs agricoles et agroalimentaires. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Yvetot (76). Nous accompagnons les TPE, PME et professions liberales du pays de Caux : commercants, artisans, prestataires de services, acteurs agricoles et agroalimentaires. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Yvetot (76). Nous accompagnons les TPE, PME et professions liberales du pays de Caux : commercants, artisans, prestataires de services, acteurs agricoles et agroalimentaires. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Yvetot est le chef-lieu commercial du pays de Caux, entre Rouen et Le Havre. Centre de services pour un bassin rural dense : commerces, professions liberales, PME agroalimentaires, TPE de services et artisanat. Marche hebdomadaire important. Acces A29 et D6015.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const YVETOT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Yvetot et dans le pays de Caux ?",
-      a: "Oui, Axion-IA intervient a Yvetot et dans tout le pays de Caux (Barentin, Bolbec, Fecamp, Cany-Barville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Yvetot et dans le pays de Caux ?",
+      a: "Oui, Axion-IA.com intervient a Yvetot et dans tout le pays de Caux (Barentin, Bolbec, Fecamp, Cany-Barville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les commercants d'Yvetot ?",

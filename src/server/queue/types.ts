@@ -78,6 +78,10 @@ export type EmailJobName =
   // Chantier Avis (L8) : livrés au worker avant leurs émetteurs (L9/L10/L11).
   | "apporteur-demande-avis"
   | "apporteur-challenge-annonce"
+  // Lot 2 de la déclaration : livrés au worker avant leurs émetteurs (interrupteur éteint).
+  | "apporteur-declaration-accuse"
+  | "apporteur-reservation-j10"
+  | "apporteur-reservation-terminee"
   | "avis-demande-client"
   | "avis-refuse"
   | "avis-publie"
@@ -208,10 +212,18 @@ export type EmailJobName =
   | "apporteur-compte-refuse"
   | "apporteur-compte-expire"
   | "apporteur-coordonnees-corrigees"
+  // Changement d'adresse e-mail d'un apporteur (plan 2026-12-12, lot 1) : livrés au worker AVANT leur émetteur (lot 2).
+  | "apporteur-email-a-confirmer"
+  | "apporteur-email-alerte-ancienne"
+  | "apporteur-email-deja-utilisee"
+  | "apporteur-email-change"
+  | "apporteur-email-demande-bloquee"
   // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
   | "apporteur-photo-a-refaire"
   // Pages collaborateurs, B6a : livré au worker AVANT son émetteur (B6b).
   | "apporteur-page-precisions"
+  // Refus d'une page d'apporteur (console, « À valider ») ; repli : apporteur-page-precisions.
+  | "apporteur-page-refusee"
   // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b ; repli : equipe-page-en-ligne).
   | "apporteur-page-en-ligne"
   | "apporteur-demande-via-page"
@@ -349,14 +361,26 @@ export type ApporteurCronJobType =
   // 2026-12 — relevé du dossier « Envoyés » de Zoho : e-mails écrits à la main → historique des
   // fiches. Planifié ET consommé par le worker ; éteint par `ZOHO_ENVOYES_SYNC`.
   | "emails-zoho-envoyes"
+  // 2026-12 (lot L5b) — relevé des réponses des CONTACTS du site dans la boîte Zoho, rangées dans le
+  // fil de leur demande. Planifié ET consommé par le worker ; éteint par `CONTACTS_REPONSES_RECUES_ENABLED`.
+  // Un ancien worker ignore ce nom (journalisé).
+  | "contacts-reponses-entrantes"
   // 2026-12 (DEM-1c) — à l'échéance de la fenêtre de rappel, inscrit la reprise par Axion-IA.com.
   // Planifié ET consommé par le worker ; éteint par `equipe.fenetre_rappel`.
   | "demandes-reprise"
-  | "demandes-pages";
+  | "demandes-pages"
+  // 2026-12 (lot 4) — envoi automatique « m'a parlé de vous », 2 h après la déclaration.
+  // Éteint par `APPORTEURS_CONTACT_AUTO`. Un ancien worker ignore ce nom (journalisé).
+  | "contact-auto"
+  // 2026-12 (lot L4e) — sonde de livraison quotidienne (envoi puis lecture). Planifiée ET consommée
+  // par le worker ; éteinte par `SONDE_LIVRAISON_ENABLED`. Un ancien worker ignore ce nom (journalisé).
+  | "sonde-livraison";
 
 export interface ApporteurCronJobData {
   readonly type?: ApporteurCronJobType;
   readonly tick?: string;
+  /** `contact-auto` seulement : l'identifiant de la déclaration (aucune donnée de personne). */
+  readonly presentationId?: string;
 }
 
 /**
@@ -534,7 +558,8 @@ export interface SiteRouteGscJobData {
 
 /**
  * Pages des collaborateurs — file `equipe-textes`. Charge sans contenu ni nom ; `tache` libre :
- * `ameliorer` aujourd'hui, `similarite` en V1b ; une valeur inconnue est journalisée et ignorée.
+ * `ameliorer`, `similarite`, `examiner`, `reprendre`, et (connues du worker, pas encore émises par
+ * l'application) `chef` et `analyse_locale` ; une valeur inconnue est journalisée et ignorée.
  */
 export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
 

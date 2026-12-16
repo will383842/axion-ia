@@ -20,6 +20,8 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerRegimeTva";
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
+import { EmailsEnvoyesApporteur } from "@/components/admin/apporteurs/fiche/EmailsEnvoyesApporteur";
+import { lireEmailsEnvoyesDeLApporteur } from "@/features/admin-emails/emails-de-l-apporteur";
 import { BlocPageEquipe } from "@/components/admin/apporteurs/fiche/BlocPageEquipe";
 import { PhotoApporteur } from "@/components/admin/apporteurs/fiche/PhotoApporteur";
 import {
@@ -33,7 +35,9 @@ import { lireDocumentsRemisDeLApporteur } from "@/features/apporteurs-reseau/doc
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
+import { BlocChangementsAdresse } from "@/components/admin/apporteurs/fiche/BlocChangementsAdresse";
 import { CorrigerCoordonnees } from "@/components/admin/apporteurs/fiche/CorrigerCoordonnees";
+import { lireChangementsAdresse } from "@/features/apporteurs-reseau/changements-adresse-console";
 import { CorrigerNom } from "@/components/admin/apporteurs/fiche/CorrigerNom";
 import { BlocDecision } from "@/components/admin/apporteurs/fiche/BlocDecision";
 import { DecisionDossier } from "@/components/admin/apporteurs/fiche/DecisionDossier";
@@ -483,6 +487,10 @@ async function OngletDossier({
 }) {
   const { dossier: d } = fiche;
   const aVerifier = d.statut === "a_verifier";
+  // Historique des changements d'adresse e-mail : masqué, jamais d'exception (table absente = vide).
+  const changementsAdresse = voitPii
+    ? await lireChangementsAdresse(d.id)
+    : { lignes: [], enAttente: null, panne: false };
   // « Demander les pièces » : dossier signé à vérifier seulement (liste lue côté serveur).
   const demandePieces: DemandePiecesAffichee | undefined =
     aVerifier && peutAgir
@@ -612,8 +620,11 @@ async function OngletDossier({
                 email={d.email}
                 telephone={d.telephone}
                 adresse={d.adresse}
+                marqueActive={changementsAdresse.lignes.some((l) => l.aVerifier)}
               />
             ) : null}
+            {/* Historique des changements d'adresse e-mail (plan 2026-12-12, lot 4) : adresses masquées. */}
+            {voitPii ? <BlocChangementsAdresse donnees={changementsAdresse} /> : null}
             {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
               <Ligne
                 libelle="Justificatif d'immatriculation"
@@ -908,6 +919,8 @@ async function OngletActivite({
     voitEmails && pageEquipe?.etat === "aucune"
       ? await lireFichesEquipeALier().catch(() => [])
       : [];
+  // Section « E-mails envoyés » : administrateurs seulement ; une panne se dit, elle ne casse pas la fiche.
+  const emailsEnvoyes = voitEmails ? await lireEmailsEnvoyesDeLApporteur(d.id) : null;
   const totalVerse = fiche.commissions
     .filter((c) => c.statut === "versee")
     .reduce((s, c) => s + (c.montantCents ?? 0), 0);
@@ -1060,6 +1073,15 @@ async function OngletActivite({
           peutPhoto={peutVoirPhotoApporteur(role)}
           apporteurId={d.id}
           candidats={candidats}
+        />
+      ) : null}
+      {emailsEnvoyes ? (
+        <EmailsEnvoyesApporteur
+          emails={emailsEnvoyes.emails}
+          tronque={emailsEnvoyes.tronque}
+          panne={emailsEnvoyes.panne}
+          apporteurId={d.id}
+          base={`/fr/${adminPrefix}`}
         />
       ) : null}
     </div>

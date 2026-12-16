@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BLAGNAC_COPY: VilleCopy = {
   pitchFr:
-    "Blagnac, qui abrite le siège mondial d'Airbus et l'aéroport Toulouse-Blagnac, est l'un des pôles aéronautiques et spatiaux majeurs d'Europe. Autour des grands donneurs d'ordres gravite un dense réseau de sous-traitants. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de la supply chain aéronautique pour automatiser sans recruter.",
+    "Blagnac, qui abrite le siège mondial d'Airbus et l'aéroport Toulouse-Blagnac, est l'un des pôles aéronautiques et spatiaux majeurs d'Europe. Autour des grands donneurs d'ordres gravite un dense réseau de sous-traitants. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de la supply chain aéronautique pour automatiser sans recruter.",
   pitchEn:
-    "Blagnac, qui abrite le siège mondial d'Airbus et l'aéroport Toulouse-Blagnac, est l'un des pôles aéronautiques et spatiaux majeurs d'Europe. Autour des grands donneurs d'ordres gravite un dense réseau de sous-traitants. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de la supply chain aéronautique pour automatiser sans recruter.",
+    "Blagnac, qui abrite le siège mondial d'Airbus et l'aéroport Toulouse-Blagnac, est l'un des pôles aéronautiques et spatiaux majeurs d'Europe. Autour des grands donneurs d'ordres gravite un dense réseau de sous-traitants. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne d'abord les TPE puis les PME de la supply chain aéronautique pour automatiser sans recruter.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Blagnac (31) et dans l'ouest toulousain. Nous accompagnons en priorité les TPE puis les PME sous-traitantes de la filière aéronautique et spatiale gravitant autour du siège mondial d'Airbus et de l'aéroport Toulouse-Blagnac : usinage, ingénierie, contrôle, logistique, services techniques. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et qualité, avec des livrables documentés.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Blagnac (31) et dans l'ouest toulousain. Nous accompagnons en priorité les TPE puis les PME sous-traitantes de la filière aéronautique et spatiale gravitant autour du siège mondial d'Airbus et de l'aéroport Toulouse-Blagnac : usinage, ingénierie, contrôle, logistique, services techniques. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et qualité, avec des livrables documentés.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Blagnac (31) et dans l'ouest toulousain. Nous accompagnons en priorité les TPE puis les PME sous-traitantes de la filière aéronautique et spatiale gravitant autour du siège mondial d'Airbus et de l'aéroport Toulouse-Blagnac : usinage, ingénierie, contrôle, logistique, services techniques. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et qualité, avec des livrables documentés.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Blagnac (31) et dans l'ouest toulousain. Nous accompagnons en priorité les TPE puis les PME sous-traitantes de la filière aéronautique et spatiale gravitant autour du siège mondial d'Airbus et de l'aéroport Toulouse-Blagnac : usinage, ingénierie, contrôle, logistique, services techniques. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et qualité, avec des livrables documentés.",
   seoHook: "aéronautique, ingénierie & spatial",
   ecosystemFr:
-    "Blagnac est le cœur battant de l'aéronautique européenne : siège mondial d'Airbus, présence d'ATR, aéroport Toulouse-Blagnac et lignes d'assemblage majeures. Autour de ces donneurs d'ordres s'est structuré un écosystème dense de TPE et PME sous-traitantes — usinage de précision, ingénierie, bureaux d'études, contrôle qualité, logistique industrielle et services techniques — relayé par des zones comme la ZAC Andromède. La filière spatiale toulousaine complète ce paysage. Axion-IA y adapte ses chantiers IA aux PME de la supply chain aéronautique soumises à de fortes exigences de qualité et de traçabilité.",
+    "Blagnac est le cœur battant de l'aéronautique européenne : siège mondial d'Airbus, présence d'ATR, aéroport Toulouse-Blagnac et lignes d'assemblage majeures. Autour de ces donneurs d'ordres s'est structuré un écosystème dense de TPE et PME sous-traitantes — usinage de précision, ingénierie, bureaux d'études, contrôle qualité, logistique industrielle et services techniques — relayé par des zones comme la ZAC Andromède. La filière spatiale toulousaine complète ce paysage. Axion-IA.com y adapte ses chantiers IA aux PME de la supply chain aéronautique soumises à de fortes exigences de qualité et de traçabilité.",
   ecosystemEn:
-    "Blagnac est le cœur battant de l'aéronautique européenne : siège mondial d'Airbus, présence d'ATR, aéroport Toulouse-Blagnac et lignes d'assemblage majeures. Autour de ces donneurs d'ordres s'est structuré un écosystème dense de TPE et PME sous-traitantes — usinage de précision, ingénierie, bureaux d'études, contrôle qualité, logistique industrielle et services techniques — relayé par des zones comme la ZAC Andromède. La filière spatiale toulousaine complète ce paysage. Axion-IA y adapte ses chantiers IA aux PME de la supply chain aéronautique soumises à de fortes exigences de qualité et de traçabilité.",
+    "Blagnac est le cœur battant de l'aéronautique européenne : siège mondial d'Airbus, présence d'ATR, aéroport Toulouse-Blagnac et lignes d'assemblage majeures. Autour de ces donneurs d'ordres s'est structuré un écosystème dense de TPE et PME sous-traitantes — usinage de précision, ingénierie, bureaux d'études, contrôle qualité, logistique industrielle et services techniques — relayé par des zones comme la ZAC Andromède. La filière spatiale toulousaine complète ce paysage. Axion-IA.com y adapte ses chantiers IA aux PME de la supply chain aéronautique soumises à de fortes exigences de qualité et de traçabilité.",
   distancesFr:
     "Aéroport Toulouse-Blagnac à 2 km du centre, relié au centre de Toulouse par le tramway T1 et T2. Gare de Toulouse-Matabiau (TGV) à 20 min. Toulouse centre à 15 min. Accès direct au périphérique toulousain et aux zones industrielles aéronautiques de l'ouest de l'agglomération.",
   distancesEn:
@@ -53,7 +53,7 @@ export const BLAGNAC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Blagnac concentre, sur un même territoire, le siège mondial d'Airbus, ATR (co-entreprise Airbus/Leonardo) et la zone AéroConstellation de 272 hectares qui a accueilli la chaîne d'assemblage final de l'A380 — le plus grand site aéronautique d'Europe. Autour de ces donneurs d'ordres gravite une supply chain dense de bureaux d'études, ateliers d'usinage de précision, équipementiers et ESN (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : qualification des appels d'offres aéronautiques, portails fournisseurs traçables, recherche documentaire technique — hébergés en UE, conformes RGPD, sans dépendance éditeur.",
+        hero: "Blagnac concentre, sur un même territoire, le siège mondial d'Airbus, ATR (co-entreprise Airbus/Leonardo) et la zone AéroConstellation de 272 hectares qui a accueilli la chaîne d'assemblage final de l'A380 — le plus grand site aéronautique d'Europe. Autour de ces donneurs d'ordres gravite une supply chain dense de bureaux d'études, ateliers d'usinage de précision, équipementiers et ESN (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA.com conçoit pour ces acteurs des sites web et plateformes SaaS augmentés par l'IA : qualification des appels d'offres aéronautiques, portails fournisseurs traçables, recherche documentaire technique — hébergés en UE, conformes RGPD, sans dépendance éditeur.",
         whyHere: [
           "La supply chain Airbus/ATR de Blagnac impose une exigence de traçabilité et de conformité qualité (référentiels donneurs d'ordres) que nos plateformes intègrent nativement : espaces fournisseurs auditables, historisation des échanges techniques, recherche sémantique sur cahiers des charges et normes.",
           "Sur le boulevard Henri Ziegler dans la ZAC Andromède, les ESN et bureaux d'études (Capgemini Technology Services, Sogeti High Tech) et les sous-traitants d'AéroConstellation ont besoin de sites vitrines crédibles côté ingénierie : nous y déployons portails projet, espaces client sécurisés et chatbots RAG branchés sur la documentation technique.",
@@ -84,7 +84,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Déploiement, transfert de compétences à vos équipes et remise de la documentation. Vous gardez la main complète sur le code et les contenus — aucun verrou Axion-IA, aucune dépendance contractuelle durable.",
+              "Déploiement, transfert de compétences à vos équipes et remise de la documentation. Vous gardez la main complète sur le code et les contenus — aucun verrou Axion-IA.com, aucune dépendance contractuelle durable.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           "Conformité RGPD et AI Act, hébergement des données en UE par défaut. Sites et plateformes pensés performance (Web Vitals) et accessibilité, UX/UI desktop et mobile, e-commerce multi-CMS et IA intégrée. Code et contenus portables, repris par vos équipes ou tout intégrateur de l'écosystème toulousain — aucun verrou éditeur, aucune dépendance contractuelle durable. Devis à partir de 24-48 h selon la complexité, scope et livrables définis avant signature.",
       },
       en: {
-        hero: "Blagnac brings together, on a single territory, Airbus' global headquarters, ATR (the Airbus/Leonardo joint venture) and the 272-hectare AéroConstellation zone that hosted the A380 final assembly line — Europe's largest aeronautics site. Around these prime contractors revolves a dense supply chain of design offices, precision-machining workshops, equipment suppliers and IT services firms (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA builds AI-augmented websites and SaaS platforms for these players: aerospace tender qualification, traceable supplier portals, technical document search — EU-hosted, GDPR-compliant, with no vendor lock-in.",
+        hero: "Blagnac brings together, on a single territory, Airbus' global headquarters, ATR (the Airbus/Leonardo joint venture) and the 272-hectare AéroConstellation zone that hosted the A380 final assembly line — Europe's largest aeronautics site. Around these prime contractors revolves a dense supply chain of design offices, precision-machining workshops, equipment suppliers and IT services firms (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA.com builds AI-augmented websites and SaaS platforms for these players: aerospace tender qualification, traceable supplier portals, technical document search — EU-hosted, GDPR-compliant, with no vendor lock-in.",
         whyHere: [
           "The Airbus/ATR supply chain in Blagnac enforces traceability and quality-compliance requirements (prime-contractor standards) that our platforms embed natively: auditable supplier spaces, technical-exchange history, semantic search across specifications and standards.",
           "On Boulevard Henri Ziegler in the ZAC Andromède, the IT services firms and design offices (Capgemini Technology Services, Sogeti High Tech) and the AéroConstellation subcontractors need engineering-credible showcase sites: we deploy project portals, secure client areas and RAG chatbots wired to technical documentation.",
@@ -170,7 +170,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           {
             step: "Go-live and autonomy",
             detail:
-              "Deployment, skills transfer to your teams and documentation handover. You keep full control of code and content — no Axion-IA lock-in, no lasting contractual dependency.",
+              "Deployment, skills transfer to your teams and documentation handover. You keep full control of code and content — no Axion-IA.com lock-in, no lasting contractual dependency.",
           },
         ],
         pricing: [
@@ -229,8 +229,8 @@ export const BLAGNAC_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Blagnac ?",
-      a: "Oui. Axion-IA se déplace à Blagnac et dans l'ouest toulousain (Colomiers, Cornebarrieu, Beauzelle, Toulouse). Nos consultants interviennent sur site, y compris dans les zones aéronautiques et la ZAC Andromède, ou en visio.",
+      q: "Axion-IA.com intervient-il à Blagnac ?",
+      a: "Oui. Axion-IA.com se déplace à Blagnac et dans l'ouest toulousain (Colomiers, Cornebarrieu, Beauzelle, Toulouse). Nos consultants interviennent sur site, y compris dans les zones aéronautiques et la ZAC Andromède, ou en visio.",
     },
     {
       q: "Accompagnez-vous les sous-traitants d'Airbus ?",

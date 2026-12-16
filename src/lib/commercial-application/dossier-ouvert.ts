@@ -22,6 +22,7 @@ const ETAPES_AVEC_DOSSIER: ReadonlySet<EtapeSuivi["type"]> = new Set([
   "dossier-signe",
   "contrat-contresigne",
   "dossier-refuse",
+  "dossier-classe",
   "contrat-termine",
 ]);
 

@@ -49,6 +49,14 @@ describe("PortraitCollaborateur avec variantes", () => {
     expect(container.firstElementChild?.className).not.toContain("aspect-square");
   });
 
+  it("arche : le cadre n'a aucun aspect-ratio (h-full w-full), l'arche porte le ratio", () => {
+    const { container } = render(<PortraitCollaborateur fiche={fiche} arche />);
+    const cls = container.firstElementChild?.className ?? "";
+    expect(cls).toContain("h-full");
+    expect(cls).toContain("w-full");
+    expect(cls).not.toContain("aspect-");
+  });
+
   it("priority : eager + fetchpriority high, et préchargement AVIF", () => {
     preload.mockClear();
     const { container } = render(<PortraitCollaborateur fiche={fiche} priority />);

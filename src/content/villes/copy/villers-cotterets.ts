@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLERS_COTTERETS_COPY: VilleCopy = {
   pitchFr:
-    "Villers-Cotterêts (02), sous-préfecture du sud de l'Aisne, célèbre pour son château François Ier réhabilité en Cité internationale de la Langue française et bordée par la vaste forêt de Retz. Tissu TPE/PME tourisme culturel, hôtellerie-restauration, commerces de proximité, artisans BTP, professions libérales et exploitations sylvicoles. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Villers-Cotterêts (02), sous-préfecture du sud de l'Aisne, célèbre pour son château François Ier réhabilité en Cité internationale de la Langue française et bordée par la vaste forêt de Retz. Tissu TPE/PME tourisme culturel, hôtellerie-restauration, commerces de proximité, artisans BTP, professions libérales et exploitations sylvicoles. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Villers-Cotterêts (02), sous-préfecture du sud de l'Aisne, célèbre pour son château François Ier réhabilité en Cité internationale de la Langue française et bordée par la vaste forêt de Retz. Tissu TPE/PME tourisme culturel, hôtellerie-restauration, commerces de proximité, artisans BTP, professions libérales et exploitations sylvicoles. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Villers-Cotterêts (02), sous-préfecture du sud de l'Aisne, célèbre pour son château François Ier réhabilité en Cité internationale de la Langue française et bordée par la vaste forêt de Retz. Tissu TPE/PME tourisme culturel, hôtellerie-restauration, commerces de proximité, artisans BTP, professions libérales et exploitations sylvicoles. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-Cotterêts (02). Nous accompagnons tous types d'activités : TPE/PME tourisme culturel et hôtellerie, commerces de proximité, artisans BTP, professions libérales, exploitations sylvicoles et acteurs du patrimoine du sud de l'Aisne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-Cotterêts (02). Nous accompagnons tous types d'activités : TPE/PME tourisme culturel et hôtellerie, commerces de proximité, artisans BTP, professions libérales, exploitations sylvicoles et acteurs du patrimoine du sud de l'Aisne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-Cotterêts (02). Nous accompagnons tous types d'activités : TPE/PME tourisme culturel et hôtellerie, commerces de proximité, artisans BTP, professions libérales, exploitations sylvicoles et acteurs du patrimoine du sud de l'Aisne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villers-Cotterêts (02). Nous accompagnons tous types d'activités : TPE/PME tourisme culturel et hôtellerie, commerces de proximité, artisans BTP, professions libérales, exploitations sylvicoles et acteurs du patrimoine du sud de l'Aisne.",
   ecosystemFr:
     "Villers-Cotterêts est une sous-préfecture du sud de l'Aisne, rayonnement renforcé depuis l'ouverture de la Cité internationale de la Langue française au château François Ier. Tissu TPE/PME tourisme culturel, hôtellerie-restauration, commerces, BTP, professions libérales et filière bois liée à la forêt de Retz.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const VILLERS_COTTERETS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villers-Cotterêts ?",
-      a: "Oui, Axion-IA intervient à Villers-Cotterêts et dans le sud de l'Aisne (Soissons, La Ferté-Milon, Crépy-en-Valois).",
+      q: "Axion-IA.com intervient-il à Villers-Cotterêts ?",
+      a: "Oui, Axion-IA.com intervient à Villers-Cotterêts et dans le sud de l'Aisne (Soissons, La Ferté-Milon, Crépy-en-Valois).",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme et du patrimoine ?",

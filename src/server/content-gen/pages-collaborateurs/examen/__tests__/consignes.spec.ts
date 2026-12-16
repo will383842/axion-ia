@@ -101,8 +101,8 @@ describe("pc-reprise-v1", () => {
     );
   });
 
-  it("14 codes de reprise, une phrase fixe chacun, aucune accolade hors {lieu}", () => {
-    expect(CODES_REPRISE).toHaveLength(14);
+  it("15 codes de reprise, une phrase fixe chacun, aucune accolade hors {lieu}", () => {
+    expect(CODES_REPRISE).toHaveLength(15);
     for (const c of CODES_REPRISE) {
       expect(PHRASES_REPRISE[c].length).toBeGreaterThan(10);
       expect(PHRASES_REPRISE[c].replace("{lieu}", "")).not.toMatch(/[{}]/);
@@ -134,7 +134,7 @@ describe("codes : listes fermées", () => {
       [CODES_SEO_MODELE, CODES_GEO_MODELE, CODES_IMAGE_MODELE, CODES_ARBITRE].map((l) => l.length),
     ).toEqual([6, 6, 5, 5]);
     expect([CODES_SEO_CODE, CODES_GEO_CODE, CODES_IMAGE_CODE].map((l) => l.length)).toEqual([
-      10, 6, 8,
+      14, 6, 8,
     ]);
   });
 
@@ -326,6 +326,9 @@ describe("libellés pour Will (src/server/equipe/examen/libelles.ts)", () => {
     expect(phraseDeRaison("consentement_image")).toBe(
       "Le consentement à l'image n'est pas enregistré.",
     );
+    expect(phraseDeRaison("photo_a_valider")).toBe(
+      "La photo n'est pas encore validée : validez-la (bouton « Photo validée ») avant la mise en ligne.",
+    );
     expect(phraseDeRaison("refus_page")).toBe("La personne a dit ne pas souhaiter de page.");
     expect(phraseDeRaison("retrait_effacement")).toBe("Un retrait ou un effacement est demandé.");
     expect(phraseDeRaison("siren")).toBe("Un numéro SIREN ou SIRET apparaît dans la page.");
@@ -339,7 +342,7 @@ describe("libellés pour Will (src/server/equipe/examen/libelles.ts)", () => {
       "L'accord de publication v2 n'est pas enregistré.",
     );
     expect(phraseDeRaison("seo_paragraphe_long")).toBe(
-      "Cette section : un paragraphe dépasse 40 mots (charte).",
+      "Une section : un paragraphe dépasse 40 mots (charte).",
     );
     expect(phraseDeRaison("code_inconnu")).toBeNull();
     expect(estCodeRaison("siren")).toBe(true);

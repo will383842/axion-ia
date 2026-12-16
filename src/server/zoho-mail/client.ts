@@ -9,8 +9,13 @@
 //     et le RÉSUMÉ que Zoho calcule du corps (`summary`, quelques phrases) ;
 //   · les en-têtes d'un message, seulement pour un expéditeur reconnu : ils
 //     disent si c'est une réponse automatique, et portent le `Message-ID`.
-// Jamais le corps complet, jamais une pièce jointe : aucune route de ce client
-// n'y mène.
+// Jamais une pièce jointe : aucune route de ce client n'y mène.
+//
+// ── Depuis le lot L5b (2026-12) : le CONTENU d'un message, à la demande ───
+// `lireContenu` lit le corps d'UN message (route « contenu », `ZohoMail.messages.READ` — la portée
+// déjà déclarée) pour le relevé des réponses des contacts, qui garde le texte entier, chiffré.
+// Le client ne l'appelle jamais de lui-même : seul le relevé, pour une réponse qu'il retient.
+// `listerMessagesIndesirables` lit le dossier « Spam » (lecture seule, rien n'est déplacé).
 //
 // ── Accès : OAuth2 par jeton de rafraîchissement (client « Self Client ») ──
 // Portées minimales : `ZohoMail.accounts.READ` (découvrir le compte si
@@ -27,6 +32,7 @@
 // `relances-invitation-apporteur.ts` pour `CALENDLY_APPORTEUR_URL`.
 
 import { normaliserEntetes, type Entetes } from "@/lib/commercial-application/reponse-entrante";
+import { mentionneLaSonde } from "@/server/email/sonde-livraison-adresse";
 
 /** Centres de données Zoho acceptés — `accounts.zoho.<dc>` / `mail.zoho.<dc>`. */
 const DC_ACCEPTES = new Set(["eu", "com", "in", "com.au", "jp", "ca", "sa", "uk", "com.cn"]);
@@ -71,6 +77,8 @@ export interface MessageZoho {
   /** Résumé du corps calculé par Zoho — quelques phrases, jamais le corps entier. */
   readonly summary: string;
   readonly receivedAt: Date;
+  /** La liste dit que le message porte au moins une pièce jointe (Zoho ne donne pas le nombre ici). */
+  readonly aPieceJointe?: true;
   /** Destinataires « À » tels que Zoho les donne (`toAddress`) — dossier « Envoyés » (2026-12). */
   readonly toAddress?: string;
   /** Destinataires en copie (`ccAddress`). Les copies cachées ne sont jamais données par la liste. */
@@ -86,8 +94,16 @@ export interface ResultatListe {
 }
 
 export interface ClientZohoMail {
-  /** Messages de la boîte de réception reçus à partir de `depuis`, du plus récent au plus ancien. */
-  listerMessagesRecus(depuis: Date): Promise<ResultatListe>;
+  /**
+   * Messages de la boîte de réception reçus à partir de `depuis`, du plus récent au plus ancien.
+   * Avec `{ plusAnciensDabord: true }` (L5b3, boîtes denses) : toute la fenêtre est lue, rendue du plus
+   * ANCIEN au plus récent et coupée aux `MESSAGES_MAX_ENVOYES` plus anciens (`complet: false` si elle
+   * en contient davantage) : le relevé peut avancer son curseur jusqu'au plus récent message rendu.
+   */
+  listerMessagesRecus(
+    depuis: Date,
+    options?: { readonly plusAnciensDabord?: boolean },
+  ): Promise<ResultatListe>;
   /** En-têtes d'un message, noms en minuscules. */
   lireEntetes(folderId: string, messageId: string): Promise<Entetes>;
 }
@@ -103,6 +119,17 @@ export interface ClientZohoMailEnvoyes extends ClientZohoMail {
    * contient davantage (les plus anciens sont rendus, la suite au passage suivant). LECTURE SEULE.
    */
   listerMessagesEnvoyes(depuis: Date): Promise<ResultatListe>;
+}
+
+/**
+ * Le client avec la lecture du contenu et du dossier « Spam » (lot L5b, 2026-12). Interface SÉPARÉE,
+ * comme `ClientZohoMailEnvoyes` : les doublures des autres relevés n'ont pas à les connaître.
+ */
+export interface ClientZohoMailContact extends ClientZohoMail {
+  /** Le CORPS d'un message, en HTML tel que Zoho le donne. Lève `ErreurZohoMail` (statut 401/403/404 : route ou portée refusée). */
+  lireContenu(folderId: string, messageId: string): Promise<string>;
+  /** Messages du dossier « Spam » reçus à partir de `depuis`. Un compte sans dossier « Spam » rend une liste vide. LECTURE SEULE. */
+  listerMessagesIndesirables(depuis: Date): Promise<ResultatListe>;
 }
 
 export class ErreurZohoMail extends Error {
@@ -162,12 +189,17 @@ function chaine(v: unknown): string {
 export function creerClientZohoMail(
   config: ConfigZohoMail,
   fetchImpl: Fetch = fetch,
-): ClientZohoMailEnvoyes {
+  /**
+   * Lot L4e : la sonde de livraison (`sonde-livraison@`) est ÉCARTÉE de toutes les listes, donc de
+   * tous les relevés. Seule la sonde elle-même demande `inclureSonde: true`, pour retrouver son message.
+   */
+  options: { readonly inclureSonde?: boolean } = {},
+): ClientZohoMailEnvoyes & ClientZohoMailContact {
   const baseComptes = `https://accounts.zoho.${config.dc}`;
   const baseMail = `https://mail.zoho.${config.dc}`;
   let jeton: { valeur: string; expireA: number } | null = null;
   let compte: string | null = config.accountId;
-  const dossiers = new Map<"inbox" | "sent", string>();
+  const dossiers = new Map<"inbox" | "sent" | "spam", string>();
 
   async function jetonAcces(): Promise<string> {
     if (jeton && jeton.expireA > Date.now() + 60_000) return jeton.valeur;
@@ -232,7 +264,7 @@ export function creerClientZohoMail(
     return id;
   }
 
-  async function idDossier(type: "inbox" | "sent"): Promise<string> {
+  async function idDossier(type: "inbox" | "sent" | "spam"): Promise<string> {
     const connu = dossiers.get(type);
     if (connu) return connu;
     const data = await appeler(`/api/accounts/${await idCompte()}/folders`);
@@ -240,6 +272,7 @@ export function creerClientZohoMail(
     const trouve = liste.find((d) => chaine(d["folderType"]).toLowerCase() === type);
     const id = trouve ? chaine(trouve["folderId"]) : "";
     if (!id) {
+      if (type === "spam") return ""; // pas de dossier « Spam » : rien à lire, ce n'est pas une panne
       throw new ErreurZohoMail(
         type === "inbox" ? "boîte de réception introuvable" : "dossier des envoyés introuvable",
         null,
@@ -250,15 +283,24 @@ export function creerClientZohoMail(
   }
 
   /** Boucle de pagination commune : du plus récent au plus ancien, arrêtée à `depuis`. */
-  async function listerDossier(type: "inbox" | "sent", depuis: Date): Promise<ResultatListe> {
+  async function listerDossier(
+    type: "inbox" | "sent" | "spam",
+    depuis: Date,
+    plusAnciensDabord = false,
+  ): Promise<ResultatListe> {
+    // Lecture « fenêtre entière puis coupe aux plus anciens » : Envoyés toujours, Réception à la demande.
+    // LIMITE : au-delà de PAGES_MAX_ENVOYES pages (~95 000 messages dans la fenêtre), l'appel LÈVE « trop
+    // dense » ; l'appelant doit s'abandonner (curseur figé) plutôt que sauter des messages.
+    const fenetreEntiere = type === "sent" || (type === "inbox" && plusAnciensDabord);
     const acc = await idCompte();
     const folderId = await idDossier(type);
+    if (!folderId) return { messages: [], complet: true };
     const messages: MessageZoho[] = [];
     const vus = new Set<string>();
-    const pas = type === "sent" ? TAILLE_PAGE - CHEVAUCHEMENT_PAGES : TAILLE_PAGE;
-    const pagesMax = type === "sent" ? PAGES_MAX_ENVOYES : PAGES_MAX;
+    const pas = fenetreEntiere ? TAILLE_PAGE - CHEVAUCHEMENT_PAGES : TAILLE_PAGE;
+    const pagesMax = fenetreEntiere ? PAGES_MAX_ENVOYES : PAGES_MAX;
     const fin = (complet: boolean): ResultatListe => {
-      if (type !== "sent") return { messages, complet };
+      if (!fenetreEntiere) return { messages, complet };
       // Du plus ancien au plus récent (tri stable), coupé aux plus anciens.
       const ranges = [...messages].sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime());
       return ranges.length > MESSAGES_MAX_ENVOYES
@@ -285,6 +327,12 @@ export function creerClientZohoMail(
         if (recu < depuis.getTime()) return fin(true);
         const messageId = chaine(l["messageId"]);
         if (!messageId || vus.has(messageId)) continue;
+        if (
+          !options.inclureSonde &&
+          mentionneLaSonde(chaine(l["fromAddress"]), chaine(l["toAddress"]), chaine(l["ccAddress"]))
+        ) {
+          continue;
+        }
         vus.add(messageId);
         messages.push({
           messageId,
@@ -293,6 +341,9 @@ export function creerClientZohoMail(
           subject: chaine(l["subject"]),
           summary: chaine(l["summary"]),
           receivedAt: new Date(recu),
+          ...(["1", "true"].includes(chaine(l["hasAttachment"]).toLowerCase())
+            ? { aPieceJointe: true as const }
+            : {}),
           ...(type === "sent"
             ? {
                 toAddress: chaine(l["toAddress"]),
@@ -304,9 +355,9 @@ export function creerClientZohoMail(
       }
       if (lignes.length < TAILLE_PAGE) return fin(true);
     }
-    if (type === "sent") {
+    if (fenetreEntiere) {
       throw new ErreurZohoMail(
-        "dossier des envoyés : fenêtre trop dense pour être lue en entier",
+        `dossier ${type === "sent" ? "des envoyés" : "de réception"} : fenêtre trop dense pour être lue en entier`,
         null,
       );
     }
@@ -314,8 +365,19 @@ export function creerClientZohoMail(
   }
 
   return {
-    listerMessagesRecus: (depuis: Date) => listerDossier("inbox", depuis),
+    listerMessagesRecus: (depuis: Date, options?: { readonly plusAnciensDabord?: boolean }) =>
+      listerDossier("inbox", depuis, options?.plusAnciensDabord === true),
     listerMessagesEnvoyes: (depuis: Date) => listerDossier("sent", depuis),
+    listerMessagesIndesirables: (depuis: Date) => listerDossier("spam", depuis),
+
+    async lireContenu(folderId: string, messageId: string): Promise<string> {
+      const acc = await idCompte();
+      const data = (await appeler(
+        `/api/accounts/${acc}/folders/${encodeURIComponent(folderId)}/messages/${encodeURIComponent(messageId)}/content`,
+        { includeBlockContent: "false" },
+      )) as { content?: unknown } | undefined;
+      return chaine(data?.content);
+    },
 
     async lireEntetes(folderId: string, messageId: string): Promise<Entetes> {
       const acc = await idCompte();

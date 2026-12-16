@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VOREPPE_COPY: VilleCopy = {
   pitchFr:
-    "Voreppe (38), positionnée à l'entrée géologique des Alpes (cluse de Voreppe, début du Y grenoblois), est bordée par l'Isère et les falaises du massif de la Chartreuse face au Vercors. Site historique de la bataille de Voreppe (juin 1940, général Olry). Tissu PME tertiaires, TPE artisans BTP, commerces et services. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Voreppe (38), positionnée à l'entrée géologique des Alpes (cluse de Voreppe, début du Y grenoblois), est bordée par l'Isère et les falaises du massif de la Chartreuse face au Vercors. Site historique de la bataille de Voreppe (juin 1940, général Olry). Tissu PME tertiaires, TPE artisans BTP, commerces et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Voreppe (38), positionnée à l'entrée géologique des Alpes (cluse de Voreppe, début du Y grenoblois), est bordée par l'Isère et les falaises du massif de la Chartreuse face au Vercors. Site historique de la bataille de Voreppe (juin 1940, général Olry). Tissu PME tertiaires, TPE artisans BTP, commerces et services. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Voreppe (38), positionnée à l'entrée géologique des Alpes (cluse de Voreppe, début du Y grenoblois), est bordée par l'Isère et les falaises du massif de la Chartreuse face au Vercors. Site historique de la bataille de Voreppe (juin 1940, général Olry). Tissu PME tertiaires, TPE artisans BTP, commerces et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Voreppe (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, indépendants, professions libérales, PME tertiaires voreppines, industriels périphériques et services aux entreprises du bassin nord-Isère.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Voreppe (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, indépendants, professions libérales, PME tertiaires voreppines, industriels périphériques et services aux entreprises du bassin nord-Isère.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Voreppe (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, indépendants, professions libérales, PME tertiaires voreppines, industriels périphériques et services aux entreprises du bassin nord-Isère.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Voreppe (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, indépendants, professions libérales, PME tertiaires voreppines, industriels périphériques et services aux entreprises du bassin nord-Isère.",
   seoHook: "massif la",
   ecosystemFr:
     "Voreppe occupe une position stratégique à la cluse de Voreppe (entrée géologique nord des Alpes), sur l'axe A48. Tissu PME tertiaires et industries périphériques, TPE artisanat BTP dense, commerces de proximité. Patrimoine historique remarquable (bataille de Voreppe 22 juin 1940, repoussant l'invasion allemande de la cuvette grenobloise).",
@@ -48,8 +48,8 @@ export const VOREPPE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Voreppe et nord-Isère ?",
-      a: "Oui, Axion-IA intervient à Voreppe et tout le nord-Isère (Moirans, Saint-Égrève, Saint-Marcellin, Tullins, Veurey-Voroize). Couverture également cuvette grenobloise.",
+      q: "Axion-IA.com intervient-il à Voreppe et nord-Isère ?",
+      a: "Oui, Axion-IA.com intervient à Voreppe et tout le nord-Isère (Moirans, Saint-Égrève, Saint-Marcellin, Tullins, Veurey-Voroize). Couverture également cuvette grenobloise.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans voreppins ?",

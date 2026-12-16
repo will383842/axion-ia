@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const GAGNY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Gagny, commune de Seine-Saint-Denis située à 10 km à l'est de Paris (42 313 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Intégrée à la Métropole du Grand Paris et desservie par le RER E (gares de Gagny et Le Chénay-Gagny), la ville héberge un tissu économique de commerces de proximité, artisans du bâtiment, restaurateurs et services aux entreprises. Notre cabinet code en custom, sans no-code, pour les dirigeants gabiniens.",
+    "Axion-IA.com accompagne les TPE et PME de Gagny, commune de Seine-Saint-Denis située à 10 km à l'est de Paris (42 313 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Intégrée à la Métropole du Grand Paris et desservie par le RER E (gares de Gagny et Le Chénay-Gagny), la ville héberge un tissu économique de commerces de proximité, artisans du bâtiment, restaurateurs et services aux entreprises. Notre cabinet code en custom, sans no-code, pour les dirigeants gabiniens.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Gagny, commune de Seine-Saint-Denis située à 10 km à l'est de Paris (42 313 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Intégrée à la Métropole du Grand Paris et desservie par le RER E (gares de Gagny et Le Chénay-Gagny), la ville héberge un tissu économique de commerces de proximité, artisans du bâtiment, restaurateurs et services aux entreprises. Notre cabinet code en custom, sans no-code, pour les dirigeants gabiniens.",
+    "Axion-IA.com accompagne les TPE et PME de Gagny, commune de Seine-Saint-Denis située à 10 km à l'est de Paris (42 313 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Intégrée à la Métropole du Grand Paris et desservie par le RER E (gares de Gagny et Le Chénay-Gagny), la ville héberge un tissu économique de commerces de proximité, artisans du bâtiment, restaurateurs et services aux entreprises. Notre cabinet code en custom, sans no-code, pour les dirigeants gabiniens.",
   directAnswerFr:
-    "Axion-IA intervient à Gagny (Seine-Saint-Denis, Île-de-France) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Gagny rassemble un tissu majoritairement composé de commerces de détail, d'artisans du BTP, de services à la personne et de restauration. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}. Williams intervient sur site sous 5 jours ouvrés.",
+    "Axion-IA.com intervient à Gagny (Seine-Saint-Denis, Île-de-France) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Gagny rassemble un tissu majoritairement composé de commerces de détail, d'artisans du BTP, de services à la personne et de restauration. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}. Williams intervient sur site sous 5 jours ouvrés.",
   directAnswerEn:
-    "Axion-IA intervient à Gagny (Seine-Saint-Denis, Île-de-France) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Gagny rassemble un tissu majoritairement composé de commerces de détail, d'artisans du BTP, de services à la personne et de restauration. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}. Williams intervient sur site sous 5 jours ouvrés.",
+    "Axion-IA.com intervient à Gagny (Seine-Saint-Denis, Île-de-France) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Gagny rassemble un tissu majoritairement composé de commerces de détail, d'artisans du BTP, de services à la personne et de restauration. Nous proposons audits, interventions sur site, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}. Williams intervient sur site sous 5 jours ouvrés.",
   seoHook: "commerce détail, BTP & services aux entreprises",
   ecosystemFr:
     "Gagny est intégrée à la Métropole du Grand Paris et bénéficie d'une desserte RER E avec deux gares (Gagny et Le Chénay-Gagny) reliant Paris-Est en environ 20 minutes. Le tissu économique gabinien est dominé par les commerces de proximité, l'artisanat du bâtiment (héritage de l'exploitation historique du plâtre de Paris jusqu'aux années 1950), la restauration, les services à la personne et l'enseignement. La ville accueille également l'Arena Léon-Yves Bohain pour les événements sportifs et culturels.",
@@ -52,7 +52,7 @@ export const GAGNY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les TPE, PME et porteurs de projets gabiniens, à Gagny (Seine-Saint-Denis, RER E). Sur un tissu d'environ 5 900 établissements à dominante micro-entreprises — commerce de détail, artisanat du BTP, services de proximité — nous outillons les acteurs qui montent avec la ville : commerçants du Village du Chénay, futures enseignes du Cœur de Ville et de la halle gourmande, ou nouveaux services de l'écoquartier Le Parc de Maison Blanche. Code custom, UX/UI sur mesure, mobile-first, e-commerce multi-CMS et IA intégrée (chatbot RAG, recherche sémantique, génération de contenu), hébergement UE conforme RGPD, sans dépendance éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les TPE, PME et porteurs de projets gabiniens, à Gagny (Seine-Saint-Denis, RER E). Sur un tissu d'environ 5 900 établissements à dominante micro-entreprises — commerce de détail, artisanat du BTP, services de proximité — nous outillons les acteurs qui montent avec la ville : commerçants du Village du Chénay, futures enseignes du Cœur de Ville et de la halle gourmande, ou nouveaux services de l'écoquartier Le Parc de Maison Blanche. Code custom, UX/UI sur mesure, mobile-first, e-commerce multi-CMS et IA intégrée (chatbot RAG, recherche sémantique, génération de contenu), hébergement UE conforme RGPD, sans dépendance éditeur.",
         whyHere: [
           "Gagny entre dans une décennie de transformation urbaine : l'écoquartier Le Parc de Maison Blanche (labellisé ÉcoQuartier 2018, aménagé par C-DU, ~4 200 logements jusqu'en 2031, nouveau pôle commercial du Château d'eau) va faire éclore des commerces et services de proximité qui ont besoin d'une vitrine web et e-commerce dès l'ouverture.",
           "Le projet Cœur de Ville / Îlot Centre-Ville dévoilé en 2022 (halle gourmande, brasserie bistronomie, coiffeur, équipement sport/fitness) crée une vague de nouvelles enseignes gabiniennes : nous bâtissons leurs sites, réservation en ligne et boutiques multi-CMS avant même l'inauguration.",
@@ -83,7 +83,7 @@ export const GAGNY_COPY: VilleCopy = {
           {
             step: "Recette, formation et autonomie",
             detail:
-              "Tests sur vos vraies données, mise en production, formation de votre équipe gabinienne à l'administration du site et des fonctions IA. Documentation remise ; vous restez autonome, sans abonnement Axion-IA imposé.",
+              "Tests sur vos vraies données, mise en production, formation de votre équipe gabinienne à l'administration du site et des fonctions IA. Documentation remise ; vous restez autonome, sans abonnement Axion-IA.com imposé.",
           },
         ],
         pricing: [
@@ -127,7 +127,7 @@ export const GAGNY_COPY: VilleCopy = {
           },
           {
             q: "Mes données et celles de mes clients gabiniens sont-elles protégées ?",
-            a: "Oui. Hébergement dans l'Union européenne, conformité RGPD par défaut, anonymisation des données sensibles et journalisation des accès. Vous restez propriétaire du code et des données, sans verrou éditeur ni dépendance contractuelle à Axion-IA.",
+            a: "Oui. Hébergement dans l'Union européenne, conformité RGPD par défaut, anonymisation des données sensibles et journalisation des accès. Vous restez propriétaire du code et des données, sans verrou éditeur ni dépendance contractuelle à Axion-IA.com.",
           },
           {
             q: "Faites-vous l'UX/UI et le mobile, ou seulement la partie IA ?",
@@ -138,12 +138,12 @@ export const GAGNY_COPY: VilleCopy = {
           "Code custom dont vous restez propriétaire, hébergement Union européenne et conformité RGPD vérifiée (anonymisation, journalisation, contrats de sous-traitance conformes CNIL). Aucun lock-in : votre site ou plateforme SaaS est repris par n'importe quel prestataire ou par vos équipes gabiniennes après livraison. Devis établi à partir de 24-48 h selon la complexité, tarifs au scope défini en cadrage, sans dérive cachée. Cadrage et recette en présentiel à Gagny ; formation incluse pour que votre équipe administre seule le site et ses fonctions IA.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for Gagny's micro-businesses, SMEs and project founders (Seine-Saint-Denis, RER E line). On a fabric of around 5,900 establishments dominated by micro-firms — retail, construction trades, local services — we equip the players growing with the city: Village du Chénay merchants, future Cœur de Ville and food-hall tenants, and new services in the Le Parc de Maison Blanche eco-district. Custom code, bespoke UX/UI, mobile-first, multi-CMS e-commerce and embedded AI (RAG chatbot, semantic search, content generation), EU hosting, GDPR-compliant, no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for Gagny's micro-businesses, SMEs and project founders (Seine-Saint-Denis, RER E line). On a fabric of around 5,900 establishments dominated by micro-firms — retail, construction trades, local services — we equip the players growing with the city: Village du Chénay merchants, future Cœur de Ville and food-hall tenants, and new services in the Le Parc de Maison Blanche eco-district. Custom code, bespoke UX/UI, mobile-first, multi-CMS e-commerce and embedded AI (RAG chatbot, semantic search, content generation), EU hosting, GDPR-compliant, no vendor lock-in.",
         whyHere: [
           "Gagny is entering a decade of urban transformation: the Le Parc de Maison Blanche eco-district (ÉcoQuartier-labelled 2018, developed by C-DU, ~4,200 homes through 2031, new Château d'eau retail hub) will spawn local shops and services that need a web and e-commerce storefront from day one.",
           "The Cœur de Ville / Îlot Centre-Ville project unveiled in 2022 (food hall, bistronomy brasserie, hairdresser, sports/fitness venue) is bringing a wave of new Gagny businesses: we build their websites, online booking and multi-CMS stores ahead of opening.",
           "The real fabric is dominated by construction trades — a legacy of Gagny's gypsum quarries, amplified by the exceptional Carrières de l'Ouest backfilling project (> €16.5M): tradespeople, finishing firms and geotechnical contractors need AI-driven quote, site-tracking and lead-qualification websites.",
-          "Axion-IA works anywhere in France, on site or remotely, including in Gagny; we also work alongside established operators (Sodexo, Veolia Eau, SNCF, building firm AÏNA) and the Village du Chénay merchants' association.",
+          "Axion-IA.com works anywhere in France, on site or remotely, including in Gagny; we also work alongside established operators (Sodexo, Veolia Eau, SNCF, building firm AÏNA) and the Village du Chénay merchants' association.",
         ],
         methodology: [
           {
@@ -169,7 +169,7 @@ export const GAGNY_COPY: VilleCopy = {
           {
             step: "Acceptance, training and autonomy",
             detail:
-              "Testing on your real data, go-live, training of your Gagny team to administer the site and its AI features. Documentation handed over; you stay autonomous, with no imposed Axion-IA subscription.",
+              "Testing on your real data, go-live, training of your Gagny team to administer the site and its AI features. Documentation handed over; you stay autonomous, with no imposed Axion-IA.com subscription.",
           },
         ],
         pricing: [
@@ -209,11 +209,11 @@ export const GAGNY_COPY: VilleCopy = {
           },
           {
             q: "How quickly do you start a project in Gagny?",
-            a: "The quote is issued from 24-48 h depending on complexity. Axion-IA works anywhere in France, on site or remotely, including in Gagny: framing happens in person, then development runs in a hybrid on-site and remote mode.",
+            a: "The quote is issued from 24-48 h depending on complexity. Axion-IA.com works anywhere in France, on site or remotely, including in Gagny: framing happens in person, then development runs in a hybrid on-site and remote mode.",
           },
           {
             q: "Is my data and that of my Gagny customers protected?",
-            a: "Yes. Hosting in the European Union, GDPR compliance by default, anonymisation of sensitive data and access logging. You remain the owner of the code and data, with no vendor lock-in or contractual dependency on Axion-IA.",
+            a: "Yes. Hosting in the European Union, GDPR compliance by default, anonymisation of sensitive data and access logging. You remain the owner of the code and data, with no vendor lock-in or contractual dependency on Axion-IA.com.",
           },
           {
             q: "Do you handle UX/UI and mobile, or only the AI part?",
@@ -236,11 +236,11 @@ export const GAGNY_COPY: VilleCopy = {
       a: "Williams intervient à Gagny dans les 5 jours ouvrés suivant la signature du devis.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD à Gagny ?",
+      q: "Axion-IA.com respecte-t-il le RGPD à Gagny ?",
       a: "Oui, toutes nos solutions IA déployées à Gagny respectent le RGPD : hébergement UE, anonymisation des données sensibles, journalisation des accès et contrats de sous-traitance conformes aux exigences CNIL.",
     },
     {
-      q: "Quels secteurs Axion-IA accompagne-t-il à Gagny ?",
+      q: "Quels secteurs Axion-IA.com accompagne-t-il à Gagny ?",
       a: "Nous accompagnons en priorité les TPE et PME gabiniennes du commerce de détail, du BTP, de la restauration, des services à la personne et de l'enseignement, secteurs majoritaires du tissu local.",
     },
     {

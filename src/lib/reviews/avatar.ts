@@ -1,5 +1,5 @@
 // Génération déterministe d'un avatar de marque (SVG) pour les avis sans photo.
-// Motif « orbital » duotone dans la palette Axion-IA — jamais d'initiales.
+// Motif « orbital » duotone dans la palette Axion-IA.com — jamais d'initiales.
 // Déterministe : même seed (nom d'entreprise/auteur) → même avatar, stable.
 //
 // Fichier PUR — importable client ET serveur, testable.
@@ -17,7 +17,7 @@ export interface AvatarStyle {
 }
 
 /**
- * Palettes chaudes aux couleurs d'Axion-IA : terracotta, braise, sable, brique.
+ * Palettes chaudes aux couleurs d'Axion-IA.com : terracotta, braise, sable, brique.
  * Toutes en « rouge ≥ vert ≥ bleu » (testé) : jamais de bleu ni de vert dans un avatar.
  */
 const PALETTES: ReadonlyArray<{ from: string; to: string; accent: string }> = [

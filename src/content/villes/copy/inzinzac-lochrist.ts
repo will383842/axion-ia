@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const INZINZAC_LOCHRIST_COPY: VilleCopy = {
   pitchFr:
-    "Inzinzac-Lochrist (56), commune de la vallée du Blavet héritière des historiques forges d'Hennebont, accueille un tissu de TPE/PME industrielles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises tertiaires de l'agglomération lorientaise. Axion-IA opère pour toutes les structures économiques de la commune du bassin lorientais.",
+    "Inzinzac-Lochrist (56), commune de la vallée du Blavet héritière des historiques forges d'Hennebont, accueille un tissu de TPE/PME industrielles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises tertiaires de l'agglomération lorientaise. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin lorientais.",
   pitchEn:
-    "Inzinzac-Lochrist (56), commune de la vallée du Blavet héritière des historiques forges d'Hennebont, accueille un tissu de TPE/PME industrielles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises tertiaires de l'agglomération lorientaise. Axion-IA opère pour toutes les structures économiques de la commune du bassin lorientais.",
+    "Inzinzac-Lochrist (56), commune de la vallée du Blavet héritière des historiques forges d'Hennebont, accueille un tissu de TPE/PME industrielles, agroalimentaires, artisans BTP, commerces, professions libérales et entreprises tertiaires de l'agglomération lorientaise. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin lorientais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Inzinzac-Lochrist (56). Nous accompagnons TPE et PME : PME industrielles héritières des forges, PME agroalimentaires, artisans BTP, commerçants, professions libérales et entreprises tertiaires de Lorient Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Inzinzac-Lochrist (56). Nous accompagnons TPE et PME : PME industrielles héritières des forges, PME agroalimentaires, artisans BTP, commerçants, professions libérales et entreprises tertiaires de Lorient Agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Inzinzac-Lochrist (56). Nous accompagnons TPE et PME : PME industrielles héritières des forges, PME agroalimentaires, artisans BTP, commerçants, professions libérales et entreprises tertiaires de Lorient Agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Inzinzac-Lochrist (56). Nous accompagnons TPE et PME : PME industrielles héritières des forges, PME agroalimentaires, artisans BTP, commerçants, professions libérales et entreprises tertiaires de Lorient Agglomération.",
   seoHook: "industrielles héritage & agroalimentaire",
   ecosystemFr:
     "Inzinzac-Lochrist se situe dans la vallée du Blavet, à 8 km au nord d'Hennebont et 15 km de Lorient, dans Lorient Agglomération. Commune (6 691 habitants) marquée par son héritage industriel (Écomusée des Forges d'Hennebont), elle conserve un tissu industriel actif et bénéficie de la dynamique du bassin lorientais. Tissu économique : PME industrielles, PME agroalimentaires, TPE artisans BTP, commerces de proximité, professions libérales et entreprises tertiaires liées à l'agglomération.",
@@ -48,8 +48,8 @@ export const INZINZAC_LOCHRIST_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Inzinzac-Lochrist et dans la vallée du Blavet ?",
-      a: "Oui, Axion-IA intervient à Inzinzac-Lochrist et dans toute la vallée du Blavet (Hennebont, Lorient, Lanester, Languidic, Caudan), ainsi que sur l'ensemble de Lorient Agglomération.",
+      q: "Axion-IA.com intervient-il à Inzinzac-Lochrist et dans la vallée du Blavet ?",
+      a: "Oui, Axion-IA.com intervient à Inzinzac-Lochrist et dans toute la vallée du Blavet (Hennebont, Lorient, Lanester, Languidic, Caudan), ainsi que sur l'ensemble de Lorient Agglomération.",
     },
     {
       q: "Accompagnez-vous les PME industrielles d'Inzinzac-Lochrist ?",
@@ -57,7 +57,7 @@ export const INZINZAC_LOCHRIST_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Inzinzac-Lochrist  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée du Blavet, il identifie les cas d'usage IA à fort ROI pour votre activité (industrie, agroalimentaire, BTP, commerce, libéral). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée du Blavet, il identifie les cas d'usage IA à fort ROI pour votre activité (industrie, agroalimentaire, BTP, commerce, libéral). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP de la vallée du Blavet ?",

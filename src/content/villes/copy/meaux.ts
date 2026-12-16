@@ -10,13 +10,13 @@ import type { VilleCopy } from "./types";
 
 export const MEAUX_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Meaux (56 905 habitants, sous-préfecture de Seine-et-Marne) dans l'adoption concrète de l'IA. Ancienne capitale de la Brie, la ville reste liée au terroir fromager du brie de Meaux et concentre commerces, industries, services aux entreprises et activités agroalimentaires à 41 km à l'est de Paris. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi production et reporting. Notre approche s'adapte aussi aux ETI du bassin meldois.",
+    "Axion-IA.com accompagne les TPE et PME de Meaux (56 905 habitants, sous-préfecture de Seine-et-Marne) dans l'adoption concrète de l'IA. Ancienne capitale de la Brie, la ville reste liée au terroir fromager du brie de Meaux et concentre commerces, industries, services aux entreprises et activités agroalimentaires à 41 km à l'est de Paris. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi production et reporting. Notre approche s'adapte aussi aux ETI du bassin meldois.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Meaux (56 905 habitants, sous-préfecture de Seine-et-Marne) dans l'adoption concrète de l'IA. Ancienne capitale de la Brie, la ville reste liée au terroir fromager du brie de Meaux et concentre commerces, industries, services aux entreprises et activités agroalimentaires à 41 km à l'est de Paris. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi production et reporting. Notre approche s'adapte aussi aux ETI du bassin meldois.",
+    "Axion-IA.com accompagne les TPE et PME de Meaux (56 905 habitants, sous-préfecture de Seine-et-Marne) dans l'adoption concrète de l'IA. Ancienne capitale de la Brie, la ville reste liée au terroir fromager du brie de Meaux et concentre commerces, industries, services aux entreprises et activités agroalimentaires à 41 km à l'est de Paris. Nous intervenons sur site, en code custom, pour automatiser devis, relances, suivi production et reporting. Notre approche s'adapte aussi aux ETI du bassin meldois.",
   directAnswerFr:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Meaux (sous-préfecture de Seine-et-Marne) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (gestion commandes agroalimentaires, devis artisans, suivi production, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Meaux (sous-préfecture de Seine-et-Marne) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (gestion commandes agroalimentaires, devis artisans, suivi production, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
   directAnswerEn:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Meaux (sous-préfecture de Seine-et-Marne) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (gestion commandes agroalimentaires, devis artisans, suivi production, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA.com, cabinet IA pour TPE et PME francophones, se déplace à Meaux (sous-préfecture de Seine-et-Marne) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (gestion commandes agroalimentaires, devis artisans, suivi production, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
   seoHook: "agroalimentaire briard & commerce de proximité",
   ecosystemFr:
     "Sous-préfecture de Seine-et-Marne, Meaux structure le bassin économique briard avec une économie diversifiée mêlant filière agroalimentaire (brie de Meaux AOP, moutarde), commerce, industrie légère, construction et services aux entreprises. La ligne P du Transilien relie Meaux à Paris-Est en 25 minutes et l'autoroute A4 dessert la zone via la bretelle A140, ouvrant le territoire vers Marne-la-Vallée et la métropole parisienne. Le port fluvial sur la Marne complète l'offre logistique.",
@@ -55,7 +55,7 @@ export const MEAUX_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA à Meaux, sous-préfecture de Seine-et-Marne au cœur du bassin briard. Notre terrain : la filière agroalimentaire AOP (Société Fromagère de Meaux Saint-Faron en ZI Nord, Moutarderie Pommery), le pôle santé du Grand Hôpital de l'Est Francilien (GHEF) et ses sous-traitants, la logistique du Parc d'Activités du Pays de Meaux (Gaches Chimie, C&A, Prologis, centre commercial Les Saisons de Meaux) et les artisans-commerçants de l'agglomération. Nous livrons en code custom, hébergement Europe RGPD, avec chatbot RAG, recherche sémantique et automatisation métier — sans no-code ni verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Meaux, sous-préfecture de Seine-et-Marne au cœur du bassin briard. Notre terrain : la filière agroalimentaire AOP (Société Fromagère de Meaux Saint-Faron en ZI Nord, Moutarderie Pommery), le pôle santé du Grand Hôpital de l'Est Francilien (GHEF) et ses sous-traitants, la logistique du Parc d'Activités du Pays de Meaux (Gaches Chimie, C&A, Prologis, centre commercial Les Saisons de Meaux) et les artisans-commerçants de l'agglomération. Nous livrons en code custom, hébergement Europe RGPD, avec chatbot RAG, recherche sémantique et automatisation métier — sans no-code ni verrou éditeur.",
         whyHere: [
           "Filière agroalimentaire briarde AOP : pour des producteurs comme la Société Fromagère de Meaux Saint-Faron (Brie de Meaux et Brie de Melun AOP) ou la Moutarderie Pommery, nous bâtissons des sites vitrine et e-commerce avec traçabilité lot/affinage, fiches produit enrichies IA et tunnel de vente conforme aux mentions AOP — multi-CMS (WooCommerce, Shopify, Prestashop) ou plateforme custom.",
           "Pôle santé GHEF : autour du Grand Hôpital de l'Est Francilien (siège rue Saint-Fiacre, plusieurs milliers de salariés), nous outillons prestataires médicaux, cliniques et sous-traitants avec des portails et SaaS à recherche sémantique et chatbot RAG, en respectant l'hébergement de données de santé et le RGPD.",
@@ -86,7 +86,7 @@ export const MEAUX_COPY: VilleCopy = {
           {
             step: "Recette, formation et passation",
             detail:
-              "Tests d'acceptation sur site à Meaux, formation de vos équipes (commerce, production AOP, logistique, accueil), remise du runbook. Vous gardez la main complète sur le code, les modèles et les données — aucune dépendance Axion-IA.",
+              "Tests d'acceptation sur site à Meaux, formation de vos équipes (commerce, production AOP, logistique, accueil), remise du runbook. Vous gardez la main complète sur le code, les modèles et les données — aucune dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -134,14 +134,14 @@ export const MEAUX_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et garde-t-on la main sur la plateforme ?",
-            a: "L'hébergement est en Europe, conforme RGPD, avec hébergement de données de santé pour les projets liés au GHEF. Tout est livré en code custom : vous conservez la pleine propriété du code, des modèles IA et des données, transférables à tout prestataire ou repris en interne — aucun verrou éditeur, aucune dépendance Axion-IA.",
+            a: "L'hébergement est en Europe, conforme RGPD, avec hébergement de données de santé pour les projets liés au GHEF. Tout est livré en code custom : vous conservez la pleine propriété du code, des modèles IA et des données, transférables à tout prestataire ou repris en interne — aucun verrou éditeur, aucune dépendance Axion-IA.com.",
           },
         ],
         guarantees:
           "Livrables en code custom, hébergés en Europe et conformes RGPD — avec hébergement de données de santé pour les projets liés au GHEF. Nous revendiquons UX/UI soignée, mobile-first, e-commerce multi-CMS (WooCommerce, Shopify, Prestashop) et IA (chatbot RAG, recherche sémantique, automatisation). Devis à partir de 24-48 h selon la complexité, périmètre et prix transparents avant signature. Vous gardez la pleine maîtrise du code, des modèles et des données, transférables à tout intégrateur ou repris en interne, sans verrou éditeur ni dépendance contractuelle.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Meaux, sub-prefecture of Seine-et-Marne at the heart of the Brie region. Our ground: the AOP food sector (Société Fromagère de Meaux Saint-Faron in the North industrial zone, Moutarderie Pommery), the healthcare hub around the Grand Hôpital de l'Est Francilien (GHEF) and its subcontractors, the logistics of the Parc d'Activités du Pays de Meaux (Gaches Chimie, C&A, Prologis, Les Saisons de Meaux shopping center) and the agglomeration's craftspeople and retailers. We deliver in custom code, EU/GDPR hosting, with RAG chatbot, semantic search and business automation — no no-code, no vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Meaux, sub-prefecture of Seine-et-Marne at the heart of the Brie region. Our ground: the AOP food sector (Société Fromagère de Meaux Saint-Faron in the North industrial zone, Moutarderie Pommery), the healthcare hub around the Grand Hôpital de l'Est Francilien (GHEF) and its subcontractors, the logistics of the Parc d'Activités du Pays de Meaux (Gaches Chimie, C&A, Prologis, Les Saisons de Meaux shopping center) and the agglomeration's craftspeople and retailers. We deliver in custom code, EU/GDPR hosting, with RAG chatbot, semantic search and business automation — no no-code, no vendor lock-in.",
         whyHere: [
           "Brie AOP food sector: for producers like the Société Fromagère de Meaux Saint-Faron (Brie de Meaux and Brie de Melun AOP) or Moutarderie Pommery, we build showcase and e-commerce sites with batch/ripening traceability, AI-enriched product sheets and a checkout compliant with AOP labelling — multi-CMS (WooCommerce, Shopify, Prestashop) or custom platform.",
           "GHEF healthcare hub: around the Grand Hôpital de l'Est Francilien (head office on rue Saint-Fiacre, several thousand staff), we equip medical providers, clinics and subcontractors with portals and SaaS featuring semantic search and RAG chatbots, while respecting health-data hosting and GDPR.",
@@ -172,7 +172,7 @@ export const MEAUX_COPY: VilleCopy = {
           {
             step: "Acceptance, training and handover",
             detail:
-              "Acceptance tests on site in Meaux, training of your teams (retail, AOP production, logistics, front desk), runbook delivery. You keep full control of the code, models and data — no Axion-IA dependency.",
+              "Acceptance tests on site in Meaux, training of your teams (retail, AOP production, logistics, front desk), runbook delivery. You keep full control of the code, models and data — no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -212,7 +212,7 @@ export const MEAUX_COPY: VilleCopy = {
           },
           {
             q: "Do you work with companies in the Parc d'Activités du Pays de Meaux and the La Hayette business zone?",
-            a: "Yes. Axion-IA works anywhere in France, on site or remotely, including at the PAPM (neighbourhood of Gaches Chimie, C&A, Prologis, Les Saisons de Meaux) and in the La Hayette business zone in Mareuil-lès-Meaux. There we deploy B2B portals, order tracking, automated quotes and AI-driven ERP/WMS integrations.",
+            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including at the PAPM (neighbourhood of Gaches Chimie, C&A, Prologis, Les Saisons de Meaux) and in the La Hayette business zone in Mareuil-lès-Meaux. There we deploy B2B portals, order tracking, automated quotes and AI-driven ERP/WMS integrations.",
           },
           {
             q: "How fast do we get a quote for a website or SaaS in Meaux?",
@@ -220,7 +220,7 @@ export const MEAUX_COPY: VilleCopy = {
           },
           {
             q: "Where is data hosted and do we keep control of the platform?",
-            a: "Hosting is in Europe, GDPR-compliant, with health-data hosting for GHEF-related projects. Everything is delivered in custom code: you keep full ownership of the code, AI models and data, transferable to any provider or taken in-house — no vendor lock-in, no Axion-IA dependency.",
+            a: "Hosting is in Europe, GDPR-compliant, with health-data hosting for GHEF-related projects. Everything is delivered in custom code: you keep full ownership of the code, AI models and data, transferable to any provider or taken in-house — no vendor lock-in, no Axion-IA.com dependency.",
           },
         ],
         guarantees:
@@ -231,11 +231,11 @@ export const MEAUX_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Meaux ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Meaux ?",
       a: "À Meaux, l'Audit sur place 4 h démarre à {{price:audit-flash|flat}} et la Formation 4 h à {{price:intervention-4h|flat}}. Les implémentations et sessions 1-to-1 commencent à {{price:intervention-dirigeants|flat}}. Tous nos tarifs sont publics et sans engagement.",
     },
     {
-      q: "Sous quel délai Axion-IA intervient à Meaux ?",
+      q: "Sous quel délai Axion-IA.com intervient à Meaux ?",
       a: `Pour les TPE, PME et ETI de Meaux, l'Audit sur place est planifié sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
@@ -243,7 +243,7 @@ export const MEAUX_COPY: VilleCopy = {
       a: "Oui, nous intervenons dans vos locaux dans les communes limitrophes de Meaux : Chambry, Chauconin-Neufmontiers, Crégy-lès-Meaux, Fublaines, Mareuil-lès-Meaux, Nanteuil-lès-Meaux, Poincy, Trilport et Villenoy.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Meaux ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Meaux ?",
       a: "Toutes nos solutions IA déployées à Meaux sont en code custom hébergé UE, avec registre de traitement, minimisation des données et clauses sous-traitant signées. Pas de transfert hors-UE par défaut.",
     },
     {

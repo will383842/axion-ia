@@ -10,6 +10,12 @@ const h = vi.hoisted(() => ({
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT:${url}`);
   }),
+  quitter: vi.fn(async (_fd: FormData) => {
+    throw new Error("NEXT_REDIRECT:/fr/console/apporteurs/x");
+  }),
+}));
+vi.mock("@/features/apporteurs-reseau/emprunt/commandes", () => ({
+  quitterEmpruntAction: (fd: FormData) => h.quitter(fd),
 }));
 
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
@@ -155,5 +161,19 @@ describe("déconnexion par le lien personnel", () => {
     await expect(seDeconnecterAction(formulaire(id, jeton))).rejects.toThrow(/NEXT_REDIRECT/);
     expect(h.lire).toHaveBeenCalledWith("a".repeat(100), "b".repeat(100));
     expect(h.redirect).toHaveBeenCalledWith(REDIRECTION);
+  });
+});
+
+describe("« voir en tant que » : se déconnecter quitte l'emprunt", () => {
+  it("ne révoque JAMAIS le lien de l'apporteur et n'écrit rien dans son historique", async () => {
+    h.lire.mockResolvedValue({ id: ID, versionLien: 4 });
+    await expect(seDeconnecterAction(formulaire(ID, "voir-en-tant-que"))).rejects.toThrow(
+      /NEXT_REDIRECT/,
+    );
+    expect(h.quitter).toHaveBeenCalledTimes(1);
+    expect(h.quitter.mock.calls[0]![0].get("apporteurId")).toBe(ID);
+    expect(h.lire).not.toHaveBeenCalled();
+    expect(h.deconnecter).not.toHaveBeenCalled();
+    expect(h.noter).not.toHaveBeenCalled();
   });
 });

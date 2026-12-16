@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AIFFRES_COPY: VilleCopy = {
   pitchFr:
-    "Aiffres (79), commune résidentielle au sud de l'agglomération niortaise dans les Deux-Sèvres, bénéficie du dynamisme économique du bassin de Niort (mutuelles, assurances, services). Tissu TPE artisans, commerçants, PME tertiaires, professions libérales, services à la personne. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération niortaise sud.",
+    "Aiffres (79), commune résidentielle au sud de l'agglomération niortaise dans les Deux-Sèvres, bénéficie du dynamisme économique du bassin de Niort (mutuelles, assurances, services). Tissu TPE artisans, commerçants, PME tertiaires, professions libérales, services à la personne. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération niortaise sud.",
   pitchEn:
-    "Aiffres (79), commune résidentielle au sud de l'agglomération niortaise dans les Deux-Sèvres, bénéficie du dynamisme économique du bassin de Niort (mutuelles, assurances, services). Tissu TPE artisans, commerçants, PME tertiaires, professions libérales, services à la personne. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération niortaise sud.",
+    "Aiffres (79), commune résidentielle au sud de l'agglomération niortaise dans les Deux-Sèvres, bénéficie du dynamisme économique du bassin de Niort (mutuelles, assurances, services). Tissu TPE artisans, commerçants, PME tertiaires, professions libérales, services à la personne. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération niortaise sud.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aiffres (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et prestataires du bassin niortais mutuelles/assurances, professions libérales, services à la personne et entreprises de l'agglomération sud de Niort.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aiffres (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et prestataires du bassin niortais mutuelles/assurances, professions libérales, services à la personne et entreprises de l'agglomération sud de Niort.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aiffres (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et prestataires du bassin niortais mutuelles/assurances, professions libérales, services à la personne et entreprises de l'agglomération sud de Niort.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aiffres (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires et prestataires du bassin niortais mutuelles/assurances, professions libérales, services à la personne et entreprises de l'agglomération sud de Niort.",
   seoHook: "artisanat services & tertiaires bassin",
   ecosystemFr:
     "Aiffres est une commune résidentielle au sud immédiat de Niort. Profite du dynamisme du bassin d'emploi niortais (capitale des mutuelles). Tissu TPE artisans, commerces de proximité, PME tertiaires, professions libérales et services à la personne. Accès rapide aux zones d'activités de l'agglomération niortaise.",
@@ -48,8 +48,8 @@ export const AIFFRES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aiffres et agglomération Niort ?",
-      a: "Oui. Axion-IA intervient à Aiffres et dans toute l'agglomération niortaise : Niort, Chauray, Bessines et Prahecq. Nous intervenons sur place ou à distance, avec une couverture complète des Deux-Sèvres.",
+      q: "Axion-IA.com intervient-il à Aiffres et agglomération Niort ?",
+      a: "Oui. Axion-IA.com intervient à Aiffres et dans toute l'agglomération niortaise : Niort, Chauray, Bessines et Prahecq. Nous intervenons sur place ou à distance, avec une couverture complète des Deux-Sèvres.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires du bassin niortais ?",
@@ -61,7 +61,7 @@ export const AIFFRES_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les professions libérales ?",
-      a: "Pour les professions libérales d'Aiffres et de l'agglomération niortaise, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les professions libérales d'Aiffres et de l'agglomération niortaise, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une mission à Aiffres ?",

@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const BILLY_BERCLAU_COPY: VilleCopy = {
   pitchFr:
-    "Billy-Berclau (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 090 habitants. Situee pres de Douvrin et de la zone industrielle historique, son economie associe PME industrielles, TPE de services, artisanat, commerce et sous-traitance. Axion-IA y intervient pour tous types d'activites.",
+    "Billy-Berclau (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 090 habitants. Situee pres de Douvrin et de la zone industrielle historique, son economie associe PME industrielles, TPE de services, artisanat, commerce et sous-traitance. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Billy-Berclau (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 090 habitants. Situee pres de Douvrin et de la zone industrielle historique, son economie associe PME industrielles, TPE de services, artisanat, commerce et sous-traitance. Axion-IA y intervient pour tous types d'activites.",
+    "Billy-Berclau (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 090 habitants. Situee pres de Douvrin et de la zone industrielle historique, son economie associe PME industrielles, TPE de services, artisanat, commerce et sous-traitance. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "industrie, bassin minier & sous-traitance",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Billy-Berclau (62). Nous accompagnons les TPE, PME et ETI du bassin minier : industriels, sous-traitants, artisans, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Billy-Berclau (62). Nous accompagnons les TPE, PME et ETI du bassin minier : industriels, sous-traitants, artisans, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Billy-Berclau (62). Nous accompagnons les TPE, PME et ETI du bassin minier : industriels, sous-traitants, artisans, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Billy-Berclau (62). Nous accompagnons les TPE, PME et ETI du bassin minier : industriels, sous-traitants, artisans, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Billy-Berclau jouxte Douvrin et sa zone industrielle historique (sous-traitance automobile). Tissu economique mixte : PME industrielles, TPE artisanales BTP, commerces de proximite, services et sous-traitance. Proximite Bethune (10 km) et La Bassee.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BILLY_BERCLAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Billy-Berclau et dans la zone industrielle ?",
-      a: "Oui, Axion-IA intervient a Billy-Berclau et dans toute la zone industrielle Douvrin-Billy (Bethune, La Bassee, Lens). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Billy-Berclau et dans la zone industrielle ?",
+      a: "Oui, Axion-IA.com intervient a Billy-Berclau et dans toute la zone industrielle Douvrin-Billy (Bethune, La Bassee, Lens). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME industrielles de Billy-Berclau ?",

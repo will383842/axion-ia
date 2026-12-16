@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LUCON_COPY: VilleCopy = {
   pitchFr:
-    "Luçon (85), sous-préfecture de la Vendée, est connue pour sa cathédrale où Richelieu fut évêque et sa proximité avec le marais poitevin. Plus de 9 400 habitants, pôle administratif et commercial, tissu de TPE artisanales, PME, commerces, agriculture et services. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Luçon (85), sous-préfecture de la Vendée, est connue pour sa cathédrale où Richelieu fut évêque et sa proximité avec le marais poitevin. Plus de 9 400 habitants, pôle administratif et commercial, tissu de TPE artisanales, PME, commerces, agriculture et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Luçon (85), sous-préfecture de la Vendée, est connue pour sa cathédrale où Richelieu fut évêque et sa proximité avec le marais poitevin. Plus de 9 400 habitants, pôle administratif et commercial, tissu de TPE artisanales, PME, commerces, agriculture et services. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Luçon (85), sous-préfecture de la Vendée, est connue pour sa cathédrale où Richelieu fut évêque et sa proximité avec le marais poitevin. Plus de 9 400 habitants, pôle administratif et commercial, tissu de TPE artisanales, PME, commerces, agriculture et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luçon (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agricoles et agroalimentaires, professions libérales, acteurs du tourisme marais poitevin et services de la sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luçon (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agricoles et agroalimentaires, professions libérales, acteurs du tourisme marais poitevin et services de la sous-préfecture.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luçon (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agricoles et agroalimentaires, professions libérales, acteurs du tourisme marais poitevin et services de la sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Luçon (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agricoles et agroalimentaires, professions libérales, acteurs du tourisme marais poitevin et services de la sous-préfecture.",
   seoHook: "TPE & PME Vendée",
   ecosystemFr:
     "Luçon est une sous-préfecture vendéenne aux portes du marais poitevin. Cathédrale Notre-Dame où Richelieu fut évêque (1608). Pôle agricole (plaine de Luçon, céréales, élevage), administratif et commercial. La Rochelle à 45 min, La Roche-sur-Yon à 30 min, Fontenay-le-Comte à 20 min.",
@@ -48,8 +48,8 @@ export const LUCON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Luçon et dans le sud-Vendée ?",
-      a: "Oui, Axion-IA intervient à Luçon et dans tout le sud-Vendée (Fontenay-le-Comte, marais poitevin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Luçon et dans le sud-Vendée ?",
+      a: "Oui, Axion-IA.com intervient à Luçon et dans tout le sud-Vendée (Fontenay-le-Comte, marais poitevin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les exploitations agricoles de la plaine de Luçon ?",

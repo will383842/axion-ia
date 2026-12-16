@@ -93,7 +93,7 @@ describe("🔴 /confirme — un identifiant sans forme n'est pas une réservatio
   it("le titre de l'onglet suit l'état — jamais « confirmé » pour « incertain »", () => {
     expect(confirme).not.toMatch(/export const metadata/);
     expect(confirme).toContain("export async function generateMetadata");
-    const titres = confirme.match(/"[^"]* · Axion-IA"/g) ?? [];
+    const titres = confirme.match(/"[^"]* · Axion-IA\.com"/g) ?? [];
     expect(new Set(titres).size, "trois états, trois titres").toBeGreaterThanOrEqual(3);
     expect(titres.some((t) => /vérification/i.test(t))).toBe(true);
   });

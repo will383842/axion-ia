@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VITROLLES_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Vitrolles, au bord de l'étang de Berre — logistique et transport autour de l'aéroport Marseille-Provence, commerce des grandes zones d'activité et industrie. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Vitrolles, au bord de l'étang de Berre — logistique et transport autour de l'aéroport Marseille-Provence, commerce des grandes zones d'activité et industrie. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Vitrolles, au bord de l'étang de Berre — logistique et transport autour de l'aéroport Marseille-Provence, commerce des grandes zones d'activité et industrie. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Vitrolles, au bord de l'étang de Berre — logistique et transport autour de l'aéroport Marseille-Provence, commerce des grandes zones d'activité et industrie. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vitrolles, ville des Bouches-du-Rhône au bord de l'étang de Berre, à deux pas de l'aéroport Marseille-Provence. Au cœur d'un pôle logistique et de vastes zones commerciales comme la ZAC de l'Anjoly, nous nous déplaçons sur site auprès des entreprises de transport, de négoce, du commerce et de l'industrie pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vitrolles, ville des Bouches-du-Rhône au bord de l'étang de Berre, à deux pas de l'aéroport Marseille-Provence. Au cœur d'un pôle logistique et de vastes zones commerciales comme la ZAC de l'Anjoly, nous nous déplaçons sur site auprès des entreprises de transport, de négoce, du commerce et de l'industrie pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vitrolles, ville des Bouches-du-Rhône au bord de l'étang de Berre, à deux pas de l'aéroport Marseille-Provence. Au cœur d'un pôle logistique et de vastes zones commerciales comme la ZAC de l'Anjoly, nous nous déplaçons sur site auprès des entreprises de transport, de négoce, du commerce et de l'industrie pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vitrolles, ville des Bouches-du-Rhône au bord de l'étang de Berre, à deux pas de l'aéroport Marseille-Provence. Au cœur d'un pôle logistique et de vastes zones commerciales comme la ZAC de l'Anjoly, nous nous déplaçons sur site auprès des entreprises de transport, de négoce, du commerce et de l'industrie pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   seoHook: "logistique & zones commerciales",
   ecosystemFr:
     "Vitrolles tire son dynamisme de sa position stratégique au bord de l'étang de Berre, à proximité immédiate de l'aéroport Marseille-Provence. La commune concentre un important pôle logistique et de transport, de vastes zones commerciales comme la ZAC de l'Anjoly et un tissu industriel hérité de l'aire métropolitaine d'Aix-Marseille. Pour ces TPE et PME du transport, du négoce et du commerce, l'IA opérationnelle fiabilise la gestion des flux, le suivi des commandes et la relation client sans surdimensionner les outils.",
@@ -53,7 +53,7 @@ export const VITROLLES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Vitrolles, l'activité économique s'organise autour de trois réalités locales : la sous-traitance aéronautique gravitant autour d'Airbus Helicopters et du cluster TEAM Henri-Fabre (à cheval sur Vitrolles, Marignane et Saint-Victoret), un pôle logistique dense adossé à l'aéroport Marseille-Provence (ZI des Estroublans, parc de l'Anjoly, Daher, Géodis), et un commerce de masse structuré par le Centre Commercial Carrefour Grand Vitrolles au Griffon. Axion-IA conçoit pour ces entreprises des sites web et des plateformes SaaS augmentés par l'IA : portails de suivi logistique, configurateurs de devis, espaces fournisseurs pour la chaîne aéronautique, e-commerce multi-CMS pour les enseignes des parcs d'activités. Code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "À Vitrolles, l'activité économique s'organise autour de trois réalités locales : la sous-traitance aéronautique gravitant autour d'Airbus Helicopters et du cluster TEAM Henri-Fabre (à cheval sur Vitrolles, Marignane et Saint-Victoret), un pôle logistique dense adossé à l'aéroport Marseille-Provence (ZI des Estroublans, parc de l'Anjoly, Daher, Géodis), et un commerce de masse structuré par le Centre Commercial Carrefour Grand Vitrolles au Griffon. Axion-IA.com conçoit pour ces entreprises des sites web et des plateformes SaaS augmentés par l'IA : portails de suivi logistique, configurateurs de devis, espaces fournisseurs pour la chaîne aéronautique, e-commerce multi-CMS pour les enseignes des parcs d'activités. Code sur mesure, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "La chaîne de sous-traitance aéronautique de Vitrolles (autour d'Airbus Helicopters et du technocentre Henri-Fabre) a des besoins web spécifiques : portails fournisseurs, suivi de commandes pièces, espaces documentaires techniques — nous concevons ces plateformes avec recherche sémantique IA sur catalogues et nomenclatures.",
           "Le pôle logistique des Estroublans et de l'Anjoly (Daher Logistics, Géodis, GXO, CEVA) tourne autour du suivi de flux : nous construisons des portails clients de tracking, des espaces de réservation de créneaux et des tableaux de bord d'expédition, enrichis par l'IA pour les relances et la qualification automatique des demandes.",
@@ -139,12 +139,12 @@ export const VITROLLES_COPY: VilleCopy = {
           "Devis détaillé fourni à partir de 24-48 h selon la complexité du projet. Nous revendiquons l'ensemble de la chaîne : UX/UI, développement mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents). Hébergement en Union européenne conforme RGPD par défaut. Code, contenus et accès vous appartiennent et restent portables, repris en interne ou par tout prestataire de la métropole Aix-Marseille-Provence, sans dépendance contractuelle imposée ni lock-in éditeur.",
       },
       en: {
-        hero: "In Vitrolles, the local economy is built on three concrete realities: aerospace subcontracting around Airbus Helicopters and the TEAM Henri-Fabre cluster (spanning Vitrolles, Marignane and Saint-Victoret), a dense logistics hub anchored to Marseille-Provence Airport (Estroublans industrial zone, Anjoly business park, Daher, Géodis), and mass retail structured by the Carrefour Grand Vitrolles shopping centre at Le Griffon. Axion-IA designs AI-augmented websites and SaaS platforms for these companies: logistics tracking portals, quote configurators, supplier spaces for the aerospace chain, multi-CMS e-commerce for the retailers of the business parks. Custom code, EU hosting compliant with GDPR, no vendor lock-in.",
+        hero: "In Vitrolles, the local economy is built on three concrete realities: aerospace subcontracting around Airbus Helicopters and the TEAM Henri-Fabre cluster (spanning Vitrolles, Marignane and Saint-Victoret), a dense logistics hub anchored to Marseille-Provence Airport (Estroublans industrial zone, Anjoly business park, Daher, Géodis), and mass retail structured by the Carrefour Grand Vitrolles shopping centre at Le Griffon. Axion-IA.com designs AI-augmented websites and SaaS platforms for these companies: logistics tracking portals, quote configurators, supplier spaces for the aerospace chain, multi-CMS e-commerce for the retailers of the business parks. Custom code, EU hosting compliant with GDPR, no vendor lock-in.",
         whyHere: [
           "Vitrolles' aerospace subcontracting chain (around Airbus Helicopters and the Henri-Fabre technocentre) has specific web needs: supplier portals, parts order tracking, technical documentation spaces — we build these platforms with AI semantic search over catalogues and bills of materials.",
           "The Estroublans and Anjoly logistics hub (Daher Logistics, Géodis, GXO, CEVA) revolves around flow tracking: we build client tracking portals, slot-booking spaces and shipment dashboards, enriched by AI for follow-ups and automatic request qualification.",
           "Retailers at the Carrefour Grand Vitrolles shopping centre (Le Griffon) and across the business parks need e-commerce and booking sites: we deploy multi-CMS stores (Shopify, WooCommerce, headless) with product recommendation and pre-sale chatbot.",
-          "Axion-IA works anywhere in France, on site or remotely, including in Vitrolles. We work on site in the Anjoly, Couperigne and Estroublans parks to frame the project with your teams before any line of code.",
+          "Axion-IA.com works anywhere in France, on site or remotely, including in Vitrolles. We work on site in the Anjoly, Couperigne and Estroublans parks to frame the project with your teams before any line of code.",
         ],
         methodology: [
           {
@@ -214,7 +214,7 @@ export const VITROLLES_COPY: VilleCopy = {
           },
           {
             q: "Do you work in Vitrolles?",
-            a: "Yes. Axion-IA works anywhere in France, on site or remotely, including in Vitrolles: directly at your premises in the Anjoly, Couperigne, Estroublans or Le Griffon areas, to frame the project with your teams before development.",
+            a: "Yes. Axion-IA.com works anywhere in France, on site or remotely, including in Vitrolles: directly at your premises in the Anjoly, Couperigne, Estroublans or Le Griffon areas, to frame the project with your teams before development.",
           },
           {
             q: "Do my data and my site stay under my control?",
@@ -242,7 +242,7 @@ export const VITROLLES_COPY: VilleCopy = {
     },
     {
       q: "Connaît-on les tarifs à l'avance ?",
-      a: "Oui. Axion-IA publie une grille tarifaire claire, sans devis opaque ni abonnement caché. Vous connaissez le coût d'un audit ou d'une intervention à Vitrolles avant de vous engager.",
+      a: "Oui. Axion-IA.com publie une grille tarifaire claire, sans devis opaque ni abonnement caché. Vous connaissez le coût d'un audit ou d'une intervention à Vitrolles avant de vous engager.",
     },
     {
       q: "Mes données sont-elles protégées et conformes au RGPD ?",

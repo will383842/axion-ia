@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RIVES_COPY: VilleCopy = {
   pitchFr:
-    "Rives (38), commune du Pays voironnais en Isère sur la vallée de la Fure, possède un héritage industriel papetier historique. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture périphérique et services. Axion-IA répond aux besoins de toutes les entreprises du Voironnais.",
+    "Rives (38), commune du Pays voironnais en Isère sur la vallée de la Fure, possède un héritage industriel papetier historique. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture périphérique et services. Axion-IA.com répond aux besoins de toutes les entreprises du Voironnais.",
   pitchEn:
-    "Rives (38), commune du Pays voironnais en Isère sur la vallée de la Fure, possède un héritage industriel papetier historique. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture périphérique et services. Axion-IA répond aux besoins de toutes les entreprises du Voironnais.",
+    "Rives (38), commune du Pays voironnais en Isère sur la vallée de la Fure, possède un héritage industriel papetier historique. Tissu PME industrielles, TPE artisans BTP, commerces, agriculture périphérique et services. Axion-IA.com répond aux besoins de toutes les entreprises du Voironnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rives (38). Nous accompagnons tous types d'activités : PME industrielles du Voironnais (héritage papetier vallée Fure), TPE artisans BTP, commerçants, agriculteurs, indépendants, professions libérales et services aux entreprises du Pays voironnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rives (38). Nous accompagnons tous types d'activités : PME industrielles du Voironnais (héritage papetier vallée Fure), TPE artisans BTP, commerçants, agriculteurs, indépendants, professions libérales et services aux entreprises du Pays voironnais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rives (38). Nous accompagnons tous types d'activités : PME industrielles du Voironnais (héritage papetier vallée Fure), TPE artisans BTP, commerçants, agriculteurs, indépendants, professions libérales et services aux entreprises du Pays voironnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rives (38). Nous accompagnons tous types d'activités : PME industrielles du Voironnais (héritage papetier vallée Fure), TPE artisans BTP, commerçants, agriculteurs, indépendants, professions libérales et services aux entreprises du Pays voironnais.",
   seoHook: "industrielles & industrie diversifiée",
   ecosystemFr:
     "Rives est intégrée à la communauté d'agglomération du Pays voironnais (~93 000 hab) dans la vallée de la Fure (affluent du Réaumont). Tradition industrielle papetière historique sur la commune (sites industriels successifs depuis le XIXe siècle). Tissu PME industrielles, TPE artisanat BTP, agriculture, commerces et services péri-urbains. Position vers Voiron (10 min).",
@@ -48,8 +48,8 @@ export const RIVES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Rives et Pays voironnais ?",
-      a: "Oui, Axion-IA intervient à Rives et tout le Pays voironnais (Voiron, Moirans, Tullins, La Buisse, Coublevie). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Rives et Pays voironnais ?",
+      a: "Oui, Axion-IA.com intervient à Rives et tout le Pays voironnais (Voiron, Moirans, Tullins, La Buisse, Coublevie). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Voironnais ?",

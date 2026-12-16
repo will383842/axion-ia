@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FLEURY_SUR_ORNE_COPY: VilleCopy = {
   pitchFr:
-    "Fleury-sur-Orne (14), commune de l'agglomération de Caen sud dans le Calvados, est connue pour ses anciennes carrières souterraines de pierre de Caen et ses zones d'activités dynamiques. Tissu TPE artisans BTP, PME services et industrie, commerces, professions libérales, indépendants. Axion-IA accompagne tout le tissu professionnel local.",
+    "Fleury-sur-Orne (14), commune de l'agglomération de Caen sud dans le Calvados, est connue pour ses anciennes carrières souterraines de pierre de Caen et ses zones d'activités dynamiques. Tissu TPE artisans BTP, PME services et industrie, commerces, professions libérales, indépendants. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Fleury-sur-Orne (14), commune de l'agglomération de Caen sud dans le Calvados, est connue pour ses anciennes carrières souterraines de pierre de Caen et ses zones d'activités dynamiques. Tissu TPE artisans BTP, PME services et industrie, commerces, professions libérales, indépendants. Axion-IA accompagne tout le tissu professionnel local.",
+    "Fleury-sur-Orne (14), commune de l'agglomération de Caen sud dans le Calvados, est connue pour ses anciennes carrières souterraines de pierre de Caen et ses zones d'activités dynamiques. Tissu TPE artisans BTP, PME services et industrie, commerces, professions libérales, indépendants. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fleury-sur-Orne (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services et industrielles de l'agglomération caennaise sud, commerçants zones d'activités, professions libérales, indépendants et prestataires du secteur tertiaire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fleury-sur-Orne (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services et industrielles de l'agglomération caennaise sud, commerçants zones d'activités, professions libérales, indépendants et prestataires du secteur tertiaire.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fleury-sur-Orne (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services et industrielles de l'agglomération caennaise sud, commerçants zones d'activités, professions libérales, indépendants et prestataires du secteur tertiaire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fleury-sur-Orne (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME services et industrielles de l'agglomération caennaise sud, commerçants zones d'activités, professions libérales, indépendants et prestataires du secteur tertiaire.",
   seoHook: "services aux & commerce zones",
   ecosystemFr:
     "Fleury-sur-Orne est une commune de l'agglomération caennaise sud, connue pour ses anciennes carrières de pierre de Caen (site mémoriel Seconde Guerre mondiale). Zones d'activités dynamiques (Ifs-Fleury). Tissu TPE artisans BTP, PME services et industrie, commerces, professions libérales.",
@@ -48,8 +48,8 @@ export const FLEURY_SUR_ORNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fleury-sur-Orne et sud agglo Caen ?",
-      a: "Oui, Axion-IA intervient à Fleury-sur-Orne et toute l'agglomération caennaise sud (Ifs, Cormelles-le-Royal, Bretteville-sur-Laize). Consultants sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Fleury-sur-Orne et sud agglo Caen ?",
+      a: "Oui, Axion-IA.com intervient à Fleury-sur-Orne et toute l'agglomération caennaise sud (Ifs, Cormelles-le-Royal, Bretteville-sur-Laize). Consultants sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires des zones d'activités Ifs-Fleury ?",

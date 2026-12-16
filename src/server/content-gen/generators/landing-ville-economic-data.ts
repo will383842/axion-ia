@@ -15,6 +15,7 @@
 
 import { z } from "zod";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { parseLlmJson } from "../shared/parse-llm-json";
@@ -445,7 +446,7 @@ export async function generateVilleEconomicData(
       blogClaudeRole: "court",
       systemPrompt: SYSTEM_PROMPT,
       userPrompt,
-      maxTokens: 2200,
+      maxTokens: maxTokensChemin("landing_ville", 2200, 5_500),
       temperature,
       preferredProvider: "openai",
     });

@@ -28,6 +28,9 @@ export const M = {
 export const SCAN_FICTIF =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
+/** Le plus petit PDF accepté par `controlerPdf` : le scan versé d'une signature papier. */
+export const SCAN_PDF_FICTIF = Buffer.from("%PDF-1.4\n% banc formateurs\n%%EOF\n", "latin1");
+
 export type Resultat<T> = { data: T } | { error: string };
 
 /** « Choisir » en cartes puis « Valider » (deux clics de la fiche session). */
@@ -138,8 +141,8 @@ export async function signerConvention(
         signataire: { nom: "Contact Banc", qualite: "Gérant" },
       },
       methode: "papier_scanne",
-      // Le scan versé : une image minuscule, stockée dans le dossier du banc.
-      imageDataUrl: SCAN_FICTIF,
+      // Le scan versé : un PDF minuscule, stocké dans le dossier du banc.
+      scanPdf: { octets: SCAN_PDF_FICTIF },
       partiesRequises: ["client", "axionia"],
     },
   ]);

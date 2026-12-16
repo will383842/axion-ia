@@ -78,13 +78,29 @@ export function retirerSectionSourcesPlateforme(texte: string): string {
   });
 }
 
+/** Borne de sécurité de l'extraction COMPLÈTE (pas un plafond de vérification). */
+export const MAX_CLAIMS_EXTRACTION_COMPLETE = 500;
+
+/**
+ * Extraction SANS le plafond de 30 : sert à savoir combien d'affirmations un texte porte
+ * réellement, pour les vérifier par lots (`decisionFactCheckClaude`) et pour que les gardes de
+ * publication ne tiennent jamais un texte tronqué pour un texte entièrement vérifié.
+ */
+export function extractClaimsComplet(body: string): ReadonlyArray<ExtractedClaim> {
+  return extraire(body, MAX_CLAIMS_EXTRACTION_COMPLETE);
+}
+
 export function extractClaims(body: string): ReadonlyArray<ExtractedClaim> {
+  return extraire(body, MAX_CLAIMS_PER_ARTICLE);
+}
+
+function extraire(body: string, plafond: number): ReadonlyArray<ExtractedClaim> {
   const sentences = splitSentences(retirerSectionSourcesPlateforme(body));
   const claims: ExtractedClaim[] = [];
   const seen = new Set<string>();
 
   for (const fullSentence of sentences) {
-    if (claims.length >= MAX_CLAIMS_PER_ARTICLE) break;
+    if (claims.length >= plafond) break;
     const sentence =
       fullSentence.length > MAX_SENTENCE_CHARS
         ? `${fullSentence.slice(0, MAX_SENTENCE_CHARS)}…`
@@ -101,7 +117,7 @@ export function extractClaims(body: string): ReadonlyArray<ExtractedClaim> {
     for (const { kind, pattern } of checks) {
       const matches = sentence.matchAll(pattern);
       for (const m of matches) {
-        if (claims.length >= MAX_CLAIMS_PER_ARTICLE) break;
+        if (claims.length >= plafond) break;
         const key = `${kind}::${m[0]}::${sentence.slice(0, 50)}`;
         if (seen.has(key)) continue;
         seen.add(key);

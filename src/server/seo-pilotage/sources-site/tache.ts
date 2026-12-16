@@ -8,7 +8,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { enDate, enJour, ajouterJours } from "../ingestion/dates";
 import { signalerModificationsIndexNow, type IssueIndexNow } from "./indexnow";
-import { lirePagesArrivee28j, lirePlausible } from "./plausible";
+import { lireObjectifs28j, lirePagesArrivee28j, lirePlausible } from "./plausible";
 import { lireSentry } from "./sentry";
 import type { InstantaneSourcesSite } from "./types";
 
@@ -19,6 +19,13 @@ export function sourcesSiteActif(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): boolean {
   return env["SOURCES_SITE_ENABLED"] === "true";
+}
+
+/** G1 : conversions par page d'arrivée × objectif. `PROSPECTS_OBJECTIFS_ENABLED="true"` exact ; ÉTEINT par défaut. */
+export function objectifsActifs(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["PROSPECTS_OBJECTIFS_ENABLED"] === "true";
 }
 
 type Base = Pick<PrismaClient, "contentGenConfig" | "gscPageJour" | "seoModification">;
@@ -57,15 +64,18 @@ export async function tacheSourcesSite(deps: {
   // Trois lectures en parallèle (Plausible 7 j, Plausible pages d'arrivée 28 j = 2 requêtes, Sentry) :
   // au plus 4 requêtes sortantes par passage, une fois par jour (cadence « sources-site »), chacune
   // limitée à 5 s. Aucune boucle : le débit reste négligeable pour l'hôte Plausible.
-  const [plausible, pagesArrivee28j, sentry] = await Promise.all([
+  // G1 : deux requêtes de plus (objectifs × page d'arrivée, objectifs par jour) SEULEMENT si allumé.
+  const [plausible, pagesArrivee28j, sentry, objectifs28j] = await Promise.all([
     lirePlausible(),
     lirePagesArrivee28j(),
     lireSentry(indexes),
+    objectifsActifs() ? lireObjectifs28j() : Promise.resolve(undefined),
   ]);
   const valeur: InstantaneSourcesSite = {
     calculeLe: maintenant.toISOString(),
     plausible,
     pagesArrivee28j,
+    ...(objectifs28j ? { objectifs28j } : {}),
     sentry,
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;

@@ -8,6 +8,8 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 
+import { oppositionSansRetourActive } from "./changement-email-blocages";
+import { adresseChangeeDepuisMoinsDe30Jours } from "./changements-adresse-console";
 import { apporteursAyantCeCompte } from "./compte-deja-connu";
 import { delaiOppositionEcoule } from "./changement-iban-regles";
 import { changementIbanActif, secretEmpreinteDisponible } from "./interrupteur-changement-iban";
@@ -107,6 +109,13 @@ export interface DetailDemande {
   readonly demande: DemandeConsole;
   readonly alertes: AlerteCompte[];
   readonly telephoneModifieRecemment: boolean;
+  /**
+   * Date du changement d'adresse e-mail de l'apporteur s'il a eu lieu il y a MOINS de 30 jours, sinon `null`
+   * (alerte orange : la confirmation de cette demande est partie à une adresse récente).
+   */
+  readonly adresseChangeeLe: Date | null;
+  /** Une opposition « sans retour » est active (même de plus de 30 jours) : accès coupé, à vérifier avant de valider. */
+  readonly accesCoupeApresContestation: boolean;
 }
 
 /** Le détail, avec les alertes « ce compte est déjà connu » (autre fiche, parrain, filleul, demande contestée). */
@@ -135,7 +144,15 @@ export async function lireDetailDemande(id: string): Promise<DetailDemande | nul
   for (const apporteurId of await apporteursAyantCeCompte(d.ibanEmpreinte, d.apporteurId)) {
     alertes.push({ code: "deja-connu", apporteurId });
   }
-  return { demande: vue(d, new Date()), alertes, telephoneModifieRecemment: false };
+  const maintenant = new Date();
+  const adresseChangeeLe = await adresseChangeeDepuisMoinsDe30Jours(d.apporteurId, maintenant);
+  return {
+    demande: vue(d, maintenant),
+    alertes,
+    telephoneModifieRecemment: false,
+    adresseChangeeLe,
+    accesCoupeApresContestation: await oppositionSansRetourActive(d.apporteurId),
+  };
 }
 
 /** Les octets du RIB d'une demande, pour la route de la console (déchiffrés ici, seul point de lecture). */

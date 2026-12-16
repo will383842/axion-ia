@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/avis/departement/${code}`,
-    title: `Avis clients Axion-IA — département ${code}`,
-    description: `Retours d'expérience de clients Axion-IA dans le département ${code}.`,
+    title: `Avis clients Axion-IA.com — département ${code}`,
+    description: `Retours d'expérience de clients Axion-IA.com dans le département ${code}.`,
     alternates: { fr: `/avis/departement/${code}`, en: `/avis/departement/${code}` },
   });
 }
@@ -64,20 +64,20 @@ export default async function AvisDepartementFacetPage({ params }: Props) {
         data={buildCollectionPageJsonLd({
           locale,
           path: `/avis/departement/${code}`,
-          name: `Avis clients Axion-IA — ${label}`,
-          description: `Avis clients d'Axion-IA dans le ${label.toLowerCase()}.`,
+          name: `Avis clients Axion-IA.com — ${label}`,
+          description: `Avis clients d'Axion-IA.com dans le ${label.toLowerCase()}.`,
         })}
       />
       <FacetReviewsPage
         eyebrow="Avis par département"
         title="Avis clients —"
         titleEm={label}
-        description={`Les retours d'expérience de clients d'Axion-IA dans le ${label.toLowerCase()}.`}
-        answerQuestion={`Axion-IA a-t-il de bons avis dans le ${label.toLowerCase()} ?`}
+        description={`Les retours d'expérience de clients d'Axion-IA.com dans le ${label.toLowerCase()}.`}
+        answerQuestion={`Axion-IA.com a-t-il de bons avis dans le ${label.toLowerCase()} ?`}
         answerText={
           agg
-            ? `Dans le ${label.toLowerCase()}, Axion-IA obtient une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
-            : `Retrouvez les avis des clients d'Axion-IA dans le ${label.toLowerCase()}.`
+            ? `Dans le ${label.toLowerCase()}, Axion-IA.com obtient une note moyenne de ${agg.ratingValue.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}/5 sur ${agg.reviewCount} avis clients.`
+            : `Retrouvez les avis des clients d'Axion-IA.com dans le ${label.toLowerCase()}.`
         }
         breadcrumbLabel={label}
         breadcrumbHref={`/avis/departement/${code}`}

@@ -52,9 +52,9 @@ export function versImpression(hex: string): string {
 }
 
 export interface CouleursFiche {
-  /** Mots d'accent en italique des titres de bloc, liseré, étiquette de la garantie. */
+  /** Mots d'accent en italique des titres de bloc, liseré, étiquette de la pastille. */
   accent: string;
-  /** Texte sur l'étiquette de la garantie. */
+  /** Texte sur l'étiquette de la pastille. */
   surAccent: string;
   /** Carte douce (étape 1 de la bande, tuiles claires). */
   carteDouce: string;

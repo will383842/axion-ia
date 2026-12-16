@@ -23,7 +23,7 @@ export const STUDY_NAME_FR = "L'Observatoire de l'IA dans les entreprises franç
 export const STUDY_NAME_EN = "The 2026 AI in French Companies Observatory";
 
 /** Éditeur / créateur des données. */
-export const STUDY_PUBLISHER = "Axion-IA";
+export const STUDY_PUBLISHER = "Axion-IA.com";
 export const STUDY_PUBLISHER_URL = "https://axion-ia.com";
 
 /** Licence ouverte CC BY 4.0 — invite la citation avec attribution. */

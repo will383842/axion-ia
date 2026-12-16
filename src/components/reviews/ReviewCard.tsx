@@ -1,6 +1,6 @@
 // Carte d’un avis client (grille du hub + facettes + « avis liés »).
 // Server Component. Affiche : étoiles, badge « Vérifié », titre, extrait, réponse
-// Axion-IA repliée, auteur (avatar de marque ou photo), méta secteur/ville.
+// Axion-IA.com repliée, auteur (avatar de marque ou photo), méta secteur/ville.
 
 import { BadgeCheck } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -57,7 +57,7 @@ export function ReviewCard({ review, className }: ReviewCardProps) {
 
       {review.replyBody ? (
         <div className="border-border bg-sand/60 border-l-terracotta mt-4 rounded-lg border-l-2 p-3">
-          <p className="text-terracotta-deep text-xs font-semibold">Réponse d’Axion-IA</p>
+          <p className="text-terracotta-deep text-xs font-semibold">Réponse d’Axion-IA.com</p>
           <p className="text-fg-soft mt-1 line-clamp-3 text-xs leading-relaxed">
             {review.replyBody}
           </p>

@@ -26,6 +26,10 @@ describe("controlerSection : un cas par constat", () => {
     it(`${code}`, () => expect(f()).toContain(code));
   }
 
+  it("« réseau » dans le texte de la personne conservé : pas de constat mot_interdit", () => {
+    const o = O.replace("ma région", "mon réseau");
+    expect(controlerSection("presentation", o, o, opts)).not.toContain("mot_interdit");
+  });
   it("« 490 € » ⇒ prix", () => expect(c("presentation", O + " 490 €")).toContain("prix"));
   it("« générée par IA » ⇒ mention_ia", () =>
     expect(c("presentation", O + " Page générée par IA")).toContain("mention_ia"));
@@ -86,5 +90,72 @@ describe("retenirSections", () => {
     expect(
       retenirSections({ presentation: "" }, { presentation: "x" }, { villePropre: null }).retenues,
     ).toEqual({});
+  });
+});
+
+describe("fidélité (lot 10) : fait daté, chiffré ou nommé absent des réponses", () => {
+  const origine = "J'aide les artisans de Lyon à choisir leurs outils.";
+  it("fait ajouté ⇒ fait_absent, la section garde l'origine", () => {
+    const r = retenirSections(
+      { presentation: origine },
+      {
+        presentation: "J'aide les artisans de Lyon à choisir leurs outils, comme chez Salesforce.",
+      },
+      { villePropre: "Lyon" },
+    );
+    expect(r.constats["presentation"]).toContain("fait_absent");
+    expect(r.retenues["presentation"]).toBe(origine);
+  });
+  it("faux positif : un fait donné dans une autre réponse n'est pas bloqué", () => {
+    const c = controlerSection(
+      "presentation",
+      origine,
+      "J'aide les artisans de Lyon à choisir leurs outils, avec Notion.",
+      { max: 800, villePropre: "Lyon", reponses: [origine, "Je travaille avec Notion."] },
+    );
+    expect(c).not.toContain("fait_absent");
+  });
+  it("« écrit par une IA » et « générés par des IA » ⇒ mention_ia", () => {
+    for (const t of ["Texte écrit par une IA.", "Des pages générées par des IA."]) {
+      expect(
+        controlerSection("presentation", origine, `${origine} ${t}`, {
+          max: 800,
+          villePropre: "Lyon",
+        }),
+      ).toContain("mention_ia");
+    }
+  });
+});
+
+describe("marque corrigée automatiquement", () => {
+  it("« Axion-IA » seul n'est pas bloquant et devient « Axion-IA.com »", () => {
+    const o = "J'accompagne les artisans de ma région dans leurs projets d'outils numériques.";
+    const a =
+      "Avec Axion-IA, j'accompagne les artisans de ma région dans leurs projets d'outils numériques.";
+    const { retenues, constats } = retenirSections(
+      { pourquoi_axion: o },
+      { pourquoi_axion: a },
+      { villePropre: null },
+    );
+    expect(constats.pourquoi_axion ?? []).not.toContain("mot_interdit");
+    expect(retenues.pourquoi_axion).toContain("Avec Axion-IA.com, j'accompagne");
+  });
+
+  it("l'original retenu quand la section est rejetée est corrigé aussi", () => {
+    const o = "Je travaille avec axion-ia depuis peu et j'aime ce que je fais ici chaque jour.";
+    const { retenues, constats } = retenirSections(
+      { pourquoi_axion: o },
+      { pourquoi_axion: "x" },
+      { villePropre: null },
+    );
+    expect(constats.pourquoi_axion?.length).toBeGreaterThan(0);
+    expect(retenues.pourquoi_axion).toBe(
+      "Je travaille avec Axion-IA.com depuis peu et j'aime ce que je fais ici chaque jour.",
+    );
+  });
+  it("minuscules et Axion-IA-xxx : pas de mot_interdit", () => {
+    const o = "J'accompagne les artisans de ma région dans leurs projets d'outils numériques.";
+    const a = "Avec axion-ia et AXION-IA-xxx, " + o;
+    expect(c("pourquoi_axion", a, o)).not.toContain("mot_interdit");
   });
 });

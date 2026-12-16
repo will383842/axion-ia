@@ -5,6 +5,7 @@
  */
 import { typePageDepuisChemin } from "../donnees/types-page";
 import type { IndexationEcran } from "./indexation";
+import type { EtalonnageIndexation } from "../lecture-unique/etalonnage-indexation";
 import type { SourceEtat } from "./sources";
 
 const MS_JOUR = 86_400_000;
@@ -218,6 +219,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "etalonnage-marque",
+    libelle: "Part marque selon le classement officiel de Google",
+    cadence: "chaque mercredi",
+    quotidienne: false,
+  },
+  {
     cle: "motifs-jour",
     libelle: "Raisons pour lesquelles des pages ne sont pas dans Google",
     cadence: "chaque jour",
@@ -262,6 +269,8 @@ export interface EntreeAujourdhui {
   readonly taches: ReadonlyArray<TacheLue> | null;
   readonly indexation: IndexationEcran | null;
   readonly depenses: ReadonlyArray<DepenseLue> | null;
+  /** Écart import « Pages » / échantillon au-delà du seuil ; absent ou `null` : rien à signaler. */
+  readonly etalonnage?: EtalonnageIndexation | null;
   /** K5 : changements de motifs du dernier relevé quotidien ; `null`/absent = pas de relevé. */
   readonly motifs?: { readonly nouveaux: number; readonly entrees: number } | null;
 }
@@ -522,6 +531,18 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         lien: { onglet: "indexation", texte: "Voir les pages concernées" },
       });
     }
+  }
+
+  // Étalonnage : l'échantillon inspecté s'écarte de l'export « Pages » de plus de 10 points.
+  if (e.etalonnage) {
+    const { echantillon, importPages, ecartPoints } = e.etalonnage;
+    problemes.push({
+      id: "etalonnage",
+      titre: `Étalonnage : la part de pages indexées mesurée sur l'échantillon (${Math.round(echantillon.part)} %, ${echantillon.taille} pages) s'écarte de l'export « Pages » du ${importPages.jour} (${Math.round(importPages.part)} %) de ${Math.round(ecartPoints)} points.`,
+      quoiFaire:
+        "Ne vous fiez pas à la mesure d'échantillon seule : retenez l'export « Pages », et demandez à votre développeur d'élargir ou de réorienter l'échantillon inspecté.",
+      lien: { onglet: "indexation", texte: "Voir les pages concernées" },
+    });
   }
 
   // Motifs d'exclusion (K5) : un nouveau motif ou une adresse indexable entrée en exclusion.

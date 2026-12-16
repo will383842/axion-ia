@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const WITTENHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Wittenheim (68), commune du bassin potassique reconverti au nord de Mulhouse en Haut-Rhin, fait partie de Mulhouse Alsace Agglomération (m2A). Tissu TPE artisans, PME industrielles et de services, commerces de proximité, professions libérales et indépendants. Axion-IA accompagne tout le tissu professionnel local de l'agglomération nord mulhousienne.",
+    "Wittenheim (68), commune du bassin potassique reconverti au nord de Mulhouse en Haut-Rhin, fait partie de Mulhouse Alsace Agglomération (m2A). Tissu TPE artisans, PME industrielles et de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com accompagne tout le tissu professionnel local de l'agglomération nord mulhousienne.",
   pitchEn:
-    "Wittenheim (68), commune du bassin potassique reconverti au nord de Mulhouse en Haut-Rhin, fait partie de Mulhouse Alsace Agglomération (m2A). Tissu TPE artisans, PME industrielles et de services, commerces de proximité, professions libérales et indépendants. Axion-IA accompagne tout le tissu professionnel local de l'agglomération nord mulhousienne.",
+    "Wittenheim (68), commune du bassin potassique reconverti au nord de Mulhouse en Haut-Rhin, fait partie de Mulhouse Alsace Agglomération (m2A). Tissu TPE artisans, PME industrielles et de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com accompagne tout le tissu professionnel local de l'agglomération nord mulhousienne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wittenheim (68). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants du bassin potassique reconverti, agglomération nord de Mulhouse. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wittenheim (68). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants du bassin potassique reconverti, agglomération nord de Mulhouse. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wittenheim (68). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants du bassin potassique reconverti, agglomération nord de Mulhouse. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wittenheim (68). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants du bassin potassique reconverti, agglomération nord de Mulhouse. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "bassin potassique reconverti",
   ecosystemFr:
     "Wittenheim est une commune dynamique de Mulhouse Alsace Agglomération (m2A), au cœur du bassin potassique reconverti au nord de Mulhouse. Tissu TPE artisans BTP, PME industrielles (sous-traitance mécanique, logistique, chimie fine), PME de services aux entreprises, commerces de proximité, professions libérales (santé, juridique) et indépendants. Reconversion réussie post-mines avec zones d'activités modernes.",
@@ -48,8 +48,8 @@ export const WITTENHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Wittenheim et dans le bassin potassique ?",
-      a: "Oui, Axion-IA intervient à Wittenheim et dans toute m2A nord (Kingersheim, Illzach, Sausheim, Cernay). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Wittenheim et dans le bassin potassique ?",
+      a: "Oui, Axion-IA.com intervient à Wittenheim et dans toute m2A nord (Kingersheim, Illzach, Sausheim, Cernay). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Wittenheim  : quel budget prévoir ?",
@@ -64,7 +64,7 @@ export const WITTENHEIM_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans, commerçants et professions libérales du bassin potassique.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Wittenheim ?",
+      q: "Comment se passe une mission Axion-IA.com à Wittenheim ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Wittenheim appartient à Mulhouse Alsace Agglomération. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

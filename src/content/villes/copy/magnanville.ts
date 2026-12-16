@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAGNANVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Magnanville (78), commune résidentielle de l'agglomération de Mantes, dans le nord-ouest des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et activités tertiaires liées au bassin mantais. Axion-IA opère pour toutes les structures économiques de la commune du Mantois.",
+    "Magnanville (78), commune résidentielle de l'agglomération de Mantes, dans le nord-ouest des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et activités tertiaires liées au bassin mantais. Axion-IA.com opère pour toutes les structures économiques de la commune du Mantois.",
   pitchEn:
-    "Magnanville (78), commune résidentielle de l'agglomération de Mantes, dans le nord-ouest des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et activités tertiaires liées au bassin mantais. Axion-IA opère pour toutes les structures économiques de la commune du Mantois.",
+    "Magnanville (78), commune résidentielle de l'agglomération de Mantes, dans le nord-ouest des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et activités tertiaires liées au bassin mantais. Axion-IA.com opère pour toutes les structures économiques de la commune du Mantois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magnanville (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle de l'agglomération mantaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magnanville (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle de l'agglomération mantaise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magnanville (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle de l'agglomération mantaise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magnanville (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle de l'agglomération mantaise. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "Magnanville est une commune résidentielle intégrée à l'agglomération de Mantes-la-Jolie, dans le nord-ouest des Yvelines. Cadre pavillonnaire avec commerces de proximité et services de voisinage. Tissu économique : TPE artisans bâtiment, commerces de quartier, PME tertiaires, professions libérales et services à la personne. Communes voisines : Mantes-la-Jolie, Mantes-la-Ville, Buchelay, Rosny-sur-Seine.",
@@ -48,8 +48,8 @@ export const MAGNANVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Magnanville ?",
-      a: "Oui, Axion-IA intervient à Magnanville et dans toute l'agglomération mantaise (Mantes-la-Jolie, Mantes-la-Ville, Buchelay, Rosny-sur-Seine, Limay). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Magnanville ?",
+      a: "Oui, Axion-IA.com intervient à Magnanville et dans toute l'agglomération mantaise (Mantes-la-Jolie, Mantes-la-Ville, Buchelay, Rosny-sur-Seine, Limay). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Magnanville  ?",

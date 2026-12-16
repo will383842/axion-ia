@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTCEAU_LES_MINES_COPY: VilleCopy = {
   pitchFr:
-    "Montceau-les-Mines (71), ville de Saône-et-Loire de plus de 17 000 habitants, est au cœur du bassin minier reconverti de Blanzy-Montceau. Tissu de TPE/PME industrie, logistique canal du Centre, artisanat, commerces, services de santé et formation. Axion-IA y intervient pour tous types d'activités du bassin montcellien.",
+    "Montceau-les-Mines (71), ville de Saône-et-Loire de plus de 17 000 habitants, est au cœur du bassin minier reconverti de Blanzy-Montceau. Tissu de TPE/PME industrie, logistique canal du Centre, artisanat, commerces, services de santé et formation. Axion-IA.com y intervient pour tous types d'activités du bassin montcellien.",
   pitchEn:
-    "Montceau-les-Mines (71), ville de Saône-et-Loire de plus de 17 000 habitants, est au cœur du bassin minier reconverti de Blanzy-Montceau. Tissu de TPE/PME industrie, logistique canal du Centre, artisanat, commerces, services de santé et formation. Axion-IA y intervient pour tous types d'activités du bassin montcellien.",
+    "Montceau-les-Mines (71), ville de Saône-et-Loire de plus de 17 000 habitants, est au cœur du bassin minier reconverti de Blanzy-Montceau. Tissu de TPE/PME industrie, logistique canal du Centre, artisanat, commerces, services de santé et formation. Axion-IA.com y intervient pour tous types d'activités du bassin montcellien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montceau-les-Mines (71). Nous accompagnons TPE et PME du bassin minier reconverti : industries, sous-traitants, artisans, commerçants, professionnels de santé, organismes de formation et services aux entreprises du bassin montcellien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montceau-les-Mines (71). Nous accompagnons TPE et PME du bassin minier reconverti : industries, sous-traitants, artisans, commerçants, professionnels de santé, organismes de formation et services aux entreprises du bassin montcellien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montceau-les-Mines (71). Nous accompagnons TPE et PME du bassin minier reconverti : industries, sous-traitants, artisans, commerçants, professionnels de santé, organismes de formation et services aux entreprises du bassin montcellien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montceau-les-Mines (71). Nous accompagnons TPE et PME du bassin minier reconverti : industries, sous-traitants, artisans, commerçants, professionnels de santé, organismes de formation et services aux entreprises du bassin montcellien.",
   seoHook: "bassin minier reconverti",
   ecosystemFr:
     "Montceau-les-Mines est le pôle économique du bassin minier reconverti Blanzy-Montceau (~45 000 hab agglomération) en Saône-et-Loire. Reconversion industrielle réussie : TPE/PME métallurgie, mécanique, plasturgie, logistique canal du Centre, artisanat BTP, commerces, centre hospitalier, IUT et organismes de formation. Proximité Le Creusot (15 min) et Chalon-sur-Saône (40 min).",
@@ -48,8 +48,8 @@ export const MONTCEAU_LES_MINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montceau-les-Mines et dans le bassin montcellien ?",
-      a: "Oui, Axion-IA intervient à Montceau-les-Mines et sur tout le bassin montcellien (Blanzy, Saint-Vallier, Sanvignes, Le Creusot). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Montceau-les-Mines et dans le bassin montcellien ?",
+      a: "Oui, Axion-IA.com intervient à Montceau-les-Mines et sur tout le bassin montcellien (Blanzy, Saint-Vallier, Sanvignes, Le Creusot). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Montceau-les-Mines  : quel budget prévoir ?",

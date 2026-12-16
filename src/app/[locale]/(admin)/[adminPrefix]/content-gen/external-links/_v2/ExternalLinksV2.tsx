@@ -156,8 +156,13 @@ export async function ExternalLinksV2({
         {result.topUsedLinks.length === 0 ? (
           <p className="admin-meta-block">Aucune utilisation tracée pour le moment.</p>
         ) : (
-          <div className="mt-[var(--space-admin-4)] overflow-x-auto">
-            <table className="admin-table w-full text-sm">
+          <div
+            className="admin-table-wrapper mt-[var(--space-admin-4)]"
+            tabIndex={0}
+            role="region"
+            aria-label="Utilisations tracées des liens externes"
+          >
+            <table className="admin-table">
               <thead>
                 <tr>
                   <th>Lien</th>
@@ -260,10 +265,13 @@ export async function ExternalLinksV2({
           </p>
         ) : null}
         <div
-          className="mt-[var(--space-admin-4)] overflow-x-auto"
+          className="admin-table-wrapper mt-[var(--space-admin-4)]"
           hidden={result.rows.length === 0}
+          tabIndex={0}
+          role="region"
+          aria-label="Résultats de la recherche de liens"
         >
-          <table className="admin-table w-full text-sm">
+          <table className="admin-table">
             <thead>
               <tr>
                 <th>Identifiant</th>

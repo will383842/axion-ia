@@ -5749,3 +5749,15 @@
   min-width: 0;
   max-width: 100%;
 }
+
+/* Finitions tactiles (≥ 44 px) : pastille de la FAQ et lien « La Journée IA en détail ». */
+:where(.lp-app) details.faq summary .ico:not(.ecran-reel *) {
+  width: 44px;
+  height: 44px;
+  padding: 12px;
+}
+.lp-app .en-bref .maj a:not(.ecran-reel *) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

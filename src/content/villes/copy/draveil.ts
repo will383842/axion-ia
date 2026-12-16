@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DRAVEIL_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Draveil, commune verte de l'Essonne entre les bords de Seine et la forêt de Sénart. Dans ce sud francilien à dominante résidentielle, le tissu économique repose sur le commerce de proximité, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, support administratif.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Draveil, commune verte de l'Essonne entre les bords de Seine et la forêt de Sénart. Dans ce sud francilien à dominante résidentielle, le tissu économique repose sur le commerce de proximité, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, support administratif.",
   pitchEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Draveil, commune verte de l'Essonne entre les bords de Seine et la forêt de Sénart. Dans ce sud francilien à dominante résidentielle, le tissu économique repose sur le commerce de proximité, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, support administratif.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Draveil, commune verte de l'Essonne entre les bords de Seine et la forêt de Sénart. Dans ce sud francilien à dominante résidentielle, le tissu économique repose sur le commerce de proximité, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, support administratif.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Draveil (Essonne). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, artisans du bâtiment, professions libérales, services aux particuliers et petites entreprises du sud francilien. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Draveil (Essonne). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, artisans du bâtiment, professions libérales, services aux particuliers et petites entreprises du sud francilien. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Draveil (Essonne). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, artisans du bâtiment, professions libérales, services aux particuliers et petites entreprises du sud francilien. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Draveil (Essonne). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, artisans du bâtiment, professions libérales, services aux particuliers et petites entreprises du sud francilien. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   seoHook: "commerce & artisanat de proximité",
   ecosystemFr:
     "Draveil, étirée le long de la Seine et adossée à la forêt de Sénart, est une commune résidentielle de l'Essonne intégrée au sud de l'agglomération parisienne. Son économie locale repose sur le commerce de centre-ville, l'artisanat du bâtiment, la restauration, les services aux particuliers et les professions libérales installées au plus près des habitants. Ce maillage de TPE et de petites PME, souvent en sous-effectif administratif, tire un bénéfice immédiat de l'IA pour automatiser devis, relances et gestion du quotidien.",
@@ -53,7 +53,7 @@ export const DRAVEIL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Draveil (91210), le tissu économique n'est pas celui d'une métropole : ce sont près de 3 968 entreprises, en immense majorité des entrepreneurs individuels et TPE — services aux particuliers, immobilier, artisanat, logistique-transports, professions libérales — auxquels s'ajoutent la zone d'activité de Mainville (Avenue de l'Europe, gérée par l'agglomération Val d'Yerres Val de Seine), l'opérateur de bus Keolis Seine Sénart, le pôle gériatrique AP-HP Joffre-Dupuytren et l'économie de loisirs du Port aux Cerises. Axion-IA conçoit ici des sites web et plateformes SaaS augmentés par l'IA calibrés pour cette réalité : prise de rendez-vous, devis intelligents, portails clients et automatisations utiles à des structures souvent en sous-effectif administratif — hébergement en Union européenne, conforme RGPD.",
+        hero: "À Draveil (91210), le tissu économique n'est pas celui d'une métropole : ce sont près de 3 968 entreprises, en immense majorité des entrepreneurs individuels et TPE — services aux particuliers, immobilier, artisanat, logistique-transports, professions libérales — auxquels s'ajoutent la zone d'activité de Mainville (Avenue de l'Europe, gérée par l'agglomération Val d'Yerres Val de Seine), l'opérateur de bus Keolis Seine Sénart, le pôle gériatrique AP-HP Joffre-Dupuytren et l'économie de loisirs du Port aux Cerises. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA calibrés pour cette réalité : prise de rendez-vous, devis intelligents, portails clients et automatisations utiles à des structures souvent en sous-effectif administratif — hébergement en Union européenne, conforme RGPD.",
         whyHere: [
           "Le tissu draveillois est dominé par des entrepreneurs individuels et des TPE à effectif moyen d'environ 1 personne : nos sites et outils IA sont pensés pour des dirigeants seuls ou en petite équipe, qui ne peuvent pas dédier un poste à l'administratif — prise de RDV, devis et relances automatisés en priorité.",
           "Nous couvrons les acteurs de la zone d'activité de Mainville (Avenue de l'Europe) et leurs voisins logistique-transports — l'écosystème dans lequel opèrent Keolis Seine Sénart, La Poste et la centaine de PME gérées par l'agglomération Val d'Yerres Val de Seine — avec des portails et automatisations de back-office sur mesure.",
@@ -84,7 +84,7 @@ export const DRAVEIL_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests sur vos vraies données, mise en production, et formation pour que vous restiez autonome : pas de dépendance Axion-IA, code et accès vous appartiennent, transférables à tout prestataire francilien.",
+              "Tests sur vos vraies données, mise en production, et formation pour que vous restiez autonome : pas de dépendance Axion-IA.com, code et accès vous appartiennent, transférables à tout prestataire francilien.",
           },
         ],
         pricing: [
@@ -136,10 +136,10 @@ export const DRAVEIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transmis à partir de 24 à 48 h selon la complexité du projet. Sites et plateformes mobile-first, UX/UI soignée, e-commerce multi-CMS et briques IA intégrées à vos outils existants. Hébergement en Union européenne par défaut, conforme RGPD. Vous gardez la pleine propriété du code, des données et des accès — aucun verrou éditeur, projet transférable à tout prestataire francilien ou repris en interne. Pas de dépendance Axion-IA : à la livraison, vos équipes draveilloises sont autonomes.",
+          "Devis transmis à partir de 24 à 48 h selon la complexité du projet. Sites et plateformes mobile-first, UX/UI soignée, e-commerce multi-CMS et briques IA intégrées à vos outils existants. Hébergement en Union européenne par défaut, conforme RGPD. Vous gardez la pleine propriété du code, des données et des accès — aucun verrou éditeur, projet transférable à tout prestataire francilien ou repris en interne. Pas de dépendance Axion-IA.com : à la livraison, vos équipes draveilloises sont autonomes.",
       },
       en: {
-        hero: "In Draveil (91210), the economy is not a metropolitan one: it is close to 3,968 businesses, the vast majority sole traders and micro-businesses — personal services, real estate, trades, logistics and transport, independent professionals — alongside the Mainville business park (Avenue de l'Europe, managed by the Val d'Yerres Val de Seine agglomeration), bus operator Keolis Seine Sénart, the AP-HP Joffre-Dupuytren geriatric hospital and the leisure economy of the Port aux Cerises. Axion-IA designs AI-augmented websites and SaaS platforms calibrated for this reality: online booking, smart quotes, client portals and automations useful to organisations that are often short on back-office staff — hosted in the European Union, GDPR-compliant.",
+        hero: "In Draveil (91210), the economy is not a metropolitan one: it is close to 3,968 businesses, the vast majority sole traders and micro-businesses — personal services, real estate, trades, logistics and transport, independent professionals — alongside the Mainville business park (Avenue de l'Europe, managed by the Val d'Yerres Val de Seine agglomeration), bus operator Keolis Seine Sénart, the AP-HP Joffre-Dupuytren geriatric hospital and the leisure economy of the Port aux Cerises. Axion-IA.com designs AI-augmented websites and SaaS platforms calibrated for this reality: online booking, smart quotes, client portals and automations useful to organisations that are often short on back-office staff — hosted in the European Union, GDPR-compliant.",
         whyHere: [
           "Draveil's fabric is dominated by sole traders and micro-businesses with an average headcount of around one: our sites and AI tools are built for owners working alone or in small teams, who cannot dedicate a role to admin — automated booking, quotes and follow-ups first.",
           "We serve the players of the Mainville business park (Avenue de l'Europe) and their logistics and transport neighbours — the ecosystem in which Keolis Seine Sénart, La Poste and the hundred-odd SMEs managed by the Val d'Yerres Val de Seine agglomeration operate — with bespoke portals and back-office automations.",
@@ -170,7 +170,7 @@ export const DRAVEIL_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Testing on your real data, go-live, and training so you stay autonomous: no Axion-IA lock-in, code and access are yours, transferable to any Île-de-France provider.",
+              "Testing on your real data, go-live, and training so you stay autonomous: no Axion-IA.com lock-in, code and access are yours, transferable to any Île-de-France provider.",
           },
         ],
         pricing: [
@@ -218,19 +218,19 @@ export const DRAVEIL_COPY: VilleCopy = {
           },
           {
             q: "How does a mission work in Draveil?",
-            a: "Axion-IA works anywhere in France, on site or remotely, including across south-east Essonne: Draveil, Montgeron, Vigneux-sur-Seine, Ris-Orangis. Kick-off and handover in person — at the shop, the practice or the Mainville park; iterations remote. Quote within 24 to 48 hours depending on complexity.",
+            a: "Axion-IA.com works anywhere in France, on site or remotely, including across south-east Essonne: Draveil, Montgeron, Vigneux-sur-Seine, Ris-Orangis. Kick-off and handover in person — at the shop, the practice or the Mainville park; iterations remote. Quote within 24 to 48 hours depending on complexity.",
           },
         ],
         guarantees:
-          "Quote provided from 24 to 48 hours depending on project complexity. Mobile-first sites and platforms, polished UX/UI, multi-CMS e-commerce and AI building blocks integrated with your existing tools. EU hosting by default, GDPR-compliant. You keep full ownership of code, data and access — no vendor lock-in, project transferable to any Île-de-France provider or taken in-house. No Axion-IA dependency: at delivery, your Draveil teams are autonomous.",
+          "Quote provided from 24 to 48 hours depending on project complexity. Mobile-first sites and platforms, polished UX/UI, multi-CMS e-commerce and AI building blocks integrated with your existing tools. EU hosting by default, GDPR-compliant. You keep full ownership of code, data and access — no vendor lock-in, project transferable to any Île-de-France provider or taken in-house. No Axion-IA.com dependency: at delivery, your Draveil teams are autonomous.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Draveil et dans le sud-est de l'Essonne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Draveil et des communes voisines (Montgeron, Vigneux-sur-Seine, Ris-Orangis). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Draveil et dans le sud-est de l'Essonne ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME de Draveil et des communes voisines (Montgeron, Vigneux-sur-Seine, Ris-Orangis). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans du bâtiment de Draveil ?",

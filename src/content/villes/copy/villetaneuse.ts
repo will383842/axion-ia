@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLETANEUSE_COPY: VilleCopy = {
   pitchFr:
-    "Villetaneuse (93), commune universitaire du nord de la Seine-Saint-Denis, accueille le campus principal de l'Université Sorbonne Paris Nord (ex-Paris 13). Tissu de TPE commerçantes et artisanales, PME de services, professions libérales et acteurs de la recherche. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Villetaneuse (93), commune universitaire du nord de la Seine-Saint-Denis, accueille le campus principal de l'Université Sorbonne Paris Nord (ex-Paris 13). Tissu de TPE commerçantes et artisanales, PME de services, professions libérales et acteurs de la recherche. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Villetaneuse (93), commune universitaire du nord de la Seine-Saint-Denis, accueille le campus principal de l'Université Sorbonne Paris Nord (ex-Paris 13). Tissu de TPE commerçantes et artisanales, PME de services, professions libérales et acteurs de la recherche. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Villetaneuse (93), commune universitaire du nord de la Seine-Saint-Denis, accueille le campus principal de l'Université Sorbonne Paris Nord (ex-Paris 13). Tissu de TPE commerçantes et artisanales, PME de services, professions libérales et acteurs de la recherche. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villetaneuse (93). Nous accompagnons tous types d'activités : TPE commerçantes et artisanales, PME de services aux entreprises, professions libérales, laboratoires et structures liées à l'Université Sorbonne Paris Nord, restaurateurs et prestataires de proximité du nord Seine-Saint-Denis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villetaneuse (93). Nous accompagnons tous types d'activités : TPE commerçantes et artisanales, PME de services aux entreprises, professions libérales, laboratoires et structures liées à l'Université Sorbonne Paris Nord, restaurateurs et prestataires de proximité du nord Seine-Saint-Denis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villetaneuse (93). Nous accompagnons tous types d'activités : TPE commerçantes et artisanales, PME de services aux entreprises, professions libérales, laboratoires et structures liées à l'Université Sorbonne Paris Nord, restaurateurs et prestataires de proximité du nord Seine-Saint-Denis.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villetaneuse (93). Nous accompagnons tous types d'activités : TPE commerçantes et artisanales, PME de services aux entreprises, professions libérales, laboratoires et structures liées à l'Université Sorbonne Paris Nord, restaurateurs et prestataires de proximité du nord Seine-Saint-Denis.",
   seoHook: "enseignement supérieur & commerce détail",
   ecosystemFr:
     "Villetaneuse bénéficie de la présence du campus Sorbonne Paris Nord (12 000 étudiants, laboratoires de recherche, incubateur). Tissu économique de TPE artisanales et commerçantes, PME tertiaires et professions libérales. Commune intégrée à l'Établissement public territorial Plaine Commune, dynamique de rénovation urbaine et d'innovation.",
@@ -48,8 +48,8 @@ export const VILLETANEUSE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villetaneuse et Plaine Commune ?",
-      a: "Oui, Axion-IA intervient à Villetaneuse et dans tout le territoire Plaine Commune (Saint-Denis, Épinay-sur-Seine, Pierrefitte, Stains). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villetaneuse et Plaine Commune ?",
+      a: "Oui, Axion-IA.com intervient à Villetaneuse et dans tout le territoire Plaine Commune (Saint-Denis, Épinay-sur-Seine, Pierrefitte, Stains). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les structures liées à l'Université Sorbonne Paris Nord ?",
@@ -64,7 +64,7 @@ export const VILLETANEUSE_COPY: VilleCopy = {
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour une session de 4 heures sur site. Pour les audits plus approfondis (Audit Stratégique), comptez entre {{price:audit-cible-solo|num}} et {{price:audit-cible-avance}} selon le périmètre. Tarifs publics et transparents.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Villetaneuse ?",
+      q: "Comment se déroule une mission Axion-IA.com à Villetaneuse ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Sessions en visio également possibles.",
     },
   ],

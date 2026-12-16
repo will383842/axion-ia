@@ -29,6 +29,8 @@ const m = vi.hoisted(() => {
       create: f(),
       updateMany: f(),
     },
+    // Changement d'adresse e-mail (plan 2026-12-12) : la demande d'IBAN lit la dernière confirmation.
+    apporteurChangementEmail: { findFirst: f(), findMany: f() },
     apporteurChangementIbanRib: { create: f(), findUnique: f() },
     apporteurIbanHistorique: { findMany: f(), findFirst: f(), create: f(), updateMany: f() },
     pieceApporteur: { findFirst: f(), updateMany: f(), create: f() },
@@ -108,6 +110,9 @@ beforeEach(() => {
   m.envoyer.mockResolvedValue("envoye");
   m.journaliser.mockResolvedValue(true);
   m.prisma.apporteurReseau.findUnique.mockResolvedValue(fiche());
+  m.prisma.apporteurChangementEmail.findFirst.mockResolvedValue(null);
+  m.prisma.apporteurChangementEmail.findMany.mockResolvedValue([]);
+  m.prisma.apporteurReseau.updateMany.mockResolvedValue({ count: 1 });
   m.prisma.apporteurChangementIban.findMany.mockResolvedValue([]);
   m.prisma.apporteurChangementIban.updateMany.mockResolvedValue({ count: 1 });
   m.prisma.apporteurChangementIban.create.mockResolvedValue({});
@@ -131,6 +136,29 @@ describe("demande ouverte par la console (lot 9)", () => {
     expect(r.ok).toBe(true);
     expect(m.prisma.apporteurChangementIban.create.mock.calls[0]?.[0].data.origine).toBe("console");
   });
+  it("correction d'adresse par la console il y a 1 jour : PERMISE depuis la console ; un changement fait par l'ESPACE bloque aussi la console", async () => {
+    const jours = (n: number) => new Date(Date.now() - n * 86_400_000);
+    const lignes = (origine: "console" | "espace") => [
+      { statut: "confirmee", confirmeeAt: jours(1), opposeeAt: null, origine },
+    ];
+    // La base simulée applique le filtre d'origine demandé par le code.
+    const base =
+      (origine: "console" | "espace") => async (a: { where: { origine?: { in: string[] } } }) =>
+        lignes(origine).filter((l) => !a.where.origine || a.where.origine.in.includes(l.origine));
+    m.prisma.apporteurChangementEmail.findMany.mockImplementation(base("console"));
+    expect((await demanderChangementIban(entree())).ok).toBe(true);
+    m.prisma.apporteurChangementEmail.findMany.mockImplementation(base("espace"));
+    expect((await demanderChangementIban(entree())).ok).toBe(false);
+  });
+
+  it("marque « opposition sans retour » active : ne bloque jamais une demande ouverte par la console", async () => {
+    m.prisma.apporteurChangementEmail.findMany.mockImplementation(
+      async (a: { where: { motifAbandon?: string } }) =>
+        a.where.motifAbandon ? [{ opposeeAt: new Date(Date.now() - 86_400_000) }] : [],
+    );
+    expect((await demanderChangementIban(entree())).ok).toBe(true);
+  });
+
   it("le même e-mail de confirmation part, à l'adresse de la FICHE", async () => {
     await demanderChangementIban(entree());
     const a = m.envoyer.mock.calls.find(

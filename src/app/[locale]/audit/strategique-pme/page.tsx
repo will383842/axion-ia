@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/audit/strategique-pme" : "/audit/strategic-pme",
     title: isFr
-      ? `Audit stratégique IA PME : décidez sur chiffres · Axion-IA`
-      : `SME Strategic AI audit · on request · Axion-IA`,
+      ? `Audit stratégique IA : décidez sur chiffres · Axion-IA.com`
+      : `SME Strategic AI audit · on request · Axion-IA.com`,
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/strategique-pme", en: "/audit/strategic-pme" },
   });
@@ -65,7 +65,7 @@ export default async function AuditStrategiquePmePage({ params }: Props) {
     path,
     name: isFr
       ? "Audit stratégique IA PME : décidez sur chiffres"
-      : "SME Strategic AI audit · Axion-IA",
+      : "SME Strategic AI audit · Axion-IA.com",
     description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,
     ...(buildPrimaryImageOfPage("/audit/strategique-pme")

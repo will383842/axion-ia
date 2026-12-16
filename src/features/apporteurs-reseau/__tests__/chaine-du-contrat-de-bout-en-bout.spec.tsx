@@ -3,7 +3,7 @@
 //
 // Seul ce qui sort du code est remplacé : Prisma, la file d'e-mails (on LIT ce qu'elle reçoit) et
 // R2 (un stockage EN MÉMOIRE, partagé par tous les modules). Tout le reste est le vrai code :
-// `jeton`, `signature`, `contrat-pdf` (texte, empreinte ET rendu PDF), `verification`,
+// `jeton`, `signature`, `contrat-pdf` (texte, empreinte ; rendu PDF réel dans b et f, voir plus bas), `verification`,
 // `documents-joints`, le guide de démarrage embarqué, les gabarits d'e-mail.
 //
 // a) invitation (annexes jointes, #2392)  b) signature en ligne  c) accusé « dossier bien reçu »
@@ -43,6 +43,26 @@ vi.mock("@/lib/r2-storage", () => ({
   getObjectBufferR2: vi.fn(async (cle: string) => h.r2.get(cle) ?? null),
   deleteFromR2: vi.fn(async (cle: string) => void h.r2.delete(cle)),
 }));
+// POURQUOI LE RENDU PDF EST SUBSTITUÉ PAR DÉFAUT (stabilité CI, 2026-12-09). `rendreContratPdf` (react-pdf)
+// est un calcul synchrone qui occupe le fil du worker pendant 1 à 2 s en local, et ce test en déclenche une
+// douzaine (chaque signature, chaque contresignature). Sous couverture v8 et trois forks en parallèle sur un
+// runner à 2 cœurs, ces blocages s'additionnent : le worker ne répond plus à Vitest pendant plus de 60 s et la
+// suite finit par « Unhandled Error : Timeout calling "onTaskUpdate" » alors que tous les tests passent.
+// Ce test garde ce qui le concerne (qui signe quoi, quelles pièces partent, dans quel ordre) : le DESSIN du PDF
+// reste exercé pour de vrai dans le cas « le PDF se rend » (f) et dans la première signature (b), via `rendreVraiPdf`.
+// Le substitut est lié au texte reçu : un texte différent donne un PDF différent, et il est lu par `verification`
+// comme le vrai (même signature de fonction, même `Buffer` en retour).
+const rendu = vi.hoisted(() => ({ vrai: false }));
+vi.mock("../contrat-pdf", async (importOriginal) => {
+  const reel = await importOriginal<typeof import("../contrat-pdf")>();
+  return {
+    ...reel,
+    rendreContratPdf: vi.fn(async (entree: Parameters<typeof reel.rendreContratPdf>[0]) => {
+      if (rendu.vrai) return reel.rendreContratPdf(entree);
+      return Buffer.from(`%PDF-1.4 fictif ${reel.empreinte(entree.texte)}`);
+    }),
+  };
+});
 vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("../envois", () => ({
@@ -166,7 +186,18 @@ const pieces = (e: Record<string, unknown>) =>
   (e["attachments"] as Array<{ filename: string; r2Key: string; facultative?: true }>) ?? [];
 const noms = (e: Record<string, unknown>) => pieces(e).map((p) => p.filename);
 
+/** Rend le vrai PDF (react-pdf) pour la durée de l'appel : réservé aux cas qui vérifient le dessin lui-même. */
+async function avecVraiPdf<T>(f: () => Promise<T>): Promise<T> {
+  rendu.vrai = true;
+  try {
+    return await f();
+  } finally {
+    rendu.vrai = false;
+  }
+}
+
 beforeEach(() => {
+  rendu.vrai = false;
   vi.stubEnv("AUTH_SECRET", "secret-de-test");
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   h.r2.clear();
@@ -258,13 +289,18 @@ describe("a) l'e-mail d'invitation part avec le lien du dossier", () => {
 
 describe("b) la signature en ligne", () => {
   it("texte lu = texte signé : signé, PDF sur R2, empreinte et nom tapé gardés", async () => {
-    const r = await apporteurSigne();
+    // Seul endroit de la chaîne où le PDF est dessiné pour de vrai à la signature (cf. `rendu`, en tête).
+    const r = await avecVraiPdf(apporteurSigne);
     const sig = h.ligne["signatureApporteur"] as Record<string, unknown>;
     expect(sig["texteSha256"]).toBe(r.sha256);
     expect(sig["texteSha256"]).toBe(empreinteAffichee());
     expect(sig["nomTape"]).toBe("Camille Exemplaire");
     expect(h.ligne["statut"]).toBe("a_verifier");
     expect(h.r2.has(h.ligne["contratCle"] as string)).toBe(true);
+    // Un vrai PDF de plusieurs pages, pas le substitut des autres cas.
+    const pdf = h.r2.get(h.ligne["contratCle"] as string)!;
+    expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
+    expect(pdf.byteLength).toBeGreaterThan(5_000);
   });
 
   it("les 4 déclarations et 6 acceptations sont exigées : une case manquante = refus, rien d'écrit", async () => {
@@ -476,19 +512,21 @@ describe("f) la version du contrat : 2.8 déclarée, 2.9 en service", () => {
   });
 
   it("le PDF se rend, et la contresignature le fait avec la version signée (2.8)", async () => {
-    const pdf = await rendreContratPdf({
-      version: "2.8",
-      texte: texteDuContrat(valeursDuContrat(dossierEnCours() as never, MAINTENANT)),
-      apporteur: {
-        nomTape: "Camille Exemplaire",
-        signeAt: "27 novembre 2026 à 11:00",
-        ipHash: "0123456789abcdef",
-        navigateur: "Chrome sur Linux",
-        acceptations: [...CLES_ACCEPTATIONS],
-        declarations: [...CLES_DECLARATIONS],
-      },
-      societe: null,
-    });
+    const pdf = await avecVraiPdf(() =>
+      rendreContratPdf({
+        version: "2.8",
+        texte: texteDuContrat(valeursDuContrat(dossierEnCours() as never, MAINTENANT)),
+        apporteur: {
+          nomTape: "Camille Exemplaire",
+          signeAt: "27 novembre 2026 à 11:00",
+          ipHash: "0123456789abcdef",
+          navigateur: "Chrome sur Linux",
+          acceptations: [...CLES_ACCEPTATIONS],
+          declarations: [...CLES_DECLARATIONS],
+        },
+        societe: null,
+      }),
+    );
     expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
     expect(pdf.byteLength).toBeGreaterThan(5_000);
   });

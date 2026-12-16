@@ -1,5 +1,5 @@
 /**
- * Knowledge Base — Tags sectoriels canoniques pour Axion-IA B2B France.
+ * Knowledge Base — Tags sectoriels canoniques pour Axion-IA.com B2B France.
  *
  * Sprint City Quality V3 Phase B 2026-05-19.
  *
@@ -10,7 +10,7 @@
  *
  * Conventions :
  * - Slug : kebab-case ASCII, stable, jamais accentué (clé de jointure)
- * - Découpage : sectoriel B2B-pertinent pour Axion-IA (cabinet IA audits/
+ * - Découpage : sectoriel B2B-pertinent pour Axion-IA.com (cabinet IA audits/
  *   interventions/implementations/un-a-un), pas une nomenclature INSEE
  *   exhaustive (qui aurait ~500 codes NAF)
  * - Stabilité : ne pas renommer un slug sans migration (les `kbSectorTags`
@@ -48,7 +48,7 @@ export interface KbSectorTag {
 }
 
 export const KB_SECTOR_TAGS: ReadonlyArray<KbSectorTag> = [
-  // ─── Tertiaire / services (axe principal Axion-IA) ─────────────────
+  // ─── Tertiaire / services (axe principal Axion-IA.com) ─────────────────
   {
     slug: "conseil-affaires",
     labelFr: "Conseil aux affaires",

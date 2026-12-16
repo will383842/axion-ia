@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LAVAUR_COPY: VilleCopy = {
   pitchFr:
-    "Lavaur (81), sous-préfecture du Tarn sur les bords de l'Agout, près de 11 000 habitants. Ville patrimoniale (cathédrale, orgue classé), pôle de services et commerces du Vaurais. Tissu TPE artisans, PME services, commerces, agriculture et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur du bassin vauréen.",
+    "Lavaur (81), sous-préfecture du Tarn sur les bords de l'Agout, près de 11 000 habitants. Ville patrimoniale (cathédrale, orgue classé), pôle de services et commerces du Vaurais. Tissu TPE artisans, PME services, commerces, agriculture et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur du bassin vauréen.",
   pitchEn:
-    "Lavaur (81), sous-préfecture du Tarn sur les bords de l'Agout, près de 11 000 habitants. Ville patrimoniale (cathédrale, orgue classé), pôle de services et commerces du Vaurais. Tissu TPE artisans, PME services, commerces, agriculture et professions libérales. Axion-IA opère pour entreprises et indépendants du secteur du bassin vauréen.",
+    "Lavaur (81), sous-préfecture du Tarn sur les bords de l'Agout, près de 11 000 habitants. Ville patrimoniale (cathédrale, orgue classé), pôle de services et commerces du Vaurais. Tissu TPE artisans, PME services, commerces, agriculture et professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur du bassin vauréen.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lavaur (81). Nous accompagnons TPE artisans, PME de services, commerçants, exploitants agricoles et professions libérales du Vaurais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lavaur (81). Nous accompagnons TPE artisans, PME de services, commerçants, exploitants agricoles et professions libérales du Vaurais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lavaur (81). Nous accompagnons TPE artisans, PME de services, commerçants, exploitants agricoles et professions libérales du Vaurais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lavaur (81). Nous accompagnons TPE artisans, PME de services, commerçants, exploitants agricoles et professions libérales du Vaurais. Audit sur place sur mesure.",
   seoHook: "commerce détail & agriculture grandes",
   ecosystemFr:
     "Lavaur (10 965 hab) est la sous-préfecture du Tarn et le pôle économique du pays vauréen, sur les bords de l'Agout. Économie de services, commerces de centre-ville, agriculture (grandes cultures, élevage), artisanat du bâtiment. Carrefour entre Albi, Castres et Toulouse, avec des interventions dans vos locaux à Lavaur comme partout en France. Zone d'activités de la Cavalière.",
@@ -48,8 +48,8 @@ export const LAVAUR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lavaur et dans le Vaurais ?",
-      a: "Oui, Axion-IA intervient à Lavaur et dans tout le pays vauréen (Saint-Sulpice-la-Pointe, Graulhet, Puylaurens, Saïx). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Lavaur et dans le Vaurais ?",
+      a: "Oui, Axion-IA.com intervient à Lavaur et dans tout le pays vauréen (Saint-Sulpice-la-Pointe, Graulhet, Puylaurens, Saïx). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Lavaur ?",

@@ -23,7 +23,7 @@ export interface ResumeSitemap {
   readonly erreurs: number | null;
   readonly avertissements: number | null;
   readonly soumises: number | null;
-  readonly indexees: number | null;
+  readonly derniereLecture: string | null;
 }
 export interface PointTendance {
   readonly jour: string;
@@ -75,17 +75,16 @@ export function alertesTendanceEffectives(
 
 function resumerSitemaps(l: ReadonlyArray<GscSitemap>): ResumeSitemap[] {
   return l.map((s) => {
-    const somme = (k: "soumises" | "indexees") =>
-      s.contenus.reduce<number | null>(
-        (t, c) => (typeof c[k] === "number" ? (t ?? 0) + (c[k] as number) : t),
-        null,
-      );
+    const soumises = s.contenus.reduce<number | null>(
+      (t, c) => (typeof c.soumises === "number" ? (t ?? 0) + c.soumises : t),
+      null,
+    );
     return {
       chemin: s.chemin,
       erreurs: s.erreurs,
       avertissements: s.avertissements,
-      soumises: somme("soumises"),
-      indexees: somme("indexees"),
+      soumises,
+      derniereLecture: s.derniereLecture,
     };
   });
 }

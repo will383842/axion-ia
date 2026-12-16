@@ -9,7 +9,7 @@ export function faqPrincipale(p: Chiffres): QuestionReponse[] {
     },
     {
       question: `Faut-il un statut ?`,
-      reponse: `Oui : vous intervenez comme indépendant (micro-entreprise ou société) avec un SIREN actif. Vous n’êtes pas salarié d’Axion-IA. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.`,
+      reponse: `Oui : vous intervenez comme indépendant (micro-entreprise ou société) avec un SIREN actif. Vous n’êtes pas salarié d’Axion-IA.com. Sans SIREN, nous vous expliquons comment créer une micro-entreprise en quelques jours.`,
     },
     {
       question: `Combien puis-je gagner ?`,

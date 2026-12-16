@@ -33,9 +33,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const meta = await buildProductMetadata({
     locale,
     path: "/vivier-opposition",
-    title: "Conservation de votre candidature · Axion-IA",
+    title: "Conservation de votre candidature · Axion-IA.com",
     description:
-      "Confirmation de votre opposition à la conservation de votre candidature dans le vivier Axion-IA.",
+      "Confirmation de votre opposition à la conservation de votre candidature dans le vivier Axion-IA.com.",
     alternates: { fr: "/vivier-opposition", en: "/vivier-opposition" },
   });
   return { ...meta, robots: { index: false, follow: false } };

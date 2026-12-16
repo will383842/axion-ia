@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BERGERAC_COPY: VilleCopy = {
   pitchFr:
-    "Bergerac, sous-préfecture de la Dordogne (24) en Périgord pourpre, est la capitale des vignobles de Bergerac et Monbazillac (13 000 ha, AOC). Tissu agroalimentaire artisanal, conserveries de canard, tourisme patrimoine et TPE/PME locales. Axion-IA y intervient pour les viticulteurs, artisans, indépendants et PME du Périgord.",
+    "Bergerac, sous-préfecture de la Dordogne (24) en Périgord pourpre, est la capitale des vignobles de Bergerac et Monbazillac (13 000 ha, AOC). Tissu agroalimentaire artisanal, conserveries de canard, tourisme patrimoine et TPE/PME locales. Axion-IA.com y intervient pour les viticulteurs, artisans, indépendants et PME du Périgord.",
   pitchEn:
-    "Bergerac, sous-préfecture de la Dordogne (24) en Périgord pourpre, est la capitale des vignobles de Bergerac et Monbazillac (13 000 ha, AOC). Tissu agroalimentaire artisanal, conserveries de canard, tourisme patrimoine et TPE/PME locales. Axion-IA y intervient pour les viticulteurs, artisans, indépendants et PME du Périgord.",
+    "Bergerac, sous-préfecture de la Dordogne (24) en Périgord pourpre, est la capitale des vignobles de Bergerac et Monbazillac (13 000 ha, AOC). Tissu agroalimentaire artisanal, conserveries de canard, tourisme patrimoine et TPE/PME locales. Axion-IA.com y intervient pour les viticulteurs, artisans, indépendants et PME du Périgord.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bergerac (24) en Périgord. Nous accompagnons les viticulteurs (caves coopératives, négociants), artisans agroalimentaires (conserveries canard, foies gras, fromageries), TPE/PME tertiaires bergeracoises et acteurs du tourisme patrimoine sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bergerac (24) en Périgord. Nous accompagnons les viticulteurs (caves coopératives, négociants), artisans agroalimentaires (conserveries canard, foies gras, fromageries), TPE/PME tertiaires bergeracoises et acteurs du tourisme patrimoine sur leurs cas IA opérationnels.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bergerac (24) en Périgord. Nous accompagnons les viticulteurs (caves coopératives, négociants), artisans agroalimentaires (conserveries canard, foies gras, fromageries), TPE/PME tertiaires bergeracoises et acteurs du tourisme patrimoine sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bergerac (24) en Périgord. Nous accompagnons les viticulteurs (caves coopératives, négociants), artisans agroalimentaires (conserveries canard, foies gras, fromageries), TPE/PME tertiaires bergeracoises et acteurs du tourisme patrimoine sur leurs cas IA opérationnels.",
   seoHook: "viticulture & artisanat agroalimentaire",
   ecosystemFr:
     "Bergerac est le centre économique du Périgord pourpre : 13 000 ha de vignobles AOC (Bergerac, Monbazillac, Pécharmant), artisanat agroalimentaire (canards gras, conserveries, fromage), tourisme patrimoine (Cyrano, vieille ville Renaissance, Dordogne navigable). Tissu TPE artisanat dense, PME tertiaires liées au tourisme et viticulture.",
@@ -49,7 +49,7 @@ export const BERGERAC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Bergerac des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Une plateforme de vente directe pour un domaine des AOC Bergerac, Monbazillac ou Pécharmant n'a rien à voir avec un portail fournisseur sécurisé pour un sous-traitant de l'industrie de défense (Eurenco) ou un site multilingue pour l'œnotourisme et les hébergeurs alimentés par l'aéroport Roumanière. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Bergerac, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Bergerac des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Une plateforme de vente directe pour un domaine des AOC Bergerac, Monbazillac ou Pécharmant n'a rien à voir avec un portail fournisseur sécurisé pour un sous-traitant de l'industrie de défense (Eurenco) ou un site multilingue pour l'œnotourisme et les hébergeurs alimentés par l'aéroport Roumanière. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Bergerac, itérations à distance.",
         whyHere: [
           "Vignoble Bergerac & Duras : ~1 200 vignerons, 13 AOC (Monbazillac liquoreux, Pécharmant, Côtes de Bergerac, Saussignac, Montravel). Nous construisons des boutiques e-commerce vente directe producteur, des espaces club/allocation et des agents conversationnels d'œnotourisme reliés à l'écosystème CIVRB / Maison des Vins au Cloître des Récollets et au pôle Quai Cyrano.",
           "Réindustrialisation de défense Eurenco (ex-poudrerie SNPE, site depuis 1915) : effectif passé d'environ 200 à 500 salariés, nouvelle poudrerie d'obus d'artillerie. Pour ce tissu industriel sensible et ses sous-traitants, nous concevons des portails et applications métier avec hébergement UE souverain, contrôle d'accès strict et données qui ne sortent jamais de votre infrastructure.",
@@ -106,7 +106,7 @@ export const BERGERAC_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, portails à exigences de sécurité et de souveraineté élevées pour un site industriel de défense ou un groupe agroalimentaire, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, portails à exigences de sécurité et de souveraineté élevées pour un site industriel de défense ou un groupe agroalimentaire, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const BERGERAC_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption quand on augmente un site existant. Web Vitals et accessibilité contrôlés à la livraison, parcours mobile-first et multilingue FR/EN/NL pour la clientèle touristique de Roumanière. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD possible, indispensable pour la filière industrielle Eurenco) : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Bergeracois ou repris en interne.",
       },
       en: {
-        hero: "In Bergerac, Axion-IA designs and augments websites, online shops and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. A direct-sales platform for an estate in the Bergerac, Monbazillac or Pécharmant AOC has nothing in common with a secure supplier portal for a defence-industry subcontractor (Eurenco) or a multilingual site for the wine tourism and hospitality businesses fed by Roumanière airport. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Bergerac kick-off, remote iterations.",
+        hero: "In Bergerac, Axion-IA.com designs and augments websites, online shops and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. A direct-sales platform for an estate in the Bergerac, Monbazillac or Pécharmant AOC has nothing in common with a secure supplier portal for a defence-industry subcontractor (Eurenco) or a multilingual site for the wine tourism and hospitality businesses fed by Roumanière airport. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Bergerac kick-off, remote iterations.",
         whyHere: [
           "Bergerac & Duras vineyards: ~1,200 winegrowers, 13 AOCs (sweet Monbazillac, Pécharmant, Côtes de Bergerac, Saussignac, Montravel). We build direct-to-consumer e-commerce shops, club/allocation areas and wine-tourism conversational agents tied into the CIVRB / Maison des Vins ecosystem at the Cloître des Récollets and the Quai Cyrano hub.",
           "Eurenco defence reindustrialisation (former SNPE powder mill, on site since 1915): headcount up from around 200 to 500 staff, a new artillery-shell powder facility. For this sensitive industrial fabric and its subcontractors, we design portals and business apps with sovereign EU hosting, strict access control and data that never leaves your infrastructure.",
@@ -192,7 +192,7 @@ export const BERGERAC_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, portals with high security and sovereignty requirements for a defence industrial site or an agri-food group, dedicated Axion-IA team in product mode.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, portals with high security and sovereignty requirements for a defence industrial site or an agri-food group, dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const BERGERAC_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bergerac et en Périgord ?",
-      a: "Oui, Axion-IA intervient à Bergerac et tout le Périgord pourpre (Monbazillac, Sigoulès, Lalinde) ainsi que Périgord noir (Sarlat, Le Buisson). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bergerac et en Périgord ?",
+      a: "Oui, Axion-IA.com intervient à Bergerac et tout le Périgord pourpre (Monbazillac, Sigoulès, Lalinde) ainsi que Périgord noir (Sarlat, Le Buisson). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs et caves coopératives ?",

@@ -13,6 +13,10 @@ import cgv20261127 from "./cgv-2026-11-27.json";
 import cgv20261128 from "./cgv-2026-11-28.json";
 import cgv20261129 from "./cgv-2026-11-29.json";
 import cgv20261130 from "./cgv-2026-11-30.json";
+import cgv20261205 from "./cgv-2026-12-05.json";
+import cgv20261211 from "./cgv-2026-12-11.json";
+import cgv20261213 from "./cgv-2026-12-13.json";
+import cgv20261214 from "./cgv-2026-12-14.json";
 
 export interface TexteCgvFr {
   readonly title: string;
@@ -35,7 +39,11 @@ export const CGV_ARCHIVES: Readonly<
     | "2026-11-27"
     | "2026-11-28"
     | "2026-11-29"
-    | "2026-11-30",
+    | "2026-11-30"
+    | "2026-12-05"
+    | "2026-12-11"
+    | "2026-12-13"
+    | "2026-12-14",
     CgvArchivee
   >
 > = {
@@ -47,6 +55,10 @@ export const CGV_ARCHIVES: Readonly<
   "2026-11-28": { libelle: "28 novembre 2026", fr: cgv20261128 as TexteCgvFr },
   "2026-11-29": { libelle: "29 novembre 2026", fr: cgv20261129 as TexteCgvFr },
   "2026-11-30": { libelle: "30 novembre 2026", fr: cgv20261130 as TexteCgvFr },
+  "2026-12-05": { libelle: "5 décembre 2026", fr: cgv20261205 as TexteCgvFr },
+  "2026-12-11": { libelle: "11 décembre 2026", fr: cgv20261211 as TexteCgvFr },
+  "2026-12-13": { libelle: "13 décembre 2026", fr: cgv20261213 as TexteCgvFr },
+  "2026-12-14": { libelle: "14 décembre 2026", fr: cgv20261214 as TexteCgvFr },
 };
 
 /** Texte archivé de la version demandée, `null` si cette version n'est pas archivée. */

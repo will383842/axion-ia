@@ -66,12 +66,13 @@ const propre: EtatGardes = {
 const PORTEURS: Record<CodeGarde, Partial<EtatGardes>> = {
   accord_publication: { publicationConsentVersion: "team-publication-apporteur-v1" },
   apercu_en_cours: { status: "en_apercu" },
-  consentement_image: { photoValideeAt: null },
+  consentement_image: { photoConsentAt: null },
+  photo_a_valider: { photoValideeAt: null },
   refus_page: { refusActif: true },
   retrait_effacement: { erasureRequestedAt: D },
   siren: { textesPersonne: ["Mon entreprise : SIRET 123 456 789 00012."] },
   coordonnee: { textesPersonne: ["Écrivez-moi : camille@example.test"] },
-  mot_interdit: { textesPage: ["Camille, apporteur d'affaires à Lyon"] },
+  mot_interdit: { textesPage: ["Camille connaît bien Grenoble"] },
   mention_ia: { textesPage: ["Texte généré par IA"] },
   prix: { textesPersonne: ["Une journée à 1 490 € HT."] },
 };

@@ -21,7 +21,7 @@
 //   - lafrenchtech.com (Lille labellisée Capitale French Tech avril 2019)
 //   - CCI Grand Lille Hauts-de-France
 //
-// Note B2B Axion-IA : Lille = capitale retail/e-commerce France (Auchan,
+// Note B2B Axion-IA.com : Lille = capitale retail/e-commerce France (Auchan,
 // Decathlon, La Redoute, Boulanger, Kiabi), hub cloud (OVH Roubaix), hub
 // ferroviaire international (Eurostar Londres + Thalys Bruxelles/Amsterdam),
 // 3e quartier d'affaires France après La Défense et Lyon Part-Dieu.

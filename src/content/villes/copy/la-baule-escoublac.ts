@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_BAULE_ESCOUBLAC_COPY: VilleCopy = {
   pitchFr:
-    "La Baule-Escoublac (44), station balnéaire de prestige avec sa plage de 12 km, près de 17 000 habitants. Hôtellerie haut de gamme, thalassothérapie, commerces de luxe, immobilier, artisanat et professions libérales. Tissu TPE commerçants, PME hôtelières et immobilières. Axion-IA couvre les activités professionnelles du bassin du bassin baulois.",
+    "La Baule-Escoublac (44), station balnéaire de prestige avec sa plage de 12 km, près de 17 000 habitants. Hôtellerie haut de gamme, thalassothérapie, commerces de luxe, immobilier, artisanat et professions libérales. Tissu TPE commerçants, PME hôtelières et immobilières. Axion-IA.com couvre les activités professionnelles du bassin du bassin baulois.",
   pitchEn:
-    "La Baule-Escoublac (44), station balnéaire de prestige avec sa plage de 12 km, près de 17 000 habitants. Hôtellerie haut de gamme, thalassothérapie, commerces de luxe, immobilier, artisanat et professions libérales. Tissu TPE commerçants, PME hôtelières et immobilières. Axion-IA couvre les activités professionnelles du bassin du bassin baulois.",
+    "La Baule-Escoublac (44), station balnéaire de prestige avec sa plage de 12 km, près de 17 000 habitants. Hôtellerie haut de gamme, thalassothérapie, commerces de luxe, immobilier, artisanat et professions libérales. Tissu TPE commerçants, PME hôtelières et immobilières. Axion-IA.com couvre les activités professionnelles du bassin du bassin baulois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Baule-Escoublac (44), station balnéaire de prestige de la baie. Nous accompagnons TPE commerçants, PME hôtelières et immobilières, artisans et professions libérales de la côte d'Amour. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Baule-Escoublac (44), station balnéaire de prestige de la baie. Nous accompagnons TPE commerçants, PME hôtelières et immobilières, artisans et professions libérales de la côte d'Amour. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Baule-Escoublac (44), station balnéaire de prestige de la baie. Nous accompagnons TPE commerçants, PME hôtelières et immobilières, artisans et professions libérales de la côte d'Amour. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Baule-Escoublac (44), station balnéaire de prestige de la baie. Nous accompagnons TPE commerçants, PME hôtelières et immobilières, artisans et professions libérales de la côte d'Amour. Audit sur place sur mesure.",
   seoHook: "hôtellerie haut & immobilier gestion",
   ecosystemFr:
     "La Baule-Escoublac (16 912 hab) est l'une des plus prestigieuses stations balnéaires de France, avec sa plage de 12 km en baie de La Baule. Hôtellerie haut de gamme, thalassothérapie, immobilier de standing, commerces, événementiel et professions libérales. Proximité Saint-Nazaire (15 min), Nantes (1h10). Pôle touristique majeur de la côte d'Amour.",
@@ -48,8 +48,8 @@ export const LA_BAULE_ESCOUBLAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Baule-Escoublac ?",
-      a: "Oui, Axion-IA intervient à La Baule-Escoublac et dans toute la baie (Pornichet, Le Pouliguen, Guérande). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à La Baule-Escoublac ?",
+      a: "Oui, Axion-IA.com intervient à La Baule-Escoublac et dans toute la baie (Pornichet, Le Pouliguen, Guérande). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à La Baule  ?",

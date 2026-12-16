@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARSANNAY_LA_COTE_COPY: VilleCopy = {
   pitchFr:
-    "Marsannay-la-Côte (21), commune de Côte-d'Or au sud de Dijon, est connue pour son vignoble AOC Marsannay, première appellation de la Côte de Nuits. Tissu viticulture AOC, PME oenotourisme, TPE artisans, commerces, services périurbains dijonnais. Axion-IA y intervient pour tous types d'activités.",
+    "Marsannay-la-Côte (21), commune de Côte-d'Or au sud de Dijon, est connue pour son vignoble AOC Marsannay, première appellation de la Côte de Nuits. Tissu viticulture AOC, PME oenotourisme, TPE artisans, commerces, services périurbains dijonnais. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Marsannay-la-Côte (21), commune de Côte-d'Or au sud de Dijon, est connue pour son vignoble AOC Marsannay, première appellation de la Côte de Nuits. Tissu viticulture AOC, PME oenotourisme, TPE artisans, commerces, services périurbains dijonnais. Axion-IA y intervient pour tous types d'activités.",
+    "Marsannay-la-Côte (21), commune de Côte-d'Or au sud de Dijon, est connue pour son vignoble AOC Marsannay, première appellation de la Côte de Nuits. Tissu viticulture AOC, PME oenotourisme, TPE artisans, commerces, services périurbains dijonnais. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marsannay-la-Côte (21). Nous accompagnons TPE et PME : domaines viticoles AOC Marsannay, négociants, oenotourisme, artisans, commerçants marsannayens et services périurbains dijonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marsannay-la-Côte (21). Nous accompagnons TPE et PME : domaines viticoles AOC Marsannay, négociants, oenotourisme, artisans, commerçants marsannayens et services périurbains dijonnais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marsannay-la-Côte (21). Nous accompagnons TPE et PME : domaines viticoles AOC Marsannay, négociants, oenotourisme, artisans, commerçants marsannayens et services périurbains dijonnais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marsannay-la-Côte (21). Nous accompagnons TPE et PME : domaines viticoles AOC Marsannay, négociants, oenotourisme, artisans, commerçants marsannayens et services périurbains dijonnais. Audit sur place sur mesure.",
   seoHook: "viticulture marsannay & oenotourisme route",
   ecosystemFr:
     "Marsannay-la-Côte est positionnée sur la Côte de Nuits, au sud immédiat de Dijon. Première appellation village de la Côte de Nuits (AOC Marsannay rouge, rosé, blanc). Économie : viticulture AOC, oenotourisme, PME services, TPE artisans, commerces de proximité, périurbain dijonnais.",
@@ -48,8 +48,8 @@ export const MARSANNAY_LA_COTE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marsannay-la-Côte et Côte de Nuits ?",
-      a: "Oui, Axion-IA intervient à Marsannay-la-Côte et toute la Côte de Nuits (Gevrey-Chambertin, Nuits-Saint-Georges, Vougeot). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Marsannay-la-Côte et Côte de Nuits ?",
+      a: "Oui, Axion-IA.com intervient à Marsannay-la-Côte et toute la Côte de Nuits (Gevrey-Chambertin, Nuits-Saint-Georges, Vougeot). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les domaines viticoles AOC ?",
@@ -64,7 +64,7 @@ export const MARSANNAY_LA_COTE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Marsannay-la-Côte ?",
+      q: "Comment se déroule une mission Axion-IA.com à Marsannay-la-Côte ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

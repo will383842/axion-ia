@@ -25,6 +25,11 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterPageEquipeAttendRelecture: m.alerte,
 }));
+// `equipe.preparation_auto` ALLUMÉ : le clic doit passer quand même (régression d'origine : il ne faisait rien).
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { preparationAuto: "equipe.preparation_auto" },
+  interrupteurEquipeActif: async () => true,
+}));
 vi.mock("@/server/equipe/textes/lecture", () => ({ lireTextesEnVigueur: m.textes }));
 vi.mock("@/server/equipe/examen/demander", () => ({ demanderExamen: m.examen }));
 vi.mock("@/server/equipe/textes/demander", () => ({
@@ -32,7 +37,11 @@ vi.mock("@/server/equipe/textes/demander", () => ({
   demanderSimilarite: m.similarite,
 }));
 
-import { empreinteTextes, validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
+import {
+  empreinteTextes,
+  pageDejaEnvoyee,
+  validerApercu,
+} from "@/features/apporteurs-reseau/page-equipe-apercu";
 
 const dossier = { id: "d1", prenom: "Camille", nom: "Durand" } as never;
 const vigueur = (t: Record<string, string>) =>
@@ -73,6 +82,13 @@ describe("validerApercu", () => {
     expect(m.alerte).toHaveBeenCalledWith({ memberId: "f1", prenom: "Camille", nom: "Durand" });
     // [DUP-1b] la ressemblance avec les autres pages est demandée au clic
     expect(m.similarite).toHaveBeenCalledWith("f1", "apercu_valide");
+  });
+
+  it("(a bis) preparation_auto allumé et fiche en_apercu : le clic passe en a_valider", async () => {
+    expect(await validerApercu(dossier)).toEqual({ appliquee: true });
+    expect(m.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { status: "a_valider" } }),
+    );
   });
 
   it("(b) déjà a_valider : aucune seconde alerte, aucune écriture", async () => {
@@ -134,5 +150,25 @@ describe("validerApercu", () => {
     m.findFirst.mockResolvedValue({ id: "f1" });
     m.examen.mockRejectedValue(new Error("file"));
     expect(await validerApercu(dossier)).toEqual({ appliquee: true });
+  });
+});
+
+describe("pageDejaEnvoyee (double clic sur « envoyer »)", () => {
+  it("vrai quand la fiche du dossier est déjà a_valider ou en ligne", async () => {
+    m.findFirst.mockResolvedValue({ id: "f1" });
+    expect(await pageDejaEnvoyee(dossier)).toBe(true);
+    expect(m.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          apporteurReseauId: "d1",
+          status: { in: ["a_valider", "publie"] },
+        }),
+      }),
+    );
+  });
+
+  it("faux quand la fiche est encore en aperçu : on ne dit jamais « envoyée » sans la base", async () => {
+    m.findFirst.mockResolvedValue(null);
+    expect(await pageDejaEnvoyee(dossier)).toBe(false);
   });
 });

@@ -4,7 +4,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
-import { aujourdhuiParis, refuserCookies, siretDe } from "./outillage/aides";
+import {
+  aujourdhuiParis,
+  refuserCookies,
+  remplirPersonneEtAdresse,
+  siretDe,
+} from "./outillage/aides";
 import {
   apporteurMonde,
   capturer,
@@ -29,11 +34,12 @@ async function declarer(page: Page, lien: string, siren: string, nom: string): P
     .first()
     .fill(siretDe(siren));
   await page.getByLabel("Nom de l'entreprise", { exact: false }).first().fill(nom);
-  await page.locator('input[name="personneNom"]').fill("Dupont Fictif");
+  await remplirPersonneEtAdresse(page);
   await page.locator('input[name="personneFonction"]').fill("Directrice");
   await page.locator('input[name="personneEmail"]').fill("contact.fictif@exemple.invalid");
   await page.locator('input[name="personneTelephone"]').fill("0639980001");
   await page.locator('input[name="dateContact"]').fill(aujourdhuiParis());
+  await page.locator('input[name="prevenue"]').check(); // lot 4 : case obligatoire
   await page.getByRole("button", { name: "Déclarer cette entreprise" }).click();
   await expect(page.getByText("Déclaration reçue")).toBeVisible({ timeout: 60_000 });
 }
@@ -71,14 +77,17 @@ test.describe.serial("@apporteur parcours 3 — réservation et validation par r
     A["a"] = apporteurMonde("rdv-a");
   });
 
-  test("3.1 la déclaration crée une réservation : « Réservée jusqu'au … » dans « Mes commissions »", async ({
+  test("3.1 la déclaration crée une réservation : « Réservée · Il reste N jours … (jusqu'au …) » dans « Mes commissions »", async ({
     page,
   }) => {
     await declarer(page, A["a"]!.lien, SIREN.tenu, noms.tenu);
     await page.goto(urlCommissions(A["a"]!.lien), { waitUntil: "domcontentloaded" });
     await expect(page.getByText(noms.tenu)).toBeVisible();
-    // Libellé réel du code : « Réservée jusqu'au » (la consigne parlait de « Gardée jusqu'au »).
-    await expect(page.getByText(/Réservée jusqu'au \d/)).toBeVisible();
+    // Lot 2 : le compte à rebours remplace la phrase seule, la date reste présente :
+    // « Réservée · Il reste N jours pour un rendez-vous (jusqu'au … ) ».
+    await expect(
+      page.getByText(/Réservée · Il reste \d+ jours? pour un rendez-vous \(jusqu'au \d/),
+    ).toBeVisible();
     await capturer(page, "p3-01-reservee");
   });
 

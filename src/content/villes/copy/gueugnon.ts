@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUEUGNON_COPY: VilleCopy = {
   pitchFr:
-    "Gueugnon (71), commune du val d'Arroux en Saône-et-Loire, est historiquement marquée par l'industrie métallurgique (aciers spéciaux Aperam). Tissu TPE/PME sous-traitance industrielle, artisans BTP, commerces de proximité, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Gueugnon (71), commune du val d'Arroux en Saône-et-Loire, est historiquement marquée par l'industrie métallurgique (aciers spéciaux Aperam). Tissu TPE/PME sous-traitance industrielle, artisans BTP, commerces de proximité, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Gueugnon (71), commune du val d'Arroux en Saône-et-Loire, est historiquement marquée par l'industrie métallurgique (aciers spéciaux Aperam). Tissu TPE/PME sous-traitance industrielle, artisans BTP, commerces de proximité, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Gueugnon (71), commune du val d'Arroux en Saône-et-Loire, est historiquement marquée par l'industrie métallurgique (aciers spéciaux Aperam). Tissu TPE/PME sous-traitance industrielle, artisans BTP, commerces de proximité, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gueugnon (71). Nous accompagnons tous types d'activités : TPE/PME sous-traitance métallurgie val d'Arroux, artisans BTP, commerçants, services aux entreprises et acteurs industriels de Saône-et-Loire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gueugnon (71). Nous accompagnons tous types d'activités : TPE/PME sous-traitance métallurgie val d'Arroux, artisans BTP, commerçants, services aux entreprises et acteurs industriels de Saône-et-Loire.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gueugnon (71). Nous accompagnons tous types d'activités : TPE/PME sous-traitance métallurgie val d'Arroux, artisans BTP, commerçants, services aux entreprises et acteurs industriels de Saône-et-Loire.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gueugnon (71). Nous accompagnons tous types d'activités : TPE/PME sous-traitance métallurgie val d'Arroux, artisans BTP, commerçants, services aux entreprises et acteurs industriels de Saône-et-Loire.",
   seoHook: "TPE & PME Saône-et-Loire",
   ecosystemFr:
     "Gueugnon est une commune industrielle du val d'Arroux en Saône-et-Loire, historiquement liée à la métallurgie (aciers spéciaux, laminage). Tissu TPE/PME sous-traitance industrielle, artisans BTP, commerces de proximité, services.",
@@ -48,8 +48,8 @@ export const GUEUGNON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gueugnon et val d'Arroux ?",
-      a: "Oui, Axion-IA intervient à Gueugnon et tout le val d'Arroux (Digoin, Bourbon-Lancy, Paray-le-Monial). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Gueugnon et val d'Arroux ?",
+      a: "Oui, Axion-IA.com intervient à Gueugnon et tout le val d'Arroux (Digoin, Bourbon-Lancy, Paray-le-Monial). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME de sous-traitance industrielle ?",

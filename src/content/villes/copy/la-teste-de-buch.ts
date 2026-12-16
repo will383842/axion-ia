@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
   pitchFr:
-    "La Teste-de-Buch, capitale historique du Pays de Buch (33) sur le bassin d'Arcachon, mêle ostréiculture (1er bassin ostréicole français), tourisme balnéaire premium (Pyla, dune), viticulture Pays de Buch et tissu TPE/PME locales. Axion-IA y intervient pour les artisans, indépendants, PME tertiaires et acteurs du tourisme bassin d'Arcachon.",
+    "La Teste-de-Buch, capitale historique du Pays de Buch (33) sur le bassin d'Arcachon, mêle ostréiculture (1er bassin ostréicole français), tourisme balnéaire premium (Pyla, dune), viticulture Pays de Buch et tissu TPE/PME locales. Axion-IA.com y intervient pour les artisans, indépendants, PME tertiaires et acteurs du tourisme bassin d'Arcachon.",
   pitchEn:
-    "La Teste-de-Buch, capitale historique du Pays de Buch (33) sur le bassin d'Arcachon, mêle ostréiculture (1er bassin ostréicole français), tourisme balnéaire premium (Pyla, dune), viticulture Pays de Buch et tissu TPE/PME locales. Axion-IA y intervient pour les artisans, indépendants, PME tertiaires et acteurs du tourisme bassin d'Arcachon.",
+    "La Teste-de-Buch, capitale historique du Pays de Buch (33) sur le bassin d'Arcachon, mêle ostréiculture (1er bassin ostréicole français), tourisme balnéaire premium (Pyla, dune), viticulture Pays de Buch et tissu TPE/PME locales. Axion-IA.com y intervient pour les artisans, indépendants, PME tertiaires et acteurs du tourisme bassin d'Arcachon.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Teste-de-Buch (33) sur le bassin d'Arcachon. Nous accompagnons les ostréiculteurs et coopératives maritimes, les acteurs du tourisme balnéaire (hôtels Pyla, restauration premium, locations saisonnières), les artisans, indépendants et PME tertiaires testérines sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Teste-de-Buch (33) sur le bassin d'Arcachon. Nous accompagnons les ostréiculteurs et coopératives maritimes, les acteurs du tourisme balnéaire (hôtels Pyla, restauration premium, locations saisonnières), les artisans, indépendants et PME tertiaires testérines sur leurs cas IA opérationnels.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Teste-de-Buch (33) sur le bassin d'Arcachon. Nous accompagnons les ostréiculteurs et coopératives maritimes, les acteurs du tourisme balnéaire (hôtels Pyla, restauration premium, locations saisonnières), les artisans, indépendants et PME tertiaires testérines sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Teste-de-Buch (33) sur le bassin d'Arcachon. Nous accompagnons les ostréiculteurs et coopératives maritimes, les acteurs du tourisme balnéaire (hôtels Pyla, restauration premium, locations saisonnières), les artisans, indépendants et PME tertiaires testérines sur leurs cas IA opérationnels.",
   seoHook: "ostréiculture filière & tourisme balnéaire",
   ecosystemFr:
     "La Teste concentre l'activité économique du sud bassin d'Arcachon : 1er port ostréicole français (production huîtres Marennes-Oléron concurrent), tourisme balnéaire haut de gamme (Pyla, Dune du Pilat, capacité hôtelière premium), viticulture Pays de Buch (vins de sable). Tissu TPE artisanat (BTP, services), PME tertiaires liées au tourisme.",
@@ -49,7 +49,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à La Teste-de-Buch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Du sous-traitant aéronautique de la BA 120 de Cazaux à l'ostréiculteur du Petit Port, de l'hôtelier du Pyla à la PME de la Z.A. Caillivole : devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Teste-de-Buch, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Teste-de-Buch des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Du sous-traitant aéronautique de la BA 120 de Cazaux à l'ostréiculteur du Petit Port, de l'hôtelier du Pyla à la PME de la Z.A. Caillivole : devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Teste-de-Buch, itérations à distance.",
         whyHere: [
           "Filière télémétrie, spatial et défense au cœur de la commune : Safran Data Systems (stations sol et antennes de télémétrie, en bordure de l'aérodrome d'Arcachon) et l'écosystème de la Base Aérienne 120 de Cazaux (Dassault Aviation, Airbus Helicopters, MBDA) ont des besoins de portails techniques, search documentaire et plateformes data exigeants en souveraineté.",
           "Filière ostréicole, première de France : nous bâtissons sites e-commerce vente directe (huîtres du bassin), espaces B2B restaurateurs et outils de traçabilité pour les 120+ ostréiculteurs du Petit Port et les criées du bassin d'Arcachon.",
@@ -106,7 +106,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit, pour les acteurs majeurs de la défense/spatial implantés à Cazaux ou les opérateurs touristiques du Grand Site.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit, pour les acteurs majeurs de la défense/spatial implantés à Cazaux ou les opérateurs touristiques du Grand Site.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris avant un pic de saison du bassin d'Arcachon. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin d'Arcachon ou repris en interne. Pour les acteurs de la défense/spatial de Cazaux, cloisonnement et souveraineté des données appliqués dès la conception.",
       },
       en: {
-        hero: "In La Teste-de-Buch, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. From aerospace subcontractors of the BA 120 Cazaux air base to oyster farmers of the Petit Port, from Pyla hoteliers to SMEs of the Caillivole business zone: quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site kick-off in La Teste-de-Buch, remote iterations.",
+        hero: "In La Teste-de-Buch, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. From aerospace subcontractors of the BA 120 Cazaux air base to oyster farmers of the Petit Port, from Pyla hoteliers to SMEs of the Caillivole business zone: quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site kick-off in La Teste-de-Buch, remote iterations.",
         whyHere: [
           "Telemetry, space and defence cluster at the heart of the town: Safran Data Systems (ground stations and telemetry antennas, on the edge of the Arcachon aerodrome) and the Base Aérienne 120 Cazaux ecosystem (Dassault Aviation, Airbus Helicopters, MBDA) need technical portals, document search and data platforms with strict sovereignty requirements.",
           "France's leading oyster-farming sector: we build direct-sale e-commerce sites (Arcachon Basin oysters), B2B portals for restaurateurs and traceability tools for the 120+ oyster farmers of the Petit Port and the basin's fish markets.",
@@ -192,7 +192,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team, for major defence/space players based at Cazaux or Grand Site tourism operators.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team, for major defence/space players based at Cazaux or Grand Site tourism operators.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Teste-de-Buch et bassin d'Arcachon ?",
-      a: "Oui, Axion-IA intervient à La Teste-de-Buch et tout le bassin d'Arcachon (Arcachon, Gujan-Mestras, Le Teich, Andernos, Cap Ferret). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à La Teste-de-Buch et bassin d'Arcachon ?",
+      a: "Oui, Axion-IA.com intervient à La Teste-de-Buch et tout le bassin d'Arcachon (Arcachon, Gujan-Mestras, Le Teich, Andernos, Cap Ferret). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les ostréiculteurs et coopératives maritimes ?",
@@ -241,7 +241,7 @@ export const LA_TESTE_DE_BUCH_COPY: VilleCopy = {
       a: "Pour les artisans à La Teste (BTP, services aux particuliers, métiers de bouche), nous proposons audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation IA pratique, coaching 1-to-1 pour gérants. Cas typiques : automatisation devis, agents IA prise de RDV, classification photos chantier.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à La Teste-de-Buch ?",
+      q: "Comment se déroule une mission Axion-IA.com à La Teste-de-Buch ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

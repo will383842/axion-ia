@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BAILLEUL_COPY: VilleCopy = {
   pitchFr:
-    "Bailleul (59), sous-préfecture de Flandre française dans le Nord, est connue pour son beffroi inscrit UNESCO, son marché flamand et sa brasserie tradition. Tissu TPE artisans, PME agroalimentaire et brasserie, commerces de centre-ville, professions libérales et indépendants. Axion-IA y conduit ses missions auprès des entreprises locales de la Flandre intérieure.",
+    "Bailleul (59), sous-préfecture de Flandre française dans le Nord, est connue pour son beffroi inscrit UNESCO, son marché flamand et sa brasserie tradition. Tissu TPE artisans, PME agroalimentaire et brasserie, commerces de centre-ville, professions libérales et indépendants. Axion-IA.com y conduit ses missions auprès des entreprises locales de la Flandre intérieure.",
   pitchEn:
-    "Bailleul (59), sous-préfecture de Flandre française dans le Nord, est connue pour son beffroi inscrit UNESCO, son marché flamand et sa brasserie tradition. Tissu TPE artisans, PME agroalimentaire et brasserie, commerces de centre-ville, professions libérales et indépendants. Axion-IA y conduit ses missions auprès des entreprises locales de la Flandre intérieure.",
+    "Bailleul (59), sous-préfecture de Flandre française dans le Nord, est connue pour son beffroi inscrit UNESCO, son marché flamand et sa brasserie tradition. Tissu TPE artisans, PME agroalimentaire et brasserie, commerces de centre-ville, professions libérales et indépendants. Axion-IA.com y conduit ses missions auprès des entreprises locales de la Flandre intérieure.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bailleul (59). Nous accompagnons TPE artisans, PME agroalimentaire et brasserie, commerçants, professions libérales et indépendants de la Flandre française. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bailleul (59). Nous accompagnons TPE artisans, PME agroalimentaire et brasserie, commerçants, professions libérales et indépendants de la Flandre française. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bailleul (59). Nous accompagnons TPE artisans, PME agroalimentaire et brasserie, commerçants, professions libérales et indépendants de la Flandre française. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bailleul (59). Nous accompagnons TPE artisans, PME agroalimentaire et brasserie, commerçants, professions libérales et indépendants de la Flandre française. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "agroalimentaire brasserie & artisanat",
   ecosystemFr:
     "Bailleul est une sous-préfecture historique de Flandre française, célèbre pour son beffroi UNESCO, son marché flamand hebdomadaire et sa brasserie traditionnelle. Tissu TPE artisans BTP, PME agroalimentaire (brasserie, transformation), commerces de centre-ville, professions libérales (santé, juridique) et indépendants. Position frontalière avec la Belgique, axe Lille-Dunkerque.",
@@ -48,8 +48,8 @@ export const BAILLEUL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bailleul et en Flandre française ?",
-      a: "Oui, Axion-IA intervient à Bailleul et dans toute la Flandre française (Hazebrouck, Armentières, Estaires, Merville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bailleul et en Flandre française ?",
+      a: "Oui, Axion-IA.com intervient à Bailleul et dans toute la Flandre française (Hazebrouck, Armentières, Estaires, Merville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bailleul  ?",
@@ -64,7 +64,7 @@ export const BAILLEUL_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants flamands.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Bailleul ?",
+      q: "Comment se passe une mission Axion-IA.com à Bailleul ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Bailleul est sous-préfecture flamande, déplacements ponctuels ou journée complète selon mission. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

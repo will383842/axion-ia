@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const PLOERMEL_COPY: VilleCopy = {
   pitchFr:
-    "Ploërmel (56), ville-centre du Morbihan intérieur nichée au bord du lac au Duc, est un pôle de services et de tourisme de la Bretagne centrale. TPE de services, PME artisanales, commerces de centre-ville, professions libérales et acteurs du tourisme intérieur composent son tissu économique. Axion-IA collabore avec toutes les structures locales du centre Morbihan.",
+    "Ploërmel (56), ville-centre du Morbihan intérieur nichée au bord du lac au Duc, est un pôle de services et de tourisme de la Bretagne centrale. TPE de services, PME artisanales, commerces de centre-ville, professions libérales et acteurs du tourisme intérieur composent son tissu économique. Axion-IA.com collabore avec toutes les structures locales du centre Morbihan.",
   pitchEn:
-    "Ploërmel (56), ville-centre du Morbihan intérieur nichée au bord du lac au Duc, est un pôle de services et de tourisme de la Bretagne centrale. TPE de services, PME artisanales, commerces de centre-ville, professions libérales et acteurs du tourisme intérieur composent son tissu économique. Axion-IA collabore avec toutes les structures locales du centre Morbihan.",
+    "Ploërmel (56), ville-centre du Morbihan intérieur nichée au bord du lac au Duc, est un pôle de services et de tourisme de la Bretagne centrale. TPE de services, PME artisanales, commerces de centre-ville, professions libérales et acteurs du tourisme intérieur composent son tissu économique. Axion-IA.com collabore avec toutes les structures locales du centre Morbihan.",
   seoHook: "tourisme intérieur, artisanat & services",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploërmel (56). Nous accompagnons tous types d'activités : TPE de services, PME artisanales, commerçants, professions libérales, acteurs du tourisme et indépendants du centre Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploërmel (56). Nous accompagnons tous types d'activités : TPE de services, PME artisanales, commerçants, professions libérales, acteurs du tourisme et indépendants du centre Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploërmel (56). Nous accompagnons tous types d'activités : TPE de services, PME artisanales, commerçants, professions libérales, acteurs du tourisme et indépendants du centre Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploërmel (56). Nous accompagnons tous types d'activités : TPE de services, PME artisanales, commerçants, professions libérales, acteurs du tourisme et indépendants du centre Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Ploërmel est la ville-centre du Morbihan intérieur, structurée autour du lac au Duc et d'un bassin de vie de plus de 25 000 habitants. L'économie locale repose sur les services à la personne, l'artisanat BTP, le commerce de centre-ville, les professions de santé, l'agroalimentaire et un tourisme intérieur dynamique (lac, forêt de Brocéliande à proximité, randonnée).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PLOERMEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ploërmel et dans le centre Morbihan ?",
-      a: "Oui, Axion-IA intervient à Ploërmel et dans tout le centre Morbihan (Josselin, Malestroit, Guer, Mauron, La Trinité-Porhoët). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ploërmel et dans le centre Morbihan ?",
+      a: "Oui, Axion-IA.com intervient à Ploërmel et dans tout le centre Morbihan (Josselin, Malestroit, Guer, Mauron, La Trinité-Porhoët). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les acteurs du tourisme intérieur à Ploërmel ?",
@@ -57,14 +57,14 @@ export const PLOERMEL_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Ploërmel  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME ploërmelaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME ploërmelaises, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Quels services IA pour les artisans et commerçants de Ploërmel ?",
       a: "Pour les artisans et commerçants, nous proposons : Audit sur place {{price:audit-flash|flat}}, intervention formation 1 journée, coaching 1-to-1. Cas typiques : automatisation devis et factures, gestion planning, CRM intelligent, marketing local augmenté par l'IA.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Ploërmel ?",
+      q: "Comment se déroule une mission Axion-IA.com à Ploërmel ?",
       a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Ploërmel ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],

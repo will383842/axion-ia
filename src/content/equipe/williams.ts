@@ -20,9 +20,9 @@
  * délivrance du certificat est illégal (cf. `server/qualiopi/config/flag.ts`).
  *
  * 🔴 RÈGLES DE LANGUE
- *  - Axion-IA est une équipe : « nous », « l'équipe d'Axion-IA ». Williams en
+ *  - Axion-IA.com est une équipe : « nous », « l'équipe d'Axion-IA.com ». Williams en
  *    est le dirigeant, jamais un indépendant.
- *  - « start-up » est le mot principal pour Axion-IA (`NATURE_AXION_IA`),
+ *  - « start-up » est le mot principal pour Axion-IA.com (`NATURE_AXION_IA`),
  *    « entreprise » en alternance ; jamais « agence ».
  *  - « aide à », jamais « garantit ». La seule garantie citée est celle de la
  *    Journée IA, injectée depuis `journee-ia-commun.ts`, jamais retapée.
@@ -56,7 +56,7 @@ import {
  */
 export const WILLIAMS_REVISION_DATE = "2026-11-28T00:00:00.000Z";
 
-/** Mot principal pour désigner Axion-IA (une seule source pour les trois endroits clés). */
+/** Mot principal pour désigner Axion-IA.com (une seule source pour les trois endroits clés). */
 export const NATURE_AXION_IA = "start-up";
 
 /** Fonction affichée sous le H1 et dans la figcaption : exactement `Person.jobTitle` (JSON-LD). */
@@ -69,23 +69,23 @@ export const WILLIAMS_TAGLINE = "Rentabilité et productivité des TPE et PME gr
 export const WILLIAMS_SOUS_TITRE = `${WILLIAMS_FONCTION} · ${WILLIAMS_TAGLINE}`;
 
 /** Titre SEO (balise `<title>`) : version de main (Search Console, #2544). */
-export const WILLIAMS_TITRE_SEO = `${FOUNDER.fullName}, fondateur et CEO d’Axion-IA`;
+export const WILLIAMS_TITRE_SEO = `${FOUNDER.fullName}, fondateur et CEO d’Axion-IA.com`;
 
 /** Meta description. */
-export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur et CEO d’Axion-IA, ${NATURE_AXION_IA} française. Axion-IA aide les dirigeants à passer à l’IA avec un vrai plan, partout en France.`;
+export const WILLIAMS_META_DESCRIPTION = `${FOUNDER.fullName} est le fondateur et CEO d’Axion-IA.com, ${NATURE_AXION_IA} française. Axion-IA.com aide les PME à passer à l’IA avec un vrai plan, partout en France.`;
 
 /**
  * Réponse de tête (AEO). Phrase auto-portante : nom + fonction + entité +
  * périmètre, puis la porte d'entrée. Aucune référence à « cette page » : une
  * citation extraite du contexte doit rester vraie.
  */
-export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
+export const WILLIAMS_LEAD = `${FOUNDER.fullName} dirige Axion-IA.com, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Description de l'entité Person (JSON-LD) : même sens que la réponse de tête, mais à la 3e
  * personne et sans « nous », pour rester vraie hors contexte.
  */
-export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
+export const WILLIAMS_DESCRIPTION_PERSON = `${FOUNDER.fullName} dirige Axion-IA.com, la ${NATURE_AXION_IA} française qui aide les dirigeants de TPE et de PME à gagner du temps et en rentabilité grâce à l’IA, avec l’équipe qu’ils ont déjà. Les collaborateurs d’Axion-IA.com chiffrent d’abord ce que chaque tâche coûte, puis installent tout, de A à Z, partout en France.`;
 
 /**
  * Doctrine en une phrase — reprise en `abstract` du `ProfilePage`.
@@ -107,7 +107,7 @@ export const WILLIAMS_IDENTITE: ReadonlyArray<{
   { terme: "Fonction", valeur: WILLIAMS_FONCTION, icone: "fonction" },
   {
     terme: "Entreprise",
-    valeur: `Axion-IA, ${NATURE_AXION_IA} française`,
+    valeur: `Axion-IA.com, ${NATURE_AXION_IA} française`,
     icone: "entreprise",
   },
   {
@@ -145,7 +145,7 @@ export const WILLIAMS_PASTILLES_DETAILLEES: ReadonlyArray<{ libelle: string; ico
 /** Chiffres clés du héros : uniquement des faits vérifiés de cette fiche. */
 export const WILLIAMS_CHIFFRES_CLES: ReadonlyArray<ChiffreCle> = [
   { valeur: "30+", libelle: "ans de direction d'entreprises", icone: "experience" },
-  { valeur: "2023", libelle: "l'IA appliquée à l'entreprise, à plein temps", icone: "competences" },
+  { valeur: "IA", libelle: "appliquée à l'entreprise, à plein temps", icone: "competences" },
   { valeur: "France", libelle: "partout, outre-mer compris", icone: "zone" },
   { valeur: "45 min", libelle: "de Diagnostic IA pour commencer", icone: "contact" },
 ];
@@ -158,9 +158,9 @@ export const WILLIAMS_LIENS_INTERNES: ReadonlyArray<LienFiche> = [
   { href: "/formations", libelle: "Les formations en entreprise" },
   { href: "/formations/secteurs", libelle: "Les formations par secteur" },
   { href: "/un-a-un", libelle: "Le coaching individuel" },
-  { href: "/equipe", libelle: "L'équipe d'Axion-IA" },
+  { href: "/equipe", libelle: "L'équipe d'Axion-IA.com" },
   { href: "/appel", libelle: "Réserver un Diagnostic IA" },
-  { href: "/contact", libelle: "Écrire à Axion-IA" },
+  { href: "/contact", libelle: "Écrire à Axion-IA.com" },
 ];
 
 /** « Votre entreprise avant et après l'IA » : des situations, aucun chiffre. */
@@ -218,7 +218,7 @@ export const WILLIAMS_RASSURANCE = {
     },
     {
       titre: "Zéro technique pour vous",
-      texte: "L'équipe d'Axion-IA s'en occupe.",
+      texte: "L'équipe d'Axion-IA.com s'en occupe.",
     },
   ],
 } as const;
@@ -276,7 +276,7 @@ export const WILLIAMS_JOURNEE_IA = {
 } as const;
 
 /**
- * « Après la Journée IA : l'équipe d'Axion-IA fait tout le reste ».
+ * « Après la Journée IA : l'équipe d'Axion-IA.com fait tout le reste ».
  * Chaque `href` est déclaré dans `i18n/routing.ts` (vérifié par un test : le
  * rendu passe par `as never`, qui désarme le typage des routes).
  */
@@ -292,9 +292,9 @@ export interface ServiceWilliams {
 }
 
 export const WILLIAMS_SERVICES = {
-  titre: "Que fait l'équipe d'Axion-IA après la Journée IA ?",
+  titre: "Que fait l'équipe d'Axion-IA.com après la Journée IA ?",
   intro:
-    "La Journée IA vous dit quoi faire. L'équipe d'Axion-IA le fait pour vous, de A à Z. Chaque service peut aussi se prendre seul.",
+    "La Journée IA vous dit quoi faire. L'équipe d'Axion-IA.com le fait pour vous, de A à Z. Chaque service peut aussi se prendre seul.",
   items: [
     {
       id: "mise-en-place",
@@ -375,17 +375,17 @@ export const WILLIAMS_PARCOURS = {
   blocs: [
     {
       titre: "Plus de trente ans de direction d'entreprises.",
-      texte: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il a dirigé plusieurs entités et de grandes équipes, en France et à l'international. C'est ce qu'il apporte à chaque mission d'Axion-IA : il connaît de l'intérieur les contraintes d'un dirigeant, la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer. Les solutions que nous installons doivent rapporter, pas impressionner.`,
+      texte: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il a dirigé plusieurs entités et de grandes équipes, en France et à l'international. C'est ce qu'il apporte à chaque mission d'Axion-IA.com : il connaît de l'intérieur les contraintes d'un dirigeant, la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer. Les solutions que nous installons doivent rapporter, pas impressionner.`,
     },
     {
-      titre: "L'intelligence artificielle depuis 2023.",
+      titre: "L'intelligence artificielle, à plein temps.",
       texte:
-        "Depuis 2023, il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
+        "Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
     },
     {
       titre: "Fondateur et dirigeant d'Axion-IA.com.",
       texte:
-        "Il a fondé Axion-IA pour donner aux TPE et PME ce qu'il aurait voulu avoir comme dirigeant : une équipe qui dit où l'IA rapporte, chiffre ce gain, puis s'occupe de tout. Axion-IA applique d'abord à elle-même ce qu'elle installe chez ses clients.",
+        "Il a fondé Axion-IA.com pour donner aux TPE et PME ce qu'il aurait voulu avoir comme dirigeant : une équipe qui dit où l'IA rapporte, chiffre ce gain, puis s'occupe de tout. Axion-IA.com applique d'abord à elle-même ce qu'elle installe chez ses clients.",
     },
   ],
 } as const;
@@ -406,9 +406,9 @@ export const WILLIAMS_CITATIONS = {
 export const WILLIAMS_APPEL_FINAL = {
   titre: "Parlons de votre entreprise",
   texte:
-    "En 45 minutes, vous savez où votre entreprise perd du temps et de l'argent, et ce que l'équipe d'Axion-IA peut prendre en charge. Sans engagement, en visio ou par téléphone.",
+    "En 45 minutes, vous savez où votre entreprise perd du temps et de l'argent, et ce que l'équipe d'Axion-IA.com peut prendre en charge. Sans engagement, en visio ou par téléphone.",
   bouton: "Réserver mon Diagnostic IA",
-  boutonSecondaire: "Écrire à Axion-IA",
+  boutonSecondaire: "Écrire à Axion-IA.com",
 } as const;
 
 /**
@@ -419,7 +419,7 @@ export const WILLIAMS_ENTETES = {
   "en-bref": {
     surTitre: "En bref",
     question: `Qui est ${FOUNDER.fullName}, en bref ?`,
-    reponse: `${FOUNDER.fullName} est le fondateur et dirigeant d'Axion-IA, une ${NATURE_AXION_IA} française spécialisée dans l'IA pour les TPE et les PME. Dirigeant d'entreprises depuis plus de trente ans et consacré à l'IA depuis 2023, il pilote une équipe qui chiffre, teste puis installe l'IA dans les outils existants, partout en France.`,
+    reponse: `${FOUNDER.fullName} est le fondateur et dirigeant d'Axion-IA.com, une ${NATURE_AXION_IA} française spécialisée dans l'IA pour les TPE et les PME. Dirigeant d'entreprises depuis plus de trente ans et consacré à l'IA, il pilote une équipe qui chiffre, teste puis installe l'IA dans les outils existants, partout en France.`,
   },
   "pour-qui": {
     surTitre: "Pour qui",
@@ -430,36 +430,36 @@ export const WILLIAMS_ENTETES = {
     surTitre: "Avant et après",
     question: "Que change l'IA dans le quotidien d'une PME ?",
     reponse:
-      "Avec Axion-IA, une PME fait les mêmes métiers avec moins de tâches répétitives. Les devis se préparent en quelques minutes, la donnée n'est saisie qu'une fois, les relances partent au bon moment et le dirigeant sait ce que son équipe peut absorber avant de recruter. Les outils et les clients ne changent pas.",
+      "Avec Axion-IA.com, une PME fait les mêmes métiers avec moins de tâches répétitives. Les devis se préparent en quelques minutes, la donnée n'est saisie qu'une fois, les relances partent au bon moment et le dirigeant sait ce que son équipe peut absorber avant de recruter. Les outils et les clients ne changent pas.",
   },
   rassurance: {
     surTitre: "Sans chamboulement",
-    question: "Comment Axion-IA transforme-t-elle une PME sans tout chambouler ?",
+    question: "Comment Axion-IA.com transforme-t-elle une PME sans tout chambouler ?",
     reponse:
-      "Transformer une entreprise avec l'IA ne veut pas dire tout casser. Axion-IA branche l'IA sur les outils déjà en place, avance une tâche à la fois en commençant par la plus rentable, forme les équipes sur leurs propres dossiers et laisse le dirigeant décider à chaque étape. Il n'a rien de technique à piloter.",
+      "Transformer une entreprise avec l'IA ne veut pas dire tout casser. Axion-IA.com branche l'IA sur les outils déjà en place, avance une tâche à la fois en commençant par la plus rentable, forme les équipes sur leurs propres dossiers et laisse le dirigeant décider à chaque étape. Il n'a rien de technique à piloter.",
   },
   methode: {
     surTitre: "Méthode",
-    question: "Quelle méthode suit Axion-IA pour installer l'IA ?",
+    question: "Quelle méthode suit Axion-IA.com pour installer l'IA ?",
     reponse:
-      "Axion-IA suit une méthode en trois temps : Chiffrer, Essayer, Trancher. L'équipe mesure d'abord ce que chaque tâche coûte en heures et en euros, teste l'IA à petite échelle sur de vrais dossiers, puis le dirigeant décide : ce qui rapporte est installé de A à Z, le reste est abandonné.",
+      "Axion-IA.com suit une méthode en trois temps : Chiffrer, Essayer, Trancher. L'équipe mesure d'abord ce que chaque tâche coûte en heures et en euros, teste l'IA à petite échelle sur de vrais dossiers, puis le dirigeant décide : ce qui rapporte est installé de A à Z, le reste est abandonné.",
   },
   "journee-ia": {
     surTitre: "Journée IA",
     question: "Que se passe-t-il pendant une Journée IA ?",
     reponse:
-      "La Journée IA d'Axion-IA se déroule en une journée dans l'entreprise. Le matin, l'équipe repère service par service les trois à cinq tâches qui coûtent le plus. L'après-midi, jusqu'à quinze personnes sont formées sur leurs propres dossiers. Le dirigeant reçoit ensuite un rapport chiffré, puis choisit librement la suite.",
+      "La Journée IA d'Axion-IA.com se déroule en une journée dans l'entreprise. Le matin, l'équipe repère service par service les trois à cinq tâches qui coûtent le plus. L'après-midi, jusqu'à quinze personnes sont formées sur leurs propres dossiers. Le dirigeant reçoit ensuite un rapport chiffré, puis choisit librement la suite.",
   },
   services: {
     surTitre: "Services",
     question: WILLIAMS_SERVICES.titre,
     reponse:
-      "Après la Journée IA, l'équipe d'Axion-IA met en place ce qui a été décidé : solutions IA sur mesure dans vos outils, automatisation des tâches répétitives, formation des équipes et coaching du dirigeant. Chaque service peut aussi se prendre seul. Ensemble, ils transforment l'entreprise tâche après tâche, avec la même équipe.",
+      "Après la Journée IA, l'équipe d'Axion-IA.com met en place ce qui a été décidé : solutions IA sur mesure dans vos outils, automatisation des tâches répétitives, formation des équipes et coaching du dirigeant. Chaque service peut aussi se prendre seul. Ensemble, ils transforment l'entreprise tâche après tâche, avec la même équipe.",
   },
   parcours: {
     surTitre: "Parcours",
     question: `Quel est le parcours de ${FOUNDER.fullName} ?`,
-    reponse: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans, en France et à l'international, à la tête de plusieurs entités et de grandes équipes. Depuis 2023, il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise. Il a fondé Axion-IA pour offrir aux TPE et PME une équipe qui chiffre, teste et installe l'IA.`,
+    reponse: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans, en France et à l'international, à la tête de plusieurs entités et de grandes équipes. Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise. Il a fondé Axion-IA.com pour offrir aux TPE et PME une équipe qui chiffre, teste et installe l'IA.`,
   },
   constats: {
     surTitre: "Sur le terrain",
@@ -469,7 +469,7 @@ export const WILLIAMS_ENTETES = {
   faq: {
     surTitre: "Questions",
     question: `Questions fréquentes sur ${FOUNDER.fullName}`,
-    reponse: `${FOUNDER.fullName} dirige Axion-IA, ${NATURE_AXION_IA} française qui aide les TPE et PME à gagner en rentabilité grâce à l'IA. Le premier pas est un Diagnostic IA de 45 minutes, sans engagement, en visio ou par téléphone. Les questions les plus posées portent sur la méthode, la Journée IA, les équipes et la mise en place.`,
+    reponse: `${FOUNDER.fullName} dirige Axion-IA.com, ${NATURE_AXION_IA} française qui aide les TPE et PME à gagner en rentabilité grâce à l'IA. Le premier pas est un Diagnostic IA de 45 minutes, sans engagement, en visio ou par téléphone. Les questions les plus posées portent sur la méthode, la Journée IA, les équipes et la mise en place.`,
   },
 } as const satisfies Record<IdSection, ReponseDirecte>;
 
@@ -613,7 +613,7 @@ export const WILLIAMS_VOUS_ETES: {
  */
 export const WILLIAMS_PARTOUT_EN_FRANCE: { readonly question: string; readonly reponse: string } = {
   question: `${FOUNDER.fullName} intervient-il dans ma ville ?`,
-  reponse: `Oui. L'équipe d'Axion-IA, que dirige ${FOUNDER.fullName}, intervient sur place partout en France, outre-mer compris, et à distance par visio ou par téléphone. La Journée IA se déroule dans les locaux de l'entreprise, quelle que soit sa ville. Le Diagnostic IA de 45 minutes, lui, se fait entièrement à distance.`,
+  reponse: `Oui. L'équipe d'Axion-IA.com, que dirige ${FOUNDER.fullName}, intervient sur place partout en France, outre-mer compris, et à distance par visio ou par téléphone. La Journée IA se déroule dans les locaux de l'entreprise, quelle que soit sa ville. Le Diagnostic IA de 45 minutes, lui, se fait entièrement à distance.`,
 };
 
 /**
@@ -632,12 +632,12 @@ export function buildWilliamsFaq({
     {
       id: "qui-est-williams-jullin",
       question: `Qui est ${FOUNDER.fullName} ?`,
-      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA en 2023 et a fondé Axion-IA, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur de vrais dossiers, puis laisser le dirigeant trancher.`,
+      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA.com, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur de vrais dossiers, puis laisser le dirigeant trancher.`,
     },
     {
       id: "qui-a-fonde-axion-ia",
-      question: "Qui a fondé Axion-IA ?",
-      answer: `Axion-IA a été fondée par ${FOUNDER.fullName}, qui la dirige. L'équipe aide les TPE et PME à gagner en rentabilité et en productivité grâce à l'IA : Journée IA, mise en place et solutions sur mesure, automatisation, formation des équipes et coaching des dirigeants.`,
+      question: "Qui a fondé Axion-IA.com ?",
+      answer: `Axion-IA.com a été fondée par ${FOUNDER.fullName}, qui la dirige. L'équipe aide les TPE et PME à gagner en rentabilité et en productivité grâce à l'IA : Journée IA, mise en place et solutions sur mesure, automatisation, formation des équipes et coaching des dirigeants.`,
     },
     {
       id: "chiffre-d-affaires-sans-recruter",
@@ -647,9 +647,9 @@ export function buildWilliamsFaq({
     },
     {
       id: "faut-il-s-y-connaitre",
-      question: "Faut-il s'y connaître en IA pour travailler avec Axion-IA ?",
+      question: "Faut-il s'y connaître en IA pour travailler avec Axion-IA.com ?",
       answer:
-        "Non. Vous parlez de votre métier et de vos clients ; l'équipe d'Axion-IA s'occupe des outils, des réglages et de la mise en place. Vous gardez seulement les décisions.",
+        "Non. Vous parlez de votre métier et de vos clients ; l'équipe d'Axion-IA.com s'occupe des outils, des réglages et de la mise en place. Vous gardez seulement les décisions.",
     },
     {
       id: "remplacer-les-salaries",
@@ -661,7 +661,7 @@ export function buildWilliamsFaq({
       id: "apres-la-journee-ia",
       question: "Qui s'occupe de la mise en place après la Journée IA ?",
       answer:
-        "L'équipe d'Axion-IA, si vous le souhaitez : solutions sur mesure, automatisations, raccordement à vos logiciels, formation et coaching. Vous pouvez aussi repartir avec votre plan : la journée n'oblige à rien.",
+        "L'équipe d'Axion-IA.com, si vous le souhaitez : solutions sur mesure, automatisations, raccordement à vos logiciels, formation et coaching. Vous pouvez aussi repartir avec votre plan : la journée n'oblige à rien.",
     },
     {
       id: "premiers-effets",
@@ -671,9 +671,9 @@ export function buildWilliamsFaq({
     },
     {
       id: "toute-la-france",
-      question: "Axion-IA intervient-elle dans toute la France ?",
+      question: "Axion-IA.com intervient-elle dans toute la France ?",
       answer:
-        "Oui. L'équipe d'Axion-IA intervient partout en France, outre-mer compris : la Journée IA se déroule dans vos locaux, le Diagnostic IA de 45 minutes se fait en visio ou par téléphone.",
+        "Oui. L'équipe d'Axion-IA.com intervient partout en France, outre-mer compris : la Journée IA se déroule dans vos locaux, le Diagnostic IA de 45 minutes se fait en visio ou par téléphone.",
     },
     {
       id: "hebergement-des-donnees",
@@ -685,9 +685,9 @@ export function buildWilliamsFaq({
       ? [
           {
             id: "financement",
-            question: "Les formations IA d'Axion-IA sont-elles finançables par un OPCO ?",
+            question: "Les formations IA d'Axion-IA.com sont-elles finançables par un OPCO ?",
             answer:
-              "Selon votre situation, une formation IA peut être prise en charge, en tout ou partie, par votre OPCO pour les salariés, ou par France Travail pour les demandeurs d'emploi. Axion-IA étudie l'éligibilité et monte le dossier avec vous, partout en France. Le versement dépend de l'accord de l'organisme financeur.",
+              "Selon votre situation, une formation IA peut être prise en charge, en tout ou partie, par votre OPCO pour les salariés, ou par France Travail pour les demandeurs d'emploi. Axion-IA.com étudie l'éligibilité et monte le dossier avec vous, partout en France. Le versement dépend de l'accord de l'organisme financeur.",
           },
         ]
       : []),
@@ -695,7 +695,7 @@ export function buildWilliamsFaq({
       id: "contact",
       question: `Comment contacter ${FOUNDER.fullName} ?`,
       answer:
-        "En réservant un Diagnostic IA de 45 minutes depuis le site, ou par le formulaire de contact. L'équipe d'Axion-IA répond partout en France, outre-mer compris.",
+        "En réservant un Diagnostic IA de 45 minutes depuis le site, ou par le formulaire de contact. L'équipe d'Axion-IA.com répond partout en France, outre-mer compris.",
     },
   ];
 }

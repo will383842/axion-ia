@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COULOUNIEIX_CHAMIERS_COPY: VilleCopy = {
   pitchFr:
-    "Coulounieix-Chamiers (24), commune résidentielle et commerciale de l'agglomération de Périgueux en Dordogne. Tissu TPE/PME commerce, artisanat BTP, services, professions libérales et agroalimentaire périgourdin. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Coulounieix-Chamiers (24), commune résidentielle et commerciale de l'agglomération de Périgueux en Dordogne. Tissu TPE/PME commerce, artisanat BTP, services, professions libérales et agroalimentaire périgourdin. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Coulounieix-Chamiers (24), commune résidentielle et commerciale de l'agglomération de Périgueux en Dordogne. Tissu TPE/PME commerce, artisanat BTP, services, professions libérales et agroalimentaire périgourdin. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Coulounieix-Chamiers (24), commune résidentielle et commerciale de l'agglomération de Périgueux en Dordogne. Tissu TPE/PME commerce, artisanat BTP, services, professions libérales et agroalimentaire périgourdin. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulounieix-Chamiers (24). Nous accompagnons TPE/PME du commerce, de l'artisanat BTP, des services et des professions libérales de l'agglo périgourdine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulounieix-Chamiers (24). Nous accompagnons TPE/PME du commerce, de l'artisanat BTP, des services et des professions libérales de l'agglo périgourdine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulounieix-Chamiers (24). Nous accompagnons TPE/PME du commerce, de l'artisanat BTP, des services et des professions libérales de l'agglo périgourdine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulounieix-Chamiers (24). Nous accompagnons TPE/PME du commerce, de l'artisanat BTP, des services et des professions libérales de l'agglo périgourdine. Audit sur place sur mesure.",
   ecosystemFr:
     "Coulounieix-Chamiers est la deuxième commune de l'agglomération de Périgueux, à caractère résidentiel et commercial. Zones d'activités, commerces de proximité, artisanat BTP et second œuvre, professions libérales, services aux entreprises et secteur médico-social. Un tissu d'entreprises directement lié à l'agglomération de Périgueux.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const COULOUNIEIX_CHAMIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Coulounieix-Chamiers ?",
-      a: "Oui, Axion-IA intervient à Coulounieix-Chamiers et dans toute l'agglomération de Périgueux (Boulazac, Trélissac, Marsac).",
+      q: "Axion-IA.com intervient-il à Coulounieix-Chamiers ?",
+      a: "Oui, Axion-IA.com intervient à Coulounieix-Chamiers et dans toute l'agglomération de Périgueux (Boulazac, Trélissac, Marsac).",
     },
     {
       q: "Tarifs audit IA à Coulounieix-Chamiers  : quel budget prévoir ?",

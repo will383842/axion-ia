@@ -82,22 +82,38 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     dette: ["src/server/seo-pilotage/lecture-unique/requete-prospect.ts"],
   },
   {
-    // V2-4 (plan K) : l'inventaire des adresses connues. Les modules canoniques (K6 : `inventaire.ts`) ne
-    // sont pas encore là : la liste est vide, donc AUCUN fichier ne peut compter l'inventaire.
+    // V2-4 (plan K) : l'inventaire des adresses connues. Canonique : K6, `lecture-unique/inventaire.ts`.
     nom: "inventaire des adresses (seoUrlConnue.groupBy/aggregate/count)",
     re: /seoUrlConnue\.(groupBy|aggregate|count)\b/,
     // K5 : le compte quotidien des motifs (groupBy par code et famille, adresses entrées en exclusion).
-    canoniques: ["src/server/seo-pilotage/motifs/compte-jour.ts"],
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/inventaire.ts",
+      "src/server/seo-pilotage/motifs/compte-jour.ts",
+    ],
     dette: [],
   },
   {
     // V2-3 (plan K) : motifs d'exclusion par jour. Canoniques : K5 (`lecture-unique/motifs.ts`, `motifs/compte-jour.ts`).
     nom: "motifs d'exclusion par jour (seoMotifJour.findMany/groupBy/aggregate)",
     re: /seoMotifJour\.(findMany|groupBy|aggregate)\b/,
+    // P-mesure-6 : l'export « Pages » (série csv indexe / non_indexe) sert à étalonner l'échantillon.
     // K5 : la lecture unique (90 jours, console) et le compte quotidien (historique de la veille, 28 jours).
     canoniques: [
+      "src/server/seo-pilotage/lecture-unique/etalonnage-indexation.ts",
       "src/server/seo-pilotage/lecture-unique/motifs.ts",
       "src/server/seo-pilotage/motifs/compte-jour.ts",
+    ],
+    dette: [],
+  },
+  {
+    // V2-6 (plan K) : les empreintes par page. Lues seulement par le suivi (qui compare) ; le lecteur du
+    // plan du site (K8 : `lecture-unique/lastmod-reel.ts`) s'ajoutera à cette liste.
+    nom: "empreintes de pages (seoPageEmpreinte.findMany)",
+    re: /seoPageEmpreinte\.findMany\b/,
+    canoniques: [
+      "src/server/seo-pilotage/empreintes/suivi.ts",
+      // R22 : compteur hebdomadaire (lecture seule, ne garde que des nombres, jamais une empreinte).
+      "src/server/seo-pilotage/empreintes/compteur-equipe.ts",
     ],
     dette: [],
   },
@@ -146,6 +162,19 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     ],
   },
   {
+    nom: "dépenses de l'équipe SEO (SQL brut FROM seo_equipe_depenses)",
+    re: /FROM\s+"?seo_equipe_depenses"?/,
+    // L8 : l'affichage. (L6 ajoute `equipe/depense/cumuls.ts`, les cumuls de la garde sous verrou.)
+    canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
+    dette: [],
+  },
+  {
+    nom: "dépenses de l'équipe SEO (seoEquipeDepense.groupBy/aggregate/findMany)",
+    re: /seoEquipeDepense\.(groupBy|aggregate|findMany)\b/,
+    canoniques: [],
+    dette: [],
+  },
+  {
     nom: "visites Plausible (api/v2/query)",
     re: /api\/v2\/query/,
     canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],
@@ -153,11 +182,32 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
   },
 ];
 
+/**
+ * Un autre test (`page-admin-sans-garde-de-session`) crée puis supprime un fichier témoin sous `src/`
+ * pendant que les specs tournent en parallèle : un fichier qui disparaît entre le parcours et la lecture
+ * n'est pas un second calcul. On le lit comme vide plutôt que de faire échouer tout le fichier.
+ */
+function lire(f: string): string {
+  try {
+    return readFileSync(f, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return "";
+    throw e;
+  }
+}
+
 function fichiers(dir: string, sortie: string[] = []): string[] {
   for (const nom of readdirSync(dir)) {
     if (nom === "node_modules" || nom === "generated" || nom.startsWith(".")) continue;
     const p = path.join(dir, nom);
-    if (statSync(p).isDirectory()) fichiers(p, sortie);
+    let estDossier: boolean;
+    try {
+      estDossier = statSync(p).isDirectory();
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") continue;
+      throw e;
+    }
+    if (estDossier) fichiers(p, sortie);
     else if (/\.(ts|tsx)$/.test(nom)) sortie.push(p);
   }
   return sortie;
@@ -169,24 +219,10 @@ const TOUS = [...fichiers(path.join(RACINE, "src")), ...fichiers(path.join(RACIN
   .filter((f) => !estTest(f))
   .map((f) => ({ rel: path.relative(RACINE, f).split(path.sep).join("/"), f }));
 
-/**
- * Un fichier listé peut avoir disparu avant sa lecture : d'autres tests (page témoin de la garde de session,
- * `tests/unit/ci/page-admin-sans-garde-de-session.spec.ts`) créent puis suppriment des fichiers sous `src/`
- * pendant que ce balayage tourne en parallèle. Un fichier disparu ne contient aucun calcul : on le saute.
- */
-function lireOuVide(f: string): string {
-  try {
-    return readFileSync(f, "utf8");
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === "ENOENT") return "";
-    throw e;
-  }
-}
-
 describe("source unique des chiffres", () => {
   for (const m of MOTIFS) {
     describe(m.nom, () => {
-      const contenant = TOUS.filter(({ f }) => m.re.test(lireOuVide(f))).map((x) => x.rel);
+      const contenant = TOUS.filter(({ f }) => m.re.test(lire(f))).map((x) => x.rel);
 
       it("aucun deuxième calcul hors modules canoniques et dette connue", () => {
         const inattendus = contenant.filter(
@@ -211,7 +247,7 @@ describe("source unique des chiffres", () => {
 
   it("la liste « À faire maintenant » n'est construite qu'à un seul endroit", () => {
     const definitions = TOUS.filter(({ f }) =>
-      /function\s+construireAFaireMaintenant\b/.test(readFileSync(f, "utf8")),
+      /function\s+construireAFaireMaintenant\b/.test(lire(f)),
     ).map((x) => x.rel);
     expect(definitions).toEqual(["src/server/seo-pilotage/lecture-unique/a-faire-maintenant.ts"]);
   });

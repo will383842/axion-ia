@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LONGPONT_SUR_ORGE_COPY: VilleCopy = {
   pitchFr:
-    "Longpont-sur-Orge (91), commune du Hurepoix en Essonne, est située à 25 km au sud-ouest de Paris. Connue pour sa Basilique Notre-Dame de Bonne Garde, tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du Hurepoix.",
+    "Longpont-sur-Orge (91), commune du Hurepoix en Essonne, est située à 25 km au sud-ouest de Paris. Connue pour sa Basilique Notre-Dame de Bonne Garde, tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du Hurepoix.",
   pitchEn:
-    "Longpont-sur-Orge (91), commune du Hurepoix en Essonne, est située à 25 km au sud-ouest de Paris. Connue pour sa Basilique Notre-Dame de Bonne Garde, tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du Hurepoix.",
+    "Longpont-sur-Orge (91), commune du Hurepoix en Essonne, est située à 25 km au sud-ouest de Paris. Connue pour sa Basilique Notre-Dame de Bonne Garde, tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du Hurepoix.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longpont-sur-Orge (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants et services aux entreprises du Hurepoix.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longpont-sur-Orge (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants et services aux entreprises du Hurepoix.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longpont-sur-Orge (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants et services aux entreprises du Hurepoix.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Longpont-sur-Orge (91). Nous accompagnons tous types d'activités : TPE artisanales, commerces de proximité, PME tertiaires, professions libérales, indépendants et services aux entreprises du Hurepoix.",
   seoHook: "artisanat commerce & tertiaires hurepoix",
   ecosystemFr:
     "Longpont-sur-Orge est une commune résidentielle du Hurepoix (Essonne), à 25 km au sud-ouest de Paris. Tissu TPE artisanales, commerces de proximité, PME tertiaires, professions libérales. Bassin d'emploi élargi vers Brétigny-sur-Orge, Sainte-Geneviève-des-Bois et Massy.",
@@ -48,8 +48,8 @@ export const LONGPONT_SUR_ORGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Longpont-sur-Orge et Hurepoix ?",
-      a: "Oui, Axion-IA intervient à Longpont-sur-Orge et tout le Hurepoix (Brétigny-sur-Orge, Sainte-Geneviève-des-Bois, Montlhéry, Linas). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Longpont-sur-Orge et Hurepoix ?",
+      a: "Oui, Axion-IA.com intervient à Longpont-sur-Orge et tout le Hurepoix (Brétigny-sur-Orge, Sainte-Geneviève-des-Bois, Montlhéry, Linas). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les TPE et commerces longpontais ?",

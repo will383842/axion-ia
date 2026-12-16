@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DIVATTE_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Divatte-sur-Loire (44), commune nouvelle du vignoble nantais en Loire-Atlantique, née de la fusion de Barbechat et La Chapelle-Basse-Mer. Tissu TPE viticulteurs et maraîchers, PME agroalimentaires, commerces de proximité, artisans, professions libérales. Axion-IA y intervient pour tous types d'activités du vignoble nantais est.",
+    "Divatte-sur-Loire (44), commune nouvelle du vignoble nantais en Loire-Atlantique, née de la fusion de Barbechat et La Chapelle-Basse-Mer. Tissu TPE viticulteurs et maraîchers, PME agroalimentaires, commerces de proximité, artisans, professions libérales. Axion-IA.com y intervient pour tous types d'activités du vignoble nantais est.",
   pitchEn:
-    "Divatte-sur-Loire (44), commune nouvelle du vignoble nantais en Loire-Atlantique, née de la fusion de Barbechat et La Chapelle-Basse-Mer. Tissu TPE viticulteurs et maraîchers, PME agroalimentaires, commerces de proximité, artisans, professions libérales. Axion-IA y intervient pour tous types d'activités du vignoble nantais est.",
+    "Divatte-sur-Loire (44), commune nouvelle du vignoble nantais en Loire-Atlantique, née de la fusion de Barbechat et La Chapelle-Basse-Mer. Tissu TPE viticulteurs et maraîchers, PME agroalimentaires, commerces de proximité, artisans, professions libérales. Axion-IA.com y intervient pour tous types d'activités du vignoble nantais est.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Divatte-sur-Loire (44). Nous accompagnons tous types d'activités : TPE viticulteurs et maraîchers, PME agroalimentaires, commerces de proximité, artisans et professions libérales du vignoble nantais est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Divatte-sur-Loire (44). Nous accompagnons tous types d'activités : TPE viticulteurs et maraîchers, PME agroalimentaires, commerces de proximité, artisans et professions libérales du vignoble nantais est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Divatte-sur-Loire (44). Nous accompagnons tous types d'activités : TPE viticulteurs et maraîchers, PME agroalimentaires, commerces de proximité, artisans et professions libérales du vignoble nantais est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Divatte-sur-Loire (44). Nous accompagnons tous types d'activités : TPE viticulteurs et maraîchers, PME agroalimentaires, commerces de proximité, artisans et professions libérales du vignoble nantais est.",
   seoHook: "viticulture maraîchage & agroalimentaire",
   ecosystemFr:
     "Divatte-sur-Loire est une commune nouvelle du vignoble nantais est, en bords de Loire. Viticulture Muscadet, maraîchage, agroalimentaire. Proximité Nantes (20 km). Tissu TPE viticulteurs, maraîchers, artisans, commerces de proximité et professions libérales.",
@@ -48,8 +48,8 @@ export const DIVATTE_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Divatte-sur-Loire et vignoble nantais ?",
-      a: "Oui, Axion-IA intervient à Divatte-sur-Loire et tout le vignoble nantais est (Vallet, Le Loroux-Bottereau, La Chapelle-Heulin). Nous intervenons partout en France, sur place ou à distance. Couverture complète Loire-Atlantique est.",
+      q: "Axion-IA.com intervient-il à Divatte-sur-Loire et vignoble nantais ?",
+      a: "Oui, Axion-IA.com intervient à Divatte-sur-Loire et tout le vignoble nantais est (Vallet, Le Loroux-Bottereau, La Chapelle-Heulin). Nous intervenons partout en France, sur place ou à distance. Couverture complète Loire-Atlantique est.",
     },
     {
       q: "Accompagnez-vous les viticulteurs et maraîchers ?",

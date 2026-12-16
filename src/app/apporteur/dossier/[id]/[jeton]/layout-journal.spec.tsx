@@ -23,6 +23,19 @@ vi.mock("@/features/apporteurs-reseau/journal-connexions", () => ({
   entreeDepuisEntetes: () => ({ ip: "203.0.113.9", ua: "UA", pays: "FR", ville: null }),
 }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+const e = vi.hoisted(() => ({
+  emprunt: null as null | { adminId: string; apporteurId: string; mode: string; expireA: number },
+  identite: vi.fn(),
+}));
+vi.mock("@/features/apporteurs-reseau/emprunt/verification", () => ({
+  empruntDeLaRequete: async () => e.emprunt,
+  identiteEmprunt: (...a: unknown[]) => e.identite(...a),
+}));
+vi.mock("./_emprunt/BandeauEmprunt", () => ({
+  BandeauEmprunt: (p: { prenom: string; nom: string; mode: string; essai: boolean }) => (
+    <div data-bandeau={`${p.prenom} ${p.nom} ${p.mode} ${p.essai}`} />
+  ),
+}));
 
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import Layout from "./layout";
@@ -30,10 +43,10 @@ import Layout from "./layout";
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const JETON = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdE";
 
-async function rendre(id = ID): Promise<string> {
+async function rendre(id = ID, jeton = JETON): Promise<string> {
   const el = await Layout({
     children: <p>ENFANT</p>,
-    params: Promise.resolve({ id, jeton: JETON }),
+    params: Promise.resolve({ id, jeton }),
   });
   const html = renderToStaticMarkup(el);
   for (const t of h.taches) await t();
@@ -46,6 +59,8 @@ beforeEach(() => {
   h.noter.mockResolvedValue(undefined);
   h.motif.mockResolvedValue(null);
   h.lire.mockResolvedValue(null);
+  e.emprunt = null;
+  e.identite.mockResolvedValue({ prenom: "Camille", nom: "Durand", essai: false });
 });
 
 describe("layout de l'espace : ce qui est noté", () => {
@@ -141,5 +156,22 @@ describe("administrateur : aucune écriture dans l'historique", () => {
       /noterConnexion|journal-connexions(?!-lecture)/.test(readFileSync(f, "utf8")),
     );
     expect(fautifs).toEqual([]);
+  });
+});
+
+describe("« voir en tant que » : le bandeau, jamais l'historique de l'apporteur", () => {
+  it("session valide : bandeau au-dessus de la page, rien n'est noté", async () => {
+    e.emprunt = { adminId: "a", apporteurId: ID, mode: "consultation", expireA: 1 };
+    h.lire.mockResolvedValue({ id: ID, statut: "signe", versionLien: 4 });
+    const html = await rendre(ID, "voir-en-tant-que");
+    expect(html).toBe('<div data-bandeau="Camille Durand consultation false"></div><p>ENFANT</p>');
+    expect(h.noter).not.toHaveBeenCalled();
+    expect(h.motif).not.toHaveBeenCalled();
+    expect(h.taches).toHaveLength(0);
+  });
+  it("sans session valide : la page seule (elle rend le 404 neutre), rien n'est noté", async () => {
+    expect(await rendre(ID, "voir-en-tant-que")).toBe("<p>ENFANT</p>");
+    expect(h.noter).not.toHaveBeenCalled();
+    expect(h.taches).toHaveLength(0);
   });
 });

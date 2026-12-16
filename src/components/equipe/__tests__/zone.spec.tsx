@@ -81,11 +81,18 @@ function rendre(m: MembrePublic) {
       v2={contenu.v2!}
     />,
   );
-  const liens = Array.from(v.container.querySelectorAll("a")).map((a) => ({
-    texte: (a.textContent ?? "").trim(),
-    href: a.getAttribute("href"),
-  }));
-  return { c: v.container, liens, texte: v.container.textContent ?? "" };
+  const lire = (sel: string) =>
+    Array.from(v.container.querySelectorAll(sel)).map((a) => ({
+      texte: (a.textContent ?? "").trim(),
+      href: a.getAttribute("href"),
+    }));
+  return {
+    c: v.container,
+    liens: lire("ul.ll a"),
+    pastilles: Array.from(v.container.querySelectorAll("ul.zp[aria-label^='Grandes villes'] .pil")),
+    liensPastilles: lire("ul.zp a"),
+    texte: v.container.textContent ?? "",
+  };
 }
 
 describe("GAB-5 : où la personne intervient", () => {
@@ -95,28 +102,58 @@ describe("GAB-5 : où la personne intervient", () => {
     expect(r.liens).toEqual([
       { texte: "Axion-IA.com à Lyon", href: "/implantations/auvergne-rhone-alpes/lyon" },
       {
+        texte: "Axion-IA.com dans le Rhône",
+        href: "/implantations/auvergne-rhone-alpes/departement/69",
+      },
+      {
         texte: "Axion-IA.com en Auvergne-Rhône-Alpes",
         href: "/implantations/auvergne-rhone-alpes",
       },
       { texte: "Les collaborateurs d'Axion-IA.com", href: "/equipe" },
     ]);
-    expect(r.texte).toContain("Camille intervient à Lyon et partout en France avec Axion-IA.com.");
+    expect(r.texte).toContain(
+      "Camille intervient dans toute la région Auvergne-Rhône-Alpes, dont Lyon, et partout en France avec Axion-IA.com.",
+    );
+    // G9 : pastilles des grandes villes de la région, Lyon (ville de la personne) en tête, liens vers les
+    // pages qui existent, jamais « Grenoble » hors ville propre.
+    expect(r.pastilles.map((p) => p.textContent).slice(0, 3)).toEqual([
+      "Lyon",
+      "Saint-Étienne",
+      "Villeurbanne",
+    ]);
+    expect(r.pastilles.map((p) => p.textContent)).not.toContain("Grenoble");
+    expect(r.liensPastilles[0]).toEqual({
+      texte: "Lyon",
+      href: "/implantations/auvergne-rhone-alpes/lyon",
+    });
+    const noms = r.pastilles.map((p) => p.textContent);
+    expect(new Set(noms).size).toBe(noms.length);
   });
 
-  it("ville non indexée : deux liens, aucun lien de ville", () => {
+  it("ville non indexée : département et région, aucun lien de ville", () => {
     const r = rendre(
       membre({ citySlug: "nanterre", locationLabel: "Nanterre", departmentCode: "92" }),
     );
-    expect(r.liens).toHaveLength(2);
+    expect(r.liens).toHaveLength(3);
     expect(r.liens.some((l) => l.href?.split("/").length === 4)).toBe(false);
     expect(r.liens[0]?.texte).toMatch(/^Axion-IA.com (en|dans)/);
   });
 
   it("ville masquée : aucun lien de ville, aucun nom de ville dans le HTML, repli département", () => {
     const r = rendre(membre({ afficherVille: false }));
-    expect(r.liens).toHaveLength(2);
-    expect(r.c.innerHTML).not.toContain("Lyon");
-    expect(r.texte).toContain("Camille intervient dans le Rhône et partout en France");
+    expect(r.liens).toHaveLength(3);
+    // Le département seul : lien vers sa page, jamais la ville.
+    expect(r.liens[0]).toEqual({
+      texte: "Axion-IA.com dans le Rhône",
+      href: "/implantations/auvergne-rhone-alpes/departement/69",
+    });
+    // Lyon reste une grande ville de la région (donnée publique) : ni en tête, ni en lien « Axion-IA.com à Lyon ».
+    expect(r.pastilles.map((p) => p.textContent)).toContain("Lyon");
+    expect(r.liens.map((l) => l.texte).join(" ")).not.toContain("à Lyon");
+    expect(r.texte).not.toContain("dont Lyon");
+    expect(r.texte).toContain(
+      "Camille intervient dans toute la région Auvergne-Rhône-Alpes, et partout en France",
+    );
   });
 
   it("réponse `zone` : elle remplace la phrase de repli", () => {
@@ -130,7 +167,8 @@ describe("GAB-5 : où la personne intervient", () => {
     const r = rendre(
       membre({ citySlug: "grenoble", locationLabel: "Grenoble", departmentCode: "38" }),
     );
-    expect(r.texte).toContain("Camille intervient à Grenoble et partout en France");
+    expect(r.texte).toContain("dont Grenoble, et partout en France");
+    expect(r.pastilles[0]?.textContent).toBe("Grenoble");
     expect(r.liens[0]?.href).toBe("/implantations/auvergne-rhone-alpes/grenoble");
   });
 

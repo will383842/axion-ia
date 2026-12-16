@@ -245,7 +245,9 @@ describe("L16 — prix : les conditions réelles remplacent « prix fixe, sans s
     expect(texte).toMatch(/entre 8 et 15 jours, 50 % du prix HT reste dû/);
     expect(texte).toMatch(/moins de 8 jours, 100 % du prix HT reste dû/);
     // Report : v3 art. 46.3.
-    expect(texte).toMatch(/reportée une fois sans frais, à une date convenue dans les 3 mois/);
+    expect(texte).toMatch(
+      /au plus tard 15 Jours ouvrés avant la date de début, un report unique sans frais à une date convenue dans les 3 mois/,
+    );
     const liste = CONDITIONS_TARIFAIRES_FR.map((c) => c.texte)
       .join("\n")
       .toLowerCase();

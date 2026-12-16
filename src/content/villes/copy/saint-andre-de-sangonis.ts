@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ANDRE_DE_SANGONIS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-André-de-Sangonis (34), commune de la vallée de l'Hérault, entre vignoble AOC Languedoc et garrigue. Accès A750, forte croissance résidentielle. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales, services. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-André-de-Sangonis (34), commune de la vallée de l'Hérault, entre vignoble AOC Languedoc et garrigue. Accès A750, forte croissance résidentielle. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales, services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Saint-André-de-Sangonis (34), commune de la vallée de l'Hérault, entre vignoble AOC Languedoc et garrigue. Accès A750, forte croissance résidentielle. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales, services. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-André-de-Sangonis (34), commune de la vallée de l'Hérault, entre vignoble AOC Languedoc et garrigue. Accès A750, forte croissance résidentielle. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales, services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-de-Sangonis (34). Nous accompagnons TPE commerçants, PME viticoles AOC Languedoc, artisans BTP, professions libérales et entreprises de la vallée de l'Hérault.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-de-Sangonis (34). Nous accompagnons TPE commerçants, PME viticoles AOC Languedoc, artisans BTP, professions libérales et entreprises de la vallée de l'Hérault.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-de-Sangonis (34). Nous accompagnons TPE commerçants, PME viticoles AOC Languedoc, artisans BTP, professions libérales et entreprises de la vallée de l'Hérault.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-de-Sangonis (34). Nous accompagnons TPE commerçants, PME viticoles AOC Languedoc, artisans BTP, professions libérales et entreprises de la vallée de l'Hérault.",
   ecosystemFr:
     "Saint-André-de-Sangonis est une commune de la vallée de l'Hérault en forte croissance résidentielle, entre Gignac et Clermont-l'Hérault. Vignoble AOC Languedoc, accès A750. Tissu TPE commerçants, PME viticoles, artisans BTP, professions libérales, services.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINT_ANDRE_DE_SANGONIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-André-de-Sangonis ?",
-      a: "Oui, Axion-IA intervient à Saint-André-de-Sangonis et dans toute la vallée de l'Hérault (Gignac, Aniane, Clermont-l'Hérault). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-André-de-Sangonis ?",
+      a: "Oui, Axion-IA.com intervient à Saint-André-de-Sangonis et dans toute la vallée de l'Hérault (Gignac, Aniane, Clermont-l'Hérault). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous un audit IA pour les viticulteurs ?",

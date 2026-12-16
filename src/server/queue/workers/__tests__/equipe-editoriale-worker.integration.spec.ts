@@ -38,6 +38,8 @@ const h = vi.hoisted(() => {
       findUnique: vi.fn(async () => null),
     },
     coverageCampaign: { findUnique: vi.fn(async () => null) },
+    // Plafond du jour : registre lisible et vide (sinon le worker reporte, registre illisible).
+    $queryRaw: vi.fn(async () => [{ total: 0 }]),
   };
   /** Tout ce que le worker lit en plus (articles voisins, config…) : vide par défaut. */
   const defauts = new Proxy(prisma as Record<string, unknown>, {
@@ -75,6 +77,13 @@ const h = vi.hoisted(() => {
   return { ordre, state, prisma: defauts as unknown as typeof prisma, articleTest };
 });
 
+vi.mock("@/server/content-gen/queue/reservation-jour-io", () => ({
+  portReservationJourReel: () => ({
+    reserver: async () => 0,
+    liberer: async () => undefined,
+    depenseDuJour: async () => 0,
+  }),
+}));
 vi.mock("bullmq", () => {
   class Worker {
     constructor(_n: string, proc: (job: unknown) => Promise<void>) {

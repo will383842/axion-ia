@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOURGES_COPY: VilleCopy = {
   pitchFr:
-    "Bourges (18, Cher), préfecture au patrimoine majeur — cathédrale Saint-Étienne classée UNESCO et palais Jacques Cœur — est aussi un pôle national de l'armement terrestre et missilier (MBDA, KNDS/Nexter) et la ville du festival Printemps de Bourges. Autour de ces grands donneurs d'ordre gravite un dense réseau de TPE et PME : sous-traitants industriels, services, commerce, tourisme culturel. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Bourges (18, Cher), préfecture au patrimoine majeur — cathédrale Saint-Étienne classée UNESCO et palais Jacques Cœur — est aussi un pôle national de l'armement terrestre et missilier (MBDA, KNDS/Nexter) et la ville du festival Printemps de Bourges. Autour de ces grands donneurs d'ordre gravite un dense réseau de TPE et PME : sous-traitants industriels, services, commerce, tourisme culturel. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
   pitchEn:
-    "Bourges (18, Cher), préfecture au patrimoine majeur — cathédrale Saint-Étienne classée UNESCO et palais Jacques Cœur — est aussi un pôle national de l'armement terrestre et missilier (MBDA, KNDS/Nexter) et la ville du festival Printemps de Bourges. Autour de ces grands donneurs d'ordre gravite un dense réseau de TPE et PME : sous-traitants industriels, services, commerce, tourisme culturel. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Bourges (18, Cher), préfecture au patrimoine majeur — cathédrale Saint-Étienne classée UNESCO et palais Jacques Cœur — est aussi un pôle national de l'armement terrestre et missilier (MBDA, KNDS/Nexter) et la ville du festival Printemps de Bourges. Autour de ces grands donneurs d'ordre gravite un dense réseau de TPE et PME : sous-traitants industriels, services, commerce, tourisme culturel. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourges (18) et dans le Cher. Nous accompagnons en priorité les TPE — sous-traitants industriels, artisans, commerces, tourisme culturel — puis les PME de la mécanique de précision et des services, l'IA des grands groupes défense (MBDA, KNDS/Nexter) restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, devis, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourges (18) et dans le Cher. Nous accompagnons en priorité les TPE — sous-traitants industriels, artisans, commerces, tourisme culturel — puis les PME de la mécanique de précision et des services, l'IA des grands groupes défense (MBDA, KNDS/Nexter) restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, devis, relation client — avant tout déploiement, sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourges (18) et dans le Cher. Nous accompagnons en priorité les TPE — sous-traitants industriels, artisans, commerces, tourisme culturel — puis les PME de la mécanique de précision et des services, l'IA des grands groupes défense (MBDA, KNDS/Nexter) restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, devis, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourges (18) et dans le Cher. Nous accompagnons en priorité les TPE — sous-traitants industriels, artisans, commerces, tourisme culturel — puis les PME de la mécanique de précision et des services, l'IA des grands groupes défense (MBDA, KNDS/Nexter) restant un complément. Nous définissons un cas d'usage IA concret — qualité, gestion documentaire, devis, relation client — avant tout déploiement, sur site ou en visio.",
   seoHook: "défense, industrie & patrimoine",
   ecosystemFr:
     "Bourges est un pôle français de l'armement terrestre et missilier (MBDA, KNDS/Nexter, site d'essais), entouré de PME et TPE de mécanique de précision, métallurgie et services techniques. La ville cultive un fort attrait patrimonial et culturel : cathédrale UNESCO, palais Jacques Cœur, festival Printemps de Bourges, qui irrigue commerce, hôtellerie et tourisme. Le technopôle Lahitolle et le pôle S2E2 soutiennent l'innovation locale.",
@@ -53,7 +53,7 @@ export const BOURGES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Bourges, Axion-IA conçoit et augmente des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre contexte local est singulier — un pôle défense/munitions (MBDA, KNDS/Nexter, DGA Techniques terrestres) qui impose confidentialité et hébergement souverain, doublé d'un tourisme patrimonial appelé à exploser avec Bourges Capitale européenne de la culture 2028. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bourges, itérations à distance.",
+        hero: "À Bourges, Axion-IA.com conçoit et augmente des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Notre contexte local est singulier — un pôle défense/munitions (MBDA, KNDS/Nexter, DGA Techniques terrestres) qui impose confidentialité et hébergement souverain, doublé d'un tourisme patrimonial appelé à exploser avec Bourges Capitale européenne de la culture 2028. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bourges, itérations à distance.",
         whyHere: [
           "Projets web & SaaS berruyers : sous-traitants de la mécanique de précision et de la métallurgie gravitant autour de MBDA, KNDS/Nexter et de la DGA Techniques terrestres, où le portail et la documentation technique exigent une chaîne maîtrisée.",
           "Tourisme et culture : avec la cathédrale Saint-Étienne (UNESCO), le palais Jacques Cœur, le Printemps de Bourges et le label Capitale européenne de la culture 2028, billetterie, réservation, contenus multilingues et parcours visiteurs deviennent stratégiques.",
@@ -110,7 +110,7 @@ export const BOURGES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour donneurs d'ordre défense et acteurs majeurs : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit, en hébergement souverain UE.",
+              "Programmes pluriannuels pour donneurs d'ordre défense et acteurs majeurs : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit, en hébergement souverain UE.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const BOURGES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Données sensibles cloisonnées, hébergement souverain UE possible — un prérequis dans la filière défense berruyère. Code source, bases et modèles livrés dans votre infrastructure, conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Cher ou repris en interne.",
       },
       en: {
-        hero: "In Bourges, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Our local context is singular — a defence/munitions hub (MBDA, KNDS/Nexter, DGA Techniques terrestres) demanding confidentiality and sovereign hosting, alongside a heritage tourism set to surge with Bourges European Capital of Culture 2028. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Bourges kick-off, remote iterations.",
+        hero: "In Bourges, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Our local context is singular — a defence/munitions hub (MBDA, KNDS/Nexter, DGA Techniques terrestres) demanding confidentiality and sovereign hosting, alongside a heritage tourism set to surge with Bourges European Capital of Culture 2028. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Bourges kick-off, remote iterations.",
         whyHere: [
           "Bourges web & SaaS projects: precision-engineering and metalworking subcontractors orbiting MBDA, KNDS/Nexter and DGA Techniques terrestres, where portals and technical documentation require a controlled chain.",
           "Tourism and culture: with Saint-Étienne Cathedral (UNESCO), the Jacques Cœur palace, the Printemps de Bourges festival and the European Capital of Culture 2028 label, ticketing, booking, multilingual content and visitor journeys become strategic.",
@@ -196,7 +196,7 @@ export const BOURGES_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for defence primes and major players: platform overhauls, enterprise design system, dedicated Axion-IA product team, on EU sovereign hosting.",
+              "Multi-year programmes for defence primes and major players: platform overhauls, enterprise design system, dedicated Axion-IA.com product team, on EU sovereign hosting.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const BOURGES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bourges et dans le Cher ?",
-      a: "Oui, Axion-IA intervient à Bourges et dans tout le Cher (Saint-Doulchard, Saint-Germain-du-Puy, Vierzon). Nos consultants se déplacent sur site ou animent les sessions en visio.",
+      q: "Axion-IA.com intervient-il à Bourges et dans le Cher ?",
+      a: "Oui, Axion-IA.com intervient à Bourges et dans tout le Cher (Saint-Doulchard, Saint-Germain-du-Puy, Vierzon). Nos consultants se déplacent sur site ou animent les sessions en visio.",
     },
     {
       q: "Accompagnez-vous les sous-traitants de la défense à Bourges ?",
@@ -249,7 +249,7 @@ export const BOURGES_COPY: VilleCopy = {
       a: "L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD lors de ses interventions à Bourges ?",
+      q: "Axion-IA.com respecte-t-il le RGPD lors de ses interventions à Bourges ?",
       a: "Oui, toutes nos interventions à Bourges sont conformes au RGPD : minimisation des données, hébergement maîtrisé et absence de dépendance bloquante aux outils déployés.",
     },
   ],

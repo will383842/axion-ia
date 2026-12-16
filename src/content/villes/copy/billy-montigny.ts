@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BILLY_MONTIGNY_COPY: VilleCopy = {
   pitchFr:
-    "Billy-Montigny (62), commune du bassin minier lensois dans le Pas-de-Calais, accueille TPE artisanales, commerces de proximité, PME de services et professions libérales. Axion-IA y intervient pour tous types d'activités du bassin minier.",
+    "Billy-Montigny (62), commune du bassin minier lensois dans le Pas-de-Calais, accueille TPE artisanales, commerces de proximité, PME de services et professions libérales. Axion-IA.com y intervient pour tous types d'activités du bassin minier.",
   pitchEn:
-    "Billy-Montigny (62), commune du bassin minier lensois dans le Pas-de-Calais, accueille TPE artisanales, commerces de proximité, PME de services et professions libérales. Axion-IA y intervient pour tous types d'activités du bassin minier.",
+    "Billy-Montigny (62), commune du bassin minier lensois dans le Pas-de-Calais, accueille TPE artisanales, commerces de proximité, PME de services et professions libérales. Axion-IA.com y intervient pour tous types d'activités du bassin minier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Billy-Montigny (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Billy-Montigny (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Billy-Montigny (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Billy-Montigny (62). Nous accompagnons TPE artisanales, PME de services, commerçants et professions libérales du bassin minier lensois. Audit sur place sur mesure, intervention sur site ou en visio.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Billy-Montigny est une commune résidentielle du bassin minier au sud de Lens, entre Montigny-en-Gohelle et Courrières. Tissu de TPE artisanales BTP, commerces de proximité, professions libérales et PME de services. Économie post-minière tournée vers les activités résidentielles.",
@@ -48,12 +48,12 @@ export const BILLY_MONTIGNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Billy-Montigny ?",
-      a: "Oui, Axion-IA intervient à Billy-Montigny et dans le bassin minier lensois (Lens, Montigny-en-Gohelle, Courrières, Sallaumines). Déplacements sur site ou visio.",
+      q: "Axion-IA.com intervient-il à Billy-Montigny ?",
+      a: "Oui, Axion-IA.com intervient à Billy-Montigny et dans le bassin minier lensois (Lens, Montigny-en-Gohelle, Courrières, Sallaumines). Déplacements sur site ou visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Billy-Montigny  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans de Billy-Montigny ?",

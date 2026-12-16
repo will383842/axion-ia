@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIZILLE_COPY: VilleCopy = {
   pitchFr:
-    "Vizille (38), commune de la vallée de la Romanche en Isère, est historiquement le berceau de la Révolution française (Assemblée des États du Dauphiné, 21 juillet 1788, au château de Vizille). Elle abrite le Musée de la Révolution française. Route Napoléon. Tissu PME industrielles, tourisme patrimoine, TPE artisans, commerces. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Vizille (38), commune de la vallée de la Romanche en Isère, est historiquement le berceau de la Révolution française (Assemblée des États du Dauphiné, 21 juillet 1788, au château de Vizille). Elle abrite le Musée de la Révolution française. Route Napoléon. Tissu PME industrielles, tourisme patrimoine, TPE artisans, commerces. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Vizille (38), commune de la vallée de la Romanche en Isère, est historiquement le berceau de la Révolution française (Assemblée des États du Dauphiné, 21 juillet 1788, au château de Vizille). Elle abrite le Musée de la Révolution française. Route Napoléon. Tissu PME industrielles, tourisme patrimoine, TPE artisans, commerces. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Vizille (38), commune de la vallée de la Romanche en Isère, est historiquement le berceau de la Révolution française (Assemblée des États du Dauphiné, 21 juillet 1788, au château de Vizille). Elle abrite le Musée de la Révolution française. Route Napoléon. Tissu PME industrielles, tourisme patrimoine, TPE artisans, commerces. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vizille (38). Nous accompagnons tous types d'activités : acteurs du tourisme patrimoine (Musée Révolution française, château de Vizille), PME industrielles vallée Romanche, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises sud-grenobloises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vizille (38). Nous accompagnons tous types d'activités : acteurs du tourisme patrimoine (Musée Révolution française, château de Vizille), PME industrielles vallée Romanche, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises sud-grenobloises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vizille (38). Nous accompagnons tous types d'activités : acteurs du tourisme patrimoine (Musée Révolution française, château de Vizille), PME industrielles vallée Romanche, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises sud-grenobloises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vizille (38). Nous accompagnons tous types d'activités : acteurs du tourisme patrimoine (Musée Révolution française, château de Vizille), PME industrielles vallée Romanche, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises sud-grenobloises.",
   seoHook: "tourisme patrimoine & industrielles vallée",
   ecosystemFr:
     "Vizille a une position historique exceptionnelle : berceau de la Révolution française avec la tenue de l'Assemblée des États du Dauphiné le 21 juillet 1788 au château de Vizille (acte fondateur). Aujourd'hui, le château abrite le Musée de la Révolution française. La commune est traversée par la route Napoléon. Tissu PME industrielles vallée de la Romanche, tourisme patrimoine, TPE artisans BTP, commerces.",
@@ -48,8 +48,8 @@ export const VIZILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vizille et sud grenoblois ?",
-      a: "Oui, Axion-IA intervient à Vizille et toute la vallée de la Romanche jusqu'au Bourg-d'Oisans (Le Péage-de-Vizille, Saint-Pierre-de-Mésage, Jarrie). Couverture également accès Alpe d'Huez et Oisans touristique.",
+      q: "Axion-IA.com intervient-il à Vizille et sud grenoblois ?",
+      a: "Oui, Axion-IA.com intervient à Vizille et toute la vallée de la Romanche jusqu'au Bourg-d'Oisans (Le Péage-de-Vizille, Saint-Pierre-de-Mésage, Jarrie). Couverture également accès Alpe d'Huez et Oisans touristique.",
     },
     {
       q: "Travaillez-vous avec les acteurs touristiques patrimoine (château, Musée Révolution) ?",

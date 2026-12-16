@@ -60,7 +60,7 @@ export function ficheDepuisWilliams({
       src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
       largeur: 2048,
       hauteur: 2048,
-      alt: `Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA`,
+      alt: `Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA.com`,
       consentementLe: "2026-08-19",
     },
     metiers: WILLIAMS_SERVICES.items.map((s) => ({ id: s.id, nom: s.nom })),

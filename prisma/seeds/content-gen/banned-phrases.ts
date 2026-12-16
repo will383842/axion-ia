@@ -105,11 +105,6 @@ const BANNED_PHRASES: ReadonlyArray<SeedBannedPhrase> = [
     severity: "block",
   },
   {
-    pattern: "générée par IA",
-    reason: "Mention interdite (S4 §4.1)",
-    severity: "block",
-  },
-  {
     pattern: "aucun gain garanti",
     reason: "Contredit la garantie de la Journée IA (S4 §4.1)",
     severity: "block",
@@ -223,6 +218,8 @@ const RETIRED_PATTERNS: ReadonlyArray<string> = [
   "formation",
   "formateur",
   "former",
+  // Retiré du corpus : la règle `mention-ia` du contrôle doctrinal couvre déjà cette mention.
+  "générée par IA",
 ];
 
 export async function seedBannedPhrases(prisma: PrismaClient): Promise<number> {

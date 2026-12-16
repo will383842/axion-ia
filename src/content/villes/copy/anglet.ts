@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ANGLET_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Anglet, station balnéaire de la Côte basque entre Bayonne et Biarritz. Tourisme, surf et glisse, hôtellerie, commerce, BTP et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Anglet, station balnéaire de la Côte basque entre Bayonne et Biarritz. Tourisme, surf et glisse, hôtellerie, commerce, BTP et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Anglet, station balnéaire de la Côte basque entre Bayonne et Biarritz. Tourisme, surf et glisse, hôtellerie, commerce, BTP et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Anglet, station balnéaire de la Côte basque entre Bayonne et Biarritz. Tourisme, surf et glisse, hôtellerie, commerce, BTP et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anglet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme et la glisse de la Côte basque (hôtellerie, surf, loisirs), le commerce, le BTP et les services aux entreprises du BAB. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anglet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme et la glisse de la Côte basque (hôtellerie, surf, loisirs), le commerce, le BTP et les services aux entreprises du BAB. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anglet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme et la glisse de la Côte basque (hôtellerie, surf, loisirs), le commerce, le BTP et les services aux entreprises du BAB. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anglet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme et la glisse de la Côte basque (hôtellerie, surf, loisirs), le commerce, le BTP et les services aux entreprises du BAB. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   seoHook: "surf & tourisme Côte basque",
   ecosystemFr:
     "Anglet, au coeur de l'agglomération Bayonne-Anglet-Biarritz (BAB) sur la Côte basque, conjugue tourisme balnéaire, culture surf et glisse, plages atlantiques et économie résidentielle. Son tissu de TPE et PME couvre l'hôtellerie, la restauration, le commerce, le BTP, les loisirs nautiques et les services, dynamisé par la proximité de la technopole Izarbel et de l'Université de Pau et des Pays de l'Adour.",
@@ -53,7 +53,7 @@ export const ANGLET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Anglet présente une signature économique introuvable ailleurs : sur la même commune cohabitent le site aéronautique Dassault Aviation (8 avenue Marcel Dassault, ~900 collaborateurs, fuselages de Falcon et de Rafale, pièces composites) et la capitale européenne de l'industrie de la glisse, fédérée depuis 1999 par le cluster EuroSIMA né à Anglet — Quiksilver, Rip Curl, Billabong et ~200 entreprises de surfwear et de boardsports. Axion-IA conçoit à Anglet des sites web et plateformes SaaS augmentés par l'IA pour ce tissu double — sous-traitance aéronautique et composites d'un côté, e-commerce glisse et marques outdoor de l'autre — sans oublier les 872 entreprises de la P.A. Maignon, le Groupe hospitalier de la Côte Basque et les éditeurs logiciels de la technopole Izarbel voisine.",
+        hero: "Anglet présente une signature économique introuvable ailleurs : sur la même commune cohabitent le site aéronautique Dassault Aviation (8 avenue Marcel Dassault, ~900 collaborateurs, fuselages de Falcon et de Rafale, pièces composites) et la capitale européenne de l'industrie de la glisse, fédérée depuis 1999 par le cluster EuroSIMA né à Anglet — Quiksilver, Rip Curl, Billabong et ~200 entreprises de surfwear et de boardsports. Axion-IA.com conçoit à Anglet des sites web et plateformes SaaS augmentés par l'IA pour ce tissu double — sous-traitance aéronautique et composites d'un côté, e-commerce glisse et marques outdoor de l'autre — sans oublier les 872 entreprises de la P.A. Maignon, le Groupe hospitalier de la Côte Basque et les éditeurs logiciels de la technopole Izarbel voisine.",
         whyHere: [
           "Industrie de la glisse mondiale ancrée à Anglet : le cluster EuroSIMA (créé ici en 1999, ~200 entreprises, ~4 000 à 5 000 emplois) et le BAIA Park dédié aux boardsports concentrent des marques surfwear export — Quiksilver, Rip Curl, Billabong. Nous construisons leurs e-shops multilingues, configurateurs de planches, plateformes B2B revendeurs et moteurs de recommandation IA pour catalogues saisonniers.",
           "Sous-traitance aéronautique de précision autour du site Dassault Aviation d'Anglet (fuselages Falcon et Rafale, composites) : nous outillons les PME de la supply chain aéro et composites avec des portails de suivi de production, des recherches sémantiques sur cahiers des charges et plans, et des assistants de qualification d'appels d'offres — code custom, hébergement UE, RGPD.",
@@ -84,7 +84,7 @@ export const ANGLET_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests d'acceptation dans vos locaux angloys, mise en production sur hébergement UE conforme RGPD, formation de vos équipes et remise de la documentation. Vous gardez la main : code et accès vous appartiennent, aucun verrou Axion-IA.",
+              "Tests d'acceptation dans vos locaux angloys, mise en production sur hébergement UE conforme RGPD, formation de vos équipes et remise de la documentation. Vous gardez la main : code et accès vous appartiennent, aucun verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const ANGLET_COPY: VilleCopy = {
           },
           {
             q: "Sur quel CMS ou quelle techno développez-vous, et où sont hébergées les données ?",
-            a: "Nous travaillons en e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) comme en développement sur mesure, selon votre besoin réel — pas de techno imposée. L'IA est intégrée par-dessus (recherche sémantique, chatbot RAG, recommandation). L'hébergement est en Union européenne, conforme RGPD, et le code comme les accès vous appartiennent : aucune dépendance Axion-IA.",
+            a: "Nous travaillons en e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) comme en développement sur mesure, selon votre besoin réel — pas de techno imposée. L'IA est intégrée par-dessus (recherche sémantique, chatbot RAG, recommandation). L'hébergement est en Union européenne, conforme RGPD, et le code comme les accès vous appartiennent : aucune dépendance Axion-IA.com.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, avec un périmètre fonctionnel écrit avant signature — aucune dérive cachée. Conception UX/UI et développement mobile-first, e-commerce multi-CMS ou plateforme sur mesure, briques IA intégrées (recherche sémantique, chatbot RAG multilingue, recommandation). Hébergement en Union européenne par défaut, conformité RGPD et AI Act, confidentialité industrielle cadrée pour les acteurs de la supply chain aéronautique d'Anglet. Vous restez propriétaire du code, des données et des accès : aucun verrou éditeur, aucune dépendance technique à Axion-IA, reprise possible par vos équipes ou tout intégrateur du Pays basque.",
+          "Devis remis à partir de 24 à 48 h selon la complexité, avec un périmètre fonctionnel écrit avant signature — aucune dérive cachée. Conception UX/UI et développement mobile-first, e-commerce multi-CMS ou plateforme sur mesure, briques IA intégrées (recherche sémantique, chatbot RAG multilingue, recommandation). Hébergement en Union européenne par défaut, conformité RGPD et AI Act, confidentialité industrielle cadrée pour les acteurs de la supply chain aéronautique d'Anglet. Vous restez propriétaire du code, des données et des accès : aucun verrou éditeur, aucune dépendance technique à Axion-IA.com, reprise possible par vos équipes ou tout intégrateur du Pays basque.",
       },
       en: {
-        hero: "Anglet has an economic signature found nowhere else: within the same town coexist the Dassault Aviation aerospace site (8 avenue Marcel Dassault, ~900 staff, fuselages for Falcon and Rafale aircraft, composite parts) and the European capital of the boardsports industry, federated since 1999 by the EuroSIMA cluster born in Anglet — Quiksilver, Rip Curl, Billabong and ~200 surfwear and boardsports companies. In Anglet, Axion-IA builds AI-augmented websites and SaaS platforms for this dual fabric — aerospace and composites subcontracting on one side, boardsports e-commerce and outdoor brands on the other — alongside the 872 companies of the P.A. Maignon estate, the Groupe hospitalier de la Côte Basque and the software publishers of the neighbouring Izarbel technopole.",
+        hero: "Anglet has an economic signature found nowhere else: within the same town coexist the Dassault Aviation aerospace site (8 avenue Marcel Dassault, ~900 staff, fuselages for Falcon and Rafale aircraft, composite parts) and the European capital of the boardsports industry, federated since 1999 by the EuroSIMA cluster born in Anglet — Quiksilver, Rip Curl, Billabong and ~200 surfwear and boardsports companies. In Anglet, Axion-IA.com builds AI-augmented websites and SaaS platforms for this dual fabric — aerospace and composites subcontracting on one side, boardsports e-commerce and outdoor brands on the other — alongside the 872 companies of the P.A. Maignon estate, the Groupe hospitalier de la Côte Basque and the software publishers of the neighbouring Izarbel technopole.",
         whyHere: [
           "A world boardsports industry anchored in Anglet: the EuroSIMA cluster (created here in 1999, ~200 companies, ~4,000 to 5,000 jobs) and the BAIA Park dedicated to boardsports concentrate export surfwear brands — Quiksilver, Rip Curl, Billabong. We build their multilingual e-shops, board configurators, B2B reseller platforms and AI recommendation engines for seasonal catalogues.",
           "Precision aerospace subcontracting around the Dassault Aviation Anglet site (Falcon and Rafale fuselages, composites): we equip the aero and composites supply-chain SMEs with production-tracking portals, semantic search over specifications and drawings, and tender-qualification assistants — custom code, EU hosting, GDPR.",
@@ -170,7 +170,7 @@ export const ANGLET_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Acceptance testing at your Anglet premises, go-live on GDPR-compliant EU hosting, team training and documentation handover. You stay in control: the code and accesses are yours, no Axion-IA lock-in.",
+              "Acceptance testing at your Anglet premises, go-live on GDPR-compliant EU hosting, team training and documentation handover. You stay in control: the code and accesses are yours, no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -218,19 +218,19 @@ export const ANGLET_COPY: VilleCopy = {
           },
           {
             q: "Which CMS or technology do you develop on, and where is the data hosted?",
-            a: "We work in multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) as well as custom development, depending on your real need — no imposed technology. AI is integrated on top (semantic search, RAG chatbot, recommendation). Hosting is in the European Union, GDPR-compliant, and the code and accesses are yours: no Axion-IA dependency.",
+            a: "We work in multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) as well as custom development, depending on your real need — no imposed technology. AI is integrated on top (semantic search, RAG chatbot, recommendation). Hosting is in the European Union, GDPR-compliant, and the code and accesses are yours: no Axion-IA.com dependency.",
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity, with a written functional scope before signature — no hidden drift. UX/UI design and mobile-first development, multi-CMS e-commerce or tailor-made platform, integrated AI components (semantic search, multilingual RAG chatbot, recommendation). EU hosting by default, GDPR and AI Act compliance, industrial confidentiality framed for the players of Anglet's aerospace supply chain. You remain the owner of the code, data and accesses: no vendor lock-in, no technical dependency on Axion-IA, with handover possible to your teams or any Basque Country integrator.",
+          "Quote delivered from 24 to 48 hours depending on complexity, with a written functional scope before signature — no hidden drift. UX/UI design and mobile-first development, multi-CMS e-commerce or tailor-made platform, integrated AI components (semantic search, multilingual RAG chatbot, recommendation). EU hosting by default, GDPR and AI Act compliance, industrial confidentiality framed for the players of Anglet's aerospace supply chain. You remain the owner of the code, data and accesses: no vendor lock-in, no technical dependency on Axion-IA.com, with handover possible to your teams or any Basque Country integrator.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Anglet et sur la Côte basque ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Anglet et de l'agglomération Bayonne-Anglet-Biarritz. Nous nous déplaçons sur site et travaillons aussi en visio. Tarifs publics.",
+      q: "Axion-IA.com intervient-il à Anglet et sur la Côte basque ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Anglet et de l'agglomération Bayonne-Anglet-Biarritz. Nous nous déplaçons sur site et travaillons aussi en visio. Tarifs publics.",
     },
     {
       q: "Quels gains IA pour un hôtel ou une école de surf angloye ?",

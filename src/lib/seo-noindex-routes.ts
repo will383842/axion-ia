@@ -116,6 +116,9 @@ export function isNoindexStubRoute(
     const region = rest[0];
     const ville = rest[1];
     if (!region) return false;
+    // G5 (13/12/2026) : la page d'un département est TOUJOURS indexable, quelle que soit sa région
+    // (décision de Will) : `/implantations/<région>/departement/<code>`.
+    if ((ville === "departement" || ville === "department") && rest.length === 3) return false;
     // Région non indexable → noindex
     if (!INDEXABLE_REGION_SLUGS.has(region)) return true;
     // Région indexable mais ville présente → check ville

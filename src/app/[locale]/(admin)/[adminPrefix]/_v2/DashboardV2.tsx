@@ -10,6 +10,7 @@
 // `scripts/check-anti-hex.sh` y verrait une couleur hex codée en dur.
 
 import Link from "next/link";
+import { BoutonDeconnexion } from "./BoutonDeconnexion";
 import {
   Server,
   Bell,
@@ -200,11 +201,7 @@ export function DashboardV2({
                 Faire un devis
               </Link>
             ) : null}
-            <form action={logoutAction}>
-              <button type="submit" className="admin-button-ghost">
-                Déconnexion
-              </button>
-            </form>
+            <BoutonDeconnexion logoutAction={logoutAction} />
           </>
         }
       />

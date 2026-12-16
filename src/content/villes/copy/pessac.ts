@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const PESSAC_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Pessac, commune de 67 339 habitants (2023) au sud-ouest de Bordeaux, au sein de Bordeaux Métropole. La ville abrite une part majeure du domaine universitaire régional — Université Bordeaux Montaigne, Université de Bordeaux (droit, économie), Institut Polytechnique de Bordeaux et Sciences Po Bordeaux — ainsi qu'un tissu de PME tertiaires, viticoles (AOC Pessac-Léognan) et de santé (CHU). Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
+    "Axion-IA.com accompagne les TPE et PME de Pessac, commune de 67 339 habitants (2023) au sud-ouest de Bordeaux, au sein de Bordeaux Métropole. La ville abrite une part majeure du domaine universitaire régional — Université Bordeaux Montaigne, Université de Bordeaux (droit, économie), Institut Polytechnique de Bordeaux et Sciences Po Bordeaux — ainsi qu'un tissu de PME tertiaires, viticoles (AOC Pessac-Léognan) et de santé (CHU). Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Pessac, commune de 67 339 habitants (2023) au sud-ouest de Bordeaux, au sein de Bordeaux Métropole. La ville abrite une part majeure du domaine universitaire régional — Université Bordeaux Montaigne, Université de Bordeaux (droit, économie), Institut Polytechnique de Bordeaux et Sciences Po Bordeaux — ainsi qu'un tissu de PME tertiaires, viticoles (AOC Pessac-Léognan) et de santé (CHU). Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
+    "Axion-IA.com accompagne les TPE et PME de Pessac, commune de 67 339 habitants (2023) au sud-ouest de Bordeaux, au sein de Bordeaux Métropole. La ville abrite une part majeure du domaine universitaire régional — Université Bordeaux Montaigne, Université de Bordeaux (droit, économie), Institut Polytechnique de Bordeaux et Sciences Po Bordeaux — ainsi qu'un tissu de PME tertiaires, viticoles (AOC Pessac-Léognan) et de santé (CHU). Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
   directAnswerFr:
-    "Axion-IA intervient à Pessac auprès des TPE et PME de Bordeaux Métropole, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA.com intervient à Pessac auprès des TPE et PME de Bordeaux Métropole, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
-    "Axion-IA intervient à Pessac auprès des TPE et PME de Bordeaux Métropole, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA.com intervient à Pessac auprès des TPE et PME de Bordeaux Métropole, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
   seoHook: "TPE & PME · Bordeaux Métropole · IA opérationnelle code custom",
   ecosystemFr:
     "Pessac concentre un écosystème universitaire et tertiaire dense, structuré autour du domaine universitaire de Bordeaux Montaigne, Bordeaux (droit, économie), Bordeaux INP et Sciences Po Bordeaux. La ville est entourée par Bordeaux, Mérignac, Talence, Gradignan, Canéjan, Cestas et Saint-Jean-d'Illac au sein de Bordeaux Métropole. Le bassin combine PME de services aux entreprises, recherche, viticulture AOC Pessac-Léognan, santé (CHU) et patrimoine UNESCO (Cité Frugès, Le Corbusier).",
@@ -40,8 +40,8 @@ export const PESSAC_COPY: VilleCopy = {
       en: "Nos interventions à Pessac (à partir de {{price:intervention-4h|flat}}) automatisent les flux récurrents : extraction de données depuis emails ou PDF, génération de devis, suivi qualité ou agents internes branchés sur les outils existants (CRM, ERP, ATS).",
     },
     implementation: {
-      fr: "Sur les projets d'implémentation à Pessac, Axion-IA code en TypeScript, Python ou Node.js et raccorde les briques IA aux back-offices universitaires, viticoles, médicaux ou tertiaires des PME locales, sans verrouillage par une plateforme tierce.",
-      en: "Sur les projets d'implémentation à Pessac, Axion-IA code en TypeScript, Python ou Node.js et raccorde les briques IA aux back-offices universitaires, viticoles, médicaux ou tertiaires des PME locales, sans verrouillage par une plateforme tierce.",
+      fr: "Sur les projets d'implémentation à Pessac, Axion-IA.com code en TypeScript, Python ou Node.js et raccorde les briques IA aux back-offices universitaires, viticoles, médicaux ou tertiaires des PME locales, sans verrouillage par une plateforme tierce.",
+      en: "Sur les projets d'implémentation à Pessac, Axion-IA.com code en TypeScript, Python ou Node.js et raccorde les briques IA aux back-offices universitaires, viticoles, médicaux ou tertiaires des PME locales, sans verrouillage par une plateforme tierce.",
     },
     unAUn: {
       fr: "L'accompagnement un-à-un à Pessac (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de TPE et PME, responsables de laboratoires de recherche ou propriétaires de domaines viticoles qui veulent arbitrer leurs usages IA sans déléguer la décision.",
@@ -51,7 +51,7 @@ export const PESSAC_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA à Pessac, 3e pôle économique de Bordeaux Métropole, où le tissu n'est pas un centre-ville commerçant mais une grappe de parcs technologiques spécialisés : la zone de Grand Bersol (~19 000 emplois) avec Thales Systèmes Aéroportés et Serma Technologies, la Cité de la Photonique et le parc Ampéris pilotés par la SEML Route des Lasers, le Bioparc biotech-santé, et les parcs Europarc (AXA, Atos) et Canteranne (Renault, Monnaie de Paris). Pour ces acteurs de la défense aéroportée, de l'optique-laser, de la biotech et du tertiaire, nous développons en code custom — portails métier, plateformes RAG, e-commerce multi-CMS, agents conversationnels — hébergés en UE, sans verrou éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Pessac, 3e pôle économique de Bordeaux Métropole, où le tissu n'est pas un centre-ville commerçant mais une grappe de parcs technologiques spécialisés : la zone de Grand Bersol (~19 000 emplois) avec Thales Systèmes Aéroportés et Serma Technologies, la Cité de la Photonique et le parc Ampéris pilotés par la SEML Route des Lasers, le Bioparc biotech-santé, et les parcs Europarc (AXA, Atos) et Canteranne (Renault, Monnaie de Paris). Pour ces acteurs de la défense aéroportée, de l'optique-laser, de la biotech et du tertiaire, nous développons en code custom — portails métier, plateformes RAG, e-commerce multi-CMS, agents conversationnels — hébergés en UE, sans verrou éditeur.",
         whyHere: [
           "Pessac concentre une filière optique-laser et photonique unique en France autour de la Cité de la Photonique, du parc Ampéris (ancien site Thales) et de l'écosystème ALPHANOV / ALPHA-RLH / CEA Tech : pour ces deep-techs, nous construisons des plateformes SaaS IA-native (search sémantique sur publications scientifiques, RAG sur documentation technique laser) en code custom.",
           "La zone de Grand Bersol héberge Thales Systèmes Aéroportés et Serma Technologies (électronique, cybersécurité) : nous y développons des portails et back-offices augmentés IA avec une exigence de souveraineté des données, hébergement UE et zéro dépendance à une plateforme tierce — adapté aux contraintes des secteurs défense et électronique.",
@@ -82,7 +82,7 @@ export const PESSAC_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests d'acceptation dans vos locaux pessacais, mise en production, formation de vos équipes et remise de la documentation runbook. Vous gardez la main complète sur le code, sans dépendance Axion-IA.",
+              "Tests d'acceptation dans vos locaux pessacais, mise en production, formation de vos équipes et remise de la documentation runbook. Vous gardez la main complète sur le code, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -108,7 +108,7 @@ export const PESSAC_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme plateforme multi-sites",
             detail:
-              "Pour les grands comptes et sièges de Pessac — Thales Systèmes Aéroportés, Capgemini, CHU de Bordeaux, établissements universitaires : programme plateforme multi-sites, souveraineté des données, équipe Axion-IA dédiée.",
+              "Pour les grands comptes et sièges de Pessac — Thales Systèmes Aéroportés, Capgemini, CHU de Bordeaux, établissements universitaires : programme plateforme multi-sites, souveraineté des données, équipe Axion-IA.com dédiée.",
           },
         ],
         faq: [
@@ -134,10 +134,10 @@ export const PESSAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis détaillé à partir de 24 à 48 h selon la complexité, sans forfait caché. Développement en code custom (TypeScript, Python, Node.js) avec UX/UI, version mobile et e-commerce multi-CMS ; briques IA hébergées en UE, conformes RGPD, données traitées sur votre infrastructure. Aucun verrou éditeur ni dépendance Axion-IA : code, modèles et documentation runbook restent intégralement chez vous, repris en interne ou par tout intégrateur de la French Tech Bordeaux. Adapté aux contraintes de souveraineté des acteurs défense, électronique et santé de Pessac.",
+          "Devis détaillé à partir de 24 à 48 h selon la complexité, sans forfait caché. Développement en code custom (TypeScript, Python, Node.js) avec UX/UI, version mobile et e-commerce multi-CMS ; briques IA hébergées en UE, conformes RGPD, données traitées sur votre infrastructure. Aucun verrou éditeur ni dépendance Axion-IA.com : code, modèles et documentation runbook restent intégralement chez vous, repris en interne ou par tout intégrateur de la French Tech Bordeaux. Adapté aux contraintes de souveraineté des acteurs défense, électronique et santé de Pessac.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms in Pessac, the third economic hub of Bordeaux Métropole, where the fabric is not a retail downtown but a cluster of specialized technology parks: the Grand Bersol zone (~19,000 jobs) with Thales Systèmes Aéroportés and Serma Technologies, the Cité de la Photonique and the Ampéris park run by SEML Route des Lasers, the biotech-health Bioparc, and the Europarc (AXA, Atos) and Canteranne (Renault, Monnaie de Paris) parks. For these players in airborne defense, optics-laser, biotech and tertiary services, we develop in custom code — business portals, RAG platforms, multi-CMS e-commerce, conversational agents — hosted in the EU, with no vendor lock-in.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms in Pessac, the third economic hub of Bordeaux Métropole, where the fabric is not a retail downtown but a cluster of specialized technology parks: the Grand Bersol zone (~19,000 jobs) with Thales Systèmes Aéroportés and Serma Technologies, the Cité de la Photonique and the Ampéris park run by SEML Route des Lasers, the biotech-health Bioparc, and the Europarc (AXA, Atos) and Canteranne (Renault, Monnaie de Paris) parks. For these players in airborne defense, optics-laser, biotech and tertiary services, we develop in custom code — business portals, RAG platforms, multi-CMS e-commerce, conversational agents — hosted in the EU, with no vendor lock-in.",
         whyHere: [
           "Pessac concentrates an optics-laser and photonics sector unique in France around the Cité de la Photonique, the Ampéris park (former Thales site) and the ALPHANOV / ALPHA-RLH / CEA Tech ecosystem: for these deep-techs, we build AI-native SaaS platforms (semantic search over scientific publications, RAG over laser technical documentation) in custom code.",
           "The Grand Bersol zone hosts Thales Systèmes Aéroportés and Serma Technologies (electronics, cybersecurity): we develop AI-augmented portals and back-offices there with a data sovereignty requirement, EU hosting and zero dependency on any third-party platform — suited to the constraints of the defense and electronics sectors.",
@@ -168,7 +168,7 @@ export const PESSAC_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "User acceptance tests at your Pessac premises, production deployment, training of your teams and runbook documentation handover. You retain full control of the code, with no Axion-IA dependency.",
+              "User acceptance tests at your Pessac premises, production deployment, training of your teams and runbook documentation handover. You retain full control of the code, with no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -194,7 +194,7 @@ export const PESSAC_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Multi-site platform program",
             detail:
-              "For large accounts and headquarters in Pessac — Thales Systèmes Aéroportés, Capgemini, Bordeaux CHU, university institutions: multi-site platform program, data sovereignty, dedicated Axion-IA team.",
+              "For large accounts and headquarters in Pessac — Thales Systèmes Aéroportés, Capgemini, Bordeaux CHU, university institutions: multi-site platform program, data sovereignty, dedicated Axion-IA.com team.",
           },
         ],
         faq: [
@@ -220,18 +220,18 @@ export const PESSAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Detailed quote from 24 to 48 hours depending on complexity, with no hidden package. Development in custom code (TypeScript, Python, Node.js) with UX/UI, mobile version and multi-CMS e-commerce; AI building blocks hosted in the EU, GDPR-compliant, data processed on your infrastructure. No vendor lock-in or Axion-IA dependency: code, models and runbook documentation stay entirely with you, taken over in-house or by any French Tech Bordeaux integrator. Suited to the sovereignty constraints of Pessac's defense, electronics and health players.",
+          "Detailed quote from 24 to 48 hours depending on complexity, with no hidden package. Development in custom code (TypeScript, Python, Node.js) with UX/UI, mobile version and multi-CMS e-commerce; AI building blocks hosted in the EU, GDPR-compliant, data processed on your infrastructure. No vendor lock-in or Axion-IA.com dependency: code, models and runbook documentation stay entirely with you, taken over in-house or by any French Tech Bordeaux integrator. Suited to the sovereignty constraints of Pessac's defense, electronics and health players.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Pessac ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Pessac ?",
       a: "Nos tarifs publics s'appliquent à Pessac comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Devis envoyé sous 48 h, pas de forfait caché.",
     },
     {
-      q: "Sous quel délai un consultant Axion-IA peut-il se déplacer à Pessac ?",
+      q: "Sous quel délai un consultant Axion-IA.com peut-il se déplacer à Pessac ?",
       a: "Notre délai standard d'intervention sur site est de 5 jours ouvrés après validation du devis.",
     },
     {
@@ -239,7 +239,7 @@ export const PESSAC_COPY: VilleCopy = {
       a: "Oui. Nous intervenons à Bordeaux, Mérignac, Talence, Gradignan, Canéjan, Cestas et Saint-Jean-d'Illac au sein de Bordeaux Métropole.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD à Pessac ?",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Pessac ?",
       a: "Nous codons des solutions hébergées en UE, sans envoi de données personnelles vers des APIs hors-UE non conformes, et documentons chaque traitement (registre, base légale, durée de conservation) pour vos délégués à la protection des données.",
     },
     {

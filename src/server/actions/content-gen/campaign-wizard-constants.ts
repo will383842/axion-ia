@@ -9,6 +9,8 @@
  * Réutilisable côté client (CampaignWizardV2.tsx) ET côté tests vitest.
  */
 
+import { isCampaignExcludedContentType } from "@/server/content-gen/generators/registered-types";
+
 export const WIZARD_CONTENT_TYPES = [
   // Section 1 — Core (2)
   // NB : `landing_ville` (page hub ville) est VOLONTAIREMENT hors wizard — généré
@@ -170,3 +172,13 @@ export const WIZARD_SECTIONS = [
     types: ["pain_point_solution", "case_study_local", "calculator_roi", "glossary_term"] as const,
   },
 ] as const;
+
+/**
+ * Sections proposées par l'assistant de CAMPAGNE : `blog_from_rss` en est retiré
+ * (il exige un article RSS précis que l'orchestrateur ne fournit pas ; il reste
+ * produit par le flux RSS dédié). `WIZARD_SECTIONS` reste la liste complète.
+ */
+export const WIZARD_SECTIONS_CAMPAGNE = WIZARD_SECTIONS.map((section) => ({
+  ...section,
+  types: section.types.filter((t) => !isCampaignExcludedContentType(t)),
+}));

@@ -28,7 +28,7 @@ import {
   TEAM_STATUSES,
   estCategorieEquipe,
   estStatutEquipe,
-  evaluerIndexabilite,
+  evaluerCompletude,
 } from "@/lib/equipe/donnees";
 
 export const dynamic = "force-dynamic";
@@ -51,6 +51,7 @@ const LIBELLE_STATUT: Record<string, string> = {
   brouillon: "Brouillon",
   a_valider: "À valider",
   en_apercu: "Aperçu chez la personne",
+  en_preparation: "Préparée par les agents",
   publie: "Publié",
   retire: "Retiré",
 };
@@ -174,7 +175,7 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
           </thead>
           <tbody>
             {membres.map((m) => {
-              const idx = evaluerIndexabilite({
+              const idx = evaluerCompletude({
                 ...m,
                 photoConsentAt: m.photoConsentAt,
               });
@@ -196,8 +197,8 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
                   </td>
                   <td>
                     <span title={idx.manque.join(" ; ")}>
-                      <AdminBadge tone={idx.indexable ? "success" : "warning"}>
-                        {idx.indexable ? "Indexable" : "noindex"}
+                      <AdminBadge tone={idx.complete ? "success" : "warning"}>
+                        {idx.complete ? "Complète" : "À compléter"}
                       </AdminBadge>
                     </span>
                   </td>

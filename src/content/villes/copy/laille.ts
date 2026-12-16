@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LAILLE_COPY: VilleCopy = {
   pitchFr:
-    "Laillé (35), commune résidentielle et rurale au sud de Rennes en Ille-et-Vilaine, s'appuie sur un tissu économique de TPE artisanales, commerces de proximité, exploitations agricoles, PME de services et professions libérales du bassin rennais. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Laillé (35), commune résidentielle et rurale au sud de Rennes en Ille-et-Vilaine, s'appuie sur un tissu économique de TPE artisanales, commerces de proximité, exploitations agricoles, PME de services et professions libérales du bassin rennais. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Laillé (35), commune résidentielle et rurale au sud de Rennes en Ille-et-Vilaine, s'appuie sur un tissu économique de TPE artisanales, commerces de proximité, exploitations agricoles, PME de services et professions libérales du bassin rennais. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Laillé (35), commune résidentielle et rurale au sud de Rennes en Ille-et-Vilaine, s'appuie sur un tissu économique de TPE artisanales, commerces de proximité, exploitations agricoles, PME de services et professions libérales du bassin rennais. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laillé (35). Nous accompagnons TPE et PME du sud rennais : artisans, commerçants, exploitants agricoles, professions libérales, prestataires de services et PME adossées au dynamisme de Rennes Métropole. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laillé (35). Nous accompagnons TPE et PME du sud rennais : artisans, commerçants, exploitants agricoles, professions libérales, prestataires de services et PME adossées au dynamisme de Rennes Métropole. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laillé (35). Nous accompagnons TPE et PME du sud rennais : artisans, commerçants, exploitants agricoles, professions libérales, prestataires de services et PME adossées au dynamisme de Rennes Métropole. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laillé (35). Nous accompagnons TPE et PME du sud rennais : artisans, commerçants, exploitants agricoles, professions libérales, prestataires de services et PME adossées au dynamisme de Rennes Métropole. Audit sur place sur mesure.",
   ecosystemFr:
     "Laillé est une commune résidentielle et rurale du sud de Rennes Métropole (Ille-et-Vilaine), attractive pour les familles avec un cadre de vie verdoyant. L'économie locale associe TPE artisanales, exploitations agricoles (maraîchage, élevage), commerces de proximité et PME de services tirant parti de la proximité rennaise.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LAILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Laillé et dans le sud rennais ?",
-      a: "Oui, Axion-IA intervient à Laillé et dans toute la couronne sud de Rennes Métropole (Bruz, Chartres-de-Bretagne, Pont-Péan, Orgères, Guichen).",
+      q: "Axion-IA.com intervient-il à Laillé et dans le sud rennais ?",
+      a: "Oui, Axion-IA.com intervient à Laillé et dans toute la couronne sud de Rennes Métropole (Bruz, Chartres-de-Bretagne, Pont-Péan, Orgères, Guichen).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Laillé  ?",

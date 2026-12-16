@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VENCE_COPY: VilleCopy = {
   pitchFr:
-    "Vence (06), cité d'art de l'arrière-pays niçois en Alpes-Maritimes, est célèbre pour la chapelle du Rosaire décorée par Matisse. Tissu TPE artisans d'art, PME tourisme/hôtellerie, commerçants, professions libérales et services. Axion-IA accompagne tout le tissu professionnel local du Pays vençois.",
+    "Vence (06), cité d'art de l'arrière-pays niçois en Alpes-Maritimes, est célèbre pour la chapelle du Rosaire décorée par Matisse. Tissu TPE artisans d'art, PME tourisme/hôtellerie, commerçants, professions libérales et services. Axion-IA.com accompagne tout le tissu professionnel local du Pays vençois.",
   pitchEn:
-    "Vence (06), cité d'art de l'arrière-pays niçois en Alpes-Maritimes, est célèbre pour la chapelle du Rosaire décorée par Matisse. Tissu TPE artisans d'art, PME tourisme/hôtellerie, commerçants, professions libérales et services. Axion-IA accompagne tout le tissu professionnel local du Pays vençois.",
+    "Vence (06), cité d'art de l'arrière-pays niçois en Alpes-Maritimes, est célèbre pour la chapelle du Rosaire décorée par Matisse. Tissu TPE artisans d'art, PME tourisme/hôtellerie, commerçants, professions libérales et services. Axion-IA.com accompagne tout le tissu professionnel local du Pays vençois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vence (06). Nous accompagnons tous types d'activités : TPE artisans d'art, PME tourisme et hôtellerie, galeries, commerçants, professions libérales, indépendants et services aux entreprises de l'arrière-pays niçois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vence (06). Nous accompagnons tous types d'activités : TPE artisans d'art, PME tourisme et hôtellerie, galeries, commerçants, professions libérales, indépendants et services aux entreprises de l'arrière-pays niçois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vence (06). Nous accompagnons tous types d'activités : TPE artisans d'art, PME tourisme et hôtellerie, galeries, commerçants, professions libérales, indépendants et services aux entreprises de l'arrière-pays niçois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vence (06). Nous accompagnons tous types d'activités : TPE artisans d'art, PME tourisme et hôtellerie, galeries, commerçants, professions libérales, indépendants et services aux entreprises de l'arrière-pays niçois.",
   seoHook: "art, galeries & tourisme culturel",
   ecosystemFr:
     "Vence est cité d'art de l'arrière-pays niçois (~19 900 hab), connue pour la chapelle du Rosaire de Matisse et ses nombreuses galeries d'art. Tourisme culturel et résidentiel (cadre de vie arrière-pays). TPE artisans d'art, PME hôtellerie/restauration, galeries et ateliers d'artistes, professions libérales, commerces de charme et services.",
@@ -48,8 +48,8 @@ export const VENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vence et dans l'arrière-pays niçois ?",
-      a: "Oui, Axion-IA intervient à Vence et dans tout l'arrière-pays niçois (Saint-Paul-de-Vence, Tourrettes-sur-Loup, La Gaude, Gattières). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vence et dans l'arrière-pays niçois ?",
+      a: "Oui, Axion-IA.com intervient à Vence et dans tout l'arrière-pays niçois (Saint-Paul-de-Vence, Tourrettes-sur-Loup, La Gaude, Gattières). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les galeries et artisans d'art ?",
@@ -61,7 +61,7 @@ export const VENCE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Vence  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans d'art, galeries et PME vençoises. Tarifs publics transparents, sans frais cachés.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans d'art, galeries et PME vençoises. Tarifs publics transparents, sans frais cachés.",
     },
     {
       q: "Comment se passe une mission à Vence ?",

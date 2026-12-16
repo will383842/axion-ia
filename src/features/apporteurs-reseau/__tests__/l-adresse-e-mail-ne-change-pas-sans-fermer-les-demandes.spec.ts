@@ -166,13 +166,32 @@ const ECRITURES_ATTENDUES: readonly EcritureCoordonnee[] = [
   { fichier: "src/features/apporteurs-reseau/donnees.ts", appel: "update", cles: ["telephone"] }, // enregistrerActivite (étape 2, avant signature)
   { fichier: "src/lib/rgpd-erase.ts", appel: "update", cles: ["telephone"] },
   { fichier: "src/lib/rgpd-erase.ts", appel: "update", cles: ["email", "emailHash", "telephone"] },
-  // Lot L8 (2026-12-04) : la console corrige l'e-mail et le téléphone. Le `update` d'adresse est dans la MÊME
-  // transaction que la fermeture des demandes d'IBAN ouvertes et la trace ; verrouillé par
-  // `corriger-les-coordonnees.spec.ts` (qui rougit si l'une de ces gardes disparaît).
+  // Lot L8 (2026-12-04) : la console corrige l'e-mail, le téléphone et l'adresse postale. Depuis le lot 4 du plan
+  // 2026-12-12, l'ADRESSE E-MAIL passe par `appliquerNouvelleAdresse` (entrée de `changement-email.ts`, plus bas) :
+  // il ne reste ici que le téléphone, dans la MÊME transaction que la fermeture des demandes d'IBAN et la trace ;
+  // verrouillé par `corriger-les-coordonnees.spec.ts` (qui rougit si l'une de ces gardes disparaît).
   {
     fichier: "src/features/apporteurs-reseau/correction-coordonnees.ts",
     appel: "update",
-    cles: ["email", "emailHash", "telephone"],
+    cles: ["telephone"],
+  },
+  // Changement d'adresse e-mail par l'apporteur (plan 2026-12-12, lot 2) : `appliquerNouvelleAdresse` est le SEUL
+  // nouvel écrivain. Il écrit `email` et `emailHash` conditionnés à l'ancienne empreinte (`count === 1`) et ferme, dans
+  // la MÊME transaction, les demandes d'IBAN ouvertes ; verrouillé par `changement-email.spec.ts`. Au lot 4, la
+  // console (L8) passera par lui et l'entrée de `correction-coordonnees.ts` ne gardera que le téléphone.
+  {
+    fichier: "src/features/apporteurs-reseau/changement-email.ts",
+    appel: "updateMany",
+    cles: ["email", "emailHash"],
+  },
+  // Correction de la PR 3592 (point 7) : le VERROU de ligne de la demande d'IBAN. `emailHash` n'y figure que dans le
+  // `where` (la demande se crée seulement si la fiche porte encore l'empreinte lue) ; le `data` ne touche que
+  // `versionLien` avec `increment: 0` (aucune valeur métier changée ; `majAt` avance, voir le commentaire du code). Verrouillé par le test « le verrou n'écrit rien »
+  // plus bas et par `changement-iban-coeur.spec.ts`.
+  {
+    fichier: "src/features/apporteurs-reseau/changement-iban.ts",
+    appel: "updateMany",
+    cles: ["emailHash"],
   },
 ];
 
@@ -200,7 +219,7 @@ describe("les coordonnées de la fiche (e-mail, téléphone) ne changent que par
     expect(lues.sql).toEqual([]);
   });
 
-  it("l'adresse (email, emailHash) n'est écrite que par les créations, l'effacement et la correction de la console (L8)", () => {
+  it("l'adresse (email, emailHash) n'est écrite que par les créations, l'effacement et `appliquerNouvelleAdresse` (changement d'adresse, y compris la correction de la console L8)", () => {
     const adresses = lues.ecritures.filter((e) =>
       e.cles.some((k) => k === "email" || k === "emailHash"),
     );
@@ -209,10 +228,31 @@ describe("les coordonnées de la fiche (e-mail, téléphone) ne changent que par
         (e.appel === "create" && /(donnees|verification)\.ts$/.test(e.fichier)) ||
         (e.appel === "updateMany" && e.fichier === "src/features/apporteurs-reseau/retrait.ts") ||
         (e.appel === "update" && e.fichier === "src/lib/rgpd-erase.ts") ||
-        (e.appel === "update" &&
-          e.fichier === "src/features/apporteurs-reseau/correction-coordonnees.ts");
+        (e.appel === "updateMany" &&
+          e.fichier === "src/features/apporteurs-reseau/changement-email.ts") ||
+        // Le verrou de la demande d'IBAN : `emailHash` dans le `where` seulement (test suivant).
+        (e.appel === "updateMany" &&
+          e.fichier === "src/features/apporteurs-reseau/changement-iban.ts" &&
+          e.cles.join("+") === "emailHash");
       expect(permis, cle(e)).toBe(true);
     }
+  });
+
+  it("le verrou de la demande d'IBAN ne change aucune valeur métier : `emailHash` dans le `where` (quel que soit le client, `tx` ou `prisma`), `data` = `versionLien` avec `increment: 0`", () => {
+    const texte = readFileSync(
+      path.join(RACINE, "src/features/apporteurs-reseau/changement-iban.ts"),
+      "utf8",
+    );
+    const appels = [
+      ...texte.matchAll(/\b\w+\.apporteurReseau\.updateMany\(\{([\s\S]*?)\}\);/g),
+    ].filter((a) => /emailHash/.test(a[1] ?? ""));
+    expect(appels).toHaveLength(1);
+    const corps = appels[0]![1]!;
+    expect(corps).toMatch(
+      /where:\s*\{\s*id:\s*e\.apporteurId,\s*emailHash:\s*fiche\.emailHash\s*\}/,
+    );
+    expect(corps).toMatch(/data:\s*\{\s*versionLien:\s*\{\s*increment:\s*0\s*\}\s*\}/);
+    expect(/data:[^]*\b(email|emailHash)\s*:/.test(corps.split("data:")[1] ?? "")).toBe(false);
   });
 
   it("contre-témoins : une écriture fictive fait rougir l'analyse", () => {

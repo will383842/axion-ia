@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THAON_LES_VOSGES_COPY: VilleCopy = {
   pitchFr:
-    "Thaon-les-Vosges (88), commune de l'agglomération d'Épinal, est marquée par son passé industriel textile (grande blanchisserie historique fermée). Tissu de TPE/PME industrie reconvertie, sous-traitance, commerce de proximité, artisanat BTP, agroalimentaire et services aux entreprises. Axion-IA collabore avec toutes les structures locales.",
+    "Thaon-les-Vosges (88), commune de l'agglomération d'Épinal, est marquée par son passé industriel textile (grande blanchisserie historique fermée). Tissu de TPE/PME industrie reconvertie, sous-traitance, commerce de proximité, artisanat BTP, agroalimentaire et services aux entreprises. Axion-IA.com collabore avec toutes les structures locales.",
   pitchEn:
-    "Thaon-les-Vosges (88), commune de l'agglomération d'Épinal, est marquée par son passé industriel textile (grande blanchisserie historique fermée). Tissu de TPE/PME industrie reconvertie, sous-traitance, commerce de proximité, artisanat BTP, agroalimentaire et services aux entreprises. Axion-IA collabore avec toutes les structures locales.",
+    "Thaon-les-Vosges (88), commune de l'agglomération d'Épinal, est marquée par son passé industriel textile (grande blanchisserie historique fermée). Tissu de TPE/PME industrie reconvertie, sous-traitance, commerce de proximité, artisanat BTP, agroalimentaire et services aux entreprises. Axion-IA.com collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thaon-les-Vosges (88). Nous accompagnons TPE et PME : industriels et sous-traitants, artisans BTP, commerçants, agroalimentaires et prestataires de services de l'agglomération d'Épinal. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thaon-les-Vosges (88). Nous accompagnons TPE et PME : industriels et sous-traitants, artisans BTP, commerçants, agroalimentaires et prestataires de services de l'agglomération d'Épinal. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thaon-les-Vosges (88). Nous accompagnons TPE et PME : industriels et sous-traitants, artisans BTP, commerçants, agroalimentaires et prestataires de services de l'agglomération d'Épinal. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thaon-les-Vosges (88). Nous accompagnons TPE et PME : industriels et sous-traitants, artisans BTP, commerçants, agroalimentaires et prestataires de services de l'agglomération d'Épinal. Audit sur place sur mesure.",
   seoHook: "TPE & PME Vosges",
   ecosystemFr:
     "Thaon-les-Vosges est une commune de l'agglomération d'Épinal située au bord de la Moselle. La cité ouvrière s'est construite autour de la Blanchisserie-Teinturerie de Thaon (BTT), grande industrie textile historique aujourd'hui fermée, dont les friches sont en reconversion. L'économie locale s'organise désormais autour de l'industrie reconvertie, la sous-traitance, l'agroalimentaire, le commerce de proximité, l'artisanat BTP et les services aux entreprises.",
@@ -48,8 +48,8 @@ export const THAON_LES_VOSGES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thaon-les-Vosges et dans les Vosges ?",
-      a: "Oui, Axion-IA intervient à Thaon-les-Vosges et sur toute l'agglomération d'Épinal (Épinal, Golbey, Chantraine, Dogneville).",
+      q: "Axion-IA.com intervient-il à Thaon-les-Vosges et dans les Vosges ?",
+      a: "Oui, Axion-IA.com intervient à Thaon-les-Vosges et sur toute l'agglomération d'Épinal (Épinal, Golbey, Chantraine, Dogneville).",
     },
     {
       q: "Combien coûte un audit IA à Thaon-les-Vosges  ?",

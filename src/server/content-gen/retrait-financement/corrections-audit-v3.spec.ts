@@ -187,7 +187,7 @@ describe("v3 point 3 — rejeu de la porte 2 sur TOUT le texte de remplacement d
 describe("v3 — phrase standard validée inchangée", () => {
   it("phrase et question exactes, non refusées", () => {
     expect(PHRASE_FR).toBe(
-      "Tarifs : sur devis, établi après un Diagnostic IA gratuit de 45 minutes.",
+      "Tarifs : sur devis, établi après un Diagnostic IA gratuit et sans engagement.",
     );
     expect(refuse(PHRASE_FR)).toBe(false);
     expect(refuse(QUESTION_FR)).toBe(false);

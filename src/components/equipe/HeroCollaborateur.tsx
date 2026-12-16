@@ -8,14 +8,18 @@ import { FOND_FRANCE_PATH } from "./fond-france";
 
 /** Siège d'Axion-IA.com (Grenoble) sur la carte du héros de la page du fondateur. */
 const SIEGE = projeter(45.1885, 5.7245);
-import { aUnContour, CarteDepartement } from "./CarteDepartement";
+import { aUnContour, villesDuDepartement } from "./CarteDepartement";
+import { CONTOURS_DEPARTEMENTS } from "./contours-departements";
+import { Link } from "@/i18n/navigation";
+import { avecMarque } from "./marque";
 import { anneesDeMetier } from "./RepereCollaborateur";
 import { nomDepartement } from "@/lib/equipe/departements";
+import { phraseAccroche } from "@/lib/equipe/promesse-reponse";
 
-/** « 27 novembre 2026 » : fuseau UTC, pour que la date affichée soit celle de la donnée. */
+/** « 27 novembre 2026 » : jour civil à Paris (une mise à jour à 00 h 30 heure de Paris est du jour même). */
 export function dateLisible(iso: string): string {
   return new Date(iso).toLocaleDateString("fr-FR", {
-    timeZone: "UTC",
+    timeZone: "Europe/Paris",
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -24,16 +28,28 @@ export function dateLisible(iso: string): string {
 
 /**
  * Héros de la fiche : l'UNIQUE H1 (le nom), puis la réponse auto-portante, sur fond foncé.
- * Sur mobile le texte passe avant la photo (la réponse est l'élément LCP, rapide) ;
- * le portrait a un conteneur carré réservé : CLS 0. Aucune animation sur H1 ni réponse.
+ * Sur mobile le portrait passe AVANT le texte (`.portrait{order:-1}`) : la photo est l'élément LCP, préchargée
+ * et prioritaire ; son arche a un ratio fixe (4:5 sous 600 px) réservé : CLS 0. Aucune animation sur H1 ni réponse.
  * Les preuves (pastilles) et les chiffres suivent le bandeau défilant : voir `PreuvesFiche`.
  */
 export function HeroCollaborateur({
   fiche,
   contenu,
+  filAriane = false,
+  contact,
+  hub,
+  promesse = false,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
+  /** Page de contact de la personne allumée : le bouton plein devient « Écrire à Prénom » (avec sa photo). */
+  contact?: { href: string; libelle: string };
+  /** Fil d'Ariane dans le héros (maquettes : « Accueil / Équipe / Prénom ») ; la route retire alors sa bande. */
+  filAriane?: boolean;
+  /** Hub du type, seulement s'il est indexable (N ≥ 2) : 4e niveau du fil d'Ariane + lien vers le hub. */
+  hub?: { href: string; libelle: string };
+  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; défaut : rien promis. */
+  promesse?: boolean;
 }) {
   // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
   // fiches gardent le rendu historique.
@@ -42,6 +58,10 @@ export function HeroCollaborateur({
   // Dirigeant principal : le nom de famille en terracotta italique (deux mots exactement).
   const mots = fiche.nom.split(" ");
   const nomEnDeuxTemps = fiche.estDirigeantPrincipal && mots.length >= 2;
+  // Page de Williams : pas de CSS_FICHE_V4_AJOUTS, l'arche reste pleine largeur (~358 px) sur téléphone.
+  const sizesHero = fiche.estDirigeantPrincipal
+    ? "(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px"
+    : "(min-width: 1180px) 360px, (min-width: 900px) 440px, (min-width: 600px) 360px, 240px";
   const premiers = mots.slice(0, -1).join(" ");
   const dernier = mots[mots.length - 1];
   const reste = v2 ? titre.slice(fiche.nom.length).replace(/^,?\s*/, "") : "";
@@ -53,6 +73,29 @@ export function HeroCollaborateur({
   return (
     <header data-fond="fonce" className="s vif hero overflow-x-clip">
       <div className="w">
+        {filAriane ? (
+          <nav className="ar" aria-label="Fil d'Ariane">
+            <ol>
+              <li>
+                <Link href="/">Accueil</Link>
+              </li>
+              <li>
+                <Link href="/equipe">Équipe</Link>
+              </li>
+              {hub ? (
+                <li>
+                  <Link href={hub.href as never}>{hub.libelle}</Link>
+                </li>
+              ) : null}
+              <li aria-current="page">{fiche.nom}</li>
+            </ol>
+          </nav>
+        ) : null}
+        {filAriane && hub ? (
+          <p className="lienhub" data-lien="hub-type">
+            <Link href={hub.href as never}>Voir les autres collaborateurs de l&apos;équipe</Link>
+          </p>
+        ) : null}
         <div className="hg">
           <div className="ht">
             {/* Pastille de catégorie : gardée pour les lecteurs d'écran (la maquette dit la même chose dans le sous-titre). */}
@@ -73,7 +116,7 @@ export function HeroCollaborateur({
                     <Feutre />
                   </span>{" "}
                   <span className="sous">
-                    <span>{reste || titre.slice(fiche.nom.length)}</span>
+                    <span>{avecMarque(reste || titre.slice(fiche.nom.length))}</span>
                   </span>
                 </>
               ) : nomEnDeuxTemps ? (
@@ -93,8 +136,13 @@ export function HeroCollaborateur({
                 </span>
               )}
             </h1>
-            <p className="acc" {...(v2 ? { "data-origine": "personne" } : {})}>
-              {contenu.sousTitre}
+            <p
+              className="acc"
+              {...(v2
+                ? { "data-origine": fiche.categorie === "apporteur" ? "commun" : "personne" }
+                : {})}
+            >
+              {avecMarque(contenu.sousTitre)}
             </p>
             {/* Réponse auto-portante : les trois accroches déclarées au JSON-LD (`speakable`). */}
             <p
@@ -116,29 +164,41 @@ export function HeroCollaborateur({
                 : fiche.reponseQui}
             </p>
             <div className="actions">
-              <ActionsFiche fiche={fiche} contenu={contenu} emplacement="hero" fond="fonce" v4 />
+              <ActionsFiche
+                fiche={fiche}
+                contenu={contenu}
+                emplacement="hero"
+                fond="fonce"
+                v4
+                {...(contact ? { contact } : {})}
+              />
             </div>
             {v2 && !fiche.estDirigeantPrincipal ? (
-              <p className="note-hero">
+              <p className="ras">
                 <svg
                   viewBox="0 0 20 20"
-                  width="20"
-                  height="20"
+                  width="22"
+                  height="22"
                   aria-hidden="true"
                   focusable="false"
                 >
                   <use href="#i-sh" />
                 </svg>
                 <span>
-                  Votre message arrive à {fiche.nom} et à Axion-IA.com. Vous recevez aussitôt un
-                  e-mail d&apos;Axion-IA.com pour réserver une visio si vous le souhaitez.
+                  <span>
+                    {phraseAccroche(fiche.nom, fiche.accord, promesse)} Vous pouvez aussi réserver
+                    une visio.
+                  </span>
                 </span>
               </p>
             ) : null}
-            <p className="maj">
-              Mis à jour le{" "}
-              <time dateTime={contenu.dateMiseAJour}>{dateLisible(contenu.dateMiseAJour)}</time>
-            </p>
+            {/* Fiche d'un collaborateur : la date de mise à jour est dans le bandeau de fin (maquettes : rien ici). */}
+            {v2 && !fiche.estDirigeantPrincipal ? null : (
+              <p className="maj">
+                Mis à jour le{" "}
+                <time dateTime={contenu.dateMiseAJour}>{dateLisible(contenu.dateMiseAJour)}</time>
+              </p>
+            )}
           </div>
           <figure className="portrait">
             <div className="arche plein">
@@ -146,7 +206,7 @@ export function HeroCollaborateur({
                 fiche={fiche}
                 priority
                 arche
-                sizes="(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px"
+                sizes={sizesHero}
                 className="portrait-photo"
               />
             </div>
@@ -198,28 +258,30 @@ export function HeroCollaborateur({
               </>
             ) : (
               <>
-                {fiche.ville ? <span className="stk s1">{fiche.ville}</span> : null}
-                {v2 ? <Tampon /> : null}
-                {tuileCarte || ans !== null ? (
-                  <div className="tuiles">
-                    {tuileCarte ? (
-                      <div className="tu tu1">
-                        <CarteDepartement departement={fiche.departement} etiquettes={false} />
-                        <span className="tu-nom">{libelleCarte}</span>
-                      </div>
-                    ) : null}
-                    {ans !== null ? (
-                      <div className="tu tu2">
-                        <b>{ans}</b>
-                        <span>ans de métier</span>
-                      </div>
-                    ) : null}
+                {libelleCarte ? <span className="stk s1">{libelleCarte}</span> : null}
+                {tuileCarte ? (
+                  <div className="tl t1">
+                    <TuileDepartement departement={fiche.departement} ville={fiche.ville} />
+                    <span>{libelleCarte}</span>
                   </div>
                 ) : null}
+                {ans !== null ? (
+                  <div className="tl t2">
+                    <b>{ans}</b>
+                    <span>ans de métier</span>
+                  </div>
+                ) : null}
+                {v2 ? <Tampon lieu={fiche.ville} /> : null}
               </>
             )}
             <figcaption className="cap">
-              {v2 ? titre : `${fiche.nom}${fiche.fonction ? `, ${fiche.fonction}` : ""}`}
+              <span>
+                {fiche.photo?.src && !fiche.estDirigeantPrincipal
+                  ? fiche.photo.alt
+                  : avecMarque(
+                      v2 ? titre : `${fiche.nom}${fiche.fonction ? `, ${fiche.fonction}` : ""}`,
+                    )}
+              </span>
             </figcaption>
           </figure>
         </div>
@@ -229,25 +291,67 @@ export function HeroCollaborateur({
 }
 
 /**
- * Tampon rond sur la photo (maquette v4) : le nom d'Axion-IA.com écrit en rond autour d'un « A ».
- * Décoratif, SVG seul, aucun JavaScript.
+ * Tampon rond sur la photo (maquette v4) : « Axion-IA.com · Ville · » écrit en rond autour d'un « A » (le mot
+ * « réseau » de la maquette n'est pas repris : il n'est permis que dans le lien « Rejoindre le réseau »).
+ * Décoratif, SVG seul, aucun JavaScript. Le texte occupe toujours le même tour de cercle (`textLength`) ;
+ * un nom de ville long réduit la taille des lettres plutôt que de les serrer.
  */
-function Tampon() {
+function Tampon({ lieu }: { lieu: string | null | undefined }) {
+  const texte = lieu ? `Axion-IA.com · ${lieu} · ` : "Axion-IA.com · start-up française · ";
+  const taille = Math.min(11.5, (9.6 * 29) / texte.length);
   return (
-    <svg className="tampon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <defs>
-        <path id="tampon-cercle" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0" />
-      </defs>
-      <circle cx="50" cy="50" r="48" className="tampon-fond" />
-      <text className="tampon-texte">
-        <textPath href="#tampon-cercle" startOffset="0" textLength="228" lengthAdjust="spacing">
-          Axion-IA.com · start-up française ·
+    <svg
+      className="stamp"
+      viewBox="0 0 104 104"
+      width="78"
+      height="78"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="52" cy="52" r="52" className="sb" />
+      <circle cx="52" cy="52" r="14" className="sc" />
+      <path d="M45 59 52 44l7 15M47.5 54.5h9" className="sp" />
+      <path id="cercle" className="sn" d="M16 52a36 36 0 1 1 72 0a36 36 0 1 1-72 0" />
+      <text fontSize={taille.toFixed(2)} fontWeight="800" className="st">
+        <textPath href="#cercle" textLength="218" lengthAdjust="spacing">
+          {texte}
         </textPath>
       </text>
-      <circle cx="50" cy="50" r="17" className="tampon-rond" />
-      <text x="50" y="59" textAnchor="middle" className="tampon-a">
-        A
-      </text>
+    </svg>
+  );
+}
+
+/**
+ * Tuile « département » du héros (maquette) : le contour plein, la pastille de la ville au bon endroit,
+ * sans étiquette. Même repère que la carte de la zone (`CONTOURS_DEPARTEMENTS`).
+ */
+function TuileDepartement({
+  departement,
+  ville,
+}: {
+  departement: string | null | undefined;
+  ville: string | null | undefined;
+}) {
+  const brut = (departement ?? "").trim().toUpperCase();
+  const code = /^\d$/.test(brut) ? `0${brut}` : brut;
+  const c = CONTOURS_DEPARTEMENTS[code];
+  if (!c) return null;
+  const ici = villesDuDepartement(code, ville, 1).find((v) => v.ici);
+  const marge = 8;
+  const r = Math.max(c.w, c.h) * 0.05;
+  return (
+    <svg
+      viewBox={`${-marge} ${-marge} ${c.w + marge * 2} ${c.h + marge * 2}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={c.p} className="fs" />
+      {ici ? (
+        <>
+          <circle cx={ici.x} cy={ici.y} r={r} className="ft" />
+          <circle cx={ici.x} cy={ici.y} r={r * 0.37} className="fi" />
+        </>
+      ) : null}
     </svg>
   );
 }

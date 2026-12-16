@@ -101,6 +101,8 @@ describe("bloc référence de llms*.txt", () => {
 });
 
 describe("routes llms.txt et llms-full.txt", () => {
+  // Le premier cas importe à froid tout le graphe de la route (~10 s en local, plus du triple sur un runner
+  // saturé par la couverture : 30 s dépassé en CI, run 49470733395). Les assertions ne changent pas.
   it.each(["llms.txt", "llms-full.txt"])(
     "%s répond en text/plain, sans mot interdit ni URL /en",
     async (nom) => {
@@ -127,6 +129,6 @@ describe("routes llms.txt et llms-full.txt", () => {
       expect(corps).not.toMatch(INTERDITS);
       expect(corps).not.toMatch(/https:\/\/axion-ia\.com\/en(\/|\b)/);
     },
-    30_000,
+    90_000,
   );
 });

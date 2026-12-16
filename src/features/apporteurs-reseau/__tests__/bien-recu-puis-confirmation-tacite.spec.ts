@@ -27,6 +27,7 @@ const etat = vi.hoisted(() => ({
 }));
 
 // Contrat 2.6 : présentations d'avant la 2.6 (sans établissement), elles couvrent l'entreprise.
+vi.mock("../opposition-adresse", () => ({ adresseEnOpposition: async () => false }));
 vi.mock("../etablissement-presentation", async (orig) => {
   const vrai = await orig<typeof import("../etablissement-presentation")>();
   return {

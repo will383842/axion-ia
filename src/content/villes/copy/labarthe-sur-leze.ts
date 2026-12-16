@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LABARTHE_SUR_LEZE_COPY: VilleCopy = {
   pitchFr:
-    "Labarthe-sur-Lèze (31), commune des bords de la Lèze au sud de Toulouse, plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA opère pour entreprises et indépendants du secteur du sud de la Haute-Garonne.",
+    "Labarthe-sur-Lèze (31), commune des bords de la Lèze au sud de Toulouse, plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur du sud de la Haute-Garonne.",
   pitchEn:
-    "Labarthe-sur-Lèze (31), commune des bords de la Lèze au sud de Toulouse, plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA opère pour entreprises et indépendants du secteur du sud de la Haute-Garonne.",
+    "Labarthe-sur-Lèze (31), commune des bords de la Lèze au sud de Toulouse, plus de 6 500 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur du sud de la Haute-Garonne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labarthe-sur-Lèze (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labarthe-sur-Lèze (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labarthe-sur-Lèze (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Labarthe-sur-Lèze (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
     "Labarthe-sur-Lèze est une commune résidentielle du sud de Toulouse, sur les bords de la Lèze. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axe Muret-Auterive.",
@@ -48,8 +48,8 @@ export const LABARTHE_SUR_LEZE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Labarthe-sur-Lèze ?",
-      a: "Oui, Axion-IA intervient à Labarthe-sur-Lèze et dans tout le sud de Toulouse (Muret, Auterive, Eaunes). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Labarthe-sur-Lèze ?",
+      a: "Oui, Axion-IA.com intervient à Labarthe-sur-Lèze et dans tout le sud de Toulouse (Muret, Auterive, Eaunes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Labarthe-sur-Lèze ?",

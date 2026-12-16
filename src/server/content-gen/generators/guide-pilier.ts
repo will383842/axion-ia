@@ -38,6 +38,7 @@
  */
 
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { computeReadabilityFr } from "../quality/readability";
@@ -88,7 +89,7 @@ Output STRICT JSON (zéro prose hors JSON) :
   "metaTitle": "string (OBLIGATOIREMENT 40 à 49 chars, sans « Axion-IA » (la page l'ajoute), jamais sous 40 : si trop court ajoute une précision utile ; mot-clé au début)",
   "metaDescription": "string (OBLIGATOIREMENT 140 à 160 chars, jamais sous 140 : développe jusqu'à la fourchette)",
   "slug": "guide-...",
-  "directAnswer": "string (OBLIGATOIREMENT 40 à 80 mots, jamais sous 40, AEO réponse directe)",
+  "directAnswer": "string (OBLIGATOIREMENT 40 à 60 mots, jamais sous 40, AEO réponse directe)",
   "sections": [
     {"position": 1, "title": "string", "brief": "1-2 phrases résumé"}
   ],
@@ -262,7 +263,7 @@ ${sectionChiffresVerifies()}Rappel : 8-15 sections, output JSON strict (cf. syst
       blogClaudeRole: "ecriture",
       systemPrompt: SYSTEM_PROMPT_OUTLINE + getIntentPromptAddendum(input.targetSearchIntent),
       userPrompt: outlineUserPrompt,
-      maxTokens: 2048,
+      maxTokens: maxTokensChemin("guide_pilier", 2048, 6_000),
       temperature: 0.6,
       responseFormatJson: true,
     });
@@ -306,7 +307,7 @@ Pas de sur-promesses ("garanti", "révolutionnaire" interdits).`;
           blogClaudeRole: "ecriture",
           systemPrompt: SYSTEM_PROMPT_SECTION,
           userPrompt: sectionUserPrompt,
-          maxTokens: 900,
+          maxTokens: maxTokensChemin("guide_pilier", 900, 2_300),
           temperature: 0.7,
         });
         cumulativeTokens += sectionResult.tokensInput + sectionResult.tokensOutput;

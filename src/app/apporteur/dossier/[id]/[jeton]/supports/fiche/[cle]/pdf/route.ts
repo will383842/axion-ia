@@ -15,11 +15,17 @@ import { assurerCodeCarte, urlCarte } from "@/features/apporteurs-reseau/carte-c
 import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
 import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
-import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import { apparenceCarte } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
-import { ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
+import {
+  afficheJourneeIaActive,
+  lireModeleAffiche,
+} from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
+import { rendreAfficheJourneeIaPdf } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-pdf";
+import { CLE_AFFICHE_JOURNEE_IA } from "@/features/apporteurs-reseau/supports/affiche-journee-ia";
+import { CLES_REMPLACEES, ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
 import { rendreAideMemoirePdf } from "@/features/apporteurs-reseau/supports/aide-memoire-pdf";
 import {
   rendreFichePdf,
@@ -57,9 +63,22 @@ export async function GET(
 ): Promise<Response> {
   const { id, jeton, cle } = await params;
   if (!supportsFichesActifs()) return introuvable();
+  // Une fiche fusionnée dans une autre (sites-web → mise-en-place, 11/12/2026) : un ancien lien suit, sans 404 brut.
+  const remplacante = Object.hasOwn(CLES_REMPLACEES, cle) ? CLES_REMPLACEES[cle] : undefined;
+  if (remplacante) {
+    const { search } = new URL(requete.url);
+    const chemin = `/apporteur/dossier/${encodeURIComponent(id)}/${encodeURIComponent(jeton)}/supports/fiche/${remplacante}/pdf`;
+    return new Response(null, {
+      status: 308,
+      headers: { Location: `${chemin}${search}`, ...ENTETES_PRIVES },
+    });
+  }
   // Liste blanche AVANT tout accès : une clé inconnue ou non validée ne coûte ni débit ni base.
   const fiche = ficheServie(cle);
   if (!fiche) return introuvable();
+  // L'affiche Journée IA a son propre interrupteur (éteint par défaut) : éteint, elle n'existe pas (404 neutre).
+  if (fiche.cle === CLE_AFFICHE_JOURNEE_IA && !(await afficheJourneeIaActive()))
+    return introuvable();
   let ip: string | null = null;
   try {
     ip = hashIp(await getClientIp());
@@ -84,9 +103,19 @@ export async function GET(
       const octets = await rendreAideMemoirePdf(textesAideMemoire());
       return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", "bureau");
     }
+    // L'AFFICHE Journée IA (recto + verso) : remplie au nom de CET apporteur ; ni code de carte, ni accord à choisir.
+    if (fiche.cle === CLE_AFFICHE_JOURNEE_IA) {
+      const sortieAffiche = sortieDe(q.get("sortie"));
+      if (!fiche.sorties.includes(sortieAffiche)) return introuvable();
+      const octets = await rendreAfficheJourneeIaPdf(
+        await lireModeleAffiche(dossier),
+        sortieAffiche,
+      );
+      return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortieAffiche, fiche.format);
+    }
     const textes = textesDeLaFiche(fiche.cle);
     if (!textes) return introuvable();
-    // `?sortie=imprimeur` (A4 + 3 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut) ; une sortie que
+    // `?sortie=imprimeur` (A4 + 1,5 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut) ; une sortie que
     // la fiche ne propose pas (S17 : bureau seulement) est un 404.
     const sortie = sortieDe(q.get("sortie"));
     if (!fiche.sorties.includes(sortie)) return introuvable();
@@ -102,12 +131,11 @@ export async function GET(
       const code = await assurerCodeCarte(dossier.id);
       if (!code) return introuvable();
       const ctx = await lireContexteCarte(dossier.id);
-      // « f » ou « m » de la fiche : choix verrouillé. Sinon, le choix de l'onglet (défaut « m »).
-      const accord =
-        ctx.accordPage === "n" ? (q.get("accord") === "f" ? "f" : "m") : ctx.accordPage;
+      // Fiche (`presenteeComme`) > choix explicite de l'onglet (`accord=f|m`) > neutre.
+      const a = apparenceCarte(ctx, q.get("accord"));
       modele = modeleFiche(textes, identiteCarteDe(dossier), {
-        palette: clePalette(ctx.pageEnLigne, ctx.palette),
-        accord,
+        palette: a.cle,
+        accord: a.accord,
         urlQr: urlCarte(code),
         pageEnLigne: ctx.pageEnLigne,
       });

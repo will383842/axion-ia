@@ -1,5 +1,5 @@
 /**
- * KB V4.1 — SSOT du mapping « service Axion-IA » pour le Service Binding.
+ * KB V4.1 — SSOT du mapping « service Axion-IA.com » pour le Service Binding.
  *
  * Source unique de vérité reliant :
  *   - la `verticale` des KbFact (`src/server/content-gen/kb/*.ts`, ex. "audits"),

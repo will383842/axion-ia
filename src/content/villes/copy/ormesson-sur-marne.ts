@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ORMESSON_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Ormesson-sur-Marne (94), commune résidentielle verdoyante des bords de Marne, allie cadre de vie privilégié et tissu économique de proximité. TPE services et artisanat, PME conseil, commerces de centre-ville, professions libérales santé, immobilier. Axion-IA y intervient pour tous types d'activités.",
+    "Ormesson-sur-Marne (94), commune résidentielle verdoyante des bords de Marne, allie cadre de vie privilégié et tissu économique de proximité. TPE services et artisanat, PME conseil, commerces de centre-ville, professions libérales santé, immobilier. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Ormesson-sur-Marne (94), commune résidentielle verdoyante des bords de Marne, allie cadre de vie privilégié et tissu économique de proximité. TPE services et artisanat, PME conseil, commerces de centre-ville, professions libérales santé, immobilier. Axion-IA y intervient pour tous types d'activités.",
+    "Ormesson-sur-Marne (94), commune résidentielle verdoyante des bords de Marne, allie cadre de vie privilégié et tissu économique de proximité. TPE services et artisanat, PME conseil, commerces de centre-ville, professions libérales santé, immobilier. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ormesson-sur-Marne (94). Nous accompagnons TPE et PME : prestataires de services et artisans, cabinets conseil, commerçants de centre-ville, professions libérales santé, agences immobilières. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ormesson-sur-Marne (94). Nous accompagnons TPE et PME : prestataires de services et artisans, cabinets conseil, commerçants de centre-ville, professions libérales santé, agences immobilières. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ormesson-sur-Marne (94). Nous accompagnons TPE et PME : prestataires de services et artisans, cabinets conseil, commerçants de centre-ville, professions libérales santé, agences immobilières. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ormesson-sur-Marne (94). Nous accompagnons TPE et PME : prestataires de services et artisans, cabinets conseil, commerçants de centre-ville, professions libérales santé, agences immobilières. Audit sur place sur mesure.",
   seoHook: "services artisanat & conseil",
   ecosystemFr:
     "Ormesson-sur-Marne est une commune résidentielle verdoyante des bords de Marne, entre Sucy-en-Brie et Noiseau. Tissu TPE services et artisanat, PME conseil, commerces de centre-ville, professions libérales santé, immobilier.",
@@ -48,8 +48,8 @@ export const ORMESSON_SUR_MARNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ormesson-sur-Marne et bords de Marne ?",
-      a: "Oui, Axion-IA intervient à Ormesson-sur-Marne et dans tout le secteur des bords de Marne (Sucy-en-Brie, Noiseau, Créteil).",
+      q: "Axion-IA.com intervient-il à Ormesson-sur-Marne et bords de Marne ?",
+      a: "Oui, Axion-IA.com intervient à Ormesson-sur-Marne et dans tout le secteur des bords de Marne (Sucy-en-Brie, Noiseau, Créteil).",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans d'Ormesson-sur-Marne ?",
@@ -64,7 +64,7 @@ export const ORMESSON_SUR_MARNE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1, implémentation outils IA métier.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Ormesson-sur-Marne ?",
+      q: "Comment se déroule une mission Axion-IA.com à Ormesson-sur-Marne ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

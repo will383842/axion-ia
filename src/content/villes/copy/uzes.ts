@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const UZES_COPY: VilleCopy = {
   pitchFr:
-    "Uzès (30), premier duché de France, cité patrimoniale du Gard entre garrigue et vallée du Gardon. Tissu TPE/PME tourisme culturel, artisanat d'art, commerces premium, viticulture Duché d'Uzès AOP et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'Uzège.",
+    "Uzès (30), premier duché de France, cité patrimoniale du Gard entre garrigue et vallée du Gardon. Tissu TPE/PME tourisme culturel, artisanat d'art, commerces premium, viticulture Duché d'Uzès AOP et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'Uzège.",
   pitchEn:
-    "Uzès (30), premier duché de France, cité patrimoniale du Gard entre garrigue et vallée du Gardon. Tissu TPE/PME tourisme culturel, artisanat d'art, commerces premium, viticulture Duché d'Uzès AOP et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'Uzège.",
+    "Uzès (30), premier duché de France, cité patrimoniale du Gard entre garrigue et vallée du Gardon. Tissu TPE/PME tourisme culturel, artisanat d'art, commerces premium, viticulture Duché d'Uzès AOP et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'Uzège.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Uzès (30). Nous accompagnons les TPE, PME et ETI locales : acteurs tourisme culturel, artisans d'art, commerçants, viticulteurs Duché d'Uzès, professions libérales et services aux entreprises de l'Uzège. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Uzès (30). Nous accompagnons les TPE, PME et ETI locales : acteurs tourisme culturel, artisans d'art, commerçants, viticulteurs Duché d'Uzès, professions libérales et services aux entreprises de l'Uzège. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Uzès (30). Nous accompagnons les TPE, PME et ETI locales : acteurs tourisme culturel, artisans d'art, commerçants, viticulteurs Duché d'Uzès, professions libérales et services aux entreprises de l'Uzège. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Uzès (30). Nous accompagnons les TPE, PME et ETI locales : acteurs tourisme culturel, artisans d'art, commerçants, viticulteurs Duché d'Uzès, professions libérales et services aux entreprises de l'Uzège. Audit sur place sur mesure.",
   seoHook: "tourisme culturel & artisanat d'art",
   ecosystemFr:
     "Uzès (~8 500 hab) est le premier duché de France, cité patrimoniale entre Pont du Gard et garrigue gardoise. Tourisme culturel majeur (marché samedi, duché, Pont du Gard à 15 min), artisanat d'art, commerces premium, viticulture Duché d'Uzès AOP, professions libérales et résidences secondaires.",
@@ -48,8 +48,8 @@ export const UZES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Uzès et dans l'Uzège ?",
-      a: "Oui, Axion-IA intervient à Uzès et dans toute la communauté de communes Pays d'Uzès (Saint-Quentin-la-Poterie, Arpaillargues, Montaren). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Uzès et dans l'Uzège ?",
+      a: "Oui, Axion-IA.com intervient à Uzès et dans toute la communauté de communes Pays d'Uzès (Saint-Quentin-la-Poterie, Arpaillargues, Montaren). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans d'art d'Uzès ?",

@@ -30,7 +30,7 @@ export const FALLBACK_PRESETS: PresetRow[] = [
     description: "Articles hebdo interventions formations PME/ETI.",
     config: {
       verticals: ["interventions_formations"],
-      types: ["blog_from_title", "blog_from_rss"],
+      types: ["blog_from_title"],
       batchSize: 10,
       dailyCap: 14,
     },
@@ -61,17 +61,6 @@ export const FALLBACK_PRESETS: PresetRow[] = [
       types: ["pain_point_solution", "case_study_local", "faq_geo"],
       batchSize: 15,
       dailyCap: 20,
-    },
-  },
-  {
-    slug: "rss-daily",
-    name: "RSS daily",
-    description: "Blog depuis RSS quotidien 7h.",
-    config: {
-      verticals: ["interventions_formations"],
-      types: ["blog_from_rss"],
-      batchSize: 7,
-      dailyCap: 7,
     },
   },
 ];

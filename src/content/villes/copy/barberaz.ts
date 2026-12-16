@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BARBERAZ_COPY: VilleCopy = {
   pitchFr:
-    "Barberaz (73), commune compacte de l'agglomération de Chambéry en Savoie, au piémont du massif de la Chartreuse dans la vallée de la Leysse. PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité, services aux entreprises. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Barberaz (73), commune compacte de l'agglomération de Chambéry en Savoie, au piémont du massif de la Chartreuse dans la vallée de la Leysse. PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité, services aux entreprises. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Barberaz (73), commune compacte de l'agglomération de Chambéry en Savoie, au piémont du massif de la Chartreuse dans la vallée de la Leysse. PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité, services aux entreprises. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Barberaz (73), commune compacte de l'agglomération de Chambéry en Savoie, au piémont du massif de la Chartreuse dans la vallée de la Leysse. PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité, services aux entreprises. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barberaz (73). Nous accompagnons TPE et PME : entreprises tertiaires de l'agglomération chambérienne, professions libérales, artisans BTP, commerçants et sociétés de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barberaz (73). Nous accompagnons TPE et PME : entreprises tertiaires de l'agglomération chambérienne, professions libérales, artisans BTP, commerçants et sociétés de services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barberaz (73). Nous accompagnons TPE et PME : entreprises tertiaires de l'agglomération chambérienne, professions libérales, artisans BTP, commerçants et sociétés de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Barberaz (73). Nous accompagnons TPE et PME : entreprises tertiaires de l'agglomération chambérienne, professions libérales, artisans BTP, commerçants et sociétés de services.",
   seoHook: "tertiaires services",
   ecosystemFr:
     "Barberaz, commune compacte (3,79 km²) au piémont de la Chartreuse dans la vallée de la Leysse, fait partie de l'agglomération de Chambéry. Tissu économique porté par les PME tertiaires, les professions libérales, les TPE artisanat BTP et les commerces de proximité. Sociétés de services aux entreprises tournées vers le bassin chambérien. Commune voisine de Saint-Alban-Leysse, au cœur du bassin chambérien.",
@@ -48,8 +48,8 @@ export const BARBERAZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Barberaz et agglomération Chambéry ?",
-      a: "Oui, Axion-IA intervient à Barberaz et toute l'agglomération de Chambéry (Saint-Alban-Leysse, Cognin, La Ravoire, Challes-les-Eaux). Couverture étendue Grand Chambéry et Savoie.",
+      q: "Axion-IA.com intervient-il à Barberaz et agglomération Chambéry ?",
+      a: "Oui, Axion-IA.com intervient à Barberaz et toute l'agglomération de Chambéry (Saint-Alban-Leysse, Cognin, La Ravoire, Challes-les-Eaux). Couverture étendue Grand Chambéry et Savoie.",
     },
     {
       q: "Accompagnez-vous les PME tertiaires de Barberaz ?",
@@ -61,7 +61,7 @@ export const BARBERAZ_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Barberaz ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour une TPE à Barberaz. Diagnostic complet en une journée : cartographie processus automatisables, ROI chiffré, feuille de route IA priorisée.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour une TPE à Barberaz. Diagnostic complet en une journée : cartographie processus automatisables, ROI chiffré, feuille de route IA priorisée.",
     },
     {
       q: "Comment se déroule une mission IA à Barberaz ?",

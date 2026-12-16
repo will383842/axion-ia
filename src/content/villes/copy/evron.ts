@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EVRON_COPY: VilleCopy = {
   pitchFr:
-    "Évron (53), bourg de la Mayenne adossé à son abbaye bénédictine et sa basilique Notre-Dame-de-l'Épine, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-bourg, exploitations agricoles (élevage, lait) et prestataires de services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Évron (53), bourg de la Mayenne adossé à son abbaye bénédictine et sa basilique Notre-Dame-de-l'Épine, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-bourg, exploitations agricoles (élevage, lait) et prestataires de services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Évron (53), bourg de la Mayenne adossé à son abbaye bénédictine et sa basilique Notre-Dame-de-l'Épine, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-bourg, exploitations agricoles (élevage, lait) et prestataires de services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Évron (53), bourg de la Mayenne adossé à son abbaye bénédictine et sa basilique Notre-Dame-de-l'Épine, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-bourg, exploitations agricoles (élevage, lait) et prestataires de services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Évron (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, éleveurs laitiers, commerçants, professions libérales, prestataires de services et acteurs du tourisme patrimonial du centre-Mayenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Évron (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, éleveurs laitiers, commerçants, professions libérales, prestataires de services et acteurs du tourisme patrimonial du centre-Mayenne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Évron (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, éleveurs laitiers, commerçants, professions libérales, prestataires de services et acteurs du tourisme patrimonial du centre-Mayenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Évron (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, éleveurs laitiers, commerçants, professions libérales, prestataires de services et acteurs du tourisme patrimonial du centre-Mayenne.",
   seoHook: "agroalimentaire laitier & industrie",
   ecosystemFr:
     "Évron est un bourg du centre-Mayenne marqué par son abbaye bénédictine (fondée au VIIe siècle) et sa basilique Notre-Dame-de-l'Épine. Économie : agroalimentaire laitier, industrie (conditionnement, mécanique), élevage bovin, artisanat, commerces de proximité, tourisme patrimonial.",
@@ -48,8 +48,8 @@ export const EVRON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Évron et dans le centre-Mayenne ?",
-      a: "Oui, Axion-IA intervient à Évron et dans tout le centre-Mayenne (Montsûrs, Sainte-Suzanne-et-Chammes, Jublains). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Évron et dans le centre-Mayenne ?",
+      a: "Oui, Axion-IA.com intervient à Évron et dans tout le centre-Mayenne (Montsûrs, Sainte-Suzanne-et-Chammes, Jublains). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME laitières et éleveurs du bassin d'Évron ?",
@@ -64,8 +64,8 @@ export const EVRON_COPY: VilleCopy = {
       a: "Oui, nos interventions forment vos équipes aux outils IA du conditionnement : contrôle qualité par vision, tri automatisé, maintenance prédictive lignes, optimisation cadences. Sur site à Évron ou visio.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD à Évron ?",
-      a: "Axion-IA intègre la conformité RGPD dans toutes ses missions à Évron : audit des données, recommandations de mise en conformité, protocoles stricts et hébergement souverain.",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Évron ?",
+      a: "Axion-IA.com intègre la conformité RGPD dans toutes ses missions à Évron : audit des données, recommandations de mise en conformité, protocoles stricts et hébergement souverain.",
     },
   ],
 };

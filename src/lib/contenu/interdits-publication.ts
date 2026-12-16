@@ -1,5 +1,5 @@
 /**
- * Contenu — interdits de publication (doctrine Axion-IA), module PUR.
+ * Contenu — interdits de publication (doctrine Axion-IA.com), module PUR.
  *
  * Audit blog/RAG du 24/10/2026 : seule la faute « SIREN » bloquait vraiment la
  * publication ; Qualiopi, CPF, « 100 % financé », faux partenariats, Grenoble,
@@ -17,12 +17,17 @@
  * mot, donc `/\bétude/` ne trouve jamais le mot après une espace.
  */
 
+import { MOTIFS_DOCTRINE } from "./interdits-publication-doctrine";
+
 /** Début de mot : pas de lettre ni de chiffre juste avant (texte normalisé). */
 const B = "(?<![a-z0-9])";
 /** Fin de mot : pas de lettre ni de chiffre juste après (texte normalisé). */
 const E = "(?![a-z0-9])";
 
 export type CodeInterdit =
+  | "mention-ia"
+  | "depuis-2023"
+  | "siren-espace"
   | "qualiopi"
   | "cpf"
   | "financement-100"
@@ -115,14 +120,15 @@ export function normaliserPourControle(t: string): string {
 }
 
 /** Montant en euros (texte normalisé) : « 4 470 € », « 4470 euros », « 4.470 eur ». */
-const MONTANT_EUROS = String.raw`${B}[0-9][0-9 .,]{0,12}(?:€|euros?|eur${E})`;
+/** Un montant en euros, sauf le seuil de remboursement (10 000 €), seul montant admis dans la règle de remboursement. */
+const MONTANT_EUROS_HORS_SEUIL = String.raw`${B}(?!10[ .]?000(?![0-9]))[0-9][0-9 .,]{0,12}(?:€|euros?|eur${E})`;
 
 /**
  * Multiple AUTRE que 3 (texte normalisé) : « 2 fois le prix », « cinq fois le tarif », « x10 », « 10x ».
  * « 3 fois », « trois fois », « x3 », « 3x » sont écartés par la tête négative. Le « N fois » exige
  * un complément de prix pour ne pas prendre « payable en 2 fois » ni « 2 fois par an ».
  */
-const MULTIPLE_AUTRE = String.raw`(?!(?:3|trois)(?![0-9.,]*[0-9]) ?(?:fois|x|×)|[x×]3(?![.,]?[0-9]))(?:(?:[0-9]+(?:[.,][0-9]+)?|un|deux|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|cent) fois (?:le |la |l'|son |sa |votre |vos |notre |leur |du |ce |cet |cette )?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|(?:double|quadruple|quintuple|decuple) (?:du |de |des |de l')?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|(?!300 ?%)(?:[2-9][0-9]{2}|[1-9][0-9]{3}) ?% (?:du |de |des |de l')?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|[x×][0-9]+(?:[.,][0-9]+)?(?![0-9x×])|[0-9]+ ?[x×] (?:le |la |l'|son |sa |votre |vos |notre |leur |du |ce |cet |cette )?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget))`;
+const MULTIPLE_AUTRE = String.raw`(?:(?:[0-9]+(?:[.,][0-9]+)?|un|deux|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|cent) fois (?:le |la |l'|son |sa |votre |vos |notre |leur |du |ce |cet |cette )?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|(?:double|quadruple|quintuple|decuple) (?:du |de |des |de l')?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|(?!300 ?%)(?:[2-9][0-9]{2}|[1-9][0-9]{3}) ?% (?:du |de |des |de l')?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget)|[x×][0-9]+(?:[.,][0-9]+)?(?![0-9x×])|[0-9]+ ?[x×] (?:le |la |l'|son |sa |votre |vos |notre |leur |du |ce |cet |cette )?(?:prix|tarif|montant|investissement|mise|somme investie|somme|cout|budget))`;
 
 // Motif NDA / certificat suivi d'un numéro (repris de doctrine-check.ts, porté
 // sur le texte normalisé).
@@ -137,7 +143,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
     code: "qualiopi",
     re: new RegExp(String.raw`qualiopi|referentiel national (?:de la )?qualite|${B}rnq${E}`, "g"),
     raison:
-      "« Qualiopi » cité dans un contenu généré. Axion-IA n'est pas certifiée : aucune mention publique. Retirer le mot.",
+      "« Qualiopi » cité dans un contenu généré. Axion-IA.com n'est pas certifiée : aucune mention publique. Retirer le mot.",
   },
   {
     code: "cpf",
@@ -146,7 +152,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "CPF / Mon Compte Formation / RNCP cité : Axion-IA n'a pas cette habilitation. Retirer toute référence.",
+      "CPF / Mon Compte Formation / RNCP cité : Axion-IA.com n'a pas cette habilitation. Retirer toute référence.",
   },
   {
     code: "financement-100",
@@ -177,7 +183,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "Partenariat, label ou client fabriqué. Axion-IA n'a aucun partenariat institutionnel ni client nommé public. Retirer la mention.",
+      "Partenariat, label ou client fabriqué. Axion-IA.com n'a aucun partenariat institutionnel ni client nommé public. Retirer la mention.",
   },
   {
     code: "temoignage-axion",
@@ -186,7 +192,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "Cas client, témoignage ou résultat chiffré attribué à Axion-IA : fausse preuve sociale. Retirer ou passer à un exemple clairement hypothétique.",
+      "Cas client, témoignage ou résultat chiffré attribué à Axion-IA.com : fausse preuve sociale. Retirer ou passer à un exemple clairement hypothétique.",
   },
   {
     code: "citation-temoin",
@@ -205,7 +211,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "Statistique attribuée à Axion-IA (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.",
+      "Statistique attribuée à Axion-IA.com (données internes, étude, évaluations, taille d'échantillon) : invérifiable. Citer une source publique ou formuler sans chiffre.",
   },
   {
     code: "grenoble",
@@ -219,7 +225,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       "g",
     ),
     raison:
-      "Ancrage local d'Axion-IA (« basée à… ») interdit : Axion-IA intervient partout en France.",
+      "Ancrage local d'Axion-IA.com (« basée à… ») interdit : Axion-IA.com intervient partout en France.",
   },
   {
     code: "promesse-garantie",
@@ -236,7 +242,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       String.raw`${B}faites-? ?le-? ?(?:vous-? ?meme|seule?s?)|${B}faire (?:vous|soi)-? ?meme|do it yourself|${B}diy${E}`,
       "g",
     ),
-    raison: "« Faites-le vous-même » est interdit : Axion-IA s'occupe de tout.",
+    raison: "« Faites-le vous-même » est interdit : Axion-IA.com s'occupe de tout.",
   },
   {
     code: "etiquette-tpe-pme",
@@ -268,7 +274,7 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
       String.raw`sans tva|tva non applicable|exoneree?s? de (?:la )?tva|franchise en base|293 ?b(?![a-z])|net de tva`,
       "g",
     ),
-    raison: "Axion-IA facture la TVA : aucune mention de franchise ou d'exonération.",
+    raison: "Axion-IA.com facture la TVA : aucune mention de franchise ou d'exonération.",
   },
   {
     code: "texte-admin",
@@ -318,27 +324,27 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
   },
   {
     code: "multiple-garantie",
-    // La garantie ne se formule que « 3 fois le prix » en « gains identifiés ». Tout autre
-    // multiple (2 fois, 5 fois, x10, 10x, double, 300 %…) à portée d'un mot de garantie
-    // bloque. Le « 3 » est écrit ici ; un test le compare à MULTIPLE_GARANTIE.
+    // Le remboursement est un montant fixe (10 000 € HT de gains par an), jamais un multiple du prix.
+    // Tout multiple (2 fois, 3 fois, x10, 10x, double, 300 %…) à portée d'un mot de garantie ou de
+    // remboursement bloque.
     re: new RegExp(
       String.raw`${B}(?:garantie?s?|garantit|garantissons|garantissez)${E}[^.!?;]{0,90}${B}${MULTIPLE_AUTRE}|${B}rembours\w*(?=[^.!?;]{0,90}(?:gains?|identifie))[^.!?;]{0,90}${B}${MULTIPLE_AUTRE}|${B}${MULTIPLE_AUTRE}[^.!?;]{0,90}${B}(?:garantie?s?|garantit|garantissons|garantissez)${E}`,
       "g",
     ),
     raison:
-      "Multiple de garantie autre que « 3 fois le prix » (en gains identifiés) : interdit. Reprendre la formule exacte du site.",
+      "Multiple du prix présenté comme règle de remboursement : interdit (la règle est un seuil fixe de gains). Reprendre la formule exacte du site.",
   },
   {
     code: "seuil-garantie-euros",
-    // Un montant en euros présenté comme seuil de la garantie (multiple × prix) : jamais cité,
-    // seulement « 3 fois le prix ». Hors contexte de gains identifiés (garantie décennale,
+    // Un montant en euros présenté comme seuil du remboursement : seul le seuil de la règle unique
+    // (10 000 €, `SEUIL_REMBOURSEMENT_EUR`) est admis, tout autre est bloqué. Hors contexte de gains identifiés (garantie décennale,
     // seuil de rentabilité, prêt…), rien ne bloque.
     re: new RegExp(
-      String.raw`${B}seuils? (?:de |d')?(?:la )?garantie(?: [a-z']+){0,3}(?: ?:)? (?:(?:de|a|d') ?)?${MONTANT_EUROS}|${B}garantie(?: [a-z']+){0,5}(?: ?: ?| (?:de|a|d'|jusqu'a|des|au-dela de|superieurs? a|inferieurs? a|atteignent|depassent) )${MONTANT_EUROS}(?=[^.!?;]{0,40}(?:gains?|identifie))|${B}garantie(?=[^.!?;]{0,60}(?:gains?|identifie|fois le))[^.!?;]{0,60}${B}(?:soit|ce qui fait|correspond a|equivaut a|equivalent a)(?: environ)? ${MONTANT_EUROS}|${B}garantie(?=[^.!?;]{0,80}gains?)[^.!?;]{0,80}(?:inferieurs?|moins|sous|atteign\w*|depass\w*)(?: [a-z']+){0,3} ${MONTANT_EUROS}|${B}rembours\w*(?=[^.!?;]{0,60}(?:gains?|identifie))[^.!?;]{0,80}(?:inferieurs?|moins|sous|atteign\w*|depass\w*)(?: [a-z']+){0,3} ${MONTANT_EUROS}|${MONTANT_EUROS} (?:de|en) (?:gains?|economies) identifies?[^.!?;]{0,40}garanti\w*`,
+      String.raw`${B}seuils? (?:de |d')?(?:la )?garantie(?: [a-z']+){0,3}(?: ?:)? (?:(?:de|a|d') ?)?${MONTANT_EUROS_HORS_SEUIL}|${B}garantie(?: [a-z']+){0,5}(?: ?: ?| (?:de|a|d'|jusqu'a|des|au-dela de|superieurs? a|inferieurs? a|atteignent|depassent) )${MONTANT_EUROS_HORS_SEUIL}(?=[^.!?;]{0,40}(?:gains?|identifie))|${B}garantie(?=[^.!?;]{0,60}(?:gains?|identifie|fois le))[^.!?;]{0,60}${B}(?:soit|ce qui fait|correspond a|equivaut a|equivalent a)(?: environ)? ${MONTANT_EUROS_HORS_SEUIL}|${B}garantie(?=[^.!?;]{0,80}gains?)[^.!?;]{0,80}(?:inferieurs?|moins|sous|atteign\w*|depass\w*)(?: [a-z']+){0,3} ${MONTANT_EUROS_HORS_SEUIL}|${B}rembours\w*(?=[^.!?;]{0,60}(?:gains?|identifie))[^.!?;]{0,80}(?:inferieurs?|moins|sous|atteign\w*|depass\w*)(?: [a-z']+){0,3} ${MONTANT_EUROS_HORS_SEUIL}|${MONTANT_EUROS_HORS_SEUIL} (?:de|en) (?:gains?|economies) identifies?[^.!?;]{0,40}garanti\w*`,
       "g",
     ),
     raison:
-      "Montant en euros présenté comme seuil de garantie : interdit. Écrire « 3 fois le prix HT en gains identifiés », sans montant.",
+      "Montant en euros présenté comme seuil de remboursement, autre que celui de la règle unique : interdit. Reprendre la phrase de `REGLE_REMBOURSEMENT` (journee-ia-commun.ts).",
   },
   {
     code: "preuve-sociale-vague",
@@ -357,14 +363,14 @@ export const MOTIFS_INTERDITS: ReadonlyArray<MotifInterdit> = [
  * Journée IA) et ne doivent pas dupliquer les motifs. Lève si le code n'a pas de motif.
  */
 export function motifInterdit(code: CodeInterdit): RegExp {
-  const m = MOTIFS_INTERDITS.find((x) => x.code === code);
+  const m = TOUS_MOTIFS().find((x) => x.code === code);
   if (!m) throw new Error(`aucun motif pour le code d'interdit « ${code} »`);
   return new RegExp(m.re.source, m.re.flags.replace("g", ""));
 }
 
 /** Raison lisible d'un code (journaux, rapports). */
 export function raisonInterdit(code: CodeInterdit): string {
-  return MOTIFS_INTERDITS.find((m) => m.code === code)?.raison ?? code;
+  return TOUS_MOTIFS().find((m) => m.code === code)?.raison ?? code;
 }
 
 function motifActif(m: MotifInterdit, opts: OptionsInterdits): boolean {
@@ -387,7 +393,7 @@ export function detecterInterdits(texte: string, opts: OptionsInterdits): Interd
   const normalise = normaliserPourControle(texte);
   if (!normalise) return [];
   const trouves: InterditDetecte[] = [];
-  for (const m of MOTIFS_INTERDITS) {
+  for (const m of TOUS_MOTIFS()) {
     if (!motifActif(m, opts)) continue;
     const occ = [...normalise.matchAll(m.re)];
     if (occ.length === 0) continue;
@@ -417,4 +423,9 @@ export function detecterInterditsSurface(
     }
   }
   return out;
+}
+
+/** Motifs de base + motifs de doctrine (fichier séparé). */
+function TOUS_MOTIFS(): ReadonlyArray<MotifInterdit> {
+  return [...MOTIFS_INTERDITS, ...MOTIFS_DOCTRINE];
 }

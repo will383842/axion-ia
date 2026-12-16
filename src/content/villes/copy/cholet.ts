@@ -8,13 +8,13 @@ import type { VilleCopy } from "./types";
 
 export const CHOLET_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
+    "Axion-IA.com accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
+    "Axion-IA.com accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
   directAnswerFr:
-    "Axion-IA intervient à Cholet (Maine-et-Loire, Pays de la Loire) pour les TPE, PME et, en complément, les ETI du deuxième bassin d'emploi régional. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour les secteurs historiques du Choletais : industrie de la chaussure, textile-habillement, électronique, équipement automobile, agroalimentaire. Nous intervenons partout en France, sur place ou à distance, dans le respect strict du RGPD et avec un code applicatif livré au client.",
+    "Axion-IA.com intervient à Cholet (Maine-et-Loire, Pays de la Loire) pour les TPE, PME et, en complément, les ETI du deuxième bassin d'emploi régional. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour les secteurs historiques du Choletais : industrie de la chaussure, textile-habillement, électronique, équipement automobile, agroalimentaire. Nous intervenons partout en France, sur place ou à distance, dans le respect strict du RGPD et avec un code applicatif livré au client.",
   directAnswerEn:
-    "Axion-IA intervient à Cholet (Maine-et-Loire, Pays de la Loire) pour les TPE, PME et, en complément, les ETI du deuxième bassin d'emploi régional. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour les secteurs historiques du Choletais : industrie de la chaussure, textile-habillement, électronique, équipement automobile, agroalimentaire. Nous intervenons partout en France, sur place ou à distance, dans le respect strict du RGPD et avec un code applicatif livré au client.",
+    "Axion-IA.com intervient à Cholet (Maine-et-Loire, Pays de la Loire) pour les TPE, PME et, en complément, les ETI du deuxième bassin d'emploi régional. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour les secteurs historiques du Choletais : industrie de la chaussure, textile-habillement, électronique, équipement automobile, agroalimentaire. Nous intervenons partout en France, sur place ou à distance, dans le respect strict du RGPD et avec un code applicatif livré au client.",
   seoHook: "chaussure, textile & équipement automobile",
   ecosystemFr:
     "Le Choletais, situé aux confins du Maine-et-Loire, de la Vendée, de la Loire-Atlantique et des Deux-Sèvres, constitue un bassin industriel dense. Historiquement spécialisé dans le mouchoir et le tissage, il s'est diversifié vers la chaussure, l'électronique, l'équipement automobile et l'agroalimentaire. L'A87 et deux liaisons SNCF (vers Nantes et Angers) structurent les flux logistiques de ce deuxième bassin d'emploi des Pays de la Loire.",
@@ -23,7 +23,7 @@ export const CHOLET_COPY: VilleCopy = {
   distancesFr:
     "Axion IA intervient partout en France, sur site ou à distance, y compris à Cholet et dans le Choletais.",
   distancesEn:
-    "Axion-IA works anywhere in France, on site or remotely, including in Cholet and the Choletais area.",
+    "Axion-IA.com works anywhere in France, on site or remotely, including in Cholet and the Choletais area.",
   topSectorsNaf: [
     "Industrie de la chaussure",
     "Textile-habillement",
@@ -53,7 +53,7 @@ export const CHOLET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Cholet est la capitale historique de la chaussure française et le berceau du Groupe Éram — dont le siège, à Saint-Pierre-Montlimart, pilote dix marques (Éram, Bocage, Gémo, TBS, Mellow Yellow, Faguo…), plus de 1 100 points de vente et dix sites e-commerce reliés par un OMS omnicanal. Autour, un socle industriel nommé : Michelin (l'un des plus grands sites pneumatiques d'Europe), Thales, Jeanneau, Nicoll, et l'agroalimentaire Brioche Pasquier et Charal. Axion-IA conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA — vitrines, e-commerce omnicanal, portails B2B, configurateurs produit — en code custom, hébergement UE/RGPD, sans verrou éditeur.",
+        hero: "Cholet est la capitale historique de la chaussure française et le berceau du Groupe Éram — dont le siège, à Saint-Pierre-Montlimart, pilote dix marques (Éram, Bocage, Gémo, TBS, Mellow Yellow, Faguo…), plus de 1 100 points de vente et dix sites e-commerce reliés par un OMS omnicanal. Autour, un socle industriel nommé : Michelin (l'un des plus grands sites pneumatiques d'Europe), Thales, Jeanneau, Nicoll, et l'agroalimentaire Brioche Pasquier et Charal. Axion-IA.com conçoit pour ce tissu des sites web et plateformes SaaS augmentés par l'IA — vitrines, e-commerce omnicanal, portails B2B, configurateurs produit — en code custom, hébergement UE/RGPD, sans verrou éditeur.",
         whyHere: [
           "Cholet vit le commerce omnicanal au quotidien : le Groupe Éram y opère déjà dix sites e-commerce (Éram, Bocage, Gémo, TBS, Mellow Yellow…) et un OMS type OneStock. Nous construisons les briques IA qui prolongent ce niveau d'exigence pour les marques, façonniers et distributeurs choletais : recherche sémantique catalogue, recommandation produit, gestion de fiches multi-marques, support client augmenté.",
           "Héritage chaussure-textile-habillement (mouchoir de Cholet, prêt-à-porter) : nous outillons les fabricants et marques locales avec des PIM IA, des générateurs de fiches produit multilingues et des configurateurs en ligne, pour passer de l'atelier à la vente directe e-commerce sans perdre la maîtrise des données.",
@@ -84,7 +84,7 @@ export const CHOLET_COPY: VilleCopy = {
           {
             step: "Mise en production et autonomie",
             detail:
-              "Recette sur site à Cholet, formation de vos équipes (marketing, e-commerce, ADV, production), remise du code et de la documentation. Vous restez autonomes — aucune dépendance Axion-IA, aucun verrou éditeur.",
+              "Recette sur site à Cholet, formation de vos équipes (marketing, e-commerce, ADV, production), remise du code et de la documentation. Vous restez autonomes — aucune dépendance Axion-IA.com, aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -139,7 +139,7 @@ export const CHOLET_COPY: VilleCopy = {
           "Engagement contractuel : périmètre et livrables définis à la signature, code applicatif et documentation remis au client. Sites et plateformes conçus mobile-first, dans le respect des standards de performance web (Web Vitals). Hébergement en Union européenne par défaut, conformité RGPD, DPA signé avant tout traitement de données. Aucun verrou éditeur ni solution no-code propriétaire : vos données catalogue, vos intégrations ERP/OMS et votre stack restent les vôtres, reprenables en interne ou par tout intégrateur de la région. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA dans un même contrat.",
       },
       en: {
-        hero: "Cholet is the historical capital of French footwear and the cradle of Groupe Éram — whose headquarters in Saint-Pierre-Montlimart runs ten brands (Éram, Bocage, Gémo, TBS, Mellow Yellow, Faguo…), more than 1,100 stores and ten e-commerce sites linked by an omnichannel OMS. Around it, a named industrial base: Michelin (one of Europe's largest tyre plants), Thales, Jeanneau, Nicoll, and food producers Brioche Pasquier and Charal. Axion-IA designs websites and AI-augmented SaaS platforms for this fabric — storefronts, omnichannel e-commerce, B2B portals, product configurators — in custom code, EU/GDPR hosting, no vendor lock-in.",
+        hero: "Cholet is the historical capital of French footwear and the cradle of Groupe Éram — whose headquarters in Saint-Pierre-Montlimart runs ten brands (Éram, Bocage, Gémo, TBS, Mellow Yellow, Faguo…), more than 1,100 stores and ten e-commerce sites linked by an omnichannel OMS. Around it, a named industrial base: Michelin (one of Europe's largest tyre plants), Thales, Jeanneau, Nicoll, and food producers Brioche Pasquier and Charal. Axion-IA.com designs websites and AI-augmented SaaS platforms for this fabric — storefronts, omnichannel e-commerce, B2B portals, product configurators — in custom code, EU/GDPR hosting, no vendor lock-in.",
         whyHere: [
           "Cholet lives omnichannel commerce daily: Groupe Éram already operates ten e-commerce sites (Éram, Bocage, Gémo, TBS, Mellow Yellow…) and a OneStock-type OMS. We build the AI bricks that extend this standard for Cholet brands, makers and distributors: catalog semantic search, product recommendation, multi-brand content management, augmented customer support.",
           "Footwear-textile-apparel heritage (the Cholet handkerchief, ready-to-wear): we equip local makers and brands with AI PIMs, multilingual product-sheet generators and online configurators, to move from workshop to direct e-commerce sales without losing control of their data.",
@@ -170,7 +170,7 @@ export const CHOLET_COPY: VilleCopy = {
           {
             step: "Go-live and autonomy",
             detail:
-              "Acceptance on site in Cholet, training of your teams (marketing, e-commerce, sales admin, production), handover of code and documentation. You stay autonomous — no Axion-IA dependency, no vendor lock-in.",
+              "Acceptance on site in Cholet, training of your teams (marketing, e-commerce, sales admin, production), handover of code and documentation. You stay autonomous — no Axion-IA.com dependency, no vendor lock-in.",
           },
         ],
         pricing: [
@@ -229,7 +229,7 @@ export const CHOLET_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs publics d'Axion-IA pour intervenir à Cholet ?",
+      q: "Quels sont les tarifs publics d'Axion-IA.com pour intervenir à Cholet ?",
       a: "Nos tarifs publics démarrent à {{price:audit-flash|flat}} pour l'Audit sur place 4h, {{price:intervention-4h|flat}} pour une intervention ciblée et {{price:intervention-dirigeants|flat}} pour une Implémentation ou un accompagnement un-à-un.",
     },
     {
@@ -237,15 +237,15 @@ export const CHOLET_COPY: VilleCopy = {
       a: "L'Audit sur place est planifié sous 5 à 10 jours ouvrés. Une intervention ciblée est généralement cadrée sous 2 à 3 semaines. Les implémentations plus lourdes (intégration ERP, automatisation atelier) s'étalent sur 4 à 8 semaines selon la complexité.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes proches de Cholet ?",
+      q: "Axion-IA.com intervient-elle dans les communes proches de Cholet ?",
       a: "Oui. Nous couvrons les communes du Choletais : La Séguinière, Nuaillé, Le May-sur-Èvre, Saint-Léger-sous-Cholet, La Tessoualle, Mazières-en-Mauges et Saint-Christophe-du-Bois, ainsi que le reste du bassin d'emploi.",
     },
     {
-      q: "Comment Axion-IA garantit-elle le respect du RGPD lors d'une mission à Cholet ?",
+      q: "Comment Axion-IA.com garantit-elle le respect du RGPD lors d'une mission à Cholet ?",
       a: "Toutes nos interventions appliquent un cadre RGPD strict : DPA signé avant collecte, hébergement UE, minimisation des données, traçabilité des accès. Nous livrons le code applicatif au client et n'utilisons aucune solution no-code propriétaire.",
     },
     {
-      q: "Quels secteurs choletais sont prioritaires pour Axion-IA ?",
+      q: "Quels secteurs choletais sont prioritaires pour Axion-IA.com ?",
       a: "Nous accompagnons en priorité l'industrie de la chaussure, le textile-habillement, l'équipement automobile, l'électronique et l'agroalimentaire — les filières historiques du deuxième bassin d'emploi des Pays de la Loire.",
     },
     {

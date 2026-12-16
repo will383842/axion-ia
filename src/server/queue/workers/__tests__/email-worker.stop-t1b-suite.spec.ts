@@ -114,7 +114,7 @@ describe("garde du guide : le journal d'envoi fait foi quand `sent_at` manque", 
     d.journal.mockImplementation(async (a: { where: Record<string, unknown> }) =>
       JSON.stringify(a.where).includes("GuideRequest") ? { id: "log-J2" } : null,
     );
-    await expect(processeur()(jobGuide())).resolves.toBeUndefined();
+    await expect(processeur()(jobGuide())).resolves.toEqual({ retenu: expect.any(String) });
     expect(d.sendEmail).not.toHaveBeenCalled();
     expect(d.annuler).toHaveBeenCalledTimes(1);
     expect(d.annuler.mock.calls[0]?.[0]).toBe("job-J1");
@@ -134,7 +134,7 @@ describe("garde du guide : le journal d'envoi fait foi quand `sent_at` manque", 
   it("timestamp absent : on ne peut pas trancher, rien ne part (retenu)", async () => {
     const job = jobGuide();
     delete job["timestamp"];
-    await expect(processeur()(job)).resolves.toBeUndefined();
+    await expect(processeur()(job)).resolves.toEqual({ retenu: expect.any(String) });
     expect(d.sendEmail).not.toHaveBeenCalled();
     expect(d.annuler).toHaveBeenCalledTimes(1);
   });
@@ -143,7 +143,7 @@ describe("garde du guide : le journal d'envoi fait foi quand `sent_at` manque", 
     d.journal.mockImplementation(async (a: { where: Record<string, unknown> }) =>
       JSON.stringify(a.where).includes("GuideRequest") ? { id: "log-J1-meme-job" } : null,
     );
-    await expect(processeur()(jobGuide())).resolves.toBeUndefined();
+    await expect(processeur()(jobGuide())).resolves.toEqual({ retenu: expect.any(String) });
     expect(d.sendEmail).not.toHaveBeenCalled();
     const arg = d.journal.mock.calls
       .map((c) => c[0] as { where: Record<string, unknown> })

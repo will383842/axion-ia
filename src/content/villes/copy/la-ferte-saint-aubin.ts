@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_FERTE_SAINT_AUBIN_COPY: VilleCopy = {
   pitchFr:
-    "La Ferté-Saint-Aubin (45), porte d'entrée de la Sologne entre Orléans et Lamotte-Beuvron, est connue pour son château XVIIe classé, ses forêts giboyeuses et ses étangs solognots. Tissu TPE artisans, commerçants de proximité, PME forestières et agro-alimentaires, hébergeurs tourisme nature, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "La Ferté-Saint-Aubin (45), porte d'entrée de la Sologne entre Orléans et Lamotte-Beuvron, est connue pour son château XVIIe classé, ses forêts giboyeuses et ses étangs solognots. Tissu TPE artisans, commerçants de proximité, PME forestières et agro-alimentaires, hébergeurs tourisme nature, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "La Ferté-Saint-Aubin (45), porte d'entrée de la Sologne entre Orléans et Lamotte-Beuvron, est connue pour son château XVIIe classé, ses forêts giboyeuses et ses étangs solognots. Tissu TPE artisans, commerçants de proximité, PME forestières et agro-alimentaires, hébergeurs tourisme nature, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "La Ferté-Saint-Aubin (45), porte d'entrée de la Sologne entre Orléans et Lamotte-Beuvron, est connue pour son château XVIIe classé, ses forêts giboyeuses et ses étangs solognots. Tissu TPE artisans, commerçants de proximité, PME forestières et agro-alimentaires, hébergeurs tourisme nature, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-Saint-Aubin (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME forestières et agro-alimentaires, hébergeurs et restaurateurs tourisme Sologne, professions libérales, exploitants agricoles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-Saint-Aubin (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME forestières et agro-alimentaires, hébergeurs et restaurateurs tourisme Sologne, professions libérales, exploitants agricoles. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-Saint-Aubin (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME forestières et agro-alimentaires, hébergeurs et restaurateurs tourisme Sologne, professions libérales, exploitants agricoles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-Saint-Aubin (45). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME forestières et agro-alimentaires, hébergeurs et restaurateurs tourisme Sologne, professions libérales, exploitants agricoles. Audit sur place sur mesure.",
   seoHook: "forêt, tourisme Sologne & agro-alimentaire",
   ecosystemFr:
     "La Ferté-Saint-Aubin est la porte nord de la Sologne (7 284 hab.), à 20 km au sud d'Orléans sur la RN20. Tissu TPE artisans et commerçants de centre-bourg, PME filière bois-forêt et agro-alimentaires, hébergeurs et restaurateurs tourisme nature (château classé, chasse, pêche, étangs solognots). Proximité Orléans Métropole favorise les navetteurs et professions libérales.",
@@ -48,8 +48,8 @@ export const LA_FERTE_SAINT_AUBIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Ferté-Saint-Aubin et en Sologne ?",
-      a: "Oui, Axion-IA intervient à La Ferté-Saint-Aubin et dans toute la Sologne nord (Lamotte-Beuvron, Nouan-le-Fuzelier, Ligny-le-Ribault, Marcilly-en-Villette). Couverture nationale.",
+      q: "Axion-IA.com intervient-il à La Ferté-Saint-Aubin et en Sologne ?",
+      a: "Oui, Axion-IA.com intervient à La Ferté-Saint-Aubin et dans toute la Sologne nord (Lamotte-Beuvron, Nouan-le-Fuzelier, Ligny-le-Ribault, Marcilly-en-Villette). Couverture nationale.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans de La Ferté-Saint-Aubin ?",

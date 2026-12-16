@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BEAUCOUZE_COPY: VilleCopy = {
   pitchFr:
-    "Beaucouzé (49), commune de l'ouest d'Angers en Maine-et-Loire, accueille d'importantes zones d'activités commerciales et tertiaires (Atoll, parc technologique) qui concentrent TPE de services, PME du numérique, commerces, professions libérales et prestataires B2B. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Beaucouzé (49), commune de l'ouest d'Angers en Maine-et-Loire, accueille d'importantes zones d'activités commerciales et tertiaires (Atoll, parc technologique) qui concentrent TPE de services, PME du numérique, commerces, professions libérales et prestataires B2B. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Beaucouzé (49), commune de l'ouest d'Angers en Maine-et-Loire, accueille d'importantes zones d'activités commerciales et tertiaires (Atoll, parc technologique) qui concentrent TPE de services, PME du numérique, commerces, professions libérales et prestataires B2B. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Beaucouzé (49), commune de l'ouest d'Angers en Maine-et-Loire, accueille d'importantes zones d'activités commerciales et tertiaires (Atoll, parc technologique) qui concentrent TPE de services, PME du numérique, commerces, professions libérales et prestataires B2B. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaucouzé (49). Nous accompagnons tous types d'activités : TPE de services, PME du numérique et du tertiaire, commerces des zones Atoll et parc d'activités, professions libérales, prestataires B2B et entreprises du pôle technologique ouest angevin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaucouzé (49). Nous accompagnons tous types d'activités : TPE de services, PME du numérique et du tertiaire, commerces des zones Atoll et parc d'activités, professions libérales, prestataires B2B et entreprises du pôle technologique ouest angevin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaucouzé (49). Nous accompagnons tous types d'activités : TPE de services, PME du numérique et du tertiaire, commerces des zones Atoll et parc d'activités, professions libérales, prestataires B2B et entreprises du pôle technologique ouest angevin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaucouzé (49). Nous accompagnons tous types d'activités : TPE de services, PME du numérique et du tertiaire, commerces des zones Atoll et parc d'activités, professions libérales, prestataires B2B et entreprises du pôle technologique ouest angevin.",
   seoHook: "numérique services & commerce grande",
   ecosystemFr:
     "Beaucouzé est un pôle économique de l'ouest d'Angers Loire Métropole. La commune abrite le centre commercial Atoll et plusieurs parcs d'activités tertiaires et technologiques. Tissu économique diversifié : numérique, services aux entreprises, commerce, professions libérales, logistique.",
@@ -48,8 +48,8 @@ export const BEAUCOUZE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Beaucouzé et dans l'ouest d'Angers ?",
-      a: "Oui, Axion-IA intervient à Beaucouzé et dans tout l'ouest d'Angers Loire Métropole (Saint-Jean-de-Linières, Avrillé, Saint-Léger-des-Bois). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Beaucouzé et dans l'ouest d'Angers ?",
+      a: "Oui, Axion-IA.com intervient à Beaucouzé et dans tout l'ouest d'Angers Loire Métropole (Saint-Jean-de-Linières, Avrillé, Saint-Léger-des-Bois). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises des zones d'activités de Beaucouzé ?",

@@ -3,7 +3,7 @@
  *
  * Pattern dérivé de `pii-redaction.ts` existant (redactEmail/Phone/Name) mais
  * en mode DETECT (pas REDACT). Bloque l'ingest si email/phone/IBAN/registry id
- * détecté hors whitelist (références publiques Axion-IA).
+ * détecté hors whitelist (références publiques Axion-IA.com).
  */
 
 const EMAIL_REGEX = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
@@ -21,7 +21,7 @@ const WHITELIST_EMAILS = [
 ];
 
 const WHITELIST_PHONES: readonly string[] = [
-  // V1 : aucun téléphone publique Axion-IA. Ajouter ici si publication officielle.
+  // V1 : aucun téléphone publique Axion-IA.com. Ajouter ici si publication officielle.
 ];
 
 const WHITELIST_REGISTRY_IDS: readonly string[] = [

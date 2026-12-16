@@ -8,10 +8,10 @@
 import { prisma } from "@/lib/prisma";
 
 export const CLE_PLAFONDS = "equipe.redaction_auto.plafonds";
-export const PLAFOND_PAGE_MOIS_DEFAUT_USD = 1;
-export const PLAFOND_MOIS_DEFAUT_USD = 15;
-export const BORNE_PAGE_MOIS_USD = 3;
-export const BORNE_MOIS_USD = 50;
+export const PLAFOND_PAGE_MOIS_DEFAUT_USD = 5;
+export const PLAFOND_MOIS_DEFAUT_USD = 450;
+export const BORNE_PAGE_MOIS_USD = 10;
+export const BORNE_MOIS_USD = 1000;
 /** Lues par RED-3 (« Redemander » dans « Ma page ») ; déclarées ici seulement. */
 export const REDEMANDES_MA_PAGE_PAR_MOIS = 3;
 export const ATTENTE_ENTRE_DEMANDES_MIN = 10;
@@ -136,6 +136,24 @@ export async function verifierPlafonds(
   if ((await coutDuMois(memberId, maintenant, db)) + coutMaxUsd > plafonds.pageMoisUsd) {
     return { ok: false, motif: "plafond_page" };
   }
+  if ((await coutDuMois(null, maintenant, db)) + coutMaxUsd > plafonds.moisUsd) {
+    return { ok: false, motif: "plafond_mois" };
+  }
+  return { ok: true };
+}
+
+/**
+ * Plafond GLOBAL du mois seulement : sert au contrôle propre du chef (`garderCoutReel`), qui tient en plus son
+ * anti-boucle `COUT_PAGE_MAX_USD` (5 $). Attention : les étapes que le chef lance (rédaction, examen, reprise) passent,
+ * elles, par `verifierPlafonds`, donc par le plafond par page et par mois (`pageMoisUsd`, 5 $ par défaut, borne 10 $).
+ * Deux niveaux s'appliquent : le plus bas des deux arrête la page.
+ */
+export async function verifierPlafondMois(
+  coutMaxUsd: number,
+  maintenant: Date = new Date(),
+  db: Db = prisma,
+): Promise<{ ok: true } | { ok: false; motif: "plafond_mois" }> {
+  const plafonds = await lirePlafonds(db);
   if ((await coutDuMois(null, maintenant, db)) + coutMaxUsd > plafonds.moisUsd) {
     return { ok: false, motif: "plafond_mois" };
   }

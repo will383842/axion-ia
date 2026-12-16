@@ -15,6 +15,7 @@ import {
   demanderChangementIban,
 } from "@/features/apporteurs-reseau/changement-iban";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
 import { TEXTES_COMPTE as T } from "./textes-compte";
@@ -40,6 +41,9 @@ async function ipSure(): Promise<string | null> {
 export async function demanderChangementCompteAction(fd: FormData): Promise<ResultatCompte> {
   const dossier = await dossierSigne(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return { ok: false, message: T.erreurNeutre };
+  // Emprunt d'un apporteur RÉEL : jamais de changement de compte bancaire (aucun e-mail ne part).
+  const refus = await refusActeEnEmprunt(dossier.id, lien(fd.get("jeton")), "changement_compte");
+  if (refus) return { ok: false, message: refus };
   const iban = fd.get("iban");
   const rib = fd.get("rib");
   if (typeof iban !== "string" || iban.length > 60)
@@ -66,6 +70,12 @@ export async function demanderChangementCompteAction(fd: FormData): Promise<Resu
 export async function annulerChangementCompteAction(fd: FormData): Promise<ResultatCompte> {
   const dossier = await dossierSigne(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return { ok: false, message: T.erreurNeutre };
+  const refus = await refusActeEnEmprunt(
+    dossier.id,
+    lien(fd.get("jeton")),
+    "annulation_changement_compte",
+  );
+  if (refus) return { ok: false, message: refus };
   const r = await annulerDemande({
     apporteurId: dossier.id,
     demandeId: lien(fd.get("demandeId")),

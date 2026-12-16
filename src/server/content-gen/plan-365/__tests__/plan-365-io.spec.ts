@@ -118,6 +118,21 @@ describe("plan365 io", () => {
     expect(executeRawMock).not.toHaveBeenCalled();
   });
 
+  it("la file de relecture du plan ne compte que les jobs du plan", async () => {
+    countMock.mockResolvedValue(0);
+    await creerPortsPlan365(null).compterEnAttenteRelecture();
+    const w = countMock.mock.calls[0]![0].where;
+    expect(w.status).toBe("needs_review");
+    expect(w.idempotencyKey).toEqual({ startsWith: "plan365:v1:" });
+    // L2 : fenêtre de 7 jours, un refus ancien ne gèle plus le plan
+    const age = Date.now() - (w.createdAt.gte as Date).getTime();
+    expect(age).toBeGreaterThan(6.9 * 86_400_000);
+    expect(age).toBeLessThan(7.1 * 86_400_000);
+    countMock.mockClear();
+    await creerPortsPlan365(null).compterFileRelectureTotale();
+    expect(countMock.mock.calls[0]![0].where).toEqual({ status: "needs_review" });
+  });
+
   it("D6 : le comptage du jour exclut les jobs cancelled", async () => {
     countMock.mockResolvedValue(0);
     const debut = new Date("2026-12-01T23:00:00Z");

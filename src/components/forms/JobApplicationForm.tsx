@@ -548,8 +548,8 @@ export function JobApplicationForm({
                         ? "ex. prix par vidéo, par jour ou par mission"
                         : "e.g. price per video, per day or per project"
                       : isFr
-                        ? "ex. 35–42 k€ brut/an" /* price-exempt: fourchette salariale marché candidat, pas un prix Axion-IA */
-                        : "e.g. 35–42 k€ gross/yr" /* price-exempt: market salary range, not an Axion-IA price */
+                        ? "ex. 35–42 k€ brut/an" /* price-exempt: fourchette salariale marché candidat, pas un prix Axion-IA.com */
+                        : "e.g. 35–42 k€ gross/yr" /* price-exempt: market salary range, not an Axion-IA.com price */
                   }
                 />
               </div>
@@ -815,9 +815,9 @@ export function JobApplicationForm({
             disabled={submitting}
           />
           <span className="text-fg-soft">
-            J&apos;accepte qu&apos;Axion-IA conserve ma candidature dans son vivier pendant 2 ans
-            afin de me recontacter pour d&apos;autres opportunités correspondant à mon profil. Je
-            peux retirer cet accord à tout moment (contact@axion-ia.com ou le lien présent dans
+            J&apos;accepte qu&apos;Axion-IA.com conserve ma candidature dans son vivier pendant 2
+            ans afin de me recontacter pour d&apos;autres opportunités correspondant à mon profil.
+            Je peux retirer cet accord à tout moment (contact@axion-ia.com ou le lien présent dans
             chaque message). Détails :{" "}
             <a
               href="/fr/politique-confidentialite"

@@ -22,6 +22,7 @@ export async function lireVariantePublique(
       return await readFile(join(racine, nomDisque(jeton, largeur, format, true)));
     } catch (e) {
       if ((e as { code?: string }).code !== "ENOENT") throw e;
+      console.warn("[equipe-photo] variante avec logo absente, repli sans logo", jeton);
     }
   }
   return readFile(join(racine, nomDisque(jeton, largeur, format, false)));

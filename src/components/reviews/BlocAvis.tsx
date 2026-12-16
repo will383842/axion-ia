@@ -3,7 +3,7 @@
 // - 3 avis au plus, du plus récent au plus ancien (aucun tri sur la note, rien « en avant ») ;
 // - n'apparaît que si la portée compte au moins 3 avis publiés (sinon rien du tout) ;
 // - chaque carte : étoiles, prénom et initiale, prestation, date de l'expérience, date de
-//   publication, badge « Expérience vérifiée », réponse d'Axion-IA ;
+//   publication, badge « Expérience vérifiée », réponse d'Axion-IA.com ;
 // - AUCUNE note moyenne (étoiles par carte seulement) et AUCUN JSON-LD ;
 // - pied : lien « Comment nous contrôlons les avis » et lien vers la facette si elle existe.
 // Structure : un `h2` puis une liste (lecteurs d'écran).
@@ -18,6 +18,7 @@ import { avisPourBloc } from "@/server/reviews/vitrine";
 import { slugFacetteOffre } from "@/lib/reviews/offre-avis";
 import { FACET_MIN_COUNT } from "@/lib/reviews/config";
 import type { PorteeBloc } from "@/lib/reviews/portees";
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 
 export async function BlocAvis({
   portee,
@@ -49,7 +50,7 @@ export async function BlocAvis({
     return (
       <section id="avis" aria-labelledby="avis-titre" data-fond="clair" className="s tendre arc">
         <div className="w">
-          <h2 id="avis-titre">{titreAffiche}</h2>
+          <h2 id="avis-titre">{marqueInsecable(titreAffiche)}</h2>
           {chapeau ? <p className="chap">{chapeau}</p> : null}
           <ul className="ng">
             {items.slice(0, 3).map((r, i) => {
@@ -96,7 +97,9 @@ export async function BlocAvis({
 
   return (
     <Section tone="sand">
-      <h2 className="font-serif text-2xl font-semibold md:text-3xl">{titreAffiche}</h2>
+      <h2 className="font-serif text-2xl font-semibold md:text-3xl">
+        {marqueInsecable(titreAffiche)}
+      </h2>
       {chapeau ? <p className="text-fg-soft mt-3 max-w-3xl leading-relaxed">{chapeau}</p> : null}
       <ul className="mt-6 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
         {items.slice(0, 3).map((r) => (

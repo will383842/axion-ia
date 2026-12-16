@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JULIEN_EN_GENEVOIS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Julien-en-Genevois (74), porte d'entree francaise du Grand Geneve, est un pole transfrontalier majeur a 10 minutes de Geneve centre. Tissu TPE/PME tertiaires, professions liberales, commerce frontalier et artisanat. Axion-IA y intervient pour tous types d'activites du bassin genevois francais.",
+    "Saint-Julien-en-Genevois (74), porte d'entree francaise du Grand Geneve, est un pole transfrontalier majeur a 10 minutes de Geneve centre. Tissu TPE/PME tertiaires, professions liberales, commerce frontalier et artisanat. Axion-IA.com y intervient pour tous types d'activites du bassin genevois francais.",
   pitchEn:
-    "Saint-Julien-en-Genevois (74), porte d'entree francaise du Grand Geneve, est un pole transfrontalier majeur a 10 minutes de Geneve centre. Tissu TPE/PME tertiaires, professions liberales, commerce frontalier et artisanat. Axion-IA y intervient pour tous types d'activites du bassin genevois francais.",
+    "Saint-Julien-en-Genevois (74), porte d'entree francaise du Grand Geneve, est un pole transfrontalier majeur a 10 minutes de Geneve centre. Tissu TPE/PME tertiaires, professions liberales, commerce frontalier et artisanat. Axion-IA.com y intervient pour tous types d'activites du bassin genevois francais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Julien-en-Genevois (74). Nous accompagnons TPE et PME : services transfrontaliers Grand Geneve, professions liberales, commerce frontalier, artisanat et entreprises tertiaires du bassin genevois francais. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Julien-en-Genevois (74). Nous accompagnons TPE et PME : services transfrontaliers Grand Geneve, professions liberales, commerce frontalier, artisanat et entreprises tertiaires du bassin genevois francais. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Julien-en-Genevois (74). Nous accompagnons TPE et PME : services transfrontaliers Grand Geneve, professions liberales, commerce frontalier, artisanat et entreprises tertiaires du bassin genevois francais. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Saint-Julien-en-Genevois (74). Nous accompagnons TPE et PME : services transfrontaliers Grand Geneve, professions liberales, commerce frontalier, artisanat et entreprises tertiaires du bassin genevois francais. Audit sur place des {{price:audit-flash|flat}}.",
   seoHook: "agglomération geneve",
   ecosystemFr:
     "Saint-Julien-en-Genevois est la principale ville francaise du Grand Geneve, a la frontiere suisse. Son economie est fortement liee au bassin genevois : nombreux frontaliers, services tertiaires, professions liberales (avocats, fiduciaires, conseil), commerces de proximite et artisanat. Dynamisme porte par le Leman Express et l'autoroute A40.",
@@ -48,8 +48,8 @@ export const SAINT_JULIEN_EN_GENEVOIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Saint-Julien-en-Genevois et dans le Grand Geneve ?",
-      a: "Oui, Axion-IA intervient a Saint-Julien-en-Genevois et dans tout le bassin transfrontalier du Grand Geneve (Annemasse, Gaillard, Ferney-Voltaire, Gex). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Saint-Julien-en-Genevois et dans le Grand Geneve ?",
+      a: "Oui, Axion-IA.com intervient a Saint-Julien-en-Genevois et dans tout le bassin transfrontalier du Grand Geneve (Annemasse, Gaillard, Ferney-Voltaire, Gex). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises transfrontalieres du Grand Geneve ?",

@@ -243,7 +243,13 @@ const EXCEPTIONS: ReadonlyArray<{ fichier: string; motif: RegExp; raison: string
     fichier: "app/[locale]/_accueil/contenu.ts",
     motif: /formatAmount\(seuilGarantieEur\(\), "fr"\)/,
     raison:
-      "seuil de la garantie de la Journée IA (3 fois son prix HT), calculé depuis pricing.ts par seuilGarantieEur()",
+      "seuil de remboursement de la Journée IA (10 000 € HT de gains par an), lu dans la règle unique par seuilGarantieEur()",
+  },
+  {
+    fichier: "app/[locale]/tarifs/page.tsx",
+    motif: /formatAmount\(SEUIL_REMBOURSEMENT_EUR, "en"\)/,
+    raison:
+      "seuil de remboursement de la Journée IA (10 000 € HT de gains par an), lu dans la règle unique de journee-ia-commun.ts",
   },
   {
     fichier: "components/sections/AuditConversionBlocks.tsx",

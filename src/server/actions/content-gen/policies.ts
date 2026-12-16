@@ -16,7 +16,26 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { ContentType } from "../../../../prisma/generated/client";
 import { requireAdmin } from "./_auth";
+import {
+  MESSAGE_VALEURS_INVALIDES,
+  messageReglage,
+  refusEditeur,
+  type ResultatAction,
+} from "./_roles";
 import { readContentGenConfig, writeContentGenConfig } from "./_settings";
+import {
+  BORNES,
+  BUDGET_JOUR_USD_DEFAUT,
+  CLE_BUDGET_JOUR_USD,
+  CLE_PLAFOND_GENERATION,
+  CLE_PLAFOND_PUBLICATION,
+  GENERATION_JOUR_DEFAUT,
+  appliqueBudget,
+  appliqueGeneration,
+  appliquePublication,
+  nombrePositif,
+} from "../../content-gen/plafonds-console";
+import { CLE_PLAFOND_SECURITE } from "../../content-gen/porte-qualite/plafond-securite";
 import { CONTENT_TYPES_ALL } from "./policies-constants";
 import {
   resolveIntentDistribution,
@@ -147,9 +166,12 @@ export async function getBatchSettings(): Promise<BatchSettings> {
   };
 }
 
-export async function updateBatchSettings(input: BatchSettings): Promise<void> {
+export async function updateBatchSettings(input: BatchSettings): Promise<ResultatAction> {
   const session = await requireAdmin();
-  BatchSettingsSchema.parse(input);
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
+  if (!BatchSettingsSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (input.workersConcurrency < 1 || input.workersConcurrency > 20)
       throw new Error("concurrency_range");
@@ -166,8 +188,11 @@ export async function updateBatchSettings(input: BatchSettings): Promise<void> {
 
     await writeContentGenConfig("batches", input, session.userId, "Réglages batches & workers");
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/batches`);
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateBatchSettings" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -182,10 +207,13 @@ export async function getMaxPublishPerDay(): Promise<number> {
   return readContentGenConfig<number>("MAX_PUBLISH_PER_DAY", 30);
 }
 
-export async function updateMaxPublishPerDay(value: number): Promise<void> {
+export async function updateMaxPublishPerDay(value: number): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation.
-  MaxPublishPerDaySchema.parse(value);
+  if (!MaxPublishPerDaySchema.safeParse(value).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (!Number.isInteger(value) || value < 1 || value > 1000) {
       throw new Error("max_publish_range");
@@ -197,8 +225,137 @@ export async function updateMaxPublishPerDay(value: number): Promise<void> {
       `Cap articles/jour mis à jour : ${value}`,
     );
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/batches`);
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateMaxPublishPerDay" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
+    throw e;
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────
+// Volume et budget du jour (écran /settings/policies) — sans variable d'environnement
+// ────────────────────────────────────────────────────────────────────
+
+export interface LigneVolumeBudget {
+  /** Valeur saisie en console ; `null` = rien de saisi (repli habituel). */
+  readonly saisie: number | null;
+  /** Valeur réellement appliquée ; `null` = montée en charge automatique (publication). */
+  readonly appliquee: number | null;
+  /** Qui bride, en français. */
+  readonly brideur: string;
+}
+
+export interface VolumeBudget {
+  readonly generation: LigneVolumeBudget;
+  readonly publication: LigneVolumeBudget;
+  readonly budgetUsd: LigneVolumeBudget;
+  readonly valeurDefaut: { readonly generation: number; readonly budgetUsd: number };
+}
+
+export async function getVolumeBudget(): Promise<VolumeBudget> {
+  await requireAdmin();
+  const [gen, pub, bud, porte, politiques] = await Promise.all([
+    readContentGenConfig<unknown>(CLE_PLAFOND_GENERATION, null),
+    readContentGenConfig<unknown>(CLE_PLAFOND_PUBLICATION, null),
+    readContentGenConfig<unknown>(CLE_BUDGET_JOUR_USD, null),
+    readContentGenConfig<unknown>(CLE_PLAFOND_SECURITE, null),
+    readContentGenConfig<Partial<ContentPolicies>>("policies", {}),
+  ]);
+  const entrees = {
+    genereBase: gen,
+    publieBase: pub,
+    budgetBase: bud,
+    porteBase: porte,
+    politiques,
+    env: process.env,
+  };
+  const genSaisie = nombrePositif(
+    typeof gen === "object" && gen !== null ? (gen as { maxPerDay?: unknown }).maxPerDay : gen,
+  );
+  const ligne = (
+    saisie: number | null,
+    r: { valeur: number | null; brideur: string },
+  ): LigneVolumeBudget => ({ saisie, appliquee: r.valeur, brideur: r.brideur });
+  return {
+    generation: ligne(genSaisie, appliqueGeneration(entrees)),
+    publication: ligne(nombrePositif(pub), appliquePublication(entrees)),
+    budgetUsd: ligne(nombrePositif(bud), appliqueBudget(entrees)),
+    valeurDefaut: { generation: GENERATION_JOUR_DEFAUT, budgetUsd: BUDGET_JOUR_USD_DEFAUT },
+  };
+}
+
+/** `null` = champ vide (on revient au repli) ; `undefined` = ne pas toucher. */
+export interface SaisieVolumeBudget {
+  readonly generation: number | null;
+  readonly publication: number | null;
+  readonly budgetUsd: number | null;
+}
+
+const entierBorne = (b: { min: number; max: number }) =>
+  z.number().int().min(b.min).max(b.max).nullable();
+const SaisieVolumeBudgetSchema = z
+  .object({
+    generation: entierBorne(BORNES.generation),
+    publication: entierBorne(BORNES.publication),
+    budgetUsd: z.number().min(BORNES.budgetUsd.min).max(BORNES.budgetUsd.max).nullable(),
+  })
+  .strict();
+
+export async function updateVolumeBudget(input: SaisieVolumeBudget): Promise<ResultatAction> {
+  const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
+  const parse = SaisieVolumeBudgetSchema.safeParse(input);
+  if (!parse.success) {
+    return {
+      ok: false,
+      message:
+        "Valeurs invalides : articles et publications par jour = entier de 1 à 1000 ; budget = de 1 à 1000 $ ; laissez vide pour revenir au réglage habituel.",
+    };
+  }
+  try {
+    const avant = await getVolumeBudget();
+    // On n'écrit que ce qui change : rien de saisi = aucune ligne créée, aucun comportement modifié.
+    // « Vider » écrit 0, que chaque lecteur traite déjà comme « non réglé ».
+    const v = parse.data;
+    if ((v.generation ?? null) !== avant.generation.saisie) {
+      await writeContentGenConfig(
+        CLE_PLAFOND_GENERATION,
+        { maxPerDay: v.generation ?? 0 },
+        session.userId,
+        v.generation === null
+          ? "Articles générés par jour : retour au réglage habituel"
+          : `Articles générés par jour : ${v.generation}`,
+      );
+    }
+    if ((v.publication ?? null) !== avant.publication.saisie) {
+      await writeContentGenConfig(
+        CLE_PLAFOND_PUBLICATION,
+        v.publication ?? 0,
+        session.userId,
+        v.publication === null
+          ? "Publications par jour : retour au réglage habituel"
+          : `Publications par jour : ${v.publication}`,
+      );
+    }
+    if ((v.budgetUsd ?? null) !== avant.budgetUsd.saisie) {
+      await writeContentGenConfig(
+        CLE_BUDGET_JOUR_USD,
+        v.budgetUsd ?? 0,
+        session.userId,
+        v.budgetUsd === null
+          ? "Budget du générateur par jour : retour au réglage habituel"
+          : `Budget du générateur par jour : ${v.budgetUsd} $`,
+      );
+    }
+    revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/policies`);
+    return { ok: true };
+  } catch (e) {
+    Sentry.captureException(e, { tags: { area: "content-gen", action: "updateVolumeBudget" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -270,10 +427,13 @@ export async function getPolicies(): Promise<ContentPolicies> {
   return { ...POLICIES_DEFAULTS, ...stored };
 }
 
-export async function updatePolicies(input: ContentPolicies): Promise<void> {
+export async function updatePolicies(input: ContentPolicies): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation (structurel) avant checks métier.
-  ContentPoliciesSchema.parse(input);
+  if (!ContentPoliciesSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (input.rssAutoPublishMinScore < 0 || input.rssAutoPublishMinScore > 100)
       throw new Error("score_range");
@@ -285,8 +445,11 @@ export async function updatePolicies(input: ContentPolicies): Promise<void> {
       throw new Error("retention_range");
     await writeContentGenConfig("policies", input, session.userId, "Policies content-gen");
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/policies`);
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updatePolicies" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -325,17 +488,24 @@ export async function getLlmsTxt(): Promise<string> {
  * @deprecated Texte jamais servi publiquement ; l'écran est en lecture seule depuis le 04/12/2026.
  * Plus aucun appelant : conservée sans suppression de données.
  */
-export async function updateLlmsTxt(content: string): Promise<void> {
+export async function updateLlmsTxt(content: string): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation.
-  LlmsTxtSchema.parse(content);
-  if (content.length > 50_000) throw new Error("llms_txt_too_long");
+  if (!LlmsTxtSchema.safeParse(content).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
+  if (content.length > 50_000)
+    return { ok: false, message: messageReglage(new Error("llms_txt_too_long"))! };
   try {
     await writeContentGenConfig("llms_txt", content, session.userId, "llms.txt édité admin");
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/llms-txt`);
     revalidatePath("/llms.txt");
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateLlmsTxt" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -366,10 +536,13 @@ export async function getQualityLoop(): Promise<QualityLoopSettings> {
   return readContentGenConfig<QualityLoopSettings>("quality_loop", QUALITY_LOOP_DEFAULTS);
 }
 
-export async function updateQualityLoop(input: QualityLoopSettings): Promise<void> {
+export async function updateQualityLoop(input: QualityLoopSettings): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation (structurel) avant checks métier.
-  QualityLoopSettingsSchema.parse(input);
+  if (!QualityLoopSettingsSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (input.minScoreThreshold < 0 || input.minScoreThreshold > 100)
       throw new Error("min_score_range");
@@ -382,8 +555,11 @@ export async function updateQualityLoop(input: QualityLoopSettings): Promise<voi
     revalidatePath(
       `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/quality-loop`,
     );
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateQualityLoop" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -410,10 +586,13 @@ export async function getQaPolicies(): Promise<QaPolicies> {
   return readContentGenConfig<QaPolicies>("qa_policies", QA_DEFAULTS);
 }
 
-export async function updateQaPolicies(input: QaPolicies): Promise<void> {
+export async function updateQaPolicies(input: QaPolicies): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation (structurel) avant checks métier.
-  QaPoliciesSchema.parse(input);
+  if (!QaPoliciesSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     if (input.minWordsPerAnswer < 10 || input.minWordsPerAnswer > 500)
       throw new Error("min_words_range");
@@ -422,8 +601,11 @@ export async function updateQaPolicies(input: QaPolicies): Promise<void> {
     revalidatePath(
       `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/qa-policies`,
     );
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateQaPolicies" } });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }
@@ -472,10 +654,13 @@ export async function getSearchIntentDistribution(): Promise<SearchIntentDistrib
 
 export async function updateSearchIntentDistribution(
   input: SearchIntentDistribution,
-): Promise<void> {
+): Promise<ResultatAction> {
   const session = await requireAdmin();
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   // Sprint Final P1-3 — Zod runtime validation (structurel) avant check somme=100.
-  SearchIntentDistributionSchema.parse(input);
+  if (!SearchIntentDistributionSchema.safeParse(input).success)
+    return { ok: false, message: MESSAGE_VALEURS_INVALIDES };
   try {
     const sum =
       input.informational +
@@ -493,10 +678,13 @@ export async function updateSearchIntentDistribution(
     revalidatePath(
       `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/search-intent-distribution`,
     );
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, {
       tags: { area: "content-gen", action: "updateSearchIntentDistribution" },
     });
+    const message = messageReglage(e);
+    if (message) return { ok: false, message };
     throw e;
   }
 }

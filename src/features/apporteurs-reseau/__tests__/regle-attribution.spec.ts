@@ -157,6 +157,8 @@ describe("regleDe", () => {
 
   it("contrat 2.6 ou 2.7 : null, même interrupteur allumé", () => {
     expect(regleDe({ version: "2.6" }, true)).toBeNull();
+    // 2.11 : même règle « rendez_vous » aujourd'hui ; 5b la fera basculer sur « reservation ».
+    expect(regleDe({ version: "2.11" }, true)).toBe("rendez_vous");
     expect(regleDe({ version: "2.7" }, true)).toBeNull();
   });
 
@@ -546,7 +548,7 @@ describe("occupation de l'entreprise : jamais deux apporteurs (I4 et I5)", () =>
   });
 
   it("I4 · l'apporteur voit « Réservée », pas « Expirée », tant que son rendez-vous est à tenir", () => {
-    expect(etatPourApporteur(pres, j(59), enAttente(j(50)))).toEqual({
+    expect(etatPourApporteur(pres, j(59), enAttente(j(50)))).toMatchObject({
       etat: "reservee",
       jusquAu: FIN,
     });
@@ -752,7 +754,8 @@ function ancienEtat(
       // Depuis « Confirmée » (libellé de l'espace apporteur) : une confirmée en cours n'est plus « reservee ».
       return { etat: fin.getTime() < maintenant.getTime() ? "expiree" : "confirmee", jusquAu: fin };
     case "terminee":
-      return { etat: "expiree", jusquAu: fin };
+      // Sans réservation : « Expirée » seul, jamais la fin de protection (date future possible).
+      return { etat: "expiree", jusquAu: null };
     case "deja_connue":
     case "hors_champ":
       return { etat: "non_disponible", jusquAu: null };
@@ -955,15 +958,15 @@ describe("avec une reservation : présentation reservee", () => {
         recueAt: SAISIE,
         protegeeJusquAt: null,
       };
-      expect(etatPourApporteur(pres, j(1), reservation)).toEqual({
+      expect(etatPourApporteur(pres, j(1), reservation)).toMatchObject({
         etat: "reservee",
         jusquAu: FIN,
       });
-      expect(etatPourApporteur(pres, j(20), reservation)).toEqual({
+      expect(etatPourApporteur(pres, j(20), reservation)).toMatchObject({
         etat: "reservee",
         jusquAu: FIN,
       });
-      expect(etatPourApporteur(pres, j(59), reservation)).toEqual({
+      expect(etatPourApporteur(pres, j(59), reservation)).toMatchObject({
         etat: "reservee",
         jusquAu: FIN,
       });
@@ -979,7 +982,9 @@ describe("avec une reservation : présentation reservee", () => {
   });
 
   it("la reservation ne touche pas l'état des autres statuts", () => {
-    for (const statut of ["confirmee", "terminee", "deja_connue", "hors_champ", "dementie"])
+    // `terminee` a désormais son propre état avec une réservation (« Terminée le <terme> »),
+    // voir declarations-meme-date-partout.spec.ts.
+    for (const statut of ["confirmee", "deja_connue", "hors_champ", "dementie"])
       for (const protegeeJusquAt of PROTECTIONS)
         for (const maintenant of INSTANTS) {
           const pres = { statut, contactEnvoyeAt: j(2), recueAt: SAISIE, protegeeJusquAt };

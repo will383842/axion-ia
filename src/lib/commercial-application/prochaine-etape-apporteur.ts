@@ -159,6 +159,9 @@ export function prochaineEtape(
     case "contrat-termine":
       phrase = "Contrat terminé.";
       break;
+    case "dossier-classe":
+      phrase = "Dossier classé : le lien ne fonctionne plus (rouvrable depuis le dossier).";
+      break;
     case "non-retenu":
       phrase = "Non retenu.";
       break;

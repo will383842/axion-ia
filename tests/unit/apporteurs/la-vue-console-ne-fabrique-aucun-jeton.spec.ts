@@ -2,6 +2,10 @@
  * Garde statique du lot 6 (plan ACCES-ESPACE-APPORTEUR) : la vue console de l'espace d'un
  * apporteur ne fabrique, ne lit ni n'affiche JAMAIS de jeton, et n'appelle aucune action.
  *
+ * Depuis « voir en tant que » (2026-12-11), la même garde couvre la session d'emprunt
+ * (`features/apporteurs-reseau/emprunt`) et son bandeau (`_emprunt`) : l'emprunt ne fabrique,
+ * ne lit ni ne révoque jamais le jeton personnel de l'apporteur.
+ *
  * Aucun fichier sous la route console, ses composants (`components/admin/apporteurs/espace`)
  * ni les vues partagées (`_vues`) ne doit importer `jetonDossier`, `urlDossier`,
  * `deconnecterApporteur` / `seDeconnecterAction`, ni un module `actions*.ts` de l'espace.
@@ -19,6 +23,8 @@ const DOSSIERS = [
   "src/app/[locale]/(admin)/[adminPrefix]/apporteurs/[id]/espace",
   "src/components/admin/apporteurs/espace",
   "src/app/apporteur/dossier/[id]/[jeton]/_vues",
+  "src/features/apporteurs-reseau/emprunt",
+  "src/app/apporteur/dossier/[id]/[jeton]/_emprunt",
 ];
 
 function fichiers(dossier: string): string[] {

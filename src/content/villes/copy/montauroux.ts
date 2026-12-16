@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTAUROUX_COPY: VilleCopy = {
   pitchFr:
-    "Montauroux (83), commune de l'arrière-pays varois dans le Pays de Fayence, est connue pour son village perché, son golf et son tourisme nature en lisière de l'Estérel et du lac de Saint-Cassien. Tissu de TPE artisans, restaurateurs, professionnels du golf et PME du tourisme rural et résidentiel. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Montauroux (83), commune de l'arrière-pays varois dans le Pays de Fayence, est connue pour son village perché, son golf et son tourisme nature en lisière de l'Estérel et du lac de Saint-Cassien. Tissu de TPE artisans, restaurateurs, professionnels du golf et PME du tourisme rural et résidentiel. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Montauroux (83), commune de l'arrière-pays varois dans le Pays de Fayence, est connue pour son village perché, son golf et son tourisme nature en lisière de l'Estérel et du lac de Saint-Cassien. Tissu de TPE artisans, restaurateurs, professionnels du golf et PME du tourisme rural et résidentiel. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Montauroux (83), commune de l'arrière-pays varois dans le Pays de Fayence, est connue pour son village perché, son golf et son tourisme nature en lisière de l'Estérel et du lac de Saint-Cassien. Tissu de TPE artisans, restaurateurs, professionnels du golf et PME du tourisme rural et résidentiel. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montauroux (83). Nous accompagnons TPE artisans, restaurateurs, professionnels du golf et PME du tourisme rural et résidentiel du Pays de Fayence et de l'arrière-pays varois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montauroux (83). Nous accompagnons TPE artisans, restaurateurs, professionnels du golf et PME du tourisme rural et résidentiel du Pays de Fayence et de l'arrière-pays varois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montauroux (83). Nous accompagnons TPE artisans, restaurateurs, professionnels du golf et PME du tourisme rural et résidentiel du Pays de Fayence et de l'arrière-pays varois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montauroux (83). Nous accompagnons TPE artisans, restaurateurs, professionnels du golf et PME du tourisme rural et résidentiel du Pays de Fayence et de l'arrière-pays varois. Audit sur place sur mesure.",
   seoHook: "tourisme rural & golf loisirs",
   ecosystemFr:
     "Montauroux est un village perché du Pays de Fayence, à mi-chemin entre la Côte d'Azur et les gorges du Verdon. Économie tirée par le tourisme rural (lac de Saint-Cassien, golf, randonnée), l'artisanat, la restauration provençale, le BTP résidentiel et le commerce de proximité. Tissu de TPE/PME tourisme et artisanat.",
@@ -48,8 +48,8 @@ export const MONTAUROUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montauroux et dans le Pays de Fayence ?",
-      a: "Oui, Axion-IA intervient à Montauroux et dans tout le Pays de Fayence (Fayence, Callian, Tourrettes, Seillans, Bagnols-en-Forêt) et l'arrière-pays varois jusqu'à Draguignan.",
+      q: "Axion-IA.com intervient-il à Montauroux et dans le Pays de Fayence ?",
+      a: "Oui, Axion-IA.com intervient à Montauroux et dans tout le Pays de Fayence (Fayence, Callian, Tourrettes, Seillans, Bagnols-en-Forêt) et l'arrière-pays varois jusqu'à Draguignan.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE artisanale à Montauroux ?",

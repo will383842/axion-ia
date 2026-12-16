@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_DIZIER_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Dizier, sous-préfecture de la Haute-Marne (52) en Grand-Est, est un pôle industriel historique (métallurgie, fonderie, mécanique) et tissu agroalimentaire rural. Forte présence d'usines (équipementiers automobile, fonderie d'art) et tissu TPE artisanat. Axion-IA opère pour entreprises et indépendants du secteur : industriels, artisans, agriculteurs, PME tertiaires.",
+    "Saint-Dizier, sous-préfecture de la Haute-Marne (52) en Grand-Est, est un pôle industriel historique (métallurgie, fonderie, mécanique) et tissu agroalimentaire rural. Forte présence d'usines (équipementiers automobile, fonderie d'art) et tissu TPE artisanat. Axion-IA.com opère pour entreprises et indépendants du secteur : industriels, artisans, agriculteurs, PME tertiaires.",
   pitchEn:
-    "Saint-Dizier, sous-préfecture de la Haute-Marne (52) en Grand-Est, est un pôle industriel historique (métallurgie, fonderie, mécanique) et tissu agroalimentaire rural. Forte présence d'usines (équipementiers automobile, fonderie d'art) et tissu TPE artisanat. Axion-IA opère pour entreprises et indépendants du secteur : industriels, artisans, agriculteurs, PME tertiaires.",
+    "Saint-Dizier, sous-préfecture de la Haute-Marne (52) en Grand-Est, est un pôle industriel historique (métallurgie, fonderie, mécanique) et tissu agroalimentaire rural. Forte présence d'usines (équipementiers automobile, fonderie d'art) et tissu TPE artisanat. Axion-IA.com opère pour entreprises et indépendants du secteur : industriels, artisans, agriculteurs, PME tertiaires.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Dizier (52) en Haute-Marne. Nous accompagnons tous types d'activités : industriels métallurgistes et fondeurs (équipementiers, fonderie d'art), PME mécaniques, agriculteurs/éleveurs ruraux, TPE artisans BTP, commerçants centre-ville, professions libérales et services publics bragards.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Dizier (52) en Haute-Marne. Nous accompagnons tous types d'activités : industriels métallurgistes et fondeurs (équipementiers, fonderie d'art), PME mécaniques, agriculteurs/éleveurs ruraux, TPE artisans BTP, commerçants centre-ville, professions libérales et services publics bragards.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Dizier (52) en Haute-Marne. Nous accompagnons tous types d'activités : industriels métallurgistes et fondeurs (équipementiers, fonderie d'art), PME mécaniques, agriculteurs/éleveurs ruraux, TPE artisans BTP, commerçants centre-ville, professions libérales et services publics bragards.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Dizier (52) en Haute-Marne. Nous accompagnons tous types d'activités : industriels métallurgistes et fondeurs (équipementiers, fonderie d'art), PME mécaniques, agriculteurs/éleveurs ruraux, TPE artisans BTP, commerçants centre-ville, professions libérales et services publics bragards.",
   seoHook: "industrie métallurgique & mécanique précision",
   ecosystemFr:
     "Saint-Dizier est le pôle industriel historique de Haute-Marne : tissu métallurgique (fonderie, mécanique de précision, équipementiers automobile), industrie agroalimentaire (transformation), PME logistique fluviale (Marne canalisée). Activité agricole majeure du département : élevage bovin, céréales, fromagerie. Tissu TPE artisanat dense, commerces centre-ville.",
@@ -49,7 +49,7 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Dizier des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture haut-marnaise labellisée Territoire d'Industrie, où la métallurgie, la fonderie, la mécanique de précision et les équipementiers automobile pèsent plus de 8 000 emplois industriels, aux côtés d'un monde agricole d'élevage bovin et de céréales et d'un tissu dense de TPE du commerce et de l'artisanat bragard. Des grands fondeurs comme ArcelorMittal, La Meusienne ou la Société des Fonderies de Saint-Dizier au commerce de la rue Gambetta, on couvre toute la chaîne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Dizier, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Dizier des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture haut-marnaise labellisée Territoire d'Industrie, où la métallurgie, la fonderie, la mécanique de précision et les équipementiers automobile pèsent plus de 8 000 emplois industriels, aux côtés d'un monde agricole d'élevage bovin et de céréales et d'un tissu dense de TPE du commerce et de l'artisanat bragard. Des grands fondeurs comme ArcelorMittal, La Meusienne ou la Société des Fonderies de Saint-Dizier au commerce de la rue Gambetta, on couvre toute la chaîne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Dizier, itérations à distance.",
         whyHere: [
           "Pôle industriel historique de la Haute-Marne, premier département français pour la fonderie : autour des grands sites comme ArcelorMittal, La Meusienne (laminage, tubes, cintrage) et la Société des Fonderies de Saint-Dizier, on construit des portails B2B, configurateurs techniques et catalogues de pièces, ou on greffe une recherche sémantique sur vos documentations, plans et nomenclatures sans tout refondre.",
           "Activité agricole structurante du département — élevage bovin, grandes cultures céréalières et fromagerie : sites de vente directe, boutiques e-commerce de produits fermiers (WooCommerce, Shopify) et agents conversationnels pour gérer commandes, traçabilité et points de retrait au plus près des exploitations du Perthois et de la vallée de la Marne canalisée.",
@@ -106,7 +106,7 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels régionaux comme ArcelorMittal ou les fonderies du Territoire d'Industrie : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, sur les usages B2B et la documentation technique.",
+              "Programmes pluriannuels pour les grands employeurs industriels régionaux comme ArcelorMittal ou les fonderies du Territoire d'Industrie : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, sur les usages B2B et la documentation technique.",
           },
         ],
         faq: [
@@ -132,10 +132,10 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine charge de production. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Tout est documenté et transférable — repris en interne par vos équipes bragardes ou confié à un prestataire local du Grand-Est, à Saint-Dizier, Chaumont ou Reims, sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine charge de production. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Tout est documenté et transférable — repris en interne par vos équipes bragardes ou confié à un prestataire local du Grand-Est, à Saint-Dizier, Chaumont ou Reims, sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Saint-Dizier des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture haut-marnaise labellisée Territoire d'Industrie, où la métallurgie, la fonderie, la mécanique de précision et les équipementiers automobile pèsent plus de 8 000 emplois industriels, aux côtés d'un monde agricole d'élevage bovin et de céréales et d'un tissu dense de TPE du commerce et de l'artisanat bragard. Des grands fondeurs comme ArcelorMittal, La Meusienne ou la Société des Fonderies de Saint-Dizier au commerce de la rue Gambetta, on couvre toute la chaîne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Dizier, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Dizier des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture haut-marnaise labellisée Territoire d'Industrie, où la métallurgie, la fonderie, la mécanique de précision et les équipementiers automobile pèsent plus de 8 000 emplois industriels, aux côtés d'un monde agricole d'élevage bovin et de céréales et d'un tissu dense de TPE du commerce et de l'artisanat bragard. Des grands fondeurs comme ArcelorMittal, La Meusienne ou la Société des Fonderies de Saint-Dizier au commerce de la rue Gambetta, on couvre toute la chaîne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Dizier, itérations à distance.",
         whyHere: [
           "Pôle industriel historique de la Haute-Marne, premier département français pour la fonderie : autour des grands sites comme ArcelorMittal, La Meusienne (laminage, tubes, cintrage) et la Société des Fonderies de Saint-Dizier, on construit des portails B2B, configurateurs techniques et catalogues de pièces, ou on greffe une recherche sémantique sur vos documentations, plans et nomenclatures sans tout refondre.",
           "Activité agricole structurante du département — élevage bovin, grandes cultures céréalières et fromagerie : sites de vente directe, boutiques e-commerce de produits fermiers (WooCommerce, Shopify) et agents conversationnels pour gérer commandes, traçabilité et points de retrait au plus près des exploitations du Perthois et de la vallée de la Marne canalisée.",
@@ -192,7 +192,7 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs industriels régionaux comme ArcelorMittal ou les fonderies du Territoire d'Industrie : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit, sur les usages B2B et la documentation technique.",
+              "Programmes pluriannuels pour les grands employeurs industriels régionaux comme ArcelorMittal ou les fonderies du Territoire d'Industrie : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit, sur les usages B2B et la documentation technique.",
           },
         ],
         faq: [
@@ -218,15 +218,15 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine charge de production. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Tout est documenté et transférable — repris en interne par vos équipes bragardes ou confié à un prestataire local du Grand-Est, à Saint-Dizier, Chaumont ou Reims, sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine charge de production. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Tout est documenté et transférable — repris en interne par vos équipes bragardes ou confié à un prestataire local du Grand-Est, à Saint-Dizier, Chaumont ou Reims, sans dépendance à Axion-IA.com.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Dizier et Haute-Marne ?",
-      a: "Oui, Axion-IA intervient à Saint-Dizier et tout l'est de la Haute-Marne (Joinville, Bar-le-Duc à proximité, Chaumont). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Dizier et Haute-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Dizier et tout l'est de la Haute-Marne (Joinville, Bar-le-Duc à proximité, Chaumont). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les industriels métallurgistes et fondeurs ?",

@@ -28,7 +28,7 @@ export function ReviewQrCta({ context = "hub", className }: ReviewQrCtaProps) {
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG statique, pas d'optimisation next/image */}
       <img
         src={QR_SRC}
-        alt="QR code à scanner pour laisser un avis client sur Axion-IA"
+        alt="QR code à scanner pour laisser un avis client sur Axion-IA.com"
         width={160}
         height={160}
         className="h-40 w-40 flex-shrink-0 rounded-lg"

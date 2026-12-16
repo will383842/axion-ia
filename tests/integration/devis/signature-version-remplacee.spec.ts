@@ -138,31 +138,42 @@ async function essayer(libelle: string, f: () => Promise<unknown>) {
   try {
     await f();
   } catch (e) {
-    // Nettoyage au mieux : la base de CI est jetable (tables de preuve en ajout seul).
+    // Aucun échec attendu : chaque suppression ci-dessous épargne déjà ce que la base protège.
     console.warn(`[signature-version-remplacee] nettoyage incomplet : ${libelle}`, e);
   }
 }
 
+// Nettoyage. `document_signature_horodatages` est en AJOUT SEUL (déclencheur « suppression
+// interdite ») et chaque lien vers une preuve est en RESTRICT : une signature horodatée, sa
+// pièce et l'administrateur qui l'a recueillie ou révoquée restent donc en base, par
+// construction (la base de CI est jetable). On ne tente de supprimer que ce qui ne porte pas
+// de preuve, au lieu de lancer des suppressions vouées à l'échec.
 afterAll(async () => {
   try {
     const ids = [...creees.v1, ...creees.v2];
-    await essayer("horodatages", () =>
-      db.documentSignatureHorodatage.deleteMany({
-        where: { signature: { documentGenereId: { in: creees.pieces } } },
+    const sansPreuve = { horodatage: { is: null } } as const;
+    await essayer("signatures sans horodatage", () =>
+      db.documentSignature.deleteMany({
+        where: { documentGenereId: { in: creees.pieces }, ...sansPreuve },
       }),
-    );
-    await essayer("signatures", () =>
-      db.documentSignature.deleteMany({ where: { documentGenereId: { in: creees.pieces } } }),
     );
     await essayer("journal", () => db.activityLog.deleteMany({ where: { targetId: { in: ids } } }));
     await essayer("devis v2", () => db.devis.deleteMany({ where: { id: { in: creees.v2 } } }));
     await essayer("devis v1", () => db.devis.deleteMany({ where: { id: { in: creees.v1 } } }));
-    await essayer("pièces", () =>
-      db.documentGenere.deleteMany({ where: { id: { in: creees.pieces } } }),
+    await essayer("pièces sans signature", () =>
+      db.documentGenere.deleteMany({
+        where: { id: { in: creees.pieces }, signatures: { none: {} } },
+      }),
     );
     await essayer("clients", () => db.client.deleteMany({ where: { id: { in: creees.clients } } }));
-    await essayer("administrateurs", () =>
-      db.adminUser.deleteMany({ where: { id: { in: creees.admins } } }),
+    await essayer("administrateurs sans signature", () =>
+      db.adminUser.deleteMany({
+        where: {
+          id: { in: creees.admins },
+          documentSignaturesRecueillies: { none: {} },
+          documentSignaturesRevoquees: { none: {} },
+        },
+      }),
     );
   } finally {
     await db.$disconnect();

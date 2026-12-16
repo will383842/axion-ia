@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ONET_LE_CHATEAU_COPY: VilleCopy = {
   pitchFr:
-    "Onet-le-Château (12), première commune périurbaine de l'agglomération ruthénoise avec plus de 12 000 habitants. Zones commerciales et tertiaires majeures (centre commercial Cap de Crès), TPE artisans, PME services aux entreprises, professions libérales, commerces. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Onet-le-Château (12), première commune périurbaine de l'agglomération ruthénoise avec plus de 12 000 habitants. Zones commerciales et tertiaires majeures (centre commercial Cap de Crès), TPE artisans, PME services aux entreprises, professions libérales, commerces. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Onet-le-Château (12), première commune périurbaine de l'agglomération ruthénoise avec plus de 12 000 habitants. Zones commerciales et tertiaires majeures (centre commercial Cap de Crès), TPE artisans, PME services aux entreprises, professions libérales, commerces. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Onet-le-Château (12), première commune périurbaine de l'agglomération ruthénoise avec plus de 12 000 habitants. Zones commerciales et tertiaires majeures (centre commercial Cap de Crès), TPE artisans, PME services aux entreprises, professions libérales, commerces. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Onet-le-Château (12). Nous accompagnons TPE artisans, PME tertiaires et commerciales, professions libérales, commerçants et services de l'agglomération de Rodez. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Onet-le-Château (12). Nous accompagnons TPE artisans, PME tertiaires et commerciales, professions libérales, commerçants et services de l'agglomération de Rodez. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Onet-le-Château (12). Nous accompagnons TPE artisans, PME tertiaires et commerciales, professions libérales, commerçants et services de l'agglomération de Rodez. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Onet-le-Château (12). Nous accompagnons TPE artisans, PME tertiaires et commerciales, professions libérales, commerçants et services de l'agglomération de Rodez. Audit sur place sur mesure.",
   seoHook: "commerce détail & professions libérales",
   ecosystemFr:
     "Onet-le-Château est la première commune périurbaine de Rodez et l'un des pôles commerciaux majeurs de l'Aveyron. Zones d'activités tertiaires et commerciales (Cap de Crès, Bel-Air), PME services aux entreprises, TPE artisans BTP, professions libérales (santé, juridique), grande distribution. Bassin d'emploi dynamique en complément de Rodez centre.",
@@ -48,8 +48,8 @@ export const ONET_LE_CHATEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Onet-le-Château et agglo Rodez ?",
-      a: "Oui, Axion-IA intervient à Onet-le-Château et dans toute l'agglomération de Rodez (Rodez, Luc-la-Primaube, Sébazac-Concourès, Le Monastère). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Onet-le-Château et agglo Rodez ?",
+      a: "Oui, Axion-IA.com intervient à Onet-le-Château et dans toute l'agglomération de Rodez (Rodez, Luc-la-Primaube, Sébazac-Concourès, Le Monastère). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Onet-le-Château ?",

@@ -49,7 +49,12 @@ export async function GeoVilleGenerateV2({
         {recentJobs.length === 0 ? (
           <p className="admin-meta-block">Aucun job pour cette ville.</p>
         ) : (
-          <div className="admin-table-wrapper">
+          <div
+            className="admin-table-wrapper"
+            tabIndex={0}
+            role="region"
+            aria-label="Jobs de la ville"
+          >
             <table className="admin-table">
               <thead>
                 <tr>

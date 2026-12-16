@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEMOISSON_SUR_ORGE_COPY: VilleCopy = {
   pitchFr:
-    "Villemoisson-sur-Orge (91), commune résidentielle de la vallée de l'Orge en Essonne, est intégrée au bassin d'emploi nord-essonnien entre Sainte-Geneviève-des-Bois et Épinay-sur-Orge. Tissu TPE artisans, professions libérales, commerces de proximité et PME de services. Axion-IA y intervient pour tous types d'activités de la vallée de l'Orge.",
+    "Villemoisson-sur-Orge (91), commune résidentielle de la vallée de l'Orge en Essonne, est intégrée au bassin d'emploi nord-essonnien entre Sainte-Geneviève-des-Bois et Épinay-sur-Orge. Tissu TPE artisans, professions libérales, commerces de proximité et PME de services. Axion-IA.com y intervient pour tous types d'activités de la vallée de l'Orge.",
   pitchEn:
-    "Villemoisson-sur-Orge (91), commune résidentielle de la vallée de l'Orge en Essonne, est intégrée au bassin d'emploi nord-essonnien entre Sainte-Geneviève-des-Bois et Épinay-sur-Orge. Tissu TPE artisans, professions libérales, commerces de proximité et PME de services. Axion-IA y intervient pour tous types d'activités de la vallée de l'Orge.",
+    "Villemoisson-sur-Orge (91), commune résidentielle de la vallée de l'Orge en Essonne, est intégrée au bassin d'emploi nord-essonnien entre Sainte-Geneviève-des-Bois et Épinay-sur-Orge. Tissu TPE artisans, professions libérales, commerces de proximité et PME de services. Axion-IA.com y intervient pour tous types d'activités de la vallée de l'Orge.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemoisson-sur-Orge (91). Nous accompagnons tous types d'activités : TPE artisans BTP, professions libérales, commerçants de proximité, PME de services, indépendants et structures de la vallée de l'Orge entre Sainte-Geneviève-des-Bois et Juvisy-sur-Orge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemoisson-sur-Orge (91). Nous accompagnons tous types d'activités : TPE artisans BTP, professions libérales, commerçants de proximité, PME de services, indépendants et structures de la vallée de l'Orge entre Sainte-Geneviève-des-Bois et Juvisy-sur-Orge.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemoisson-sur-Orge (91). Nous accompagnons tous types d'activités : TPE artisans BTP, professions libérales, commerçants de proximité, PME de services, indépendants et structures de la vallée de l'Orge entre Sainte-Geneviève-des-Bois et Juvisy-sur-Orge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villemoisson-sur-Orge (91). Nous accompagnons tous types d'activités : TPE artisans BTP, professions libérales, commerçants de proximité, PME de services, indépendants et structures de la vallée de l'Orge entre Sainte-Geneviève-des-Bois et Juvisy-sur-Orge.",
   seoHook: "artisanat second & professions libérales",
   ecosystemFr:
     "Villemoisson-sur-Orge (7 332 hab) est une commune résidentielle de la vallée de l'Orge, intégrée à la communauté d'agglomération Cœur d'Essonne. Proximité de Sainte-Geneviève-des-Bois, Épinay-sur-Orge et accès rapide à Massy et Orly. Tissu TPE artisanat, professions libérales, commerces et PME de services aux entreprises.",
@@ -48,8 +48,8 @@ export const VILLEMOISSON_SUR_ORGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villemoisson-sur-Orge ?",
-      a: "Oui, Axion-IA intervient à Villemoisson-sur-Orge et toute la vallée de l'Orge (Sainte-Geneviève-des-Bois, Épinay-sur-Orge, Morsang-sur-Orge, Juvisy-sur-Orge). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villemoisson-sur-Orge ?",
+      a: "Oui, Axion-IA.com intervient à Villemoisson-sur-Orge et toute la vallée de l'Orge (Sainte-Geneviève-des-Bois, Épinay-sur-Orge, Morsang-sur-Orge, Juvisy-sur-Orge). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Villemoisson-sur-Orge  ?",

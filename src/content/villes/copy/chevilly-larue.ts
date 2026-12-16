@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHEVILLY_LARUE_COPY: VilleCopy = {
   pitchFr:
-    "Chevilly-Larue (94), commune du sud du Val-de-Marne limitrophe du MIN de Rungis et de l'aéroport d'Orly. Tissu TPE artisans et prestataires, PME logistique et agroalimentaire, commerçants, professions libérales et entreprises de services. Axion-IA y mène ses missions auprès des organisations locales du sud francilien.",
+    "Chevilly-Larue (94), commune du sud du Val-de-Marne limitrophe du MIN de Rungis et de l'aéroport d'Orly. Tissu TPE artisans et prestataires, PME logistique et agroalimentaire, commerçants, professions libérales et entreprises de services. Axion-IA.com y mène ses missions auprès des organisations locales du sud francilien.",
   pitchEn:
-    "Chevilly-Larue (94), commune du sud du Val-de-Marne limitrophe du MIN de Rungis et de l'aéroport d'Orly. Tissu TPE artisans et prestataires, PME logistique et agroalimentaire, commerçants, professions libérales et entreprises de services. Axion-IA y mène ses missions auprès des organisations locales du sud francilien.",
+    "Chevilly-Larue (94), commune du sud du Val-de-Marne limitrophe du MIN de Rungis et de l'aéroport d'Orly. Tissu TPE artisans et prestataires, PME logistique et agroalimentaire, commerçants, professions libérales et entreprises de services. Axion-IA.com y mène ses missions auprès des organisations locales du sud francilien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevilly-Larue (94). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME logistique et agroalimentaire proches du MIN de Rungis, commerçants, professions libérales et entreprises de services du sud du Val-de-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevilly-Larue (94). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME logistique et agroalimentaire proches du MIN de Rungis, commerçants, professions libérales et entreprises de services du sud du Val-de-Marne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevilly-Larue (94). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME logistique et agroalimentaire proches du MIN de Rungis, commerçants, professions libérales et entreprises de services du sud du Val-de-Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevilly-Larue (94). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME logistique et agroalimentaire proches du MIN de Rungis, commerçants, professions libérales et entreprises de services du sud du Val-de-Marne. Audit sur place sur mesure.",
   seoHook: "TPE & PME Val-de-Marne",
   ecosystemFr:
     "Chevilly-Larue bénéficie de la proximité immédiate du MIN de Rungis, premier marché de produits frais au monde, et de l'aéroport d'Orly. Son tissu économique associe TPE artisans, PME logistique et agroalimentaire, commerces et professions libérales. Communes voisines : Rungis, Thiais, L'Haÿ-les-Roses, Villejuif.",
@@ -48,8 +48,8 @@ export const CHEVILLY_LARUE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chevilly-Larue dans le Val-de-Marne ?",
-      a: "Oui, Axion-IA intervient à Chevilly-Larue et dans tout le sud du Val-de-Marne (Rungis, Thiais, L'Haÿ-les-Roses, Villejuif, Vitry-sur-Seine). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Chevilly-Larue dans le Val-de-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Chevilly-Larue et dans tout le sud du Val-de-Marne (Rungis, Thiais, L'Haÿ-les-Roses, Villejuif, Vitry-sur-Seine). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Chevilly-Larue ?",

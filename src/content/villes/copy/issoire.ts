@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ISSOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Issoire (63), sous-préfecture du Puy-de-Dôme, est réputée pour la basilique romane Saint-Austremoine (l'une des 5 églises romanes majeures d'Auvergne) et son tissu industriel aéronautique/métallurgique notable. Tissu PME industrielles, administration, agriculture Limagne, tourisme roman, TPE artisans BTP, commerces. Axion-IA couvre les activités professionnelles du bassin.",
+    "Issoire (63), sous-préfecture du Puy-de-Dôme, est réputée pour la basilique romane Saint-Austremoine (l'une des 5 églises romanes majeures d'Auvergne) et son tissu industriel aéronautique/métallurgique notable. Tissu PME industrielles, administration, agriculture Limagne, tourisme roman, TPE artisans BTP, commerces. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Issoire (63), sous-préfecture du Puy-de-Dôme, est réputée pour la basilique romane Saint-Austremoine (l'une des 5 églises romanes majeures d'Auvergne) et son tissu industriel aéronautique/métallurgique notable. Tissu PME industrielles, administration, agriculture Limagne, tourisme roman, TPE artisans BTP, commerces. Axion-IA couvre les activités professionnelles du bassin.",
+    "Issoire (63), sous-préfecture du Puy-de-Dôme, est réputée pour la basilique romane Saint-Austremoine (l'une des 5 églises romanes majeures d'Auvergne) et son tissu industriel aéronautique/métallurgique notable. Tissu PME industrielles, administration, agriculture Limagne, tourisme roman, TPE artisans BTP, commerces. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Issoire (63). Nous accompagnons tous types d'activités : PME industrielles aéronautique/métallurgie, administration sous-préfecture, acteurs tourisme roman, agriculteurs Limagne, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Issoire (63). Nous accompagnons tous types d'activités : PME industrielles aéronautique/métallurgie, administration sous-préfecture, acteurs tourisme roman, agriculteurs Limagne, TPE artisans BTP, commerçants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Issoire (63). Nous accompagnons tous types d'activités : PME industrielles aéronautique/métallurgie, administration sous-préfecture, acteurs tourisme roman, agriculteurs Limagne, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Issoire (63). Nous accompagnons tous types d'activités : PME industrielles aéronautique/métallurgie, administration sous-préfecture, acteurs tourisme roman, agriculteurs Limagne, TPE artisans BTP, commerçants et services aux entreprises.",
   seoHook: "industrie aéronautique & administration",
   ecosystemFr:
     "Issoire est la sous-préfecture du sud Puy-de-Dôme. Basilique romane Saint-Austremoine (majeure romane Auvergne). Tissu industriel aéronautique et métallurgique notable (sous-traitants techniques). Administration, agriculture Limagne, tourisme roman, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const ISSOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Issoire et sud Puy-de-Dôme ?",
-      a: "Oui, Axion-IA intervient à Issoire et dans tout le sud Puy-de-Dôme (Brioude, Parentignat, Saint-Germain-Lembron).",
+      q: "Axion-IA.com intervient-il à Issoire et sud Puy-de-Dôme ?",
+      a: "Oui, Axion-IA.com intervient à Issoire et dans tout le sud Puy-de-Dôme (Brioude, Parentignat, Saint-Germain-Lembron).",
     },
     {
       q: "Travaillez-vous avec les PME aéronautique/métallurgie ?",
@@ -64,7 +64,7 @@ export const ISSOIRE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Issoire ?",
+      q: "Comment se déroule une mission Axion-IA.com à Issoire ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

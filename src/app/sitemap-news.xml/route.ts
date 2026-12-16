@@ -27,6 +27,11 @@
 // glissante).
 
 import { prisma } from "@/lib/prisma";
+import {
+  SitemapDbIndisponibleError,
+  estPanneBase,
+  reponseSitemap503,
+} from "@/lib/seo/sitemap-erreur";
 import { SITE_URL } from "@/lib/seo";
 // Sprint S+4-D 2026-05-18 (audit 19-TYPE-8-PRESSE P1-18) — sitemap-news fusionne
 // désormais les Articles `isNews=true` (RSS pipeline) ET les `PRESS_RELEASES`
@@ -100,9 +105,11 @@ async function fetchRecentNewsRows(): Promise<NewsRow[]> {
         },
       },
     });
-  } catch {
-    // P2021 (table absente bootstrap) — fail-soft XML vide
-    return [];
+  } catch (err) {
+    if (!estPanneBase(err)) throw err;
+    // Panne (table absente, base injoignable) ≠ « aucune actu » : 503 côté route,
+    // et l'index (qui appelle la même fonction) répond 503 lui aussi.
+    throw new SitemapDbIndisponibleError("news");
   }
 }
 
@@ -166,7 +173,16 @@ export async function listRecentNewsEntries(): Promise<NewsEntry[]> {
 }
 
 export async function GET(): Promise<Response> {
-  const merged = await listRecentNewsEntries();
+  let merged: Awaited<ReturnType<typeof listRecentNewsEntries>>;
+  try {
+    merged = await listRecentNewsEntries();
+  } catch (err) {
+    if (err instanceof SitemapDbIndisponibleError) {
+      console.error(`[sitemap-news] ${err.message} — réponse 503`);
+      return reponseSitemap503();
+    }
+    throw err;
+  }
 
   const urlBlocks: string[] = [];
   for (const entry of merged) {
@@ -176,7 +192,7 @@ export async function GET(): Promise<Response> {
     <loc>${entry.loc}</loc>
     <news:news>
       <news:publication>
-        <news:name>Axion-IA</news:name>
+        <news:name>Axion-IA.com</news:name>
         <news:language>fr</news:language>
       </news:publication>
       <news:publication_date>${entry.pubDate}</news:publication_date>

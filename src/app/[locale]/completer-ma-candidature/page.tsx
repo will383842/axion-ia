@@ -28,7 +28,7 @@ interface Props {
   searchParams: Promise<{ jeton?: string }>;
 }
 
-// Le gabarit du layout ajoute déjà « · Axion-IA ».
+// Le gabarit du layout ajoute déjà « · Axion-IA.com ».
 export const metadata: Metadata = {
   title: "Vos tarifs",
   robots: { index: false, follow: false },

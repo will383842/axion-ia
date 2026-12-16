@@ -205,4 +205,39 @@ describe("approveReviewMalgreReserves", () => {
     await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/file/i);
     expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
+
+  it("envoi raté : fiche remise en attente ET marque de dérogation retirée, journalisé", async () => {
+    queueAdd.mockRejectedValueOnce(new Error("redis down"));
+    // La lecture fraîche suivante rend la sortie avec la marque que l'action vient d'écrire.
+    jobFindUnique.mockImplementation(async () => {
+      const ecrit = jobUpdate.mock.calls[0]?.[0] as
+        { data: { outputJsonRaw: unknown } } | undefined;
+      return {
+        contentType: "blog_article",
+        outputJsonRaw: ecrit?.data.outputJsonRaw ?? AVEC_RESERVE,
+      };
+    });
+    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow("publication_non_enfilee");
+    const compensation = reviewUpdateMany.mock.calls.at(-1)![0] as {
+      where: Record<string, unknown>;
+      data: Record<string, unknown>;
+    };
+    expect(compensation.data).toMatchObject({ status: "pending", reviewedBy: null });
+    expect(jobUpdate).toHaveBeenCalledTimes(2);
+    const retrait = jobUpdate.mock.calls[1]![0] as {
+      data: { outputJsonRaw: Record<string, unknown> };
+    };
+    expect(retrait.data.outputJsonRaw.derogationReserves).toBeUndefined();
+    expect(retrait.data.outputJsonRaw.title).toBe("Titre");
+    const actions = activityLog.mock.calls.map((c) => (c[0] as { action: string }).action);
+    expect(actions).toContain("content-gen.review.approve-malgre-reserves.annule");
+    expect(actions).not.toContain("content-gen.review.approve-malgre-reserves");
+  });
+
+  it("envoi raté mais fiche déjà reprise par un autre (compensation sans effet) : marque laissée", async () => {
+    queueAdd.mockRejectedValueOnce(new Error("redis down"));
+    reviewUpdateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow("publication_non_enfilee");
+    expect(jobUpdate).toHaveBeenCalledTimes(1);
+  });
 });

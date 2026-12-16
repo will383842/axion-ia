@@ -113,7 +113,7 @@ describe("titles et descriptions des villes", () => {
 
   it("Brest : title, description et h1 attendus", () => {
     const brest = VILLES_CORE.find((v) => v.slug === "brest")!;
-    expect(titreVille(brest)).toBe("Formation IA à Brest : gains chiffrés, chez vous · Axion-IA");
+    expect(titreVille(brest)).toBe("Formation IA à Brest : gains chiffrés · Axion-IA.com");
     expect(descriptionVille(brest)).toMatch(
       /^Formation IA en entreprise à Brest \(Finistère\) : une journée dans vos locaux, comme partout en France\./,
     );

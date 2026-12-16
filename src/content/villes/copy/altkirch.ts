@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ALTKIRCH_COPY: VilleCopy = {
   pitchFr:
-    "Altkirch (68), sous-préfecture du Sundgau dans le Haut-Rhin, 5 687 habitants, est un bourg historique alsacien marqué par son centre médiéval, son patrimoine religieux et sa fonction administrative pour le sud du département. Tissu de TPE/PME industrie, artisanat, commerce, agriculture sundgauvienne et services. Axion-IA y intervient pour tous types d'activités.",
+    "Altkirch (68), sous-préfecture du Sundgau dans le Haut-Rhin, 5 687 habitants, est un bourg historique alsacien marqué par son centre médiéval, son patrimoine religieux et sa fonction administrative pour le sud du département. Tissu de TPE/PME industrie, artisanat, commerce, agriculture sundgauvienne et services. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Altkirch (68), sous-préfecture du Sundgau dans le Haut-Rhin, 5 687 habitants, est un bourg historique alsacien marqué par son centre médiéval, son patrimoine religieux et sa fonction administrative pour le sud du département. Tissu de TPE/PME industrie, artisanat, commerce, agriculture sundgauvienne et services. Axion-IA y intervient pour tous types d'activités.",
+    "Altkirch (68), sous-préfecture du Sundgau dans le Haut-Rhin, 5 687 habitants, est un bourg historique alsacien marqué par son centre médiéval, son patrimoine religieux et sa fonction administrative pour le sud du département. Tissu de TPE/PME industrie, artisanat, commerce, agriculture sundgauvienne et services. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Altkirch (68). Nous accompagnons TPE et PME : industriels, artisans, commerçants du centre médiéval, exploitations agricoles du Sundgau, professions de services et administrations sous-préfectorales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Altkirch (68). Nous accompagnons TPE et PME : industriels, artisans, commerçants du centre médiéval, exploitations agricoles du Sundgau, professions de services et administrations sous-préfectorales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Altkirch (68). Nous accompagnons TPE et PME : industriels, artisans, commerçants du centre médiéval, exploitations agricoles du Sundgau, professions de services et administrations sous-préfectorales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Altkirch (68). Nous accompagnons TPE et PME : industriels, artisans, commerçants du centre médiéval, exploitations agricoles du Sundgau, professions de services et administrations sous-préfectorales. Audit sur place sur mesure.",
   ecosystemFr:
     "Altkirch est la capitale historique du Sundgau, région rurale du sud Alsace entre Mulhouse et la frontière suisse. Bourg de sous-préfecture, son économie repose sur les TPE/PME industrielles, l'artisanat, le commerce de centre-bourg, l'agriculture sundgauvienne (élevage, céréales, carpes frites), les services administratifs et un tourisme patrimonial (centre médiéval, musée sundgauvien).",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const ALTKIRCH_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Altkirch et dans le Sundgau ?",
-      a: "Oui, Axion-IA intervient à Altkirch et dans tout le Sundgau (Dannemarie, Ferrette, Hirsingue, Waldighoffen). Nous intervenons sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Altkirch et dans le Sundgau ?",
+      a: "Oui, Axion-IA.com intervient à Altkirch et dans tout le Sundgau (Dannemarie, Ferrette, Hirsingue, Waldighoffen). Nous intervenons sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Altkirch  ?",

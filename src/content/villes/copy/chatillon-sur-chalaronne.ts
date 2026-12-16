@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATILLON_SUR_CHALARONNE_COPY: VilleCopy = {
   pitchFr:
-    "Châtillon-sur-Chalaronne (01), commune de la Dombes dans l'Ain, est une cité médiévale pittoresque (halles médiévales, château, centre historique préservé). Tissu tourisme patrimonial, agriculture Dombes (pisciculture étangs, volaille Bresse proche), TPE artisans BTP, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Châtillon-sur-Chalaronne (01), commune de la Dombes dans l'Ain, est une cité médiévale pittoresque (halles médiévales, château, centre historique préservé). Tissu tourisme patrimonial, agriculture Dombes (pisciculture étangs, volaille Bresse proche), TPE artisans BTP, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Châtillon-sur-Chalaronne (01), commune de la Dombes dans l'Ain, est une cité médiévale pittoresque (halles médiévales, château, centre historique préservé). Tissu tourisme patrimonial, agriculture Dombes (pisciculture étangs, volaille Bresse proche), TPE artisans BTP, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Châtillon-sur-Chalaronne (01), commune de la Dombes dans l'Ain, est une cité médiévale pittoresque (halles médiévales, château, centre historique préservé). Tissu tourisme patrimonial, agriculture Dombes (pisciculture étangs, volaille Bresse proche), TPE artisans BTP, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtillon-sur-Chalaronne (01). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial cité médiévale, agriculteurs/pisciculteurs Dombes, TPE artisans BTP, commerçants et services aux entreprises de la Dombes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtillon-sur-Chalaronne (01). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial cité médiévale, agriculteurs/pisciculteurs Dombes, TPE artisans BTP, commerçants et services aux entreprises de la Dombes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtillon-sur-Chalaronne (01). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial cité médiévale, agriculteurs/pisciculteurs Dombes, TPE artisans BTP, commerçants et services aux entreprises de la Dombes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtillon-sur-Chalaronne (01). Nous accompagnons tous types d'activités : acteurs tourisme patrimonial cité médiévale, agriculteurs/pisciculteurs Dombes, TPE artisans BTP, commerçants et services aux entreprises de la Dombes.",
   seoHook: "tourisme patrimonial & pisciculture étangs",
   ecosystemFr:
     "Châtillon-sur-Chalaronne est une cité médiévale pittoresque de la Dombes (halles médiévales classées, château, centre historique). Tissu tourisme patrimonial, agriculture Dombes (pisciculture en étangs — tradition séculaire, volaille Bresse proche), TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const CHATILLON_SUR_CHALARONNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châtillon-sur-Chalaronne et Dombes ?",
-      a: "Oui, Axion-IA intervient à Châtillon-sur-Chalaronne et toute la Dombes (Villars-les-Dombes, Marlieux, Saint-André-de-Corcy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Châtillon-sur-Chalaronne et Dombes ?",
+      a: "Oui, Axion-IA.com intervient à Châtillon-sur-Chalaronne et toute la Dombes (Villars-les-Dombes, Marlieux, Saint-André-de-Corcy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les pisciculteurs Dombes ?",

@@ -7,6 +7,9 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { Categorie, FichePublique } from "@/lib/equipe";
+import { intertitreCategorie, motCompteurCollaborateurs } from "@/lib/equipe/accords-hub";
+import { CATEGORIES } from "@/lib/equipe/categories";
+import type { Accord } from "@/lib/equipe/types";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
@@ -23,6 +26,36 @@ import {
   HUB_TYPE_ETAPES,
   HUB_TYPE_PERSONNE_PRES,
 } from "@/content/equipe/hub-type";
+
+/** Adresse déjà préfixée de la langue : `/fr`, `/fr/…`, `/fr?…`, `/fr#…` (mais pas `/frais`). */
+const PREFIXE_LANGUE = /^\/fr(?:\/|\?|#|$)/;
+
+/**
+ * Lien du hub : une adresse déjà préfixée de la langue (`/fr/…`) passe par une balise `<a>` ; le `Link` de
+ * next-intl ajouterait la langue une seconde fois (`/fr/fr/…`, 404).
+ */
+function LienHub({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  if (PREFIXE_LANGUE.test(href)) {
+    return (
+      <a className={className} href={href}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link className={className} href={href as never}>
+      {children}
+    </Link>
+  );
+}
 
 const DATE_LISIBLE = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
@@ -74,6 +107,7 @@ export function HeroHub({
   reponse,
   majIso,
   nbCollaborateurs,
+  accordsCollaborateurs,
   nbVilles,
   carteDispo,
   carteHref = "#carte",
@@ -90,6 +124,8 @@ export function HeroHub({
   reponse: string | null;
   majIso: string | null;
   nbCollaborateurs: number;
+  /** E4 : accords des personnes comptées ; absent = « collaborateur(s) » comme avant. */
+  accordsCollaborateurs?: ReadonlyArray<Accord>;
   nbVilles: number;
   carteDispo: boolean;
   carteHref?: string;
@@ -132,7 +168,7 @@ export function HeroHub({
                   {libelleCarte} <Fleche />
                 </a>
               ) : null}
-              {appelHref.startsWith("/fr") ? (
+              {PREFIXE_LANGUE.test(appelHref) ? (
                 <a className={classeAppel} href={appelHref}>
                   {libelleAppel}
                 </a>
@@ -200,7 +236,10 @@ export function HeroHub({
               {nbCollaborateurs > 0 ? (
                 <p className="stk" data-hub-compte>
                   <span>
-                    <b>{nbCollaborateurs}</b>collaborateur{nbCollaborateurs > 1 ? "s" : ""}
+                    <b>{nbCollaborateurs}</b>
+                    {accordsCollaborateurs && accordsCollaborateurs.length === nbCollaborateurs
+                      ? motCompteurCollaborateurs(accordsCollaborateurs)
+                      : `collaborateur${nbCollaborateurs > 1 ? "s" : ""}`}
                     {nbVilles > 0 ? (
                       <>
                         <br />· {nbVilles}&nbsp;ville{nbVilles > 1 ? "s" : ""}
@@ -249,6 +288,11 @@ export function SectionCarte({
 
 /* ───────────── 3. Personnes ───────────── */
 
+/**
+ * Carte d'une personne. Contrat sur `href` : l'adresse de la fiche arrive **complète**, langue comprise
+ * (`/fr/equipe/<slug>`), et est rendue telle quelle dans une balise `<a>`. Aucun `Link` de next-intl ici : il
+ * ajouterait la langue une seconde fois (`/fr/fr/…`, 404). Testé dans `carte-personne-lien.spec.tsx`.
+ */
 export function CartePersonne({
   fiche,
   href,
@@ -288,9 +332,9 @@ export function CartePersonne({
         ) : null}
       </div>
       {phrase ? <p className="phr">{phrase}</p> : null}
-      <Link href={href as never} className="voir">
+      <a href={href} className="voir">
         Voir la page de {fiche.nom} <Fleche />
-      </Link>
+      </a>
     </article>
   );
 }
@@ -311,7 +355,7 @@ export function SectionPersonnes({
   motAccent = "collaborateurs",
   appelHref,
   avecAppelsAuBout = true,
-  lienJoindre = { href: "/devenir-commercial-ia", libelle: "Rejoindre le réseau" },
+  lienJoindre = { href: "/devenir-commercial-ia", libelle: "Rejoindre l'équipe Axion-IA.com" },
 }: {
   groupes: ReadonlyArray<GroupePersonnes>;
   locale?: string;
@@ -333,9 +377,9 @@ export function SectionPersonnes({
   const joindre = (
     <aside className="pc-join" key="join">
       <p className="ct">Vous connaissez des dirigeants de TPE ou de PME ?</p>
-      <Link className="btn" href={lienJoindre.href as never}>
+      <LienHub className="btn" href={lienJoindre.href}>
         {lienJoindre.libelle} <Fleche />
-      </Link>
+      </LienHub>
     </aside>
   );
   return (
@@ -347,7 +391,16 @@ export function SectionPersonnes({
         <div className="pgrid">
           {visibles.flatMap((g, gi) => {
             const role = ROLE_DE[g.categorie.id];
-            const nom = g.libelle ?? g.categorie.libellePluriel;
+            const nom =
+              g.libelle ??
+              intertitreCategorie(
+                g.categorie.id,
+                {
+                  singulier: CATEGORIES[g.categorie.id].libelleSingulier,
+                  pluriel: g.categorie.libellePluriel,
+                },
+                g.fiches.map((f) => f.accord),
+              );
             const items: ReactNode[] = [
               <div key={`t-${g.categorie.id}`} className={`role-t c-${role}`}>
                 <h3>
@@ -534,13 +587,13 @@ export function SectionRejoindre({
             <Accent titre={titre} mot={motAccent} />
           </h2>
           <p>{texte}</p>
-          <Link className="btn" href={href as never}>
+          <LienHub className="btn" href={href}>
             {lien} <Fleche />
-          </Link>
+          </LienHub>
           {lienSecondaire ? (
-            <Link className="lien-carrieres" href={lienSecondaire.href as never}>
+            <LienHub className="lien-carrieres" href={lienSecondaire.href}>
               {lienSecondaire.libelle}
-            </Link>
+            </LienHub>
           ) : null}
           <ol className="etapes">
             {HUB_TYPE_ETAPES.map((e, i) => (

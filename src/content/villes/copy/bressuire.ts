@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRESSUIRE_COPY: VilleCopy = {
   pitchFr:
-    "Bressuire (79), sous-préfecture des Deux-Sèvres, 19 970 habitants. Capitale du bocage bressuirais, pôle agroalimentaire majeur (viande bovine, volaille, lait), tissu de TPE artisans, PME industrielles et commerces de centre-ville. Axion-IA répond aux besoins des activités professionnelles présentes du bocage deux-sévrien.",
+    "Bressuire (79), sous-préfecture des Deux-Sèvres, 19 970 habitants. Capitale du bocage bressuirais, pôle agroalimentaire majeur (viande bovine, volaille, lait), tissu de TPE artisans, PME industrielles et commerces de centre-ville. Axion-IA.com répond aux besoins des activités professionnelles présentes du bocage deux-sévrien.",
   pitchEn:
-    "Bressuire (79), sous-préfecture des Deux-Sèvres, 19 970 habitants. Capitale du bocage bressuirais, pôle agroalimentaire majeur (viande bovine, volaille, lait), tissu de TPE artisans, PME industrielles et commerces de centre-ville. Axion-IA répond aux besoins des activités professionnelles présentes du bocage deux-sévrien.",
+    "Bressuire (79), sous-préfecture des Deux-Sèvres, 19 970 habitants. Capitale du bocage bressuirais, pôle agroalimentaire majeur (viande bovine, volaille, lait), tissu de TPE artisans, PME industrielles et commerces de centre-ville. Axion-IA.com répond aux besoins des activités professionnelles présentes du bocage deux-sévrien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bressuire (79). Nous accompagnons TPE, PME et industriels du bocage bressuirais : agroalimentaire, élevage, industrie, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bressuire (79). Nous accompagnons TPE, PME et industriels du bocage bressuirais : agroalimentaire, élevage, industrie, artisanat, commerces. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bressuire (79). Nous accompagnons TPE, PME et industriels du bocage bressuirais : agroalimentaire, élevage, industrie, artisanat, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bressuire (79). Nous accompagnons TPE, PME et industriels du bocage bressuirais : agroalimentaire, élevage, industrie, artisanat, commerces. Audit sur place sur mesure.",
   seoHook: "agroalimentaire & élevage agriculture",
   ecosystemFr:
     "Bressuire est sous-préfecture des Deux-Sèvres, 19 970 habitants, capitale du bocage bressuirais. Pôle agroalimentaire majeur (abattoirs, transformation viande bovine/volaille, laiteries coopératives), PME industrielles (métallurgie, plasturgie), TPE artisans, commerces de centre-ville et services de santé.",
@@ -48,8 +48,8 @@ export const BRESSUIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bressuire et dans le bocage bressuirais ?",
-      a: "Oui, Axion-IA intervient à Bressuire et dans tout le bocage bressuirais (Cerizay, Mauléon, Moncoutant, Nueil-les-Aubiers).",
+      q: "Axion-IA.com intervient-il à Bressuire et dans le bocage bressuirais ?",
+      a: "Oui, Axion-IA.com intervient à Bressuire et dans tout le bocage bressuirais (Cerizay, Mauléon, Moncoutant, Nueil-les-Aubiers).",
     },
     {
       q: "Quels services IA pour les PME agroalimentaires de Bressuire ?",

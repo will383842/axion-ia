@@ -1,3 +1,4 @@
+import { marqueInsecable } from "@/components/ui/marque-insecable";
 import { dateRoute } from "@/lib/seo/fraicheur";
 import { DateMiseAJour } from "@/components/ui/DateMiseAJour";
 import type { Metadata } from "next";
@@ -35,7 +36,6 @@ import {
   buildProductMetadata,
   buildServiceJsonLd,
   buildItemListJsonLd,
-  buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildPageImageGraphJsonLd,
   SITE_URL,
@@ -62,7 +62,7 @@ const SSOT_SERVICE_ORDER: Record<ServiceId, number> = {
 
 // ============================================================================
 // Pilier /secteurs/[secteur] — refonte visuelle (2026-07-03). Déroule les 5
-// activités Axion-IA pour CE secteur, chacune contextualisée par la pain-matrix
+// activités Axion-IA.com pour CE secteur, chacune contextualisée par la pain-matrix
 // (douleur, bénéfice chiffré, avant/après, lexique métier). Contenu UNIQUE par
 // combo secteur×activité (hand-authored 50/50) → anti-doorway HCU.
 //
@@ -92,8 +92,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const isFr = locale === "fr";
   const title = isFr
     ? (SECTEURS_SEO[sector.slug]?.titreMeta ??
-      `IA pour ${sector.labelFr} · cas d'usage & ROI · Axion-IA`)
-    : `AI for ${sector.labelFr} · use cases & ROI · Axion-IA`;
+      `IA pour ${sector.labelFr} · cas d'usage & ROI · Axion-IA.com`)
+    : `AI for ${sector.labelFr} · use cases & ROI · Axion-IA.com`;
   return {
     ...(await buildProductMetadata({
       locale,
@@ -149,20 +149,11 @@ export default async function SecteurPilier({ params }: Props) {
     { href: `/secteurs/${sector.slug}`, label: sector.labelFr },
   ];
 
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd({
-    locale: loc,
-    items: [
-      { name: isFr ? "Accueil" : "Home", href: "/" },
-      { name: isFr ? "Secteurs" : "Sectors", href: "/secteurs" },
-      { name: sector.labelFr, href: `/secteurs/${sector.slug}` },
-    ],
-  });
-
   const serviceJsonLd = buildServiceJsonLd({
     locale: loc,
     path: `/secteurs/${sector.slug}`,
     name: isFr
-      ? (SECTEURS_SEO[sector.slug]?.titreMeta?.replace(/ · Axion-IA$/, "") ??
+      ? (SECTEURS_SEO[sector.slug]?.titreMeta?.replace(/ · Axion-IA\.com$/, "") ??
         `Intelligence artificielle pour ${sector.labelFr}`)
       : `Artificial intelligence for ${sector.labelFr}`,
     description: isFr
@@ -244,8 +235,8 @@ export default async function SecteurPilier({ params }: Props) {
         description={
           isFr
             ? (SECTEURS_SEO[sector.slug]?.reponseDirecte ??
-              `Pour ${sector.fullFr}, on part de vos contraintes réelles et de votre vocabulaire métier. Voici les 5 façons dont Axion-IA vous fait gagner du temps et de l'argent — chacune avec un gain concret et chiffré.`)
-            : `For ${sector.fullFr}, we start from your real constraints and trade vocabulary. Here are the 5 ways Axion-IA saves you time and money — each with a concrete, quantified gain.`
+              `Pour ${sector.fullFr}, on part de vos contraintes réelles et de votre vocabulaire métier. Voici les 5 façons dont Axion-IA.com vous fait gagner du temps et de l'argent — chacune avec un gain concret et chiffré.`)
+            : `For ${sector.fullFr}, we start from your real constraints and trade vocabulary. Here are the 5 ways Axion-IA.com saves you time and money — each with a concrete, quantified gain.`
         }
         media={
           heroImage ? (
@@ -377,7 +368,7 @@ export default async function SecteurPilier({ params }: Props) {
             <div className="border-terracotta/30 bg-halo-warm rounded-2xl border p-6">
               <p className="text-terracotta mb-3 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] uppercase">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
-                {isFr ? "Avec Axion-IA" : "With Axion-IA"}
+                {isFr ? "Avec Axion-IA.com" : "With Axion-IA.com"}
               </p>
               <p className="text-fg leading-relaxed">{flagship.pain!.afterScenario}</p>
             </div>
@@ -466,7 +457,7 @@ export default async function SecteurPilier({ params }: Props) {
                   <div className="mt-4 text-center">
                     <p className="text-fg text-lg font-semibold">{FOUNDER.displayName}</p>
                     <p className="text-fg-muted text-sm">
-                      {isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn}
+                      {marqueInsecable(isFr ? FOUNDER.roleLineFr : FOUNDER.roleLineEn)}
                     </p>
                   </div>
                 </div>
@@ -539,7 +530,6 @@ export default async function SecteurPilier({ params }: Props) {
         threshold={500}
       />
 
-      <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={serviceJsonLd} />
       {sectorImagesJsonLd ? <JsonLd data={sectorImagesJsonLd} /> : null}
       <JsonLd data={itemListJsonLd} scriptId="jsonld-secteur-itemlist" />

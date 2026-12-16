@@ -6,6 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { lirePlafondPublicationEnv } from "@/server/queue/workers/plafond-publication-env";
 import { enrichirContexteReel } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import {
   CLE_PLAFOND_SECURITE,
@@ -54,7 +55,7 @@ export async function appliquerPointFinalPorte(
           const reglage = reglagePlafondDepuisConfig(
             await readContentGenConfigDirect<unknown>(CLE_PLAFOND_SECURITE, null),
           );
-          const envCap = Number.parseInt(process.env.MAX_PUBLISH_PER_DAY ?? "", 10);
+          const envCap = lirePlafondPublicationEnv(process.env.MAX_PUBLISH_PER_DAY);
           const dbCap = await readContentGenConfigDirect<unknown>("MAX_PUBLISH_PER_DAY", 0);
           const genCap = await readContentGenConfigDirect<unknown>("daily_generation_cap", 0);
           const num = (v: unknown) => (typeof v === "number" ? v : null);

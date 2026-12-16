@@ -7,6 +7,11 @@
 
 import type { Metadata } from "next";
 
+import { espaceV10Actif } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+
+import { EcranAcces } from "../[id]/[jeton]/_v10/acces/EcranAcces";
+import { LienEnvoye } from "../[id]/[jeton]/_v10/acces/LienEnvoye";
+import { TEXTES_ACCES } from "../[id]/[jeton]/_v10/textes-v10/acces";
 import { Coquille } from "../[id]/[jeton]/Coquille";
 
 import { FormulaireRetrouver } from "./FormulaireRetrouver";
@@ -22,6 +27,19 @@ export default async function RetrouverMonEspacePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const deconnecte = (await searchParams).deconnecte === "1";
+  if (espaceV10Actif()) {
+    const t = TEXTES_ACCES.retrouver;
+    return (
+      <EcranAcces titre={t.titre} phrase={t.phrase}>
+        {deconnecte ? (
+          <p role="status" className="bg-sage-soft text-fg rounded-2xl p-4 text-[18px] font-bold">
+            {t.deconnecte}
+          </p>
+        ) : null}
+        <FormulaireRetrouver apresEnvoi={<LienEnvoye />} />
+      </EcranAcces>
+    );
+  }
   return (
     <Coquille>
       {deconnecte ? (

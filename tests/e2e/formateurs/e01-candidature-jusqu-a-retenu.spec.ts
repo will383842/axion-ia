@@ -148,13 +148,13 @@ test.describe("@formateurs E01 — candidature freelance jusqu'à « Retenu »",
     ]);
 
     // 5. « Retenu » : jamais sans aperçu ni confirmation.
-    const apercu = await etape<{ etat: string; email: { destinataire: string } | null }>({
+    const apercu = await etape<{ etat: string; email: { a: string } | null }>({
       etape: "apercu-issue",
       args: { calendlyEventId: ligne.id, issue: "retenu" },
       session: decor.admin,
     });
     expect(apercu.valeur.etat).toBe("apercu");
-    expect(apercu.valeur.email?.destinataire).toBe(email);
+    expect(apercu.valeur.email?.a).toBe(email);
     const sansConfirmation = await etape<{ etat: string }>({
       etape: "enregistrer-issue",
       args: { calendlyEventId: ligne.id, issue: "retenu" },

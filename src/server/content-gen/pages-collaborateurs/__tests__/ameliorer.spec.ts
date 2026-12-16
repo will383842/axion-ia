@@ -11,7 +11,10 @@ vi.mock("@/server/equipe/textes/lecture", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/equipe/textes/lecture")>()),
   lireTextesEnVigueur,
 }));
-vi.mock("@/server/equipe/interrupteurs", () => ({ interrupteurEquipeActif: vi.fn() }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  interrupteurEquipeActif: vi.fn(),
+  CLES_EQUIPE: { redactionV3: "equipe.redaction_v3" },
+}));
 
 import { ErreurModele } from "../appel-modele";
 import { executerAmelioration, type DepsAmelioration } from "../ameliorer";

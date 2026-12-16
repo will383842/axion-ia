@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARTIN_D_URIAGE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Martin-d'Uriage (38), commune du massif de Belledonne en Isère, abrite la station thermale historique d'Uriage-les-Bains (sources thermales reconnues). Tissu PME tourisme thermal, TPE artisans BTP, agriculture montagne, commerces. Axion-IA y intervient pour tous types d'activités du Grésivaudan oriental.",
+    "Saint-Martin-d'Uriage (38), commune du massif de Belledonne en Isère, abrite la station thermale historique d'Uriage-les-Bains (sources thermales reconnues). Tissu PME tourisme thermal, TPE artisans BTP, agriculture montagne, commerces. Axion-IA.com y intervient pour tous types d'activités du Grésivaudan oriental.",
   pitchEn:
-    "Saint-Martin-d'Uriage (38), commune du massif de Belledonne en Isère, abrite la station thermale historique d'Uriage-les-Bains (sources thermales reconnues). Tissu PME tourisme thermal, TPE artisans BTP, agriculture montagne, commerces. Axion-IA y intervient pour tous types d'activités du Grésivaudan oriental.",
+    "Saint-Martin-d'Uriage (38), commune du massif de Belledonne en Isère, abrite la station thermale historique d'Uriage-les-Bains (sources thermales reconnues). Tissu PME tourisme thermal, TPE artisans BTP, agriculture montagne, commerces. Axion-IA.com y intervient pour tous types d'activités du Grésivaudan oriental.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-d'Uriage (38). Nous accompagnons tous types d'activités : acteurs du thermalisme et tourisme Uriage-les-Bains, TPE artisans BTP, commerçants, agriculteurs/éleveurs montagne, professions libérales et services aux entreprises du Grésivaudan oriental Belledonne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-d'Uriage (38). Nous accompagnons tous types d'activités : acteurs du thermalisme et tourisme Uriage-les-Bains, TPE artisans BTP, commerçants, agriculteurs/éleveurs montagne, professions libérales et services aux entreprises du Grésivaudan oriental Belledonne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-d'Uriage (38). Nous accompagnons tous types d'activités : acteurs du thermalisme et tourisme Uriage-les-Bains, TPE artisans BTP, commerçants, agriculteurs/éleveurs montagne, professions libérales et services aux entreprises du Grésivaudan oriental Belledonne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Martin-d'Uriage (38). Nous accompagnons tous types d'activités : acteurs du thermalisme et tourisme Uriage-les-Bains, TPE artisans BTP, commerçants, agriculteurs/éleveurs montagne, professions libérales et services aux entreprises du Grésivaudan oriental Belledonne.",
   seoHook: "thermalisme santé & hôtellerie restauration",
   ecosystemFr:
     "Saint-Martin-d'Uriage est positionnée sur les contreforts du massif de Belledonne, à l'est de l'agglomération grenobloise. La station d'Uriage-les-Bains (établissement thermal historique, soins dermatologiques et rhumatologiques) constitue le pivot économique local. Tissu PME thermalisme/hôtellerie, TPE artisans BTP, agriculture/élevage montagne, commerces. Position vers stations de ski Chamrousse.",
@@ -46,8 +46,8 @@ export const SAINT_MARTIN_D_URIAGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Martin-d'Uriage et Belledonne ?",
-      a: "Oui, Axion-IA intervient à Saint-Martin-d'Uriage et tout l'est grenoblois Belledonne (Vaulnaveys-le-Haut, Vaulnaveys-le-Bas, Chamrousse, Herbeys). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Martin-d'Uriage et Belledonne ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Martin-d'Uriage et tout l'est grenoblois Belledonne (Vaulnaveys-le-Haut, Vaulnaveys-le-Bas, Chamrousse, Herbeys). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du thermalisme Uriage-les-Bains ?",

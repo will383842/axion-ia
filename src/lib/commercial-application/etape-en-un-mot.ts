@@ -60,6 +60,8 @@ export function etapeEnUnMot(etape: EtapeSuivi, onglet: OngletEtape): EtapeEnUnM
       return { mot: "Refusé", ton: "neutral", icone: "barre" };
     case "contrat-termine":
       return { mot: "Terminé", ton: "neutral", icone: "barre" };
+    case "dossier-classe":
+      return { mot: "Classé", ton: "neutral", icone: "barre" };
     case "sans-suite":
       return { mot: "Sans suite", ton: "neutral", icone: "barre" };
   }

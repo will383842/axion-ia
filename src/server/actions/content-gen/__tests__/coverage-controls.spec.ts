@@ -82,6 +82,7 @@ import {
   scheduleCampaign,
   extendCampaignDeadline,
   pauseCampaign,
+  launchCampaign,
 } from "../coverage";
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -181,12 +182,11 @@ describe("createCampaign — endDate", () => {
 });
 
 describe("createCampaign — recurringSchedule", () => {
-  it("accepte recurringSchedule cron valide", async () => {
-    await expect(
-      createCampaign({ ...BASE_INPUT, recurringSchedule: "0 9 * * 1" }),
-    ).resolves.toBeDefined();
-    const data = getCreatedData();
-    expect(data.recurringSchedule).toBe("0 9 * * 1");
+  it("refuse une récurrence valide avec un message en français, sans rien créer", async () => {
+    await expect(createCampaign({ ...BASE_INPUT, recurringSchedule: "0 9 * * 1" })).rejects.toThrow(
+      /récurrence des campagnes n'est pas disponible/,
+    );
+    expect(campaignCreateMock).not.toHaveBeenCalled();
   });
 
   it("throw invalid_cron_expression si cron invalide", async () => {
@@ -247,6 +247,25 @@ describe("extendCampaignDeadline", () => {
   });
 });
 
+describe("launchCampaign — plus de recurring-tick", () => {
+  it("n'enfile aucun travail, même avec un recurringSchedule hérité", async () => {
+    campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: "0 9 * * 1" });
+    await launchCampaign("campaign-1");
+    expect(queueAddMock).not.toHaveBeenCalled();
+    expect(queueRemoveRepeatableMock).toHaveBeenCalledWith(
+      "campaign-campaign-1-recurring",
+      expect.objectContaining({ pattern: "0 9 * * 1" }),
+      "campaign-campaign-1-recurring",
+    );
+  });
+
+  it("ne touche pas à la file sans recurringSchedule", async () => {
+    await launchCampaign("campaign-2");
+    expect(queueAddMock).not.toHaveBeenCalled();
+    expect(queueRemoveRepeatableMock).not.toHaveBeenCalled();
+  });
+});
+
 describe("pauseCampaign — recurringSchedule cleanup", () => {
   it("appelle removeRepeatable si campagne a recurringSchedule", async () => {
     campaignFindUniqueMock.mockResolvedValue({ recurringSchedule: "0 9 * * 1" });
@@ -254,6 +273,7 @@ describe("pauseCampaign — recurringSchedule cleanup", () => {
     expect(queueRemoveRepeatableMock).toHaveBeenCalledWith(
       "campaign-campaign-1-recurring",
       expect.objectContaining({ pattern: "0 9 * * 1" }),
+      "campaign-campaign-1-recurring",
     );
   });
 

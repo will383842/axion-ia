@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FROUZINS_COPY: VilleCopy = {
   pitchFr:
-    "Frouzins (31), commune résidentielle du sud de Toulouse avec près de 10 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA y travaille avec les organisations du territoire de la couronne sud de Toulouse.",
+    "Frouzins (31), commune résidentielle du sud de Toulouse avec près de 10 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com y travaille avec les organisations du territoire de la couronne sud de Toulouse.",
   pitchEn:
-    "Frouzins (31), commune résidentielle du sud de Toulouse avec près de 10 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA y travaille avec les organisations du territoire de la couronne sud de Toulouse.",
+    "Frouzins (31), commune résidentielle du sud de Toulouse avec près de 10 000 habitants. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales. Axion-IA.com y travaille avec les organisations du territoire de la couronne sud de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Frouzins (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Frouzins (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Frouzins (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Frouzins (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants du sud Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
     "Frouzins est une commune résidentielle en forte croissance du sud de Toulouse, entre Cugnaux et Villeneuve-Tolosane. Tissu TPE artisans, PME de services, commerces de quartier, professions libérales. Cadre périurbain verdoyant avec économie de proximité.",
@@ -48,8 +48,8 @@ export const FROUZINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Frouzins ?",
-      a: "Oui, Axion-IA intervient à Frouzins et dans tout le sud de Toulouse (Cugnaux, Villeneuve-Tolosane, Seysses). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Frouzins ?",
+      a: "Oui, Axion-IA.com intervient à Frouzins et dans tout le sud de Toulouse (Cugnaux, Villeneuve-Tolosane, Seysses). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Frouzins ?",

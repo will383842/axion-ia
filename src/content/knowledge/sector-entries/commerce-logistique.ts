@@ -58,7 +58,7 @@ Les modèles de scoring en temps réel analysent chaque transaction pour détect
 
 ## Points d'entrée pour une intervention IA
 
-Un cabinet comme Axion-IA intervient typiquement sur : (1) audit des données disponibles et de leur qualité, (2) POC demand forecasting ou recommandation sur un périmètre délimité (1 catégorie, 1 enseigne), (3) déploiement progressif avec intégration dans le SI existant (ERP, OMS, CRM).`,
+Un cabinet comme Axion-IA.com intervient typiquement sur : (1) audit des données disponibles et de leur qualité, (2) POC demand forecasting ou recommandation sur un périmètre délimité (1 catégorie, 1 enseigne), (3) déploiement progressif avec intégration dans le SI existant (ERP, OMS, CRM).`,
     sources: [
       "https://www.fcd.fr/",
       "https://www.fevad.com/",
@@ -120,7 +120,7 @@ Les plateformes de visibility (Shippeo, project44 déployées chez plusieurs log
 
 ## Points d'entrée pour une intervention IA
 
-Axion-IA intervient typiquement sur : (1) audit de maturité data des opérations logistiques, (2) POC prévision ruptures sur 1 flux ou 1 entrepôt pilote, (3) déploiement d'un module WMS augmenté avec intégration API vers le TMS existant, (4) reporting CSRD automatisé sur les émissions transport.`,
+Axion-IA.com intervient typiquement sur : (1) audit de maturité data des opérations logistiques, (2) POC prévision ruptures sur 1 flux ou 1 entrepôt pilote, (3) déploiement d'un module WMS augmenté avec intégration API vers le TMS existant, (4) reporting CSRD automatisé sur les émissions transport.`,
     sources: [
       "https://www.france-logistique.fr/",
       "https://www.geodis.com/fr",
@@ -185,7 +185,7 @@ Les maisons de maroquinerie (Hermès, Chanel Maroquinerie) ont des supply chains
 
 ## Points d'entrée pour une intervention IA
 
-Axion-IA intervient typiquement sur : (1) audit de la maturité data de la maison (CRM, données de vente, stock), (2) POC essayage virtuel ou personnalisation sur 1 ligne de produit, (3) déploiement d'un outil de détection contrefaçon sur 1 marketplace prioritaire, (4) accompagnement conformité AI Act pour les systèmes IA en contact client.`,
+Axion-IA.com intervient typiquement sur : (1) audit de la maturité data de la maison (CRM, données de vente, stock), (2) POC essayage virtuel ou personnalisation sur 1 ligne de produit, (3) déploiement d'un outil de détection contrefaçon sur 1 marketplace prioritaire, (4) accompagnement conformité AI Act pour les systèmes IA en contact client.`,
     sources: [
       "https://www.comitecolbert.com/",
       "https://www.lvmh.com/fr/groupe/lvmh-en-bref/",
@@ -217,13 +217,13 @@ Axion-IA intervient typiquement sur : (1) audit de la maturité data de la maiso
       "Cinq questions fréquentes sur le retour sur investissement d'un projet IA en TPE, PME et ETI : délai avant ROI positif, méthode de mesure, coût total, risques d'échec et indicateurs clés à suivre.",
     bodyMarkdownFr: `## Q : Quel est le délai typique avant d'atteindre un ROI positif sur un projet IA ?
 
-**R :** Pour une PME ou ETI industrielle, le délai médian avant ROI positif se situe entre **6 et 18 mois** selon la complexité du projet et la qualité des données disponibles. Un projet de prévision de la demande sur une gamme de produits bien définie peut générer un ROI positif dès 6 à 9 mois (réduction des surstocks et des ruptures mesurable dès les premières semaines d'exploitation). À l'inverse, un projet de maintenance prédictive sur un parc machine hétérogène nécessite souvent 12 à 18 mois pour collecter suffisamment de données de défaillance et valider le modèle en production. Les projets qui dépassent 24 mois avant ROI positif présentent en général un périmètre mal cadré ou des problèmes de qualité de données non résolus en amont. La méthodologie Axion-IA préconise de commencer par un POC délimité (4 à 8 semaines) pour valider l'hypothèse de valeur avant tout déploiement à l'échelle.
+**R :** Pour une PME ou ETI industrielle, le délai médian avant ROI positif se situe entre **6 et 18 mois** selon la complexité du projet et la qualité des données disponibles. Un projet de prévision de la demande sur une gamme de produits bien définie peut générer un ROI positif dès 6 à 9 mois (réduction des surstocks et des ruptures mesurable dès les premières semaines d'exploitation). À l'inverse, un projet de maintenance prédictive sur un parc machine hétérogène nécessite souvent 12 à 18 mois pour collecter suffisamment de données de défaillance et valider le modèle en production. Les projets qui dépassent 24 mois avant ROI positif présentent en général un périmètre mal cadré ou des problèmes de qualité de données non résolus en amont. La méthodologie Axion-IA.com préconise de commencer par un POC délimité (4 à 8 semaines) pour valider l'hypothèse de valeur avant tout déploiement à l'échelle.
 
 ---
 
 ## Q : Comment mesurer concrètement le ROI d'un projet IA ?
 
-**R :** Le ROI se calcule selon la formule standard : **(Gains nets – Coût total) / Coût total × 100**. Les gains nets comprennent les économies de coûts directs (réduction des stocks, baisse du taux de rebut, réduction des heures de travail manuel) et les gains de revenus (hausse du taux de conversion, augmentation du panier moyen, réduction du taux de retour). Il est indispensable de définir **une baseline mesurable avant le démarrage du projet** (valeur historique des KPIs cibles sur les 12 derniers mois). Pour une PME industrielle type, les gains mesurés incluent : réduction du taux de rebut de 15 à 30 % (maintenance prédictive), baisse des surstocks de 10 à 20 % (demand forecasting), gain de productivité de 5 à 15 % sur les opérations manuelles répétitives (computer vision qualité). Axion-IA établit un tableau de bord ROI dès la phase de cadrage.
+**R :** Le ROI se calcule selon la formule standard : **(Gains nets – Coût total) / Coût total × 100**. Les gains nets comprennent les économies de coûts directs (réduction des stocks, baisse du taux de rebut, réduction des heures de travail manuel) et les gains de revenus (hausse du taux de conversion, augmentation du panier moyen, réduction du taux de retour). Il est indispensable de définir **une baseline mesurable avant le démarrage du projet** (valeur historique des KPIs cibles sur les 12 derniers mois). Pour une PME industrielle type, les gains mesurés incluent : réduction du taux de rebut de 15 à 30 % (maintenance prédictive), baisse des surstocks de 10 à 20 % (demand forecasting), gain de productivité de 5 à 15 % sur les opérations manuelles répétitives (computer vision qualité). Axion-IA.com établit un tableau de bord ROI dès la phase de cadrage.
 
 ---
 
@@ -235,7 +235,7 @@ Axion-IA intervient typiquement sur : (1) audit de la maturité data de la maiso
 - **POC et implémentation** : un POC de prévision de la demande sur des données structurées propres se réalise en 4 à 6 semaines ; un déploiement de computer vision qualité sur une ligne de production inclut l'intégration SCADA/MES.
 - **Run et maintenance** : selon le niveau de supervision requis (monitoring des modèles, réentraînement périodique, support tier 2).
 
-Chez Axion-IA, chaque phase est **sur devis** : parlons-en lors du rendez-vous gratuit de 45 minutes, qui sert à cadrer le périmètre et la mesure du ROI attendu. Des dispositifs de financement public (France 2030 via Bpifrance, crédit d'impôt innovation CII, aides régionales) peuvent couvrir 30 à 50 % de l'investissement initial.
+Chez Axion-IA.com, chaque phase est **sur devis** : parlons-en lors d'un premier échange gratuit et sans engagement, qui sert à cadrer le périmètre et la mesure du ROI attendu. Des dispositifs de financement public (France 2030 via Bpifrance, crédit d'impôt innovation CII, aides régionales) peuvent couvrir 30 à 50 % de l'investissement initial.
 
 ---
 
@@ -284,7 +284,7 @@ Un tableau de bord simple (4 à 6 KPIs maximum) est préférable à un reporting
     titleFr: "Méthodologie d'intervention IA — PME & ETI Industrielles",
     titleEn: "AI Intervention Methodology — Industrial SMEs & Mid-Market",
     summaryFr:
-      "Méthodologie Axion-IA pour les interventions IA en TPE, PME et ETI industrielles : spécificités du contexte PME, phases (cadrage 1 jour, POC 4-8 semaines, déploiement progressif), livrables adaptés et facteurs clés de succès.",
+      "Méthodologie Axion-IA.com pour les interventions IA en TPE, PME et ETI industrielles : spécificités du contexte PME, phases (cadrage 1 jour, POC 4-8 semaines, déploiement progressif), livrables adaptés et facteurs clés de succès.",
     bodyMarkdownFr: `## Spécificités du contexte PME industrielle
 
 Intervenir chez une PME ou ETI industrielle française diffère fondamentalement d'un projet chez un grand groupe. Trois contraintes structurelles définissent ce contexte :
@@ -303,7 +303,7 @@ Contrairement aux grandes entreprises dotées de centres de compétences data, l
 
 ---
 
-## Phases d'intervention Axion-IA
+## Phases d'intervention Axion-IA.com
 
 ### Phase 0 — Cadrage (1 journée sur site)
 
@@ -315,9 +315,9 @@ Contrairement aux grandes entreprises dotées de centres de compétences data, l
 - Hypothèse de valeur quantifiée : "En réduisant le taux de rebut de X % sur la ligne Y, le gain annuel estimé est de Z €"
 - Feuille de route préliminaire avec jalons et livrables
 
-**Ressources mobilisées** : 1 consultant senior Axion-IA, 2 à 3 référents métier côté client (DG ou DAF, responsable production, DSI ou référent IT).
+**Ressources mobilisées** : 1 consultant senior Axion-IA.com, 2 à 3 référents métier côté client (DG ou DAF, responsable production, DSI ou référent IT).
 
-**Engagement contractuel** : le cadrage est facturé forfaitairement, sur devis. Si le client ne retient pas Axion-IA pour la suite, il dispose d'un livrable exploitable de manière indépendante.
+**Engagement contractuel** : le cadrage est facturé forfaitairement, sur devis. Si le client ne retient pas Axion-IA.com pour la suite, il dispose d'un livrable exploitable de manière indépendante.
 
 ---
 
@@ -336,7 +336,7 @@ Contrairement aux grandes entreprises dotées de centres de compétences data, l
 
 **Critères de succès du POC** : amélioration mesurable du KPI cible d'au moins 15 % par rapport à la baseline, validation par le référent métier que les prédictions sont cohérentes avec son expertise terrain.
 
-**Gestion du no-go** : si les données sont insuffisantes ou si la performance est décevante, Axion-IA restitue un rapport d'analyse détaillant les causes et les prérequis pour un POC réussi. Le client n'est pas engagé sur la suite.
+**Gestion du no-go** : si les données sont insuffisantes ou si la performance est décevante, Axion-IA.com restitue un rapport d'analyse détaillant les causes et les prérequis pour un POC réussi. Le client n'est pas engagé sur la suite.
 
 ---
 
@@ -361,7 +361,7 @@ Contrairement aux grandes entreprises dotées de centres de compétences data, l
 
 ### 1. Sponsoring du dirigeant
 
-Le facteur différenciateur numéro un dans les projets PME industrielles réussis est l'implication directe du dirigeant (PDG, DG, DAF). Sans ce sponsoring, les projets IA se heurtent à des résistances organisationnelles (réticence à partager les données, manque de disponibilité des référents métier, arbitrages budgétaires défavorables). Axion-IA exige un point de contact dirigeant accessible au minimum mensuel tout au long du projet.
+Le facteur différenciateur numéro un dans les projets PME industrielles réussis est l'implication directe du dirigeant (PDG, DG, DAF). Sans ce sponsoring, les projets IA se heurtent à des résistances organisationnelles (réticence à partager les données, manque de disponibilité des référents métier, arbitrages budgétaires défavorables). Axion-IA.com exige un point de contact dirigeant accessible au minimum mensuel tout au long du projet.
 
 ### 2. Quick win validé en 90 jours
 
@@ -369,15 +369,15 @@ Un résultat mesurable dans les 90 premiers jours (fin du POC) est indispensable
 
 ### 3. Intervention sur les données avant l'IA
 
-60 à 70 % du travail d'un projet IA en PME industrielle est un travail de données : extraction, nettoyage, normalisation, enrichissement. Axion-IA intègre systématiquement un "sprint data" en début de POC pour qualifier et préparer les données avant toute modélisation. Les clients qui sous-estiment cette phase allongent inutilement leurs délais.
+60 à 70 % du travail d'un projet IA en PME industrielle est un travail de données : extraction, nettoyage, normalisation, enrichissement. Axion-IA.com intègre systématiquement un "sprint data" en début de POC pour qualifier et préparer les données avant toute modélisation. Les clients qui sous-estiment cette phase allongent inutilement leurs délais.
 
 ### 4. Accompagnement au changement des équipes opérationnelles
 
-Les opérateurs de production et les logisticiens sont les premiers utilisateurs des outils IA. Leur adhésion est critique : un modèle excellent ignoré par les équipes terrain ne génère aucun ROI. Axion-IA inclut systématiquement des sessions d'appropriation (demi-journée à 1 journée selon le périmètre) pour présenter l'outil, expliquer la logique des recommandations et recueillir les retours terrain.
+Les opérateurs de production et les logisticiens sont les premiers utilisateurs des outils IA. Leur adhésion est critique : un modèle excellent ignoré par les équipes terrain ne génère aucun ROI. Axion-IA.com inclut systématiquement des sessions d'appropriation (demi-journée à 1 journée selon le périmètre) pour présenter l'outil, expliquer la logique des recommandations et recueillir les retours terrain.
 
 ### 5. Gouvernance data claire dès le départ
 
-Avant de démarrer un POC, il est nécessaire de clarifier qui est propriétaire des données (RSSI, DSI, DG), quelles données peuvent être extraites de l'ERP, et si des données de production peuvent être transmises à un prestataire externe (implication RGPD si données personnelles impliquées). Axion-IA fournit un modèle de DPA (Data Processing Agreement) adapté aux PME industrielles dès la phase de cadrage.`,
+Avant de démarrer un POC, il est nécessaire de clarifier qui est propriétaire des données (RSSI, DSI, DG), quelles données peuvent être extraites de l'ERP, et si des données de production peuvent être transmises à un prestataire externe (implication RGPD si données personnelles impliquées). Axion-IA.com fournit un modèle de DPA (Data Processing Agreement) adapté aux PME industrielles dès la phase de cadrage.`,
     sources: [
       "https://www.bpifrance.fr/nos-solutions/financements/credits-dimpo-ts/credit-dimpot-innovation",
       "https://www.gouvernement.fr/france-2030",

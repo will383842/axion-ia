@@ -34,9 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: "/avis/charte",
-    title: `${TITRE} · Axion-IA`,
+    title: `${TITRE} · Axion-IA.com`,
     description:
-      "Qui peut déposer un avis, comment chaque avis est relu, ce qui est publié, dans quel ordre et pendant combien de temps. Les règles d'Axion-IA, en clair.",
+      "Qui peut déposer un avis, comment chaque avis est relu, ce qui est publié, dans quel ordre et pendant combien de temps. Les règles d'Axion-IA.com, en clair.",
     alternates: { fr: "/avis/charte", en: "/avis/charte" },
   });
 }
@@ -45,14 +45,14 @@ const RUBRIQUES: ReadonlyArray<{ titre: string; corps: ReadonlyArray<string> }> 
   {
     titre: "Qui peut déposer un avis",
     corps: [
-      "Les clients d'Axion-IA peuvent déposer un avis sur la prestation qu'ils ont vécue : Journée IA, formation, audit, mise en place de l'IA, accompagnement 1-à-1, site web augmenté par l'IA.",
-      "Certains clients reçoivent d'abord une invitation par e-mail après leur prestation. Les collaborateurs d'Axion-IA peuvent aussi donner leur avis, sur invitation seulement. Leurs avis sont séparés de ceux des clients et portent une mention claire.",
+      "Les clients d'Axion-IA.com peuvent déposer un avis sur la prestation qu'ils ont vécue : Journée IA, formation, audit, mise en place de l'IA, accompagnement 1-à-1, site web augmenté par l'IA.",
+      "Certains clients reçoivent d'abord une invitation par e-mail après leur prestation. Les collaborateurs d'Axion-IA.com peuvent aussi donner leur avis, sur invitation seulement. Leurs avis sont séparés de ceux des clients et portent une mention claire.",
     ],
   },
   {
     titre: "Comment chaque avis est contrôlé",
     corps: [
-      "Chaque avis est relu à la main par le fondateur avant publication. Nous vérifions que l'avis vient bien d'une personne réelle, qu'il parle d'une expérience réelle avec Axion-IA, et qu'il ne contient ni propos illégaux ni données personnelles d'un tiers.",
+      "Chaque avis est relu à la main par le fondateur avant publication. Nous vérifions que l'avis vient bien d'une personne réelle, qu'il parle d'une expérience réelle avec Axion-IA.com, et qu'il ne contient ni propos illégaux ni données personnelles d'un tiers.",
       "Le badge « Expérience vérifiée » signifie que l'avis a été reçu grâce à une invitation envoyée après une prestation réelle. Un avis déposé sans invitation est publié sans ce badge.",
     ],
   },
@@ -79,7 +79,7 @@ const RUBRIQUES: ReadonlyArray<{ titre: string; corps: ReadonlyArray<string> }> 
   {
     titre: "Pourquoi un avis peut être refusé",
     corps: [
-      "Un avis est refusé s'il semble faux ou écrit par quelqu'un qui n'a pas vécu la prestation, s'il contient des propos illégaux, injurieux ou des données personnelles d'un tiers, s'il n'a aucun lien avec Axion-IA, ou s'il est en double.",
+      "Un avis est refusé s'il semble faux ou écrit par quelqu'un qui n'a pas vécu la prestation, s'il contient des propos illégaux, injurieux ou des données personnelles d'un tiers, s'il n'a aucun lien avec Axion-IA.com, ou s'il est en double.",
       "Quand un avis est refusé, nous écrivons à son auteur pour lui en donner la raison.",
     ],
   },
@@ -92,7 +92,7 @@ const RUBRIQUES: ReadonlyArray<{ titre: string; corps: ReadonlyArray<string> }> 
   {
     titre: "Notre réponse",
     corps: [
-      "Axion-IA peut répondre publiquement à un avis. Sa réponse est affichée sous l'avis, clairement identifiée. L'auteur ne peut pas être contraint à modifier son avis.",
+      "Axion-IA.com peut répondre publiquement à un avis. Sa réponse est affichée sous l'avis, clairement identifiée. L'auteur ne peut pas être contraint à modifier son avis.",
     ],
   },
   {
@@ -104,7 +104,7 @@ const RUBRIQUES: ReadonlyArray<{ titre: string; corps: ReadonlyArray<string> }> 
   {
     titre: "Les avis de nos collaborateurs",
     corps: [
-      "Les collaborateurs d'Axion-IA travaillent à leur compte et sont rémunérés à la commission. Leurs avis sont publiés séparément de ceux des clients, avec cette mention, sans note moyenne.",
+      "Les collaborateurs d'Axion-IA.com travaillent à leur compte et sont rémunérés à la commission. Leurs avis sont publiés séparément de ceux des clients, avec cette mention, sans note moyenne.",
     ],
   },
 ];
@@ -120,8 +120,9 @@ export default async function CharteAvisPage({ params }: Props) {
         data={buildWebPageJsonLd({
           locale,
           path: "/avis/charte",
-          name: `${TITRE} · Axion-IA`,
-          description: "Les règles de dépôt, de contrôle et de publication des avis sur Axion-IA.",
+          name: `${TITRE} · Axion-IA.com`,
+          description:
+            "Les règles de dépôt, de contrôle et de publication des avis sur Axion-IA.com.",
         })}
       />
       <Section
@@ -147,7 +148,7 @@ export default async function CharteAvisPage({ params }: Props) {
             </section>
           ))}
           <p className="text-fg-muted border-border border-t pt-6 text-sm">
-            Vous avez vécu une prestation avec Axion-IA ?{" "}
+            Vous avez vécu une prestation avec Axion-IA.com ?{" "}
             <Link href="/avis/deposer" className="text-primary font-medium underline">
               Déposer un avis
             </Link>

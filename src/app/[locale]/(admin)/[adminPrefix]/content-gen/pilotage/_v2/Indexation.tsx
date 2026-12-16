@@ -10,6 +10,7 @@ import type {
   IndexationEcran,
   SitemapsEcran,
 } from "@/server/seo-pilotage/ecran/indexation";
+import { LIBELLES_CAUSE } from "@/server/seo-pilotage/diagnostic";
 import type { GscSitemap } from "@/server/content-gen/seo/gsc-client";
 
 const COUVERTURES: Readonly<Record<CleCouverture, string>> = {
@@ -104,6 +105,26 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
           emptyState={<AdminEmptyState title="Aucune divergence" description="Rien à signaler." />}
         />
       </section>
+      {donnees.diagnostics && donnees.diagnostics.length > 0 ? (
+        <section aria-labelledby="idx-diag" className="space-y-2">
+          <h2 id="idx-diag" className="text-base font-semibold">
+            Cause probable et correction conseillée
+          </h2>
+          <AdminTable
+            columns={[
+              { key: "p", header: "Page", cell: (l) => l.chemin },
+              { key: "c", header: "Cause", cell: (l) => LIBELLES_CAUSE[l.cause] },
+              {
+                key: "r",
+                header: "Correction (A : automatique, B : avec essai, C : à valider)",
+                cell: (l) => `${l.recette.classe} — ${l.recette.titre}`,
+              },
+            ]}
+            rows={donnees.diagnostics}
+            getRowId={(l) => l.chemin}
+          />
+        </section>
+      ) : null}
       <section aria-labelledby="idx-enrichis" className="space-y-2">
         <h2 id="idx-enrichis" className="text-base font-semibold">
           Résultats enrichis détectés
@@ -146,6 +167,11 @@ export function Indexation({ donnees }: { readonly donnees: IndexationEcran | nu
   );
 }
 
+function dateLue(v: string | null): string {
+  const t = v ? Date.parse(v) : NaN;
+  return Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : "indisponible";
+}
+
 export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | null }) {
   if (donnees === null || donnees.etat === "eteint") {
     return (
@@ -179,6 +205,12 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
         ),
     },
     { key: "s", header: "Adresses envoyées", align: "right", cell: (s) => nombre(soumises(s)) },
+    {
+      key: "i",
+      header: "Lu par Google le",
+      align: "right",
+      cell: (s) => dateLue(s.derniereLecture),
+    },
   ];
   return (
     <section aria-labelledby="sante-sitemaps" className="space-y-2">

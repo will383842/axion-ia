@@ -231,7 +231,8 @@ describe("buildAdminNav SSOT", () => {
     // −1 « Suivi des positions » (keyword-tracking → 308) : 197 + 1 − 3 = 195.
     // +1 « Adresses interdites » (2026-12-08, sous les réservations Calendly) : 195 + 1 = 196.
     // +1 « Cartes de visite apporteurs » (sous-onglet QR, dérivé de `QR_CATEGORIES`) : 196 + 1 = 197.
-    expect(items.length).toBe(197);
+    // +1 « Commandes » (2026-12-14, épinglée dans le groupe content) : 197 + 1 = 198.
+    expect(items.length).toBe(198);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -850,6 +851,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/planning/charge",
   "/planning/pipeline",
   "/planning/previsionnel",
+  "/commandes",
   "/contacts",
   "/contacts/a-traiter",
   "/contacts/appels",
@@ -1135,6 +1137,7 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
       ADMIN_LIENS_STUDIO.studio,
       ADMIN_LIENS_STUDIO.usine,
       ADMIN_LIENS_STUDIO.calendrier,
+      `${BASE}/commandes`,
     ]);
     // Relatif (ADMIN_LIENS_EPINGLES, préfixé) ou absolu (ADMIN_LIENS_STUDIO).
     const chemins = [

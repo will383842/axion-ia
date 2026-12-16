@@ -27,9 +27,9 @@ import type { VilleCopy } from "./types";
 
 export const NANTES_COPY: VilleCopy = {
   pitchFr:
-    "Nantes rassemble un tissu industriel et numérique unique : aéronautique Airbus, chantiers navals, agroalimentaire LU et Petit Navire, Atlanpole Biotherapies, quartier de la création Île de Nantes et French Tech Nantes capitale. Axion-IA y intervient sur site pour les TPE, PME, ETI et grandes entreprises du Grand Ouest.",
+    "Nantes rassemble un tissu industriel et numérique unique : aéronautique Airbus, chantiers navals, agroalimentaire LU et Petit Navire, Atlanpole Biotherapies, quartier de la création Île de Nantes et French Tech Nantes capitale. Axion-IA.com y intervient sur site pour les TPE, PME, ETI et grandes entreprises du Grand Ouest.",
   pitchEn:
-    "Nantes brings together a unique industrial and digital fabric: Airbus aeronautics, shipyards, LU and Petit Navire agri-food, Atlanpole Biotherapies, Île de Nantes creative district and French Tech Nantes capital. Axion-IA delivers on site for micro-businesses, SMEs, mid-caps and large enterprises across the Greater West.",
+    "Nantes brings together a unique industrial and digital fabric: Airbus aeronautics, shipyards, LU and Petit Navire agri-food, Atlanpole Biotherapies, Île de Nantes creative district and French Tech Nantes capital. Axion-IA.com delivers on site for micro-businesses, SMEs, mid-caps and large enterprises across the Greater West.",
 
   servicesContext: {
     audit: {
@@ -49,15 +49,15 @@ export const NANTES_COPY: VilleCopy = {
       en: "Individual AI coaching in Nantes: 1-to-1 support rooted in your reality — aeronautics, agri-food, digital or biotech. Price on request.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI du Grand Ouest — site vitrine premium pour acteurs aéronautiques et agroalimentaires (Airbus, LU), portail client pour scale-ups French Tech Île de Nantes, dashboard métier connecté à votre CRM/ERP/PLM. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Greater West SMEs and mid-caps — premium showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME/ETI du Grand Ouest — site vitrine premium pour acteurs aéronautiques et agroalimentaires (Airbus, LU), portail client pour scale-ups French Tech Île de Nantes, dashboard métier connecté à votre CRM/ERP/PLM. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Greater West SMEs and mid-caps — premium showcase site for aeronautics and agri-food players (Airbus, LU), client portal for Île de Nantes French Tech scale-ups, business dashboard connected to your CRM/ERP/PLM. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nantes (44) sur site dans les entreprises de la métropole et du Grand Ouest. Nous accompagnons les TPE, PME, ETI et grandes entreprises nantaises — industrie (Airbus, aéronautique, naval), agroalimentaire (LU, conserveries), numérique (French Tech, Île de Nantes), biotech (Atlanpole) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nantes (44) sur site dans les entreprises de la métropole et du Grand Ouest. Nous accompagnons les TPE, PME, ETI et grandes entreprises nantaises — industrie (Airbus, aéronautique, naval), agroalimentaire (LU, conserveries), numérique (French Tech, Île de Nantes), biotech (Atlanpole) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Nantes (44) on site across the metropolitan area and Greater West. We support Nantes micro-businesses, SMEs, mid-caps and large enterprises — industry (Airbus, aeronautics, shipyards), agri-food (LU, canneries), digital (French Tech, Île de Nantes), biotech (Atlanpole) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that intervenes in Nantes (44) on site across the metropolitan area and Greater West. We support Nantes micro-businesses, SMEs, mid-caps and large enterprises — industry (Airbus, aeronautics, shipyards), agri-food (LU, canneries), digital (French Tech, Île de Nantes), biotech (Atlanpole) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "naval, agroalimentaire & numérique",
 
@@ -89,14 +89,14 @@ export const NANTES_COPY: VilleCopy = {
     // ──────────────────────────────────────────────────────────
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA à Nantes cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles, des TPE indépendantes nantaises aux grandes entreprises industrielles de la métropole. Résultat : un livrable PDF actionnable remis en présentiel, sans jargon, sans lock-in.",
+        hero: "L'audit IA Axion-IA.com à Nantes cartographie ce qui peut être automatisé dans votre structure et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux couvrent toutes les tailles, des TPE indépendantes nantaises aux grandes entreprises industrielles de la métropole. Résultat : un livrable PDF actionnable remis en présentiel, sans jargon, sans lock-in.",
         whyHere: [
-          "Nantes est un pôle stratégique pour Axion-IA : industrie aéronautique et navale, agroalimentaire, numérique French Tech et biotech concentrent des cas IA à fort potentiel de ROI.",
+          "Nantes est un pôle stratégique pour Axion-IA.com : industrie aéronautique et navale, agroalimentaire, numérique French Tech et biotech concentrent des cas IA à fort potentiel de ROI.",
           "Tissu B2B nantais sur-représenté dans nos références : ETI industrielles (aéronautique, composites, naval), PME agroalimentaires, scale-ups French Tech, cabinets de conseil Euronantes.",
           "Nos consultants se déplacent sur l'ensemble de la métropole nantaise — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — et dans le bassin élargi (Saint-Nazaire, Rennes, Angers).",
           "Restitutions toujours en présentiel dans vos locaux : atelier d'idéation, lecture du livrable avec votre comité de direction, plan d'attaque transmis en main propre.",
           "Aucun devis opaque : tarifs publics, vous savez exactement ce que vous payez avant de signer.",
-          "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne — aucun lock-in Axion-IA.",
+          "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -153,7 +153,7 @@ export const NANTES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Nantes ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Nantes ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
           },
           {
@@ -181,14 +181,14 @@ export const NANTES_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit in Nantes maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers cover every size, from Nantes independent micro-businesses to large industrial enterprises across the metropolis. Output: an actionable costed PDF deliverable handed over in person, jargon-free, no lock-in.",
+        hero: "Axion-IA.com's AI audit in Nantes maps what can be automated in your organisation and quantifies the 12-24 month return on investment. Four tiers cover every size, from Nantes independent micro-businesses to large industrial enterprises across the metropolis. Output: an actionable costed PDF deliverable handed over in person, jargon-free, no lock-in.",
         whyHere: [
-          "Nantes is a strategic hub for Axion-IA: aeronautics, shipbuilding, agri-food, French Tech digital and biotech concentrate AI cases with strong ROI potential.",
+          "Nantes is a strategic hub for Axion-IA.com: aeronautics, shipbuilding, agri-food, French Tech digital and biotech concentrate AI cases with strong ROI potential.",
           "Nantes B2B fabric well-represented in our references: industrial mid-caps (aeronautics, composites, naval), agri-food SMEs, French Tech scale-ups, Euronantes consulting firms.",
-          "Axion-IA works anywhere in France, on site or remotely, including across the whole Nantes metropolis — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — and the wider basin (Saint-Nazaire, Rennes, Angers).",
+          "Axion-IA.com works anywhere in France, on site or remotely, including across the whole Nantes metropolis — Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais — and the wider basin (Saint-Nazaire, Rennes, Angers).",
           "Read-outs always in person at your premises: ideation workshop, deliverable walk-through with your leadership, action plan handed over face to face.",
           "No opaque quote game: public pricing, you know exactly what you pay before signing.",
-          "Your action plan is executable with any vendor or in-house — no Axion-IA lock-in.",
+          "Your action plan is executable with any vendor or in-house — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -245,7 +245,7 @@ export const NANTES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Nantes?",
+            q: "How long does an Axion-IA.com AI audit take in Nantes?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
           },
           {
@@ -279,9 +279,9 @@ export const NANTES_COPY: VilleCopy = {
     // ──────────────────────────────────────────────────────────
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Nantes se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel.",
+        hero: "Les interventions IA Axion-IA.com à Nantes se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel.",
         whyHere: [
-          "Nantes est un terrain d'intervention clé pour Axion-IA : diversité sectorielle unique — industrie aéronautique, agroalimentaire, numérique French Tech, biotech — qui nécessite des sessions calibrées par métier.",
+          "Nantes est un terrain d'intervention clé pour Axion-IA.com : diversité sectorielle unique — industrie aéronautique, agroalimentaire, numérique French Tech, biotech — qui nécessite des sessions calibrées par métier.",
           "Toute la métropole couverte en présentiel : Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais, Rezé, Orvault, Saint-Sébastien-sur-Loire.",
           "Le format collectif (1 journée) est conçu pour les structures nantaises de quelques personnes à une centaine de collaborateurs — PME tech, cabinets, agences, ateliers industriels.",
           "Le format Conférence convient aux grandes plénières d'entreprise (Cité des Congrès, Euronantes, auditoriums industriels).",
@@ -343,7 +343,7 @@ export const NANTES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Nantes ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Nantes ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -352,7 +352,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés sur les postes restent-ils utilisables après la session ?",
-            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui. Ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu à notre secteur industriel ou agroalimentaire ?",
@@ -371,9 +371,9 @@ export const NANTES_COPY: VilleCopy = {
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur nantais, aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Nantes come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work.",
+        hero: "Axion-IA.com's AI sessions in Nantes come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work.",
         whyHere: [
-          "Nantes is a key engagement ground for Axion-IA: unique sector diversity — aeronautics, agri-food, French Tech digital, biotech — requiring sector-calibrated sessions.",
+          "Nantes is a key engagement ground for Axion-IA.com: unique sector diversity — aeronautics, agri-food, French Tech digital, biotech — requiring sector-calibrated sessions.",
           "Whole metropolis covered in person: Île de Nantes, Euronantes Gare, La Chantrerie, Saint-Herblain, Bouguenais, Rezé, Orvault, Saint-Sébastien-sur-Loire.",
           "The one-day format is designed for Nantes structures from a few people to about a hundred staff — tech SMEs, firms, agencies, industrial workshops.",
           "The Talk format suits large corporate plenaries (Cité des Congrès, Euronantes, industrial auditoriums).",
@@ -435,7 +435,7 @@ export const NANTES_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Nantes take?",
+            q: "How long does an Axion-IA.com session in Nantes take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -444,7 +444,7 @@ export const NANTES_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes. They are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes. They are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to our industrial or agri-food sector?",
@@ -469,7 +469,7 @@ export const NANTES_COPY: VilleCopy = {
     // ──────────────────────────────────────────────────────────
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Nantes met vos cas d'usage IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux nantais. Pas de dépendance technologique : vos équipes gardent la main après la mission.",
+        hero: "L'implémentation IA Axion-IA.com à Nantes met vos cas d'usage IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux nantais. Pas de dépendance technologique : vos équipes gardent la main après la mission.",
         whyHere: [
           "Nantes concentre des cas d'usage IA à fort potentiel : lecture automatique de bons de commande industriels (aéronautique, naval), analyse de fiches produit (agroalimentaire), agents support (scale-ups French Tech), qualification de leads (services B2B Euronantes).",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux nantais : alignement des équipes, accès aux données, validation des intégrations CRM/ERP/outils industriels.",
@@ -523,12 +523,12 @@ export const NANTES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes pour grands sites nantais (Airbus, Capgemini, BNP) : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes pour grands sites nantais (Airbus, Capgemini, BNP) : cas d'usage cascadés, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Nantes ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Nantes ?",
             a: "Cela dépend de l'ampleur. Un POC TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -556,7 +556,7 @@ export const NANTES_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Nantes brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Nantes premises. No tech dependency: your teams stay in control after the mission.",
+        hero: "Axion-IA.com's AI implementation in Nantes brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Nantes premises. No tech dependency: your teams stay in control after the mission.",
         whyHere: [
           "Nantes concentrates high-potential AI use cases: automated reading of industrial purchase orders (aeronautics, naval), product sheet analysis (agri-food), support agents (French Tech scale-ups), lead qualification (Euronantes B2B services).",
           "Kick-off always happens in person at your Nantes premises: team alignment, data access, CRM/ERP/industrial tools integration validation.",
@@ -610,12 +610,12 @@ export const NANTES_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Programs for major Nantes sites (Airbus, Capgemini, BNP): cascaded use cases, centralised AI governance, dedicated Axion-IA team in retainer mode.",
+              "Programs for major Nantes sites (Airbus, Capgemini, BNP): cascaded use cases, centralised AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Nantes take?",
+            q: "How long does an Axion-IA.com implementation in Nantes take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -646,7 +646,7 @@ export const NANTES_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA 1-to-1 Axion-IA à Nantes est un accompagnement individuel sur mesure : vous progressez à votre rythme, sur vos propres cas métier, avec un consultant dédié. À partir de {{price:intervention-dirigeants|flat}}. Adapté aux dirigeants, managers et experts des secteurs aéronautique, agroalimentaire, numérique et biotech du Grand Ouest.",
+        hero: "Le coaching IA 1-to-1 Axion-IA.com à Nantes est un accompagnement individuel sur mesure : vous progressez à votre rythme, sur vos propres cas métier, avec un consultant dédié. À partir de {{price:intervention-dirigeants|flat}}. Adapté aux dirigeants, managers et experts des secteurs aéronautique, agroalimentaire, numérique et biotech du Grand Ouest.",
         whyHere: [
           "Nantes concentre des profils très hétérogènes — ingénieur aéronautique chez Airbus, directeur qualité dans une PME agroalimentaire, CTO d'une scale-up French Tech — qui n'ont ni le même rythme ni les mêmes cas : le 1-to-1 est la seule formule qui s'adapte à chacun.",
           "L'industrie aéronautique (Airbus Bouguenais, IRT Jules Verne, sous-traitants pôle EMC2) impose des contraintes qualité et réglementaires spécifiques que seul un coaching individuel peut intégrer dans chaque exercice pratique.",
@@ -679,7 +679,7 @@ export const NANTES_COPY: VilleCopy = {
           {
             step: "Bilan + feuille de route autonomie",
             detail:
-              "En fin de coaching, un bilan chiffré de vos gains et une feuille de route d'autonomie pour continuer à progresser sans dépendance envers Axion-IA.",
+              "En fin de coaching, un bilan chiffré de vos gains et une feuille de route d'autonomie pour continuer à progresser sans dépendance envers Axion-IA.com.",
           },
         ],
         pricing: [
@@ -738,7 +738,7 @@ export const NANTES_COPY: VilleCopy = {
           "Pas de lock-in : aucun engagement de durée imposé. Confidentialité stricte sans accord de confidentialité requis — vos données restent dans votre environnement. Conformité RGPD.",
       },
       en: {
-        hero: "Axion-IA's 1-to-1 AI coaching in Nantes is an individual, bespoke engagement: you progress at your own pace, on your own business cases, with a dedicated consultant. Price on request. Suited to executives, managers and experts in aeronautics, agri-food, digital and biotech across the Greater West.",
+        hero: "Axion-IA.com's 1-to-1 AI coaching in Nantes is an individual, bespoke engagement: you progress at your own pace, on your own business cases, with a dedicated consultant. Price on request. Suited to executives, managers and experts in aeronautics, agri-food, digital and biotech across the Greater West.",
         whyHere: [
           "Nantes brings together very diverse profiles — an aeronautics engineer at Airbus, a quality director in an agri-food SME, a CTO at a French Tech scale-up — who have different paces and use cases: 1-to-1 is the only format that adapts to each.",
           "The aeronautics industry (Airbus Bouguenais, IRT Jules Verne, EMC2 subcontractors) imposes specific quality and regulatory constraints that only individual coaching can integrate into each practical exercise.",
@@ -771,7 +771,7 @@ export const NANTES_COPY: VilleCopy = {
           {
             step: "Debrief + autonomy roadmap",
             detail:
-              "At coaching end, a costed gains summary and an autonomy roadmap to keep progressing without dependence on Axion-IA.",
+              "At coaching end, a costed gains summary and an autonomy roadmap to keep progressing without dependence on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -832,7 +832,7 @@ export const NANTES_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Nantes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nantes, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Nantes des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nantes, itérations à distance.",
         whyHere: [
           "Projets web & SaaS nantais : industrie & manufacturing avancé (Airbus, IRT Jules Verne), industries créatives & numériques (Île de Nantes, ~500 entreprises), agroalimentaire, santé (Atlanpole Biotherapies), scale-ups French Tech.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -889,7 +889,7 @@ export const NANTES_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -918,7 +918,7 @@ export const NANTES_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région nantaise ou repris en interne.",
       },
       en: {
-        hero: "In Nantes, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Nantes kick-off, remote iterations.",
+        hero: "In Nantes, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Nantes kick-off, remote iterations.",
         whyHere: [
           "Nantes web & SaaS projects: industry & advanced manufacturing (Airbus, IRT Jules Verne), creative & digital industries (Île de Nantes, ~500 companies), agri-food, health (Atlanpole Biotherapies), French Tech scale-ups.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -975,7 +975,7 @@ export const NANTES_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [

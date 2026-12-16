@@ -34,7 +34,7 @@ import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 // protégeait, ce qui n'empêche pas l'indexation d'une URL découverte par lien.
 // Aligné sur `/[locale]/design/page.tsx`, qui porte déjà ce noindex.
 export const metadata: Metadata = {
-  title: { absolute: "Bibliothèque de composants · Axion-IA" },
+  title: { absolute: "Bibliothèque de composants · Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 export default function ComponentsPage() {
@@ -42,8 +42,8 @@ export default function ComponentsPage() {
     <>
       <Section
         eyebrow="Component library"
-        title="Axion-IA · atomic & composite UI"
-        description="Atoms shadcn-style + Editorial v3.1 tokens + Axion-IA marketing primitives."
+        title="Axion-IA.com · atomic & composite UI"
+        description="Atoms shadcn-style + Editorial v3.1 tokens + Axion-IA.com marketing primitives."
       />
 
       <Section eyebrow="Buttons">

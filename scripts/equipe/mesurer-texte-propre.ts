@@ -17,6 +17,7 @@ import { localiserDansDepartement } from "../../src/lib/equipe/departements";
 import { CAMILLE_V2 } from "../../src/lib/equipe/__fixtures__/camille-v2";
 import type { FicheV2Fixture } from "../../src/lib/equipe/__fixtures__/camille-v2";
 import { THOMAS_V2 } from "../../src/lib/equipe/__fixtures__/thomas-v2";
+import { roleCollaborateur } from "../../src/lib/equipe/depuis-arrivee";
 import { compterMotsParOrigine } from "../../src/lib/equipe/texte-propre";
 
 const esc = (s: string): string =>
@@ -78,7 +79,7 @@ function page(f: FicheV2Fixture, avecAvis: boolean): string {
   // GAB-3 : bande de repères
   const annees = etapes.map((e) => Number(/\d{4}/.exec(e.periode)?.[0])).filter(Boolean);
   h.push(
-    `<ul aria-label="Repères"><li>Parcours depuis ${P(String(Math.min(...annees)))}</li><li>${P(String(secteurs.length))} secteurs connus</li><li>Dans le réseau depuis ${P(String(f.anneeArrivee))}</li></ul>`,
+    `<ul aria-label="Repères"><li>Parcours depuis ${P(String(Math.min(...annees)))}</li><li>${P(String(secteurs.length))} secteurs connus</li><li>${C(`${roleCollaborateur(f.categoryAnswers.commun.presenteeComme === "collaboratrice" ? "f" : "m")} depuis ${f.arrivee.moisAnnee}`)}</li></ul>`,
   );
   // GAB-4a : présentation + En bref
   h.push(`<h2>${C(`Qui est ${prenom} ?`)}</h2><p>${P(f.bioMd)}</p>`);
@@ -91,7 +92,9 @@ function page(f: FicheV2Fixture, avecAvis: boolean): string {
   // parcours
   h.push(`<h2>${C(`Le parcours de ${prenom}`)}</h2><h3>Avant Axion-IA.com</h3>`);
   for (const e of etapes) h.push(`<h4>${P(e.texte)}</h4><p>${P(e.periode)}</p>`);
-  h.push(`<h3>${C(`Dans le réseau Axion-IA.com depuis ${f.anneeArrivee}`)}</h3>`);
+  h.push(
+    `<h3>${C(`${roleCollaborateur(f.categoryAnswers.commun.presenteeComme === "collaboratrice" ? "f" : "m")} depuis ${f.arrivee.moisAnnee}`)}</h3>`,
+  );
   // secteurs
   h.push(`<h2>${C(`Les secteurs que ${prenom} connaît`)}</h2>`);
   for (const s of secteurs) h.push(`<h3>${P(s.nom)}</h3><p>${P(s.phrase)}</p>`);

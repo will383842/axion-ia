@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const RAMBOUILLET_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Rambouillet (27 724 habitants, 78120), sous-préfecture des Yvelines à 45 km au sud-ouest de Paris. Clairière forestière dans le massif de Rambouillet (50 % du territoire boisé) et partiellement intégrée au Parc naturel régional de la Haute Vallée de Chevreuse, la ville mêle commerces, services, tourisme patrimonial (château) et activités liées à la forêt. Notre équipe se déplace pour automatiser devis, relances et processus métiers, avec du code custom, pas de no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Rambouillet (27 724 habitants, 78120), sous-préfecture des Yvelines à 45 km au sud-ouest de Paris. Clairière forestière dans le massif de Rambouillet (50 % du territoire boisé) et partiellement intégrée au Parc naturel régional de la Haute Vallée de Chevreuse, la ville mêle commerces, services, tourisme patrimonial (château) et activités liées à la forêt. Notre équipe se déplace pour automatiser devis, relances et processus métiers, avec du code custom, pas de no-code.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Rambouillet (27 724 habitants, 78120), sous-préfecture des Yvelines à 45 km au sud-ouest de Paris. Clairière forestière dans le massif de Rambouillet (50 % du territoire boisé) et partiellement intégrée au Parc naturel régional de la Haute Vallée de Chevreuse, la ville mêle commerces, services, tourisme patrimonial (château) et activités liées à la forêt. Notre équipe se déplace pour automatiser devis, relances et processus métiers, avec du code custom, pas de no-code.",
+    "Axion-IA.com accompagne les TPE et PME de Rambouillet (27 724 habitants, 78120), sous-préfecture des Yvelines à 45 km au sud-ouest de Paris. Clairière forestière dans le massif de Rambouillet (50 % du territoire boisé) et partiellement intégrée au Parc naturel régional de la Haute Vallée de Chevreuse, la ville mêle commerces, services, tourisme patrimonial (château) et activités liées à la forêt. Notre équipe se déplace pour automatiser devis, relances et processus métiers, avec du code custom, pas de no-code.",
   directAnswerFr:
-    "Axion-IA intervient à Rambouillet (Yvelines, 78120) pour les TPE et PME locales — commerces du centre-ville, professionnels du tourisme et de l'hôtellerie autour du château, artisans du bâtiment, exploitations et entreprises liées à la forêt et au Parc naturel régional, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA.com intervient à Rambouillet (Yvelines, 78120) pour les TPE et PME locales — commerces du centre-ville, professionnels du tourisme et de l'hôtellerie autour du château, artisans du bâtiment, exploitations et entreprises liées à la forêt et au Parc naturel régional, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
-    "Axion-IA intervient à Rambouillet (Yvelines, 78120) pour les TPE et PME locales — commerces du centre-ville, professionnels du tourisme et de l'hôtellerie autour du château, artisans du bâtiment, exploitations et entreprises liées à la forêt et au Parc naturel régional, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA.com intervient à Rambouillet (Yvelines, 78120) pour les TPE et PME locales — commerces du centre-ville, professionnels du tourisme et de l'hôtellerie autour du château, artisans du bâtiment, exploitations et entreprises liées à la forêt et au Parc naturel régional, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant à {{price:intervention-dirigeants|flat}}.",
   seoHook: "TPE & PME Rambouillet · commerce, tourisme, services",
   ecosystemFr:
     "Rambouillet est sous-préfecture des Yvelines et chef-lieu d'arrondissement. Sa densité modérée (788 hab/km² sur 35,19 km²) et son insertion dans le massif forestier orientent l'économie locale vers les commerces de centre-ville, l'hôtellerie-restauration autour du château présidentiel, les services et professions libérales, l'artisanat du bâtiment et les filières liées à la forêt et au tourisme du Parc naturel régional de la Haute Vallée de Chevreuse. Tissu dominé par les TPE et PME.",
@@ -52,7 +52,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Rambouillet n'est pas qu'une sous-préfecture forestière des Yvelines : la ville héberge le siège d'EBP, éditeur de logiciels de gestion (comptabilité, paie, facturation, plateforme SaaS Hubbix) intégré au groupe Cegid depuis 2024, et concentre dans les zones d'activités Bel Air–La Forêt et Le Pâtis un tissu de PME industrielles (Rehau, Schüco, SNEF) et de commerces de centre-ville. Axion-IA conçoit pour ces acteurs des sites web et des plateformes SaaS augmentés par l'IA — vitrines, portails clients, e-commerce, chatbots métier — en code custom, hébergés en UE, sans dépendance éditeur.",
+        hero: "Rambouillet n'est pas qu'une sous-préfecture forestière des Yvelines : la ville héberge le siège d'EBP, éditeur de logiciels de gestion (comptabilité, paie, facturation, plateforme SaaS Hubbix) intégré au groupe Cegid depuis 2024, et concentre dans les zones d'activités Bel Air–La Forêt et Le Pâtis un tissu de PME industrielles (Rehau, Schüco, SNEF) et de commerces de centre-ville. Axion-IA.com conçoit pour ces acteurs des sites web et des plateformes SaaS augmentés par l'IA — vitrines, portails clients, e-commerce, chatbots métier — en code custom, hébergés en UE, sans dépendance éditeur.",
         whyHere: [
           "Tissu numérique local réel : avec le siège d'EBP Informatique (éditeur SaaS de gestion racheté par Cegid en 2024) implanté sur Rambouillet–Gazeran, le bassin connaît déjà l'édition logicielle ; nous concevons sites et SaaS IA-native pour les TPE/PME qui veulent un portail ou une vitrine au même niveau d'exigence.",
           "Tourisme patrimonial à fort volume : le château présidentiel et la Bergerie Nationale — Conservatoire du Mérinos de Rambouillet, plus de 120 000 visiteurs/an — appellent des sites de billetterie, réservation et e-commerce (laine, produits fermiers, ateliers pédagogiques) avec recherche et assistance IA multilingues.",
@@ -83,7 +83,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & passation",
             detail:
-              "Tests sur vos vrais contenus, mise en production, formation de votre équipe et remise de la documentation. Vous gardez la main complète sur le code et les accès — reprise possible en interne ou par tout prestataire des Yvelines, sans verrou Axion-IA.",
+              "Tests sur vos vrais contenus, mise en production, formation de votre équipe et remise de la documentation. Vous gardez la main complète sur le code et les accès — reprise possible en interne ou par tout prestataire des Yvelines, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -135,10 +135,10 @@ export const RAMBOUILLET_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis détaillé établi à partir de 24-48 h selon la complexité, sans abonnement imposé. Code custom intégralement transférable : vous conservez la propriété du code, des accès et de la documentation, avec reprise possible en interne ou par tout prestataire des Yvelines — aucun verrou Axion-IA. Hébergement en UE par défaut, conformité RGPD documentée (DPA signé avant tout traitement). Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA sur un même projet.",
+          "Devis détaillé établi à partir de 24-48 h selon la complexité, sans abonnement imposé. Code custom intégralement transférable : vous conservez la propriété du code, des accès et de la documentation, avec reprise possible en interne ou par tout prestataire des Yvelines — aucun verrou Axion-IA.com. Hébergement en UE par défaut, conformité RGPD documentée (DPA signé avant tout traitement). Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA sur un même projet.",
       },
       en: {
-        hero: "Rambouillet is more than a forested sub-prefecture in the Yvelines: the town hosts the headquarters of EBP, a publisher of management software (accounting, payroll, invoicing, the Hubbix SaaS platform) part of the Cegid group since 2024, and concentrates in the Bel Air–La Forêt and Le Pâtis business parks a fabric of industrial SMEs (Rehau, Schüco, SNEF) and town-centre retailers. Axion-IA designs AI-augmented websites and SaaS platforms for these players — storefronts, customer portals, e-commerce, domain chatbots — in custom code, hosted in the EU, with no vendor lock-in.",
+        hero: "Rambouillet is more than a forested sub-prefecture in the Yvelines: the town hosts the headquarters of EBP, a publisher of management software (accounting, payroll, invoicing, the Hubbix SaaS platform) part of the Cegid group since 2024, and concentrates in the Bel Air–La Forêt and Le Pâtis business parks a fabric of industrial SMEs (Rehau, Schüco, SNEF) and town-centre retailers. Axion-IA.com designs AI-augmented websites and SaaS platforms for these players — storefronts, customer portals, e-commerce, domain chatbots — in custom code, hosted in the EU, with no vendor lock-in.",
         whyHere: [
           "A real local software fabric: with EBP Informatique's head office (a management-software SaaS publisher acquired by Cegid in 2024) based around Rambouillet–Gazeran, the area already knows software publishing; we build AI-native sites and SaaS for the micro-businesses and SMEs that want a portal or storefront to the same standard.",
           "High-volume heritage tourism: the presidential château and the Bergerie Nationale — Rambouillet's Merino Conservatory, over 120,000 visitors a year — call for ticketing, booking and e-commerce sites (wool, farm produce, educational workshops) with multilingual AI search and assistance.",
@@ -169,7 +169,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live & handover",
             detail:
-              "Testing on your real content, going live, training your team and handing over documentation. You keep full control of the code and access — recoverable in-house or by any Yvelines provider, no Axion-IA lock-in.",
+              "Testing on your real content, going live, training your team and handing over documentation. You keep full control of the code and access — recoverable in-house or by any Yvelines provider, no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -221,7 +221,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Detailed quote issued from 24-48 hours depending on complexity, with no imposed subscription. Fully transferable custom code: you keep ownership of the code, access and documentation, recoverable in-house or by any Yvelines provider — no Axion-IA lock-in. EU hosting by default, documented GDPR compliance (DPA signed before any processing). We deliver UX/UI, mobile, multi-CMS e-commerce and AI integration on a single project.",
+          "Detailed quote issued from 24-48 hours depending on complexity, with no imposed subscription. Fully transferable custom code: you keep ownership of the code, access and documentation, recoverable in-house or by any Yvelines provider — no Axion-IA.com lock-in. EU hosting by default, documented GDPR compliance (DPA signed before any processing). We deliver UX/UI, mobile, multi-CMS e-commerce and AI integration on a single project.",
       },
     },
   },
@@ -240,7 +240,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
       a: "Oui — nous intervenons à Poigny-la-Forêt, Les Bréviaires, Le Perray-en-Yvelines, Vieille-Église-en-Yvelines, Clairefontaine-en-Yvelines, Gazeran, Orcemont et Sonchamp.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Rambouillet ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Rambouillet ?",
       a: "Nous appliquons les principes RGPD (minimisation, base légale, registre des traitements, sous-traitance documentée) à chaque mission. Les données restent hébergées en UE et un DPA est signé avant tout traitement.",
     },
     {
@@ -249,7 +249,7 @@ export const RAMBOUILLET_COPY: VilleCopy = {
     },
     {
       q: "Faites-vous du no-code à Rambouillet ?",
-      a: "Non. Axion-IA livre uniquement du code custom (Python, TypeScript, intégrations API), maintenable et auditable. Pas de plateforme no-code propriétaire qui vous enferme.",
+      a: "Non. Axion-IA.com livre uniquement du code custom (Python, TypeScript, intégrations API), maintenable et auditable. Pas de plateforme no-code propriétaire qui vous enferme.",
     },
   ],
 };

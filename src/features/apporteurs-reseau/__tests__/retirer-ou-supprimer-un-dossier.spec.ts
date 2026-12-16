@@ -27,6 +27,7 @@ const p = vi.hoisted(() => ({
   contenuUpdateMany: vi.fn(),
   contenuDeleteMany: vi.fn(),
   retraitUpdateMany: vi.fn(),
+  changementEmailUpdateMany: vi.fn(),
   retraitUpsert: vi.fn(),
   retraitUpdate: vi.fn(),
   apporteurUpdateMany: vi.fn(),
@@ -59,6 +60,8 @@ vi.mock("@/lib/prisma", () => {
       deleteMany: p.apporteurDeleteMany,
       updateMany: p.apporteurUpdateMany,
     },
+    // Changements d'adresse e-mail (plan 2026-12-12) : neutralisés dans la même transaction, jamais supprimés.
+    apporteurChangementEmail: { updateMany: p.changementEmailUpdateMany },
     pieceApporteur: { deleteMany: p.pieceDeleteMany, updateMany: p.pieceUpdateMany },
     pieceApporteurContenu: { deleteMany: p.contenuDeleteMany, updateMany: p.contenuUpdateMany },
     // 🔴 La fiche CANDIDAT ne doit JAMAIS être écrite : toute écriture lève dans ce test.
@@ -126,6 +129,7 @@ beforeEach(() => {
   p.apporteurDeleteMany.mockResolvedValue({ count: 1 });
   p.apporteurUpdateMany.mockResolvedValue({ count: 1 });
   p.retraitUpdateMany.mockResolvedValue({ count: 1 });
+  p.changementEmailUpdateMany.mockResolvedValue({ count: 0 });
   p.pieceUpdateMany.mockResolvedValue({ count: 2 });
   p.submissionFindFirst.mockResolvedValue({ id: "sub-1" });
   p.submissionEcriture.mockRejectedValue(new Error("ÉCRITURE INTERDITE sur la fiche candidat"));
@@ -300,6 +304,18 @@ describe("effacer le dossier (neutralisation, aucune suppression)", () => {
     });
     expect(d.data.effaceLe).toBeInstanceOf(Date);
     expect(d.data.refuseAt).toBeInstanceOf(Date);
+    // changements d'adresse e-mail : adresses, empreintes et masques vidés, la ligne GARDÉE (updateMany, jamais de suppression)
+    const ce = p.changementEmailUpdateMany.mock.calls[0]![0];
+    expect(ce.where).toEqual({ apporteurId: ID, effaceAt: null });
+    expect(ce.data).toMatchObject({
+      ancienEmail: null,
+      nouvelEmail: null,
+      ancienEmailHash: null,
+      nouvelEmailHash: null,
+      ancienMasque: "[effacé]",
+      nouveauMasque: "[effacé]",
+    });
+    expect(ce.data.effaceAt).toBeInstanceOf(Date);
     // marque de classement : upsert, remisLe remis à nul
     const up = p.retraitUpsert.mock.calls[0]![0];
     expect(up.where).toEqual({ apporteurId: ID });
@@ -331,6 +347,7 @@ describe("effacer le dossier (neutralisation, aucune suppression)", () => {
     expect(r).toMatchObject({ ok: false });
     expect(r.message).toMatch(/vient de changer/);
     expect(p.journal).not.toHaveBeenCalled();
+    expect(p.changementEmailUpdateMany).not.toHaveBeenCalled();
   });
 
   it("🔴 SANS fiche candidat : refus, rien n'est écrit", async () => {

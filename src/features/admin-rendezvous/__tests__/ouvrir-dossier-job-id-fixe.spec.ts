@@ -19,7 +19,7 @@ vi.mock("@/lib/prisma", () => ({
         typeRendezVous: "apporteur",
       })),
     },
-    apporteurReseau: { findUnique: vi.fn(async () => null) },
+    apporteurReseau: { findUnique: vi.fn(async () => null), findMany: vi.fn(async () => []) },
     activityLog: { create: vi.fn(async () => ({})) },
   },
 }));

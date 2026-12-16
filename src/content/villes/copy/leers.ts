@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LEERS_COPY: VilleCopy = {
   pitchFr:
-    "Leers (59), commune de la Métropole Européenne de Lille dans l'agglomération de Roubaix, accolée à la frontière belge (Estaimpuis à 3 min). Tissu économique : TPE et PME du textile-distribution, commerce transfrontalier franco-belge, artisanat, services de proximité, sous-traitance industrielle roubaisienne. Axion-IA opère pour toutes les structures économiques de la commune du bassin roubaisien et transfrontalier.",
+    "Leers (59), commune de la Métropole Européenne de Lille dans l'agglomération de Roubaix, accolée à la frontière belge (Estaimpuis à 3 min). Tissu économique : TPE et PME du textile-distribution, commerce transfrontalier franco-belge, artisanat, services de proximité, sous-traitance industrielle roubaisienne. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin roubaisien et transfrontalier.",
   pitchEn:
-    "Leers (59), commune de la Métropole Européenne de Lille dans l'agglomération de Roubaix, accolée à la frontière belge (Estaimpuis à 3 min). Tissu économique : TPE et PME du textile-distribution, commerce transfrontalier franco-belge, artisanat, services de proximité, sous-traitance industrielle roubaisienne. Axion-IA opère pour toutes les structures économiques de la commune du bassin roubaisien et transfrontalier.",
+    "Leers (59), commune de la Métropole Européenne de Lille dans l'agglomération de Roubaix, accolée à la frontière belge (Estaimpuis à 3 min). Tissu économique : TPE et PME du textile-distribution, commerce transfrontalier franco-belge, artisanat, services de proximité, sous-traitance industrielle roubaisienne. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin roubaisien et transfrontalier.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Leers (59). Nous accompagnons TPE et PME : PME textile-distribution héritières du bassin roubaisien, commerçants transfrontaliers franco-belges, artisans, prestataires de services de proximité et sous-traitants industriels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Leers (59). Nous accompagnons TPE et PME : PME textile-distribution héritières du bassin roubaisien, commerçants transfrontaliers franco-belges, artisans, prestataires de services de proximité et sous-traitants industriels.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Leers (59). Nous accompagnons TPE et PME : PME textile-distribution héritières du bassin roubaisien, commerçants transfrontaliers franco-belges, artisans, prestataires de services de proximité et sous-traitants industriels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Leers (59). Nous accompagnons TPE et PME : PME textile-distribution héritières du bassin roubaisien, commerçants transfrontaliers franco-belges, artisans, prestataires de services de proximité et sous-traitants industriels.",
   seoHook: "bassin roubaisien et",
   ecosystemFr:
     "Leers est une commune périurbaine de la Métropole Européenne de Lille, située dans l'agglomération de Roubaix et directement accolée à la frontière belge (Estaimpuis à 3 min). L'économie locale combine TPE et PME du textile-distribution (héritage du bassin roubaisien-tourquennois), commerce transfrontalier franco-belge, artisanat local, services de proximité et sous-traitance industrielle. Zone résidentielle dynamique avec tissu commercial et artisanal diversifié.",
@@ -48,8 +48,8 @@ export const LEERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Leers et dans le bassin roubaisien ?",
-      a: "Oui, Axion-IA intervient à Leers et dans toute l'agglomération de Roubaix (Wattrelos, Tourcoing, Lys-lez-Lannoy, Hem, Croix), incluant les flux transfrontaliers vers Estaimpuis. Nos consultants couvrent l'ensemble du bassin roubaisien et franco-belge.",
+      q: "Axion-IA.com intervient-il à Leers et dans le bassin roubaisien ?",
+      a: "Oui, Axion-IA.com intervient à Leers et dans toute l'agglomération de Roubaix (Wattrelos, Tourcoing, Lys-lez-Lannoy, Hem, Croix), incluant les flux transfrontaliers vers Estaimpuis. Nos consultants couvrent l'ensemble du bassin roubaisien et franco-belge.",
     },
     {
       q: "Accompagnez-vous les PME textile-distribution du bassin roubaisien ?",
@@ -57,7 +57,7 @@ export const LEERS_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Leers  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'agglo roubaisienne et transfrontalières, il identifie les cas d'usage IA à fort ROI pour votre activité (textile, commerce transfrontalier, artisanat, sous-traitance). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'agglo roubaisienne et transfrontalières, il identifie les cas d'usage IA à fort ROI pour votre activité (textile, commerce transfrontalier, artisanat, sous-traitance). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour les commerçants transfrontaliers franco-belges ?",

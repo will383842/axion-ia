@@ -27,6 +27,7 @@
 import { join, resolve } from "node:path";
 
 import { revaliderFicheDepuisLeWorker } from "@/lib/equipe/revalider-distant";
+import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { noterRedirection } from "@/lib/equipe/redirections";
 import { prisma } from "@/lib/prisma";
@@ -34,6 +35,7 @@ import { jetonDeUrl, purgerVariantesDuJeton } from "@/server/equipe/photo-varian
 
 import { alerteInterne } from "./alerte-interne";
 import { dejaEnvoye } from "./commissions";
+import { viderBrouillon } from "./page-equipe-brouillon-vidage";
 import { DELAI_EFFACEMENT_FICHE_JOURS, momentRetraitPage } from "./page-equipe-regles";
 import { signalerErreurReseau } from "./signaler";
 
@@ -138,14 +140,23 @@ export async function retirerPageEquipeDeLApporteur(
   try {
     const maintenant = options.maintenant ?? new Date();
     const m = await prisma.teamMember.findUnique({ where: { apporteurReseauId: apporteurId } });
-    if (!m) return { etat: "aucune_fiche" };
-    if (m.erasureRequestedAt) return { etat: "en_effacement" };
-
     const decision = momentRetraitPage(
       motif === "fin_contrat"
         ? { cause: "resiliation", dateEffet: options.dateEffet ?? maintenant, maintenant }
         : { cause: motif === "purge" ? "retrait_reseau" : motif, maintenant },
     );
+    // B2 : tous motifs, dès que le retrait est effectif — même sans fiche, même en cours d'effacement : le
+    // brouillon « Ma page » tient à l'apporteur, pas à la fiche. Seul le fichier privé du brouillon part ; ce
+    // n'est PAS une purge de personne. Jamais bloquant.
+    if (decision.retirer) {
+      try {
+        await viderBrouillon(apporteurId);
+      } catch (err) {
+        signalerErreurReseau("page équipe d'un apporteur : brouillon", err);
+      }
+    }
+    if (!m) return { etat: "aucune_fiche" };
+    if (m.erasureRequestedAt) return { etat: "en_effacement" };
     if (!decision.retirer) return { etat: "pas_encore" };
 
     // L'échéance de l'alerte part de max(dateEffet, maintenant) : une ancienne résiliation rattrapée tard ne
@@ -180,6 +191,12 @@ export async function retirerPageEquipeDeLApporteur(
     if (dejaMiseAEcart) return { etat: "retiree", ecritures: true, revalidee: false };
     const revalidee = await revalider(m.slug, m);
     if (!revalidee) await noterRevalidation(m.id, ACTION_REVALIDATION_A_REFAIRE);
+    // B3 : les moteurs apprennent le retrait (page déjà signalée), quel que soit l'interrupteur. Jamais bloquant.
+    try {
+      await signalerRetraitAuxMoteurs(m.slug, cheminsZoneCollaborateur(m));
+    } catch (err) {
+      signalerErreurReseau("page équipe d'un apporteur : signalement du retrait", err);
+    }
     return { etat: "retiree", ecritures: true, revalidee };
   } catch (err) {
     // Jamais d'exception vers l'appelant. Aucune donnée personnelle dans le signalement.

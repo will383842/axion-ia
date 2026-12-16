@@ -4,6 +4,7 @@
  * charte seulement (aucun hex). Zéro JavaScript.
  */
 export const CSS_WILLIAMS =
+  "@media(min-width:600px){.fv4 .arche.plein .portrait-photo{height:auto;aspect-ratio:4/5}}" +
   ".fv4 .tl{display:none}" +
   ".fv4 .stamp{position:absolute;z-index:4;right:2px;top:70px;width:72px;height:auto}" +
   ".fv4 .stamp .sb{fill:var(--t)}.fv4 .stamp .sc{fill:var(--e)}.fv4 .stamp .sp{fill:none;stroke:var(--t);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}" +

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AMBAZAC_COPY: VilleCopy = {
   pitchFr:
-    "Ambazac (87), commune des Monts d'Ambazac en Haute-Vienne, est un bourg dynamique au nord-est de Limoges. Tissu TPE artisans, PME bois et granit, commerces centre-bourg, agriculture, tourisme vert (tourbières, randonnée). Axion-IA répond aux besoins des activités professionnelles présentes du piémont nord-est limougeaud.",
+    "Ambazac (87), commune des Monts d'Ambazac en Haute-Vienne, est un bourg dynamique au nord-est de Limoges. Tissu TPE artisans, PME bois et granit, commerces centre-bourg, agriculture, tourisme vert (tourbières, randonnée). Axion-IA.com répond aux besoins des activités professionnelles présentes du piémont nord-est limougeaud.",
   pitchEn:
-    "Ambazac (87), commune des Monts d'Ambazac en Haute-Vienne, est un bourg dynamique au nord-est de Limoges. Tissu TPE artisans, PME bois et granit, commerces centre-bourg, agriculture, tourisme vert (tourbières, randonnée). Axion-IA répond aux besoins des activités professionnelles présentes du piémont nord-est limougeaud.",
+    "Ambazac (87), commune des Monts d'Ambazac en Haute-Vienne, est un bourg dynamique au nord-est de Limoges. Tissu TPE artisans, PME bois et granit, commerces centre-bourg, agriculture, tourisme vert (tourbières, randonnée). Axion-IA.com répond aux besoins des activités professionnelles présentes du piémont nord-est limougeaud.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambazac (87). Nous accompagnons TPE artisans, PME filière bois et granit, commerçants, agriculteurs et acteurs du tourisme vert des Monts d'Ambazac. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambazac (87). Nous accompagnons TPE artisans, PME filière bois et granit, commerçants, agriculteurs et acteurs du tourisme vert des Monts d'Ambazac. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambazac (87). Nous accompagnons TPE artisans, PME filière bois et granit, commerçants, agriculteurs et acteurs du tourisme vert des Monts d'Ambazac. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambazac (87). Nous accompagnons TPE artisans, PME filière bois et granit, commerçants, agriculteurs et acteurs du tourisme vert des Monts d'Ambazac. Audit sur place sur mesure.",
   seoHook: "filière bois & extraction transformation",
   ecosystemFr:
     "Ambazac est le bourg principal des Monts d'Ambazac, massif granitique au nord-est de Limoges. Économie locale portée par la filière bois (scieries, menuiseries), l'extraction de granit, l'artisanat BTP, l'agriculture et le tourisme vert (tourbières de la Mazure, sentiers de randonnée). Commerces centre-bourg et professions libérales complètent le tissu.",
@@ -48,8 +48,8 @@ export const AMBAZAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ambazac et dans les Monts d'Ambazac ?",
-      a: "Oui, Axion-IA intervient à Ambazac et dans tout le secteur des Monts d'Ambazac (Saint-Sylvestre, Compreignac, Bessines-sur-Gartempe). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ambazac et dans les Monts d'Ambazac ?",
+      a: "Oui, Axion-IA.com intervient à Ambazac et dans tout le secteur des Monts d'Ambazac (Saint-Sylvestre, Compreignac, Bessines-sur-Gartempe). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les entreprises de la filière bois et granit ?",

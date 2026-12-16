@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_ULIS_COPY: VilleCopy = {
   pitchFr:
-    "Les Ulis (91, Essonne), à la lisière sud du plateau de Saclay, accueille le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe, orientée pharma, électronique, informatique et R&D. Au-delà des grands sièges, la commune concentre un dense tissu de TPE de services techniques et de PME sous-traitantes. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Les Ulis (91, Essonne), à la lisière sud du plateau de Saclay, accueille le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe, orientée pharma, électronique, informatique et R&D. Au-delà des grands sièges, la commune concentre un dense tissu de TPE de services techniques et de PME sous-traitantes. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
   pitchEn:
-    "Les Ulis (91, Essonne), à la lisière sud du plateau de Saclay, accueille le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe, orientée pharma, électronique, informatique et R&D. Au-delà des grands sièges, la commune concentre un dense tissu de TPE de services techniques et de PME sous-traitantes. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Les Ulis (91, Essonne), à la lisière sud du plateau de Saclay, accueille le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe, orientée pharma, électronique, informatique et R&D. Au-delà des grands sièges, la commune concentre un dense tissu de TPE de services techniques et de PME sous-traitantes. Axion-IA.com accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Ulis (91) et sur le parc de Courtaboeuf. Nous accompagnons en priorité les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique du sud Saclay, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — documentation technique, qualité, support, relation client — avant tout déploiement. Axion IA intervient partout en France, sur site ou à distance.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Ulis (91) et sur le parc de Courtaboeuf. Nous accompagnons en priorité les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique du sud Saclay, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — documentation technique, qualité, support, relation client — avant tout déploiement. Axion IA intervient partout en France, sur site ou à distance.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Ulis (91) et sur le parc de Courtaboeuf. Nous accompagnons en priorité les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique du sud Saclay, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — documentation technique, qualité, support, relation client — avant tout déploiement. Axion IA intervient partout en France, sur site ou à distance.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Ulis (91) et sur le parc de Courtaboeuf. Nous accompagnons en priorité les TPE de services techniques et indépendants, puis les PME sous-traitantes des filières pharma, électronique et informatique du sud Saclay, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — documentation technique, qualité, support, relation client — avant tout déploiement. Axion IA intervient partout en France, sur site ou à distance.",
   seoHook: "tech, pharma & électronique",
   ecosystemFr:
     "Les Ulis sont structurées par le parc d'activités de Courtaboeuf, pôle technologique majeur du sud Saclay : pharma et santé, électronique et instrumentation, informatique et logiciel, R&D. Autour des grands établissements, un réseau dense de TPE de services techniques et de PME sous-traitantes alimente les filières. Proximité immédiate d'Orsay, Gif-sur-Yvette et du cluster Paris-Saclay.",
@@ -53,7 +53,7 @@ export const LES_ULIS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente aux Ulis (91) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de pointe structurée par le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe — pharma, électronique, instrumentation, logiciel et R&D — et son dense tissu de TPE techniques et de PME sous-traitantes du sud Saclay, à la lisière du plateau de Saclay. Que vous soyez éditeur de logiciels, fournisseur d'instruments, sous-traitant pharma ou bureau d'études, on calibre un site qui parle à des acheteurs B2B exigeants. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Ulis ou à Courtaboeuf, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente aux Ulis (91) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de pointe structurée par le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe — pharma, électronique, instrumentation, logiciel et R&D — et son dense tissu de TPE techniques et de PME sous-traitantes du sud Saclay, à la lisière du plateau de Saclay. Que vous soyez éditeur de logiciels, fournisseur d'instruments, sous-traitant pharma ou bureau d'études, on calibre un site qui parle à des acheteurs B2B exigeants. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Ulis ou à Courtaboeuf, itérations à distance.",
         whyHere: [
           "Parc de Courtaboeuf, pôle techno majeur du sud Saclay et l'une des plus grandes zones d'activités d'Europe : pour les éditeurs de logiciels, fournisseurs d'instrumentation et acteurs pharma, on bâtit des portails produits techniques, des sites SaaS IA-native et de la documentation interactive augmentée, pensés pour des cycles de vente B2B longs et des décideurs ingénieurs du plateau de Saclay.",
           "Filières pharma, santé et électronique exigeantes en traçabilité et en conformité : chatbot RAG multilingue ancré sur vos fiches techniques, notices et catalogues, recherche sémantique sur la doc réglementaire et qualification automatisée des leads — sans jamais exposer vos données sensibles hors UE, en cohérence avec les contraintes des dispositifs médicaux et de l'instrumentation.",
@@ -84,7 +84,7 @@ export const LES_ULIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible aux Ulis ou ailleurs en Europe. Passation et documentation pour que vos équipes techniques et bureaux d'études pilotent l'outil en autonomie, sans verrou ni abonnement imposé par Axion-IA.",
+              "Code source, bases et modèles livrés chez vous, hébergement UE possible aux Ulis ou ailleurs en Europe. Passation et documentation pour que vos équipes techniques et bureaux d'études pilotent l'outil en autonomie, sans verrou ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -110,7 +110,7 @@ export const LES_ULIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands sièges pharma, électronique et logiciel du sud Saclay : refonte de plateformes, design system mutualisé, recherche sémantique sur la documentation R&D, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands sièges pharma, électronique et logiciel du sud Saclay : refonte de plateformes, design system mutualisé, recherche sémantique sur la documentation R&D, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const LES_ULIS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre vos flux commerciaux. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Site et briques IA transférables à tout prestataire local du sud Saclay (Courtaboeuf, Orsay, Gif-sur-Yvette) ou repris en interne par vos équipes techniques.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente aux Ulis (91) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de pointe structurée par le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe — pharma, électronique, instrumentation, logiciel et R&D — et son dense tissu de TPE techniques et de PME sous-traitantes du sud Saclay, à la lisière du plateau de Saclay. Que vous soyez éditeur de logiciels, fournisseur d'instruments, sous-traitant pharma ou bureau d'études, on calibre un site qui parle à des acheteurs B2B exigeants. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Ulis ou à Courtaboeuf, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente aux Ulis (91) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de pointe structurée par le parc d'activités de Courtaboeuf, l'une des plus grandes zones technologiques d'Europe — pharma, électronique, instrumentation, logiciel et R&D — et son dense tissu de TPE techniques et de PME sous-traitantes du sud Saclay, à la lisière du plateau de Saclay. Que vous soyez éditeur de logiciels, fournisseur d'instruments, sous-traitant pharma ou bureau d'études, on calibre un site qui parle à des acheteurs B2B exigeants. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Ulis ou à Courtaboeuf, itérations à distance.",
         whyHere: [
           "Parc de Courtaboeuf, pôle techno majeur du sud Saclay et l'une des plus grandes zones d'activités d'Europe : pour les éditeurs de logiciels, fournisseurs d'instrumentation et acteurs pharma, on bâtit des portails produits techniques, des sites SaaS IA-native et de la documentation interactive augmentée, pensés pour des cycles de vente B2B longs et des décideurs ingénieurs du plateau de Saclay.",
           "Filières pharma, santé et électronique exigeantes en traçabilité et en conformité : chatbot RAG multilingue ancré sur vos fiches techniques, notices et catalogues, recherche sémantique sur la doc réglementaire et qualification automatisée des leads — sans jamais exposer vos données sensibles hors UE, en cohérence avec les contraintes des dispositifs médicaux et de l'instrumentation.",
@@ -170,7 +170,7 @@ export const LES_ULIS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible aux Ulis ou ailleurs en Europe. Passation et documentation pour que vos équipes techniques et bureaux d'études pilotent l'outil en autonomie, sans verrou ni abonnement imposé par Axion-IA.",
+              "Code source, bases et modèles livrés chez vous, hébergement UE possible aux Ulis ou ailleurs en Europe. Passation et documentation pour que vos équipes techniques et bureaux d'études pilotent l'outil en autonomie, sans verrou ni abonnement imposé par Axion-IA.com.",
           },
         ],
         pricing: [
@@ -196,7 +196,7 @@ export const LES_ULIS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands sièges pharma, électronique et logiciel du sud Saclay : refonte de plateformes, design system mutualisé, recherche sémantique sur la documentation R&D, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands sièges pharma, électronique et logiciel du sud Saclay : refonte de plateformes, design system mutualisé, recherche sémantique sur la documentation R&D, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const LES_ULIS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Ulis et sur le parc de Courtaboeuf ?",
-      a: "Oui, Axion-IA intervient aux Ulis et sur tout le sud Saclay (Courtaboeuf, Orsay, Gif-sur-Yvette, Villebon). Nos consultants se déplacent sur site ou animent les sessions en visio.",
+      q: "Axion-IA.com intervient-il aux Ulis et sur le parc de Courtaboeuf ?",
+      a: "Oui, Axion-IA.com intervient aux Ulis et sur tout le sud Saclay (Courtaboeuf, Orsay, Gif-sur-Yvette, Villebon). Nos consultants se déplacent sur site ou animent les sessions en visio.",
     },
     {
       q: "Quels secteurs accompagnez-vous en priorité aux Ulis ?",
@@ -249,7 +249,7 @@ export const LES_ULIS_COPY: VilleCopy = {
       a: "L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD lors de ses interventions aux Ulis ?",
+      q: "Axion-IA.com respecte-t-il le RGPD lors de ses interventions aux Ulis ?",
       a: "Oui, toutes nos interventions aux Ulis sont conformes au RGPD : minimisation des données, hébergement maîtrisé et absence de dépendance bloquante aux outils déployés.",
     },
   ],

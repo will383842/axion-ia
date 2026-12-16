@@ -5,7 +5,7 @@
  * Refonte 2026-05-31 (Will) — pour ne pas surcharger la page, le détail des
  * 8 étapes vit dans une popup (AuditMethodologyDialog). Cette section garde une
  * intro rassurante, des chips, un aperçu 01 → 08, le visuel illustré de la
- * méthodologie, puis le CTA d'ouverture. Écriture propre à Axion-IA.
+ * méthodologie, puis le CTA d'ouverture. Écriture propre à Axion-IA.com.
  *
  * Server Component (le seul morceau client = le bouton/dialog importé). FR
  * canonique — EN = miroir (locale 301→FR, règle Will 2026-05-16).

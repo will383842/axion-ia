@@ -1,6 +1,6 @@
 /**
  * Page /podcast — offre de tournage de podcast avec le dirigeant, gratuite et
- * sans contrepartie. Axion-IA se déplace dans les locaux du client.
+ * sans contrepartie. Axion-IA.com se déplace dans les locaux du client.
  *
  * Cible du flyer papier imprimé + du QR dynamique `/qr/podcast` (créé côté
  * console admin QR). Décision Will 2026-07-21 : aucune mention de rareté ni de

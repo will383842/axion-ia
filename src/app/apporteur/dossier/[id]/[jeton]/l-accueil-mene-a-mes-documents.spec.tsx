@@ -91,7 +91,6 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
     tronque: false,
     vide: true,
   })),
-  lireProchainRendezVous: vi.fn(async () => h.rendezVous),
 }));
 vi.mock("./actions-deconnexion", () => ({ seDeconnecterAction: async () => {} }));
 vi.mock("./DepotPiece", () => ({ DepotPiece: () => null }));
@@ -143,12 +142,13 @@ describe("accueil de l'espace, contrat signé", () => {
 });
 
 describe("vignettes", () => {
-  it("les quatre libellés, avec un tiret quand il n'y a rien à annoncer", async () => {
+  it("les trois libellés, avec un tiret quand il n'y a rien à annoncer", async () => {
     const t = texte(await rendre());
     expect(t).toContain("Prochain virement");
     expect(t).toContain("Entreprises suivies");
     expect(t).toContain("Versé sur 12 mois");
-    expect(t).toContain("Prochain rendez-vous");
+    // « Prochain rendez-vous » est retiré (lot 2) : aucun rendez-vous futur n'était écrit.
+    expect(t).not.toContain("Prochain rendez-vous");
     expect(t).toContain("—");
     expect(t).not.toMatch(/(?<!\d)0,00 €|\b0 €/);
   });
@@ -192,13 +192,13 @@ describe("vignettes", () => {
     expect(texte(await rendre())).toContain("Entreprises suivies 2 Versé sur 12 mois");
   });
 
-  it("annonce le versé sur 12 mois et le prochain rendez-vous", async () => {
+  it("annonce le versé sur 12 mois, sans « Prochain rendez-vous » (retiré, lot 2)", async () => {
     h.verseCentsPeriode = 123_456;
     h.rendezVous = { denomination: "Entreprise Fictive", le: new Date("2027-01-14T09:00:00Z") };
     const t = texte(await rendre());
     expect(t).toContain("1 234,56 €");
-    expect(t).toContain("Entreprise Fictive");
-    expect(t).toContain("14 janvier 2027");
+    expect(t).not.toContain("Entreprise Fictive");
+    expect(t).not.toContain("Prochain rendez-vous");
   });
 });
 

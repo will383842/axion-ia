@@ -97,13 +97,13 @@ test.describe("@formateurs E37 — pont : échange réservé par le lien du comp
     });
 
     // 4. « Retenu » : sans confirmation, refus — ni fiche, ni e-mail.
-    const apercu = await etape<{ etat: string; email: { destinataire: string } | null }>({
+    const apercu = await etape<{ etat: string; email: { a: string } | null }>({
       etape: "apercu-issue",
       args: { calendlyEventId: echangeId, issue: "retenu" },
       session: decor.admin,
     });
     expect(apercu.valeur.etat).toBe("apercu");
-    expect(apercu.valeur.email?.destinataire).toBe(email);
+    expect(apercu.valeur.email?.a).toBe(email);
     const refus = await etape<{ etat: string }>({
       etape: "enregistrer-issue",
       args: { calendlyEventId: echangeId, issue: "retenu" },

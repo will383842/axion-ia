@@ -17,13 +17,50 @@ const etat = vi.hoisted(() => ({
   ecritures: [] as Array<{ nom: string; args: Record<string, unknown> }>,
   envois: [] as Array<Record<string, unknown>>,
   echecUnicite: false,
+  marque: false,
+  marqueDansTx: true,
+  ficheChangee: false,
+  appliquer: [] as Array<Record<string, unknown>>,
+  ip: "203.0.113.9" as string | null,
+}));
+
+// `appliquerNouvelleAdresse` est SIMULÉ ici (il a ses propres tests : `changement-email.spec.ts`) : ce fichier
+// vérifie que la console L'APPELLE, dans la transaction, avec les bons arguments, puis écrit la trace.
+const { FicheChangeeSimulee } = vi.hoisted(() => ({
+  FicheChangeeSimulee: class FicheChangee extends Error {},
+}));
+vi.mock("../changement-email-blocages", () => ({
+  oppositionSansRetourActive: vi.fn(async (_id: string, client?: unknown) =>
+    client ? etat.marque && etat.marqueDansTx : etat.marque,
+  ),
+}));
+vi.mock("../changement-email", () => ({
+  FicheChangee: FicheChangeeSimulee,
+  appliquerNouvelleAdresse: vi.fn(
+    async (_tx: unknown, e: Record<string, unknown>): Promise<number> => {
+      etat.appliquer.push({ ...e, dansTransaction: etat.dansTransaction });
+      if (etat.echecUnicite) throw Object.assign(new Error("unique"), { code: "P2002" });
+      if (etat.ficheChangee) throw new FicheChangeeSimulee();
+      return etat.demandesOuvertes;
+    },
+  ),
+}));
+vi.mock("@/lib/security/ip-hash", () => ({
+  hashIp: (ip: string | null | undefined) => (ip ? `IPH(${ip})` : null),
+}));
+vi.mock("@/lib/navigateur", () => ({
+  resumerNavigateur: (ua: string | null | undefined) => (ua ? "Chrome · Windows" : null),
+}));
+vi.mock("@/lib/client-ip", () => ({
+  getClientIp: vi.fn(async () => etat.ip),
+  getClientUserAgent: vi.fn(async () => "Mozilla/5.0 Chrome"),
 }));
 
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => etat.session) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({
-  encryptPii: (v: string) => `ENC(${v})`,
+  encryptPii: (v: string, o?: { aad?: string }) => (o?.aad ? `ENC2[${o.aad}](${v})` : `ENC(${v})`),
   decryptPii: (v: string | null) => (v ? v.replace(/^ENC\((.*)\)$/, "$1") : v),
 }));
 vi.mock("@/lib/security/email-hash", () => ({
@@ -55,7 +92,6 @@ const { client } = vi.hoisted(() => {
       ),
       update: vi.fn(async (a: Record<string, unknown>) => {
         enregistrer("fiche.update", a);
-        if (etat.echecUnicite) throw Object.assign(new Error("unique"), { code: "P2002" });
         return { versionLien: 5 };
       }),
     },
@@ -63,6 +99,16 @@ const { client } = vi.hoisted(() => {
       updateMany: vi.fn(async (a: Record<string, unknown>) => {
         enregistrer("iban.updateMany", a);
         return { count: etat.demandesOuvertes };
+      }),
+    },
+    apporteurChangementEmail: {
+      updateMany: vi.fn(async (a: Record<string, unknown>) => {
+        enregistrer("trace.updateMany", a);
+        return { count: 0 };
+      }),
+      create: vi.fn(async (a: Record<string, unknown>) => {
+        enregistrer("trace.create", a);
+        return {};
       }),
     },
     activityLog: {
@@ -102,6 +148,7 @@ beforeEach(() => {
   etat.fiche = {
     prenom: "ENC(Delphine)",
     email: "ENC(ancienne@exemple.fr)",
+    emailHash: "H(ancienne@exemple.fr)",
     telephone: "ENC(06 11 22 33 44)",
     adresse: "1 rue des Lilas 69001 Lyon",
     refuseAt: null,
@@ -114,6 +161,11 @@ beforeEach(() => {
   etat.ecritures = [];
   etat.envois = [];
   etat.echecUnicite = false;
+  etat.marque = false;
+  etat.marqueDansTx = true;
+  etat.ficheChangee = false;
+  etat.appliquer = [];
+  etat.ip = "203.0.113.9";
 });
 
 describe("(a) rôle : RÉSERVÉ au super_admin (la validation d'IBAN s'appuie sur ces coordonnées)", () => {
@@ -158,15 +210,21 @@ describe("(a bis) l'écran ne propose le bouton qu'au super_admin", () => {
 });
 
 describe("(b) changement d'e-mail : demandes d'IBAN ouvertes FERMÉES dans la même transaction", () => {
-  it("les demandes `a_confirmer` et `confirmee` passent à `annulee`, dans la transaction de l'écriture", async () => {
+  it("la fermeture des demandes `a_confirmer` et `confirmee` est confiée à `appliquerNouvelleAdresse`, appelé DANS la transaction", async () => {
     const r = await corriger({ email: "Nouvelle@Exemple.fr" });
     expect(r).toMatchObject({ ok: true });
-    const iban = ecriture("iban.updateMany");
-    expect(iban?.args).toMatchObject({
-      where: { apporteurId: ID, statut: { in: ["a_confirmer", "confirmee"] } },
-      data: { statut: "annulee" },
+    expect(etat.appliquer).toHaveLength(1);
+    expect(etat.appliquer[0]).toMatchObject({
+      apporteurId: ID,
+      ancienHash: "H(ancienne@exemple.fr)",
+      nouvelle: "nouvelle@exemple.fr",
+      nouvelHash: "H(nouvelle@exemple.fr)",
+      acteurId: "admin-1",
+      origine: "console",
+      dansTransaction: true,
     });
-    expect((iban?.args.data as { annuleeAt: unknown }).annuleeAt).toBeInstanceOf(Date);
+    // La console n'écrit plus elle-même la fermeture des demandes d'IBAN quand l'adresse change.
+    expect(ecriture("iban.updateMany")).toBeUndefined();
     expect(etat.ecrituresHorsTransaction).toEqual([]);
     expect(r.ok && r.message).toMatch(/demande de changement de compte bancaire/);
   });
@@ -293,11 +351,176 @@ describe("(d) chaque correction est tracée : qui, quand, ancienne → nouvelle 
     expect(etat.ecrituresHorsTransaction).toEqual([]);
   });
 
-  it("la fiche reçoit l'empreinte de recherche de la nouvelle adresse", async () => {
+  it("l'adresse et son empreinte de recherche partent à `appliquerNouvelleAdresse` (le seul écrivain), pas dans le `update` de la fiche", async () => {
     await corriger({ email: "Nouvelle@Exemple.fr" });
-    expect(ecriture("fiche.update")?.args).toMatchObject({
-      data: { email: "ENC(nouvelle@exemple.fr)", emailHash: "H(nouvelle@exemple.fr)" },
+    expect(etat.appliquer[0]).toMatchObject({
+      nouvelle: "nouvelle@exemple.fr",
+      nouvelHash: "H(nouvelle@exemple.fr)",
     });
+    expect(JSON.stringify(ecriture("fiche.update")?.args)).not.toMatch(/email/i);
+  });
+});
+
+describe("(b ter) changement d'e-mail : une ligne de trace « console » dans la même transaction", () => {
+  it("créée « confirmee », origine console, auteur, masques et empreintes ; adresses chiffrées avec donnée liée", async () => {
+    await corrigerCoordonnees({
+      apporteurId: ID,
+      acteurId: "admin-1",
+      email: "Nouvelle@Exemple.fr",
+      ip: "203.0.113.9",
+      userAgent: "Mozilla/5.0 Chrome",
+    });
+    const t = ecriture("trace.create");
+    const data = t?.args["data"] as Record<string, unknown>;
+    expect(data).toMatchObject({
+      apporteurId: ID,
+      statut: "confirmee",
+      origine: "console",
+      acteurId: "admin-1",
+      ancienEmailHash: "H(ancienne@exemple.fr)",
+      nouvelEmailHash: "H(nouvelle@exemple.fr)",
+      demandeIpHash: "IPH(203.0.113.9)",
+      demandeNavigateur: "Chrome · Windows",
+      confirmationIpHash: "IPH(203.0.113.9)",
+      confirmationNavigateur: "Chrome · Windows",
+    });
+    expect(data["confirmeeAt"]).toBeInstanceOf(Date);
+    const id = data["id"] as string;
+    expect(data["ancienEmail"]).toBe(`ENC2[changement-email:${id}:ancien](ancienne@exemple.fr)`);
+    expect(data["nouvelEmail"]).toBe(`ENC2[changement-email:${id}:nouvel](nouvelle@exemple.fr)`);
+    // Les masques ne montrent jamais l'adresse entière.
+    expect(String(data["ancienMasque"])).toMatch(/\*\*\*/);
+    expect(String(data["nouveauMasque"])).not.toContain("nouvelle@exemple.fr");
+    expect(etat.appliquer[0]?.["demandeId"]).toBe(id);
+    expect(etat.ecrituresHorsTransaction).toEqual([]);
+  });
+
+  it("une demande de l'apporteur encore à confirmer devient « remplacee » (son lien ne vaut plus)", async () => {
+    await corriger({ email: "nouvelle@exemple.fr" });
+    expect(ecriture("trace.updateMany")?.args).toMatchObject({
+      where: { apporteurId: ID, statut: "a_confirmer" },
+      data: { statut: "remplacee" },
+    });
+  });
+
+  it("téléphone ou adresse postale seuls : aucune ligne de trace d'adresse e-mail", async () => {
+    await corriger({ telephone: "04 78 00 00 00", adresse: "2 place Bellecour 69002 Lyon" });
+    expect(ecriture("trace.create")).toBeUndefined();
+    expect(etat.appliquer).toEqual([]);
+  });
+
+  it("fiche modifiée entre-temps : refus clair, aucun e-mail", async () => {
+    etat.ficheChangee = true;
+    expect(await corriger({ email: "nouvelle@exemple.fr" })).toEqual({
+      ok: false,
+      message: REFUS.ficheChangee,
+    });
+    expect(etat.envois).toEqual([]);
+  });
+
+  it("adresse actuelle illisible (déchiffrement vide) : refus explicite, aucune transaction, rien d'écrit ni d'envoyé, même avec un téléphone", async () => {
+    etat.fiche = { ...etat.fiche, email: "" };
+    expect(await corriger({ email: "nouvelle@exemple.fr", telephone: "06 99 99 99 99" })).toEqual({
+      ok: false,
+      message: REFUS.adresseIllisible,
+    });
+    expect(REFUS.adresseIllisible).toBe(
+      "L'adresse actuelle est illisible : passez par l'équipe technique.",
+    );
+    expect(etat.ecritures).toEqual([]);
+    expect(etat.appliquer).toEqual([]);
+    expect(etat.envois).toEqual([]);
+  });
+
+  it("adresse actuelle illisible mais SEUL le téléphone change : la correction du téléphone reste permise", async () => {
+    etat.fiche = { ...etat.fiche, email: "" };
+    const r = await corriger({ telephone: "06 99 99 99 99" });
+    expect(r.ok).toBe(true);
+  });
+
+  it("M2 : « Adresse vérifiée par appel » (drapeau explicite) avec marque active : ligne console confirmée (ancien = nouveau), adresse et versionLien intacts, journal « adresse vérifiée »", async () => {
+    etat.marque = true;
+    const r = await corrigerCoordonnees({
+      apporteurId: ID,
+      acteurId: "admin-1",
+      email: "ancienne@exemple.fr",
+      adresseVerifiee: true,
+    });
+    expect(r).toEqual({ ok: true, message: REFUS.adresseVerifiee, champs: [] });
+    expect(REFUS.adresseVerifiee).toContain("Renvoyez-lui un lien d'accès (révocation et renvoi)");
+    const trace = ecriture("trace.create")?.args["data"] as Record<string, unknown>;
+    expect(trace).toMatchObject({
+      statut: "confirmee",
+      origine: "console",
+      acteurId: "admin-1",
+      ancienEmailHash: "H(ancienne@exemple.fr)",
+      nouvelEmailHash: "H(ancienne@exemple.fr)",
+      confirmeeAt: expect.any(Date),
+    });
+    expect(String(trace["ancienEmail"])).toContain("changement-email:");
+    expect(String(trace["nouvelEmail"])).toContain(":nouvel");
+    expect(etat.ecritures.map((x) => x.nom)).toEqual(["trace.create", "journal.create"]);
+    expect(ecriture("journal.create")?.args["data"]).toMatchObject({
+      action: "apporteur_reseau.adresse_verifiee",
+    });
+    expect(ecriture("fiche.update")).toBeUndefined();
+    expect(etat.appliquer).toEqual([]);
+    expect(etat.envois).toEqual([]);
+  });
+
+  it("M2 : un « Enregistrer » ordinaire avec l'adresse actuelle reste REFUSÉ même marque active (aucun drapeau)", async () => {
+    etat.marque = true;
+    expect(await corriger({ email: "ancienne@exemple.fr" })).toEqual({
+      ok: false,
+      message: REFUS.rien,
+    });
+    expect(etat.ecritures).toEqual([]);
+  });
+
+  it("M2 : drapeau sans marque active : refusé ; drapeau avec une autre adresse ou un téléphone : refusé", async () => {
+    etat.marque = false;
+    expect(
+      await corrigerCoordonnees({
+        apporteurId: ID,
+        acteurId: "admin-1",
+        email: "ancienne@exemple.fr",
+        adresseVerifiee: true,
+      }),
+    ).toEqual({ ok: false, message: REFUS.aucuneMarque });
+    etat.marque = true;
+    for (const autre of [
+      { email: "autre@exemple.fr" },
+      { email: "ancienne@exemple.fr", telephone: "06 99 99 99 99" },
+    ]) {
+      expect(
+        await corrigerCoordonnees({
+          apporteurId: ID,
+          acteurId: "admin-1",
+          adresseVerifiee: true,
+          ...autre,
+        }),
+      ).toEqual({ ok: false, message: REFUS.verifierSansChanger });
+    }
+    expect(etat.ecritures).toEqual([]);
+  });
+
+  it("M2 : la marque est relue DANS la transaction : levée entre-temps, aucune ligne créée", async () => {
+    etat.marque = true;
+    etat.marqueDansTx = false;
+    const r = await corrigerCoordonnees({
+      apporteurId: ID,
+      acteurId: "admin-1",
+      email: "ancienne@exemple.fr",
+      adresseVerifiee: true,
+    });
+    expect(r).toEqual({ ok: false, message: REFUS.aucuneMarque });
+    expect(etat.ecritures).toEqual([]);
+  });
+
+  it("l'action serveur transmet l'IP et le navigateur de l'administrateur", async () => {
+    await corrigerCoordonneesAction({ apporteurId: ID, email: "nouvelle@exemple.fr" });
+    const data = ecriture("trace.create")?.args["data"] as Record<string, unknown>;
+    expect(data["demandeIpHash"]).toBe("IPH(203.0.113.9)");
   });
 });
 

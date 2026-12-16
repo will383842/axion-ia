@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VINEUIL_COPY: VilleCopy = {
   pitchFr:
-    "Vineuil (41), commune résidentielle de l'agglomération de Blois en Loir-et-Cher, accueille un tissu de TPE et PME diversifié entre services aux entreprises, artisanat BTP, commerces de proximité et activités tertiaires. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglo blésoise.",
+    "Vineuil (41), commune résidentielle de l'agglomération de Blois en Loir-et-Cher, accueille un tissu de TPE et PME diversifié entre services aux entreprises, artisanat BTP, commerces de proximité et activités tertiaires. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglo blésoise.",
   pitchEn:
-    "Vineuil (41), commune résidentielle de l'agglomération de Blois en Loir-et-Cher, accueille un tissu de TPE et PME diversifié entre services aux entreprises, artisanat BTP, commerces de proximité et activités tertiaires. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglo blésoise.",
+    "Vineuil (41), commune résidentielle de l'agglomération de Blois en Loir-et-Cher, accueille un tissu de TPE et PME diversifié entre services aux entreprises, artisanat BTP, commerces de proximité et activités tertiaires. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglo blésoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vineuil (41), dans l'agglomération de Blois. Nous accompagnons TPE artisans, PME tertiaires et de services, commerces, professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vineuil (41), dans l'agglomération de Blois. Nous accompagnons TPE artisans, PME tertiaires et de services, commerces, professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vineuil (41), dans l'agglomération de Blois. Nous accompagnons TPE artisans, PME tertiaires et de services, commerces, professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vineuil (41), dans l'agglomération de Blois. Nous accompagnons TPE artisans, PME tertiaires et de services, commerces, professions libérales. Audit sur place sur mesure, démarrage sous 10 jours.",
   seoHook: "artisanat & professions libérales",
   ecosystemFr:
     "Vineuil bénéficie de la proximité immédiate de Blois et de la zone économique sud de l'agglomération. Tissu résidentiel dense avec TPE artisanat, commerces de proximité, PME tertiaires et services aux entreprises.",
@@ -48,8 +48,8 @@ export const VINEUIL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vineuil près de Blois ?",
-      a: "Oui, Axion-IA intervient à Vineuil et dans toute l'agglomération de Blois. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vineuil près de Blois ?",
+      a: "Oui, Axion-IA.com intervient à Vineuil et dans toute l'agglomération de Blois. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Vineuil  ?",

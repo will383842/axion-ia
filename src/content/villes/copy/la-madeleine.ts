@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_MADELEINE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de La Madeleine, commune de 21 790 habitants (2023) située à environ 3 km au nord de Lille, au sein de la Métropole européenne de Lille (MEL). Le tissu économique local, longtemps industriel (textile, chimie), s'est reconverti vers les services, la banque-assurance, le commerce de détail et les sièges sociaux — dont celui de Supermarchés Match implanté sur la commune. Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
+    "Axion-IA.com accompagne les TPE et PME de La Madeleine, commune de 21 790 habitants (2023) située à environ 3 km au nord de Lille, au sein de la Métropole européenne de Lille (MEL). Le tissu économique local, longtemps industriel (textile, chimie), s'est reconverti vers les services, la banque-assurance, le commerce de détail et les sièges sociaux — dont celui de Supermarchés Match implanté sur la commune. Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de La Madeleine, commune de 21 790 habitants (2023) située à environ 3 km au nord de Lille, au sein de la Métropole européenne de Lille (MEL). Le tissu économique local, longtemps industriel (textile, chimie), s'est reconverti vers les services, la banque-assurance, le commerce de détail et les sièges sociaux — dont celui de Supermarchés Match implanté sur la commune. Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
+    "Axion-IA.com accompagne les TPE et PME de La Madeleine, commune de 21 790 habitants (2023) située à environ 3 km au nord de Lille, au sein de la Métropole européenne de Lille (MEL). Le tissu économique local, longtemps industriel (textile, chimie), s'est reconverti vers les services, la banque-assurance, le commerce de détail et les sièges sociaux — dont celui de Supermarchés Match implanté sur la commune. Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
   directAnswerFr:
-    "Axion-IA intervient à La Madeleine pour les TPE et PME de la métropole lilloise, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA.com intervient à La Madeleine pour les TPE et PME de la métropole lilloise, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
-    "Axion-IA intervient à La Madeleine pour les TPE et PME de la métropole lilloise, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA.com intervient à La Madeleine pour les TPE et PME de la métropole lilloise, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
   seoHook: "TPE & PME · Métropole de Lille · IA opérationnelle code custom",
   ecosystemFr:
     "La Madeleine appartient au bassin économique de la Métropole européenne de Lille (MEL), à la jonction de Lille, Marcq-en-Barœul, Marquette-lez-Lille et Saint-André-lez-Lille. Le tissu local mélange sièges sociaux (Supermarchés Match), commerces de détail, services financiers, agences d'assurance et PME spécialisées issues de la reconversion des anciennes friches textiles et chimiques. Le secteur du conseil et des services aux entreprises y est particulièrement développé.",
@@ -40,8 +40,8 @@ export const LA_MADELEINE_COPY: VilleCopy = {
       en: "Nos interventions à La Madeleine (à partir de {{price:intervention-4h|flat}}) automatisent les flux administratifs récurrents : traitement des emails entrants, génération de devis, reporting client, ou agents internes branchés sur les outils existants.",
     },
     implementation: {
-      fr: "Sur les projets d'implémentation à La Madeleine, Axion-IA code en TypeScript, Python ou Node.js et raccorde les briques IA aux ERP, CRM et back-offices des PME locales, sans verrouillage par une plateforme no-code tierce.",
-      en: "Sur les projets d'implémentation à La Madeleine, Axion-IA code en TypeScript, Python ou Node.js et raccorde les briques IA aux ERP, CRM et back-offices des PME locales, sans verrouillage par une plateforme no-code tierce.",
+      fr: "Sur les projets d'implémentation à La Madeleine, Axion-IA.com code en TypeScript, Python ou Node.js et raccorde les briques IA aux ERP, CRM et back-offices des PME locales, sans verrouillage par une plateforme no-code tierce.",
+      en: "Sur les projets d'implémentation à La Madeleine, Axion-IA.com code en TypeScript, Python ou Node.js et raccorde les briques IA aux ERP, CRM et back-offices des PME locales, sans verrouillage par une plateforme no-code tierce.",
     },
     unAUn: {
       fr: "L'accompagnement un-à-un à La Madeleine (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de TPE et PME de la métropole lilloise qui veulent arbitrer en connaissance de cause leurs investissements IA sans déléguer la décision à un prestataire.",
@@ -51,7 +51,7 @@ export const LA_MADELEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à La Madeleine des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 21 790 habitants, à 3 km au nord de Lille au cœur de la Métropole européenne de Lille, où le tissu mêle commerces le long de la rue du Général de Gaulle, le quartier d'affaires du Romarin redéveloppé depuis 1990 aux portes d'Euralille, le Parc LINEO le long de la rocade et l'A22, des sièges sociaux comme Supermarchés Match, services financiers et cabinets de conseil issus de la reconversion des anciennes friches textiles. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Madeleine, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Madeleine des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 21 790 habitants, à 3 km au nord de Lille au cœur de la Métropole européenne de Lille, où le tissu mêle commerces le long de la rue du Général de Gaulle, le quartier d'affaires du Romarin redéveloppé depuis 1990 aux portes d'Euralille, le Parc LINEO le long de la rocade et l'A22, des sièges sociaux comme Supermarchés Match, services financiers et cabinets de conseil issus de la reconversion des anciennes friches textiles. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Madeleine, itérations à distance.",
         whyHere: [
           "Économie de centre-ville commerçant : la rue du Général de Gaulle, le pôle de proximité et l'axe des Grands Boulevards desservi par l'arrêt Romarin concentrent boutiques, restaurants et artisans — terrain idéal pour des vitrines e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) et des parcours click-and-collect mobile-first augmentés à l'IA, branchés sur la caisse et le stock existants.",
           "Quartier d'affaires du Romarin et Parc LINEO le long de la rocade et de l'A22 : sièges sociaux, bureaux et locaux mixtes commerciaux-artisanaux accueillent des entreprises comme Supermarchés Match. Pour elles, on construit des portails clients, intranets et plateformes SaaS IA-native branchés sur vos ERP et CRM, sans refonte brutale du système d'information.",
@@ -108,7 +108,7 @@ export const LA_MADELEINE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux de la MEL : refonte de plateformes, design system, recherche sémantique d'entreprise et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux de la MEL : refonte de plateformes, design system, recherche sémantique d'entreprise et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const LA_MADELEINE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, avec plan de rollback. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Solution documentée et transférable à tout prestataire de la métropole lilloise ou reprise en interne par vos équipes madeleinoises.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à La Madeleine des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 21 790 habitants, à 3 km au nord de Lille au cœur de la Métropole européenne de Lille, où le tissu mêle commerces le long de la rue du Général de Gaulle, le quartier d'affaires du Romarin redéveloppé depuis 1990 aux portes d'Euralille, le Parc LINEO le long de la rocade et l'A22, des sièges sociaux comme Supermarchés Match, services financiers et cabinets de conseil issus de la reconversion des anciennes friches textiles. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Madeleine, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à La Madeleine des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune de 21 790 habitants, à 3 km au nord de Lille au cœur de la Métropole européenne de Lille, où le tissu mêle commerces le long de la rue du Général de Gaulle, le quartier d'affaires du Romarin redéveloppé depuis 1990 aux portes d'Euralille, le Parc LINEO le long de la rocade et l'A22, des sièges sociaux comme Supermarchés Match, services financiers et cabinets de conseil issus de la reconversion des anciennes friches textiles. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à La Madeleine, itérations à distance.",
         whyHere: [
           "Économie de centre-ville commerçant : la rue du Général de Gaulle, le pôle de proximité et l'axe des Grands Boulevards desservi par l'arrêt Romarin concentrent boutiques, restaurants et artisans — terrain idéal pour des vitrines e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) et des parcours click-and-collect mobile-first augmentés à l'IA, branchés sur la caisse et le stock existants.",
           "Quartier d'affaires du Romarin et Parc LINEO le long de la rocade et de l'A22 : sièges sociaux, bureaux et locaux mixtes commerciaux-artisanaux accueillent des entreprises comme Supermarchés Match. Pour elles, on construit des portails clients, intranets et plateformes SaaS IA-native branchés sur vos ERP et CRM, sans refonte brutale du système d'information.",
@@ -194,7 +194,7 @@ export const LA_MADELEINE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux de la MEL : refonte de plateformes, design system, recherche sémantique d'entreprise et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux de la MEL : refonte de plateformes, design system, recherche sémantique d'entreprise et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -227,11 +227,11 @@ export const LA_MADELEINE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à La Madeleine ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à La Madeleine ?",
       a: "Nos tarifs publics s'appliquent à La Madeleine comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Devis envoyé sous 48 h, pas de forfait caché.",
     },
     {
-      q: "Sous quel délai un consultant Axion-IA peut-il se déplacer à La Madeleine ?",
+      q: "Sous quel délai un consultant Axion-IA.com peut-il se déplacer à La Madeleine ?",
       a: "Notre délai standard d'intervention sur site est de 5 jours ouvrés après validation du devis.",
     },
     {
@@ -239,7 +239,7 @@ export const LA_MADELEINE_COPY: VilleCopy = {
       a: "Oui. Nous intervenons à Lille, Marcq-en-Barœul, Marquette-lez-Lille et Saint-André-lez-Lille au sein de la Métropole européenne de Lille.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD à La Madeleine ?",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD à La Madeleine ?",
       a: "Nous codons des solutions hébergées en UE, sans envoi de données personnelles vers des APIs hors-UE non conformes, et documentons chaque traitement (registre, base légale, durée de conservation) pour vos délégués à la protection des données.",
     },
     {

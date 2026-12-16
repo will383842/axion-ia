@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THORIGNY_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Thorigny-sur-Marne, commune résidentielle des bords de Marne en Seine-et-Marne (77), 30 km à l'est de Paris. Tissu TPE artisans, commerçants de centre-ville, PME tertiaires, professions libérales et indépendants. Axion-IA répond aux besoins des activités professionnelles présentes du secteur Marne-la-Vallée ouest.",
+    "Thorigny-sur-Marne, commune résidentielle des bords de Marne en Seine-et-Marne (77), 30 km à l'est de Paris. Tissu TPE artisans, commerçants de centre-ville, PME tertiaires, professions libérales et indépendants. Axion-IA.com répond aux besoins des activités professionnelles présentes du secteur Marne-la-Vallée ouest.",
   pitchEn:
-    "Thorigny-sur-Marne, commune résidentielle des bords de Marne en Seine-et-Marne (77), 30 km à l'est de Paris. Tissu TPE artisans, commerçants de centre-ville, PME tertiaires, professions libérales et indépendants. Axion-IA répond aux besoins des activités professionnelles présentes du secteur Marne-la-Vallée ouest.",
+    "Thorigny-sur-Marne, commune résidentielle des bords de Marne en Seine-et-Marne (77), 30 km à l'est de Paris. Tissu TPE artisans, commerçants de centre-ville, PME tertiaires, professions libérales et indépendants. Axion-IA.com répond aux besoins des activités professionnelles présentes du secteur Marne-la-Vallée ouest.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thorigny-sur-Marne (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME tertiaires, professions libérales et indépendants des bords de Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thorigny-sur-Marne (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME tertiaires, professions libérales et indépendants des bords de Marne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thorigny-sur-Marne (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME tertiaires, professions libérales et indépendants des bords de Marne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thorigny-sur-Marne (77). Nous accompagnons tous types d'activités : TPE artisans, commerçants, PME tertiaires, professions libérales et indépendants des bords de Marne. Audit sur place sur mesure.",
   seoHook: "commerce centre-ville & artisanat rénovation",
   ecosystemFr:
     "Thorigny-sur-Marne est une commune résidentielle des bords de Marne, rattachée à la communauté d'agglomération de Marne-et-Gondoire. Son tissu économique repose sur les commerces de centre-ville, TPE artisanales, PME de services et professions libérales. Proximité directe avec Lagny-sur-Marne, Pomponne et Bussy-Saint-Georges.",
@@ -48,8 +48,8 @@ export const THORIGNY_SUR_MARNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thorigny-sur-Marne en Seine-et-Marne ?",
-      a: "Oui, Axion-IA intervient à Thorigny-sur-Marne et dans tout le secteur Marne-et-Gondoire (Lagny-sur-Marne, Pomponne, Bussy-Saint-Georges, Montévrain). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Thorigny-sur-Marne en Seine-et-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Thorigny-sur-Marne et dans tout le secteur Marne-et-Gondoire (Lagny-sur-Marne, Pomponne, Bussy-Saint-Georges, Montévrain). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Thorigny-sur-Marne ?",

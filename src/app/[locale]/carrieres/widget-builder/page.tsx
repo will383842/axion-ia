@@ -29,11 +29,11 @@ export async function generateMetadata({
   const isFr = locale === "fr";
   return {
     title: isFr
-      ? "Intégrer nos offres d'emploi · widget Axion-IA"
-      : "Embed our job openings · Axion-IA widget",
+      ? "Intégrer nos offres d'emploi · widget Axion-IA.com"
+      : "Embed our job openings · Axion-IA.com widget",
     description: isFr
-      ? "Générez le code d'intégration des offres d'emploi Axion-IA pour votre site : iframe ou script auto-redimensionné, aux couleurs du site."
-      : "Generate the embed code for Axion-IA job openings on your site: iframe or auto-resizing script.",
+      ? "Générez le code d'intégration des offres d'emploi Axion-IA.com pour votre site : iframe ou script auto-redimensionné, aux couleurs du site."
+      : "Generate the embed code for Axion-IA.com job openings on your site: iframe or auto-resizing script.",
     // Outil interne (pas de valeur SEO, contenu dynamique) → noindex.
     robots: { index: false, follow: true },
   };

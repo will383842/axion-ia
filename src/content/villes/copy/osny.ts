@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OSNY_COPY: VilleCopy = {
   pitchFr:
-    "Osny (95), commune de l'agglomération Cergy-Pontoise traversée par la Viosne, allie patrimoine rural et dynamisme économique tertiaire. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, restauration, prestataires formation. Axion-IA couvre les activités professionnelles du bassin.",
+    "Osny (95), commune de l'agglomération Cergy-Pontoise traversée par la Viosne, allie patrimoine rural et dynamisme économique tertiaire. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, restauration, prestataires formation. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Osny (95), commune de l'agglomération Cergy-Pontoise traversée par la Viosne, allie patrimoine rural et dynamisme économique tertiaire. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, restauration, prestataires formation. Axion-IA couvre les activités professionnelles du bassin.",
+    "Osny (95), commune de l'agglomération Cergy-Pontoise traversée par la Viosne, allie patrimoine rural et dynamisme économique tertiaire. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, restauration, prestataires formation. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Osny (95). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services et conseil agglo Cergy-Pontoise, professions libérales, restaurateurs, prestataires formation Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Osny (95). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services et conseil agglo Cergy-Pontoise, professions libérales, restaurateurs, prestataires formation Val-d'Oise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Osny (95). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services et conseil agglo Cergy-Pontoise, professions libérales, restaurateurs, prestataires formation Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Osny (95). Nous accompagnons TPE et PME : commerçants et artisans centre-bourg, PME services et conseil agglo Cergy-Pontoise, professions libérales, restaurateurs, prestataires formation Val-d'Oise. Audit sur place sur mesure.",
   seoHook: "commerce détail & services conseil",
   ecosystemFr:
     "Osny est une commune de l'agglomération Cergy-Pontoise, traversée par la Viosne, associant patrimoine rural et activités tertiaires. Tissu TPE commerces et artisanat, PME services et conseil, professions libérales, restauration, prestataires formation.",
@@ -48,8 +48,8 @@ export const OSNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Osny et agglo Cergy-Pontoise ?",
-      a: "Oui, Axion-IA intervient à Osny et dans toute l'agglomération de Cergy-Pontoise (Cergy).",
+      q: "Axion-IA.com intervient-il à Osny et agglo Cergy-Pontoise ?",
+      a: "Oui, Axion-IA.com intervient à Osny et dans toute l'agglomération de Cergy-Pontoise (Cergy).",
     },
     {
       q: "Travaillez-vous avec les commerçants et artisans d'Osny ?",
@@ -64,7 +64,7 @@ export const OSNY_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Outils IA réservation, gestion salle, fidélisation clientèle.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Osny ?",
+      q: "Comment se déroule une mission Axion-IA.com à Osny ?",
       a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],

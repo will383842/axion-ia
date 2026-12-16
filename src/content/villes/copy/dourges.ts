@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const DOURGES_COPY: VilleCopy = {
   pitchFr:
-    "Dourges (62), commune du Pas-de-Calais, reunit pres de 6 140 habitants. Connue pour sa plateforme multimodale Delta 3 (route-rail-voie d'eau), son economie associe PME logistiques, TPE de services, artisanat et commerces. Axion-IA y intervient pour tous types d'activites.",
+    "Dourges (62), commune du Pas-de-Calais, reunit pres de 6 140 habitants. Connue pour sa plateforme multimodale Delta 3 (route-rail-voie d'eau), son economie associe PME logistiques, TPE de services, artisanat et commerces. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Dourges (62), commune du Pas-de-Calais, reunit pres de 6 140 habitants. Connue pour sa plateforme multimodale Delta 3 (route-rail-voie d'eau), son economie associe PME logistiques, TPE de services, artisanat et commerces. Axion-IA y intervient pour tous types d'activites.",
+    "Dourges (62), commune du Pas-de-Calais, reunit pres de 6 140 habitants. Connue pour sa plateforme multimodale Delta 3 (route-rail-voie d'eau), son economie associe PME logistiques, TPE de services, artisanat et commerces. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "plateforme Delta 3, logistique & multimodal",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Dourges (62). Nous accompagnons les TPE, PME et ETI de cette commune logistique : operateurs Delta 3, transporteurs, artisans, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Dourges (62). Nous accompagnons les TPE, PME et ETI de cette commune logistique : operateurs Delta 3, transporteurs, artisans, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Dourges (62). Nous accompagnons les TPE, PME et ETI de cette commune logistique : operateurs Delta 3, transporteurs, artisans, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Dourges (62). Nous accompagnons les TPE, PME et ETI de cette commune logistique : operateurs Delta 3, transporteurs, artisans, commercants et prestataires de services. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Dourges est connue pour Delta 3, plus grande plateforme trimodale du nord de la France (route, rail, voie d'eau). Tissu economique oriente logistique et transport : PME de fret, entreposage, distribution. Egalement TPE de services, artisanat et commerces de proximite.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const DOURGES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Dourges et sur la plateforme Delta 3 ?",
-      a: "Oui, Axion-IA intervient a Dourges et aupres des entreprises de Delta 3 (Henin-Beaumont, Lens, Carvin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Dourges et sur la plateforme Delta 3 ?",
+      a: "Oui, Axion-IA.com intervient a Dourges et aupres des entreprises de Delta 3 (Henin-Beaumont, Lens, Carvin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME logistiques de Dourges ?",

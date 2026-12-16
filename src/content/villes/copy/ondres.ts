@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ONDRES_COPY: VilleCopy = {
   pitchFr:
-    "Ondres (40), village touristique du littoral landais dans l'agglomération bayonnaise, possède une plage sur l'océan Atlantique. Tourisme balnéaire, résidentiel, TPE hébergement, commerces, artisans BTP, services de proximité. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Ondres (40), village touristique du littoral landais dans l'agglomération bayonnaise, possède une plage sur l'océan Atlantique. Tourisme balnéaire, résidentiel, TPE hébergement, commerces, artisans BTP, services de proximité. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Ondres (40), village touristique du littoral landais dans l'agglomération bayonnaise, possède une plage sur l'océan Atlantique. Tourisme balnéaire, résidentiel, TPE hébergement, commerces, artisans BTP, services de proximité. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Ondres (40), village touristique du littoral landais dans l'agglomération bayonnaise, possède une plage sur l'océan Atlantique. Tourisme balnéaire, résidentiel, TPE hébergement, commerces, artisans BTP, services de proximité. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ondres (40). Nous accompagnons TPE et PME du tourisme balnéaire, hébergeurs saisonniers, campings, commerçants, artisans BTP, professions libérales et prestataires de services du littoral landais sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ondres (40). Nous accompagnons TPE et PME du tourisme balnéaire, hébergeurs saisonniers, campings, commerçants, artisans BTP, professions libérales et prestataires de services du littoral landais sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ondres (40). Nous accompagnons TPE et PME du tourisme balnéaire, hébergeurs saisonniers, campings, commerçants, artisans BTP, professions libérales et prestataires de services du littoral landais sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ondres (40). Nous accompagnons TPE et PME du tourisme balnéaire, hébergeurs saisonniers, campings, commerçants, artisans BTP, professions libérales et prestataires de services du littoral landais sud.",
   seoHook: "littoral, tourisme & résidentiel Bayonne",
   ecosystemFr:
     "Ondres est un village touristique du littoral landais, intégré à l'agglomération Pays Basque. La commune dispose d'une plage océane et d'un cadre résidentiel prisé entre Bayonne et Tarnos. Économie portée par le tourisme balnéaire saisonnier (campings, hébergements), les services résidentiels, TPE artisans BTP, commerces de proximité, professions libérales. Accès A63.",
@@ -48,8 +48,8 @@ export const ONDRES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ondres et le littoral landais ?",
-      a: "Oui, Axion-IA intervient à Ondres et tout le littoral sud des Landes (Tarnos, Labenne, Capbreton, Saint-Martin-de-Seignanx). Couverture plage et bourg. Nous nous déplaçons chez vous, partout en France.",
+      q: "Axion-IA.com intervient-il à Ondres et le littoral landais ?",
+      a: "Oui, Axion-IA.com intervient à Ondres et tout le littoral sud des Landes (Tarnos, Labenne, Capbreton, Saint-Martin-de-Seignanx). Couverture plage et bourg. Nous nous déplaçons chez vous, partout en France.",
     },
     {
       q: "Proposez-vous des audits IA pour les hébergeurs saisonniers ?",

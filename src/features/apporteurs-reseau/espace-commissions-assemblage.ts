@@ -15,6 +15,7 @@ import {
   type EtatPrincipal,
   type StatutLigne,
 } from "./etat-commission";
+import { reservationPourAffichage } from "./regle-attribution";
 import { libellePalierFormation } from "./regles";
 
 export type RegimeTva = "assujetti" | "franchise_293b" | null;
@@ -32,6 +33,7 @@ export interface ReservationLue {
   presentationId: string;
   reserveeJusquAt: Date;
   valideeAt: Date | null;
+  rendezVousPrisAt?: Date | null;
 }
 
 export interface CommissionLue {
@@ -75,6 +77,10 @@ export interface EntrepriseVue {
   etat: EtatDeclaration;
   /** Fin de réservation : seulement si `PresentationReservation` la porte. */
   reserveeJusquAu: Date | null;
+  /** Date de l'état (réservée, terminée, validée…) : la même que « Vos déclarations ». */
+  jusquAu: Date | null;
+  /** Jours de Paris restant pour un rendez-vous (0 = dernier jour) ; `null` hors « Réservée ». */
+  joursRestants: number | null;
   valideeLe: Date | null;
   commissions: CommissionVue[];
 }
@@ -335,7 +341,7 @@ export function assemblerEspaceCommissions(e: {
     const etat = etatPourApporteur(
       p,
       e.maintenant,
-      r ? { recueAt: p.recueAt, reserveeJusquAt: r.reserveeJusquAt } : undefined,
+      reservationPourAffichage(p.recueAt, r) ?? undefined,
     );
     if (!etat) continue;
     entreprises.push({
@@ -345,6 +351,10 @@ export function assemblerEspaceCommissions(e: {
       etat: etat.etat,
       // Une date seulement si elle vient de `PresentationReservation` (jamais des 6 mois de `protegeeJusquAt`).
       reserveeJusquAu: r && etat.etat === "reservee" ? etat.jusquAu : null,
+      // La date de l'état, la même que « Vos déclarations » (seulement avec une ligne de réservation).
+      jusquAu: r ? etat.jusquAu : null,
+      // Même calcul que « Vos déclarations » (jours de Paris, côté serveur).
+      joursRestants: r ? (etat.joursRestants ?? null) : null,
       valideeLe: r?.valideeAt ?? null,
       commissions: parPresentation.get(p.id) ?? [],
     });

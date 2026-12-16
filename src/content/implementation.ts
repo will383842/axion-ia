@@ -95,7 +95,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
       answer:
         "Une IA sur mesure est construite pour votre entreprise : elle s’appuie sur vos données et se branche sur vos systèmes. Des collaborateurs dédiés la mettent en production, puis vous remettent son code et sa documentation d’exploitation pour la faire évoluer. Sur devis écrit, selon votre projet.",
       metaSeo: {
-        title: "IA sur mesure pour entreprise : votre métier · Axion-IA",
+        title: "IA sur mesure pour entreprise : votre métier · Axion-IA.com",
         description:
           "Une IA conçue pour votre métier et reliée à vos systèmes, par des collaborateurs dédiés. Vous gardez le code et sa documentation. Sur devis écrit.",
       },
@@ -117,7 +117,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
       answer:
         "Un chatbot IA d’entreprise répond à vos clients ou à vos équipes à partir de vos propres documents. Nous le branchons sur votre site, Slack ou Teams, et nous écrivons avec vous les cas où il passe la main à un humain. Vos équipes mettent sa base à jour elles-mêmes, et vous suivez les conversations. Sur devis écrit.",
       metaSeo: {
-        title: "Chatbot IA pour l’entreprise : moins d’attente · Axion-IA",
+        title: "Chatbot IA d’entreprise : moins d’attente · Axion-IA.com",
         description:
           "Les mêmes questions reviennent chaque jour ? Un chatbot IA y répond avec vos documents, sur votre site, Slack ou Teams. Vous suivez tout. Sur devis.",
       },
@@ -140,7 +140,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
       answer:
         "Nous automatisons vos processus métier : ordres de mission, validations, reporting, étapes qui dépendent d’une condition. Le flux tourne en production, branché sur vos outils (CRM, ERP, mail, agenda). Vous fixez les seuils de validation, suivez chaque exécution dans un journal et gardez le code et la documentation. Sur devis écrit.",
       metaSeo: {
-        title: "Automatiser vos processus métier, vous validez · Axion-IA",
+        title: "Automatiser vos processus, vous validez · Axion-IA.com",
         description:
           "Ordres de mission, validations, reporting ? Un processus qui se répète devient un flux automatique, branché sur vos outils. Vous fixez les seuils. Sur devis.",
       },
@@ -163,7 +163,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
       answer:
         "Nous mettons en place une IA qui lit vos factures, contrats, PDF et e-mails, en extrait les données et les envoie vers vos logiciels. Chaque champ est contrôlé, et les cas douteux arrivent dans une file de relecture : vous gardez la main. Vos équipes arrêtent de ressaisir. Sur devis écrit.",
       metaSeo: {
-        title: "Extraire les données des factures et PDF · Axion-IA",
+        title: "Extraire les données des factures et PDF · Axion-IA.com",
         description:
           "Factures, contrats, e-mails, PDF : l’IA en extrait les données et les envoie dans vos outils. Un doute ? Relecture par vous. Sur devis écrit.",
       },
@@ -186,7 +186,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
       answer:
         "Nous relions l’IA à votre CRM et à votre ERP, sans rien migrer. Elle enrichit vos fiches, classe vos prospects, prépare vos prévisions de ventes et rédige vos comptes rendus. Les résultats s’écrivent dans vos propres champs, et les connecteurs vous sont documentés. Compatible Salesforce, HubSpot, Sage, Cegid et Microsoft Dynamics. Sur devis écrit.",
       metaSeo: {
-        title: "IA reliée au CRM et à l’ERP, sans migration · Axion-IA",
+        title: "IA reliée au CRM et à l’ERP, sans migration · Axion-IA.com",
         description:
           "Votre CRM et votre ERP restent en place : nous y relions l’IA. Fiches enrichies, prospects classés, prévisions, comptes rendus rédigés. Sur devis écrit.",
       },
@@ -209,7 +209,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
       answer:
         "L’IA prépare vos devis, contrats et comptes rendus à partir de vos modèles et de vos données ; vous relisez et vous envoyez. Elle lit aussi les documents que vous recevez, les range dans le bon dossier et retrouve une information en citant le document d’origine. Nous la mettons en place pour vous. Sur devis écrit.",
       metaSeo: {
-        title: "Automatiser vos devis et documents avec l’IA · Axion-IA",
+        title: "Automatiser vos devis et documents avec l’IA · Axion-IA.com",
         description:
           "La paperasse ne mange plus vos soirées. L’IA prépare vos devis et documents depuis vos modèles et range les pièces reçues ; vous relisez. Sur devis écrit.",
       },
@@ -232,7 +232,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
       answer:
         "Une IA peut enchaîner plusieurs étapes à votre place : chercher, résumer, puis agir sur vos outils. Elle démarre en mode suggestion : elle propose, vous validez, et elle ne passe en autonomie qu’une fois son comportement vérifié. Chaque décision est notée dans un journal, et son code et ses consignes vous sont livrés. Sur devis écrit.",
       metaSeo: {
-        title: "L’IA enchaîne vos tâches, vous gardez la main · Axion-IA",
+        title: "L’IA enchaîne vos tâches, vous gardez la main · Axion-IA.com",
         description:
           "Une IA qui enchaîne des étapes à votre place : recherche, synthèse, action sur vos outils. Elle propose, vous validez, chaque décision est notée. Sur devis.",
       },
@@ -255,7 +255,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
       answer:
         "Nous relions l’IA aux outils que vos équipes utilisent déjà : Slack, Teams, Notion, Airtable, Google Workspace et vos mails. Chaque connexion est documentée, n’accède qu’à ce qui est nécessaire, reprend après une erreur et plafonne sa dépense. Un outil de plus se relie ensuite sans tout refaire. Sur devis écrit.",
       metaSeo: {
-        title: "Intégrer l’IA à vos outils, sans tout refaire · Axion-IA",
+        title: "Intégrer l’IA à vos outils, sans tout refaire · Axion-IA.com",
         description:
           "Slack, Teams, Notion, Airtable, Google Workspace, mail : nous y relions l’IA. Reprise sur erreur, plafond de coût par flux, accès limité. Sur devis écrit.",
       },
@@ -278,7 +278,7 @@ export const IMPLEMENTATIONS: ReadonlyArray<ImplementationContent> = [
       answer:
         "Si votre équipe automatise déjà avec Make, Zapier, n8n, Bubble ou Airtable, nous y ajoutons l’IA proprement, sans tout reconstruire. Vous récupérez des scénarios documentés, des noms clairs et la main sur vos automatisations. C’est une prestation sur demande : par défaut, nous construisons sur mesure. Sur devis écrit.",
       metaSeo: {
-        title: "Ajouter l’IA à vos scénarios Make ou Zapier · Axion-IA",
+        title: "Ajouter l’IA à vos scénarios Make ou Zapier · Axion-IA.com",
         description:
           "Votre équipe automatise déjà avec Make, Zapier ou n8n ? Nous y ajoutons l’IA proprement : scénarios documentés, vous gardez la main. Sur devis.",
       },
@@ -441,7 +441,7 @@ function makeFr(args: {
     },
     ...(args.why ? { why: args.why } : {}),
     metaSeo: args.metaSeo ?? {
-      title: `${args.title} · Implémentation IA · Axion-IA`,
+      title: `${args.title} · Implémentation IA · Axion-IA.com`,
       description: clampMeta(args.answer, 155),
     },
   };
@@ -529,7 +529,7 @@ function makeEn(args: { eyebrow: string; title: string; answer: string }): PageC
       ],
     },
     metaSeo: {
-      title: `${args.title} · AI implementation · Axion-IA`,
+      title: `${args.title} · AI implementation · Axion-IA.com`,
       description: clampMeta(args.answer, 155),
     },
   };

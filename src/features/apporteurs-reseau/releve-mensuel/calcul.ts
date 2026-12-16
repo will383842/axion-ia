@@ -131,7 +131,10 @@ function libelleRegle(code: CodeRegleAffichable, c: CommissionLue): string {
     case "journee_ia":
       return "Forfait Journée IA";
     case "prime_challenge":
-      return "Prime exceptionnelle d'un challenge";
+      // Commission de test (palier « TEST 1 € », cf. commission-test.ts ; littéral copié pour ne pas importer prisma ici).
+      return c.palier === "TEST 1 €"
+        ? "Prime exceptionnelle"
+        : "Prime exceptionnelle d'un challenge";
   }
 }
 

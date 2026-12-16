@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FENAIN_COPY: VilleCopy = {
   pitchFr:
-    "Fenain (59), commune du bassin minier du Nord inscrit au patrimoine mondial UNESCO, conserve un héritage industriel reconverti. Tissu TPE artisans, PME logistique et services, commerces de proximité, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Fenain (59), commune du bassin minier du Nord inscrit au patrimoine mondial UNESCO, conserve un héritage industriel reconverti. Tissu TPE artisans, PME logistique et services, commerces de proximité, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Fenain (59), commune du bassin minier du Nord inscrit au patrimoine mondial UNESCO, conserve un héritage industriel reconverti. Tissu TPE artisans, PME logistique et services, commerces de proximité, professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Fenain (59), commune du bassin minier du Nord inscrit au patrimoine mondial UNESCO, conserve un héritage industriel reconverti. Tissu TPE artisans, PME logistique et services, commerces de proximité, professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fenain (59). Nous accompagnons TPE artisans, PME logistique et services, commerçants, indépendants et professions libérales de cette commune du bassin minier du Nord. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fenain (59). Nous accompagnons TPE artisans, PME logistique et services, commerçants, indépendants et professions libérales de cette commune du bassin minier du Nord. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fenain (59). Nous accompagnons TPE artisans, PME logistique et services, commerçants, indépendants et professions libérales de cette commune du bassin minier du Nord. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fenain (59). Nous accompagnons TPE artisans, PME logistique et services, commerçants, indépendants et professions libérales de cette commune du bassin minier du Nord. Audit sur place sur mesure, intervention sur site ou en visio.",
   ecosystemFr:
     "Fenain est une commune du bassin minier du Nord entre Douai et Denain, inscrite dans le périmètre UNESCO du bassin minier Nord-Pas-de-Calais. L'héritage industriel minier s'est reconverti vers la logistique, les services et le BTP. Tissu dense de TPE artisans, PME logistique et services aux entreprises, commerces de proximité et professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FENAIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fenain et dans le bassin minier ?",
-      a: "Oui, Axion-IA intervient à Fenain et dans tout le bassin minier Douai-Denain (Somain, Aniche, Marchiennes, Pecquencourt). Déplacement sur site ou sessions en visio selon vos besoins.",
+      q: "Axion-IA.com intervient-il à Fenain et dans le bassin minier ?",
+      a: "Oui, Axion-IA.com intervient à Fenain et dans tout le bassin minier Douai-Denain (Somain, Aniche, Marchiennes, Pecquencourt). Déplacement sur site ou sessions en visio selon vos besoins.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Fenain  ?",

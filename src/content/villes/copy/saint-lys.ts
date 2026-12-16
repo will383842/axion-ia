@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_LYS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Lys (31), commune de l'ouest toulousain avec près de 10 000 habitants. Tissu TPE artisans BTP, PME de services, commerces de centre-bourg, professions libérales, activités agricoles. Axion-IA répond aux besoins des activités professionnelles présentes de la couronne ouest de Toulouse.",
+    "Saint-Lys (31), commune de l'ouest toulousain avec près de 10 000 habitants. Tissu TPE artisans BTP, PME de services, commerces de centre-bourg, professions libérales, activités agricoles. Axion-IA.com répond aux besoins des activités professionnelles présentes de la couronne ouest de Toulouse.",
   pitchEn:
-    "Saint-Lys (31), commune de l'ouest toulousain avec près de 10 000 habitants. Tissu TPE artisans BTP, PME de services, commerces de centre-bourg, professions libérales, activités agricoles. Axion-IA répond aux besoins des activités professionnelles présentes de la couronne ouest de Toulouse.",
+    "Saint-Lys (31), commune de l'ouest toulousain avec près de 10 000 habitants. Tissu TPE artisans BTP, PME de services, commerces de centre-bourg, professions libérales, activités agricoles. Axion-IA.com répond aux besoins des activités professionnelles présentes de la couronne ouest de Toulouse.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Lys (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Lys (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Lys (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Lys (31). Nous accompagnons TPE artisans, PME de services, professions libérales et commerçants de l'ouest Toulouse. Audit sur place sur mesure.",
   seoHook: "artisanat & commerce centre-bourg",
   ecosystemFr:
     "Saint-Lys est un bourg en croissance de l'ouest de Toulouse. Tissu TPE artisans BTP et second œuvre, PME de services, commerces de centre-bourg animé, professions libérales, exploitations agricoles céréalières. Axe Toulouse-Auch (RN124).",
@@ -48,8 +48,8 @@ export const SAINT_LYS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Lys ?",
-      a: "Oui, Axion-IA intervient à Saint-Lys et dans tout l'ouest de Toulouse (Fonsorbes, Léguevin, Muret). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Lys ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Lys et dans tout l'ouest de Toulouse (Fonsorbes, Léguevin, Muret). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Lys ?",

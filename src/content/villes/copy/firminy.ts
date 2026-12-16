@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FIRMINY_COPY: VilleCopy = {
   pitchFr:
-    "Firminy (42), commune de la vallée de l'Ondaine dans la Loire, est intégrée à Saint-Étienne Métropole. Réputée internationalement pour le Site Le Corbusier (ensemble architectural Firminy-Vert, inscrit au patrimoine mondial UNESCO). Tissu PME industrielles, TPE artisans BTP, tourisme architectural, commerces. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Firminy (42), commune de la vallée de l'Ondaine dans la Loire, est intégrée à Saint-Étienne Métropole. Réputée internationalement pour le Site Le Corbusier (ensemble architectural Firminy-Vert, inscrit au patrimoine mondial UNESCO). Tissu PME industrielles, TPE artisans BTP, tourisme architectural, commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Firminy (42), commune de la vallée de l'Ondaine dans la Loire, est intégrée à Saint-Étienne Métropole. Réputée internationalement pour le Site Le Corbusier (ensemble architectural Firminy-Vert, inscrit au patrimoine mondial UNESCO). Tissu PME industrielles, TPE artisans BTP, tourisme architectural, commerces. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Firminy (42), commune de la vallée de l'Ondaine dans la Loire, est intégrée à Saint-Étienne Métropole. Réputée internationalement pour le Site Le Corbusier (ensemble architectural Firminy-Vert, inscrit au patrimoine mondial UNESCO). Tissu PME industrielles, TPE artisans BTP, tourisme architectural, commerces. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Firminy (42). Nous accompagnons tous types d'activités : PME industrielles héritage métallurgique vallée Ondaine, acteurs tourisme architectural Site Le Corbusier UNESCO, TPE artisans BTP, commerçants, indépendants et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Firminy (42). Nous accompagnons tous types d'activités : PME industrielles héritage métallurgique vallée Ondaine, acteurs tourisme architectural Site Le Corbusier UNESCO, TPE artisans BTP, commerçants, indépendants et services aux entreprises de Saint-Étienne Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Firminy (42). Nous accompagnons tous types d'activités : PME industrielles héritage métallurgique vallée Ondaine, acteurs tourisme architectural Site Le Corbusier UNESCO, TPE artisans BTP, commerçants, indépendants et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Firminy (42). Nous accompagnons tous types d'activités : PME industrielles héritage métallurgique vallée Ondaine, acteurs tourisme architectural Site Le Corbusier UNESCO, TPE artisans BTP, commerçants, indépendants et services aux entreprises de Saint-Étienne Métropole.",
   seoHook: "vallée ondaine",
   ecosystemFr:
     "Firminy est intégrée à Saint-Étienne Métropole, dans la vallée de l'Ondaine (héritage industriel métallurgique fort). Réputation internationale grâce au Site Le Corbusier (Firminy-Vert : église Saint-Pierre, Maison de la Culture, Unité d'habitation, stade — ensemble inscrit au patrimoine mondial UNESCO). Tissu PME industrielles, tourisme architectural, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const FIRMINY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Firminy et vallée Ondaine ?",
-      a: "Oui, Axion-IA intervient à Firminy et dans toute la vallée de l'Ondaine (Le Chambon-Feugerolles, Unieux, Fraisses). Couverture Saint-Étienne Métropole. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Firminy et vallée Ondaine ?",
+      a: "Oui, Axion-IA.com intervient à Firminy et dans toute la vallée de l'Ondaine (Le Chambon-Feugerolles, Unieux, Fraisses). Couverture Saint-Étienne Métropole. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du Site Le Corbusier UNESCO ?",

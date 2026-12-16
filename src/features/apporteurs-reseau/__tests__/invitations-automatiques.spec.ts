@@ -20,15 +20,23 @@ const m = vi.hoisted(() => ({
   preavis: vi.fn(),
   refus: vi.fn(),
   enqueue: vi.fn(),
+  ligne0: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurReseau: { findMany: m.candidats, findUnique: m.apporteur },
-    teamPageInvitation: { findMany: m.lignes, create: m.creer },
+    teamPageInvitation: { findMany: m.lignes, findFirst: m.ligne0, create: m.creer },
     teamMember: { findUnique: m.membre, findFirst: m.membreExemple },
     teamPageBrouillon: { findUnique: m.brouillon },
     siteSetting: { findUnique: m.reglage },
+    // L'éligibilité (page-equipe-eligibilite) lit retrait et préavis directement.
+    apporteurReseauRetrait: {
+      findUnique: async () => ((await m.retrait()) ? { remisLe: null } : null),
+    },
+    apporteurResiliation: {
+      findUnique: async () => ((await m.preavis()) ? { executeeAt: null } : null),
+    },
   },
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
@@ -58,13 +66,20 @@ vi.mock("@/server/email/envoi-monde", async (orig) => ({
   retirerEnvoiEchoue: vi.fn(),
 }));
 
-import { invitationAutoActive, passerInvitationsAutomatiques } from "../page-equipe-invitation";
+import {
+  DELAI_INVITATION_APRES_CONTRESIGNATURE_MS,
+  invitationAutoActive,
+  passerInvitationsAutomatiques,
+  programmerInvitationPageApresContresignature,
+} from "../page-equipe-invitation";
 
 const CLE = "equipe.invitation_auto";
 const DEPUIS = new Date("2026-12-01T00:00:00Z");
 // 7 décembre 2026, 09 h UTC
 const MAINTENANT = new Date("2026-12-07T09:00:00Z");
 const MIN = 60_000;
+// Contresignée une minute avant « maintenant », après l'allumage.
+const SIGNE = new Date(MAINTENANT.getTime() - MIN);
 
 const allume = (depuis: Date | null = DEPUIS) => ({
   [CLE]: { actif: depuis !== null, depuis, modifieLe: null, modifiePar: null },
@@ -77,11 +92,14 @@ beforeEach(() => {
   m.etat.mockResolvedValue(allume());
   m.candidats.mockResolvedValue([candidat(1)]);
   m.lignes.mockResolvedValue([]);
+  m.ligne0.mockResolvedValue(null);
   m.creer.mockResolvedValue({});
   m.apporteur.mockImplementation(async ({ select }: { select: Record<string, boolean> }) =>
     "email" in select
       ? { email: "enc:claire@exemple.invalid", prenom: "enc:Claire" }
-      : { statut: "signe", resilieAt: null, effaceLe: null },
+      : "signeParSocieteAt" in select
+        ? { signeParSocieteAt: SIGNE }
+        : { statut: "signe", resilieAt: null, effaceLe: null },
   );
   m.membre.mockResolvedValue(null);
   m.membreExemple.mockResolvedValue(null);
@@ -111,11 +129,11 @@ describe("passerInvitationsAutomatiques", () => {
     expect(m.candidats.mock.calls[0]![0].orderBy).toEqual({ signeParSocieteAt: "asc" });
   });
 
-  it("(c) la borne haute est « maintenant moins 48 h » : J+1 rien, J+2 un envoi", async () => {
+  it("(c) la borne haute est « maintenant moins 15 min » (filet de rattrapage)", async () => {
     await passerInvitationsAutomatiques(MAINTENANT);
     const lte = m.candidats.mock.calls[0]![0].where.signeParSocieteAt.lte as Date;
-    expect(lte.getTime()).toBe(MAINTENANT.getTime() - 48 * 60 * MIN);
-    // J+1 : la base ne rend aucun candidat (la borne l'exclut)
+    expect(lte.getTime()).toBe(MAINTENANT.getTime() - 15 * MIN);
+    // Trop récent : la base ne rend aucun candidat (la borne l'exclut)
     vi.clearAllMocks();
     m.etat.mockResolvedValue(allume());
     m.candidats.mockResolvedValue([]);
@@ -123,19 +141,19 @@ describe("passerInvitationsAutomatiques", () => {
     expect(m.enqueue).not.toHaveBeenCalled();
   });
 
-  it("(c) à J+2 : un envoi, le jobId de B3a2, et la ligne de rang 0", async () => {
+  it("(c) filet : un envoi, le jobId du rang 0 (sans date), et la ligne de rang 0", async () => {
     const r = await passerInvitationsAutomatiques(MAINTENANT);
     expect(r).toEqual({ envoyees: 1, ecartees: {} });
     expect(m.enqueue).toHaveBeenCalledTimes(1);
     const opts = m.enqueue.mock.calls[0]![4];
-    expect(opts.jobId).toBe(`apporteur-page-invitation-${id(1)}-r0-20261207`);
+    expect(opts.jobId).toBe(`apporteur-page-invitation-${id(1)}-r0-contresignature`);
     expect(m.creer).toHaveBeenCalledTimes(1);
     expect(m.creer.mock.calls[0]![0].data).toMatchObject({
       apporteurId: id(1),
       rang: 0,
       variante: "invitation",
       source: "auto",
-      jobId: `apporteur-page-invitation-${id(1)}-r0-20261207`,
+      jobId: `apporteur-page-invitation-${id(1)}-r0-contresignature`,
       resultat: "envoye",
       parId: "systeme",
     });
@@ -196,4 +214,86 @@ describe("passerInvitationsAutomatiques", () => {
     expect(await passerInvitationsAutomatiques(MAINTENANT)).toEqual({ envoyees: 0, ecartees: {} });
     expect(m.enqueue).not.toHaveBeenCalled();
   });
+});
+
+describe("programmerInvitationPageApresContresignature (déclencheur à la contresignature)", () => {
+  const JOB = `apporteur-page-invitation-${id(1)}-r0-contresignature`;
+
+  it("délai : 15 minutes exactement, passé à la file ; ligne de rang 0 écrite à l'enfilage", async () => {
+    expect(DELAI_INVITATION_APRES_CONTRESIGNATURE_MS).toBe(15 * MIN);
+    const r = await programmerInvitationPageApresContresignature(id(1), MAINTENANT);
+    expect(r).toMatchObject({ statut: "programmee", jobId: JOB });
+    expect(m.enqueue).toHaveBeenCalledTimes(1);
+    const opts = m.enqueue.mock.calls[0]![4];
+    expect(opts.delayMs).toBe(15 * MIN);
+    expect(opts.jobId).toBe(JOB);
+    expect(m.enqueue.mock.calls[0]![3]).toMatchObject({ variante: "invitation", rappel: 0 });
+    const ligne = m.creer.mock.calls[0]![0].data;
+    expect(ligne).toMatchObject({ apporteurId: id(1), rang: 0, source: "auto", jobId: JOB });
+    // Les rappels J+5 / J+12 se comptent depuis l'envoi (+15 min).
+    expect((ligne.enfileeAt as Date).getTime()).toBe(MAINTENANT.getTime() + 15 * MIN);
+  });
+
+  it("le jobId du rang 0 ne contient pas de date : même clé le lendemain (une seule invitation)", async () => {
+    await programmerInvitationPageApresContresignature(id(1), MAINTENANT);
+    const lendemain = new Date(MAINTENANT.getTime() + 24 * 60 * MIN);
+    await passerInvitationsAutomatiques(lendemain);
+    expect(m.enqueue.mock.calls[0]![4].jobId).toBe(m.enqueue.mock.calls[1]![4].jobId);
+  });
+
+  it("interrupteur éteint : l'e-mail n'est jamais envoyé, rien n'est écrit", async () => {
+    m.etat.mockResolvedValue(allume(null));
+    expect(await programmerInvitationPageApresContresignature(id(1), MAINTENANT)).toEqual({
+      statut: "ignoree",
+      raison: "eteint",
+    });
+    expect(m.enqueue).not.toHaveBeenCalled();
+    expect(m.creer).not.toHaveBeenCalled();
+  });
+
+  it("contrat contresigné avant la date d'allumage : rien (aucune invitation rétroactive)", async () => {
+    m.etat.mockResolvedValue(allume(new Date(SIGNE.getTime() + MIN)));
+    expect(await programmerInvitationPageApresContresignature(id(1), MAINTENANT)).toMatchObject({
+      raison: "avant_allumage",
+    });
+    expect(m.enqueue).not.toHaveBeenCalled();
+  });
+
+  it("idempotence : une ligne de rang 0 existe déjà, aucun second envoi", async () => {
+    m.ligne0.mockResolvedValue({ id: "l" });
+    expect(await programmerInvitationPageApresContresignature(id(1), MAINTENANT)).toMatchObject({
+      raison: "deja",
+    });
+    expect(m.enqueue).not.toHaveBeenCalled();
+    expect(m.creer).not.toHaveBeenCalled();
+  });
+
+  it("idempotence : un second appel sans effet (P2002 sur la ligne ignorée)", async () => {
+    m.creer.mockRejectedValue(Object.assign(new Error("dup"), { code: "P2002" }));
+    await expect(
+      programmerInvitationPageApresContresignature(id(1), MAINTENANT),
+    ).resolves.toMatchObject({ statut: "programmee" });
+  });
+
+  it.each([
+    ["refus", () => m.refus.mockResolvedValue({ depuis: new Date() }), "refus"],
+    [
+      "page déjà demandée",
+      () => m.membre.mockResolvedValue({ status: "a_valider", publicationConsentVersion: null }),
+      "page_demandee",
+    ],
+    ["brouillon commencé", () => m.brouillon.mockResolvedValue({ id: "b" }), "brouillon"],
+    ["préavis", () => m.preavis.mockResolvedValue({ x: 1 }), "preavis"],
+  ])(
+    "annulation à l'enfilage — %s : rien n'est enfilé, aucune ligne écrite",
+    async (_n, poser, motif) => {
+      poser();
+      expect(await programmerInvitationPageApresContresignature(id(1), MAINTENANT)).toEqual({
+        statut: "ignoree",
+        raison: motif,
+      });
+      expect(m.enqueue).not.toHaveBeenCalled();
+      expect(m.creer).not.toHaveBeenCalled();
+    },
+  );
 });

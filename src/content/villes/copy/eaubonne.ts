@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EAUBONNE_COPY: VilleCopy = {
   pitchFr:
-    "Eaubonne, ville du Val-d'Oise (95) en banlieue nord-ouest de Paris, concentre commerces, hôpital Simone-Veil (CH), tissu artisanal BTP, PME tertiaires et industriels locaux. Axion-IA y intervient pour tous types d'activités : TPE artisans/commerçants, PME industrielles et tertiaires, professions de santé, indépendants.",
+    "Eaubonne, ville du Val-d'Oise (95) en banlieue nord-ouest de Paris, concentre commerces, hôpital Simone-Veil (CH), tissu artisanal BTP, PME tertiaires et industriels locaux. Axion-IA.com y intervient pour tous types d'activités : TPE artisans/commerçants, PME industrielles et tertiaires, professions de santé, indépendants.",
   pitchEn:
-    "Eaubonne, ville du Val-d'Oise (95) en banlieue nord-ouest de Paris, concentre commerces, hôpital Simone-Veil (CH), tissu artisanal BTP, PME tertiaires et industriels locaux. Axion-IA y intervient pour tous types d'activités : TPE artisans/commerçants, PME industrielles et tertiaires, professions de santé, indépendants.",
+    "Eaubonne, ville du Val-d'Oise (95) en banlieue nord-ouest de Paris, concentre commerces, hôpital Simone-Veil (CH), tissu artisanal BTP, PME tertiaires et industriels locaux. Axion-IA.com y intervient pour tous types d'activités : TPE artisans/commerçants, PME industrielles et tertiaires, professions de santé, indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eaubonne (95). Nous accompagnons tous types d'activités : TPE artisans BTP (plombiers, électriciens, menuisiers), commerçants centre-ville, PME industrielles locales, PME tertiaires (cabinets, conseil), hôpital Simone-Veil et professions de santé, indépendants et associations.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eaubonne (95). Nous accompagnons tous types d'activités : TPE artisans BTP (plombiers, électriciens, menuisiers), commerçants centre-ville, PME industrielles locales, PME tertiaires (cabinets, conseil), hôpital Simone-Veil et professions de santé, indépendants et associations.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eaubonne (95). Nous accompagnons tous types d'activités : TPE artisans BTP (plombiers, électriciens, menuisiers), commerçants centre-ville, PME industrielles locales, PME tertiaires (cabinets, conseil), hôpital Simone-Veil et professions de santé, indépendants et associations.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Eaubonne (95). Nous accompagnons tous types d'activités : TPE artisans BTP (plombiers, électriciens, menuisiers), commerçants centre-ville, PME industrielles locales, PME tertiaires (cabinets, conseil), hôpital Simone-Veil et professions de santé, indépendants et associations.",
   seoHook: "artisanat & commerce détail",
   ecosystemFr:
     "Eaubonne s'intègre au tissu économique de la communauté d'agglomération Val Parisis (Cormeilles, Saint-Leu-la-Forêt, Herblay) : hôpital Simone-Veil (CH référence Val-d'Oise est), commerces centre-ville denses, tissu artisanal BTP, PME industrielles (mécanique, métallerie, transformation), professions libérales, ESS. Proximité Paris (25 min Saint-Lazare).",
@@ -49,7 +49,7 @@ export const EAUBONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Eaubonne, dans le Val-d'Oise (95), des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de banlieue nord-ouest francilienne où le tissu mêle artisans BTP, le marché couvert et les commerces du centre-ville, les professions de santé gravitant autour du Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, 14 rue de Saint-Prix) et les PME industrielles de mécanique et métallerie du bassin Val Parisis. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Eaubonne, puis itérations à distance avec vos équipes.",
+        hero: "Axion-IA.com conçoit et augmente à Eaubonne, dans le Val-d'Oise (95), des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de banlieue nord-ouest francilienne où le tissu mêle artisans BTP, le marché couvert et les commerces du centre-ville, les professions de santé gravitant autour du Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, 14 rue de Saint-Prix) et les PME industrielles de mécanique et métallerie du bassin Val Parisis. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Eaubonne, puis itérations à distance avec vos équipes.",
         whyHere: [
           "Densité d'artisans BTP (plomberie, électricité, menuiserie, peinture) au cœur du Val Parisis, autour de l'avenue de Paris et de la route de Saint-Leu : on construit des sites vitrines qui convertissent et on greffe des automatisations concrètes — devis de chantier générés, prise de RDV par agent IA, galeries avant/après classées automatiquement, relances clients sur les zones pavillonnaires d'Eaubonne et de Saint-Leu-la-Forêt.",
           "Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, ~2 000 salariés, 14 rue de Saint-Prix) et professions de santé structurantes du Val-d'Oise est : on conçoit des portails patients, des prises de RDV en ligne et des chatbots RAG cadrés par le secret médical, avec une chaîne IA hébergeable en UE et conforme RGPD-santé, pour cabinets et praticiens libéraux du bassin Eaubonne–Montmorency.",
@@ -106,7 +106,7 @@ export const EAUBONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les acteurs structurants du Val-d'Oise, dont la sphère hospitalière (Groupement Hospitalier Eaubonne-Montmorency) : refonte de plateformes, design system mutualisé, portails métier, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les acteurs structurants du Val-d'Oise, dont la sphère hospitalière (Groupement Hospitalier Eaubonne-Montmorency) : refonte de plateformes, design system mutualisé, portails métier, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -135,7 +135,7 @@ export const EAUBONNE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en jour de marché ou en pleine prise de RDV. Web Vitals, performance mobile et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Le projet reste transférable à tout prestataire du Val-d'Oise ou repris en interne par vos équipes, en toute autonomie.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Eaubonne, dans le Val-d'Oise (95), des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de banlieue nord-ouest francilienne où le tissu mêle artisans BTP, le marché couvert et les commerces du centre-ville, les professions de santé gravitant autour du Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, 14 rue de Saint-Prix) et les PME industrielles de mécanique et métallerie du bassin Val Parisis. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Eaubonne, puis itérations à distance avec vos équipes.",
+        hero: "Axion-IA.com conçoit et augmente à Eaubonne, dans le Val-d'Oise (95), des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de banlieue nord-ouest francilienne où le tissu mêle artisans BTP, le marché couvert et les commerces du centre-ville, les professions de santé gravitant autour du Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, 14 rue de Saint-Prix) et les PME industrielles de mécanique et métallerie du bassin Val Parisis. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Eaubonne, puis itérations à distance avec vos équipes.",
         whyHere: [
           "Densité d'artisans BTP (plomberie, électricité, menuiserie, peinture) au cœur du Val Parisis, autour de l'avenue de Paris et de la route de Saint-Leu : on construit des sites vitrines qui convertissent et on greffe des automatisations concrètes — devis de chantier générés, prise de RDV par agent IA, galeries avant/après classées automatiquement, relances clients sur les zones pavillonnaires d'Eaubonne et de Saint-Leu-la-Forêt.",
           "Groupement Hospitalier Eaubonne-Montmorency (site Simone-Veil, ~2 000 salariés, 14 rue de Saint-Prix) et professions de santé structurantes du Val-d'Oise est : on conçoit des portails patients, des prises de RDV en ligne et des chatbots RAG cadrés par le secret médical, avec une chaîne IA hébergeable en UE et conforme RGPD-santé, pour cabinets et praticiens libéraux du bassin Eaubonne–Montmorency.",
@@ -192,7 +192,7 @@ export const EAUBONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les acteurs structurants du Val-d'Oise, dont la sphère hospitalière (Groupement Hospitalier Eaubonne-Montmorency) : refonte de plateformes, design system mutualisé, portails métier, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les acteurs structurants du Val-d'Oise, dont la sphère hospitalière (Groupement Hospitalier Eaubonne-Montmorency) : refonte de plateformes, design system mutualisé, portails métier, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -225,8 +225,8 @@ export const EAUBONNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Eaubonne et Val Parisis ?",
-      a: "Oui, Axion-IA intervient à Eaubonne et toute la CA Val Parisis (Cormeilles-en-Parisis, Saint-Leu-la-Forêt, Herblay-sur-Seine, Ermont, Sannois). Couverture nord-ouest Val-d'Oise.",
+      q: "Axion-IA.com intervient-il à Eaubonne et Val Parisis ?",
+      a: "Oui, Axion-IA.com intervient à Eaubonne et toute la CA Val Parisis (Cormeilles-en-Parisis, Saint-Leu-la-Forêt, Herblay-sur-Seine, Ermont, Sannois). Couverture nord-ouest Val-d'Oise.",
     },
     {
       q: "Accompagnez-vous les artisans BTP et commerçants ?",

@@ -16,7 +16,9 @@
  * homogène.
  */
 import { generate as routerGenerate } from "../providers/provider-router";
+import { coutErreurTronquee, estSortieJsonTronquee } from "../providers/IProvider";
 import { logStep } from "./generation-log";
+import { jetonsDuSecondEssai, plafondRelancePour } from "./relance-sortie";
 import { parseLlmJson } from "./parse-llm-json";
 
 export interface OutlineSection {
@@ -93,20 +95,50 @@ export async function expandOutlineChunked(
       sectionStart,
     });
 
-    // 2 essais au plus : le second ne part que si le premier JSON est illisible.
+    // 2 essais au plus : le second ne part que si le premier JSON est illisible. Si le premier
+    // a été COUPÉ par la limite de jetons, le second demande 50 % de place en plus (le rejouer
+    // à l'identique le couperait au même endroit).
     let chunkBody = "";
+    let maxTokensEssai = opts.maxTokens ?? 5000;
+    let precedentTronque = false;
     for (let essai = 1; essai <= 2; essai++) {
-      const res = await routerGenerate({
-        jobId: opts.jobId,
-        contentType: opts.contentType,
-        role: "text",
-        systemPrompt: opts.expandSystem,
-        userPrompt,
-        maxTokens: opts.maxTokens ?? 5000,
-        temperature: opts.temperature ?? 0.7,
-        ...(opts.blogClaudeRole ? { blogClaudeRole: opts.blogClaudeRole } : {}),
-      });
+      if (essai > 1)
+        maxTokensEssai = jetonsDuSecondEssai(
+          maxTokensEssai,
+          precedentTronque,
+          plafondRelancePour({
+            contentType: opts.contentType,
+            blogClaudeRole: opts.blogClaudeRole,
+          }),
+        );
+      let res: Awaited<ReturnType<typeof routerGenerate>>;
+      try {
+        res = await routerGenerate({
+          jobId: opts.jobId,
+          contentType: opts.contentType,
+          role: "text",
+          systemPrompt: opts.expandSystem,
+          userPrompt,
+          maxTokens: maxTokensEssai,
+          temperature: opts.temperature ?? 0.7,
+          ...(opts.blogClaudeRole ? { blogClaudeRole: opts.blogClaudeRole } : {}),
+        });
+      } catch (err) {
+        // Chemin Claude : tranche coupée par max_tokens (déjà facturée). Premier essai : on
+        // la compte et on rejoue avec plus de place ; sinon l'erreur remonte, coût porté.
+        if (!estSortieJsonTronquee(err) || essai >= 2) throw err;
+        costUsd += coutErreurTronquee(err);
+        precedentTronque = true;
+        await logStep(
+          opts.jobId,
+          "validation",
+          `Tranche ${c + 1}/${chunks.length} coupée par la limite de jetons (essai 1/2) : relance avec 50 % de place en plus`,
+          { tranche: c + 1, tranches: chunks.length, essai },
+        );
+        continue;
+      }
       calls++;
+      precedentTronque = res.tronque === true;
       costUsd += res.costUsd;
       tokensInput += res.tokensInput;
       tokensOutput += res.tokensOutput;

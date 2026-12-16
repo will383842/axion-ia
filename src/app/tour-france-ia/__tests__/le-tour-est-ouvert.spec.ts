@@ -26,9 +26,11 @@
  * proxy comme texte — le proxy entier (Auth.js, next-intl) n'est pas exécuté ici.
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { altCarte } from "@/lib/images/cartes";
 
 import { MOTS_INTERDITS } from "./mots-interdits";
 
@@ -84,27 +86,9 @@ function fichiers(dossier: string): string[] {
 
 const JETON = "jeton-de-test-qui-n-est-pas-celui-de-la-prod";
 
-/** Lit largeur × hauteur dans le premier marqueur SOF d'un JPEG. */
-function dimensionsJpeg(octets: Buffer): { largeur: number; hauteur: number } | null {
-  let i = 2;
-  while (i + 9 < octets.length) {
-    if (octets[i] !== 0xff) {
-      i += 1;
-      continue;
-    }
-    const marqueur = octets[i + 1] as number;
-    // SOF0..SOF15, hors DHT (C4), JPG (C8) et DAC (CC).
-    if (marqueur >= 0xc0 && marqueur <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marqueur)) {
-      return { hauteur: octets.readUInt16BE(i + 5), largeur: octets.readUInt16BE(i + 7) };
-    }
-    i += 2 + octets.readUInt16BE(i + 2);
-  }
-  return null;
-}
-
 describe("🔑 l'interrupteur", () => {
-  it("le Tour est OUVERT, sous /tour-france-ia", () => {
-    expect(TOUR_PUBLIC).toBe(true);
+  it("le Tour est ÉTEINT (page répondant par 301 vers /fr/journee-ia), sous /tour-france-ia", () => {
+    expect(TOUR_PUBLIC).toBe(false);
     expect(TOUR_PREFIX).toBe("/tour-france-ia");
   });
 });
@@ -136,10 +120,11 @@ describe("🔑 le proxy capte la landing et ne la 301 jamais vers /fr", () => {
   it("quand elle laisse passer, c'est sans redirection, avec les en-têtes de sécurité de toute page", () => {
     const i = proxy.indexOf("await verdictDeLaPorte(");
     const bloc = proxy.slice(i, proxy.indexOf("0a-ter") > i ? proxy.indexOf("0a-ter") : i + 1500);
-    expect(bloc).toContain('if (verdict === "refuser") return reponseTourIntrouvable()');
+    // Éteint : refus = 301 permanente vers la Journée IA.
+    expect(bloc).toContain('if (verdict === "refuser")');
+    expect(bloc).toContain('new URL("/fr/journee-ia", req.url), 301');
     expect(bloc).toContain("NextResponse.next(");
     expect(bloc).toContain("poserEnTetesDeSecurite(");
-    expect(bloc).not.toMatch(/redirect\(/);
     // Le pipeline normal pose toujours les mêmes en-têtes (comportement inchangé).
     expect(proxy).toMatch(/if \(response\) poserEnTetesDeSecurite\(/);
   });
@@ -289,12 +274,12 @@ describe("🔴 la route d'aperçu /api/tour-france-ia/apercu", () => {
 });
 
 describe("🔴 ouvert : le sitemap, l'index et llms.txt citent la route", () => {
-  it("le sitemap du Tour liste la page", async () => {
+  it("le sitemap du Tour est vide (page éteinte)", async () => {
     const { GET } = await import("@/app/sitemap-tour-france-ia.xml/route");
     const xml = await GET().text();
     expect(xml).toContain("<urlset");
-    expect(xml.match(/<url>/g)).toHaveLength(1);
-    expect(xml).toMatch(/<loc>https?:\/\/[^<]+\/tour-france-ia<\/loc>/);
+    expect(xml).not.toContain("<url>");
+    expect(xml).not.toContain("tour-france-ia");
   });
 
   it("l'index cite le sitemap du Tour (et ne le liste que si TOUR_PUBLIC)", () => {
@@ -325,10 +310,10 @@ describe("🔴 ouvert : le sitemap, l'index et llms.txt citent la route", () => 
 
   it("llms.txt cite le Tour derrière l'interrupteur, et robots.ts ne le cite pas", async () => {
     const llms = sansCommentaires(lire("src/app/_llms/llms-txt-court.ts"));
-    expect(llms).toMatch(/const sectionTour = TOUR_PUBLIC\s*\?/);
+    // Ligne retirée de llms.txt le 13/12/2026 (« offerte »/podcast contraires à la fiche de référence).
+    expect(llms).not.toMatch(/sectionTour/);
     expect(lire("src/app/robots.ts")).not.toMatch(/tour-?(de-?)?france/);
-    // Depuis la refonte du 20/11/2026, le Tour est une ligne de la section « Optional ».
-    expect(lire("src/app/_llms/llms-txt-court.ts")).toContain("- [Tour France IA](");
+    expect(lire("src/app/_llms/llms-txt-court.ts")).not.toContain("- [Tour France IA](");
   });
 });
 
@@ -371,16 +356,13 @@ describe("🔴 la landing ouverte : indexable, canonique, partageable ; la page 
     expect(ld).toContain(`${"/tour-france-ia"}#webpage`);
   });
 
-  it("l'image de partage est servie par convention de fichier (1200×630)", () => {
-    for (const nom of ["opengraph-image.jpg", "twitter-image.jpg"]) {
-      const taille = statSync(join(RACINE, "src/app/tour-france-ia", nom)).size;
-      expect(taille, nom).toBeGreaterThan(5_000);
-      const octets = readFileSync(join(RACINE, "src/app/tour-france-ia", nom));
-      expect(octets[0]).toBe(0xff);
-      expect(octets[1]).toBe(0xd8);
-      expect(dimensionsJpeg(octets), nom).toEqual({ largeur: 1200, hauteur: 630 });
+  it("l'image de partage est la carte « événement » du système d'images (plus de fichier jpg)", () => {
+    const page = lire("src/app/tour-france-ia/page.tsx");
+    expect(page).toContain('partageCarte("tour-france-ia", SITE_URL)');
+    for (const nom of ["opengraph-image", "twitter-image"]) {
+      expect(existsSync(join(RACINE, "src/app/tour-france-ia", `${nom}.jpg`)), nom).toBe(false);
     }
-    expect(lire("src/app/tour-france-ia/opengraph-image.alt.txt").trim().length).toBeGreaterThan(0);
+    expect(altCarte("tour-france-ia")).toMatch(/^Axion-IA\.com, Dans toute la France/);
   });
 
   it("/fr/appel/tour-france-ia reste noindex", () => {
@@ -446,7 +428,8 @@ describe("🔴 la page n'embarque rien de la coquille d'Axion", () => {
 function sectionTourLlms(): string {
   const llms = lire("src/app/_llms/llms-txt-court.ts");
   const debut = llms.indexOf("- [Tour France IA](");
-  expect(debut).toBeGreaterThan(-1);
+  // Ligne retirée le 13/12/2026 : la surface est vide.
+  if (debut === -1) return "";
   return llms.slice(debut, llms.indexOf("`", debut));
 }
 
@@ -640,7 +623,7 @@ describe("🔴 le Tour est une OFFRE aux entreprises, pas un événement (JSON-L
   it("la description reprend la définition : la ville des 5 demandes, la sélection, le podcast", () => {
     const description = String(service["description"]);
     expect(DESCRIPTION_DU_SERVICE).toContain(DEFINITION);
-    expect(description).toMatch(/^Le Tour France IA d’Axion-IA, d’une ville à l’autre\./);
+    expect(description).toMatch(/^Le Tour France IA d’Axion-IA.com, d’une ville à l’autre\./);
     expect(description).toMatch(
       /formation de 4 h de leur équipe, en intra-entreprise et en présentiel/,
     );
@@ -737,7 +720,6 @@ describe("🔴 une ville S'OUVRE dès 5 demandes ; 5 journées offertes par vill
     for (const [nom, s] of [
       ["texte", texte],
       ["JSON-LD", json],
-      ["llms.txt", llms],
     ] as const) {
       expect(s, nom).toMatch(/s[’']ouvre dès 5 demandes/);
       expect(s, nom).toMatch(/5 entreprises retenues par ville/);
@@ -745,8 +727,8 @@ describe("🔴 une ville S'OUVRE dès 5 demandes ; 5 journées offertes par vill
       expect(s, nom).toMatch(/en intra-entreprise et en présentiel/);
       expect(s, nom).toMatch(/tarif Tour/);
     }
-    expect(llms).toMatch(/Une journée offerte dans l'entreprise/);
-    expect(llms).toMatch(/conditions-generales/);
+    // llms.txt ne cite plus le Tour (ligne retirée le 13/12/2026).
+    expect(llms).toBe("");
   });
 
   it("la FAQ ne porte plus la question « pas encore 5 entreprises » ni celle du Tour cycliste", () => {
@@ -791,7 +773,7 @@ describe("🔴 le nom « Tour France IA » et l'adresse /tour-france-ia (correct
     expect(NON_AFFILIATION).toMatch(/^Le Tour France IA /);
     // llms.txt redit la non-affiliation en une phrase courte : la même, pour un moteur.
     const NON_AFFILIATION_LLMS = "Aucun lien avec le Tour de France cycliste.";
-    expect(sectionTourLlms()).toContain(NON_AFFILIATION_LLMS);
+    expect(sectionTourLlms()).not.toContain("Tour France IA");
     for (const [nom, s] of surfaces()) {
       const reste = s.replaceAll(NON_AFFILIATION, "").replaceAll(NON_AFFILIATION_LLMS, "");
       expect(reste, nom).not.toMatch(/Tour de France/i);
@@ -803,7 +785,7 @@ describe("🔴 le nom « Tour France IA » et l'adresse /tour-france-ia (correct
     expect(NOM_DU_TOUR).toBe("Tour France IA");
     expect(HEROS.surtitre).toBe("Le Tour France IA arrive dans votre ville");
     expect(META.titre).toMatch(/^Tour France IA dans votre ville/);
-    expect(META.imageAlt).toMatch(/^Tour France IA, organisé par Axion-IA/);
+    expect(altCarte("tour-france-ia")).toMatch(/Tour France IA/);
   });
 
   it("le repas de midi n'est dit nulle part ; le dîner du vendredi reste", () => {
@@ -861,5 +843,14 @@ describe("🔴 le nom « Tour France IA » et l'adresse /tour-france-ia (correct
     expect(sousChemin?.destination.replace(":path*", "conditions-generales")).toBe(
       "/tour-france-ia/conditions-generales",
     );
+  });
+});
+
+describe("🔴 page éteinte : redirection 301 vers la Journée IA", () => {
+  it("next.config redirige les variantes de langue de /tour-france-ia vers /fr/journee-ia (301)", () => {
+    const cfg = lire("next.config.ts");
+    expect(cfg).toContain('source: "/:locale(fr|en)/tour-france-ia/:path*"');
+    expect(cfg).toContain('source: "/:locale(fr|en)/tour-france-ia"');
+    expect(cfg).toContain('destination: "/fr/journee-ia"');
   });
 });

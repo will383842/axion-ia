@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOBIGNY_COPY: VilleCopy = {
   pitchFr:
-    "Bobigny (93), préfecture de la Seine-Saint-Denis, est le cœur administratif et judiciaire du département, avec sa préfecture, son tribunal et ses grands équipements desservis par le tramway et le métro. Autour de ce pôle tertiaire et institutionnel gravitent de nombreuses TPE et PME : services aux entreprises, BTP, commerce, santé et transport. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser les tâches administratives et fiabiliser la relation client, avec des solutions concrètes et un retour sur investissement mesurable.",
+    "Bobigny (93), préfecture de la Seine-Saint-Denis, est le cœur administratif et judiciaire du département, avec sa préfecture, son tribunal et ses grands équipements desservis par le tramway et le métro. Autour de ce pôle tertiaire et institutionnel gravitent de nombreuses TPE et PME : services aux entreprises, BTP, commerce, santé et transport. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser les tâches administratives et fiabiliser la relation client, avec des solutions concrètes et un retour sur investissement mesurable.",
   pitchEn:
-    "Bobigny (93), préfecture de la Seine-Saint-Denis, est le cœur administratif et judiciaire du département, avec sa préfecture, son tribunal et ses grands équipements desservis par le tramway et le métro. Autour de ce pôle tertiaire et institutionnel gravitent de nombreuses TPE et PME : services aux entreprises, BTP, commerce, santé et transport. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser les tâches administratives et fiabiliser la relation client, avec des solutions concrètes et un retour sur investissement mesurable.",
+    "Bobigny (93), préfecture de la Seine-Saint-Denis, est le cœur administratif et judiciaire du département, avec sa préfecture, son tribunal et ses grands équipements desservis par le tramway et le métro. Autour de ce pôle tertiaire et institutionnel gravitent de nombreuses TPE et PME : services aux entreprises, BTP, commerce, santé et transport. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser les tâches administratives et fiabiliser la relation client, avec des solutions concrètes et un retour sur investissement mesurable.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bobigny (93, Seine-Saint-Denis) et dans le nord-est francilien. Nous accompagnons en priorité les TPE de services, de commerce et du BTP, puis les PME de services aux entreprises et de santé qui gravitent autour du pôle administratif et judiciaire. Notre méthode : un audit ciblé des tâches répétitives, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bobigny (93, Seine-Saint-Denis) et dans le nord-est francilien. Nous accompagnons en priorité les TPE de services, de commerce et du BTP, puis les PME de services aux entreprises et de santé qui gravitent autour du pôle administratif et judiciaire. Notre méthode : un audit ciblé des tâches répétitives, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bobigny (93, Seine-Saint-Denis) et dans le nord-est francilien. Nous accompagnons en priorité les TPE de services, de commerce et du BTP, puis les PME de services aux entreprises et de santé qui gravitent autour du pôle administratif et judiciaire. Notre méthode : un audit ciblé des tâches répétitives, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bobigny (93, Seine-Saint-Denis) et dans le nord-est francilien. Nous accompagnons en priorité les TPE de services, de commerce et du BTP, puis les PME de services aux entreprises et de santé qui gravitent autour du pôle administratif et judiciaire. Notre méthode : un audit ciblé des tâches répétitives, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
   seoHook: "tertiaire & services publics",
   ecosystemFr:
     "Bobigny concentre les fonctions de préfecture de la Seine-Saint-Denis : administration, tribunal, services publics départementaux et grands équipements. Bien reliée par le tramway T1, le métro et l'A86, la ville s'appuie sur un tissu de PME de services aux entreprises et aux administrations, complété par un commerce de proximité, des artisans du BTP et des acteurs de la santé et du transport. Ces TPE et PME, souvent en interface avec l'administration, croulent sous les tâches documentaires et la relation client : un terrain idéal pour des automatisations IA ciblées et un gain de temps mesurable.",
@@ -53,7 +53,7 @@ export const BOBIGNY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Bobigny des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations documentaires. On travaille pour l'écosystème réel de la préfecture de Seine-Saint-Denis — cabinets d'avocats et experts gravitant autour du Tribunal judiciaire de Bobigny, acteurs de santé liés à l'Hôpital Avicenne et au campus Sorbonne Paris Nord, TPE de commerce, transport et BTP, structures issues de la ZAC Écocité Canal de l'Ourcq. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bobigny, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Bobigny des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations documentaires. On travaille pour l'écosystème réel de la préfecture de Seine-Saint-Denis — cabinets d'avocats et experts gravitant autour du Tribunal judiciaire de Bobigny, acteurs de santé liés à l'Hôpital Avicenne et au campus Sorbonne Paris Nord, TPE de commerce, transport et BTP, structures issues de la ZAC Écocité Canal de l'Ourcq. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Bobigny, itérations à distance.",
         whyHere: [
           "Écosystème judiciaire et administratif : sites et portails métier pour cabinets d'avocats, huissiers, experts et associations d'aide aux justiciables gravitant autour du Tribunal judiciaire de Bobigny et de l'Hôtel du Département.",
           "Santé et formation : applications conformes RGPD pour les acteurs liés à l'Hôpital Avicenne (AP-HP) et au campus Sorbonne Paris Nord — UFR SMBH et IUT de Bobigny au Bâtiment de l'Illustration.",
@@ -110,7 +110,7 @@ export const BOBIGNY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe Axion-IA dédiée en mode produit pour les grands employeurs publics et institutionnels du territoire.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe Axion-IA.com dédiée en mode produit pour les grands employeurs publics et institutionnels du territoire.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const BOBIGNY_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la Seine-Saint-Denis ou repris en interne.",
       },
       en: {
-        hero: "In Bobigny, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and document automation. We serve the real ecosystem of the Seine-Saint-Denis préfecture — law firms and experts around the Tribunal judiciaire de Bobigny, health players linked to Hôpital Avicenne and the Sorbonne Paris Nord campus, small retail, transport and construction businesses, companies emerging from the ZAC Écocité Canal de l'Ourcq. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Bobigny kick-off, remote iterations.",
+        hero: "In Bobigny, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and document automation. We serve the real ecosystem of the Seine-Saint-Denis préfecture — law firms and experts around the Tribunal judiciaire de Bobigny, health players linked to Hôpital Avicenne and the Sorbonne Paris Nord campus, small retail, transport and construction businesses, companies emerging from the ZAC Écocité Canal de l'Ourcq. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Bobigny kick-off, remote iterations.",
         whyHere: [
           "Judicial and administrative ecosystem: bespoke sites and business portals for law firms, bailiffs, experts and legal-aid associations around the Tribunal judiciaire de Bobigny and the Hôtel du Département.",
           "Health and education: GDPR-compliant applications for players linked to Hôpital Avicenne (AP-HP) and the Sorbonne Paris Nord campus — UFR SMBH and IUT de Bobigny in the Bâtiment de l'Illustration.",
@@ -196,7 +196,7 @@ export const BOBIGNY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team for the territory's large public and institutional employers.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team for the territory's large public and institutional employers.",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const BOBIGNY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bobigny et en Seine-Saint-Denis ?",
+      q: "Axion-IA.com intervient-il à Bobigny et en Seine-Saint-Denis ?",
       a: "Oui. Nous couvrons Bobigny et le nord-est francilien (Drancy, Noisy-le-Sec, Pantin, Bondy). Nous intervenons partout en France, sur place ou à distance.",
     },
     {

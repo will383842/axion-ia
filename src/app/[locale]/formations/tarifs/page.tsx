@@ -4,7 +4,7 @@
  * R5a (audit d'harmonie 08/11/2026, A04 / décision n°8 de Williams) : la page reste en ligne
  * (référencement) mais n'affiche AUCUN prix de formation — « sur devis », par groupe de 2 à 15
  * stagiaires, affichée par CATÉGORIE (offres générales / par métier / par secteur d'activité).
- * Le chiffrage se fait au rendez-vous gratuit de 45 minutes. Les montants restent dans la
+ * Le chiffrage se fait au premier échange gratuit, en visio ou par téléphone. Les montants restent dans la
  * matrice de pricing.ts (devis, réservation) : la page n'en lit plus aucun. Contenu 100 % FR.
  *
  * 2026-10-16 (L16, NC7) : « prix fixe, sans surprise » remplacé par les
@@ -55,7 +55,7 @@ export async function generateMetadata({
     locale,
     path: "/formations/tarifs",
     title: "Tarifs des formations IA en entreprise",
-    description: `Formations IA intra-entreprise, sur devis, pour un groupe de ${EFFECTIF_PLAGE_FR} : jamais par personne. Offres générales, par métier, par secteur. Devis après un rendez-vous gratuit de 45 minutes.${qualiopiSuffix}`,
+    description: `Formations IA en entreprise sur devis, ${EFFECTIF_PLAGE_FR}. Devis après un échange gratuit.${qualiopiSuffix}`,
   });
 }
 
@@ -97,7 +97,7 @@ export default async function TarifsPage({ params }: { params: Promise<{ locale:
               Nos formations sont chiffrées <strong className="text-fg">sur devis</strong>, pour{" "}
               <strong className="text-fg">tout un groupe</strong> ({EFFECTIF_PLAGE_FR} — jamais par
               personne), en intra-entreprise dans vos locaux ou à distance. Le devis vient après un
-              rendez-vous gratuit de 45 minutes.
+              premier échange gratuit, en visio ou par téléphone.
             </p>
             {/* Réassurance Qualiopi (Phase B) — rend null hors Phase B. */}
             <QualiopiBadge variant="inline" className="mt-6" />
@@ -200,7 +200,7 @@ export default async function TarifsPage({ params }: { params: Promise<{ locale:
               Pas sûr que ce soit la bonne formation ?
             </p>
             <p className="text-fg-soft mt-2 text-[15px]">
-              Prenez rendez-vous, gratuitement et sans engagement : 45 minutes pour faire le point
+              Prenez rendez-vous, gratuitement et sans engagement : un échange pour faire le point
               sur vos besoins et vous orienter vers le format le plus adapté à votre équipe.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
@@ -319,7 +319,7 @@ export default async function TarifsPage({ params }: { params: Promise<{ locale:
       <CtaBlock
         eyebrow="Une question ?"
         title="On vous oriente vers le bon format"
-        description="Un rendez-vous gratuit de 45 minutes suffit : besoins, équipe, format le plus adapté — sans engagement."
+        description="Un premier échange gratuit, en visio ou par téléphone, suffit : besoins, équipe, format le plus adapté — sans engagement."
         cta={
           <Cta
             href="/appel"

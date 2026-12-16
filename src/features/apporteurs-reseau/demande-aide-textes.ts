@@ -7,7 +7,7 @@ export const SUJETS_AIDE = [
   { cle: "contrat", libelle: "Mon contrat" },
   { cle: "entreprise", libelle: "Une entreprise présentée" },
   { cle: "commissions", libelle: "Mes commissions" },
-  { cle: "page", libelle: "Ma page sur le site" },
+  { cle: "page", libelle: "Ma page web" },
   { cle: "autre", libelle: "Autre" },
 ] as const;
 

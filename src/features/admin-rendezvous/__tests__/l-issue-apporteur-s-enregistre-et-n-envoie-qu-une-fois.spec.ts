@@ -29,7 +29,21 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: { findUnique: vi.fn(async () => db.evenement) },
     // Le dossier d'apporteur de la personne (aucun par défaut) — lu AVANT l'ouverture.
-    apporteurReseau: { findUnique: vi.fn(async () => dossierExistant.valeur) },
+    apporteurReseau: {
+      findUnique: vi.fn(async () => dossierExistant.valeur),
+      findMany: vi.fn(async (arg?: { where?: { OR?: Array<Record<string, unknown>> } }) => {
+        if (!dossierExistant.valeur) return [];
+        // Dossier relié à la seule candidature (empreinte différente) : rendu seulement si la
+        // requête le cherche par `submissionId`.
+        if (dossierExistant.parCandidatureSeule) {
+          const ou = arg?.where?.OR ?? [];
+          return ou.some((c) => c["submissionId"] === db.fiche?.["id"])
+            ? [dossierExistant.valeur]
+            : [];
+        }
+        return [dossierExistant.valeur];
+      }),
+    },
     submission: {
       findUnique: vi.fn(async () => db.fiche),
       findMany: vi.fn(async () => (db.fiche ? [{ id: db.fiche["id"] }, { id: "sub_autre" }] : [])),
@@ -51,6 +65,8 @@ vi.mock("@/lib/prisma", () => ({
 // `dossierOuvertALaLecture` : un dossier ouvert existe déjà quand on le LIT (`creer: false`) ;
 // « Non retenu » le refuse (changement d'avis, 2026-12-07) — ses scénarios le mettent à `false`.
 const dossierOuvertALaLecture = vi.hoisted(() => ({ valeur: true }));
+// Adresse portée par le DOSSIER quand elle diffère de celle de la candidature (e-mail changé).
+const adresseDuDossier = vi.hoisted(() => ({ valeur: null as string | null }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   ouvrirDossierDepuisCandidature: vi.fn(async (_id: string, o?: { creer?: boolean }) =>
     o?.creer === false && !dossierOuvertALaLecture.valeur
@@ -59,7 +75,7 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
           ok: true,
           apporteurId: "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
           versionLien: 1,
-          email: "camille@exemple.fr",
+          email: adresseDuDossier.valeur ?? "camille@exemple.fr",
           prenom: "Camille",
           statut: "dossier_en_cours",
         },
@@ -68,6 +84,7 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 vi.mock("@/features/apporteurs-reseau/verification", () => ({ envoyerLien: vi.fn() }));
 const dossierExistant = vi.hoisted(() => ({
   valeur: null as null | { id: string; statut: string },
+  parCandidatureSeule: false,
 }));
 vi.mock("@/lib/security/email-hash", () => ({
   hashEmailForLookup: (v: string) => (v ? `h:${v}` : null),
@@ -457,6 +474,44 @@ describe("🔴 « Retenu » refusé AVANT l'ouverture du dossier (2026-10-07)", 
       expect(enqueueEmail).not.toHaveBeenCalled();
     } finally {
       dossierExistant.valeur = null;
+    }
+  });
+
+  it("🔴 contrat RÉSILIÉ relié à la seule candidature (e-mail changé) : « Retenu » refusé", async () => {
+    dossierExistant.valeur = { id: "app-1", statut: "resilie" };
+    dossierExistant.parCandidatureSeule = true;
+    (await ouvrir()).mockClear();
+    try {
+      const r = await enregistrerIssueApporteurAction(
+        INITIAL,
+        fd({ issue: "retenu", confirmer: "oui", noteSur20: "17", justification: "Réseau solide." }),
+      );
+      expect(r).toMatchObject({ etat: "erreur" });
+      expect((r as { message: string }).message).toMatch(/résilié/);
+      expect(enqueueEmail).not.toHaveBeenCalled();
+    } finally {
+      dossierExistant.valeur = null;
+      dossierExistant.parCandidatureSeule = false;
+    }
+  });
+
+  it("🔴 fiche à l'adresse changée : la Bienvenue part vers l'adresse du DOSSIER", async () => {
+    adresseDuDossier.valeur = "nouvelle@exemple.fr";
+    try {
+      const r = await enregistrerIssueApporteurAction(
+        INITIAL,
+        fd({ issue: "retenu", confirmer: "oui", noteSur20: "17", justification: "Réseau solide." }),
+      );
+      expect(r).toMatchObject({ etat: "ok" });
+      expect(enqueueEmail).toHaveBeenCalledWith(
+        "apporteur-issue-retenu",
+        "nouvelle@exemple.fr",
+        "fr",
+        expect.anything(),
+        expect.anything(),
+      );
+    } finally {
+      adresseDuDossier.valeur = null;
     }
   });
 

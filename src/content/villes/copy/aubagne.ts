@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBAGNE_COPY: VilleCopy = {
   pitchFr:
-    "Aubagne (13), patrie de Marcel Pagnol et capitale du santon d'argile, prolonge sa tradition céramique et tuilière par un tissu dense de TPE et PME : artisanat d'art, agroalimentaire, commerce de proximité et logistique de l'est marseillais. La ville accueille aussi le commandement de la Légion étrangère. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Aubagne (13), patrie de Marcel Pagnol et capitale du santon d'argile, prolonge sa tradition céramique et tuilière par un tissu dense de TPE et PME : artisanat d'art, agroalimentaire, commerce de proximité et logistique de l'est marseillais. La ville accueille aussi le commandement de la Légion étrangère. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Aubagne (13), patrie de Marcel Pagnol et capitale du santon d'argile, prolonge sa tradition céramique et tuilière par un tissu dense de TPE et PME : artisanat d'art, agroalimentaire, commerce de proximité et logistique de l'est marseillais. La ville accueille aussi le commandement de la Légion étrangère. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Aubagne (13), patrie de Marcel Pagnol et capitale du santon d'argile, prolonge sa tradition céramique et tuilière par un tissu dense de TPE et PME : artisanat d'art, agroalimentaire, commerce de proximité et logistique de l'est marseillais. La ville accueille aussi le commandement de la Légion étrangère. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubagne (13) auprès des TPE et PME : santonniers et céramistes, agroalimentaire, commerces de proximité, artisans BTP et logistique de l'est marseillais. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubagne (13) auprès des TPE et PME : santonniers et céramistes, agroalimentaire, commerces de proximité, artisans BTP et logistique de l'est marseillais. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubagne (13) auprès des TPE et PME : santonniers et céramistes, agroalimentaire, commerces de proximité, artisans BTP et logistique de l'est marseillais. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubagne (13) auprès des TPE et PME : santonniers et céramistes, agroalimentaire, commerces de proximité, artisans BTP et logistique de l'est marseillais. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "santons, céramique & agroalimentaire",
   ecosystemFr:
     "Aubagne, dans la vallée de l'Huveaune entre Marseille et la Sainte-Baume, conjugue artisanat d'art (santons, céramique, tuilerie historique), agroalimentaire, commerce de détail et activités logistiques de l'est marseillais. Les zones d'activité Napollon et des Paluds concentrent des TPE et PME industrielles et de services. La présence du commandement de la Légion étrangère et un tourisme culturel autour de Marcel Pagnol nourrissent un écosystème local diversifié, propice à une IA appliquée aux métiers réels.",
@@ -53,7 +53,7 @@ export const AUBAGNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Aubagne (13) conjugue un ancrage industriel high-tech — Sartorius Stedim, équipementier biopharmaceutique dont le nouveau campus technologique et industriel a été inauguré en juin 2025 sur la ZI des Paluds — et un tissu dense de TPE/PME de la vallée de l'Huveaune : artisanat d'art du santon d'argile (Santons Escoffier), céramique et tuilerie, agroalimentaire, logistique et commerce des Paluds (117 ha, plus de 1 000 entreprises) et du parc de Napollon, au pied du Garlaban. Axion-IA conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces acteurs aubagnais, du santonnier qui veut une e-boutique à l'industriel biopharma qui veut un portail métier — UX/UI, mobile, e-commerce multi-CMS et IA, hébergement UE/RGPD, sans dépendance technique.",
+        hero: "Aubagne (13) conjugue un ancrage industriel high-tech — Sartorius Stedim, équipementier biopharmaceutique dont le nouveau campus technologique et industriel a été inauguré en juin 2025 sur la ZI des Paluds — et un tissu dense de TPE/PME de la vallée de l'Huveaune : artisanat d'art du santon d'argile (Santons Escoffier), céramique et tuilerie, agroalimentaire, logistique et commerce des Paluds (117 ha, plus de 1 000 entreprises) et du parc de Napollon, au pied du Garlaban. Axion-IA.com conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces acteurs aubagnais, du santonnier qui veut une e-boutique à l'industriel biopharma qui veut un portail métier — UX/UI, mobile, e-commerce multi-CMS et IA, hébergement UE/RGPD, sans dépendance technique.",
         whyHere: [
           "Aubagne accueille des industriels exigeants comme Sartorius Stedim (bioprocédés biopharmaceutiques, campus 200 M€ inauguré en 2025 aux Paluds) et a longtemps hébergé le site sonars de Thales DMS : pour ces filières et leurs sous-traitants, nous construisons des portails documentaires, configurateurs et plateformes SaaS métier avec recherche sémantique sur données techniques.",
           "Capitale du santon d'argile et de la céramique provençale (Santons Escoffier et les ateliers de la vallée de l'Huveaune), Aubagne a besoin d'e-boutiques saisonnières robustes : catalogue santons, crèches sur mesure, expéditions de fin d'année — nous livrons des sites e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) avec recherche et recommandations IA.",
@@ -84,7 +84,7 @@ export const AUBAGNE_COPY: VilleCopy = {
           {
             step: "Mise en ligne & transfert",
             detail:
-              "Recette dans vos locaux aubagnais, formation de votre équipe à l'administration du site et de l'IA, documentation remise. Vous gardez les accès, le code et les comptes : aucun verrou éditeur, aucune dépendance contractuelle imposée à Axion-IA.",
+              "Recette dans vos locaux aubagnais, formation de votre équipe à l'administration du site et de l'IA, documentation remise. Vous gardez les accès, le code et les comptes : aucun verrou éditeur, aucune dépendance contractuelle imposée à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -136,10 +136,10 @@ export const AUBAGNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, tarifs sur grille claire. Hébergement en Union européenne, conformité RGPD, DPO sur demande. Nous prenons en charge l'UX/UI, le mobile, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA intégrée. À la livraison à Aubagne — atelier de santonnier, site des Paluds ou boutique du centre — vos équipes sont formées et vous gardez la pleine propriété du code, des accès et des comptes : aucun verrou éditeur, aucune dépendance contractuelle imposée à Axion-IA.",
+          "Devis remis à partir de 24 à 48 h selon la complexité, tarifs sur grille claire. Hébergement en Union européenne, conformité RGPD, DPO sur demande. Nous prenons en charge l'UX/UI, le mobile, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) et l'IA intégrée. À la livraison à Aubagne — atelier de santonnier, site des Paluds ou boutique du centre — vos équipes sont formées et vous gardez la pleine propriété du code, des accès et des comptes : aucun verrou éditeur, aucune dépendance contractuelle imposée à Axion-IA.com.",
       },
       en: {
-        hero: "Aubagne (13) combines a high-tech industrial anchor — Sartorius Stedim, the biopharmaceutical equipment maker whose new technology and industrial campus opened in June 2025 on the Les Paluds industrial estate — with a dense fabric of micro-businesses and SMEs in the Huveaune valley: clay santon craft (Santons Escoffier), ceramics and tile-making, food processing, logistics and retail across Les Paluds (117 ha, over 1,000 firms) and the Napollon park at the foot of the Garlaban. Axion-IA designs AI-augmented websites and SaaS platforms for these Aubagne players, from the santon maker who needs an online store to the biopharma manufacturer who needs a business portal — UX/UI, mobile, multi-CMS e-commerce and AI, EU/GDPR hosting, no tech lock-in.",
+        hero: "Aubagne (13) combines a high-tech industrial anchor — Sartorius Stedim, the biopharmaceutical equipment maker whose new technology and industrial campus opened in June 2025 on the Les Paluds industrial estate — with a dense fabric of micro-businesses and SMEs in the Huveaune valley: clay santon craft (Santons Escoffier), ceramics and tile-making, food processing, logistics and retail across Les Paluds (117 ha, over 1,000 firms) and the Napollon park at the foot of the Garlaban. Axion-IA.com designs AI-augmented websites and SaaS platforms for these Aubagne players, from the santon maker who needs an online store to the biopharma manufacturer who needs a business portal — UX/UI, mobile, multi-CMS e-commerce and AI, EU/GDPR hosting, no tech lock-in.",
         whyHere: [
           "Aubagne hosts demanding manufacturers such as Sartorius Stedim (biopharmaceutical bioprocessing, a €200M campus opened in 2025 at Les Paluds) and long housed the Thales DMS sonar site: for these sectors and their subcontractors we build documentation portals, configurators and business SaaS platforms with semantic search over technical data.",
           "Capital of the clay santon and Provençal ceramics (Santons Escoffier and the Huveaune valley workshops), Aubagne needs robust seasonal online stores: santon catalogues, bespoke nativity scenes, year-end shipping — we deliver multi-CMS e-commerce sites (Shopify, WooCommerce, PrestaShop) with AI search and recommendations.",
@@ -170,7 +170,7 @@ export const AUBAGNE_COPY: VilleCopy = {
           {
             step: "Go-live & handover",
             detail:
-              "Acceptance at your Aubagne premises, training of your team on site and AI administration, documentation handed over. You keep the access, the code and the accounts: no vendor lock-in, no contractual dependency on Axion-IA.",
+              "Acceptance at your Aubagne premises, training of your team on site and AI administration, documentation handed over. You keep the access, the code and the accounts: no vendor lock-in, no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -222,15 +222,15 @@ export const AUBAGNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 h depending on complexity, with clear pricing. EU hosting, GDPR compliance, DPO on request. We cover UX/UI, mobile, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and integrated AI. On delivery in Aubagne — a santon workshop, a Les Paluds site or an old-town shop — your teams are trained and you retain full ownership of the code, access and accounts: no vendor lock-in, no contractual dependency on Axion-IA.",
+          "Quote delivered from 24 to 48 h depending on complexity, with clear pricing. EU hosting, GDPR compliance, DPO on request. We cover UX/UI, mobile, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop) and integrated AI. On delivery in Aubagne — a santon workshop, a Les Paluds site or an old-town shop — your teams are trained and you retain full ownership of the code, access and accounts: no vendor lock-in, no contractual dependency on Axion-IA.com.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aubagne ?",
-      a: "Oui, Axion-IA intervient à Aubagne et dans l'est marseillais (Gémenos, La Penne-sur-Huveaune, Cassis, La Ciotat). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
+      q: "Axion-IA.com intervient-il à Aubagne ?",
+      a: "Oui, Axion-IA.com intervient à Aubagne et dans l'est marseillais (Gémenos, La Penne-sur-Huveaune, Cassis, La Ciotat). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Aubagne ?",
@@ -245,7 +245,7 @@ export const AUBAGNE_COPY: VilleCopy = {
       a: "Pour les TPE et PME agroalimentaires de la vallée de l'Huveaune : traçabilité, prévision de la demande, automatisation administrative et qualité, avec audit puis implémentation progressive.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
       a: "Non. Nous priorisons les TPE puis les PME d'Aubagne ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {

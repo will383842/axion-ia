@@ -153,7 +153,7 @@ export const FAMILIES: ReadonlyArray<FamilyDef> = [
     pathEn: "/interventions/individual",
     hasDurations: false,
     // Sprint 14.10.7 fix charte couleur (Will 2026-05-11) : terracotta
-    // (orange brûlé Axion-IA) — pas de bleu ni de vert. Distinction inter-famille
+    // (orange brûlé Axion-IA.com) — pas de bleu ni de vert. Distinction inter-famille
     // se fait par la mise en page et le contenu, pas la couleur.
     accent: "terracotta",
   },

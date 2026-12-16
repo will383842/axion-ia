@@ -80,6 +80,7 @@ function aplatir(x: unknown): unknown {
     for (const [k, v] of x.entries()) (o[k] ??= []).push(String(v));
     return { $formData: o };
   }
+  if (Buffer.isBuffer(x)) return { $base64: x.toString("base64") };
   if (Array.isArray(x)) return x.map(aplatir);
   if (x !== null && typeof x === "object") {
     return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, aplatir(v)]));

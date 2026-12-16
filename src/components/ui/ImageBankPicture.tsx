@@ -1,6 +1,6 @@
 // use-client: état hover/intersection + gestion événements LQIP → nécessite le DOM
 'use client';
-// Composant image pour la banque d'images Axion-IA.
+// Composant image pour la banque d'images Axion-IA.com.
 //
 // Rendu d'une image banque via <picture> srcset WebP + AVIF multi-variants,
 // LQIP background-image, JSON-LD ImageObject, et attributs AEO speakable.
@@ -8,7 +8,7 @@
 // Usage :
 //   <ImageBankPicture
 //     slug="axion-ia-audit-ia-paris-banniere"
-//     alt="Audit IA à Paris — Axion-IA"
+//     alt="Audit IA à Paris — Axion-IA.com"
 //     caption="Cabinet IA expert Paris"
 //     priority={true}
 //     width={1200}

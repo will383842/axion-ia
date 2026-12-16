@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SERIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Sérignan (34), commune du littoral héraultais entre Béziers et Valras-Plage, connue pour le MRAC (musée régional d'art contemporain) et son vignoble AOC. Plage naturelle, tourisme estival, viticulture. Tissu TPE commerçants, PME viticoles, artisans, hôtellerie-restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Sérignan (34), commune du littoral héraultais entre Béziers et Valras-Plage, connue pour le MRAC (musée régional d'art contemporain) et son vignoble AOC. Plage naturelle, tourisme estival, viticulture. Tissu TPE commerçants, PME viticoles, artisans, hôtellerie-restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Sérignan (34), commune du littoral héraultais entre Béziers et Valras-Plage, connue pour le MRAC (musée régional d'art contemporain) et son vignoble AOC. Plage naturelle, tourisme estival, viticulture. Tissu TPE commerçants, PME viticoles, artisans, hôtellerie-restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Sérignan (34), commune du littoral héraultais entre Béziers et Valras-Plage, connue pour le MRAC (musée régional d'art contemporain) et son vignoble AOC. Plage naturelle, tourisme estival, viticulture. Tissu TPE commerçants, PME viticoles, artisans, hôtellerie-restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sérignan (34). Nous accompagnons TPE commerçants, PME viticoles, artisans, acteurs du tourisme littoral et hôtellerie-restauration du bassin biterrois. Conformité RGPD et code custom, pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sérignan (34). Nous accompagnons TPE commerçants, PME viticoles, artisans, acteurs du tourisme littoral et hôtellerie-restauration du bassin biterrois. Conformité RGPD et code custom, pas de no-code.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sérignan (34). Nous accompagnons TPE commerçants, PME viticoles, artisans, acteurs du tourisme littoral et hôtellerie-restauration du bassin biterrois. Conformité RGPD et code custom, pas de no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sérignan (34). Nous accompagnons TPE commerçants, PME viticoles, artisans, acteurs du tourisme littoral et hôtellerie-restauration du bassin biterrois. Conformité RGPD et code custom, pas de no-code.",
   ecosystemFr:
     "Sérignan est une commune du littoral héraultais entre Béziers et la mer (Sérignan-Plage). Elle abrite le MRAC (musée régional d'art contemporain, collection Daniel Buren). Vignoble AOC Languedoc, tourisme estival, campings, plage naturiste. Tissu TPE commerçants, PME viticoles, artisans, hôtellerie-restauration saisonnière.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SERIGNAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sérignan ?",
-      a: "Oui, Axion-IA intervient à Sérignan et sur tout le littoral biterrois (Valras-Plage, Sauvian, Villeneuve-lès-Béziers). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sérignan ?",
+      a: "Oui, Axion-IA.com intervient à Sérignan et sur tout le littoral biterrois (Valras-Plage, Sauvian, Villeneuve-lès-Béziers). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Proposez-vous des audits IA pour les domaines viticoles ?",

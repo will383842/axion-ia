@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BELLEVIGNE_EN_LAYON_COPY: VilleCopy = {
   pitchFr:
-    "Bellevigne-en-Layon (49), commune nouvelle du Maine-et-Loire au cœur du vignoble du Layon (AOC Coteaux-du-Layon, Quarts-de-Chaume), rassemble un tissu de TPE viticoles, PME agroalimentaires, artisans, commerces ruraux et prestataires œnotouristiques. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Bellevigne-en-Layon (49), commune nouvelle du Maine-et-Loire au cœur du vignoble du Layon (AOC Coteaux-du-Layon, Quarts-de-Chaume), rassemble un tissu de TPE viticoles, PME agroalimentaires, artisans, commerces ruraux et prestataires œnotouristiques. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Bellevigne-en-Layon (49), commune nouvelle du Maine-et-Loire au cœur du vignoble du Layon (AOC Coteaux-du-Layon, Quarts-de-Chaume), rassemble un tissu de TPE viticoles, PME agroalimentaires, artisans, commerces ruraux et prestataires œnotouristiques. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Bellevigne-en-Layon (49), commune nouvelle du Maine-et-Loire au cœur du vignoble du Layon (AOC Coteaux-du-Layon, Quarts-de-Chaume), rassemble un tissu de TPE viticoles, PME agroalimentaires, artisans, commerces ruraux et prestataires œnotouristiques. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bellevigne-en-Layon (49). Nous accompagnons tous types d'activités : TPE viticoles (Coteaux-du-Layon, Quarts-de-Chaume), PME agroalimentaires, artisans, commerçants de proximité, professions libérales, hébergeurs œnotouristiques et services aux entreprises du sud-ouest angevin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bellevigne-en-Layon (49). Nous accompagnons tous types d'activités : TPE viticoles (Coteaux-du-Layon, Quarts-de-Chaume), PME agroalimentaires, artisans, commerçants de proximité, professions libérales, hébergeurs œnotouristiques et services aux entreprises du sud-ouest angevin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bellevigne-en-Layon (49). Nous accompagnons tous types d'activités : TPE viticoles (Coteaux-du-Layon, Quarts-de-Chaume), PME agroalimentaires, artisans, commerçants de proximité, professions libérales, hébergeurs œnotouristiques et services aux entreprises du sud-ouest angevin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bellevigne-en-Layon (49). Nous accompagnons tous types d'activités : TPE viticoles (Coteaux-du-Layon, Quarts-de-Chaume), PME agroalimentaires, artisans, commerçants de proximité, professions libérales, hébergeurs œnotouristiques et services aux entreprises du sud-ouest angevin.",
   seoHook: "agglomération cru",
   ecosystemFr:
     "Bellevigne-en-Layon est une commune nouvelle née de la fusion de Thouarcé, Faye-d'Anjou, Rablay-sur-Layon et Champ-sur-Layon, au cœur du vignoble du Layon (AOC Coteaux-du-Layon, Quarts-de-Chaume Grand Cru). Économie rurale : viticulture, œnotourisme, agroalimentaire, artisanat, commerces de bourg.",
@@ -48,8 +48,8 @@ export const BELLEVIGNE_EN_LAYON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bellevigne-en-Layon et dans le vignoble du Layon ?",
-      a: "Oui, Axion-IA intervient à Bellevigne-en-Layon et dans tout le vignoble du Layon (Thouarcé, Faye-d'Anjou, Rablay-sur-Layon, Champ-sur-Layon, Beaulieu-sur-Layon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bellevigne-en-Layon et dans le vignoble du Layon ?",
+      a: "Oui, Axion-IA.com intervient à Bellevigne-en-Layon et dans tout le vignoble du Layon (Thouarcé, Faye-d'Anjou, Rablay-sur-Layon, Champ-sur-Layon, Beaulieu-sur-Layon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitations viticoles du Layon ?",
@@ -64,8 +64,8 @@ export const BELLEVIGNE_EN_LAYON_COPY: VilleCopy = {
       a: "Oui, nos interventions sur site ou en visio forment vos équipes aux outils IA adaptés à votre métier : viticulture, agroalimentaire, commerce, tourisme. Sessions individuelles ou collectives, dès une demi-journée.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD à Bellevigne-en-Layon ?",
-      a: "Axion-IA intègre la conformité RGPD dans toutes ses missions à Bellevigne-en-Layon : audit des données, recommandations de mise en conformité, protocoles stricts de gestion et hébergement souverain.",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Bellevigne-en-Layon ?",
+      a: "Axion-IA.com intègre la conformité RGPD dans toutes ses missions à Bellevigne-en-Layon : audit des données, recommandations de mise en conformité, protocoles stricts de gestion et hébergement souverain.",
     },
   ],
 };

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLEPINTE_COPY: VilleCopy = {
   pitchFr:
-    "Villepinte, 41 470 habitants (2023), commune de Seine-Saint-Denis située à 18 km au nord-est de Paris, fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol. La ville héberge le Parc des Expositions Paris-Nord Villepinte (246 000 m² ouvert en 1982) et le Parc d'activités Paris-Nord 2, hub logistique majeur d'Île-de-France à proximité immédiate de l'aéroport Paris-Charles de Gaulle. Axion-IA, cabinet IA en code custom, accompagne les TPE et PME locales — logistique, commerce de gros, événementiel, services aux entreprises — avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Villepinte, 41 470 habitants (2023), commune de Seine-Saint-Denis située à 18 km au nord-est de Paris, fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol. La ville héberge le Parc des Expositions Paris-Nord Villepinte (246 000 m² ouvert en 1982) et le Parc d'activités Paris-Nord 2, hub logistique majeur d'Île-de-France à proximité immédiate de l'aéroport Paris-Charles de Gaulle. Axion-IA.com, cabinet IA en code custom, accompagne les TPE et PME locales — logistique, commerce de gros, événementiel, services aux entreprises — avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   pitchEn:
-    "Villepinte, 41 470 habitants (2023), commune de Seine-Saint-Denis située à 18 km au nord-est de Paris, fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol. La ville héberge le Parc des Expositions Paris-Nord Villepinte (246 000 m² ouvert en 1982) et le Parc d'activités Paris-Nord 2, hub logistique majeur d'Île-de-France à proximité immédiate de l'aéroport Paris-Charles de Gaulle. Axion-IA, cabinet IA en code custom, accompagne les TPE et PME locales — logistique, commerce de gros, événementiel, services aux entreprises — avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Villepinte, 41 470 habitants (2023), commune de Seine-Saint-Denis située à 18 km au nord-est de Paris, fait partie de la Métropole du Grand Paris et de l'EPT Paris Terres d'Envol. La ville héberge le Parc des Expositions Paris-Nord Villepinte (246 000 m² ouvert en 1982) et le Parc d'activités Paris-Nord 2, hub logistique majeur d'Île-de-France à proximité immédiate de l'aéroport Paris-Charles de Gaulle. Axion-IA.com, cabinet IA en code custom, accompagne les TPE et PME locales — logistique, commerce de gros, événementiel, services aux entreprises — avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   directAnswerFr:
-    "Axion-IA intervient à Villepinte (Seine-Saint-Denis, 93420) auprès des TPE, PME puis ETI implantées dans le Parc d'activités Paris-Nord 2, autour du Parc des Expositions Paris-Nord Villepinte et le long de la RER B. Notre cabinet français développe en code custom (TypeScript, Python) des automatisations IA pour transporteurs, prestataires événementiels, commerçants de gros, sous-traitants aéroportuaires et services aux entreprises. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}.",
+    "Axion-IA.com intervient à Villepinte (Seine-Saint-Denis, 93420) auprès des TPE, PME puis ETI implantées dans le Parc d'activités Paris-Nord 2, autour du Parc des Expositions Paris-Nord Villepinte et le long de la RER B. Notre cabinet français développe en code custom (TypeScript, Python) des automatisations IA pour transporteurs, prestataires événementiels, commerçants de gros, sous-traitants aéroportuaires et services aux entreprises. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA intervient à Villepinte (Seine-Saint-Denis, 93420) auprès des TPE, PME puis ETI implantées dans le Parc d'activités Paris-Nord 2, autour du Parc des Expositions Paris-Nord Villepinte et le long de la RER B. Notre cabinet français développe en code custom (TypeScript, Python) des automatisations IA pour transporteurs, prestataires événementiels, commerçants de gros, sous-traitants aéroportuaires et services aux entreprises. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}.",
+    "Axion-IA.com intervient à Villepinte (Seine-Saint-Denis, 93420) auprès des TPE, PME puis ETI implantées dans le Parc d'activités Paris-Nord 2, autour du Parc des Expositions Paris-Nord Villepinte et le long de la RER B. Notre cabinet français développe en code custom (TypeScript, Python) des automatisations IA pour transporteurs, prestataires événementiels, commerçants de gros, sous-traitants aéroportuaires et services aux entreprises. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}.",
   seoHook: "logistique Paris-Nord 2 & événementiel Parc Expositions",
   ecosystemFr:
     "Villepinte est l'un des principaux pôles économiques du nord-est francilien. Le Parc des Expositions Paris-Nord Villepinte (246 000 m², 1982) et le Parc d'activités Paris-Nord 2 concentrent logistique aéroportuaire, commerce de gros, prestataires événementiels et services aux entreprises. La proximité de Paris-Charles de Gaulle structure le tissu de TPE/PME — sous-traitants aéroportuaires, transitaires, transporteurs routiers, hôteliers d'affaires. Le territoire de 10,37 km² mêle zones d'activités, forêts/parcs et zones résidentielles. EPT Paris Terres d'Envol fédère huit communes.",
@@ -51,7 +51,7 @@ export const VILLEPINTE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Villepinte (Seine-Saint-Denis, 93420), Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique sans équivalent : le Parc des Expositions Paris-Nord Villepinte (≈246 000 m², plus grand parc d'exposition de France, géré par Viparis), qui accueille Maison & Objet, Première Vision, Intermat ou Milipol, et le parc d'affaires Paris-Nord 2 (≈550 entreprises, ≈22 000 emplois). Pour les prestataires événementiels, les messagers et logisticiens proches de Roissy-CDG et les grossistes B2B du nord-est francilien, nous développons en code custom (TypeScript, Python) : sites vitrines, e-commerce multi-CMS, portails métier et fonctionnalités IA (chatbot RAG, recherche sémantique, génération de devis). UX/UI, mobile et hébergement UE/RGPD compris.",
+        hero: "À Villepinte (Seine-Saint-Denis, 93420), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu économique sans équivalent : le Parc des Expositions Paris-Nord Villepinte (≈246 000 m², plus grand parc d'exposition de France, géré par Viparis), qui accueille Maison & Objet, Première Vision, Intermat ou Milipol, et le parc d'affaires Paris-Nord 2 (≈550 entreprises, ≈22 000 emplois). Pour les prestataires événementiels, les messagers et logisticiens proches de Roissy-CDG et les grossistes B2B du nord-est francilien, nous développons en code custom (TypeScript, Python) : sites vitrines, e-commerce multi-CMS, portails métier et fonctionnalités IA (chatbot RAG, recherche sémantique, génération de devis). UX/UI, mobile et hébergement UE/RGPD compris.",
         whyHere: [
           "Le Parc des Expositions Paris-Nord Villepinte (≈246 000 m², 8-9 halls, Viparis) impose aux prestataires événementiels une saisonnalité intense autour de Maison & Objet, Première Vision ou SIAL : nous bâtissons des plateformes de réservation, devis et gestion exposants capables d'absorber ces pics, avec IA de qualification des demandes.",
           "Paris-Nord 2 (≈550 entreprises : Safran Aerosystem, Amada, LG Electronics, Française des Jeux, Office Depot, RAJA) concentre commerce de gros et services B2B : nous livrons des e-commerce et portails clients multi-CMS connectés à l'ERP, avec recherche sémantique sur catalogues techniques volumineux.",
@@ -82,7 +82,7 @@ export const VILLEPINTE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & autonomie",
             detail:
-              "Tests d'acceptation, optimisation Web Vitals, mise en production et formation de vos équipes à Villepinte. Vous gardez le code, les accès et la documentation — aucune dépendance Axion-IA, portabilité totale.",
+              "Tests d'acceptation, optimisation Web Vitals, mise en production et formation de vos équipes à Villepinte. Vous gardez le code, les accès et la documentation — aucune dépendance Axion-IA.com, portabilité totale.",
           },
         ],
         pricing: [
@@ -137,7 +137,7 @@ export const VILLEPINTE_COPY: VilleCopy = {
           "Code custom (TypeScript/Python) dont vous restez propriétaire, hébergement en Union européenne et conformité RGPD/AI Act par défaut, sans no-code ni verrou éditeur. Nous couvrons UX/UI, mobile et e-commerce multi-CMS, avec des fonctionnalités IA ancrées sur vos données réelles. Devis détaillé à partir de 24-48 h selon la complexité ; après mise en ligne, vos équipes de Villepinte gardent les accès, le code et la documentation — portabilité totale vers tout intégrateur francilien.",
       },
       en: {
-        hero: "In Villepinte (Seine-Saint-Denis, 93420), Axion-IA designs AI-augmented websites and SaaS platforms for an economic fabric with no equivalent: the Paris-Nord Villepinte Exhibition Park (≈246,000 m², France's largest exhibition venue, run by Viparis), which hosts Maison & Objet, Première Vision, Intermat and Milipol, plus the Paris-Nord 2 business park (≈550 companies, ≈22,000 jobs). For event providers, parcel and logistics firms near Roissy-CDG and B2B wholesalers of north-east Greater Paris, we build with custom code (TypeScript, Python): showcase sites, multi-CMS e-commerce, business portals and AI features (RAG chatbot, semantic search, quote generation). UX/UI, mobile and EU/GDPR hosting included.",
+        hero: "In Villepinte (Seine-Saint-Denis, 93420), Axion-IA.com designs AI-augmented websites and SaaS platforms for an economic fabric with no equivalent: the Paris-Nord Villepinte Exhibition Park (≈246,000 m², France's largest exhibition venue, run by Viparis), which hosts Maison & Objet, Première Vision, Intermat and Milipol, plus the Paris-Nord 2 business park (≈550 companies, ≈22,000 jobs). For event providers, parcel and logistics firms near Roissy-CDG and B2B wholesalers of north-east Greater Paris, we build with custom code (TypeScript, Python): showcase sites, multi-CMS e-commerce, business portals and AI features (RAG chatbot, semantic search, quote generation). UX/UI, mobile and EU/GDPR hosting included.",
         whyHere: [
           "The Paris-Nord Villepinte Exhibition Park (≈246,000 m², 8-9 halls, Viparis) imposes intense seasonality on event providers around Maison & Objet, Première Vision and SIAL: we build booking, quoting and exhibitor-management platforms able to absorb these peaks, with AI request qualification.",
           "Paris-Nord 2 (≈550 companies: Safran Aerosystem, Amada, LG Electronics, Française des Jeux, Office Depot, RAJA) concentrates wholesale and B2B services: we deliver multi-CMS e-commerce and client portals connected to the ERP, with semantic search over large technical catalogs.",
@@ -168,7 +168,7 @@ export const VILLEPINTE_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live & autonomy",
             detail:
-              "Acceptance tests, Web Vitals optimization, production release and training of your teams in Villepinte. You keep the code, access and documentation — no Axion-IA dependency, full portability.",
+              "Acceptance tests, Web Vitals optimization, production release and training of your teams in Villepinte. You keep the code, access and documentation — no Axion-IA.com dependency, full portability.",
           },
         ],
         pricing: [
@@ -227,15 +227,15 @@ export const VILLEPINTE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Villepinte ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Villepinte ?",
       a: "Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, implémentation et coaching un-à-un dès {{price:intervention-dirigeants|flat}}. Tarifs publics consultables sur axion-ia.com.",
     },
     {
-      q: "Sous quels délais Axion-IA intervient-il à Villepinte ?",
+      q: "Sous quels délais Axion-IA.com intervient-il à Villepinte ?",
       a: "Nous nous déplaçons à Villepinte sous 5 jours ouvrés, y compris pendant les salons du Parc des Expositions. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
-      q: "Axion-IA couvre-t-il les communes autour de Villepinte ?",
+      q: "Axion-IA.com couvre-t-il les communes autour de Villepinte ?",
       a: "Oui, nous intervenons à Aulnay-sous-Bois, Tremblay-en-France, Sevran, Vaujours, Gonesse, ainsi qu'à Roissy-en-France, et plus largement sur l'EPT Paris Terres d'Envol et le nord-est de la Seine-Saint-Denis.",
     },
     {
@@ -243,12 +243,12 @@ export const VILLEPINTE_COPY: VilleCopy = {
       a: "La logistique aéroportuaire (transitaires, transporteurs), le commerce de gros B2B du Parc d'activités Paris-Nord 2, les prestataires événementiels du Parc des Expositions (246 000 m²) et les hôtels d'affaires sont nos cibles prioritaires — traçabilité, planification, reporting, relances.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD et AI Act à Villepinte ?",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD et AI Act à Villepinte ?",
       a: "Code custom hébergé en Union européenne, registre des traitements, DPIA et journal d'audit IA conformes RGPD et AI Act. Particulièrement important pour les sous-traitants aéroportuaires soumis à des obligations de sécurité et de traçabilité renforcées.",
     },
     {
-      q: "Axion-IA propose-t-il du no-code à Villepinte ?",
-      a: "Non. Axion-IA développe en code custom (TypeScript, Python, Next.js) pour garantir propriété intellectuelle, portabilité et conformité — essentielles pour les TPE/PME logistiques, événementielles et aéroportuaires de Villepinte.",
+      q: "Axion-IA.com propose-t-il du no-code à Villepinte ?",
+      a: "Non. Axion-IA.com développe en code custom (TypeScript, Python, Next.js) pour garantir propriété intellectuelle, portabilité et conformité — essentielles pour les TPE/PME logistiques, événementielles et aéroportuaires de Villepinte.",
     },
   ],
 };

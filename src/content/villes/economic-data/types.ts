@@ -74,7 +74,7 @@ export interface VilleStatsInsee {
  * fondation, héritage industriel). Source : Wikipédia article marque, ou
  * site officiel marque (rubrique "histoire").
  *
- * Sélection B2B-pertinente pour Axion-IA : marques avec lien réel à la
+ * Sélection B2B-pertinente pour Axion-IA.com : marques avec lien réel à la
  * ville (pas "vu à la TV"). Anonymisation non requise (faits publics).
  */
 export interface VilleMarqueHistorique {

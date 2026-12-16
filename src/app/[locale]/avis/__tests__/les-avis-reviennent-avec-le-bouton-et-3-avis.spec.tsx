@@ -303,7 +303,7 @@ describe("pied de page du site", () => {
 describe("pied des e-mails (getPublishedReviewStats)", () => {
   const ligneAvis = /\d+ avis clients/;
   const rendre = async () =>
-    (await renderEmailTemplate("submission-reply", "fr", PAYLOAD_EXEMPLE)).html;
+    (await renderEmailTemplate("qualiopi-suivi-j30", "fr", PAYLOAD_EXEMPLE)).html;
 
   it("0 avis publié → aucune ligne d'avis", async () => {
     poser(avisNonPublies());

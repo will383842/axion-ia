@@ -1021,3 +1021,114 @@ describe("questionsFactuellesDepot", () => {
     expect(questionsFactuellesDepot(nu)).toEqual([`Quels faits sourcés étayent « ${nu.titre} » ?`]);
   });
 });
+
+// ─── R4 : points de reprise après l'écriture et le verdict ───────────────────
+
+describe("lancerContenu : reprise après écriture (R4)", () => {
+  const b17: ResultatCritere = { id: "B17", etat: "echec", preuve: "p", raison: "r" };
+
+  function memoireReprise() {
+    const m: {
+      article?: unknown;
+      reecritures?: number;
+      verdict?: SortiePorte;
+    } = {};
+    const portsReprise: Partial<PortsChaine> = {
+      relireBrief: async () => briefPret,
+      relireFaits: async () => faitsFixture,
+      memoriserArticle: async (_id, a, r) => {
+        m.article = a;
+        m.reecritures = r;
+        delete m.verdict;
+      },
+      memoriserVerdict: async (_id, v) => void (m.verdict = v),
+      relireReprise: async () =>
+        m.article
+          ? ({
+              article: m.article,
+              reecritures: m.reecritures ?? 0,
+              ...(m.verdict ? { verdict: m.verdict } : {}),
+            } as never)
+          : null,
+    };
+    return portsReprise;
+  }
+
+  it("un report à la porte (B17) puis la reprise ne repaient ni rédaction, ni critique, ni vérification, ni édition", async () => {
+    const mem = memoireReprise();
+    let porteAppels = 0;
+    const { p } = ports(async () => {
+      porteAppels += 1;
+      return porteAppels === 1 ? { etat: "ok", sortie: sortie("a_corriger", 88, [b17]) } : porteOk;
+    });
+    const complet: PortsChaine = { ...p, ...mem };
+    expect(await lancerContenu(besoin, complet)).toMatchObject({ issue: "reporte" });
+    expect(redigerArticle).toHaveBeenCalledTimes(1);
+    expect(critiquerArticle).toHaveBeenCalledTimes(1);
+    expect(verifierFaits).toHaveBeenCalledTimes(1);
+    expect(editerForme).toHaveBeenCalledTimes(1);
+
+    // Lendemain : le plafond est remis à zéro, la porte seule est rejouée (le verdict était un report).
+    expect((await lancerContenu(besoin, complet)).issue).toBe("a_relire");
+    expect(redigerArticle).toHaveBeenCalledTimes(1);
+    expect(critiquerArticle).toHaveBeenCalledTimes(1);
+    expect(verifierFaits).toHaveBeenCalledTimes(1);
+    expect(editerForme).toHaveBeenCalledTimes(1);
+    expect(porteAppels).toBe(2);
+  });
+
+  it("un verdict déjà rendu (panne après la porte) est relu : la porte n'est pas repayée", async () => {
+    const mem = memoireReprise();
+    let porteAppels = 0;
+    const { p } = ports(async () => {
+      porteAppels += 1;
+      return porteOk;
+    });
+    const enPanne: PortsChaine = {
+      ...p,
+      ...mem,
+      deposerEnRelecture: async () => {
+        throw new Error("file de relecture en panne");
+      },
+    };
+    await expect(lancerContenu(besoin, enPanne)).rejects.toBeInstanceOf(PanneEcriture);
+    expect(porteAppels).toBe(1);
+    const r = await lancerContenu(besoin, { ...p, ...mem });
+    expect(r.issue).toBe("a_relire");
+    expect(porteAppels).toBe(1);
+    expect(redigerArticle).toHaveBeenCalledTimes(1);
+  });
+
+  it("plafond du jour testé AVANT d'écrire : report sans rien payer", async () => {
+    const { p } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, {
+      ...p,
+      relireBrief: async () => briefPret,
+      relireFaits: async () => faitsFixture,
+      verifierAvantEcriture: async () => "plafond du jour atteint",
+    });
+    expect(r.issue).toBe("reporte");
+    expect(redigerArticle).not.toHaveBeenCalled();
+  });
+
+  it("un article repris n'est pas soumis au test d'avant écriture (déjà payé)", async () => {
+    const mem = {
+      ...memoireReprise(),
+      relireReprise: async () => ({ article, reecritures: 0 }) as never,
+    };
+    const verifier = vi.fn(async () => "plafond du jour atteint");
+    const { p } = ports(async () => porteOk);
+    const r = await lancerContenu(besoin, { ...p, ...mem, verifierAvantEcriture: verifier });
+    expect(r.issue).toBe("a_relire");
+    expect(verifier).not.toHaveBeenCalled();
+    expect(redigerArticle).not.toHaveBeenCalled();
+  });
+
+  it("une reprise sans brief ou sans faits relus est ignorée : on repart de zéro", async () => {
+    const relire = vi.fn(async () => ({ article, reecritures: 0 }) as never);
+    const { p } = ports(async () => porteOk);
+    await lancerContenu(besoin, { ...p, relireReprise: relire });
+    expect(relire).not.toHaveBeenCalled();
+    expect(redigerArticle).toHaveBeenCalledTimes(1);
+  });
+});

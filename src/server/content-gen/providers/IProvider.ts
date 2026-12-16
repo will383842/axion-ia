@@ -80,6 +80,11 @@ export interface GenerationResponse {
   readonly cacheCreationInputTokens?: number;
   /// Flag content_filter (re-prompt re-routing par le router).
   readonly contentFilterTriggered?: boolean;
+  /// Sortie COUPÉE par la limite de jetons (OpenAI `finish_reason="length"`,
+  /// Anthropic `stop_reason="max_tokens"`). Absent = non coupée. Le texte est
+  /// alors potentiellement incomplet : `shared/relance-sortie.ts` relance, puis
+  /// le worker envoie en relecture humaine si elle reste coupée.
+  readonly tronque?: boolean;
 }
 
 /**

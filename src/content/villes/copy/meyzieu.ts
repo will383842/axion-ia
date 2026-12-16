@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MEYZIEU_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Meyzieu, dans l'est lyonnais — PME industrielles de la zone de la Mi-Plaine, logistique, négoce et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Meyzieu, dans l'est lyonnais — PME industrielles de la zone de la Mi-Plaine, logistique, négoce et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Meyzieu, dans l'est lyonnais — PME industrielles de la zone de la Mi-Plaine, logistique, négoce et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Meyzieu, dans l'est lyonnais — PME industrielles de la zone de la Mi-Plaine, logistique, négoce et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Meyzieu, commune de l'est lyonnais structurée par la zone industrielle de la Mi-Plaine et intégrée à la métropole de Lyon. Nous nous déplaçons sur site auprès des PME industrielles, des entreprises de logistique, du négoce et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Meyzieu, commune de l'est lyonnais structurée par la zone industrielle de la Mi-Plaine et intégrée à la métropole de Lyon. Nous nous déplaçons sur site auprès des PME industrielles, des entreprises de logistique, du négoce et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Meyzieu, commune de l'est lyonnais structurée par la zone industrielle de la Mi-Plaine et intégrée à la métropole de Lyon. Nous nous déplaçons sur site auprès des PME industrielles, des entreprises de logistique, du négoce et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Meyzieu, commune de l'est lyonnais structurée par la zone industrielle de la Mi-Plaine et intégrée à la métropole de Lyon. Nous nous déplaçons sur site auprès des PME industrielles, des entreprises de logistique, du négoce et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   seoHook: "industrie & logistique Mi-Plaine",
   ecosystemFr:
     "Meyzieu s'appuie sur la vaste zone industrielle de la Mi-Plaine, l'une des plus importantes de l'est lyonnais, qui concentre PME industrielles, ateliers de production, négoce et plateformes logistiques. Bien reliée à la métropole de Lyon et à l'aéroport Saint Exupéry, la commune attire des activités tournées vers la distribution et la sous-traitance. Pour ces TPE et PME, l'IA opérationnelle fiabilise la gestion des commandes, le suivi de stock et la planification, sans surdimensionner les outils ni alourdir des équipes resserrées.",
@@ -53,7 +53,7 @@ export const MEYZIEU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Meyzieu, dans l'est lyonnais, Axion-IA conçoit et augmente avec l'IA des sites web, catalogues et plateformes SaaS pour le tissu réel de la zone Meyzieu-Jonage / Mi-Plaine : PME industrielles, négoce B2B et transporteurs-logisticiens. UX/UI sur mesure, chatbot RAG ancré sur vos fiches techniques et vos contenus, recherche sémantique de pièces et références, portail client et demandes de devis enrichies. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Meyzieu, itérations à distance.",
+        hero: "À Meyzieu, dans l'est lyonnais, Axion-IA.com conçoit et augmente avec l'IA des sites web, catalogues et plateformes SaaS pour le tissu réel de la zone Meyzieu-Jonage / Mi-Plaine : PME industrielles, négoce B2B et transporteurs-logisticiens. UX/UI sur mesure, chatbot RAG ancré sur vos fiches techniques et vos contenus, recherche sémantique de pièces et références, portail client et demandes de devis enrichies. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Meyzieu, itérations à distance.",
         whyHere: [
           "Cœur de cible local : les PME industrielles et le négoce de la zone Meyzieu-Jonage / Mi-Plaine (plus de 1 300 entreprises sur ~940 ha) ont besoin de catalogues techniques en ligne, de recherche de références et de portails de devis B2B, pas de vitrines génériques.",
           "Transport & logistique sur-représenté autour du Parc des Gaulnes (terminus T3, Rhônexpress, A46) : nous augmentons portails transporteurs, suivi de tournées, traçabilité d'expéditions et échanges EDI pour des acteurs du type Chronopost, UPS ou prestataires de la sous-traitance.",
@@ -110,7 +110,7 @@ export const MEYZIEU_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les groupes industriels et pharma du secteur (Orangina Suntory, Gambro/Baxter, Mylan, Würth Elektronik) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les groupes industriels et pharma du secteur (Orangina Suntory, Gambro/Baxter, Mylan, Würth Elektronik) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const MEYZIEU_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant, intégration aux logiciels de gestion et de stock déjà en place dans vos locaux de la Mi-Plaine ou du Parc des Gaulnes. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et documentés : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'est lyonnais ou repris en interne.",
       },
       en: {
-        hero: "In Meyzieu, in eastern Lyon, Axion-IA designs and augments websites, catalogues and SaaS platforms with built-in AI for the real fabric of the Meyzieu-Jonage / Mi-Plaine industrial zone: industrial SMEs, B2B wholesalers and transport-logistics operators. Bespoke UX/UI, RAG chatbot grounded in your technical sheets and content, semantic part and reference search, client portal and enriched quote requests. Quote from 24-48 h depending on project complexity, EU/GDPR hosting, code and data yours. On-site Meyzieu kick-off, remote iterations.",
+        hero: "In Meyzieu, in eastern Lyon, Axion-IA.com designs and augments websites, catalogues and SaaS platforms with built-in AI for the real fabric of the Meyzieu-Jonage / Mi-Plaine industrial zone: industrial SMEs, B2B wholesalers and transport-logistics operators. Bespoke UX/UI, RAG chatbot grounded in your technical sheets and content, semantic part and reference search, client portal and enriched quote requests. Quote from 24-48 h depending on project complexity, EU/GDPR hosting, code and data yours. On-site Meyzieu kick-off, remote iterations.",
         whyHere: [
           "Local core target: the industrial SMEs and wholesalers of the Meyzieu-Jonage / Mi-Plaine zone (over 1,300 companies across ~940 ha) need online technical catalogues, reference search and B2B quote portals, not generic showcase sites.",
           "Transport & logistics over-represented around the Parc des Gaulnes (T3 terminus, Rhônexpress, A46): we augment carrier portals, route tracking, shipment traceability and EDI exchanges for operators such as Chronopost, UPS or industrial subcontractors.",
@@ -196,7 +196,7 @@ export const MEYZIEU_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product program",
             detail:
-              "Multi-year programs for the area's industrial and pharma groups (Orangina Suntory, Gambro/Baxter, Mylan, Würth Elektronik): platform rebuilds, enterprise design system, dedicated Axion-IA team in product mode.",
+              "Multi-year programs for the area's industrial and pharma groups (Orangina Suntory, Gambro/Baxter, Mylan, Würth Elektronik): platform rebuilds, enterprise design system, dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
@@ -242,7 +242,7 @@ export const MEYZIEU_COPY: VilleCopy = {
     },
     {
       q: "Connaît-on les tarifs avant de s'engager ?",
-      a: "Oui. Axion-IA affiche une grille tarifaire publique et claire. Vous savez exactement ce que coûte un audit ou une intervention à Meyzieu avant de décider.",
+      a: "Oui. Axion-IA.com affiche une grille tarifaire publique et claire. Vous savez exactement ce que coûte un audit ou une intervention à Meyzieu avant de décider.",
     },
     {
       q: "Vos solutions respectent-elles le RGPD ?",

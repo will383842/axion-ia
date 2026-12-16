@@ -1,10 +1,10 @@
-/** Textes de l'écran « Ma page sur le site » (lot 39, PR 4). Français simple. */
+/** Textes de l'écran « Ma page web » (lot 39, PR 4). Français simple. */
 export const TEXTES_PAGE = {
-  titre: "Ma page sur le site",
+  titre: "Ma page web",
   intro:
     "Présentez-vous en quelques lignes : votre page apparaît dans l'équipe de notre site, rubrique « Apporteurs d'affaires ». Seul votre prénom y figure, jamais votre nom de famille. Vous la relisez avec nous avant sa mise en ligne.",
   accueilLigne: "Votre page dans l'équipe du site : photo, prénom et quelques lignes sur vous.",
-  accueilBouton: "Ma page sur le site →",
+  accueilBouton: "Ma page web →",
   ribTitre: "Votre compte bancaire",
   ribOk: (masque: string) => `Votre RIB est bien enregistré (${masque}). Rien à faire ici.`,
   ribOkSansMasque: "Votre RIB est bien enregistré. Rien à faire ici.",
@@ -37,13 +37,13 @@ export const TEXTES_PAGE = {
   accordAide:
     "Sans cette case, la page ne peut pas être publiée. La date de votre accord est conservée.",
   accordManque: "Cochez la case pour envoyer votre page.",
-  envoyer: "Envoyer ma page pour relecture",
+  envoyer: "Envoyer ma page web pour relecture",
   envoi: "Envoi en cours…",
   dejaEnLigne: "Votre page est déjà en ligne.",
   merci: "Merci, c'est envoyé. Nous relisons votre page avec vous avant de la mettre en ligne.",
   coupure: "La connexion a été coupée. Vérifiez-la et réessayez : vos réponses sont gardées.",
   photoTraitement: "Préparation de la photo…",
-  retraitTitre: "Retirer ma page",
+  retraitTitre: "Retirer ma page web",
   retraitLigne:
     "Vous pouvez demander à tout moment le retrait de votre page, sans motif et sans effet sur vos commissions. Écrivez-nous depuis « Besoin d'aide ? » : nous la retirons sans délai.",
   retraitLien: "Demander le retrait →",
@@ -51,11 +51,11 @@ export const TEXTES_PAGE = {
   indispo: "Cet écran n'est pas disponible pour le moment.",
   etats: {
     en_relecture: "Votre page est en relecture. Nous vous écrivons dès qu'elle est prête.",
-    en_ligne: "Votre page est en ligne.",
+    en_ligne: "Votre page web est en ligne.",
     photo_a_refaire: "Votre photo est à refaire.",
-    retiree: "Votre page est retirée. Vous pouvez en demander une nouvelle ci-dessous.",
+    retiree: "Votre page web est retirée. Vous pouvez en demander une nouvelle ci-dessous.",
   },
-  voirLaPage: "Voir ma page →",
+  voirLaPage: "Voir ma page web →",
   motifs: {
     floue: "La photo est floue : choisissez-en une plus nette.",
     cadrage: "Le cadrage ne convient pas : visage seul, de face, bien visible.",
