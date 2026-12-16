@@ -184,10 +184,11 @@ describe("fiche de relecture : jamais d'erreur relancée (constat 1 de relecture
     const create = vi.fn(async () => {
       throw new Error("coupure de base");
     }) as never;
+    const portDeFicheDeRelectureSimul = { reviewQueue: { create } } as never;
     const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const journaliser = vi.fn();
     await expect(
-      creerFicheRelecture({ reviewQueue: { create } }, "j1", { status: "pending" }, journaliser),
+      creerFicheRelecture(portDeFicheDeRelectureSimul, "j1", { status: "pending" }, journaliser),
     ).resolves.toBe(false);
     expect(err).toHaveBeenCalled();
     expect(journaliser).toHaveBeenCalledOnce();
@@ -196,9 +197,10 @@ describe("fiche de relecture : jamais d'erreur relancée (constat 1 de relecture
     const create = vi.fn(async () => {
       throw new Error("coupure");
     }) as never;
+    const portDeFicheDeRelectureSimul = { reviewQueue: { create } } as never;
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     await expect(
-      creerFicheRelecture({ reviewQueue: { create } }, "j1", {}, async () => {
+      creerFicheRelecture(portDeFicheDeRelectureSimul, "j1", {}, async () => {
         throw new Error("journal KO");
       }),
     ).resolves.toBe(false);
@@ -207,15 +209,17 @@ describe("fiche de relecture : jamais d'erreur relancée (constat 1 de relecture
     const create = vi.fn(async () => {
       throw Object.assign(new Error("dup"), { code: "P2002" });
     }) as never;
+    const portDeFicheDeRelectureSimul = { reviewQueue: { create } } as never;
     const journaliser = vi.fn();
     await expect(
-      creerFicheRelecture({ reviewQueue: { create } }, "j1", {}, journaliser),
+      creerFicheRelecture(portDeFicheDeRelectureSimul, "j1", {}, journaliser),
     ).resolves.toBe(true);
     expect(journaliser).not.toHaveBeenCalled();
   });
   it("succès : la fiche porte le jobId", async () => {
     const create = vi.fn(async () => ({})) as never;
-    await creerFicheRelecture({ reviewQueue: { create } }, "j1", { status: "approved" }, vi.fn());
+    const portDeFicheDeRelectureSimul = { reviewQueue: { create } } as never;
+    await creerFicheRelecture(portDeFicheDeRelectureSimul, "j1", { status: "approved" }, vi.fn());
     expect(create).toHaveBeenCalledWith({ data: { jobId: "j1", status: "approved" } });
   });
   it("le worker n'a plus de throw après l'échec de création", () => {
