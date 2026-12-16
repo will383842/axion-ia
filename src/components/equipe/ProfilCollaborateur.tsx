@@ -468,6 +468,12 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <>
+          {/* Un seul pied : le pied de fiche V4 (ci-dessous) porte déjà Mentions légales, Confidentialité et le lien de contact ; le pied global les répétait. */}
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `body:has(.fv4) footer[data-chrome="pied-public"]{display:none !important}`,
+            }}
+          />
           <BandeauDevenirCollaborateur
             fondateur={fiche.estDirigeantPrincipal}
             liens={[

@@ -5,6 +5,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import type { Chiffres } from "./chiffres";
+import {
+  EN_BREF_APPORTEURS_CORPS,
+  EN_BREF_APPORTEURS_MAJ,
+} from "@/content/recrutement/en-bref-apporteurs";
 
 export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode }) {
   return (
@@ -78,7 +82,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
             <div className="h-photo">
               <Image
                 src="/illustrations/memo-isere/commercial-independant-ia-rendez-vous-dirigeant-pme-axion-ia.avif"
-                alt="Un dirigeant de PME en rendez-vous avec un conseiller Axion-IA"
+                alt="Un dirigeant de PME en rendez-vous avec un conseiller Axion-IA.com"
                 width={1600}
                 height={1200}
                 sizes="(min-width: 1024px) 50vw, 100vw"
@@ -99,15 +103,9 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
         <div className="wrap">
           <div className="en-bref">
             <h2 id="en-bref-titre">En bref</h2>
+            <p>{EN_BREF_APPORTEURS_CORPS}</p>
             <p>
-              <b>Les apporteurs d’affaires d’Axion-IA</b> sont des indépendants qui présentent la
-              Journée IA à des dirigeants de PME et de TPE qu’ils connaissent. Axion-IA prend le
-              rendez-vous, établit le devis, anime la journée et facture l’entreprise.
-            </p>
-            <p>
-              <b>La Journée IA</b>&nbsp;: audit le matin, formation de l’équipe l’après-midi, dans
-              les locaux de l’entreprise, partout en France. {p.prix} HT, remboursement écrit sous
-              condition.
+              <b>La Journée IA</b>&nbsp;: {p.prix} HT, remboursement écrit sous condition.
             </p>
             <p>
               {p.commissionPublique ? (
@@ -125,7 +123,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
               )}
             </p>
             <p className="maj">
-              Mis à jour le 9 novembre 2026 ·{" "}
+              Mis à jour le {EN_BREF_APPORTEURS_MAJ} ·{" "}
               <Link href="/fr/journee-ia">La Journée IA en détail</Link>
             </p>
           </div>
@@ -165,7 +163,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
               <div>
                 <h3>Nous faisons le reste</h3>
                 <p>Rendez-vous, devis, journée dans l’entreprise, facture&nbsp;: notre métier.</p>
-                <span className="qui">Axion-IA</span>
+                <span className="qui">Axion-IA.com</span>
               </div>
             </li>
             <li className="paye">
@@ -541,7 +539,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
         <div className="wrap qui-v2">
           <Image
             src="/illustrations/william-fondateur-axion-ia.webp"
-            alt="Williams Jullin, fondateur d’Axion-IA"
+            alt="Williams Jullin, fondateur d’Axion-IA.com"
             width={120}
             height={120}
             sizes="120px"
@@ -560,7 +558,7 @@ export function SectionsPrincipale({ p, faq }: { p: Chiffres; faq?: ReactNode })
                 On cherche des gens qui connaissent des dirigeants et qui aiment rendre service. Le
                 reste, c’est notre métier.
               </blockquote>
-              <figcaption>Williams Jullin, fondateur d’Axion-IA</figcaption>
+              <figcaption>Williams Jullin, fondateur d’Axion-IA.com</figcaption>
             </figure>
             <Link className="lien-fl" href="/fr/equipe/williams">
               Son parcours{" "}
