@@ -108,7 +108,12 @@ import {
 } from "@/server/content-gen/queue/reprise-et-budget";
 import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-en-chef";
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
-import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
+import { reporterAuLendemain, reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
+import {
+  depenseDuJourParisUsd,
+  plafondJourUsd,
+  verifierPlafondJour,
+} from "@/server/content-gen/queue/plafond-jour";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
 import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
@@ -538,6 +543,29 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       return;
     }
     throw err;
+  }
+
+  // Plafond de dépense PAR JOUR (CONTENT_GEN_PLAFOND_JOUR_USD, défaut 15 $), journée de Paris, toutes
+  // générations confondues. Avant `running` : le job reste `queued`, reporté au lendemain matin sans
+  // consommer d'essai. Un brouillon déjà payé passe toujours ; registre illisible = on reporte.
+  {
+    const verdictJour = await verifierPlafondJour(
+      () => depenseDuJourParisUsd(),
+      plafondJourUsd(process.env),
+      reprendreBrouillon(
+        dbJob.outputJsonRaw as Record<string, unknown> | null,
+        typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] === "string"
+          ? "regeneration"
+          : undefined,
+      ) !== null,
+    );
+    if (verdictJour.retenu) {
+      await logStep(contentGenJobId, "validation", verdictJour.message, {
+        issue: "plafond_jour",
+        motif: verdictJour.motif,
+      });
+      return reporterAuLendemain(job, prochainMatinParis(new Date()));
+    }
   }
 
   // Fix 2026-08-15 (audit e2e, C4) — le try/catch d'échec s'ouvrait APRÈS le

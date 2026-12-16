@@ -7,7 +7,7 @@
  * `ContentGenJob.outputJsonRaw` (colonne JSON existante), sous un marqueur.
  */
 import { UnrecoverableError } from "bullmq";
-import type { PrismaClient } from "../../../../prisma/generated/client";
+import { Prisma, type PrismaClient } from "../../../../prisma/generated/client";
 import { ProviderError } from "@/server/content-gen/providers/IProvider";
 import type { GeneratorOutput } from "@/server/content-gen/generators/types";
 
@@ -93,6 +93,21 @@ export async function sauvegarderBrouillon(
     );
     return false;
   }
+}
+
+/**
+ * Efface le brouillon sauvegardé d'un job : à n'appeler que sur un rejeu VOLONTAIRE depuis la console
+ * (« Réessayer », « Tout relancer »), pour obtenir un texte neuf. Les reprises automatiques
+ * (balayages, reprise de la file) ne l'appellent jamais : elles gardent le brouillon payé.
+ * Seul un `outputJsonRaw` portant le marqueur est touché (un retour du juge qualité, sans marqueur,
+ * est conservé). Aucune migration : `outputJsonRaw` est une colonne JSON nullable existante.
+ */
+export async function effacerBrouillon(db: PortBrouillon, jobId: string): Promise<boolean> {
+  const r = await db.contentGenJob.updateMany({
+    where: { id: jobId, outputJsonRaw: { path: [MARQUEUR_GENERATION_TERMINEE], equals: true } },
+    data: { outputJsonRaw: Prisma.DbNull },
+  });
+  return r.count > 0;
 }
 
 type PortFiche = Pick<PrismaClient, "reviewQueue">;
