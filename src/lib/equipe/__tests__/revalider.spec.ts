@@ -28,6 +28,7 @@ import { revaliderFicheEquipe } from "../revalider";
 const SEPT = [
   "/fr/equipe/camille",
   "/fr/equipe",
+  "/fr",
   "/api/og/equipe/camille",
   "/fr/equipe/williams",
   "/sitemap/pages.xml",
@@ -46,21 +47,22 @@ describe("revaliderFicheEquipe", () => {
     expect(m.revalidateAndPurge).toHaveBeenCalledWith(SEPT, m.revalidatePath, "equipe");
   });
 
-  it("place les chemins supplémentaires en 5e position, juste après la page de Williams", async () => {
+  it("place les chemins supplémentaires en 6e position, juste après la page de Williams", async () => {
     await revaliderFicheEquipe("camille", ["/fr/implantations/auvergne-rhone-alpes"]);
     const chemins = m.revalidateAndPurge.mock.calls[0]![0] as string[];
-    expect(chemins[2]).toBe("/api/og/equipe/camille");
-    expect(chemins[3]).toBe("/fr/equipe/williams");
-    expect(chemins[4]).toBe("/fr/implantations/auvergne-rhone-alpes");
+    expect(chemins[3]).toBe("/api/og/equipe/camille");
+    expect(chemins[4]).toBe("/fr/equipe/williams");
+    expect(chemins[5]).toBe("/fr/implantations/auvergne-rhone-alpes");
   });
 
   it("F2 : le hub du type de la fiche passe en tête des chemins supplémentaires", async () => {
     hubs.cheminsHubDuMembre.mockResolvedValueOnce(["/fr/equipe/mise-en-relation"]);
     await revaliderFicheEquipe("camille", ["/fr/implantations/auvergne-rhone-alpes"]);
     const chemins = m.revalidateAndPurge.mock.calls[0]![0] as string[];
-    expect(chemins.slice(0, 6)).toEqual([
+    expect(chemins.slice(0, 7)).toEqual([
       "/fr/equipe/camille",
       "/fr/equipe",
+      "/fr",
       "/api/og/equipe/camille",
       "/fr/equipe/williams",
       "/fr/equipe/mise-en-relation",
@@ -101,6 +103,7 @@ describe("cheminsPublicsFiche", () => {
     expect(cheminsPublicsFiche("camille", ["/fr/equipe", "/x"])).toEqual([
       "/fr/equipe/camille",
       "/fr/equipe",
+      "/fr",
       "/api/og/equipe/camille",
       "/fr/equipe/williams",
       "/x",
