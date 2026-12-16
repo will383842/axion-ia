@@ -195,14 +195,16 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
       </Container>
       <Container className="max-w-2xl py-10 sm:py-14">
         <h1
-          className="text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl"
+          className={`text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl${c.provisoire ? "mb-8" : ""}`}
           style={{ fontFamily: "var(--font-serif)" }}
         >
           Écrire à {c.prenom}
         </h1>
-        <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
-          {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
-        </p>
+        {c.provisoire ? null : (
+          <p className="text-fg-soft mt-3 mb-8 text-base leading-relaxed">
+            {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
+          </p>
+        )}
         <ol
           aria-label="Mise en relation"
           data-palette={paletteCarte(c.fiche)}
@@ -230,6 +232,12 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
             Revenir à la page de {c.prenom}
           </Link>
         </p>
+        {c.provisoire ? (
+          // Page provisoire : le sous-titre est posé juste au-dessus des champs, en taille normale (texte validé le 16/12/2026).
+          <p className="text-fg mb-4 text-base leading-relaxed">
+            {sousTitreEcrireA(c.prenom, c.accord, c.promesse, c.provisoire)}
+          </p>
+        ) : null}
         <FormulaireEcrireA
           action={submitContactEquipeAction.bind(null, slug)}
           prenom={c.prenom}

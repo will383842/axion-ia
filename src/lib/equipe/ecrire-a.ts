@@ -34,7 +34,7 @@ export function sousTitreEcrireA(
 
 /** Mention de transparence (destinataires) : ce qui peut être transmis au collaborateur. */
 export function mentionTransmission(prenom: string, provisoire = false): string {
-  if (provisoire) return TEXTES_ECRIRE_A_PROVISOIRE.mention;
+  if (provisoire) return TEXTES_ECRIRE_A_PROVISOIRE.mention.replace("{prenom}", prenom);
   return `Axion-IA.com peut transmettre votre message et vos coordonnées à ${prenom} pour y donner suite. Aucune revente, aucun profilage.`;
 }
 
