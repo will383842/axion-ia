@@ -35,6 +35,8 @@ export interface AuteurPorte {
   readonly type: "Organization" | "Person";
   /** `true` seulement si c'est une personne réelle (ou l'organisation elle-même). */
   readonly reel: boolean;
+  /** Fiche publique de l'auteur affiché ; exigée pour une personne. */
+  readonly url?: string;
 }
 
 export interface ContenuPorte {

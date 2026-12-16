@@ -282,6 +282,23 @@ describe("B14 auteur et dates honnêtes", () => {
       "echec",
     );
   });
+  it("refuse une personne affichée sans fiche vérifiable", () => {
+    expect(
+      r("B14", { auteur: { nom: "Williams Jullin", type: "Person", reel: true, url: "" } }).statut,
+    ).toBe("echec");
+  });
+  it("accepte une personne affichée avec sa fiche", () => {
+    expect(
+      r("B14", {
+        auteur: {
+          nom: "Williams Jullin",
+          type: "Person",
+          reel: true,
+          url: "https://axion-ia.com/fr/equipe/williams",
+        },
+      }).statut,
+    ).toBe("ok");
+  });
   it("refuse une date de publication dans le futur", () => {
     expect(r("B14", { datePublished: "2026-12-30" }).statut).toBe("echec");
   });
