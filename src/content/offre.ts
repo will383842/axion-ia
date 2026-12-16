@@ -157,5 +157,5 @@ export const EFFECTIF_CIBLE = "de 2 à 250 salariés";
  */
 export const PREMIER_CONTACT = "un échange, en visio ou par téléphone, gratuit, sans engagement";
 
-/** « Diagnostic IA · un échange gratuit et facultatif · en visio ou par téléphone · sans engagement » (aucune durée) */
-export const MICRO_TEXTE_RDV = `${OFFRE_JOURNEE_IA.rendezVous.nom} · un échange gratuit et facultatif · en visio ou par téléphone · sans engagement`;
+/** « Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement » (aucune durée) */
+export const MICRO_TEXTE_RDV = `Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement`;

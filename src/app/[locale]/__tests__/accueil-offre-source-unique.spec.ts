@@ -3,14 +3,16 @@
 
 import { describe, it, expect } from "vitest";
 
+import { MICRO_TEXTE_RDV } from "@/content/offre";
 import { CONTENU } from "@/app/[locale]/_accueil/contenu";
 
 describe("accueil — textes branchés sur la source unique de l'offre", () => {
   it("les deux réassurances du rendez-vous gratuit", () => {
     const attendu =
-      "Diagnostic IA · un échange gratuit et facultatif · en visio ou par téléphone · sans engagement";
+      "Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement";
     expect(CONTENU.heros.reassurance).toBe(attendu);
     expect(CONTENU.rendezVous.reassurance).toBe(attendu);
+    expect(MICRO_TEXTE_RDV).not.toMatch(/Diagnostic IA/);
   });
 
   it("la cible « de 2 à 250 salariés »", () => {

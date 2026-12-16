@@ -51,8 +51,9 @@ describe("offre.ts — les faits de la source", () => {
     expect(DUREE_RDV).toBe("45 minutes");
     expect(DUREE_RDV_COURTE).toBe("45 min");
     expect(MICRO_TEXTE_RDV).toBe(
-      "Diagnostic IA · un échange gratuit et facultatif · en visio ou par téléphone · sans engagement",
+      "Un échange gratuit et facultatif · en visio ou par téléphone · sans engagement",
     );
+    expect(MICRO_TEXTE_RDV).not.toMatch(/Diagnostic IA/);
   });
 
   it("cible toute organisation, sans borne d'effectif ni « PME et TPE »", () => {
