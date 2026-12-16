@@ -52,7 +52,7 @@ function textesMeta() {
   const p = chiffresApporteurs();
   return p.commissionPublique
     ? {
-        title: `Apporteur d'affaires Isère · ${p.commission} HT indicatifs · Axion-IA.com`,
+        title: `Apporteur d'affaires Isère · ${p.commission} HT · Axion-IA.com`,
         description: `Vu dans Le Mémo de l'Isère : présentez la Journée IA aux dirigeants que vous connaissez, nous faisons le reste. ${p.commission} HT indicatifs par journée payée.`,
       }
     : {
