@@ -38,8 +38,11 @@ describe("plafonds de l'équipe SEO : secrets, jamais de montant dans le dépôt
     expect(etape).toContain("secrets.SEO_EQUIPE_PLAFOND_PASSAGE_USD");
     expect(etape).toContain("secrets.SEO_EQUIPE_PLAFOND_MENSUEL_USD");
     // Test numérique strict sur les DEUX plafonds ; un manquant ou non numérique ne laisse pas passer.
-    expect(etape).toContain('elif ! [[ "$PLAFOND_PASSAGE_USD" =~ ^[0-9]+(\\.[0-9]+)?$ &&');
+    expect(etape).toContain('elif ! { [[ "$PLAFOND_PASSAGE_USD" =~ ^[0-9]+(\\.[0-9]+)?$ &&');
     expect(etape).toContain('"$PLAFOND_MENSUEL_USD" =~ ^[0-9]+(\\.[0-9]+)?$ ]]');
+    // Un plafond nul vaut absent : les deux doivent être strictement positifs.
+    expect(etape).toContain("exit !(a + 0 > 0 && b + 0 > 0)");
+    expect(etape).toContain("::warning::Plafonds absents, nuls ou invalides");
     expect(etape.match(/present=false/g)?.length).toBe(2);
     expect(etape.match(/present=true/g)?.length).toBe(1);
     // Toutes les étapes qui dépensent dépendent de ce contrôle (checkout, verrou, puis clés → passage).

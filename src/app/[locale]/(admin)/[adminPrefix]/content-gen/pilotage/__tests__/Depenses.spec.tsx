@@ -68,7 +68,9 @@ describe("onglet Dépenses", () => {
     expect(screen.getByText(/2 appels sans prix connu/)).toBeTruthy();
     expect(screen.getByText("incomplet")).toBeTruthy();
     expect(screen.getByText("non indiqué")).toBeTruthy();
-    expect(screen.getByText("30,00 $")).toBeTruthy();
-    expect(screen.getByText("80,00 $")).toBeTruthy();
+    // La console n'affiche plus aucun montant de plafond : le secret GitHub fait foi.
+    expect(screen.getAllByText("secret GitHub").length).toBe(2);
+    expect(screen.queryByText("30,00 $")).toBeNull();
+    expect(screen.queryByText("80,00 $")).toBeNull();
   });
 });
