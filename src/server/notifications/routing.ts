@@ -109,6 +109,7 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
   BACKUP_SUCCESS: { channels: ["telegram"], severity: "info" },
   BACKUP_FAILED: { channels: ["telegram", "sentry"], severity: "critical" },
   INCIDENT_DETECTED: { channels: ["telegram", "sentry"], severity: "error" },
+  SEO_ALERTE_GRAVE: { channels: ["telegram"], severity: "error" },
   SECURITY_ALERT: {
     channels: ["telegram", "sentry"],
     severity: "critical",
@@ -374,6 +375,7 @@ const CATEGORY_GROUP: Record<NotificationCategory, TelegramGroup> = {
   BACKUP_SUCCESS: "system",
   BACKUP_FAILED: "system",
   INCIDENT_DETECTED: "system",
+  SEO_ALERTE_GRAVE: "system",
   SECURITY_ALERT: "system",
   STRIPE_EVENT: "system",
   STRIPE_WEBHOOK_SIGNATURE_FAIL: "system",

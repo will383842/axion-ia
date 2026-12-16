@@ -91,6 +91,7 @@ function formulaire(o: {
   f.set("status", o.status);
   f.set("indexationTier", o.tier);
   f.set("category", "design");
+  f.set("city", "Lyon");
   f.set("titleFr", "Monteur vidéo");
   f.set("summaryFr", "Un résumé assez long.");
   f.set("bodyFr_html", "<p>Corps</p>");

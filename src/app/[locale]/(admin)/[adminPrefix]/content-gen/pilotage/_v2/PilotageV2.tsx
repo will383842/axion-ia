@@ -33,6 +33,7 @@ import { Indexation, QuotaIndexationOffres, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
+import { AlertesSeoEtats, type LigneAlerteSeo } from "./AlertesSeoEtats";
 import { Exploration } from "./Exploration";
 import type { VueSortiesPlan } from "@/server/seo-pilotage/lecture-unique/sorties-plan";
 import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
@@ -520,6 +521,8 @@ interface Props {
   readonly sitemaps?: SitemapsEcran | null | undefined;
   /** Onglet « Santé » : vue du jour déjà construite (`null` = illisible). */
   readonly aujourdhui?: VueAujourdhui | null | undefined;
+  /** Onglet « Santé » : alertes envoyées et leur état (`null` = illisible, `undefined` = non chargé). */
+  readonly alertesSeo?: ReadonlyArray<LigneAlerteSeo> | null | undefined;
   /** Onglet « Santé » : site réclamé chez Google et Bing. */
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
@@ -615,6 +618,7 @@ export function PilotageV2({
   inventaire,
   sortiesPlan,
   voitLArgent = false,
+  alertesSeo,
   resultat,
   adminPrefix,
   onglet,
@@ -692,6 +696,15 @@ export function PilotageV2({
               </>
             )}
           </Section>
+          {alertesSeo !== undefined ? (
+            <Section id="sec-alertes-seo" titre="Alertes envoyées">
+              {alertesSeo === null ? (
+                <Indisponible quoi="La liste des alertes" />
+              ) : (
+                <AlertesSeoEtats lignes={alertesSeo} />
+              )}
+            </Section>
+          ) : null}
           {objectifs !== undefined ? <ObjectifsTendance vue={objectifs} base={base} /> : null}
           <VerificationsMoteurs verifications={verifications} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
