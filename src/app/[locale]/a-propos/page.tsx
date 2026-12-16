@@ -516,7 +516,7 @@ export default async function About({ params }: Props) {
               },
             ].map((stat) => (
               <div
-                key={stat.figure}
+                key={stat.label}
                 className="border-border bg-paper shadow-subtle rounded-2xl border p-6"
               >
                 <p
