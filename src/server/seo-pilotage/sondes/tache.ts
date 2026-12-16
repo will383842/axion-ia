@@ -12,7 +12,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { PAGES_STRATEGIQUES } from "../inspection/priorites";
-import { sondeCrux } from "./crux";
+import { sondeCrux, sondeCruxHistorique } from "./crux";
 import { sondeExploration } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, texteBorne, type Fetcher } from "./http";
 import { sondeHttps, type LireCertificat } from "./https";
@@ -20,6 +20,9 @@ import { sondeSafeBrowsing } from "./safe-browsing";
 import { sondeVideo } from "./video";
 
 export const CLE_CONFIG_SONDES = "seo_sondes_dernier";
+/** Historique CrUX hebdomadaire (p75 par semaine, 25 points au plus), un seul document. */
+export const CLE_CONFIG_CRUX_HISTORIQUE = "seo_crux_historique";
+const SEPT_JOURS_MS = 7 * 86_400_000;
 /** Chemins explorés par passage (rotation quotidienne dans le sitemap). */
 export const EXPLORATION_MAX = 100;
 const SITEMAPS_ENFANTS_MAX = 5;
@@ -108,6 +111,35 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
   const crux = await sans(() =>
     sondeCrux({ cle: env["CRUX_API_KEY"], fetcher, pages: PAGES_STRATEGIQUES, hote }),
   );
+  // Historique : au plus une fois par semaine ; dépassement = alerte seulement.
+  let cruxHistorique:
+    Awaited<ReturnType<typeof sondeCruxHistorique>> | { statut: "erreur" } | null = null;
+  const precedent = await Promise.resolve()
+    .then(() =>
+      deps.prisma.contentGenConfig.findUnique({ where: { key: CLE_CONFIG_CRUX_HISTORIQUE } }),
+    )
+    .catch(() => null);
+  const prec = precedent?.value as { releveLe?: unknown } | null | undefined;
+  const dernier = typeof prec?.releveLe === "string" ? Date.parse(prec.releveLe) : NaN;
+  if (!Number.isFinite(dernier) || maintenant.getTime() - dernier >= SEPT_JOURS_MS) {
+    cruxHistorique = await sans(() =>
+      sondeCruxHistorique({ cle: env["CRUX_API_KEY"], fetcher, pages: PAGES_STRATEGIQUES, hote }),
+    );
+    if (cruxHistorique.statut === "ok" || cruxHistorique.statut === "signale") {
+      const jsonH = JSON.parse(
+        JSON.stringify({ releveLe: maintenant.toISOString(), ...cruxHistorique }),
+      ) as object;
+      await deps.prisma.contentGenConfig.upsert({
+        where: { key: CLE_CONFIG_CRUX_HISTORIQUE },
+        create: {
+          key: CLE_CONFIG_CRUX_HISTORIQUE,
+          value: jsonH,
+          description: "Historique CrUX hebdomadaire (p75), remplacé chaque semaine.",
+        },
+        update: { value: jsonH },
+      });
+    }
+  }
   const safeBrowsing = await sans(() =>
     sondeSafeBrowsing({ cle: env["SAFE_BROWSING_API_KEY"], fetcher, urls }),
   );
@@ -156,6 +188,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       https: https.statut,
       video: video.statut,
       exploration: exploration.statut,
+      ...(cruxHistorique ? { cruxHistorique: cruxHistorique.statut } : {}),
     },
   };
 }

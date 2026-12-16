@@ -27,6 +27,10 @@ beforeEach(() =>
 );
 
 describe("ingestion-gsc-types", () => {
+  it("« news » est le DERNIER type supplémentaire, sans dimension query", () => {
+    expect(TYPES_SUPPLEMENTAIRES[TYPES_SUPPLEMENTAIRES.length - 1]).toBe("news");
+  });
+
   it("éteinte par défaut : aucun appel", async () => {
     const { prisma } = creerFauxPrisma();
     const recherche = vi.fn();
@@ -61,6 +65,7 @@ describe("ingestion-gsc-types", () => {
       "discover",
       "googleNews",
       "image",
+      "news",
       "video",
       "webMultimodal",
     ]);
@@ -71,7 +76,12 @@ describe("ingestion-gsc-types", () => {
     const recherche = vi.fn(async () => ok());
     await tacheIngestionTypes({ prisma, recherche, env });
     for (const [p] of recherche.mock.calls as unknown as [GscSearchAnalyticsParams][]) {
-      if (p.type === "discover" || p.type === "googleNews" || p.type === "webMultimodal") {
+      if (
+        p.type === "discover" ||
+        p.type === "googleNews" ||
+        p.type === "webMultimodal" ||
+        p.type === "news"
+      ) {
         expect(p.dimensions).not.toContain("query");
       }
     }
@@ -94,7 +104,7 @@ describe("ingestion-gsc-types", () => {
         .filter((t) => t.etat === "ok")
         .map((t) => t.type)
         .sort(),
-    ).toEqual(["googleNews", "image", "video", "webMultimodal"]);
+    ).toEqual(["googleNews", "image", "news", "video", "webMultimodal"]);
     expect(base.gscImportRun.lignes.some((l) => l["typeRecherche"] === "image")).toBe(true);
   });
 
