@@ -52,6 +52,30 @@ describe("R8 · redirections déclarées", () => {
     for (const r of [a, b]) expect(r).toMatchObject({ ecarts: [{ motif: "cible_noindex" }] });
   });
 
+  it("directives exactes : « max-image-preview:none » n'est pas un noindex ; meta « none » contenu d'abord en est un", async () => {
+    const a = await sonde({
+      "/ancien": { s: 301, loc: "/fr/nouveau" },
+      "/fr/nouveau": { s: 200, h: { "x-robots-tag": "max-image-preview:none" } },
+    });
+    expect(a).toMatchObject({ statut: "ok", ecarts: [] });
+    const b = await sonde({
+      "/ancien": { s: 301, loc: "/fr/nouveau" },
+      "/fr/nouveau": { s: 200, corps: '<meta content="none" name="googlebot">' },
+    });
+    expect(b).toMatchObject({ ecarts: [{ motif: "cible_noindex" }] });
+  });
+
+  it("même chemin sur un autre hôte : « destination » ; en http : second saut, « chaine »", async () => {
+    const cas = [
+      ["https://ailleurs.test/fr/nouveau", "destination"],
+      ["http://exemple.test/fr/nouveau", "chaine"],
+    ] as const;
+    for (const [loc, motif] of cas) {
+      const r = await sonde({ "/ancien": { s: 301, loc }, "/fr/nouveau": { s: 200 } });
+      expect(r).toMatchObject({ ecarts: [{ motif }] });
+    }
+  });
+
   it("302 au lieu du 301 déclaré, mauvaise destination, source encore servie, cible 404", async () => {
     expect(await sonde({ "/ancien": { s: 302, loc: "/fr/nouveau" } })).toMatchObject({
       ecarts: [{ motif: "statut" }],

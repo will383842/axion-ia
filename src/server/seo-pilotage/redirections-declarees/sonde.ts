@@ -6,6 +6,7 @@
  * Une source qui répond 404/410 est « disparue » sauf si le registre des 404 voulues (P-ia-8) la
  * connaît. Aucune alerte ici : le relevé porte `statut: "signale"` et la liste des écarts.
  */
+import { enteteNoindex, metaNoindex } from "../coherence-plan/analyser";
 import { classer404 } from "../registres/404-voulues";
 import { requeteBornee, texteBorne, type Fetcher } from "../sondes/http";
 import type { Declaration, Declarations } from "./declarations";
@@ -50,9 +51,9 @@ function permanent(s: number): boolean {
   return s === 301 || s === 308;
 }
 
+/** Directives exactes (`noindex`/`none`, robots ou googlebot, tout ordre d'attributs) : `max-image-preview:none` n'en est pas une. */
 function noindex(res: Response, corps: string): boolean {
-  if (/noindex|none/i.test(res.headers.get("x-robots-tag") ?? "")) return true;
-  return /<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(corps);
+  return enteteNoindex(res.headers.get("x-robots-tag")) || metaNoindex(corps);
 }
 
 type Verdict = Ecart | "ok" | "voulue" | "non_lue";
@@ -78,6 +79,10 @@ async function controler(d: Declaration, fetcher: Fetcher, hote: string): Promis
   } catch {
     return { source: d.source, motif: "destination" };
   }
+  // Un autre hôte n'est pas la destination déclarée, même chemin compris ; une cible en http coûte
+  // un second saut (passage en https) : c'est une chaîne.
+  if (cible.hostname !== hote) return { source: d.source, motif: "destination" };
+  if (cible.protocol !== "https:") return { source: d.source, motif: "chaine" };
   if (normaliser(cible.pathname) !== normaliser(d.destination))
     return { source: d.source, motif: "destination" };
   const t = await requeteBornee(fetcher, cible.toString(), { redirect: "manual" });
