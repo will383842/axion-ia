@@ -212,7 +212,7 @@ export function DeclarationEntreprise({
         </ul>
       </div>
       <p className="text-fg-soft mt-3 text-[18px]">{T.ligne}</p>
-      <form onSubmit={envoyer} className="mt-4 grid gap-4">
+      <form noValidate onSubmit={envoyer} className="mt-4 grid gap-4">
         <fieldset className="grid gap-3">
           <legend className="text-[18px] font-bold">{T.entreprise}</legend>
           <Champ
