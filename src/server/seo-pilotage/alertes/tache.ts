@@ -19,6 +19,13 @@ import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
 import { construireCourrielAlertes } from "./courriel";
 import {
+  CLE_ETATS_ALERTES,
+  appliquerEtats,
+  lireEtats,
+  telegramGravesActif,
+  type EtatsAlertes,
+} from "./etat";
+import {
   alertesChute,
   alertesCollecte,
   alertesDepense,
@@ -87,6 +94,14 @@ export interface DepsAlertes {
   readonly maintenant?: () => Date;
   /** Injectable (tests) : par défaut, lecture du registre des coûts. `null` = illisible. */
   readonly lireDepense?: () => Promise<Depense | null>;
+  /** Injectable (tests) : par défaut, `notify()` (catégorie `SEO_ALERTE_GRAVE`, groupe Telegram « système »). */
+  readonly notifierGrave?: (a: {
+    cle: string;
+    titre: string;
+    quoi: string;
+    action: string;
+    lien: string;
+  }) => Promise<void>;
 }
 
 /** Page en panne : erreur serveur, page introuvable, ou aucune réponse. */
@@ -268,6 +283,73 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
   ];
 }
 
+/** États lus en base ; `null` = illisible (on ne filtre pas et on n'écrit rien : jamais écraser dans le doute). */
+async function lireEtatsStockes(prisma: DepsAlertes["prisma"]): Promise<EtatsAlertes | null> {
+  try {
+    const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_ETATS_ALERTES } });
+    return lireEtats(ligne?.value ?? null);
+  } catch {
+    return null;
+  }
+}
+
+async function ecrireEtats(prisma: DepsAlertes["prisma"], etats: EtatsAlertes): Promise<void> {
+  const value = JSON.parse(JSON.stringify(etats)) as Prisma.InputJsonValue;
+  await prisma.contentGenConfig
+    .upsert({
+      where: { key: CLE_ETATS_ALERTES },
+      create: { key: CLE_ETATS_ALERTES, value },
+      update: { value },
+    })
+    .catch(() => undefined);
+}
+
+/**
+ * Alertes GRAVES : un message Telegram (groupe « système ») par alerte, seulement si
+ * `SEO_ALERTES_TELEGRAM_ENABLED` vaut exactement « true ». Un échec Telegram ne casse jamais le passage.
+ */
+export async function envoyerGravesTelegram(
+  alertes: ReadonlyArray<Alerte>,
+  deps: DepsAlertes,
+  lien = "",
+): Promise<number> {
+  if (!telegramGravesActif(deps.env ?? process.env)) return 0;
+  const notifier = deps.notifierGrave ?? notifierGraveParDefaut;
+  let n = 0;
+  for (const a of alertes) {
+    if (!a.grave) continue;
+    try {
+      await notifier({ cle: a.cle, titre: a.titre, quoi: a.quoi, action: a.action, lien });
+      n += 1;
+    } catch {
+      // Telegram indisponible : le courriel est déjà parti, on ne réessaie pas en boucle.
+    }
+  }
+  return n;
+}
+
+async function notifierGraveParDefaut(a: {
+  cle: string;
+  titre: string;
+  quoi: string;
+  action: string;
+  lien: string;
+}): Promise<void> {
+  const { notify } = await import("@/server/notifications");
+  await notify({
+    category: "SEO_ALERTE_GRAVE",
+    payload: {
+      cle: a.cle,
+      titre: a.titre,
+      quoi: a.quoi,
+      action: a.action,
+      ...(a.lien ? { lien: a.lien } : {}),
+    },
+    dedupKey: `seo-alerte-grave:${a.cle}`,
+    dedupTtlSec: TTL_ANTI_REPETITION_S,
+  });
+}
+
 export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   const env = deps.env ?? process.env;
   if (!alertesActives(env)) return { issue: "saute", motif: "alertes_eteintes" };
@@ -276,12 +358,20 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
   const maintenant = (deps.maintenant ?? (() => new Date()))();
 
   const detectees = await collecterAlertes(deps, maintenant);
-  if (detectees.length === 0) return { issue: "fait", detectees: 0, envoyees: 0 };
+
+  // États (P-mesure-5) : « réglée » et « fausse alerte » coupent les renvois.
+  const etatsAvant = await lireEtatsStockes(deps.prisma);
+  const appliques = etatsAvant ? appliquerEtats(etatsAvant, detectees, maintenant) : null;
+  const candidates = appliques ? appliques.aEnvoyer : detectees;
+  if (detectees.length === 0) {
+    if (appliques) await ecrireEtats(deps.prisma, appliques.etats);
+    return { issue: "fait", detectees: 0, envoyees: 0 };
+  }
 
   // Anti-répétition : `SET NX EX`. Redis illisible = on se tait (mieux vaut un silence qu'un spam).
   const nouvelles: Alerte[] = [];
   const posees: string[] = [];
-  for (const a of detectees) {
+  for (const a of candidates) {
     const cle = `${PREFIXE_CLE_REDIS}${a.cle}`;
     try {
       const r = await deps.redis.set(cle, "1", "EX", TTL_ANTI_REPETITION_S, "NX");
@@ -293,7 +383,21 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
       return { issue: "saute", motif: "redis_indisponible" };
     }
   }
-  if (nouvelles.length === 0) return { issue: "fait", detectees: detectees.length, envoyees: 0 };
+  // Le compteur de renvois ne compte que les envois réels (les autres sont tenus par Redis ou par l'état).
+  const enregistrerEtats = async (envoyees: ReadonlyArray<Alerte>): Promise<void> => {
+    if (!appliques) return;
+    const cles = new Set(envoyees.map((a) => a.cle));
+    const alertes = { ...appliques.etats.alertes };
+    for (const a of candidates) {
+      const e = alertes[a.cle];
+      if (e && !cles.has(a.cle)) alertes[a.cle] = { ...e, renvois: Math.max(0, e.renvois - 1) };
+    }
+    await ecrireEtats(deps.prisma, { ...appliques.etats, alertes });
+  };
+  if (nouvelles.length === 0) {
+    await enregistrerEtats([]);
+    return { issue: "fait", detectees: detectees.length, envoyees: 0 };
+  }
 
   const site = (env["NEXT_PUBLIC_SITE_URL"] ?? `https://${HOTE_PAR_DEFAUT}`).replace(/\/+$/, "");
   const lien = `${site}${adminPath("fr", "content-gen/pilotage")}`;
@@ -313,6 +417,8 @@ export async function tacheAlertes(deps: DepsAlertes): Promise<IssueAlertes> {
     );
     throw err;
   }
+  await enregistrerEtats(nouvelles);
+  await envoyerGravesTelegram(nouvelles, deps, lien);
   return { issue: "fait", detectees: detectees.length, envoyees: nouvelles.length };
 }
 

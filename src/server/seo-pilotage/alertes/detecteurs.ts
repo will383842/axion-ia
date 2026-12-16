@@ -31,6 +31,8 @@ export interface Alerte {
   readonly titre: string;
   readonly quoi: string;
   readonly action: string;
+  /** Grave : part aussi sur Telegram si `SEO_ALERTES_TELEGRAM_ENABLED` est allumé (P-mesure-5). */
+  readonly grave?: boolean;
 }
 
 const pct = (n: number): string => `${Math.round(n * 100)} %`;
@@ -224,6 +226,7 @@ export function alertesSondeurRobots(s: SondeurRobotsLu | null, maintenant: Date
         quoi: "Le contenu de robots.txt servi par le site n'est plus celui du passage précédent.",
         action:
           "Vérifier que la modification est voulue (aucun moteur de recherche bloqué par erreur).",
+        grave: true,
       });
     }
   }
