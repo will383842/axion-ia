@@ -22,7 +22,7 @@ import {
 } from "../../quality/article-quality";
 import { computeReadabilityFr } from "../../quality/readability";
 import { buildAuxBodyText, computeSeoScore } from "../../quality/seo-score";
-import { sanitizeContentGenHtml } from "../../shared/html-sanitizer";
+import { sanitizeContentGenHtml, sanitizeContentGenHtmlSansH1 } from "../../shared/html-sanitizer";
 import { apportsAConserver } from "../../porte-qualite/apports";
 import type { Besoin, ContenuARelire } from "../orchestrateur";
 import { hrefInterdit, type RoleChaine } from "../roles/commun";
@@ -163,10 +163,27 @@ function hoteDe(url: string): string {
 }
 
 /**
+ * `metaTitle` tiré de la question du plan : 40 à 49 caractères (`META_LENGTH.metaTitle`). `clampTitle`
+ * coupe sur le dernier mot, ce qui peut tomber sous 40 ; on cherche alors la dernière coupure sur un
+ * espace entre 40 et 49, et à défaut on coupe net à 49.
+ */
+export function metaTitleDepuisQuestion(question: string): string {
+  const MIN = 40;
+  const MAX = 49;
+  const court = clampTitle(question, MAX);
+  if (court.length >= MIN || question.trim().length <= MAX) return court;
+  const t = question.trim();
+  const espace = t.slice(0, MAX + 1).lastIndexOf(" ");
+  const base = espace >= MIN ? t.slice(0, espace) : t.slice(0, MAX);
+  // Pas de retrait des deux-points ni des tirets ici : c'est ce qui ferait retomber sous 40.
+  return base.replace(/[\s,;]+$/u, "").trim();
+}
+
+/**
  * Sortie du worker de génération pour un contenu que la chaîne a relu.
  *  - `title` = la question du plan (titre imposé), même si le H1 du brief diffère : l'écart est écrit
  *    au journal ; `slug` = `slugify(motCle)` ; `metaTitle` borné à 49 caractères ;
- *  - HTML assaini (`sanitizeContentGenHtml`), liens interdits retirés, section Sources posée
+ *  - HTML assaini (`sanitizeContentGenHtmlSansH1`), liens interdits retirés, section Sources posée
  *    d'après les faits du dossier ; scores par les mêmes fonctions que le dépôt ;
  *  - ne pose JAMAIS `factCheckClaudePasse` : ce marqueur reste réservé au fact-check Claude, en
  *    aval (§ 3.5) ; la garde « faits + porte » de #3024 n'est donc pas affaiblie.
@@ -183,7 +200,7 @@ export function sortieDepuisContenu(
   }
 
   const slug = slugify(sujet.motCle);
-  const metaTitle = clampTitle(titre, 49);
+  const metaTitle = metaTitleDepuisQuestion(titre);
 
   // B07 : l'assainissement retire les commentaires, donc les marqueurs d'apport. On relève les
   // apports AVANT, on les assainit un à un, et on les garde dans la sortie (jamais dans le HTML).
@@ -191,7 +208,7 @@ export function sortieDepuisContenu(
     type: a.type,
     html: sanitizeContentGenHtml(a.html),
   }));
-  const assaini = sanitizeContentGenHtml(contenu.article.bodyHtml);
+  const assaini = sanitizeContentGenHtmlSansH1(contenu.article.bodyHtml);
   const sansInterdits = retirerLiensInterdits(assaini);
   if (sansInterdits.retires > 0) journal.push(`liens_interdits_retires:${sansInterdits.retires}`);
 

@@ -39,7 +39,7 @@ export const META_TITLE_RULE = `"metaTitle" : OBLIGATOIREMENT entre ${META_LENGT
 /**
  * Bloc de directive metaDescription prêt à interpoler. Plancher 140 car explicite.
  */
-export const META_DESCRIPTION_RULE = `"metaDescription" : OBLIGATOIREMENT entre ${META_LENGTH.metaDescription.min} et ${META_LENGTH.metaDescription.max} caractères (compte les espaces). NE JAMAIS descendre sous ${META_LENGTH.metaDescription.min} caractères : phrase(s) complète(s) avec bénéfice concret + mot-clé naturel ; développe jusqu'à atteindre la fourchette plutôt que de t'arrêter court. NE PAS dépasser ${META_LENGTH.metaDescription.max} caractères.`;
+export const META_DESCRIPTION_RULE = `"metaDescription" : OBLIGATOIREMENT entre ${META_LENGTH.metaDescription.min} et ${META_LENGTH.metaDescription.max} caractères (compte les espaces). NE JAMAIS descendre sous ${META_LENGTH.metaDescription.min} caractères : phrase(s) complète(s) terminée(s) par un point, avec bénéfice concret + mot-clé naturel ; développe jusqu'à atteindre la fourchette plutôt que de t'arrêter court. NE PAS dépasser ${META_LENGTH.metaDescription.max} caractères.`;
 
 /**
  * Bloc de directive directAnswer prêt à interpoler. Réponse directe AEO en mots.

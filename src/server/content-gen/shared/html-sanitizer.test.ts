@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { sanitizeContentGenHtml } from "./html-sanitizer";
+import { sanitizeContentGenHtml, sanitizeContentGenHtmlSansH1 } from "./html-sanitizer";
 
 describe("sanitizeContentGenHtml — anti-XSS LLM output", () => {
   it("strippe <script>", () => {
@@ -134,13 +134,19 @@ describe("sanitizeContentGenHtml — anti-XSS LLM output", () => {
   });
 });
 
-describe("sanitizeContentGenHtml — H1 du modèle (P8)", () => {
-  it("retire le H1 ET son texte : le titre ne se répète pas dans le corps", () => {
-    const clean = sanitizeContentGenHtml(
+describe("H1 du modèle (P8)", () => {
+  it("génération : le H1 est retiré AVEC son texte", () => {
+    const clean = sanitizeContentGenHtmlSansH1(
       "<h1>Titre de la page répété</h1><p>Premier paragraphe utile.</p>",
     );
     expect(clean).not.toMatch(/<h1/i);
     expect(clean).not.toContain("Titre de la page répété");
     expect(clean).toContain("Premier paragraphe utile.");
+  });
+
+  it("rendu : la balise H1 tombe mais le texte d'un contenu déjà publié est gardé", () => {
+    const clean = sanitizeContentGenHtml("<h1>Intertitre publié</h1><p>Suite.</p>");
+    expect(clean).not.toMatch(/<h1/i);
+    expect(clean).toContain("Intertitre publié");
   });
 });

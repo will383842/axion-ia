@@ -536,10 +536,21 @@ describe("lancerContenu : défauts relevés en relecture", () => {
 });
 
 describe("metaDescriptionDepuis", () => {
-  it("coupe à 155 caractères sur un mot entier", () => {
+  it("sans ponctuation : coupe sur un mot entier, finit par un point, 140-160 caractères", () => {
     const m = metaDescriptionDepuis("mot ".repeat(80));
-    expect(m.length).toBeLessThanOrEqual(155);
-    expect(m.endsWith("mot")).toBe(true);
+    expect(m.length).toBeLessThanOrEqual(160);
+    expect(m.endsWith("mot.")).toBe(true);
+  });
+
+  it("coupe à la dernière fin de phrase quand elle tient dans 160 caractères", () => {
+    const phrase1 = `${"un mot utile ".repeat(11)}final.`;
+    const m = metaDescriptionDepuis(`${phrase1} ${"autre phrase ".repeat(20)}`);
+    expect(m).toBe(phrase1);
+    expect(m.length).toBeGreaterThanOrEqual(140);
+  });
+
+  it("un texte court sans point final reçoit un point", () => {
+    expect(metaDescriptionDepuis("Une réponse courte")).toBe("Une réponse courte.");
   });
 });
 

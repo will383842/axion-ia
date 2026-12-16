@@ -105,9 +105,7 @@ const ALLOWED_ATTR = [
  */
 export function sanitizeContentGenHtml(html: string): string {
   if (typeof html !== "string") return "";
-  // Un H1 du modèle est retiré AVEC son texte : le garder en clair doublerait le titre de la page.
-  const sansH1 = html.replace(/<h1\b[^>]*>[\s\S]*?<\/h1\s*>/gi, "");
-  const sanitized = DOMPurify.sanitize(sansH1, {
+  const sanitized = DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
     // Forbidden tags/attrs explicite (défense en profondeur — DOMPurify gère
@@ -194,4 +192,13 @@ function ensureExternalLinkRel(html: string): string {
       : `${attrs} rel="${relValue}"`;
     return `<a${newAttrs}>`;
   });
+}
+
+/** Comme `sanitizeContentGenHtml`, mais retire aussi les H1 du modèle avec leur texte. */
+export function sanitizeContentGenHtmlSansH1(html: string): string {
+  if (typeof html !== "string") return "";
+  // Génération seulement : un H1 du modèle est retiré AVEC son texte (le garder en clair doublerait
+  // le titre de la page). Au RENDU on garde `sanitizeContentGenHtml`, qui conserve le texte d'un H1
+  // déjà publié ou d'une offre d'emploi saisie en admin.
+  return sanitizeContentGenHtml(html.replace(/<h1\b[^>]*>[\s\S]*?<\/h1\s*>/gi, ""));
 }

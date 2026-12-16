@@ -233,13 +233,28 @@ function sectionDePorte(section: string): Correction["section"] {
   return "global";
 }
 
-/** Meta-description par défaut : la réponse directe, coupée à 155 caractères sur un mot entier. */
+/**
+ * Meta-description par défaut : la réponse directe, finie en fin de phrase et d'au plus 160
+ * caractères (fourchette `META_LENGTH.metaDescription`, contrôlée par la porte, B11).
+ * Coupe à la dernière fin de phrase ; à défaut, sur un mot entier, avec un point final.
+ */
 export function metaDescriptionDepuis(directAnswer: string): string {
+  // Fourchette META_LENGTH.metaDescription (140-160) ; recopiée ici : l'orchestrateur est pur (C10).
+  const max = 160;
+  const min = 140;
   const texte = directAnswer.replace(/\s+/g, " ").trim();
-  if (texte.length <= 155) return texte;
-  const coupe = texte.slice(0, 155);
-  const dernierEspace = coupe.lastIndexOf(" ");
-  return (dernierEspace > 80 ? coupe.slice(0, dernierEspace) : coupe).trim();
+  const fin = /[.!?»)"”]$/;
+  if (texte.length <= max) return fin.test(texte) || texte.length === 0 ? texte : `${texte}.`;
+  const coupe = texte.slice(0, max + 1);
+  let derniere = -1;
+  for (const m of coupe.matchAll(/[.!?](?=\s|$)/g)) {
+    if (m.index !== undefined && m.index + 1 <= max) derniere = m.index + 1;
+  }
+  if (derniere >= min) return coupe.slice(0, derniere).trim();
+  const court = coupe.slice(0, max - 1);
+  const espace = court.lastIndexOf(" ");
+  const base = (espace > 80 ? court.slice(0, espace) : court).replace(/[\s,;:–—-]+$/, "");
+  return `${base}.`;
 }
 
 /** Corps transmis à la porte : réponse directe, corps, FAQ. */

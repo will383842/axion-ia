@@ -25,17 +25,20 @@ describe("liste de contrôle avant publication (B11)", () => {
     expect(r.raison).toBeNull();
   });
 
-  it("titre trop court, trop long ou à marque double : refus", () => {
-    expect(b11({ titre: "IA en PME" }).raison).toMatch(/titre/i);
-    expect(b11({ titre: "x".repeat(61) }).raison).toMatch(/titre/i);
-    expect(b11({ titre: "Axion-IA : démarrer avec Axion-IA.com en PME" }).raison).toMatch(
-      /marque/i,
-    );
+  it("H1 hors bornes larges ou metaTitle hors 40-49 ou à marque : refus", () => {
+    expect(b11({ titre: "IA" }).raison).toMatch(/titre/i);
+    expect(b11({ titre: "x".repeat(151) }).raison).toMatch(/titre/i);
+    const mt = (metaTitle: string) => b11({ champsSupplementaires: { metaTitle } });
+    expect(mt("Trop court").raison).toMatch(/metaTitle/);
+    expect(mt("x".repeat(50)).raison).toMatch(/metaTitle/);
+    expect(mt("Démarrer avec Axion-IA.com en PME vite").raison).toMatch(/marque/i);
   });
 
-  it("titre de 30 et de 60 caractères : accepté", () => {
-    expect(b11({ titre: "a".repeat(30) }).statut).toBe("ok");
-    expect(b11({ titre: "a".repeat(60) }).statut).toBe("ok");
+  it("H1 de 20 et 150 caractères, metaTitle de 40 et 49 : accepté", () => {
+    expect(b11({ titre: "a".repeat(20) }).statut).toBe("ok");
+    expect(b11({ titre: "a".repeat(150) }).statut).toBe("ok");
+    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(40) } }).statut).toBe("ok");
+    expect(b11({ champsSupplementaires: { metaTitle: "a".repeat(49) } }).statut).toBe("ok");
   });
 
   it("méta-description absente, vide, trop courte ou trop longue : refus", () => {

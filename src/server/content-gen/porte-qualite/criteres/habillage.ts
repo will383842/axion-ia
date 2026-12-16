@@ -7,10 +7,15 @@
  */
 
 import { nettoyer } from "../html";
+import { META_LENGTH } from "../../shared/meta-length";
 import type { ContenuPorte } from "../types";
 
-export const TITRE_MIN = 30;
-export const TITRE_MAX = 60;
+/** `<title>` : fourchette canonique des générateurs (la page ajoute la marque ensuite). */
+export const META_TITLE_MIN = META_LENGTH.metaTitle.min;
+export const META_TITLE_MAX = META_LENGTH.metaTitle.max;
+/** H1 : bornes larges (guide pilier 60-90, actualité 45-70, question du plan jusqu'à ~140). */
+export const TITRE_MIN = 20;
+export const TITRE_MAX = 150;
 export const META_MIN = 120;
 export const META_MAX = 160;
 
@@ -42,11 +47,20 @@ export function controlerHabillage(c: ContenuPorte): string[] {
     const titre = c.titre.trim();
     if (titre.length < TITRE_MIN || titre.length > TITRE_MAX) {
       raisons.push(
-        `Le titre fait ${titre.length} caractères : il en faut de ${TITRE_MIN} à ${TITRE_MAX}.`,
+        `Le titre (H1) fait ${titre.length} caractères : il en faut de ${TITRE_MIN} à ${TITRE_MAX}.`,
       );
     }
-    if ((titre.match(MARQUE) ?? []).length > 1) {
-      raisons.push("Le titre répète la marque (la page l'ajoute déjà).");
+    // Le `<title>` est `metaTitle` : longueur et marque se jugent là, pas sur le H1.
+    const metaTitle = (c.champsSupplementaires.metaTitle ?? "").trim();
+    if (metaTitle.length > 0) {
+      if (metaTitle.length < META_TITLE_MIN || metaTitle.length > META_TITLE_MAX) {
+        raisons.push(
+          `Le titre de la page (metaTitle) fait ${metaTitle.length} caractères : il en faut de ${META_TITLE_MIN} à ${META_TITLE_MAX}.`,
+        );
+      }
+      if ((metaTitle.match(MARQUE) ?? []).length > 0) {
+        raisons.push("Le titre de la page répète la marque (la page l'ajoute déjà).");
+      }
     }
 
     const meta = (c.metaDescription ?? "").trim();
