@@ -7,12 +7,16 @@ import {
   PLAFOND_RATTRAPAGE,
   compterFichesARattraper,
   conditionFichesARattraper,
+  conditionFichesMisesDeCote,
+  listerFichesARattraper,
+  listerFichesMisesDeCote,
   rattraperPublications,
   type PortRattrapage,
 } from "../rattrapage-publication";
 
+type Fiche = ReturnType<typeof F>;
 function port(
-  fiches: Array<{ id: string; jobId: string }>,
+  fiches: Fiche,
   publies: string[] = [],
 ): PortRattrapage & { findMany: ReturnType<typeof vi.fn> } {
   const findMany = vi.fn(async () => fiches);
@@ -22,7 +26,16 @@ function port(
     article: { findMany: vi.fn(async () => publies.map((j) => ({ generatedByJobId: j }))) },
   } as never;
 }
-const F = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `r${i}`, jobId: `j${i}` }));
+const F = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({
+    id: `r${i}`,
+    jobId: `j${i}`,
+    job: {
+      contentType: "blog_article",
+      createdAt: new Date("2026-12-01"),
+      outputJsonRaw: { title: `T${i}` },
+    },
+  }));
 
 describe("conditionFichesARattraper", () => {
   it("approuvées, non promues, jamais publiées, hors délai de grâce", () => {
@@ -38,6 +51,32 @@ describe("conditionFichesARattraper", () => {
     expect(c.reviewedAt.lt.getTime()).toBe(now.getTime() - DELAI_GRACE_MS);
     expect(c.job.status.in).toEqual(["needs_review", "approved", "publishing"]);
     expect(c.job.outputBlogPostId).toBeNull();
+  });
+
+  it("exclut les actualités RSS de plus de 7 jours (NOT) et les met de côté (condition miroir)", () => {
+    const now = new Date("2026-12-16T10:00:00Z");
+    const coupure = new Date(now.getTime() - 7 * 86_400_000);
+    const pub = conditionFichesARattraper(now) as unknown as {
+      job: { NOT: { contentType: { in: string[] }; createdAt: { lt: Date } } };
+    };
+    expect(pub.job.NOT.contentType.in).toEqual(["blog_from_rss"]);
+    expect(pub.job.NOT.createdAt.lt.getTime()).toBe(coupure.getTime());
+    const cote = conditionFichesMisesDeCote(now) as unknown as {
+      job: { contentType: { in: string[] }; createdAt: { lt: Date } };
+    };
+    expect(cote.job.contentType.in).toEqual(["blog_from_rss"]);
+    expect(cote.job.createdAt.lt.getTime()).toBe(coupure.getTime());
+  });
+});
+
+describe("listes détaillées", () => {
+  it("renvoie titre, type et date ; compte seulement les publiables", async () => {
+    const db = port(F(3), ["j1"]);
+    const l = await listerFichesARattraper(db, 10);
+    expect(l.map((f) => f.titre)).toEqual(["T0", "T2"]);
+    expect(l[0]).toMatchObject({ contentType: "blog_article" });
+    expect(await compterFichesARattraper(db)).toEqual({ nombre: 2, plafonne: false });
+    expect((await listerFichesMisesDeCote(db, 10)).length).toBe(2);
   });
 });
 
