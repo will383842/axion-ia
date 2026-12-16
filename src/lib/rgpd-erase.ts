@@ -2687,7 +2687,7 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     motif:
       "suivi commercial d'une demande d'entreprise (geste, choix, SIRET) : sert à établir la réservation et la commission d'un apport " +
       "(art. 17(3)(b) et (e) RGPD). La NOTE libre, elle, est neutralisée à la fin du contrat (`neutraliserNotesSuivi`), à l'effacement " +
-      "RGPD de l'entreprise (`eraseSubmissionsForEmail`) ; les lignes sont supprimées avec le collaborateur (`effacerDefinitivement`).",
+      "RGPD de l'entreprise (`eraseSubmissionsForEmail`) ; et à l'effacement définitif du collaborateur (`effacerDefinitivement`) ; les lignes sont gardées (jamais supprimées).",
   },
   {
     // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé sur la fiche).

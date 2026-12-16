@@ -479,8 +479,12 @@ export async function effacerDefinitivement(entree: {
         where: { id: { in: invites.map((i) => i.id) } },
       });
       await tx.teamMemberEvent.deleteMany({ where: { memberId: m.id } });
-      // Suivi de ses demandes de page (notes libres, SIRET saisis) : sans clé étrangère, donc supprimé explicitement.
-      await tx.teamMemberSuivi.deleteMany({ where: { memberId: m.id } });
+      // Suivi de ses demandes de page : NEUTRALISÉ, jamais supprimé (cliquet 39-5). La note libre est vidée ; le geste,
+      // sa date et le SIRET restent, preuve de l'apport (art. 17(3)(b) et (e)), comme pour les autres pièces de l'apport.
+      await tx.teamMemberSuivi.updateMany({
+        where: { memberId: m.id, note: { not: null } },
+        data: { note: null },
+      });
       // D9 : seule l'empreinte de l'adresse survit à l'effacement (jamais le slug).
       if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "effacement");
       await tx.teamMember.delete({ where: { id: m.id } });

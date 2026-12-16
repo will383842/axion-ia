@@ -13,7 +13,7 @@ const m = vi.hoisted(() => ({
     delete: vi.fn(),
   },
   ev: { create: vi.fn(), deleteMany: vi.fn() },
-  suivi: { deleteMany: vi.fn() },
+  suivi: { deleteMany: vi.fn(), updateMany: vi.fn() },
   ce: { createMany: vi.fn(), deleteMany: vi.fn() },
   inv: { findMany: vi.fn(), deleteMany: vi.fn() },
   sub: { findMany: vi.fn(), deleteMany: vi.fn() },
@@ -140,6 +140,7 @@ beforeEach(() => {
   m.ev.create.mockResolvedValue({});
   m.ev.deleteMany.mockResolvedValue({ count: 0 });
   m.suivi.deleteMany.mockResolvedValue({ count: 0 });
+  m.suivi.updateMany.mockResolvedValue({ count: 0 });
   m.ce.createMany.mockResolvedValue({ count: 1 });
   m.ce.deleteMany.mockResolvedValue({ count: 0 });
   m.sub.deleteMany.mockResolvedValue({ count: 0 });
@@ -369,8 +370,12 @@ describe("effacement RÉEL", () => {
     expect(m.sub.deleteMany).toHaveBeenCalledWith({ where: { memberId: ID } });
     expect(m.inv.deleteMany).toHaveBeenCalledWith({ where: { id: { in: [INVITE] } } });
     expect(m.ev.deleteMany).toHaveBeenCalledWith({ where: { memberId: ID } });
-    // Suivi de ses demandes de page (notes libres) : supprimé explicitement, la table n'a aucune clé étrangère.
-    expect(m.suivi.deleteMany).toHaveBeenCalledWith({ where: { memberId: ID } });
+    // Suivi de ses demandes de page : note libre neutralisée, ligne gardée (cliquet 39-5 : on ne supprime pas).
+    expect(m.suivi.updateMany).toHaveBeenCalledWith({
+      where: { memberId: ID, note: { not: null } },
+      data: { note: null },
+    });
+    expect(m.suivi.deleteMany).not.toHaveBeenCalled();
     expect(m.tm.delete).toHaveBeenCalledWith({ where: { id: ID } });
     const cles = m.ce.deleteMany.mock.calls[0]![0].where.personKey.in as string[];
     expect(cles).toContain("h".repeat(64));
