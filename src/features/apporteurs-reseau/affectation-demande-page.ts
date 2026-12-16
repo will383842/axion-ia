@@ -17,10 +17,11 @@ import "server-only";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { entrepriseLibre } from "@/server/equipe/demandes/entreprise-libre";
+import { entrepriseDejaClienteALaReception } from "@/server/equipe/demandes/entreprise-libre";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 import {
+  NOTE_ORIGINE_DEMANDE_PAGE,
   evaluerAffectation,
   siretRetenu,
   type Affectation,
@@ -45,8 +46,7 @@ import {
   avecRelanceSerialisation,
 } from "./serialisation";
 
-/** Marque, dans la `note` de la présentation, qu'elle vient d'une demande écrite depuis une page. */
-export const NOTE_ORIGINE_DEMANDE_PAGE = "Demande reçue par la page (réservation automatique)";
+export { NOTE_ORIGINE_DEMANDE_PAGE };
 /** Version de l'avenant qui rend l'affectation possible (D12). */
 export const VERSION_AVENANT_AFFECTATION = "demandes-page-v2";
 
@@ -55,6 +55,11 @@ export interface OptionsAffectationPage {
   /** SIRET complété en console (identifiant d'administrateur dans `parId`, jamais un nom). */
   siretConsole?: string | null;
   parId?: string;
+  /**
+   * Console : « attribuer » tranche un cas `a_trancher` en faveur de la personne (égalité d'horodatage, ou contrôle
+   * impossible). Il ne passe JAMAIS devant une réservation antérieure ni une entreprise avérée déjà cliente.
+   */
+  arbitrage?: "attribuer";
 }
 
 export type ResultatAffectationPage =
@@ -144,64 +149,91 @@ export async function evaluerEtAppliquerAffectation(
       take: 200,
     }),
   ]);
-  const gestes: GesteDate[] = suivis.flatMap((s) =>
-    s.geste === "joint" || s.geste === "pas_joint" || s.geste === "prevu"
-      ? [{ geste: s.geste, gesteAt: s.gesteAt }]
-      : [],
-  );
-  const saisiParLaPersonne = [...suivis].reverse().find((s) => s.siret)?.siret ?? null;
-  const siret = siretRetenu(d.siret ?? saisiParLaPersonne, options.siretConsole)?.siret ?? null;
+  const gestes = gestesDe(suivis);
+  // Un SIRET venu de la demande ou de la console est de confiance. Celui que la PERSONNE a saisi ne l'est pas : il
+  // n'est confronté à rien, et il serait daté de la réception (D13). Il passe `a_trancher` jusqu'à confirmation en
+  // console, jamais réservation directe.
+  const siret = siretRetenu(d.siret, options.siretConsole)?.siret ?? null;
+  const siretNonConfirme = siret
+    ? null
+    : (siretRetenu([...suivis].reverse().find((x) => x.siret)?.siret, null)?.siret ?? null);
+  const actuelleLue = (d.affectation as Affectation | null) ?? null;
+  const nouvelleAffectation = !actuelleLue;
 
-  // Sans SIRET : l'affectation est posée sur la demande, sans présentation.
-  if (!siret) {
-    const r = evaluerAffectation({
-      avenantV2Accepte,
-      recueAt,
-      maintenant,
-      entrepriseDejaCliente: false,
-      reservationAutreAt: null,
-      gestes,
-      actuelle: (d.affectation as Affectation | null) ?? null,
-    });
-    await prisma.teamMemberDemande.update({
-      where: { id: d.id },
-      data: { affectation: r.affectation, affectationAt: maintenant },
-    });
-    return { ok: true, affectation: r.affectation, motif: "sans_siret", presentationId: null };
-  }
-
-  if (!avenantV2Accepte) {
-    await prisma.teamMemberDemande.update({
-      where: { id: d.id },
-      data: { affectation: "aucune", affectationAt: maintenant },
-    });
-    return { ok: true, affectation: "aucune", motif: "avenant_non_accepte", presentationId: null };
-  }
-
-  const collaborateur = await collaborateurAffectable(apporteurId, maintenant);
-  if (!collaborateur)
-    return refus("Collaborateur non affectable (contrat non signé, retiré ou terminé).");
-  const regle = regleDe(
-    collaborateur.signature,
-    validationParRendezVousActive(),
-    await avenantDe(apporteurId),
-    maintenant,
-  );
-  const siren = siret.slice(0, 9);
-  const moi: Etablissement = { siret, entreprise: false, exclus: [] };
-
-  // Hors transaction (appels réseau, lectures longues). Une présentation déjà liée a passé ce contrôle.
-  let dejaCliente: boolean | null = false;
-  if (!d.presentationId) {
-    const libre = await entrepriseLibre(siret, maintenant);
-    dejaCliente = libre === null ? null : !libre;
-  }
   const s = await prisma.submission.findUnique({
     where: { id: d.submissionId },
     select: { companyName: true, contactName: true, contactEmail: true, contactPhone: true },
   });
+  const emailInterlocuteur = s?.contactEmail ? decryptPii(s.contactEmail).trim() : "";
+  // Empreinte de recherche seulement (jamais l'adresse) : permet d'effacer la ligne avec l'entreprise (RGPD art. 17).
+  const empreinte = EMAIL.test(emailInterlocuteur)
+    ? hashEmailForLookup(emailInterlocuteur) || null
+    : null;
+
+  // Sans SIRET (ou SIRET non confirmé) : l'affectation est posée sur la demande, sans présentation.
+  if (!siret) {
+    if (nouvelleAffectation && avenantV2Accepte) {
+      const ok = await collaborateurAffectable(apporteurId, maintenant, {
+        nouvelleAffectationAuto: true,
+      });
+      if (!ok) return refus("Collaborateur non affectable (contrat, préavis ou accord retiré).");
+    }
+    const r = evaluerAffectation({
+      avenantV2Accepte,
+      recueAt,
+      maintenant,
+      entrepriseDejaClienteALaReception: false,
+      reservationAutreAt: null,
+      gestes,
+      actuelle: actuelleLue,
+    });
+    const aConfirmer = siretNonConfirme !== null && r.affectation === "provisoire";
+    const affectation: Affectation = aConfirmer ? "a_trancher" : r.affectation;
+    await prisma.teamMemberDemande.update({
+      where: { id: d.id },
+      data: {
+        affectation,
+        affectationAt: maintenant,
+        ...(empreinte ? { affectationEmpreinteEmail: empreinte } : {}),
+      },
+    });
+    return {
+      ok: true,
+      affectation,
+      motif: aConfirmer ? "siret_a_confirmer" : "sans_siret",
+      presentationId: null,
+    };
+  }
+
+  // Une demande `gardee` le reste ; `perdue` est terminale : seule une affectation qui peut encore créer une
+  // réservation exige un collaborateur affectable. Sans avenant, la règle pure répond `aucune` sans autre lecture.
+  const besoinAvenant = avenantV2Accepte || actuelleLue === "gardee";
+  let regle: ReturnType<typeof regleDe> = null;
+  if (besoinAvenant && !d.presentationId) {
+    const collaborateur = await collaborateurAffectable(apporteurId, maintenant, {
+      nouvelleAffectationAuto: true,
+    });
+    if (!collaborateur)
+      return refus("Collaborateur non affectable (contrat, préavis ou accord retiré).");
+    regle = regleDe(
+      collaborateur.signature,
+      validationParRendezVousActive(),
+      await avenantDe(apporteurId),
+      maintenant,
+    );
+  }
+  const siren = siret.slice(0, 9);
+  const moi: Etablissement = { siret, entreprise: false, exclus: [] };
+
+  // Hors transaction (appels réseau, lectures longues) : le contrôle « déjà cliente » est daté de la RÉCEPTION et ne
+  // regarde que les pièces commerciales. L'occupation par une autre personne se juge dans la transaction, par
+  // l'horodatage seulement. Une présentation déjà liée a passé ce contrôle.
+  let dejaCliente: boolean | null = false;
+  if (besoinAvenant && !d.presentationId) {
+    dejaCliente = await entrepriseDejaClienteALaReception(siret, recueAt);
+  }
   let denomination = (s?.companyName ?? "").trim();
-  if (!d.presentationId && !denomination) {
+  if (besoinAvenant && !d.presentationId && !denomination) {
     const r = await lireEtablissementParSiret(siret);
     if (r.ok) denomination = r.entreprise.denomination ?? "";
   }
@@ -210,10 +242,37 @@ export async function evaluerEtAppliquerAffectation(
     prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
 
+      // La demande est relue APRÈS le verrou : une évaluation concurrente a pu poser la présentation ou clore la
+      // demande (sinon deux réservations sur le même SIREN après une reprise en sérialisation).
+      const frais = await tx.teamMemberDemande.findUnique({
+        where: { id: d.id },
+        select: { affectation: true, presentationId: true },
+      });
+      if (!frais) return refus("Demande introuvable.");
+      if (frais.affectation === "perdue") {
+        return {
+          ok: true as const,
+          affectation: "perdue" as Affectation,
+          motif: "deja_perdue" as MotifAffectation,
+          presentationId: frais.presentationId,
+        };
+      }
+      const gestesFrais = gestesDe(
+        await tx.teamMemberSuivi.findMany({
+          where: { demandeId: d.id },
+          orderBy: { gesteAt: "asc" },
+          select: { geste: true, gesteAt: true, siret: true },
+          take: 200,
+        }),
+      );
+      const actuelle = (frais.affectation as Affectation | null) ?? null;
+      const arbitre = options.arbitrage === "attribuer" && actuelle === "a_trancher";
+
       const { autres, reservations } = await lireAutresOccupants(tx, {
         siren,
         saufApporteurId: apporteurId,
         perimetre: moi,
+        maintenant,
       });
       const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
       if (manquantes.length > 0)
@@ -222,30 +281,33 @@ export async function evaluerEtAppliquerAffectation(
       const occupants = autres
         .filter((a) =>
           presentationOccupe(
-            { statut: a.statut, protegeeJusquAt: a.protegeeJusquAt },
+            a,
             maintenant,
             versReservationProvisoire(a.recueAt, reservations.get(a.id)),
           ),
         )
         .sort((a, b) => a.recueAt.getTime() - b.recueAt.getTime());
-      const reservationAutreAt = occupants[0]?.recueAt ?? null;
+      let reservationAutreAt = occupants[0]?.recueAt ?? null;
+      // Arbitrage de la console : il départage une ÉGALITÉ d'horodatage, jamais une antériorité.
+      if (arbitre && reservationAutreAt && reservationAutreAt.getTime() === recueAt.getTime())
+        reservationAutreAt = null;
 
       const r = evaluerAffectation({
         avenantV2Accepte,
         recueAt,
         maintenant,
-        entrepriseDejaCliente: dejaCliente,
+        // Arbitrage : un humain a vérifié le contrôle impossible ; un « déjà cliente » avéré reste avéré.
+        entrepriseDejaClienteALaReception: arbitre && dejaCliente === null ? false : dejaCliente,
         reservationAutreAt,
-        gestes,
-        actuelle: (d.affectation as Affectation | null) ?? null,
+        gestes: gestesFrais,
+        actuelle,
       });
 
-      let presentationId = d.presentationId;
+      let presentationId = frais.presentationId;
       const vivante = r.affectation === "provisoire" || r.affectation === "gardee";
       if (vivante && !presentationId) {
         const nom = s?.contactName ? decryptPii(s.contactName).trim() : "";
-        const email = s?.contactEmail ? decryptPii(s.contactEmail).trim() : "";
-        if (!nom || !EMAIL.test(email) || !denomination) {
+        if (!nom || !EMAIL.test(emailInterlocuteur) || !denomination) {
           // Coordonnées illisibles : rien n'est inventé, un humain tranche.
           await tx.teamMemberDemande.update({
             where: { id: d.id },
@@ -266,8 +328,8 @@ export async function evaluerEtAppliquerAffectation(
             statut: "reservee",
             denomination: denomination.slice(0, 250),
             personneNom: encryptPii(nom),
-            personneEmail: encryptPii(email),
-            personneEmailHash: hashEmailForLookup(email) || null,
+            personneEmail: encryptPii(emailInterlocuteur),
+            personneEmailHash: hashEmailForLookup(emailInterlocuteur) || null,
             personneTelephone: tel ? encryptPii(tel) : null,
             // D13 révisée : la réception, jamais l'identification du SIRET.
             recueAt,
@@ -285,8 +347,8 @@ export async function evaluerEtAppliquerAffectation(
         }
         presentationId = c.id;
       }
-      if (r.affectation === "perdue" && presentationId) {
-        // « Elle cède » / « elle tombe » : la réservation est close, jamais supprimée.
+      if ((r.affectation === "perdue" || r.affectation === "aucune") && presentationId) {
+        // « Elle cède » / « elle tombe » / plus de droit : la réservation est close, jamais supprimée.
         await tx.presentationEntreprise.updateMany({
           where: { id: presentationId, apporteurId, statut: "reservee" },
           data: { statut: r.motif === "deja_cliente" ? "deja_connue" : "terminee" },
@@ -299,8 +361,9 @@ export async function evaluerEtAppliquerAffectation(
           affectationAt: maintenant,
           siret,
           siren,
+          ...(empreinte ? { affectationEmpreinteEmail: empreinte } : {}),
           ...(presentationId
-            ? { presentationId, ...(d.presentationId ? {} : { declareeAt: recueAt }) }
+            ? { presentationId, ...(frais.presentationId ? {} : { declareeAt: recueAt }) }
             : {}),
         },
       });
@@ -319,6 +382,42 @@ export async function evaluerEtAppliquerAffectation(
     motif: fait.motif,
     presentationId: fait.presentationId,
   };
+}
+
+/**
+ * Console : le cas `a_trancher` est LIBÉRÉ (la personne n'obtient pas l'entreprise). `perdue` est terminale : aucune
+ * réévaluation ne la rend. La réservation éventuelle est close, jamais supprimée.
+ */
+export async function libererCasATrancher(
+  demandeId: string,
+  maintenant: Date = new Date(),
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  return prisma.$transaction(async (tx) => {
+    const d = await tx.teamMemberDemande.findUnique({
+      where: { id: demandeId },
+      select: { affectation: true, presentationId: true, apporteurId: true },
+    });
+    if (!d || d.affectation !== "a_trancher") return refus("Ce cas n'est plus à trancher.");
+    if (d.presentationId && d.apporteurId) {
+      await tx.presentationEntreprise.updateMany({
+        where: { id: d.presentationId, apporteurId: d.apporteurId, statut: "reservee" },
+        data: { statut: "terminee" },
+      });
+    }
+    await tx.teamMemberDemande.update({
+      where: { id: demandeId },
+      data: { affectation: "perdue", affectationAt: maintenant },
+    });
+    return { ok: true as const };
+  });
+}
+
+function gestesDe(suivis: ReadonlyArray<{ geste: string; gesteAt: Date }>): GesteDate[] {
+  return suivis.flatMap((x) =>
+    x.geste === "joint" || x.geste === "pas_joint" || x.geste === "prevu"
+      ? [{ geste: x.geste, gesteAt: x.gesteAt }]
+      : [],
+  );
 }
 
 /** Appel depuis `enregistrerDemandePage` : jamais bloquant, jamais d'exception. */

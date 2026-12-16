@@ -359,7 +359,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
   [CLES_EQUIPE.affectationAutoPage]: {
     nom: "Affectation automatique des demandes de page",
     allume:
-      "une entreprise qui écrit depuis la page d'une personne lui est réservée à la date de réception (avenant v2 accepté, entreprise libre)",
+      "une entreprise qui écrit depuis la page d'une personne lui est réservée à la date de réception (avenant v2 accepté, entreprise libre) ; le repli /contact enregistre aussi la demande, et la personne n'en est informée que si « informer le collaborateur » est allumé",
     eteint: "aucune affectation : comportement actuel, la demande est seulement transmise",
   },
   [CLES_EQUIPE.suiviDemandePage]: {

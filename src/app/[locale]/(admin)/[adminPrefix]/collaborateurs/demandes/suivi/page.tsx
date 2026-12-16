@@ -15,7 +15,11 @@ import {
   type LigneSuiviConsole,
 } from "@/features/apporteurs-reseau/suivi-demande-page";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
-import { completerSiretDemandeForm } from "@/server/actions/equipe/suivi-demandes";
+import {
+  attribuerDemandeForm,
+  completerSiretDemandeForm,
+  libererDemandeForm,
+} from "@/server/actions/equipe/suivi-demandes";
 import { hhMm, jjmm } from "@/server/equipe/demandes/console";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
@@ -31,13 +35,23 @@ const LIBELLE: Record<string, string> = {
   a_trancher: "à trancher",
 };
 
-function Ligne({ l, avecSiret }: { l: LigneSuiviConsole; avecSiret: boolean }) {
+function Ligne({
+  l,
+  avecSiret,
+  aTrancher = false,
+}: {
+  l: LigneSuiviConsole;
+  avecSiret: boolean;
+  aTrancher?: boolean;
+}) {
   return (
     <li className="border-border rounded-lg border p-3">
       <p>
         {l.prenom ?? "Collaborateur"} · demande du {jjmm(l.recueAt)} à {hhMm(l.recueAt)} ·{" "}
         {LIBELLE[l.affectation] ?? l.affectation}
-        {l.siret ? ` · SIRET ${l.siret}` : ""}
+        {l.siret
+          ? ` · SIRET ${l.siret}${l.siretConfirme ? "" : " (saisi par la personne, à confirmer)"}`
+          : ""}
         {l.presentationId ? " · réservation créée" : ""}
       </p>
       {l.alerteDepuis ? (
@@ -46,7 +60,33 @@ function Ligne({ l, avecSiret }: { l: LigneSuiviConsole; avecSiret: boolean }) {
         </p>
       ) : null}
       {l.note ? <p className="text-fg-soft mt-1">Note : « {l.note} »</p> : null}
-      {avecSiret ? (
+      {aTrancher ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <form action={attribuerDemandeForm} className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="demandeId" value={l.demandeId} />
+            <label className="flex items-center gap-2">
+              SIRET
+              <input
+                name="siret"
+                inputMode="numeric"
+                maxLength={17}
+                defaultValue={l.siret ?? ""}
+                className="border-border min-h-[40px] rounded border px-2"
+              />
+            </label>
+            <button type="submit" className="min-h-[40px] rounded border px-3 font-semibold">
+              Attribuer à la personne
+            </button>
+          </form>
+          <form action={libererDemandeForm}>
+            <input type="hidden" name="demandeId" value={l.demandeId} />
+            <button type="submit" className="min-h-[40px] rounded border px-3 font-semibold">
+              Libérer (non attribuée)
+            </button>
+          </form>
+        </div>
+      ) : null}
+      {avecSiret && !aTrancher ? (
         <form action={completerSiretDemandeForm} className="mt-2 flex flex-wrap items-center gap-2">
           <input type="hidden" name="demandeId" value={l.demandeId} />
           <label className="flex items-center gap-2">
@@ -73,11 +113,13 @@ function Liste({
   vide,
   lignes,
   avecSiret,
+  aTrancher = false,
 }: {
   titre: string;
   vide: string;
   lignes: LigneSuiviConsole[];
   avecSiret: boolean;
+  aTrancher?: boolean;
 }) {
   return (
     <section className="mt-8">
@@ -87,7 +129,7 @@ function Liste({
       ) : (
         <ul className="space-y-2">
           {lignes.map((l) => (
-            <Ligne key={l.demandeId} l={l} avecSiret={avecSiret} />
+            <Ligne key={l.demandeId} l={l} avecSiret={avecSiret} aTrancher={aTrancher} />
           ))}
         </ul>
       )}
@@ -143,7 +185,13 @@ export default async function SuiviAffectationsPage({
             lignes={vue.siretACompleter}
             avecSiret
           />
-          <Liste titre="À trancher" vide="Aucun cas à trancher." lignes={vue.aTrancher} avecSiret />
+          <Liste
+            titre="À trancher"
+            vide="Aucun cas à trancher."
+            lignes={vue.aTrancher}
+            avecSiret={false}
+            aTrancher
+          />
         </>
       )}
     </AdminPageShell>

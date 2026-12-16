@@ -8,7 +8,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { completerSiretConsole } from "@/features/apporteurs-reseau/suivi-demande-page";
+import { libererCasATrancher } from "@/features/apporteurs-reseau/affectation-demande-page";
+import {
+  attribuerCasATrancher,
+  completerSiretConsole,
+} from "@/features/apporteurs-reseau/suivi-demande-page";
 import { prisma } from "@/lib/prisma";
 import { exigerAdministrateur } from "@/server/equipe-garde";
 
@@ -61,4 +65,79 @@ export async function completerSiretDemandeForm(formData: FormData): Promise<voi
     String(formData.get("demandeId") ?? ""),
     String(formData.get("siret") ?? ""),
   );
+}
+
+async function tracer(demandeId: string, action: string, acteur: string): Promise<void> {
+  try {
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { id: demandeId },
+      select: { memberId: true },
+    });
+    if (d)
+      await prisma.teamMemberEvent.create({
+        data: { memberId: d.memberId, action, actor: acteur, details: { demandeId } },
+      });
+  } catch {
+    // La trace manque, la décision est écrite.
+  }
+}
+
+/** Console : attribue un cas à trancher à la personne (jamais devant une réservation antérieure). */
+export async function attribuerDemande(
+  demandeId: string,
+  siret: string | null,
+  maintenant: Date = new Date(),
+): Promise<ResultatSiretConsole> {
+  let admin: Awaited<ReturnType<typeof exigerAdministrateur>>;
+  try {
+    admin = await exigerAdministrateur();
+  } catch {
+    return { ok: false, erreur: "Accès réservé aux administrateurs." };
+  }
+  const id = idSchema.safeParse(demandeId);
+  if (!id.success) return { ok: false, erreur: "Demande illisible." };
+  try {
+    const r = await attribuerCasATrancher(id.data, admin.userId, siret, maintenant);
+    if (!r.ok) return { ok: false, erreur: r.message };
+    await tracer(id.data, "demande.attribuee", admin.userId);
+    revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes/suivi", "page");
+    return { ok: true, message: "Cas tranché." };
+  } catch {
+    return { ok: false, erreur: "Le cas n'a pas pu être tranché." };
+  }
+}
+
+/** Console : libère un cas à trancher (la personne n'obtient pas l'entreprise ; décision terminale). */
+export async function libererDemande(
+  demandeId: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatSiretConsole> {
+  let admin: Awaited<ReturnType<typeof exigerAdministrateur>>;
+  try {
+    admin = await exigerAdministrateur();
+  } catch {
+    return { ok: false, erreur: "Accès réservé aux administrateurs." };
+  }
+  const id = idSchema.safeParse(demandeId);
+  if (!id.success) return { ok: false, erreur: "Demande illisible." };
+  try {
+    const r = await libererCasATrancher(id.data, maintenant);
+    if (!r.ok) return { ok: false, erreur: r.message };
+    await tracer(id.data, "demande.liberee", admin.userId);
+    revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes/suivi", "page");
+    return { ok: true, message: "Cas libéré." };
+  } catch {
+    return { ok: false, erreur: "Le cas n'a pas pu être libéré." };
+  }
+}
+
+export async function attribuerDemandeForm(formData: FormData): Promise<void> {
+  await attribuerDemande(
+    String(formData.get("demandeId") ?? ""),
+    String(formData.get("siret") ?? "") || null,
+  );
+}
+
+export async function libererDemandeForm(formData: FormData): Promise<void> {
+  await libererDemande(String(formData.get("demandeId") ?? ""));
 }

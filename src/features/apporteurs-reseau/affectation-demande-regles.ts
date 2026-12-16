@@ -19,6 +19,8 @@ import { checkSiretFormat, normalizeSiret } from "@/lib/siret";
 export const PRIORITE_MINUTES_OUVREES = 240;
 /** Alerte console : aucune suite 5 jours ouvrés après la date de rappel annoncée. */
 export const DELAI_ALERTE_SUITE_JOURS_OUVRES = 5;
+/** Marque, dans la `note` de la présentation, qu'elle vient d'une demande écrite depuis une page. */
+export const NOTE_ORIGINE_DEMANDE_PAGE = "Demande reçue par la page (réservation automatique)";
 /** Longueur maximale de la note (caractères, pas octets). */
 export const NOTE_SUIVI_MAX = 280;
 
@@ -65,6 +67,8 @@ export function premierGesteGardeAt(gestes: readonly GesteDate[], recueAt: Date)
 
 export type MotifAffectation =
   | "avenant_non_accepte"
+  | "siret_a_confirmer"
+  | "arbitrage_console"
   | "deja_cliente"
   | "controle_impossible"
   | "reservation_anterieure"

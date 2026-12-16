@@ -95,6 +95,15 @@ export interface ExportReseauApporteur {
       readonly decision: string;
       readonly revoirLe: Date | null;
     }>;
+    /** Son suivi des demandes reçues par sa page : geste, choix, note libre, rappel prévu, SIRET saisi. */
+    readonly suivisDemandesPage?: ReadonlyArray<{
+      readonly le: Date;
+      readonly geste: string;
+      readonly choix: string | null;
+      readonly note: string | null;
+      readonly rappelPrevuLe: Date | null;
+      readonly siret: string | null;
+    }>;
     /** Historique de SES photos d'équipe (A0-01) : métadonnées seulement, jamais le fichier ni son chemin. */
     readonly photos?: ReadonlyArray<{
       readonly id: string;
@@ -295,6 +304,26 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Suivi des demandes de page (art. 15) : les gestes de CETTE personne seulement. Table pas encore migrée : liste vide.
+  const suivis = a
+    ? await Promise.resolve(
+        prisma.teamMemberSuivi.findMany({
+          where: { apporteurId: a.id },
+          orderBy: { gesteAt: "asc" },
+          select: {
+            gesteAt: true,
+            geste: true,
+            choix: true,
+            note: true,
+            rappelPrevuAt: true,
+            siret: true,
+          },
+        }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return [];
+        throw e;
+      })
+    : [];
   // Photos d'équipe (A0-01) : filtrées par SON identifiant d'apporteur (jamais une autre personne), métadonnées seulement.
   // Table pas encore migrée (fenêtre app/worker) : liste vide.
   // `apporteurId` est nullable (photo de « reprise » portée par sa seule fiche) : on lit aussi les photos de SES fiches.
@@ -485,6 +514,14 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
             notes: decryptPii(x.notes),
             decision: x.decision,
             revoirLe: x.revoirLe,
+          })),
+          suivisDemandesPage: suivis.map((x) => ({
+            le: x.gesteAt,
+            geste: x.geste,
+            choix: x.choix,
+            note: x.note,
+            rappelPrevuLe: x.rappelPrevuAt,
+            siret: x.siret,
           })),
           changementsEmail: changementsEmail.map((c) => ({
             le: c.demandeeAt,

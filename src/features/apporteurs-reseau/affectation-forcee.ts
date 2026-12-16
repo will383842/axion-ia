@@ -98,6 +98,11 @@ function tableAbsente(e: unknown): boolean {
 export async function collaborateurAffectable(
   apporteurId: string,
   maintenant: Date,
+  /**
+   * Affectation AUTOMATIQUE NOUVELLE d'une demande de page : refusée pendant un préavis ouvert et après le retrait de
+   * l'accord à la page provisoire (D9). L'affectation par l'administrateur, elle, reste permise en préavis.
+   */
+  options: { nouvelleAffectationAuto?: boolean } = {},
 ): Promise<{ signature: unknown } | null> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
@@ -112,8 +117,20 @@ export async function collaborateurAffectable(
       select: { effetLe: true, executeeAt: true },
     });
     if (r && (r.executeeAt || r.effetLe.getTime() <= maintenant.getTime())) return null;
+    if (r && options.nouvelleAffectationAuto) return null;
   } catch (e) {
     if (!tableAbsente(e)) throw e;
+  }
+  if (options.nouvelleAffectationAuto) {
+    try {
+      const accord = await prisma.apporteurPageProvisoireAccord.findUnique({
+        where: { apporteurId },
+        select: { retireAt: true },
+      });
+      if (accord?.retireAt) return null;
+    } catch (e) {
+      if (!tableAbsente(e)) throw e;
+    }
   }
   return { signature: a.signatureApporteur };
 }
@@ -246,6 +263,7 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         siren,
         saufApporteurId: e.apporteurId,
         perimetre: moi,
+        maintenant,
       });
       const manquantes = autres.filter((a) => a.statut === "reservee" && !reservations.has(a.id));
       if (manquantes.length > 0)
@@ -254,7 +272,7 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
       const occupant = autres
         .filter((a) =>
           presentationOccupe(
-            { statut: a.statut, protegeeJusquAt: a.protegeeJusquAt },
+            a,
             maintenant,
             versReservationProvisoire(a.recueAt, reservations.get(a.id)),
           ),

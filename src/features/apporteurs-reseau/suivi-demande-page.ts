@@ -217,6 +217,17 @@ export async function enregistrerGeste(s: SaisieGeste): Promise<ResultatGeste> {
   } catch {
     // La trace manque, le geste est écrit.
   }
+  if (v.suivi.geste === "joint") {
+    // La notice promet l'arrêt des relances J+2 et J+7 dès qu'une suite « joint » est notée.
+    try {
+      await prisma.teamMemberDemande.updateMany({
+        where: { id: d.id, relancesArreteesAt: null },
+        data: { relancesArreteesAt: maintenant, relancesMotif: "joint" },
+      });
+    } catch {
+      // Les relances sont aussi arrêtées par `rappelAxionIssue` ; le geste est écrit.
+    }
+  }
   let affectation: Affectation | null = null;
   try {
     const r = await evaluerEtAppliquerAffectation(d.id, { maintenant });
@@ -259,6 +270,8 @@ export interface LigneSuiviConsole {
   recueAt: Date;
   affectation: Affectation;
   siret: string | null;
+  /** Faux : le SIRET affiché est celui que la personne a saisi, à confirmer en console. */
+  siretConfirme: boolean;
   presentationId: string | null;
   /** Date d'alerte : 5 jours ouvrés après le rappel annoncé, sans suite notée. */
   alerteDepuis: Date | null;
@@ -292,7 +305,14 @@ export async function lireVueSuiviConsole(maintenant: Date): Promise<VueSuiviCon
     const gestes = await prisma.teamMemberSuivi.findMany({
       where: { demandeId: { in: demandes.map((d) => d.id) } },
       orderBy: { gesteAt: "asc" },
-      select: { demandeId: true, geste: true, gesteAt: true, rappelPrevuAt: true, note: true },
+      select: {
+        demandeId: true,
+        geste: true,
+        gesteAt: true,
+        rappelPrevuAt: true,
+        note: true,
+        siret: true,
+      },
       take: 3000,
     });
     const apporteurs = await prisma.apporteurReseau.findMany({
@@ -304,7 +324,10 @@ export async function lireVueSuiviConsole(maintenant: Date): Promise<VueSuiviCon
     const { decryptPii } = await import("@/lib/pii-crypto");
     const prenoms = new Map(apporteurs.map((a) => [a.id, a.prenom ? decryptPii(a.prenom) : null]));
     for (const d of demandes) {
-      const siens = gestes.flatMap((g) => {
+      // Seuls les gestes DE CETTE demande : jamais ceux d'une autre personne.
+      const gestesDeLaDemande = gestes.filter((g) => g.demandeId === d.id);
+      const siretSaisi = [...gestesDeLaDemande].reverse().find((g) => g.siret)?.siret ?? null;
+      const siens = gestesDeLaDemande.flatMap((g) => {
         const geste = gesteDe(g.geste);
         return geste
           ? [{ geste, gesteAt: g.gesteAt, rappelPrevuAt: g.rappelPrevuAt, note: g.note }]
@@ -316,7 +339,9 @@ export async function lireVueSuiviConsole(maintenant: Date): Promise<VueSuiviCon
         prenom: d.apporteurId ? (prenoms.get(d.apporteurId) ?? null) : null,
         recueAt: d.creeAt,
         affectation: d.affectation as Affectation,
-        siret: d.siret,
+        // Le SIRET que la personne a saisi est montré pour être confirmé, jamais retenu seul.
+        siret: d.siret ?? siretSaisi,
+        siretConfirme: d.siret !== null,
         presentationId: d.presentationId,
         alerteDepuis: a.alerte ? a.echeance : null,
         note: [...siens].reverse().find((g) => g.note)?.note ?? null,
@@ -344,6 +369,38 @@ export async function completerSiretConsole(
     maintenant,
     siretConsole: c.value,
     parId,
+  });
+  return r.ok ? { ok: true, affectation: r.affectation } : { ok: false, message: r.message };
+}
+
+/**
+ * Console : tranche un cas `a_trancher` en faveur de la personne (égalité d'horodatage, contrôle impossible, SIRET
+ * saisi par la personne). Le SIRET doit être connu : celui de la demande, ou celui que l'administrateur confirme ici.
+ */
+export async function attribuerCasATrancher(
+  demandeId: string,
+  parId: string,
+  siretBrut: string | null,
+  maintenant: Date = new Date(),
+): Promise<{ ok: true; affectation: Affectation } | { ok: false; message: string }> {
+  let siretConsole: string | null = null;
+  if (siretBrut && siretBrut.trim()) {
+    const c = checkSiretFormat(siretBrut);
+    if (!c.ok) return { ok: false, message: LIBELLE_REFUS_SUIVI.siret_invalide };
+    siretConsole = c.value;
+  }
+  const d = await prisma.teamMemberDemande.findUnique({
+    where: { id: demandeId },
+    select: { affectation: true, siret: true },
+  });
+  if (!d || d.affectation !== "a_trancher")
+    return { ok: false, message: "Ce cas n'est plus à trancher." };
+  if (!d.siret && !siretConsole) return { ok: false, message: "Indiquez le SIRET à confirmer." };
+  const r = await evaluerEtAppliquerAffectation(demandeId, {
+    maintenant,
+    siretConsole,
+    parId,
+    arbitrage: "attribuer",
   });
   return r.ok ? { ok: true, affectation: r.affectation } : { ok: false, message: r.message };
 }

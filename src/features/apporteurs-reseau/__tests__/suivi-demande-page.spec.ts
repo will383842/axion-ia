@@ -7,6 +7,8 @@ const h = vi.hoisted(() => ({
   interrupteur: vi.fn(),
   demandeFindFirst: vi.fn(),
   demandeFindMany: vi.fn(),
+  demandeUpdateMany: vi.fn(),
+  demandeFindUnique: vi.fn(),
   suiviCreate: vi.fn(),
   suiviFindMany: vi.fn(),
   eventCreate: vi.fn(),
@@ -19,6 +21,8 @@ vi.mock("@/lib/prisma", () => ({
     teamMemberDemande: {
       findFirst: (...a: unknown[]) => h.demandeFindFirst(...a),
       findMany: (...a: unknown[]) => h.demandeFindMany(...a),
+      updateMany: (...a: unknown[]) => h.demandeUpdateMany(...a),
+      findUnique: (...a: unknown[]) => h.demandeFindUnique(...a),
     },
     teamMemberSuivi: {
       create: (...a: unknown[]) => h.suiviCreate(...a),
@@ -38,6 +42,7 @@ vi.mock("../affectation-demande-page", () => ({
 }));
 
 import {
+  attribuerCasATrancher,
   completerSiretConsole,
   enregistrerGeste,
   lireVueSuiviConsole,
@@ -72,6 +77,22 @@ describe("enregistrerGeste", () => {
       apporteurId: "a1",
     });
     expect(h.evaluer).toHaveBeenCalledWith("d1", { maintenant: NOW });
+  });
+
+  it("un geste « joint » arrête les relances J+2 et J+7 (motif joint) ; « pas joint » non", async () => {
+    await enregistrerGeste({ demandeId: "d1", apporteurId: "a1", geste: "joint", maintenant: NOW });
+    expect(h.demandeUpdateMany).toHaveBeenCalledWith({
+      where: { id: "d1", relancesArreteesAt: null },
+      data: { relancesArreteesAt: NOW, relancesMotif: "joint" },
+    });
+    h.demandeUpdateMany.mockClear();
+    await enregistrerGeste({
+      demandeId: "d1",
+      apporteurId: "a1",
+      geste: "pas_joint",
+      maintenant: NOW,
+    });
+    expect(h.demandeUpdateMany).not.toHaveBeenCalled();
   });
 
   it("la trace n'emporte jamais la note", async () => {
@@ -243,6 +264,96 @@ describe("console", () => {
     const v = await lireVueSuiviConsole(NOW);
     expect(v.alertes).toHaveLength(0);
     expect(v.siretACompleter).toHaveLength(1);
+  });
+
+  it("les gestes de chaque demande restent à elle : ni alerte ni note d'une autre personne", async () => {
+    const creeAt = new Date("2026-11-30T09:00:00Z");
+    h.demandeFindMany.mockResolvedValue([
+      {
+        id: "d1",
+        apporteurId: "a1",
+        siret: SIRET,
+        creeAt,
+        affectation: "gardee",
+        presentationId: "p1",
+      },
+      {
+        id: "d2",
+        apporteurId: "a2",
+        siret: SIRET,
+        creeAt,
+        affectation: "gardee",
+        presentationId: "p2",
+      },
+    ]);
+    h.suiviFindMany.mockResolvedValue([
+      {
+        demandeId: "d1",
+        geste: "prevu",
+        gesteAt: new Date("2026-11-30T10:00:00Z"),
+        rappelPrevuAt: new Date("2026-12-01T10:00:00Z"),
+        note: "note de la personne 1",
+        siret: null,
+      },
+      {
+        demandeId: "d2",
+        geste: "joint",
+        gesteAt: new Date("2026-12-02T10:00:00Z"),
+        rappelPrevuAt: null,
+        note: "note de la personne 2",
+        siret: null,
+      },
+    ]);
+    h.apporteurs.mockResolvedValue([
+      { id: "a1", prenom: "Marie" },
+      { id: "a2", prenom: "Paul" },
+    ]);
+    const v = await lireVueSuiviConsole(NOW);
+    // d1 : le « joint » de d2 n'efface pas son alerte ; d2 : aucune alerte.
+    expect(v.alertes.map((l) => l.demandeId)).toEqual(["d1"]);
+    expect(v.alertes[0]?.note).toBe("note de la personne 1");
+  });
+
+  it("à trancher : le SIRET saisi par la personne est montré « à confirmer »", async () => {
+    h.demandeFindMany.mockResolvedValue([
+      {
+        id: "d1",
+        apporteurId: "a1",
+        siret: null,
+        creeAt: new Date("2026-12-14T09:00:00Z"),
+        affectation: "a_trancher",
+        presentationId: null,
+      },
+    ]);
+    h.suiviFindMany.mockResolvedValue([
+      {
+        demandeId: "d1",
+        geste: "prevu",
+        gesteAt: new Date("2026-12-14T10:00:00Z"),
+        rappelPrevuAt: new Date("2026-12-20T10:00:00Z"),
+        note: null,
+        siret: SIRET,
+      },
+    ]);
+    h.apporteurs.mockResolvedValue([{ id: "a1", prenom: "Marie" }]);
+    const v = await lireVueSuiviConsole(NOW);
+    expect(v.aTrancher[0]).toMatchObject({ siret: SIRET, siretConfirme: false });
+  });
+
+  it("attribuer : seulement un cas à trancher, SIRET connu, arbitrage transmis", async () => {
+    h.demandeFindUnique.mockResolvedValue({ affectation: "gardee", siret: SIRET });
+    expect((await attribuerCasATrancher("d1", "admin1", null, NOW)).ok).toBe(false);
+    h.demandeFindUnique.mockResolvedValue({ affectation: "a_trancher", siret: null });
+    expect((await attribuerCasATrancher("d1", "admin1", null, NOW)).ok).toBe(false);
+    h.evaluer.mockResolvedValue({ ok: true, affectation: "provisoire" });
+    const r = await attribuerCasATrancher("d1", "admin1", SIRET, NOW);
+    expect(r).toEqual({ ok: true, affectation: "provisoire" });
+    expect(h.evaluer).toHaveBeenCalledWith("d1", {
+      maintenant: NOW,
+      siretConsole: SIRET,
+      parId: "admin1",
+      arbitrage: "attribuer",
+    });
   });
 
   it("lecture en panne : vue vide, jamais d'exception", async () => {

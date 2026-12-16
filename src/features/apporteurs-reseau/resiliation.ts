@@ -244,6 +244,20 @@ export async function lireResiliationEnCours(apporteurId: string): Promise<{
 }
 
 /** Écriture conditionnelle : deux passages ne résilient pas deux fois. */
+/** Efface les notes libres du suivi de l'apporteur (fin de contrat). Idempotent ; une erreur n'annule rien. */
+export async function neutraliserNotesSuivi(apporteurId: string): Promise<void> {
+  try {
+    await prisma.teamMemberSuivi.updateMany({
+      where: { apporteurId, note: { not: null } },
+      data: { note: null },
+    });
+  } catch (e) {
+    const code = (e as { code?: unknown } | null)?.code;
+    if (code !== "P2021" && code !== "P2022")
+      console.error("[resiliation] notes de suivi non effacées");
+  }
+}
+
 export async function executerResiliation(
   apporteurId: string,
   effetLe: Date,
@@ -324,6 +338,10 @@ export async function executerResiliation(
     { timeout: 15_000 },
   );
   if (termine === null) return { ok: false, message: "Ce contrat vient déjà d'être résilié." };
+
+  // Fin du contrat : les NOTES de suivi de ses demandes de page sont effacées (la notice le promet). Bloc séparé,
+  // jamais bloquant ; le geste, sa date et le SIRET restent comme pièces de l'apport.
+  await neutraliserNotesSuivi(apporteurId);
 
   // Lot 39, PR 5 : la page « Équipe » de l'apporteur est retirée À LA PRISE D'EFFET (jamais pendant le préavis :
   // il travaille encore). Bloc séparé : aucune erreur ici ne défait la résiliation, et l'étape de rattrapage du

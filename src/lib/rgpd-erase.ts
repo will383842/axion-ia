@@ -102,6 +102,16 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
   // Le repli sur `contactEmail` couvre les lignes en clair (chatbot,
   // candidatures, podcast) et celles antérieures au remplissage rétroactif.
   const lookupHash = hashEmailForLookup(email);
+  // Les notes de suivi d'une personne peuvent citer cet interlocuteur (texte libre) : lues AVANT l'anonymisation,
+  // car la recherche par empreinte ne retrouverait plus les demandes ensuite.
+  const demandesLiees = await prisma.submission
+    .findMany({
+      where: {
+        OR: [...(lookupHash ? [{ contactEmailHash: lookupHash }] : []), { contactEmail: email }],
+      },
+      select: { id: true },
+    })
+    .then((l) => l.map((x) => x.id));
   const result = await prisma.submission.updateMany({
     where: {
       OR: [...(lookupHash ? [{ contactEmailHash: lookupHash }] : []), { contactEmail: email }],
@@ -129,6 +139,18 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       where: { affectationEmpreinteEmail: lookupHash },
       data: { affectationEmpreinteEmail: null },
     });
+  }
+  // Notes de suivi (texte libre, peuvent citer l'interlocuteur) : neutralisées pour les demandes de cette entreprise.
+  // Le geste, sa date et le SIRET restent (preuve de l'apport, art. 17(3)(b) et (e)).
+  if (demandesLiees.length > 0) {
+    const ids = await prisma.teamMemberDemande
+      .findMany({ where: { submissionId: { in: demandesLiees } }, select: { id: true } })
+      .then((l) => l.map((x) => x.id));
+    if (ids.length > 0)
+      await prisma.teamMemberSuivi.updateMany({
+        where: { demandeId: { in: ids }, note: { not: null } },
+        data: { note: null },
+      });
   }
   return { anonymized: result.count };
 }
@@ -2662,8 +2684,9 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
     // 2026-12-16 — socle suivi des demandes de page : table créée vide, aucun écrivain encore.
     modele: "TeamMemberSuivi",
     motif:
-      "suivi commercial d'une demande d'entreprise (geste, choix, note, SIRET) : sert à établir la réservation et la commission d'un apport " +
-      "(art. 17(3)(b) et (e) RGPD) ; la neutralisation de la note libre est livrée avec l'écran de suivi, avant le premier écrivain.",
+      "suivi commercial d'une demande d'entreprise (geste, choix, SIRET) : sert à établir la réservation et la commission d'un apport " +
+      "(art. 17(3)(b) et (e) RGPD). La NOTE libre, elle, est neutralisée à la fin du contrat (`neutraliserNotesSuivi`), à l'effacement " +
+      "RGPD de l'entreprise (`eraseSubmissionsForEmail`) ; les lignes sont supprimées avec le collaborateur (`effacerDefinitivement`).",
   },
   {
     // 2026-10-08 — SIRET de l'établissement d'un apporteur : comme son SIREN (gardé sur la fiche).

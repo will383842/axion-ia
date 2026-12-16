@@ -118,7 +118,7 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
   {
     modele: "TeamMemberSuivi",
     motif:
-      "votre suivi des demandes reçues par votre page (geste, choix, note, rappel prévu, SIRET) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de suivi (lot suivant).",
+      "votre suivi des demandes reçues par votre page (geste, choix, note, rappel prévu, SIRET) : exporté avec le dossier d'apporteur (`suivisDemandesPage`, art. 15), pas avec le dossier client.",
   },
   {
     modele: "ApporteurIbanHistorique",

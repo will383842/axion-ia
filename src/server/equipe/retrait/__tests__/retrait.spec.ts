@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
     delete: vi.fn(),
   },
   ev: { create: vi.fn(), deleteMany: vi.fn() },
+  suivi: { deleteMany: vi.fn() },
   ce: { createMany: vi.fn(), deleteMany: vi.fn() },
   inv: { findMany: vi.fn(), deleteMany: vi.fn() },
   sub: { findMany: vi.fn(), deleteMany: vi.fn() },
@@ -33,6 +34,7 @@ vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMember: m.tm,
     teamMemberEvent: m.ev,
+    teamMemberSuivi: m.suivi,
     consentEvent: m.ce,
     teamQuestionnaireInvite: m.inv,
     teamQuestionnaireSubmission: m.sub,
@@ -137,6 +139,7 @@ beforeEach(() => {
   m.purger.mockResolvedValue([]);
   m.ev.create.mockResolvedValue({});
   m.ev.deleteMany.mockResolvedValue({ count: 0 });
+  m.suivi.deleteMany.mockResolvedValue({ count: 0 });
   m.ce.createMany.mockResolvedValue({ count: 1 });
   m.ce.deleteMany.mockResolvedValue({ count: 0 });
   m.sub.deleteMany.mockResolvedValue({ count: 0 });
@@ -366,6 +369,8 @@ describe("effacement RÉEL", () => {
     expect(m.sub.deleteMany).toHaveBeenCalledWith({ where: { memberId: ID } });
     expect(m.inv.deleteMany).toHaveBeenCalledWith({ where: { id: { in: [INVITE] } } });
     expect(m.ev.deleteMany).toHaveBeenCalledWith({ where: { memberId: ID } });
+    // Suivi de ses demandes de page (notes libres) : supprimé explicitement, la table n'a aucune clé étrangère.
+    expect(m.suivi.deleteMany).toHaveBeenCalledWith({ where: { memberId: ID } });
     expect(m.tm.delete).toHaveBeenCalledWith({ where: { id: ID } });
     const cles = m.ce.deleteMany.mock.calls[0]![0].where.personKey.in as string[];
     expect(cles).toContain("h".repeat(64));

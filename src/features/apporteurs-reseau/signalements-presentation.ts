@@ -52,7 +52,11 @@ export async function lireSignalements(
   /** Contrat 2.6 : l'établissement visé ; absent = toute l'entreprise (comportement d'avant). */
   etablissement: Etablissement = { siret: null, entreprise: false, exclus: [] },
   /** E9b : demande venue d'une page ; les devis et factures émis APRÈS cette date sont signalés inopposables. */
-  fenetre?: { ouverteAt: Date },
+  fenetre?: {
+    ouverteAt: Date;
+    /** Contrôle daté de la réception : un devis signé APRÈS `ouverteAt` ne compte pas. */
+    devisSignesAvantSeulement?: boolean;
+  },
 ): Promise<Signalement[]> {
   const out: Signalement[] = [];
   const enGrace = await lireIdsEnGrace(maintenant);
@@ -148,7 +152,13 @@ export async function lireSignalements(
           })
         : Promise.resolve(0),
       prisma.devis.findMany({
-        where: { clientId, acceptedAt: { not: null } },
+        where: {
+          clientId,
+          acceptedAt: {
+            not: null,
+            ...(ouverteAt && fenetre?.devisSignesAvantSeulement ? { lte: ouverteAt } : {}),
+          },
+        },
         select: {
           montantTotalHtCents: true,
           facturesFormation: {

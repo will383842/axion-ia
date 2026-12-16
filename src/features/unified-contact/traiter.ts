@@ -395,6 +395,10 @@ export async function traiterContactUnifie(
         copieInterneMise = copie.mis;
         // Partie B (D17) : un clic sur la fiche qui mène au formulaire vaut demande de cette page, ni plus ni moins.
         // Aucun témoin. Interrupteur éteint : comportement inchangé. Jamais bloquant.
+        // ⚠️ Second effet sous cette clé : `enregistrerDemandePage` décide aussi d'INFORMER le collaborateur. Il ne le
+        // fait que si `equipe.informer_collaborateur` le permet (`decisionInformation`, motif `non_envoye_interrupteur`
+        // sinon), avec ses autres garde-fous (accord, opposition, SIRET, entreprise libre). Sans SIRET (repli), le
+        // collaborateur n'est informé qu'« sans coordonnées ». Verrouillé par `enregistrer.spec.ts`.
         if (pageRepli.memberId) {
           try {
             if (await interrupteurEquipeActif(CLES_EQUIPE.affectationAutoPage)) {
