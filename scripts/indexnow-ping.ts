@@ -57,7 +57,7 @@ async function main(): Promise<void> {
   }
 
   // 🔴 2026-12-07 — PLUS de villes ni de galerie ici. Ce ping part à CHAQUE mise en ligne
-  // (jusqu'à 6 créneaux/jour) : y renvoyer ~1 800 villes + 1 000 images revenait à
+  // (plusieurs fois par jour) : y renvoyer toutes les villes et toute la galerie revenait à
   // re-soumettre en masse l'inchangé (constat Bing Webmaster : volume quotidien très
   // supérieur aux changements réels). Les villes, la galerie et tout le reste sont signalés par
   // `daily-indexnow-resubmit.ts`, UNE fois par valeur de `lastmod`, sous plafond quotidien.

@@ -48,7 +48,7 @@ const ENDPOINT_BING = "https://www.bing.com/indexnow";
 /** Délai d'expiration par défaut, par point d'accès. */
 const DELAI_INDEXNOW_PAR_DEFAUT_MS = 15_000;
 /** Points d'accès Microsoft : un 403 ici déclenche `microsoft-refus`. */
-const ENDPOINTS_MICROSOFT: ReadonlyArray<string> = [ENDPOINTS[0], ENDPOINT_BING];
+export const ENDPOINTS_MICROSOFT: ReadonlyArray<string> = [ENDPOINTS[0], ENDPOINT_BING];
 
 /** Extrait `errorCode` d'un corps de réponse, sans jamais recopier la clé. */
 function extraireErrorCode(corps: string, key: string): string | null {

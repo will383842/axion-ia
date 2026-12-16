@@ -78,14 +78,25 @@ describe("alerteRefusMicrosoft", () => {
     expect(alerte).toContain("accepté par https://yandex.com/indexnow");
   });
 
-  it("api.indexnow.org répond 403 mais www.bing.com accepte : aucune fausse annonce", () => {
-    expect(
-      alerteRefusMicrosoft(
-        { accepted: ENDPOINT_BING, attempts: [], echecs: [e403(ENDPOINT_MICROSOFT)] },
-        12,
-        true,
-      ),
-    ).toBeNull();
+  it("api 403 + bing 200 : l'agrégateur refuse, Bing direct accepte, jamais « Bing refuse »", () => {
+    const alerte = alerteRefusMicrosoft(
+      { accepted: ENDPOINT_BING, attempts: [], echecs: [e403(ENDPOINT_MICROSOFT)] },
+      12,
+      true,
+    );
+    expect(alerte).toContain("L'agrégateur IndexNow refuse");
+    expect(alerte).toContain("Bing direct accepte");
+    expect(alerte).not.toContain("Microsoft (Bing, Copilot) refuse");
+  });
+
+  it("api 202 + bing 403 : avertissement qui nomme www.bing.com", () => {
+    const alerte = alerteRefusMicrosoft(
+      { accepted: ENDPOINT_MICROSOFT, attempts: [], echecs: [e403(ENDPOINT_BING)] },
+      12,
+      true,
+    );
+    expect(alerte).toMatch(/^::warning/);
+    expect(alerte).toContain(`${ENDPOINT_BING} → 403`);
   });
 
   it("www.bing.com répond 403 : avertissement, même si un autre point d'accès accepte", () => {

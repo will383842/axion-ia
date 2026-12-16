@@ -3,8 +3,8 @@
 // Cron daily 02:00 UTC qui signale à IndexNow les URLs dont le contenu a RÉELLEMENT changé.
 //
 // 🔴 2026-12-07 — Bing Webmaster : trop d'URL soumises chaque jour pour peu de changements
-// réels. Avant : toute URL au `lastmod` < 7 jours repartait CHAQUE
-// jour (7 envois par modification). Désormais : une URL part UNE fois par valeur de `lastmod`
+// réels. Avant : toute URL au `lastmod` récent repartait CHAQUE
+// jour (plusieurs envois par modification). Désormais : une URL part UNE fois par valeur de `lastmod`
 // (empreinte conservée dans un fichier d'état, cache du runner), jamais en masse, avec un
 // plafond quotidien et un journal. Logique pure : `src/lib/seo/indexnow-delta.ts`.
 
@@ -25,7 +25,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { submitToIndexNow, type IndexNowResult } from "../src/lib/indexnow";
+import { ENDPOINTS_MICROSOFT, submitToIndexNow, type IndexNowResult } from "../src/lib/indexnow";
 import {
   PLAFOND_QUOTIDIEN,
   appliquerEnvoi,
@@ -53,19 +53,21 @@ export function alerteRefusMicrosoft(
   gha: boolean,
 ): string | null {
   const refus403 = (result.echecs ?? []).filter(
-    (e) => e.statut === 403 && (e.endpoint === ENDPOINT_MICROSOFT || e.endpoint === ENDPOINT_BING),
+    (e) => e.statut === 403 && ENDPOINTS_MICROSOFT.includes(e.endpoint),
   );
   if (refus403.length === 0) return null;
-  const refusBing = refus403.some((e) => e.endpoint === ENDPOINT_BING);
-  // Un 403 de l'agrégateur seul n'inquiète pas si www.bing.com a accepté : Bing reçoit.
-  if (!refusBing && result.accepted === ENDPOINT_BING) return null;
   const detail = refus403
     .map((e) => `${e.endpoint} → 403${e.errorCode ? ` ${e.errorCode}` : ""}`)
     .join(" ; ");
   const repli = result.accepted
     ? `accepté par ${result.accepted}`
     : "aucun point d'accès n'a accepté";
-  const message = `Microsoft (Bing, Copilot) refuse la soumission IndexNow de ${nbUrls} URLs — ${detail} ; ${repli}.`;
+  const refusBing = refus403.some((e) => e.endpoint === ENDPOINT_BING);
+  // Bing direct accepte : on ne dit JAMAIS que Bing refuse, seul l'agrégateur refuse.
+  const message =
+    !refusBing && result.accepted === ENDPOINT_BING
+      ? `L'agrégateur IndexNow refuse la soumission de ${nbUrls} URLs, Bing direct accepte — ${detail} ; ${repli}.`
+      : `Microsoft (Bing, Copilot) refuse la soumission IndexNow de ${nbUrls} URLs — ${detail} ; ${repli}.`;
   return gha
     ? `::warning title=IndexNow Microsoft refuse::${message}`
     : `[daily-indexnow-resubmit] ${message}`;
