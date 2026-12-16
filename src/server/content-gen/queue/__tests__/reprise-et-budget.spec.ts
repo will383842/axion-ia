@@ -183,7 +183,7 @@ describe("fiche de relecture : jamais d'erreur relancée (constat 1 de relecture
   it("échec non-P2002 : journalisé, ne lève pas, rend false", async () => {
     const create = vi.fn(async () => {
       throw new Error("coupure de base");
-    });
+    }) as never;
     const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const journaliser = vi.fn();
     await expect(
@@ -195,7 +195,7 @@ describe("fiche de relecture : jamais d'erreur relancée (constat 1 de relecture
   it("journal lui-même en panne : ne lève toujours pas", async () => {
     const create = vi.fn(async () => {
       throw new Error("coupure");
-    });
+    }) as never;
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     await expect(
       creerFicheRelecture({ reviewQueue: { create } }, "j1", {}, async () => {
@@ -206,7 +206,7 @@ describe("fiche de relecture : jamais d'erreur relancée (constat 1 de relecture
   it("P2002 : fiche déjà là, succès silencieux", async () => {
     const create = vi.fn(async () => {
       throw Object.assign(new Error("dup"), { code: "P2002" });
-    });
+    }) as never;
     const journaliser = vi.fn();
     await expect(
       creerFicheRelecture({ reviewQueue: { create } }, "j1", {}, journaliser),
@@ -214,7 +214,7 @@ describe("fiche de relecture : jamais d'erreur relancée (constat 1 de relecture
     expect(journaliser).not.toHaveBeenCalled();
   });
   it("succès : la fiche porte le jobId", async () => {
-    const create = vi.fn(async () => ({}));
+    const create = vi.fn(async () => ({})) as never;
     await creerFicheRelecture({ reviewQueue: { create } }, "j1", { status: "approved" }, vi.fn());
     expect(create).toHaveBeenCalledWith({ data: { jobId: "j1", status: "approved" } });
   });
