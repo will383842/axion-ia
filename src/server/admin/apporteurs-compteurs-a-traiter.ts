@@ -24,7 +24,7 @@
  * Pas de `server-only` (comme `apporteurs-nav-counts.ts`).
  */
 
-import type { Prisma } from "@prisma/client";
+import type { Prisma } from "../../../prisma/generated/client";
 
 import { enRetard, lireDernierPassage } from "@/features/apporteurs-reseau/surveillance-passages";
 import { prisma } from "@/lib/prisma";
