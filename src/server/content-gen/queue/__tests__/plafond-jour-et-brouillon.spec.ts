@@ -20,7 +20,7 @@ import {
   plafondJourUsd,
   verifierPlafondJour,
 } from "../plafond-jour";
-import { effacerBrouillon, MARQUEUR_GENERATION_TERMINEE } from "../reprise-et-budget";
+import { effacerBrouillon, MARQUEUR_GENERATION_TERMINEE } from "../effacer-brouillon";
 import { reporterAuLendemain } from "@/server/queue/workers/lib-pause-coupe-circuit";
 import { requeueContentGenJob } from "@/server/content-gen/recovery/backlog-recovery";
 import { readFileSync } from "node:fs";

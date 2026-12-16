@@ -47,7 +47,7 @@ import { isAutoRetryable, isTopicStillFresh } from "./failure-classifier";
 import { PREFIXE_CLE_PLAN_365 } from "../plan-365/plan-365";
 import { idTacheRelecture, replierEnRelectureHumaine } from "../chaine/branchement/repli-depot-io";
 import { PREFIXE_INTERROMPU_FIGE } from "../plan-365/reprise";
-import { effacerBrouillon } from "../queue/reprise-et-budget";
+import { effacerBrouillon } from "../queue/effacer-brouillon";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
