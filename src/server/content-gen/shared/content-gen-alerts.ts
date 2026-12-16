@@ -600,3 +600,26 @@ export async function alertPlan365Reportes(
     // best-effort
   }
 }
+
+/**
+ * 9. Génération reportée trop de fois (plafond du jour ou du mois, R6) : le job est arrêté, son
+ * brouillon payé est conservé. Pas d'argent en jeu dans le message : seulement le motif et le lien.
+ */
+export async function alertReportsMax(
+  contentType: string,
+  campaignId: string | null,
+  motif: string,
+  reports: number,
+): Promise<void> {
+  try {
+    await sendTelegram({
+      tag: "MONITORING",
+      body:
+        `*[⏸️ REPORTS ÉPUISÉS]* une génération « ${contentType} » a été reportée ${reports} fois (${motif}) et s'arrête.\n` +
+        `La demande dépasse durablement le budget : revoir les volumes ou les plafonds (décision de Will).\n` +
+        `→ ${adminUrl(campaignId ? `/coverage/${campaignId}` : "/jobs")}`,
+    });
+  } catch {
+    // best-effort
+  }
+}

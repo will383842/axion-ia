@@ -26,8 +26,21 @@ import {
   contexteDepuisEnv,
   reglagesDepuisConfig,
 } from "../../porte-qualite/observation";
-import type { PortsChaine, BriefPret, LigneRefusChaine, EvenementJournal } from "../orchestrateur";
-import type { EntreePorte, ResultatAppelPorte } from "../contrat-porte";
+import type {
+  PortsChaine,
+  BriefPret,
+  LigneRefusChaine,
+  EvenementJournal,
+  RepriseApresEcriture,
+} from "../orchestrateur";
+import type { EntreePorte, ResultatAppelPorte, SortiePorte } from "../contrat-porte";
+import type { ArticleRedige } from "../roles/redacteur";
+import {
+  depenseDuJourParisUsd,
+  plafondJourUsd,
+  verifierPlafondJour,
+} from "../../queue/plafond-jour";
+import { lireVueCoupeCircuitIo } from "../../porte-qualite-coupe-circuit-io";
 import type { FaitSource } from "../roles/collecteur-faits";
 import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
@@ -242,6 +255,108 @@ async function relireBrief(jobId: string): Promise<BriefPret | null> {
   return ligne ? briefPretDepuisJson(ligne.brief) : null;
 }
 
+/**
+ * R4 — points de reprise après l'écriture, rangés dans l'enveloppe JSON du brief (colonne existante,
+ * clé `reprise` ajoutée : un lecteur plus ancien l'ignore, aucune migration). Un nouveau brief
+ * (`memoriserBrief`) réécrit l'enveloppe entière et efface donc la reprise périmée.
+ */
+async function fusionnerReprise(
+  jobId: string,
+  fusion: (reprise: Record<string, unknown>) => Record<string, unknown>,
+): Promise<void> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, brief: true },
+  });
+  if (!ligne || typeof ligne.brief !== "object" || ligne.brief === null) return;
+  const env = ligne.brief as Record<string, unknown>;
+  const ancienne =
+    typeof env["reprise"] === "object" && env["reprise"] !== null
+      ? (env["reprise"] as Record<string, unknown>)
+      : {};
+  await prisma.contenuBrief.update({
+    where: { id: ligne.id },
+    data: { brief: { ...env, reprise: fusion(ancienne) } as never },
+  });
+}
+
+async function memoriserArticle(
+  jobId: string,
+  article: ArticleRedige,
+  reecritures: number,
+): Promise<void> {
+  // Un nouvel article invalide le verdict d'avant : on repart d'une reprise sans verdict.
+  await fusionnerReprise(jobId, () => ({ version: 1, article, reecritures }));
+}
+
+async function memoriserVerdict(jobId: string, sortie: SortiePorte): Promise<void> {
+  await fusionnerReprise(jobId, (r) => ({ ...r, verdict: sortie }));
+}
+
+/** Reprise relue : forme vérifiée, sinon `null` (on repaie plutôt que de rejouer à moitié). */
+export function repriseDepuisJson(brief: unknown): RepriseApresEcriture | null {
+  if (typeof brief !== "object" || brief === null) return null;
+  const r = (brief as Record<string, unknown>)["reprise"] as Record<string, unknown> | undefined;
+  if (!r || typeof r !== "object" || r["version"] !== 1) return null;
+  const a = r["article"] as Record<string, unknown> | undefined;
+  if (
+    !a ||
+    typeof a["directAnswer"] !== "string" ||
+    typeof a["bodyHtml"] !== "string" ||
+    a["bodyHtml"] === "" ||
+    !Array.isArray(a["faq"]) ||
+    typeof a["h1DansSortieBrute"] !== "boolean" ||
+    typeof r["reecritures"] !== "number" ||
+    !Number.isInteger(r["reecritures"]) ||
+    r["reecritures"] < 0
+  ) {
+    return null;
+  }
+  const v = r["verdict"] as Record<string, unknown> | undefined;
+  const verdictValide =
+    v !== undefined &&
+    typeof v === "object" &&
+    v !== null &&
+    typeof v["versionPorte"] === "string" &&
+    typeof v["verdict"] === "string" &&
+    typeof v["note"] === "number" &&
+    Array.isArray(v["criteres"]);
+  return {
+    article: a as unknown as ArticleRedige,
+    reecritures: r["reecritures"],
+    ...(verdictValide ? { verdict: v as unknown as SortiePorte } : {}),
+  };
+}
+
+async function relireReprise(jobId: string): Promise<RepriseApresEcriture | null> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { brief: true },
+  });
+  return ligne ? repriseDepuisJson(ligne.brief) : null;
+}
+
+/** R4 — plafonds testés avant la première écriture : motif d'un report, sinon `null`. */
+async function verifierAvantEcriture(): Promise<string | null> {
+  const jour = await verifierPlafondJour(
+    () => depenseDuJourParisUsd(),
+    plafondJourUsd(process.env),
+    false,
+  );
+  if (jour.retenu) return jour.message;
+  try {
+    const vue = await lireVueCoupeCircuitIo();
+    if (vue.interrupteurActif && vue.etat.etat === "ok" && vue.etat.valeur.actif) {
+      return "coupe-circuit de la porte qualité actif (B17)";
+    }
+  } catch {
+    // Lecture impossible : on n'invente pas un report, la porte (échec fermé) tranchera.
+  }
+  return null;
+}
+
 async function memoriserFaits(jobId: string, faits: ReadonlyArray<FaitSource>): Promise<void> {
   // Voie dépôt : R2 n'est jamais lancé, donc aucun brief n'existe : une ligne vide le porte.
   const brief =
@@ -401,5 +516,9 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     relireFaits: () => relireFaits(jobId),
     memoriserBrief: (_id, brief) => memoriserBrief(jobId, brief),
     memoriserFaits: (_id, faits) => memoriserFaits(jobId, faits),
+    memoriserArticle: (_id, article, reecritures) => memoriserArticle(jobId, article, reecritures),
+    memoriserVerdict: (_id, sortie) => memoriserVerdict(jobId, sortie),
+    relireReprise: () => relireReprise(jobId),
+    verifierAvantEcriture: () => verifierAvantEcriture(),
   };
 }
