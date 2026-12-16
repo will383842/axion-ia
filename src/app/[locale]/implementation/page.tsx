@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : "Custom AI implementation & AI agents · Axion-IA.com",
     description:
       loc === "fr"
-        ? "Moins de ressaisies, des devis et des relances qui partent à la bonne date. Nous automatisons vos tâches avec l’IA, reliée à vos outils. Sur devis écrit."
+        ? "Veille, factures fournisseurs, tri des e-mails : nous automatisons vos tâches qui reviennent avec l’IA, reliée à vos outils actuels. Sur devis écrit."
         : "Custom AI implementation for every company: AI agents, chatbots, automations, CRM/ERP integrations. Real code, yours, no subscription.",
     ...partageCarte("implementation-ia", SITE_URL),
   });

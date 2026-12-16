@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   BRAS_DROIT_IA,
-  EXEMPLES_METIERS_BRAS_DROIT_IA,
-  EXEMPLES_ORGANISATIONS_BRAS_DROIT_IA,
   INTERDITS_BRAS_DROIT_IA,
   NOM_BRAS_DROIT_IA,
   NOM_COMPLET_BRAS_DROIT_IA,
@@ -16,8 +14,6 @@ const TEXTES = [
   ...BRAS_DROIT_IA.benefices,
   BRAS_DROIT_IA.faq.question,
   BRAS_DROIT_IA.faq.reponse,
-  ...EXEMPLES_METIERS_BRAS_DROIT_IA.flatMap((m) => [m.metier, ...m.exemples]),
-  ...EXEMPLES_ORGANISATIONS_BRAS_DROIT_IA.flatMap((o) => [o.organisation, ...o.exemples]),
 ];
 
 describe("Bras droit IA : source unique", () => {
@@ -43,10 +39,36 @@ describe("Bras droit IA : source unique", () => {
     expect(mots).toBeLessThanOrEqual(81);
   });
 
-  it("les interdits attrapent « lancé » mais pas « relances »", () => {
+  it("les interdits attrapent « lancé » et ne confondent pas « lancement » avec une fonction", () => {
     const touche = (t: string) => INTERDITS_BRAS_DROIT_IA.some((re) => re.test(t));
     expect(touche("Il est lancé")).toBe(true);
     expect(touche("disponible dès demain")).toBe(true);
-    expect(touche("des relances clients")).toBe(false);
+    expect(touche("des heures gagnées chaque semaine")).toBe(false);
+  });
+
+  it("garde 16/12 : aucune fonction précise n'est prêtée au Bras droit IA", () => {
+    const touche = (t: string) => INTERDITS_BRAS_DROIT_IA.some((re) => re.test(t));
+    for (const fonction of [
+      "il rédige vos devis",
+      "des relances clients",
+      "un compte rendu de réunion",
+      "les comptes rendus",
+      "vos courriers",
+      "des synthèses",
+      "un tableau poste par poste",
+    ])
+      expect(touche(fonction), fonction).toBe(true);
+    const publics = [
+      BRAS_DROIT_IA.ligne,
+      BRAS_DROIT_IA.paragraphe,
+      ...BRAS_DROIT_IA.benefices,
+      BRAS_DROIT_IA.faq.reponse,
+    ].join(" ");
+    expect(publics).not.toMatch(/devis|relance|compte[s]? rendu|courrier|synth[eè]se|consignes/i);
+  });
+
+  it("garde 16/12 : l'outil est présenté comme évolutif, sans liste de fonctions", () => {
+    expect(BRAS_DROIT_IA.benefices.join(" ")).toMatch(/s'enrichit de nouveaux outils au fil du temps/);
+    expect(Object.keys(BRAS_DROIT_IA)).toEqual(["ligne", "paragraphe", "benefices", "faq"]);
   });
 });

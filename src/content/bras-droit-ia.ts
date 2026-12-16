@@ -12,57 +12,16 @@ export const BRAS_DROIT_IA = {
   paragraphe:
     "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client : toute personne qui suit une de nos formations, Journée IA comprise, et les équipes des entreprises, associations et collectivités clientes. Chacun s'y connecte avec son identifiant, une fois son accès autorisé. Il vous fait gagner des heures de travail chaque semaine et vous aide à gagner en productivité et en rentabilité. Il sert à tous les métiers et à tous les secteurs, et s'enrichit semaine après semaine des dernières avancées de l'IA ; d'autres services s'y ajoutent au fur et à mesure.",
   benefices: [
-    "Du temps gagné chaque jour sur les tâches qui reviennent : courriers, comptes rendus, relances, synthèses.",
-    "Les consignes de votre métier, prêtes à l'emploi, pour toute l'équipe : fini la page blanche.",
+    "Des heures gagnées chaque semaine, dans tous les métiers.",
+    "Une base mise à disposition de tous nos clients, qui s'enrichit de nouveaux outils au fil du temps.",
     "Un outil qui grandit avec vous : enrichi chaque semaine, de nouveaux services au fur et à mesure, des accès que vous gérez.",
   ],
   faq: {
     question: "Qu'est-ce que le Bras droit IA d'Axion-IA.com ?",
     reponse:
-      "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client : les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Il vous fait gagner des heures chaque semaine, dans tous les métiers : plus de productivité, plus de rentabilité, avec des consignes prêtes à l'emploi pour votre métier.",
+      "Le Bras droit IA, votre assistant intelligent, est mis à votre disposition dès que vous êtes client : les personnes que nous formons, Journée IA comprise, et les équipes des organisations clientes, chacune avec son accès personnel. Il vous fait gagner des heures chaque semaine, dans tous les métiers : plus de productivité, plus de rentabilité.",
   },
 } as const;
-
-/** Exemples d'usage par métier. */
-export const EXEMPLES_METIERS_BRAS_DROIT_IA = [
-  {
-    metier: "Dirigeant",
-    exemples: ["e-mail client délicat", "devis relu avant envoi", "liste du jour dictée"],
-  },
-  {
-    metier: "Assistante de direction",
-    exemples: ["courrier depuis consigne orale", "compte rendu de réunion"],
-  },
-  { metier: "Commercial", exemples: ["compte rendu dicté + e-mail de suivi", "relances"] },
-  { metier: "RH/DRH", exemples: ["offre d'emploi en trois formats", "note de service"] },
-  { metier: "DSI", exemples: ["documenter un script hérité", "demande métier → spécification"] },
-  {
-    metier: "Comptable/DAF",
-    exemples: ["formule de tableur", "commentaire de gestion du mois", "relances de paiement"],
-  },
-  { metier: "Artisan", exemples: ["compte rendu dicté au téléphone", "courrier de retard"] },
-  {
-    metier: "Avocat",
-    exemples: ["grille des clauses d'un contrat", "questionnaire client depuis vos documents"],
-  },
-  { metier: "Accueil", exemples: ["réponse depuis vos réponses types"] },
-  { metier: "Marketing", exemples: ["une idée en 4 publications"] },
-] as const;
-
-/** Exemples d'usage par type d'organisation (pas de données sensibles par défaut). */
-export const EXEMPLES_ORGANISATIONS_BRAS_DROIT_IA = [
-  {
-    organisation: "Collectivité",
-    exemples: ["réponse à un usager", "procès-verbal", "résumé de circulaire"],
-  },
-  {
-    organisation: "Association",
-    exemples: ["dossier de subvention", "bilan au financeur", "message aux bénévoles"],
-  },
-  { organisation: "Santé", exemples: ["réponses types pratiques, sans données de patients"] },
-  { organisation: "Industrie", exemples: ["passation de poste"] },
-  { organisation: "Transport", exemples: ["courrier d'avarie"] },
-] as const;
 
 /** Ce qui ne doit jamais apparaître dans un texte du Bras droit IA (décision du 13/12/2026). */
 export const INTERDITS_BRAS_DROIT_IA: RegExp[] = [
@@ -85,6 +44,13 @@ export const INTERDITS_BRAS_DROIT_IA: RegExp[] = [
   /vous met en conformité/i,
   /remplace vos salariés/i,
   /pour toutes les entreprises/i,
+  // Aucune fonction précise prêtée à l'outil (Williams, 16/12/2026) : il est évolutif, rien n'est listé.
+  /devis/i,
+  /relances?\b/i,
+  /comptes?[ -]rendus?/i,
+  /courriers?/i,
+  /synth[eè]ses?/i,
+  /poste par poste/i,
   // Une date : « décembre 2026 », « 13/12/2026 ».
   /(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{2,4}/i,
 ];

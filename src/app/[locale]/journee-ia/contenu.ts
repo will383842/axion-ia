@@ -90,17 +90,17 @@ export const CONTENU = {
         "Un exemple, pas le vôtre\u202f: vos chiffres sont relevés sur place avec vous, service par service.",
       lignes: [
         {
-          libelle: "Ressaisies entre services",
+          libelle: "Veille réglementaire et concurrentielle",
           heures: "6\u00a0h",
           largeur: 100,
           plusGrosGain: "Plus gros gain",
         },
-        { libelle: "Devis et relances", heures: "3\u00a0h", largeur: 50 },
-        { libelle: "Comptes rendus", heures: "2\u00a0h", largeur: 33 },
-        { libelle: "Réponses clients", heures: "1\u00a0h\u00a030", largeur: 25 },
+        { libelle: "Factures fournisseurs et rapprochements", heures: "3\u00a0h", largeur: 50 },
+        { libelle: "Tri et réponses aux e-mails", heures: "2\u00a0h", largeur: 33 },
+        { libelle: "Préparation des réunions", heures: "1\u00a0h\u00a030", largeur: 25 },
       ],
       total: {
-        phrase: "Ressaisies entre services\u202f: {{HEURES_EXEMPLE}} par semaine",
+        phrase: "Veille réglementaire et concurrentielle\u202f: {{HEURES_EXEMPLE}} par semaine",
         montant: "{{GAIN_EXEMPLE}}",
         suite: "de temps payé par an",
       },
@@ -151,7 +151,7 @@ export const CONTENU = {
       },
       {
         secteur: "Services et conseil",
-        phrase: "Les comptes rendus rédigés.",
+        phrase: "Les procédures internes, mises à jour.",
         image: "comptabilite_finance",
       },
     ],
@@ -234,7 +234,7 @@ export const CONTENU = {
     titre: "Combien coûte la Journée IA\u202f?",
     montant: JETON_PRIX,
     unite: "la journée",
-    lignes: ["Dans vos locaux", "Prix unique", "Devis écrit, rien à payer en ligne"],
+    lignes: ["Dans vos locaux", "Audit, formation et rapport compris", "Devis écrit, rien à payer en ligne"],
     deduction: DEDUCTION_JOURNEE_IA,
     ancre: "Dans cet exemple type, la journée coûte moins de deux mois de ces heures.",
     titreGarantie: `Moins de ${SEUIL} de gains identifiés\u202f? Remboursement sur demande.`,
@@ -291,7 +291,7 @@ export const CONTENU = {
     {
       id: "faq-prix",
       question: "Combien coûte la Journée IA, et qu’est-ce qui est compris\u202f?",
-      reponse: `{{PRIX}} la journée, dans vos locaux\u202f: un prix unique. Il comprend l’audit, la formation, les attestations, le rapport et le plan d’action. Rien ne se paie en ligne\u202f: les modalités figurent dans votre devis. ${DEDUCTION_JOURNEE_IA}`,
+      reponse: `{{PRIX}} la journée, dans vos locaux. Ce montant comprend l’audit, la formation, les attestations, le rapport et le plan d’action. Rien ne se paie en ligne\u202f: les modalités figurent dans votre devis. ${DEDUCTION_JOURNEE_IA}`,
     },
     {
       id: "faq-audit-cout",
