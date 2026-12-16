@@ -312,7 +312,7 @@ describe("tâche : états et Telegram des graves", () => {
         { update: { value: { fausses: number; alertes: Record<string, { etat: string }> } } },
       ]
     )[0].update.value;
-    expect(ecrit.alertes[cle].etat).toBe("fausse");
+    expect(ecrit.alertes[cle]?.etat).toBe("fausse");
     expect(ecrit.fausses).toBe(1);
   });
 });
