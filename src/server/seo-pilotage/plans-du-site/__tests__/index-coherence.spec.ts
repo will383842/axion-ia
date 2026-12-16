@@ -7,6 +7,7 @@ import {
   plansPerdus,
   tachePlansDuSiteIndex,
 } from "..";
+import { evaluerLastmod, mesurerLastmod } from "../lastmod";
 
 const ENV = { SEO_PLANS_DU_SITE_ENABLED: "true", CONTENT_PILOTAGE_SEO: "true" };
 
@@ -105,7 +106,14 @@ describe("tachePlansDuSiteIndex", () => {
       alerter,
       plansGoogle: async () => ["https://exemple.test/ancien.xml"],
     });
-    expect(r).toEqual({ issue: "fait", plans: 3, anomalies: 3, alertes: 3, illisibles: 1 });
+    expect(r).toEqual({
+      issue: "fait",
+      plans: 3,
+      anomalies: 3,
+      alertes: 3,
+      illisibles: 1,
+      constatsLastmod: 0,
+    });
     const cles = alerter.mock.calls.map((c) => (c[0] as { cle: string }).cle);
     expect(cles).toEqual([
       "seo-plans-index:vide:/b.xml",
@@ -149,5 +157,85 @@ describe("tachePlansDuSiteIndex", () => {
       plansGoogle: async () => null,
     });
     expect(r).toMatchObject({ issue: "fait", anomalies: 0 });
+  });
+});
+
+describe("lastmod honnêtes (P-sitemap-3)", () => {
+  const plan = (d: string, n = 1) =>
+    `<urlset>${Array.from({ length: n }, (_, i) => `<url><loc>https://exemple.test/p${i}</loc><lastmod>${d}</lastmod></url>`).join("")}</urlset>`;
+  const now = new Date("2026-12-16T10:00:00Z");
+  const base = { chemin: "/a.xml", maintenant: now };
+
+  it("index = max des enfants : plus ancien → sous-déclare ; égal → rien", () => {
+    const mesure = mesurerLastmod(plan("2026-12-10T08:00:00Z"));
+    const ok = evaluerLastmod({
+      ...base,
+      mesure,
+      lastmodIndex: new Date("2026-12-10T08:00:00Z"),
+      avant: null,
+    });
+    expect(ok.constats).toEqual([]);
+    const ko = evaluerLastmod({
+      ...base,
+      mesure,
+      lastmodIndex: new Date("2026-12-01T00:00:00Z"),
+      avant: null,
+    });
+    expect(ko.constats.map((c) => c.motif)).toEqual(["index_sous_declare"]);
+  });
+  it("date dans le futur (plus d'une heure) signalée", () => {
+    const r = evaluerLastmod({
+      ...base,
+      mesure: mesurerLastmod(plan("2026-12-20T00:00:00Z")),
+      lastmodIndex: new Date("2026-12-20T00:00:00Z"),
+      avant: null,
+    });
+    expect(r.constats.map((c) => c.motif)).toEqual(["lastmod_futur"]);
+  });
+  it("date d'index qui avance sans changement : alerte au 2e jour seulement", () => {
+    const mesure = mesurerLastmod(plan("2026-12-10T08:00:00Z"));
+    const j1 = evaluerLastmod({
+      ...base,
+      mesure,
+      lastmodIndex: new Date("2026-12-10T08:00:00Z"),
+      avant: null,
+    });
+    const j2 = evaluerLastmod({
+      ...base,
+      mesure,
+      lastmodIndex: new Date("2026-12-11T08:00:00Z"),
+      avant: j1.memoire,
+    });
+    expect(j2.memoire.avances).toBe(1);
+    expect(j2.constats.map((c) => c.motif)).not.toContain("lastmod_mensonger");
+    const j3 = evaluerLastmod({
+      ...base,
+      mesure,
+      lastmodIndex: new Date("2026-12-12T08:00:00Z"),
+      avant: j2.memoire,
+    });
+    expect(j3.constats.map((c) => c.motif)).toContain("lastmod_mensonger");
+    // Le contenu change : le compteur repart de zéro.
+    const j4 = evaluerLastmod({
+      ...base,
+      mesure: mesurerLastmod(plan("2026-12-13T08:00:00Z")),
+      lastmodIndex: new Date("2026-12-13T08:00:00Z"),
+      avant: j3.memoire,
+    });
+    expect(j4.memoire.avances).toBe(0);
+  });
+  it("≥ 50 adresses à une seule date : info, sans alerte", () => {
+    const r = evaluerLastmod({
+      ...base,
+      mesure: mesurerLastmod(plan("2026-12-10T08:00:00Z", 60)),
+      lastmodIndex: new Date("2026-12-10T08:00:00Z"),
+      avant: null,
+    });
+    expect(r.constats).toEqual([{ motif: "lastmod_uniforme", chemin: "/a.xml", info: true }]);
+  });
+  it("deux relevés sans changement de contenu : empreinte identique", () => {
+    expect(mesurerLastmod(plan("2026-12-10T08:00:00Z", 3)).empreinte).toBe(
+      mesurerLastmod(plan("2026-12-10T08:00:00Z", 3)).empreinte,
+    );
   });
 });

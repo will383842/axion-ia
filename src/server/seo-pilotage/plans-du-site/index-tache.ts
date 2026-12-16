@@ -22,6 +22,13 @@ import {
   type AnomalieIndex,
   type LecturePlan,
 } from "./index-coherence";
+import {
+  evaluerLastmod,
+  lastmodsDeLIndex,
+  libelleLastmod,
+  mesurerLastmod,
+  type MemoireLastmod,
+} from "./lastmod";
 
 export const CLE_CONFIG_PLANS_INDEX = "seo:plans-du-site-index";
 const SOUS_PLANS_MAX = 200;
@@ -33,6 +40,8 @@ export interface EtatIndex {
   readonly leJour: string;
   /** Chemins des plans listés à l'index au dernier relevé. */
   readonly plans: ReadonlyArray<string>;
+  /** P-sitemap-3 : mémoire des dates par plan (empreinte du contenu, date d'index, jours d'avance). */
+  readonly lastmods?: Readonly<Record<string, MemoireLastmod>>;
 }
 
 export type IssueIndex =
@@ -43,6 +52,8 @@ export type IssueIndex =
       readonly anomalies: number;
       readonly alertes: number;
       readonly illisibles: number;
+      /** P-sitemap-3 : constats de dates (hors « info »). */
+      readonly constatsLastmod: number;
     };
 
 export interface DepsIndex {
@@ -60,7 +71,21 @@ function lireEtat(valeur: unknown): EtatIndex | null {
   if (typeof valeur !== "object" || valeur === null || Array.isArray(valeur)) return null;
   const v = valeur as Partial<EtatIndex>;
   if (typeof v.leJour !== "string" || !Array.isArray(v.plans)) return null;
-  return { leJour: v.leJour, plans: v.plans.filter((p): p is string => typeof p === "string") };
+  const lastmods: Record<string, MemoireLastmod> = {};
+  for (const [k, m] of Object.entries(v.lastmods ?? {})) {
+    if (typeof m?.empreinte === "string" && typeof m?.avances === "number") {
+      lastmods[k] = {
+        empreinte: m.empreinte,
+        avances: m.avances,
+        lastmodIndex: typeof m.lastmodIndex === "string" ? m.lastmodIndex : null,
+      };
+    }
+  }
+  return {
+    leJour: v.leJour,
+    plans: v.plans.filter((p): p is string => typeof p === "string"),
+    lastmods,
+  };
 }
 
 async function lire(
@@ -101,8 +126,10 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
   const dansIndex = new Set(chemins);
 
   const lectures: LecturePlan[] = [];
+  const corpsPlans = new Map<string, string>();
   for (let i = 0; i < adresses.length; i += 1) {
     const r = await lire(f, adresses[i]!);
+    if (r.statut === 200) corpsPlans.set(chemins[i]!, r.corps);
     lectures.push({
       chemin: chemins[i]!,
       statut: r.statut,
@@ -138,6 +165,27 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
     ...plansPerdus(precedent?.plans ?? null, dansIndex),
   ];
 
+  // P-sitemap-3 : dates honnêtes, plan par plan (un plan illisible n'a pas de constat : un doute se tait).
+  const maintenant = (deps.maintenant ?? (() => new Date()))();
+  const datesIndex = lastmodsDeLIndex(index.corps);
+  const lastmods: Record<string, MemoireLastmod> = {};
+  const constatsDates: Array<{ chemin: string; motif: string; libelle: string }> = [];
+  for (const [chemin, corps] of corpsPlans) {
+    const e = evaluerLastmod({
+      chemin,
+      mesure: mesurerLastmod(corps),
+      lastmodIndex: datesIndex.get(chemin) ?? null,
+      avant: precedent?.lastmods?.[chemin] ?? null,
+      maintenant,
+    });
+    lastmods[chemin] = e.memoire;
+    for (const c of e.constats) {
+      if (!c.info) {
+        constatsDates.push({ chemin, motif: c.motif, libelle: libelleLastmod(c.motif) });
+      }
+    }
+  }
+
   let alertes = 0;
   if (deps.alerter) {
     for (const a of anomalies) {
@@ -152,12 +200,27 @@ export async function tachePlansDuSiteIndex(deps: DepsIndex): Promise<IssueIndex
       });
       if (parti) alertes += 1;
     }
+    for (const c of constatsDates) {
+      const parti = await deps.alerter({
+        titre: `Plans du site : ${c.libelle}`,
+        detail: `${c.chemin} : ${c.libelle}. Aucune date n'est modifiée par l'outil ; à corriger dans le code du plan.`,
+        cle: `seo-plans-lastmod:${c.motif}:${c.chemin}`,
+      });
+      if (parti) alertes += 1;
+    }
   }
 
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_CONFIG_PLANS_INDEX },
-    create: { key: CLE_CONFIG_PLANS_INDEX, value: { leJour: jour, plans: chemins } },
-    update: { value: { leJour: jour, plans: chemins } },
+    create: { key: CLE_CONFIG_PLANS_INDEX, value: { leJour: jour, plans: chemins, lastmods } },
+    update: { value: { leJour: jour, plans: chemins, lastmods } },
   });
-  return { issue: "fait", plans: chemins.length, anomalies: anomalies.length, alertes, illisibles };
+  return {
+    issue: "fait",
+    plans: chemins.length,
+    anomalies: anomalies.length,
+    alertes,
+    illisibles,
+    constatsLastmod: constatsDates.length,
+  };
 }
