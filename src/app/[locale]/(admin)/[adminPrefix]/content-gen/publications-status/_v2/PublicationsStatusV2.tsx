@@ -70,7 +70,7 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
     prisma.contentGenJob.count({ where: { status: "failed" } }),
   ]);
 
-  // Fiches approuvées jamais publiées (avant #3619) : lecture seule, le bouton ne s'affiche que s'il y en a.
+  // Fiches approuvées jamais publiées (avant la PR 3619) : lecture seule, le bouton ne s'affiche que s'il y en a.
   const aRattraper = await compterFichesARattraper(prisma).catch(() => null);
 
   const base = `/fr/${adminPrefix}/content-gen`;
