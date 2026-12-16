@@ -62,6 +62,18 @@ describe("alertesApparences", () => {
     // le relevé court court jusqu'à aujourd'hui (jour partiel sans ligne) : pas de fausse baisse
     expect(alertesApparences({ ...v, court: { ...court, fin: "2026-11-30" } })).toEqual([]);
   });
+  it("sans premierJourIncomplet, disparition totale (dernière ligne à J-6) : grave", () => {
+    const v = valeur(100, 0);
+    const { premierJourIncomplet: _p, ...court } = v.court!;
+    const dernier = ajouterJours(court.fin, -6);
+    const lignes = court.types["web"]!.lignes!.filter((l) => l.date! <= dernier);
+    const a = alertesApparences({
+      ...v,
+      court: { ...court, types: { web: { etat: "ok", parDate: true, lignes } } },
+    });
+    expect(a).toHaveLength(1);
+    expect(a[0]!.titre).toContain("GRAVE");
+  });
   it("jour incomplet présent : ignoré", () => {
     const v = valeur(100, 100);
     const court = v.court!;
