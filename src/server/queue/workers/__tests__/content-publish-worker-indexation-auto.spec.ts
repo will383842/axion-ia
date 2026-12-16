@@ -145,7 +145,7 @@ function revue(opts: { reviewedBy?: string | null; contentType?: string; marqueu
         title: "Titre",
         slug: "titre",
         body: "x",
-        bodyHtml: "<p>Le coût moyen est de 40 % en 2025.</p>",
+        bodyHtml: "<p>Le coût moyen reste modéré selon les cas.</p>",
         ...(opts.marqueur === false ? {} : { factCheckClaudePasse: true }),
       },
       // Pas de plan365 : seule la voie « article » peut ouvrir l'indexation.
