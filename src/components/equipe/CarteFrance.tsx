@@ -370,7 +370,7 @@ export function CarteFrance({
                       {i > 0 ? ", " : ""}
                       <a
                         href={hrefFiche(f.slug)}
-                        className={`text-fg underline underline-offset-2${pointsEnLiens ? "inline-block py-3" : ""}`}
+                        className={`text-fg underline underline-offset-2${pointsEnLiens ? " inline-block py-3" : ""}`}
                       >
                         {f.nom}
                       </a>
