@@ -56,7 +56,6 @@
     "src/server/actions/content-gen/banned-phrases.ts": 1,
     "src/server/actions/content-gen/coverage.ts": 1,
     "src/server/actions/content-gen/distribution.ts": 2,
-    "src/server/actions/content-gen/external-links.ts": 1,
     "src/server/actions/content-gen/jobs.ts": 1,
     "src/server/actions/content-gen/landing-variants.ts": 1,
     "src/server/actions/content-gen/rss-sources.ts": 1,
