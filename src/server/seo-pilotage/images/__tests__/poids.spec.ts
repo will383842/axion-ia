@@ -45,6 +45,32 @@ describe("P-images-4 : HTML", () => {
       "image_dimensions_excessives",
     );
   });
+  it("<img> d'un <picture> dont une <source> porte un srcset : pas de « srcset absent »", () => {
+    const html =
+      '<picture><source type="image/avif" srcset="/i/p.avif 1920w, /i/p-sm.avif 384w">' +
+      '<img src="/i/p.webp" alt="x" width="1200" height="600" fetchpriority="high"></picture>';
+    expect(defauts(html)).not.toContain("srcset_absent");
+    // une <img> large HORS du <picture> reste contrôlée
+    expect(defauts(`${html}<img src="/i/b.webp" alt="x" width="1200" height="600">`)).toContain(
+      "srcset_absent",
+    );
+  });
+  it("entités HTML décodées : l'adresse /_next/image sondée porte un vrai « & »", () => {
+    const html =
+      '<img src="/_next/image?url=%2Fi%2Fa.webp&amp;w=3840&amp;q=75" alt="x" width="1200" height="600">';
+    const [im] = analyserPoidsPage(html).images;
+    expect(im?.src).toBe("/_next/image?url=%2Fi%2Fa.webp&w=3840&q=75");
+  });
+  it("préchargement responsive (imagesrcset, sans href) couvre le LCP /_next/image", () => {
+    const html =
+      '<link rel="preload" as="image" imagesrcset="/_next/image?url=%2Fi%2Fa.webp&amp;w=640&amp;q=75 640w, /_next/image?url=%2Fi%2Fa.webp&amp;w=3840&amp;q=75 3840w" imagesizes="100vw">' +
+      '<img src="/_next/image?url=%2Fi%2Fa.webp&amp;w=3840&amp;q=75" srcset="x 1x" alt="x" width="1200" height="600">';
+    expect(defauts(html)).not.toContain("lcp_sans_fetchpriority");
+    const autre = html
+      .replace(/%2Fi%2Fa\.webp/g, "%2Fi%2Fb.webp")
+      .replace('src="/_next/image?url=%2Fi%2Fb.webp', 'src="/_next/image?url=%2Fi%2Fc.webp');
+    expect(defauts(autre)).toContain("lcp_sans_fetchpriority");
+  });
   it("préchargement de l'image couvre le LCP", () => {
     const html = `<link rel="preload" as="image" href="/i/a.webp">${img()}`;
     expect(defauts(html)).not.toContain("lcp_sans_fetchpriority");

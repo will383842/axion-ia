@@ -50,9 +50,20 @@ export interface ImageHtml {
   readonly rang: number;
 }
 
+/** Entités qu'un rendu React/HTML pose dans un attribut (`&amp;` dans les adresses `/_next/image`). */
+function decoderEntites(v: string): string {
+  return v
+    .replace(/&#x([0-9a-f]{1,6});/gi, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d{1,7});/g, (_, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+}
+
 function attr(balise: string, nom: string): string | null {
   const m = new RegExp(`\\s${nom}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(balise);
-  return m ? (m[1] ?? m[2] ?? "") : null;
+  return m ? decoderEntites(m[1] ?? m[2] ?? "") : null;
 }
 
 function entier(v: string | null): number | null {
@@ -60,11 +71,26 @@ function entier(v: string | null): number | null {
   return Number(v.trim());
 }
 
-/** Les `<img>` du document, dans l'ordre, avec les seuls attributs utiles au contrôle. */
+/**
+ * Les `<img>` du document, dans l'ordre, avec les seuls attributs utiles au contrôle. Une `<img>`
+ * d'un `<picture>` dont une `<source>` porte un `srcset` est responsive : elle compte comme ayant
+ * un `srcset` (sinon chaque portrait `<picture>` serait un faux « srcset absent »).
+ */
 export function extraireImagesHtml(html: string): ImageHtml[] {
   const sortie: ImageHtml[] = [];
-  for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+  let dansPicture = false;
+  let sourceResponsive = false;
+  for (const m of html.matchAll(/<(\/?)picture\b[^>]*>|<source\b[^>]*>|<img\b[^>]*>/gi)) {
     const b = m[0];
+    if (/^<\/?picture/i.test(b)) {
+      dansPicture = m[1] !== "/";
+      sourceResponsive = false;
+      continue;
+    }
+    if (/^<source/i.test(b)) {
+      if (dansPicture && (attr(b, "srcset") ?? "").trim() !== "") sourceResponsive = true;
+      continue;
+    }
     const src = attr(b, "src");
     if (!src || src.startsWith("data:")) continue;
     sortie.push({
@@ -73,11 +99,22 @@ export function extraireImagesHtml(html: string): ImageHtml[] {
       hauteur: entier(attr(b, "height")),
       lazy: (attr(b, "loading") ?? "").toLowerCase() === "lazy",
       fetchPriorityHaute: (attr(b, "fetchpriority") ?? "").toLowerCase() === "high",
-      srcset: (attr(b, "srcset") ?? "").trim() !== "",
+      srcset: (attr(b, "srcset") ?? "").trim() !== "" || (dansPicture && sourceResponsive),
       rang: sortie.length,
     });
   }
   return sortie;
+}
+
+/** Identité d'une image : le paramètre `url` d'une adresse `/_next/image`, sinon son chemin. */
+function cleImage(src: string): string {
+  try {
+    const u = new URL(src, `https://${HOTE_SITE}/`);
+    if (u.pathname === "/_next/image") return u.searchParams.get("url") ?? u.pathname;
+    return u.pathname;
+  } catch {
+    return src;
+  }
 }
 
 function estVectoriel(src: string): boolean {
@@ -117,9 +154,20 @@ export function analyserPoidsPage(html: string): PoidsPage {
     (i) => !estVectoriel(i.src) && i.largeur !== null && i.largeur >= LARGEUR_CANDIDATE_LCP,
   );
   if (candidate && !candidate.fetchPriorityHaute && !candidate.lazy) {
+    const cible = cleImage(candidate.src);
     const couverte = precharges.some((p) => {
       const href = attr(p[0], "href");
-      return href !== null && (href === candidate.src || candidate.src.includes(href));
+      if (href !== null && href !== "") {
+        if (href === candidate.src || candidate.src.includes(href) || cleImage(href) === cible) {
+          return true;
+        }
+      }
+      // Préchargement responsive (`<Image preload>` de Next 16, React) : `imagesrcset`, sans `href`.
+      const jeu = attr(p[0], "imagesrcset") ?? "";
+      return jeu
+        .split(",")
+        .map((c) => c.trim().split(/\s+/)[0] ?? "")
+        .some((u) => u !== "" && cleImage(u) === cible);
     });
     if (!couverte && candidate.rang < IMAGES_AU_DESSUS_LIGNE) {
       defautsHtml.push({ defaut: "lcp_sans_fetchpriority", src: candidate.src });
