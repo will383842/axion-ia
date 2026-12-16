@@ -37,6 +37,7 @@ const SEPT = [
   "/sitemap-index.xml",
   "/llms.txt",
   "/llms-full.txt",
+  "/fr/devenir-commercial-ia",
 ];
 
 beforeEach(() => m.revalidateAndPurge.mockClear());
@@ -113,6 +114,7 @@ describe("cheminsPublicsFiche", () => {
       "/sitemap-index.xml",
       "/llms.txt",
       "/llms-full.txt",
+      "/fr/devenir-commercial-ia",
     ]);
     expect(cheminsPublicsFiche("camille")).not.toContain("/sitemap.xml");
   });

@@ -28,6 +28,13 @@ export function cheminsMediasFiche(
 /** Page du fondateur : porte la section « L'équipe d'Axion-IA.com », qui liste les personnes publiées. */
 export const CHEMIN_PAGE_WILLIAMS = "/fr/equipe/williams";
 
+/**
+ * Page « Rejoindre » : sa carte des régions (`CarteRegions`, lue par `chargerPresenceRegions`) affiche le prénom,
+ * la ville et le lien de chaque personne publiée, en ISR d'une heure. Sans elle dans la liste, un retrait d'accord
+ * y laissait le prénom et un lien mort jusqu'à 1 h (plus le cache de l'edge).
+ */
+export const CHEMIN_PAGE_REJOINDRE = "/fr/devenir-commercial-ia";
+
 // Liste UNIQUE des chemins publics d'une fiche. C3, LLMS-1, L-REG, D10, F3 et DUP-1a s'en servent ; aucune autre liste. Un chemin pas encore servi (plan des images avant C3) répond 404 : le purger est sans effet. extras = chemins de région/ville (L-REG) et adresses de photo (retrait).
 export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> = []): string[] {
   const ordre = [
@@ -48,6 +55,9 @@ export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> 
     "/sitemap-index.xml",
     "/llms.txt",
     "/llms-full.txt",
+    // En dernier : toujours revalidée à l'origine ; à l'edge, la liste d'un retrait (23 à 26 chemins) reste
+    // sous le plafond de 30 avec elle, et elle ne passe jamais devant les photos ni les plans.
+    CHEMIN_PAGE_REJOINDRE,
   ];
   // Ordre = priorité (le plafond de purge coupe la fin).
   return [...new Set(ordre)];

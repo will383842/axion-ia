@@ -24,6 +24,7 @@ const SEPT = [
   "/sitemap-index.xml",
   "/llms.txt",
   "/llms-full.txt",
+  "/fr/devenir-commercial-ia",
 ];
 
 const fetchMock = vi.fn();
