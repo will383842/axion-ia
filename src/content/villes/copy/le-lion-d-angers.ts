@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_LION_D_ANGERS_COPY: VilleCopy = {
   pitchFr:
-    "Le Lion-d'Angers (49), bourg dynamique du Maine-et-Loire aux bords de l'Oudon, connu pour le Mondial du Lion (concours complet d'équitation), concentre un tissu de TPE artisans, PME agricoles et équines, commerces de bourg, prestataires de services et acteurs du tourisme équestre. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Le Lion-d'Angers (49), bourg dynamique du Maine-et-Loire aux bords de l'Oudon, connu pour le Mondial du Lion (concours complet d'équitation), concentre un tissu de TPE artisans, PME agricoles et équines, commerces de bourg, prestataires de services et acteurs du tourisme équestre. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Le Lion-d'Angers (49), bourg dynamique du Maine-et-Loire aux bords de l'Oudon, connu pour le Mondial du Lion (concours complet d'équitation), concentre un tissu de TPE artisans, PME agricoles et équines, commerces de bourg, prestataires de services et acteurs du tourisme équestre. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Le Lion-d'Angers (49), bourg dynamique du Maine-et-Loire aux bords de l'Oudon, connu pour le Mondial du Lion (concours complet d'équitation), concentre un tissu de TPE artisans, PME agricoles et équines, commerces de bourg, prestataires de services et acteurs du tourisme équestre. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Lion-d'Angers (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et de la filière équine, commerçants de bourg, professions libérales, hébergeurs, prestataires équestres et services aux entreprises du bassin nord-ouest angevin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Lion-d'Angers (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et de la filière équine, commerçants de bourg, professions libérales, hébergeurs, prestataires équestres et services aux entreprises du bassin nord-ouest angevin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Lion-d'Angers (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et de la filière équine, commerçants de bourg, professions libérales, hébergeurs, prestataires équestres et services aux entreprises du bassin nord-ouest angevin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Lion-d'Angers (49). Nous accompagnons tous types d'activités : TPE artisans, PME agricoles et de la filière équine, commerçants de bourg, professions libérales, hébergeurs, prestataires équestres et services aux entreprises du bassin nord-ouest angevin.",
   seoHook: "filière équine & agriculture polyculture",
   ecosystemFr:
     "Le Lion-d'Angers est un bourg situé aux bords de l'Oudon, célèbre pour le Mondial du Lion (championnat du monde de concours complet jeunes chevaux). Filière équine dynamique, agriculture (polyculture-élevage), artisanat, commerces de bourg, tourisme équestre et patrimonial (château du Plessis-Macé à proximité).",
@@ -48,8 +48,8 @@ export const LE_LION_D_ANGERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Lion-d'Angers et dans le nord-ouest angevin ?",
-      a: "Oui, Axion-IA intervient au Lion-d'Angers et dans tout le nord-ouest angevin (Grez-Neuville, Segré, Candé, Le Plessis-Macé). Nos consultants se déplacent depuis Angers (25 min N162).",
+      q: "Axion-IA.com intervient-il au Lion-d'Angers et dans le nord-ouest angevin ?",
+      a: "Oui, Axion-IA.com intervient au Lion-d'Angers et dans tout le nord-ouest angevin (Grez-Neuville, Segré, Candé, Le Plessis-Macé). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs de la filière équine ?",
@@ -64,8 +64,8 @@ export const LE_LION_D_ANGERS_COPY: VilleCopy = {
       a: "Oui, notre format 1-to-1 permet un accompagnement personnalisé pour les dirigeants TPE/PME du Lion-d'Angers. Sessions sur site, dans votre exploitation ou en visio, à partir de {{price:intervention-dirigeants|flat}}.",
     },
     {
-      q: "Comment se passe une mission IA depuis Angers ?",
-      a: "Nos consultants viennent d'Angers (25 min N162). Déplacement inclus en zone nord-ouest angevin. Pour les missions multi-jours, hébergement local possible. Tarifs publics.",
+      q: "Comment se déroule une mission au Lion-d'Angers ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Lion-d'Angers, comme partout en France, ou à distance.",
     },
   ],
 };

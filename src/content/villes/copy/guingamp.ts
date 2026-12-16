@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUINGAMP_COPY: VilleCopy = {
   pitchFr:
-    "Guingamp (22), sous-préfecture des Côtes-d'Armor au carrefour du Trégor et du Goëlo, est un pôle agroalimentaire et de services. TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, services publics. Axion-IA accompagne tout le tissu professionnel local.",
+    "Guingamp (22), sous-préfecture des Côtes-d'Armor au carrefour du Trégor et du Goëlo, est un pôle agroalimentaire et de services. TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, services publics. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Guingamp (22), sous-préfecture des Côtes-d'Armor au carrefour du Trégor et du Goëlo, est un pôle agroalimentaire et de services. TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, services publics. Axion-IA accompagne tout le tissu professionnel local.",
+    "Guingamp (22), sous-préfecture des Côtes-d'Armor au carrefour du Trégor et du Goëlo, est un pôle agroalimentaire et de services. TPE artisans, PME agroalimentaires, commerces de centre-ville, professions libérales, services publics. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guingamp (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, artisans, commerçants de centre-ville, professions libérales, prestataires de services du bassin guingampais et du Trégor. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guingamp (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, artisans, commerçants de centre-ville, professions libérales, prestataires de services du bassin guingampais et du Trégor. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guingamp (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, artisans, commerçants de centre-ville, professions libérales, prestataires de services du bassin guingampais et du Trégor. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guingamp (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, artisans, commerçants de centre-ville, professions libérales, prestataires de services du bassin guingampais et du Trégor. Audit sur place sur mesure.",
   seoHook: "agroalimentaire & artisanat",
   ecosystemFr:
     "Guingamp est la sous-préfecture des Côtes-d'Armor, au carrefour du Trégor et du Goëlo. Pôle agroalimentaire (viande, lait, légumes) structurant pour le bassin d'emploi, complété par un tissu TPE artisans, commerces de centre-ville, professions libérales et services. Noeud ferroviaire TGV Paris-Brest.",
@@ -48,8 +48,8 @@ export const GUINGAMP_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Guingamp et bassin du Trégor ?",
-      a: "Oui, Axion-IA intervient à Guingamp et tout le bassin Trégor-Goëlo (Lannion, Paimpol, Bégard, Belle-Isle-en-Terre). Nos consultants arrivent en 3h depuis Paris (TGV direct Guingamp).",
+      q: "Axion-IA.com intervient-il à Guingamp et bassin du Trégor ?",
+      a: "Oui, Axion-IA.com intervient à Guingamp et tout le bassin Trégor-Goëlo (Lannion, Paimpol, Bégard, Belle-Isle-en-Terre). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises agroalimentaires ?",
@@ -65,7 +65,7 @@ export const GUINGAMP_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Guingamp ?",
-      a: "TGV Paris-Guingamp en 3h (direct, noeud TER Lannion/Paimpol/Carhaix). Saint-Brieuc à 30 min. Hébergement local disponible.",
+      a: "Axion IA intervient partout en France, sur site ou à distance, y compris dans vos locaux à Guingamp.",
     },
   ],
 };

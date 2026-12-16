@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
   pitchFr:
-    "Castelnau-le-Lez (26 058 habitants en 2023, Hérault) est la deuxième commune la plus peuplée de la métropole de Montpellier, séparée de cette dernière par la rivière du Lez. Axion-IA accompagne les TPE et PME locales — commerces, cabinets de services, studios — dans l'intégration concrète de l'IA opérationnelle. Notre approche code custom, sans no-code, s'adapte au tissu de 3 319 établissements recensés fin 2019, dominé par les services spécialisés et le commerce.",
+    "Castelnau-le-Lez (26 058 habitants en 2023, Hérault) est la deuxième commune la plus peuplée de la métropole de Montpellier, séparée de cette dernière par la rivière du Lez. Axion-IA.com accompagne les TPE et PME locales — commerces, cabinets de services, studios — dans l'intégration concrète de l'IA opérationnelle. Notre approche code custom, sans no-code, s'adapte au tissu de 3 319 établissements recensés fin 2019, dominé par les services spécialisés et le commerce.",
   pitchEn:
-    "Castelnau-le-Lez (26 058 habitants en 2023, Hérault) est la deuxième commune la plus peuplée de la métropole de Montpellier, séparée de cette dernière par la rivière du Lez. Axion-IA accompagne les TPE et PME locales — commerces, cabinets de services, studios — dans l'intégration concrète de l'IA opérationnelle. Notre approche code custom, sans no-code, s'adapte au tissu de 3 319 établissements recensés fin 2019, dominé par les services spécialisés et le commerce.",
+    "Castelnau-le-Lez (26 058 habitants en 2023, Hérault) est la deuxième commune la plus peuplée de la métropole de Montpellier, séparée de cette dernière par la rivière du Lez. Axion-IA.com accompagne les TPE et PME locales — commerces, cabinets de services, studios — dans l'intégration concrète de l'IA opérationnelle. Notre approche code custom, sans no-code, s'adapte au tissu de 3 319 établissements recensés fin 2019, dominé par les services spécialisés et le commerce.",
   directAnswerFr:
-    "Axion-IA intervient à Castelnau-le-Lez (Hérault, 26 058 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. La commune accueille le studio Ubisoft Montpellier, ainsi que des employeurs comme Logitrade, Sud Service SAS ou Eiffage Construction, mais notre cœur de cible reste les petites structures du tissu local : commerces, cabinets, artisans. La ligne 2 du tramway de Montpellier (8 stations sur la commune depuis décembre 2006) relie la commune à la gare Saint-Roch. Nous intervenons partout en France, sur place ou à distance.",
+    "Axion-IA.com intervient à Castelnau-le-Lez (Hérault, 26 058 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. La commune accueille le studio Ubisoft Montpellier, ainsi que des employeurs comme Logitrade, Sud Service SAS ou Eiffage Construction, mais notre cœur de cible reste les petites structures du tissu local : commerces, cabinets, artisans. La ligne 2 du tramway de Montpellier (8 stations sur la commune depuis décembre 2006) relie la commune à la gare Saint-Roch. Nous intervenons partout en France, sur place ou à distance.",
   directAnswerEn:
-    "Axion-IA intervient à Castelnau-le-Lez (Hérault, 26 058 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. La commune accueille le studio Ubisoft Montpellier, ainsi que des employeurs comme Logitrade, Sud Service SAS ou Eiffage Construction, mais notre cœur de cible reste les petites structures du tissu local : commerces, cabinets, artisans. La ligne 2 du tramway de Montpellier (8 stations sur la commune depuis décembre 2006) relie la commune à la gare Saint-Roch. Nous intervenons partout en France, sur place ou à distance.",
+    "Axion-IA.com intervient à Castelnau-le-Lez (Hérault, 26 058 habitants) pour accompagner principalement les TPE et PME locales dans l'adoption d'une IA opérationnelle réellement utile. La commune accueille le studio Ubisoft Montpellier, ainsi que des employeurs comme Logitrade, Sud Service SAS ou Eiffage Construction, mais notre cœur de cible reste les petites structures du tissu local : commerces, cabinets, artisans. La ligne 2 du tramway de Montpellier (8 stations sur la commune depuis décembre 2006) relie la commune à la gare Saint-Roch. Nous intervenons partout en France, sur place ou à distance.",
   seoHook: "services spécialisés & commerce détail",
   ecosystemFr:
     "Le tissu économique de Castelnau-le-Lez s'articule autour de 3 319 établissements (fin 2019), dominé par les services spécialisés et activités administratives (23,6 %) et le commerce-hôtellerie-restauration (21,4 %). Le secteur Eurêka concentre des activités tertiaires, santé et technologie. La commune est aussi connue pour la présence du studio Ubisoft Montpellier (jeu vidéo). Les TPE et PME locales — commerces de proximité avenue de l'Europe, cabinets libéraux, artisans, petites agences — constituent l'essentiel de notre clientèle cible à Castelnau-le-Lez.",
@@ -51,12 +51,12 @@ export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Castelnau-le-Lez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Deuxième commune de la métropole de Montpellier (26 058 habitants en 2023), séparée d'elle par le Lez, la ville mêle un tissu dense de 3 319 établissements — services spécialisés, commerce de proximité avenue de l'Europe, cabinets libéraux — et un pôle numérique structuré autour du secteur Eurêka, du studio Ubisoft Montpellier et d'employeurs comme Logitrade ou Eiffage Construction. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Castelnau-le-Lez, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Castelnau-le-Lez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Deuxième commune de la métropole de Montpellier (26 058 habitants en 2023), séparée d'elle par le Lez, la ville mêle un tissu dense de 3 319 établissements — services spécialisés, commerce de proximité avenue de l'Europe, cabinets libéraux — et un pôle numérique structuré autour du secteur Eurêka, du studio Ubisoft Montpellier et d'employeurs comme Logitrade ou Eiffage Construction. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Castelnau-le-Lez, itérations à distance.",
         whyHere: [
           "Pôle jeu vidéo et numérique reconnu : la présence du studio Ubisoft Montpellier et des activités tech du secteur Eurêka crée un terreau d'exigence en matière d'interfaces. Nous bâtissons des UX/UI soignées, performantes (Web Vitals tenus) et des plateformes SaaS IA-native à la hauteur de cet écosystème, avec recherche sémantique et agents conversationnels sur vos propres données.",
           "Tissu à dominante services spécialisés et activités administratives (23,6 %) et commerce-hôtellerie-restauration (21,4 %) sur 3 319 établissements recensés fin 2019 : pour les commerces de l'avenue de l'Europe et les artisans, on greffe l'IA sur l'existant (widget, plugin, API) ou on monte une boutique e-commerce multi-CMS — WordPress, Shopify, WooCommerce, PrestaShop, Magento — sans refonte lourde ni interruption de service.",
           "Cabinets libéraux et structures de santé du secteur Eurêka : nos chatbots RAG multilingues et nos moteurs de recherche sémantique répondent aux patients et clients à partir de vos seuls contenus, avec prise de rendez-vous en ligne, tri des demandes et automatisation des relances. Aucune donnée patient ne quitte l'UE sans DPA.",
-          "Commune intégrée à la métropole et desservie par 8 stations de la ligne 2 du tramway (depuis décembre 2006), à ~5 km de la gare Saint-Roch : déplacements simples sur site pour des employeurs comme Logitrade, Sud Service SAS ou Eiffage Construction, et toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos données clients et vos modèles restent maîtrisés et transférables.",
+          "Commune intégrée à la métropole de Montpellier : interventions sur site pour des employeurs comme Logitrade, Sud Service SAS ou Eiffage Construction, et toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos données clients et vos modèles restent maîtrisés et transférables.",
         ],
         methodology: [
           {
@@ -72,7 +72,7 @@ export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisation des devis et rendez-vous. Démos hebdomadaires en visio depuis Castelnau-le-Lez, code versionné et revu, intégration continue branchée sur votre SI (CRM, ERP).",
+              "Greffe IA sur l'existant ou build IA-native : e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisation des devis et rendez-vous. Démos hebdomadaires en visio, code versionné et revu, intégration continue branchée sur votre SI (CRM, ERP).",
           },
           {
             step: "Recette + mise en ligne",
@@ -108,7 +108,7 @@ export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la métropole — studios comme Ubisoft Montpellier, groupes type Eiffage Construction : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs de la métropole — studios comme Ubisoft Montpellier, groupes type Eiffage Construction : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -130,19 +130,19 @@ export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Castelnau-le-Lez, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surcoût de déplacement : la ligne 2 du tramway et la proximité de la gare Saint-Roch rendent nos venues sur site simples.",
+            a: "Oui. Après le cadrage sur site à Castelnau-le-Lez, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : la ligne 2 du tramway et la proximité de la gare Saint-Roch rendent nos venues sur site simples.",
           },
         ],
         guarantees:
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce de l'avenue de l'Europe ou un cabinet du secteur Eurêka déjà en activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. L'ensemble est transférable à tout prestataire de la métropole de Montpellier ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Castelnau-le-Lez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Deuxième commune de la métropole de Montpellier (26 058 habitants en 2023), séparée d'elle par le Lez, la ville mêle un tissu dense de 3 319 établissements — services spécialisés, commerce de proximité avenue de l'Europe, cabinets libéraux — et un pôle numérique structuré autour du secteur Eurêka, du studio Ubisoft Montpellier et d'employeurs comme Logitrade ou Eiffage Construction. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Castelnau-le-Lez, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Castelnau-le-Lez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Deuxième commune de la métropole de Montpellier (26 058 habitants en 2023), séparée d'elle par le Lez, la ville mêle un tissu dense de 3 319 établissements — services spécialisés, commerce de proximité avenue de l'Europe, cabinets libéraux — et un pôle numérique structuré autour du secteur Eurêka, du studio Ubisoft Montpellier et d'employeurs comme Logitrade ou Eiffage Construction. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Castelnau-le-Lez, itérations à distance.",
         whyHere: [
           "Pôle jeu vidéo et numérique reconnu : la présence du studio Ubisoft Montpellier et des activités tech du secteur Eurêka crée un terreau d'exigence en matière d'interfaces. Nous bâtissons des UX/UI soignées, performantes (Web Vitals tenus) et des plateformes SaaS IA-native à la hauteur de cet écosystème, avec recherche sémantique et agents conversationnels sur vos propres données.",
           "Tissu à dominante services spécialisés et activités administratives (23,6 %) et commerce-hôtellerie-restauration (21,4 %) sur 3 319 établissements recensés fin 2019 : pour les commerces de l'avenue de l'Europe et les artisans, on greffe l'IA sur l'existant (widget, plugin, API) ou on monte une boutique e-commerce multi-CMS — WordPress, Shopify, WooCommerce, PrestaShop, Magento — sans refonte lourde ni interruption de service.",
           "Cabinets libéraux et structures de santé du secteur Eurêka : nos chatbots RAG multilingues et nos moteurs de recherche sémantique répondent aux patients et clients à partir de vos seuls contenus, avec prise de rendez-vous en ligne, tri des demandes et automatisation des relances. Aucune donnée patient ne quitte l'UE sans DPA.",
-          "Commune intégrée à la métropole et desservie par 8 stations de la ligne 2 du tramway (depuis décembre 2006), à ~5 km de la gare Saint-Roch : déplacements simples sur site pour des employeurs comme Logitrade, Sud Service SAS ou Eiffage Construction, et toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos données clients et vos modèles restent maîtrisés et transférables.",
+          "Commune intégrée à la métropole de Montpellier : interventions sur site pour des employeurs comme Logitrade, Sud Service SAS ou Eiffage Construction, et toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act — vos données clients et vos modèles restent maîtrisés et transférables.",
         ],
         methodology: [
           {
@@ -158,7 +158,7 @@ export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native : e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisation des devis et rendez-vous. Démos hebdomadaires en visio depuis Castelnau-le-Lez, code versionné et revu, intégration continue branchée sur votre SI (CRM, ERP).",
+              "Greffe IA sur l'existant ou build IA-native : e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisation des devis et rendez-vous. Démos hebdomadaires en visio, code versionné et revu, intégration continue branchée sur votre SI (CRM, ERP).",
           },
           {
             step: "Recette + mise en ligne",
@@ -194,7 +194,7 @@ export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la métropole — studios comme Ubisoft Montpellier, groupes type Eiffage Construction : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs de la métropole — studios comme Ubisoft Montpellier, groupes type Eiffage Construction : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -216,7 +216,7 @@ export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Castelnau-le-Lez, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surcoût de déplacement : la ligne 2 du tramway et la proximité de la gare Saint-Roch rendent nos venues sur site simples.",
+            a: "Oui. Après le cadrage sur site à Castelnau-le-Lez, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : la ligne 2 du tramway et la proximité de la gare Saint-Roch rendent nos venues sur site simples.",
           },
         ],
         guarantees:
@@ -227,28 +227,28 @@ export const CASTELNAU_LE_LEZ_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA à Castelnau-le-Lez ?",
-      a: "Nos tarifs publics commencent à {{price:audit-flash|flat}} pour l'Audit sur place 4h, {{price:intervention-4h|flat}} pour le format d'une journée et {{price:intervention-dirigeants|flat}} pour une implémentation ou un accompagnement 1-to-1. Les TPE et PME locales bénéficient de la même grille tarifaire que partout en France.",
+      q: "Quels sont les tarifs Axion-IA.com à Castelnau-le-Lez ?",
+      a: "Nos tarifs publics commencent à {{price:audit-flash|flat}} pour l'Audit sur place 4h, {{price:intervention-4h|flat}} pour le format d'une journée et {{price:intervention-dirigeants|flat}} pour une implémentation ou un accompagnement 1-to-1. Les TPE et PME locales bénéficient de tarifs publics clairs, sans surprise.",
     },
     {
       q: "Quels délais pour une intervention IA à Castelnau-le-Lez ?",
-      a: "Nous nous engageons à intervenir sur site à Castelnau-le-Lez dans les 5 jours ouvrés après validation de la mission. La proximité de la gare Saint-Roch et de l'aéroport Montpellier-Méditerranée facilite la planification.",
+      a: "Nous nous engageons à intervenir sur site à Castelnau-le-Lez dans les 5 jours ouvrés après validation de la mission.",
     },
     {
-      q: "Quelles communes proches couvrez-vous depuis Castelnau-le-Lez ?",
-      a: "Nous intervenons aussi dans les communes limitrophes : Montpellier, Clapiers, Le Crès, Jacou et Saint-Aunès. La ligne 2 du tramway relie directement la commune au centre de Montpellier.",
+      q: "Quelles communes proches couvrez-vous autour de Castelnau-le-Lez ?",
+      a: "Axion IA intervient partout en France, sur site ou à distance, y compris dans les communes limitrophes de Castelnau-le-Lez : Montpellier, Clapiers, Le Crès, Jacou et Saint-Aunès.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Castelnau-le-Lez ?",
       a: "Nous accompagnons en priorité les TPE et PME des services spécialisés (23,6 % des établissements locaux), du commerce de détail et de l'hôtellerie-restauration (21,4 %), ainsi que les acteurs du numérique présents dans le secteur Eurêka. Les ETI sont accompagnées plus marginalement.",
     },
     {
-      q: "Comment Axion-IA respecte-t-il le RGPD à Castelnau-le-Lez ?",
+      q: "Comment Axion-IA.com respecte-t-il le RGPD à Castelnau-le-Lez ?",
       a: "Toutes nos solutions IA déployées à Castelnau-le-Lez sont conformes RGPD : hébergement européen, minimisation des données, journalisation des accès et clauses contractuelles adaptées. La conformité est intégrée dès la conception (privacy by design).",
     },
     {
       q: "Vous déplacez-vous sur site à Castelnau-le-Lez ?",
-      a: "Oui, notre équipe se déplace directement sur site à Castelnau-le-Lez pour les audits, interventions et implémentations. Le tramway ligne 2 et la proximité de Montpellier rendent le déplacement simple, sans surcoût caché.",
+      a: "Oui, nous intervenons directement sur site à Castelnau-le-Lez pour les audits, interventions et implémentations.",
     },
   ],
 };

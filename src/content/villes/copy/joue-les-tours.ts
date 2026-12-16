@@ -5,22 +5,22 @@ import type { VilleCopy } from "./types";
 
 export const JOUE_LES_TOURS_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Joué-lès-Tours, deuxième ville de la métropole tourangelle en Indre-et-Loire. Sur ce territoire à l'ancrage industriel marqué — pneumatique Michelin, roulements SKF, sous-traitance — nous aidons ateliers, commerces, sociétés de services et PME industrielles à transformer une envie d'IA en automatisations concrètes : devis, planification d'atelier, suivi qualité. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA.com accompagne les TPE et PME de Joué-lès-Tours, deuxième ville de la métropole tourangelle en Indre-et-Loire. Sur ce territoire à l'ancrage industriel marqué — pneumatique Michelin, roulements SKF, sous-traitance — nous aidons ateliers, commerces, sociétés de services et PME industrielles à transformer une envie d'IA en automatisations concrètes : devis, planification d'atelier, suivi qualité. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Joué-lès-Tours, deuxième ville de la métropole tourangelle en Indre-et-Loire. Sur ce territoire à l'ancrage industriel marqué — pneumatique Michelin, roulements SKF, sous-traitance — nous aidons ateliers, commerces, sociétés de services et PME industrielles à transformer une envie d'IA en automatisations concrètes : devis, planification d'atelier, suivi qualité. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA.com accompagne les TPE et PME de Joué-lès-Tours, deuxième ville de la métropole tourangelle en Indre-et-Loire. Sur ce territoire à l'ancrage industriel marqué — pneumatique Michelin, roulements SKF, sous-traitance — nous aidons ateliers, commerces, sociétés de services et PME industrielles à transformer une envie d'IA en automatisations concrètes : devis, planification d'atelier, suivi qualité. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Joué-lès-Tours, en Indre-et-Loire, au sein de la métropole de Tours. Sur ce bassin à forte tradition industrielle — pneumatique, roulements, mécanique de précision — et autour de la ZAC des Deux Lions, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : devis, planification, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Joué-lès-Tours, en Indre-et-Loire, au sein de la métropole de Tours. Sur ce bassin à forte tradition industrielle — pneumatique, roulements, mécanique de précision — et autour de la ZAC des Deux Lions, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : devis, planification, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Joué-lès-Tours, en Indre-et-Loire, au sein de la métropole de Tours. Sur ce bassin à forte tradition industrielle — pneumatique, roulements, mécanique de précision — et autour de la ZAC des Deux Lions, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : devis, planification, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Joué-lès-Tours, en Indre-et-Loire, au sein de la métropole de Tours. Sur ce bassin à forte tradition industrielle — pneumatique, roulements, mécanique de précision — et autour de la ZAC des Deux Lions, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : devis, planification, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   seoHook: "industrie & PME tourangelles",
   ecosystemFr:
-    "Joué-lès-Tours est la deuxième ville de la métropole de Tours et un de ses moteurs industriels, héritière d'une présence du pneumatique Michelin et de la fabrication de roulements SKF qui a structuré son tissu de sous-traitants mécaniques. Autour de la ZAC des Deux Lions et des zones d'activités jocondiennes gravitent ateliers, PME industrielles, commerces et sociétés de services. Ce maillage de TPE et de PME, souvent confronté à des process de production et de devis répétitifs, gagne vite avec des automatisations ciblées qu'Axion-IA priorise, l'ETI restant marginale.",
+    "Joué-lès-Tours est la deuxième ville de la métropole de Tours et un de ses moteurs industriels, héritière d'une présence du pneumatique Michelin et de la fabrication de roulements SKF qui a structuré son tissu de sous-traitants mécaniques. Autour de la ZAC des Deux Lions et des zones d'activités jocondiennes gravitent ateliers, PME industrielles, commerces et sociétés de services. Ce maillage de TPE et de PME, souvent confronté à des process de production et de devis répétitifs, gagne vite avec des automatisations ciblées qu'Axion-IA.com priorise, l'ETI restant marginale.",
   ecosystemEn:
-    "Joué-lès-Tours est la deuxième ville de la métropole de Tours et un de ses moteurs industriels, héritière d'une présence du pneumatique Michelin et de la fabrication de roulements SKF qui a structuré son tissu de sous-traitants mécaniques. Autour de la ZAC des Deux Lions et des zones d'activités jocondiennes gravitent ateliers, PME industrielles, commerces et sociétés de services. Ce maillage de TPE et de PME, souvent confronté à des process de production et de devis répétitifs, gagne vite avec des automatisations ciblées qu'Axion-IA priorise, l'ETI restant marginale.",
+    "Joué-lès-Tours est la deuxième ville de la métropole de Tours et un de ses moteurs industriels, héritière d'une présence du pneumatique Michelin et de la fabrication de roulements SKF qui a structuré son tissu de sous-traitants mécaniques. Autour de la ZAC des Deux Lions et des zones d'activités jocondiennes gravitent ateliers, PME industrielles, commerces et sociétés de services. Ce maillage de TPE et de PME, souvent confronté à des process de production et de devis répétitifs, gagne vite avec des automatisations ciblées qu'Axion-IA.com priorise, l'ETI restant marginale.",
   distancesFr:
-    "Joué-lès-Tours est desservie par le tramway et les lignes de bus de la métropole, à une dizaine de minutes du centre de Tours. La gare de Tours et la gare TGV de Saint-Pierre-des-Corps sont à environ 7 km, mettant Paris à un peu plus d'une heure. Cette desserte permet à Axion-IA d'intervenir sur site à Joué-lès-Tours sans contrainte logistique.",
+    "Joué-lès-Tours est desservie par le tramway et les lignes de bus de la métropole, à une dizaine de minutes du centre de Tours. La gare de Tours et la gare TGV de Saint-Pierre-des-Corps sont à environ 7 km, mettant Paris à un peu plus d'une heure. Cette desserte permet à Axion-IA.com d'intervenir sur site à Joué-lès-Tours sans contrainte logistique.",
   distancesEn:
-    "Joué-lès-Tours est desservie par le tramway et les lignes de bus de la métropole, à une dizaine de minutes du centre de Tours. La gare de Tours et la gare TGV de Saint-Pierre-des-Corps sont à environ 7 km, mettant Paris à un peu plus d'une heure. Cette desserte permet à Axion-IA d'intervenir sur site à Joué-lès-Tours sans contrainte logistique.",
+    "Joué-lès-Tours est desservie par le tramway et les lignes de bus de la métropole, à une dizaine de minutes du centre de Tours. La gare de Tours et la gare TGV de Saint-Pierre-des-Corps sont à environ 7 km, mettant Paris à un peu plus d'une heure. Cette desserte permet à Axion-IA.com d'intervenir sur site à Joué-lès-Tours sans contrainte logistique.",
   topSectorsNaf: [
     "Fabrication mécanique et industrie",
     "Sous-traitance industrielle",
@@ -53,7 +53,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Joué-lès-Tours, deuxième ville de Tours Métropole Val de Loire, le tissu se joue sur trois fronts : les parcs d'activités du sud (Liodière, Gutenberg, Cugnot, ZA des Artisans) et leurs ateliers, artisans et PME ; le quartier des Deux Lions avec son site de l'Université de Tours (Polytech Tours, faculté de droit) et le centre commercial L'Heure Tranquille ; et la reconversion de l'ancien site Michelin en quartier d'affaires « Les Carmeries » (100 000 m² de bureaux, 5 000 emplois visés à terme). Axion-IA y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces structures : demande de devis qualifiée, catalogue assisté, portail client. Code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD, sans verrou éditeur.",
+        hero: "À Joué-lès-Tours, deuxième ville de Tours Métropole Val de Loire, le tissu se joue sur trois fronts : les parcs d'activités du sud (Liodière, Gutenberg, Cugnot, ZA des Artisans) et leurs ateliers, artisans et PME ; le quartier des Deux Lions avec son site de l'Université de Tours (Polytech Tours, faculté de droit) et le centre commercial L'Heure Tranquille ; et la reconversion de l'ancien site Michelin en quartier d'affaires « Les Carmeries » (100 000 m² de bureaux, 5 000 emplois visés à terme). Axion-IA.com y conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces structures : demande de devis qualifiée, catalogue assisté, portail client. Code sur mesure, UX/UI, mobile, e-commerce multi-CMS, hébergement UE conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Les 60+ entreprises du Parc d'activités de la Liodière et les ateliers des ZI Gutenberg et Cugnot ont besoin de sites qui qualifient une demande de devis B2B et présentent un catalogue technique — pas d'une vitrine décorative.",
           "Le quartier des Deux Lions concentre l'Université de Tours (Polytech Tours, ~1 100 étudiants en informatique, faculté de droit, IAE) et la pépinière « (S)TART'ère » : un vivier de jeunes sociétés et de projets SaaS pour qui une plateforme IA-native est le produit lui-même.",
@@ -84,7 +84,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
           {
             step: "Mise en ligne, mesure et transfert",
             detail:
-              "Recette, déploiement, formation de votre équipe et documentation remise. Vous gardez la main sur la stack, sans dépendance Axion-IA ni verrou éditeur.",
+              "Recette, déploiement, formation de votre équipe et documentation remise. Vous gardez la main sur la stack, sans dépendance Axion-IA.com ni verrou éditeur.",
           },
         ],
         pricing: [
@@ -115,7 +115,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Pourquoi Axion-IA ne revendique pas SKF parmi ses références à Joué-lès-Tours ?",
+            q: "Pourquoi Axion-IA.com ne revendique pas SKF parmi ses références à Joué-lès-Tours ?",
             a: "Par exactitude. L'usine SKF de roulements est implantée à Saint-Cyr-sur-Loire, commune voisine, et non à Joué-lès-Tours. Nous ancrons nos exemples sur des réalités strictement jocondiennes : le Parc de la Liodière, le quartier des Deux Lions, L'Heure Tranquille ou la reconversion de l'ancien site Michelin (« Les Carmeries »).",
           },
           {
@@ -128,7 +128,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous sur site à Joué-lès-Tours ?",
-            a: "Oui. Le kick-off et les étapes clés se font dans vos locaux — Parc de la Liodière, Deux Lions, ZI Gutenberg ou Cugnot. Joué est desservie par la ligne A du tramway (terminus L'Heure Tranquille) et se situe à environ 7 km des gares de Tours et Saint-Pierre-des-Corps. Le reste peut être mené à distance.",
+            a: "Oui. Le kick-off et les étapes clés se font dans vos locaux — Parc de la Liodière, Deux Lions, ZI Gutenberg ou Cugnot. Le reste peut être mené à distance.",
           },
           {
             q: "Sous quel délai obtient-on un devis et le site est-il conforme RGPD ?",
@@ -136,10 +136,10 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Hébergement dans l'Union européenne, conformité RGPD intégrée dès le cadrage. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et la couche IA sur un même projet. Code et accès restent à votre nom, transférables à tout intégrateur ou repris en interne : aucun verrou éditeur, aucune dépendance Axion-IA imposée.",
+          "Devis remis à partir de 24-48 h selon la complexité. Hébergement dans l'Union européenne, conformité RGPD intégrée dès le cadrage. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et la couche IA sur un même projet. Code et accès restent à votre nom, transférables à tout intégrateur ou repris en interne : aucun verrou éditeur, aucune dépendance Axion-IA.com imposée.",
       },
       en: {
-        hero: "In Joué-lès-Tours, the second city of Tours Métropole Val de Loire, the local fabric plays out on three fronts: the southern business parks (Liodière, Gutenberg, Cugnot, the Artisans zone) and their workshops, craftspeople and SMEs; the Deux Lions district with its University of Tours site (Polytech Tours, law faculty) and the L'Heure Tranquille shopping centre; and the conversion of the former Michelin site into the « Les Carmeries » business district (100,000 m² of offices, 5,000 jobs targeted long term). Axion-IA designs AI-augmented websites and SaaS platforms for these organisations: qualified quote requests, assisted catalogues, client portals. Custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR, no vendor lock-in.",
+        hero: "In Joué-lès-Tours, the second city of Tours Métropole Val de Loire, the local fabric plays out on three fronts: the southern business parks (Liodière, Gutenberg, Cugnot, the Artisans zone) and their workshops, craftspeople and SMEs; the Deux Lions district with its University of Tours site (Polytech Tours, law faculty) and the L'Heure Tranquille shopping centre; and the conversion of the former Michelin site into the « Les Carmeries » business district (100,000 m² of offices, 5,000 jobs targeted long term). Axion-IA.com designs AI-augmented websites and SaaS platforms for these organisations: qualified quote requests, assisted catalogues, client portals. Custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR, no vendor lock-in.",
         whyHere: [
           "The 60+ companies in the Liodière business park and the workshops of the Gutenberg and Cugnot industrial zones need sites that qualify a B2B quote request and present a technical catalogue — not a decorative showcase.",
           "The Deux Lions district concentrates the University of Tours (Polytech Tours, ~1,100 computer-science students, law faculty, IAE) and the « (S)TART'ère » business incubator: a pool of young companies and SaaS projects for which an AI-native platform is the product itself.",
@@ -170,7 +170,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
           {
             step: "Go-live, measurement and handover",
             detail:
-              "Acceptance, deployment, training of your team and documentation handed over. You keep control of the stack, no Axion-IA dependency or vendor lock-in.",
+              "Acceptance, deployment, training of your team and documentation handed over. You keep control of the stack, no Axion-IA.com dependency or vendor lock-in.",
           },
         ],
         pricing: [
@@ -201,7 +201,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Why doesn't Axion-IA claim SKF among its Joué-lès-Tours references?",
+            q: "Why doesn't Axion-IA.com claim SKF among its Joué-lès-Tours references?",
             a: "For accuracy. The SKF bearings factory is located in Saint-Cyr-sur-Loire, a neighbouring commune, not in Joué-lès-Tours. We anchor our examples on strictly Joué realities: the Liodière business park, the Deux Lions district, L'Heure Tranquille or the conversion of the former Michelin site (« Les Carmeries »).",
           },
           {
@@ -214,7 +214,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
           },
           {
             q: "Do you work on site in Joué-lès-Tours?",
-            a: "Yes. The kick-off and key stages take place at your premises — Liodière park, Deux Lions, Gutenberg or Cugnot industrial zones. Joué is served by tram line A (L'Heure Tranquille terminus) and sits about 7 km from the Tours and Saint-Pierre-des-Corps stations. The rest can be run remotely.",
+            a: "Yes. The kick-off and key stages take place at your premises — Liodière park, Deux Lions, Gutenberg or Cugnot industrial zones. Axion-IA.com works anywhere in France, on site or remotely, including in Joué-lès-Tours.",
           },
           {
             q: "How fast is a quote and is the site GDPR-compliant?",
@@ -222,14 +222,14 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote provided from 24-48 h depending on complexity. Hosting in the European Union, GDPR compliance built in from framing. We deliver UX/UI, mobile, multi-CMS e-commerce and the AI layer within a single project. Code and access stay in your name, transferable to any integrator or brought in-house: no vendor lock-in, no imposed Axion-IA dependency.",
+          "Quote provided from 24-48 h depending on complexity. Hosting in the European Union, GDPR compliance built in from framing. We deliver UX/UI, mobile, multi-CMS e-commerce and the AI layer within a single project. Code and access stay in your name, transferable to any integrator or brought in-house: no vendor lock-in, no imposed Axion-IA.com dependency.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA accompagne-t-il les petites entreprises de Joué-lès-Tours ?",
+      q: "Axion-IA.com accompagne-t-il les petites entreprises de Joué-lès-Tours ?",
       a: "Oui. Notre priorité va aux TPE puis aux PME de Joué-lès-Tours : ateliers, sous-traitants industriels, commerces et sociétés de services. Nous accompagnons les ETI plus à la marge. L'objectif est d'apporter des automatisations utiles, sans complexité inutile.",
     },
     {
@@ -238,7 +238,7 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous sur site à Joué-lès-Tours ?",
-      a: "Oui. Joué-lès-Tours est à une dizaine de minutes du centre de Tours et à 7 km des gares de Tours et Saint-Pierre-des-Corps. Un expert senior se déplace dans vos locaux pour les ateliers de cadrage et les étapes clés, le reste pouvant être mené à distance.",
+      a: "Oui. Le kick-off et les étapes clés se font dans vos locaux — Parc de la Liodière, Deux Lions, ZI Gutenberg ou Cugnot. Le reste peut être mené à distance.",
     },
     {
       q: "Par où commencer un projet IA à Joué-lès-Tours ?",

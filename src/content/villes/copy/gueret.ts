@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUERET_COPY: VilleCopy = {
   pitchFr:
-    "Guéret (23), préfecture de la Creuse, ville administrative et commerciale entre Limoges et Montluçon. Tissu TPE/PME commerce, services publics, artisanat, agriculture et tourisme vert. Proximité tapisseries d'Aubusson (UNESCO). Axion-IA y intervient pour tous types d'activités.",
+    "Guéret (23), préfecture de la Creuse, ville administrative et commerciale entre Limoges et Montluçon. Tissu TPE/PME commerce, services publics, artisanat, agriculture et tourisme vert. Proximité tapisseries d'Aubusson (UNESCO). Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Guéret (23), préfecture de la Creuse, ville administrative et commerciale entre Limoges et Montluçon. Tissu TPE/PME commerce, services publics, artisanat, agriculture et tourisme vert. Proximité tapisseries d'Aubusson (UNESCO). Axion-IA y intervient pour tous types d'activités.",
+    "Guéret (23), préfecture de la Creuse, ville administrative et commerciale entre Limoges et Montluçon. Tissu TPE/PME commerce, services publics, artisanat, agriculture et tourisme vert. Proximité tapisseries d'Aubusson (UNESCO). Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guéret (23). Nous accompagnons TPE/PME du commerce, des services publics, de l'artisanat, de l'agriculture creusoise et du tourisme vert. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guéret (23). Nous accompagnons TPE/PME du commerce, des services publics, de l'artisanat, de l'agriculture creusoise et du tourisme vert. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guéret (23). Nous accompagnons TPE/PME du commerce, des services publics, de l'artisanat, de l'agriculture creusoise et du tourisme vert. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Guéret (23). Nous accompagnons TPE/PME du commerce, des services publics, de l'artisanat, de l'agriculture creusoise et du tourisme vert. Audit sur place sur mesure, intervention sur site ou en visio.",
   ecosystemFr:
     "Guéret, préfecture de la Creuse, est le centre administratif et commercial du département. Économie structurée autour des services publics (préfecture, hôpital, tribunal), du commerce de proximité, de l'artisanat, de l'agriculture (élevage bovin limousin, ovins) et du tourisme vert. Rayonnement culturel avec la Cité internationale de la tapisserie d'Aubusson (UNESCO) à 40 km.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GUERET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Guéret et en Creuse ?",
-      a: "Oui, Axion-IA intervient à Guéret et dans toute la Creuse (Aubusson, La Souterraine, Bourganeuf). Consultants via gare SNCF Guéret ou déplacement route depuis Limoges.",
+      q: "Axion-IA.com intervient-il à Guéret et en Creuse ?",
+      a: "Oui, Axion-IA.com intervient à Guéret et dans toute la Creuse (Aubusson, La Souterraine, Bourganeuf). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Guéret  ?",
@@ -61,10 +61,10 @@ export const GUERET_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Guéret ?",
-      a: "Intervention sous 5 à 7 jours ouvrés. Limoges à 1h30, Montluçon à 1h15. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Intervention sous 5 à 7 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
-      q: "Comment Axion-IA garantit-il la conformité RGPD à Guéret ?",
+      q: "Comment Axion-IA.com garantit-il la conformité RGPD à Guéret ?",
       a: "Toutes nos solutions IA respectent le RGPD. Audit de conformité inclus dans chaque mission, protection des données personnelles garantie pour les entreprises creusoises.",
     },
   ],

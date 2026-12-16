@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PORT_LA_NOUVELLE_COPY: VilleCopy = {
   pitchFr:
-    "Port-la-Nouvelle (11), commune littorale de l'Aude sur la Méditerranée, dotée d'un port de commerce et de plaisance stratégique pour le sud de la France. Tissu TPE artisans maritimes, PME logistique et transport, commerces saisonniers, hôtellerie-restauration balnéaire, ostréiculture et pêche. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Port-la-Nouvelle (11), commune littorale de l'Aude sur la Méditerranée, dotée d'un port de commerce et de plaisance stratégique pour le sud de la France. Tissu TPE artisans maritimes, PME logistique et transport, commerces saisonniers, hôtellerie-restauration balnéaire, ostréiculture et pêche. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Port-la-Nouvelle (11), commune littorale de l'Aude sur la Méditerranée, dotée d'un port de commerce et de plaisance stratégique pour le sud de la France. Tissu TPE artisans maritimes, PME logistique et transport, commerces saisonniers, hôtellerie-restauration balnéaire, ostréiculture et pêche. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Port-la-Nouvelle (11), commune littorale de l'Aude sur la Méditerranée, dotée d'un port de commerce et de plaisance stratégique pour le sud de la France. Tissu TPE artisans maritimes, PME logistique et transport, commerces saisonniers, hôtellerie-restauration balnéaire, ostréiculture et pêche. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Port-la-Nouvelle (11). Nous accompagnons TPE artisans maritimes, PME logistique portuaire, commerces saisonniers, hôteliers-restaurateurs du littoral audois, ostréiculteurs et professionnels de la pêche. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Port-la-Nouvelle (11). Nous accompagnons TPE artisans maritimes, PME logistique portuaire, commerces saisonniers, hôteliers-restaurateurs du littoral audois, ostréiculteurs et professionnels de la pêche. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Port-la-Nouvelle (11). Nous accompagnons TPE artisans maritimes, PME logistique portuaire, commerces saisonniers, hôteliers-restaurateurs du littoral audois, ostréiculteurs et professionnels de la pêche. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Port-la-Nouvelle (11). Nous accompagnons TPE artisans maritimes, PME logistique portuaire, commerces saisonniers, hôteliers-restaurateurs du littoral audois, ostréiculteurs et professionnels de la pêche. Audit sur place sur mesure.",
   seoHook: "logistique transport & pêche ostréiculture",
   ecosystemFr:
     "Port-la-Nouvelle est un port de commerce méditerranéen majeur de l'Aude, en pleine modernisation (extension portuaire, éolien offshore). Tissu économique tourné vers la logistique maritime, le transport de marchandises, la pêche et l'ostréiculture (étang de Bages-Sigean). Tourisme balnéaire saisonnier (plages, campings, résidences). TPE artisans, commerces de proximité, hôtellerie-restauration.",
@@ -48,8 +48,8 @@ export const PORT_LA_NOUVELLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Port-la-Nouvelle et sur le littoral audois ?",
-      a: "Oui, Axion-IA intervient à Port-la-Nouvelle et sur tout le littoral audois (Sigean, Gruissan, Leucate, La Palme). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Port-la-Nouvelle et sur le littoral audois ?",
+      a: "Oui, Axion-IA.com intervient à Port-la-Nouvelle et sur tout le littoral audois (Sigean, Gruissan, Leucate, La Palme). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les entreprises du port de commerce ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARLY_57_COPY: VilleCopy = {
   pitchFr:
-    "Marly (57), commune française du département de la Moselle (région Grand Est), située en banlieue sud immédiate de Metz, est une commune résidentielle dotée de zones d'activités tertiaires et commerciales. Tissu TPE commerces, artisans BTP, services aux entreprises, PME tertiaires, professions libérales. À distinguer de Marly (78). Axion-IA y travaille avec les organisations du territoire.",
+    "Marly (57), commune française du département de la Moselle (région Grand Est), située en banlieue sud immédiate de Metz, est une commune résidentielle dotée de zones d'activités tertiaires et commerciales. Tissu TPE commerces, artisans BTP, services aux entreprises, PME tertiaires, professions libérales. À distinguer de Marly (78). Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Marly (57), commune française du département de la Moselle (région Grand Est), située en banlieue sud immédiate de Metz, est une commune résidentielle dotée de zones d'activités tertiaires et commerciales. Tissu TPE commerces, artisans BTP, services aux entreprises, PME tertiaires, professions libérales. À distinguer de Marly (78). Axion-IA y travaille avec les organisations du territoire.",
+    "Marly (57), commune française du département de la Moselle (région Grand Est), située en banlieue sud immédiate de Metz, est une commune résidentielle dotée de zones d'activités tertiaires et commerciales. Tissu TPE commerces, artisans BTP, services aux entreprises, PME tertiaires, professions libérales. À distinguer de Marly (78). Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marly (57). Nous accompagnons tous types d'activités : TPE commerces et artisans, PME tertiaires zones d'activités, professions libérales, services aux entreprises de Metz Métropole sud, indépendants et résidents actifs travaillant à Metz ou Luxembourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marly (57). Nous accompagnons tous types d'activités : TPE commerces et artisans, PME tertiaires zones d'activités, professions libérales, services aux entreprises de Metz Métropole sud, indépendants et résidents actifs travaillant à Metz ou Luxembourg.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marly (57). Nous accompagnons tous types d'activités : TPE commerces et artisans, PME tertiaires zones d'activités, professions libérales, services aux entreprises de Metz Métropole sud, indépendants et résidents actifs travaillant à Metz ou Luxembourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marly (57). Nous accompagnons tous types d'activités : TPE commerces et artisans, PME tertiaires zones d'activités, professions libérales, services aux entreprises de Metz Métropole sud, indépendants et résidents actifs travaillant à Metz ou Luxembourg.",
   seoHook: "services aux & services résidentiels",
   ecosystemFr:
     "Marly est positionnée en banlieue sud immédiate de Metz, intégrée à Metz Métropole, à proximité directe de l'A31 et de la rocade messine. Commune résidentielle structurée autour de zones d'activités tertiaires (Frescaty/Actisud à proximité), commerces, services, professions libérales. À distinguer de Marly (78, Yvelines) et Marly-le-Roi (78). Tissu TPE artisans BTP, commerces de proximité, PME services aux entreprises.",
@@ -48,8 +48,8 @@ export const MARLY_57_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marly (57) et Metz Métropole ?",
-      a: "Oui, Axion-IA intervient à Marly (57, Moselle) et toute Metz Métropole (Metz, Montigny-lès-Metz, Woippy, Augny, Jouy-aux-Arches). Nos consultants viennent de Metz centre (10 min), Nancy (50 min) ou Luxembourg (1h).",
+      q: "Axion-IA.com intervient-il à Marly (57) et Metz Métropole ?",
+      a: "Oui, Axion-IA.com intervient à Marly (57, Moselle) et toute Metz Métropole (Metz, Montigny-lès-Metz, Woippy, Augny, Jouy-aux-Arches). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quelle différence avec Marly (78) en Yvelines ?",
@@ -64,8 +64,8 @@ export const MARLY_57_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les PME tertiaires des zones d'activités de Marly et environs (Frescaty, Actisud) sur leurs cas IA : classification documents, automatisation back-office, agents IA support client, analyse données commerciales.",
     },
     {
-      q: "Comment se passe une mission depuis Metz ou Nancy ?",
-      a: "Nos consultants viennent de Metz centre (10 min), Nancy (50 min) ou Luxembourg-Ville (1h). Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à Marly ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

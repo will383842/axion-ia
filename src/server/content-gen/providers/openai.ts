@@ -24,7 +24,12 @@ import {
   type IProvider,
 } from "./IProvider";
 import { withRetry } from "../lib/retry";
-import { assertCostCapAvailable, trackCost } from "../lib/cost-tracker";
+import {
+  assertCostCapAvailable,
+  releaseCostReservation,
+  reserveCostCap,
+  trackCost,
+} from "../lib/cost-tracker";
 import { readProviderConfig } from "../lib/config-reader";
 import { isOpenAiQuotaError } from "@/server/notifications/openai-quota-error";
 
@@ -37,15 +42,25 @@ const DEFAULT_TIMEOUT_MS = 30_000;
 const PRICING: Record<string, { input: number; output: number }> = {
   "gpt-4o": { input: 2.5 / 1_000_000, output: 10.0 / 1_000_000 },
   "gpt-4o-mini": { input: 0.15 / 1_000_000, output: 0.6 / 1_000_000 },
-  "gpt-4.1": { input: 2.5 / 1_000_000, output: 10.0 / 1_000_000 },
-  "gpt-4.1-mini": { input: 0.15 / 1_000_000, output: 0.6 / 1_000_000 },
+  // 2026-12-16 (audit CG-complétude, constat 10) : gpt-4.1 ≠ gpt-4o. Prix alignés sur
+  // `seo/panel-geo/moteurs/openai.ts` pour le mini ; l'ancien prix (4o-mini) sous-comptait ×2,7.
+  "gpt-4.1": { input: 2.0 / 1_000_000, output: 8.0 / 1_000_000 },
+  "gpt-4.1-mini": { input: 0.4 / 1_000_000, output: 1.6 / 1_000_000 },
 };
 
+/** Prix connu pour ce modèle ? Sinon l'appel est refusé AVANT toute dépense (comme anthropic.ts). */
+function hasKnownPrice(model: string): boolean {
+  return Object.prototype.hasOwnProperty.call(PRICING, model);
+}
+
 function computeCost(model: string, tokensInput: number, tokensOutput: number): number {
-  const rates = PRICING[model] ?? PRICING["gpt-4o"];
-  if (!rates) return 0;
+  const rates = PRICING[model];
+  if (!rates) return 0; // inatteignable : `generate` refuse un modèle sans prix avant l'appel.
   return tokensInput * rates.input + tokensOutput * rates.output;
 }
+
+/** Au-delà, une génération est « longue » : BullMQ relance déjà le job, pas de relance interne. */
+const LONG_GENERATION_MIN_TOKENS = 2000;
 
 /**
  * Map erreurs SDK OpenAI vers ProviderError typés.
@@ -185,14 +200,29 @@ export const openaiProvider: IProvider = {
     }
     const model = req.model ?? config.model;
 
+    // Modèle sans prix connu : refus net AVANT le plafond et avant tout appel payant
+    // (dépenser sans pouvoir comptabiliser ouvrait le plafond en silence).
+    if (!hasKnownPrice(model)) {
+      throw new ProviderError(
+        `OpenAI : prix inconnu pour le modèle ${model} — appel refusé avant dépense`,
+        "invalid_response",
+        "openai",
+        false,
+      );
+    }
+
     // Estimation cost : ~10 cents par job text typique (V1 — affinée Day 5).
     await assertCostCapAvailable("openai", 0.1);
+    // Réservation ATOMIQUE de cette estimation (constat 6) : soldée au coût réel du
+    // 1er essai suivi, rendue si aucun flux n'a été ouvert.
+    let reserveRestante = await reserveCostCap("openai", 0.1);
 
     const client = getClient();
     const startedAt = Date.now();
     let tokensInput = 0;
     let tokensOutput = 0;
     let fullText = "";
+    let coutTotalUsd = 0;
     let contentFilterTriggered = false;
     let truncatedByLength = false;
 
@@ -206,6 +236,14 @@ export const openaiProvider: IProvider = {
     const useJsonFormat = req.responseFormatJson === true && supportsJsonMode;
 
     const executeCall = async () => {
+      // Constat 1 : chaque essai repart de zéro. Sans cela, le texte partiel d'un essai
+      // coupé en plein flux précédait le texte complet du suivant.
+      tokensInput = 0;
+      tokensOutput = 0;
+      fullText = "";
+      contentFilterTriggered = false;
+      truncatedByLength = false;
+
       const stream = await client.chat.completions.create({
         model,
         messages: [
@@ -219,39 +257,76 @@ export const openaiProvider: IProvider = {
         ...(useJsonFormat ? { response_format: { type: "json_object" as const } } : {}),
       });
 
-      for await (const chunk of stream) {
-        // content_filter signal côté OpenAI (rare en streaming, plus souvent en delta finish_reason)
-        const finishReason = chunk.choices[0]?.finish_reason;
-        if (finishReason === "content_filter") {
-          contentFilterTriggered = true;
+      // Le flux est ouvert : l'essai est facturable, qu'il aboutisse ou non (coupure
+      // réseau, filtre de contenu, sortie vide). On le compte dans tous les cas.
+      try {
+        for await (const chunk of stream) {
+          // content_filter signal côté OpenAI (rare en streaming, plus souvent en delta finish_reason)
+          const finishReason = chunk.choices[0]?.finish_reason;
+          if (finishReason === "content_filter") {
+            contentFilterTriggered = true;
+          }
+          // Troncature LLM (audit 2026-06-25) : finish_reason="length" = sortie coupée
+          // (maxTokens atteint). On NE throw PAS (les gates word-count en aval gèrent),
+          // mais on rend la troncature OBSERVABLE au lieu de la persister en silence.
+          if (finishReason === "length") {
+            truncatedByLength = true;
+          }
+          const delta = chunk.choices[0]?.delta?.content;
+          if (delta) {
+            fullText += delta;
+            if (req.onStreamChunk) req.onStreamChunk(delta);
+          }
+          if (chunk.usage) {
+            tokensInput = chunk.usage.prompt_tokens;
+            tokensOutput = chunk.usage.completion_tokens;
+          }
         }
-        // Troncature LLM (audit 2026-06-25) : finish_reason="length" = sortie coupée
-        // (maxTokens atteint). On NE throw PAS (les gates word-count en aval gèrent),
-        // mais on rend la troncature OBSERVABLE au lieu de la persister en silence.
-        if (finishReason === "length") {
-          truncatedByLength = true;
-        }
-        const delta = chunk.choices[0]?.delta?.content;
-        if (delta) {
-          fullText += delta;
-          if (req.onStreamChunk) req.onStreamChunk(delta);
-        }
-        if (chunk.usage) {
-          tokensInput = chunk.usage.prompt_tokens;
-          tokensOutput = chunk.usage.completion_tokens;
-        }
+      } finally {
+        // Usage réel si OpenAI l'a rendu ; sinon repli sur le prompt estimé (~4 car./jeton)
+        // + max_tokens, par prudence (jamais 0 pour un essai facturé).
+        const usageConnu = tokensInput > 0 || tokensOutput > 0;
+        const entrees = usageConnu
+          ? tokensInput
+          : Math.ceil((req.systemPrompt.length + req.userPrompt.length) / 4);
+        const sorties = usageConnu ? tokensOutput : (req.maxTokens ?? 4096);
+        const coutEssai = computeCost(model, entrees, sorties);
+        coutTotalUsd += coutEssai;
+        const reserve = reserveRestante;
+        reserveRestante = 0;
+        await trackCost({
+          ...(req.jobId ? { jobId: req.jobId } : {}),
+          provider: "openai",
+          model,
+          tokensInput: entrees,
+          tokensOutput: sorties,
+          costUsd: coutEssai,
+          ...(reserve > 0 ? { reservedUsd: reserve } : {}),
+        });
       }
     };
 
+    // Les longues générations ne sont pas rejouées ici : BullMQ relance déjà le job, et
+    // chaque essai rouvre un flux facturé.
+    const longue = req.maxTokens === undefined || req.maxTokens >= LONG_GENERATION_MIN_TOKENS;
+
     try {
-      await withRetry(async () => {
-        try {
-          await executeCall();
-        } catch (err) {
-          throw mapOpenAiError(err);
-        }
-      });
+      await withRetry(
+        async () => {
+          try {
+            await executeCall();
+          } catch (err) {
+            throw mapOpenAiError(err);
+          }
+        },
+        longue ? { maxAttempts: 1 } : {},
+      );
     } catch (err) {
+      // Aucun flux ouvert : rien n'a été facturé, on rend la réservation au compteur.
+      if (reserveRestante > 0) {
+        await releaseCostReservation("openai", reserveRestante);
+        reserveRestante = 0;
+      }
       // ProviderError final après retry exhausted ou non-retryable
       throw err instanceof ProviderError ? err : mapOpenAiError(err);
     }
@@ -280,18 +355,9 @@ export const openaiProvider: IProvider = {
       );
     }
 
-    const costUsd = computeCost(model, tokensInput, tokensOutput);
+    // Coût de TOUS les essais ouverts (déjà suivis un à un dans `executeCall`).
+    const costUsd = coutTotalUsd;
     const durationMs = Date.now() - startedAt;
-
-    // 2. Track cost atomic (CostLedger + ProviderConfig increment)
-    await trackCost({
-      ...(req.jobId ? { jobId: req.jobId } : {}),
-      provider: "openai",
-      model,
-      tokensInput,
-      tokensOutput,
-      costUsd,
-    });
 
     return {
       provider: "openai",
@@ -302,6 +368,7 @@ export const openaiProvider: IProvider = {
       costUsd,
       durationMs,
       contentFilterTriggered: false,
+      ...(truncatedByLength ? { tronque: true } : {}),
     };
   },
 

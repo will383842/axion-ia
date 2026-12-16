@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DELLE_COPY: VilleCopy = {
   pitchFr:
-    "Delle (90), deuxième ville du Territoire de Belfort à la frontière suisse (canton du Jura), est un pôle industriel et transfrontalier au cœur de l'Aire urbaine Belfort-Montbéliard. TPE artisanat et services, PME industrielles et sous-traitance, commerces de centre-bourg, professions libérales, prestataires transfrontaliers. Axion-IA accompagne entreprises et indépendants.",
+    "Delle (90), deuxième ville du Territoire de Belfort à la frontière suisse (canton du Jura), est un pôle industriel et transfrontalier au cœur de l'Aire urbaine Belfort-Montbéliard. TPE artisanat et services, PME industrielles et sous-traitance, commerces de centre-bourg, professions libérales, prestataires transfrontaliers. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Delle (90), deuxième ville du Territoire de Belfort à la frontière suisse (canton du Jura), est un pôle industriel et transfrontalier au cœur de l'Aire urbaine Belfort-Montbéliard. TPE artisanat et services, PME industrielles et sous-traitance, commerces de centre-bourg, professions libérales, prestataires transfrontaliers. Axion-IA accompagne entreprises et indépendants.",
+    "Delle (90), deuxième ville du Territoire de Belfort à la frontière suisse (canton du Jura), est un pôle industriel et transfrontalier au cœur de l'Aire urbaine Belfort-Montbéliard. TPE artisanat et services, PME industrielles et sous-traitance, commerces de centre-bourg, professions libérales, prestataires transfrontaliers. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Delle (90). Nous accompagnons TPE et PME : artisans et prestataires de services, PME industrielles et sous-traitance Aire urbaine Belfort-Montbéliard, commerçants de centre-bourg, professions libérales, prestataires transfrontaliers Suisse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Delle (90). Nous accompagnons TPE et PME : artisans et prestataires de services, PME industrielles et sous-traitance Aire urbaine Belfort-Montbéliard, commerçants de centre-bourg, professions libérales, prestataires transfrontaliers Suisse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Delle (90). Nous accompagnons TPE et PME : artisans et prestataires de services, PME industrielles et sous-traitance Aire urbaine Belfort-Montbéliard, commerçants de centre-bourg, professions libérales, prestataires transfrontaliers Suisse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Delle (90). Nous accompagnons TPE et PME : artisans et prestataires de services, PME industrielles et sous-traitance Aire urbaine Belfort-Montbéliard, commerçants de centre-bourg, professions libérales, prestataires transfrontaliers Suisse. Audit sur place sur mesure.",
   seoHook: "artisanat & industrielles sous-traitance",
   ecosystemFr:
     "Delle est la deuxième ville du Territoire de Belfort après Belfort, située à la frontière suisse (canton du Jura) avec une agglomération transfrontalière. Tissu TPE artisanat et services, PME industrielles et sous-traitance (Aire urbaine Belfort-Montbéliard, ferroviaire, automobile, énergie), commerce de centre-bourg, professions libérales, prestataires transfrontaliers.",
@@ -48,8 +48,8 @@ export const DELLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Delle et frontière suisse ?",
-      a: "Oui, Axion-IA intervient à Delle et tout le bassin transfrontalier sud Territoire de Belfort (Belfort à 25 min en train, Montbéliard à 30 min, Bâle à 45 min, Boncourt Suisse à 5 min).",
+      q: "Axion-IA.com intervient-il à Delle et frontière suisse ?",
+      a: "Oui. Nous intervenons à Delle et dans tout le bassin transfrontalier sud du Territoire de Belfort (Belfort, Montbéliard, Boncourt côté suisse), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et sous-traitance ?",
@@ -65,7 +65,7 @@ export const DELLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Delle ?",
-      a: "Belfort à 25 min en train (ligne Belfort-Delle). Montbéliard à 30 min. Bâle à 45 min. EuroAirport à 50 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Delle, comme partout en France, ou à distance.",
     },
   ],
 };

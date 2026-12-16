@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const MAUBEUGE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Maubeuge, ville-porte du parc naturel régional de l'Avesnois et héritière d'une longue tradition métallurgique et de machine-outil. Les zones d'activités du Champ de l'Abbesse et de la Petite Savate rassemblent 36 entreprises industrielles, à 7 km de la frontière belge.",
+    "Axion-IA.com accompagne les TPE et PME de Maubeuge, ville-porte du parc naturel régional de l'Avesnois et héritière d'une longue tradition métallurgique et de machine-outil. Les zones d'activités du Champ de l'Abbesse et de la Petite Savate rassemblent 36 entreprises industrielles, à 7 km de la frontière belge.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Maubeuge, ville-porte du parc naturel régional de l'Avesnois et héritière d'une longue tradition métallurgique et de machine-outil. Les zones d'activités du Champ de l'Abbesse et de la Petite Savate rassemblent 36 entreprises industrielles, à 7 km de la frontière belge.",
+    "Axion-IA.com accompagne les TPE et PME de Maubeuge, ville-porte du parc naturel régional de l'Avesnois et héritière d'une longue tradition métallurgique et de machine-outil. Les zones d'activités du Champ de l'Abbesse et de la Petite Savate rassemblent 36 entreprises industrielles, à 7 km de la frontière belge.",
   directAnswerFr:
-    "À Maubeuge, Axion-IA aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'héritage métallurgique, la mécanique de précision et la position transfrontalière vers la Belgique structurent un tissu industriel concret. Nous y mobilisons des compétences techniques formées à l'IUT informatique de Douzies (campus de Valenciennes), avec des tarifs publics et un code custom hébergé en Europe.",
+    "À Maubeuge, Axion-IA.com aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'héritage métallurgique, la mécanique de précision et la position transfrontalière vers la Belgique structurent un tissu industriel concret. Nous y mobilisons des compétences techniques formées à l'IUT informatique de Douzies (campus de Valenciennes), avec des tarifs publics et un code custom hébergé en Europe.",
   directAnswerEn:
-    "À Maubeuge, Axion-IA aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'héritage métallurgique, la mécanique de précision et la position transfrontalière vers la Belgique structurent un tissu industriel concret. Nous y mobilisons des compétences techniques formées à l'IUT informatique de Douzies (campus de Valenciennes), avec des tarifs publics et un code custom hébergé en Europe.",
+    "À Maubeuge, Axion-IA.com aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'héritage métallurgique, la mécanique de précision et la position transfrontalière vers la Belgique structurent un tissu industriel concret. Nous y mobilisons des compétences techniques formées à l'IUT informatique de Douzies (campus de Valenciennes), avec des tarifs publics et un code custom hébergé en Europe.",
   seoHook: "métallurgie & machine-outil transfrontalière",
   ecosystemFr:
     "Maubeuge forme avec 22 communes une unité urbaine d'environ 108 000 habitants, centre intermédiaire d'un bassin d'emploi de 65 communes. Les zones du Champ de l'Abbesse et de la Petite Savate accueillent 36 entreprises industrielles, tandis que le quartier de Douzies héberge un campus universitaire rattaché à Valenciennes (IUT informatique, école d'ingénieurs).",
@@ -51,12 +51,12 @@ export const MAUBEUGE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et déploie des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Maubeuge et du Val de Sambre, un bassin structuré par l'automobile électrique de la Manufacture Renault de Maubeuge (MCA, cluster ElectriCity) et la métallurgie de tubes sans soudure de Vallourec. Nous travaillons aussi bien pour les équipementiers et sous-traitants du parc d'activités de Grévaux-les-Guides (Framatome, DAHER Technologies, Sumitomo Electric Wiring Systems Europe) que pour les TPE-PME de services, de commerce et d'industrie de l'agglomération : portails clients, configurateurs de devis, e-commerce B2B multi-CMS, chatbots RAG sur documentation technique — code custom, UX/UI et mobile soignés, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "Axion-IA.com conçoit et déploie des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Maubeuge et du Val de Sambre, un bassin structuré par l'automobile électrique de la Manufacture Renault de Maubeuge (MCA, cluster ElectriCity) et la métallurgie de tubes sans soudure de Vallourec. Nous travaillons aussi bien pour les équipementiers et sous-traitants du parc d'activités de Grévaux-les-Guides (Framatome, DAHER Technologies, Sumitomo Electric Wiring Systems Europe) que pour les TPE-PME de services, de commerce et d'industrie de l'agglomération : portails clients, configurateurs de devis, e-commerce B2B multi-CMS, chatbots RAG sur documentation technique — code custom, UX/UI et mobile soignés, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
           "La supply-chain automobile autour de la Manufacture Renault de Maubeuge (Kangoo E-TECH Electric, R4 E-Tech) génère un besoin réel de portails fournisseurs, de configurateurs de pièces et de suivi de commandes en ligne pour les sous-traitants de rang 1 et 2 du Val de Sambre.",
           "La filière métallurgie-énergie (Vallourec et ses tubes sans soudure à Aulnoye-Aymeries, Interfit, Cerec à Recquignies) et le nucléaire (Framatome, SRMS sur Grévaux-les-Guides) imposent des plateformes capables d'indexer de la documentation technique dense : nous y déployons du search sémantique et des chatbots RAG sur normes, fiches matières et procédures.",
           "Les PME industrielles locales nommées — Carnière/Défossez (automobile et électroménager), CBM (emballage industriel), Aciérie et Fonderie de la Haute Sambre — ont des sites souvent vitrines : nous les transformons en outils commerciaux avec catalogue produit, demande de devis automatisée et espace client B2B.",
-          "Position transfrontalière à 7 km de la Belgique via la N2 et campus de Douzies (IUT informatique rattaché à Valenciennes) : nous construisons des plateformes bilingues prêtes pour la clientèle belge et mobilisons un vivier technique local.",
+          "Position transfrontalière avec la Belgique et campus de Douzies (IUT informatique rattaché à Valenciennes) : nous construisons des plateformes bilingues prêtes pour la clientèle belge et mobilisons un vivier technique local.",
         ],
         methodology: [
           {
@@ -82,7 +82,7 @@ export const MAUBEUGE_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos équipes sur l'administration du site et des fonctions IA, documentation runbook remise en main propre. Vous gardez modèles, code et données — transférables à tout intégrateur des Hauts-de-France ou repris en interne, sans dépendance Axion-IA.",
+              "Formation de vos équipes sur l'administration du site et des fonctions IA, documentation runbook remise en main propre. Vous gardez modèles, code et données — transférables à tout intégrateur des Hauts-de-France ou repris en interne, sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -126,7 +126,7 @@ export const MAUBEUGE_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous dans les communes voisines de Maubeuge ?",
-            a: "Oui : Louvroil, Feignies, Rousies, Assevent, Aulnoye-Aymeries, Recquignies et l'ensemble de l'Agglomération Maubeuge Val de Sambre. Le kick-off se fait sur site, sur le parc de Grévaux-les-Guides, à La Marlière ou dans vos locaux. La proximité belge (7 km via la N2) nous permet aussi de livrer des plateformes bilingues pour votre clientèle transfrontalière.",
+            a: "Oui : Louvroil, Feignies, Rousies, Assevent, Aulnoye-Aymeries, Recquignies et l'ensemble de l'Agglomération Maubeuge Val de Sambre. Le kick-off se fait sur site, sur le parc de Grévaux-les-Guides, à La Marlière ou dans vos locaux. La proximité belge nous permet aussi de livrer des plateformes bilingues pour votre clientèle transfrontalière.",
           },
           {
             q: "Où sont hébergées les données et combien de temps pour démarrer ?",
@@ -137,12 +137,12 @@ export const MAUBEUGE_COPY: VilleCopy = {
           "Code custom et données hébergés en Union européenne, conformité RGPD avec registre des traitements remis au client. Aucun verrou éditeur : vous récupérez l'intégralité du code, des accès et de la documentation, transférables à tout intégrateur des Hauts-de-France ou repris en interne. Devis établi à partir de 24-48 h selon la complexité ; tarifs publics consultables sur axion-ia.com. UX/UI mobile-first, e-commerce multi-CMS et intégration IA livrés par une même équipe, du parc de Grévaux-les-Guides aux ateliers du Val de Sambre.",
       },
       en: {
-        hero: "Axion-IA designs and ships AI-augmented websites and SaaS platforms for businesses in Maubeuge and the Val de Sambre, an area shaped by electric-vehicle manufacturing at the Renault Maubeuge plant (MCA, ElectriCity cluster) and Vallourec's seamless steel-tube metallurgy. We work for the suppliers and subcontractors of the Grévaux-les-Guides business park (Framatome, DAHER Technologies, Sumitomo Electric Wiring Systems Europe) as well as for the micro-businesses, SMEs and industrial firms of the agglomeration: client portals, quote configurators, B2B multi-CMS e-commerce, RAG chatbots over technical documentation — custom code, polished UX/UI and mobile, hosting in the European Union under GDPR, zero vendor lock-in.",
+        hero: "Axion-IA.com designs and ships AI-augmented websites and SaaS platforms for businesses in Maubeuge and the Val de Sambre, an area shaped by electric-vehicle manufacturing at the Renault Maubeuge plant (MCA, ElectriCity cluster) and Vallourec's seamless steel-tube metallurgy. We work for the suppliers and subcontractors of the Grévaux-les-Guides business park (Framatome, DAHER Technologies, Sumitomo Electric Wiring Systems Europe) as well as for the micro-businesses, SMEs and industrial firms of the agglomeration: client portals, quote configurators, B2B multi-CMS e-commerce, RAG chatbots over technical documentation — custom code, polished UX/UI and mobile, hosting in the European Union under GDPR, zero vendor lock-in.",
         whyHere: [
           "The automotive supply chain around the Renault Maubeuge plant (Kangoo E-TECH Electric, R4 E-Tech) creates real demand for supplier portals, parts configurators and online order tracking for tier-1 and tier-2 subcontractors of the Val de Sambre.",
           "The metallurgy-energy sector (Vallourec's seamless tubes at Aulnoye-Aymeries, Interfit, Cerec at Recquignies) and nuclear players (Framatome, SRMS on Grévaux-les-Guides) require platforms able to index dense technical documentation: we deploy semantic search and RAG chatbots over standards, material sheets and procedures.",
           "Named local industrial SMEs — Carnière/Défossez (automotive and home appliances), CBM (industrial packaging), Aciérie et Fonderie de la Haute Sambre — often have brochure-only sites: we turn them into sales tools with product catalogue, automated quote requests and a B2B client area.",
-          "A cross-border location 7 km from Belgium via the N2 and the Douzies campus (computer-science IUT attached to Valenciennes): we build bilingual platforms ready for Belgian customers and draw on a local technical talent pool.",
+          "A cross-border location next to Belgium and the Douzies campus (computer-science IUT attached to Valenciennes): we build bilingual platforms ready for Belgian customers and draw on a local technical talent pool.",
         ],
         methodology: [
           {
@@ -168,7 +168,7 @@ export const MAUBEUGE_COPY: VilleCopy = {
           {
             step: "Handover and autonomy",
             detail:
-              "Training of your teams on administering the site and AI features, runbook documentation handed over. You keep models, code and data — transferable to any Hauts-de-France integrator or taken in-house, with no Axion-IA dependency.",
+              "Training of your teams on administering the site and AI features, runbook documentation handed over. You keep models, code and data — transferable to any Hauts-de-France integrator or taken in-house, with no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -212,7 +212,7 @@ export const MAUBEUGE_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous dans les communes voisines de Maubeuge ?",
-            a: "Oui : Louvroil, Feignies, Rousies, Assevent, Aulnoye-Aymeries, Recquignies et l'ensemble de l'Agglomération Maubeuge Val de Sambre. Le kick-off se fait sur site, sur le parc de Grévaux-les-Guides, à La Marlière ou dans vos locaux. La proximité belge (7 km via la N2) nous permet aussi de livrer des plateformes bilingues pour votre clientèle transfrontalière.",
+            a: "Oui : Louvroil, Feignies, Rousies, Assevent, Aulnoye-Aymeries, Recquignies et l'ensemble de l'Agglomération Maubeuge Val de Sambre. Le kick-off se fait sur site, sur le parc de Grévaux-les-Guides, à La Marlière ou dans vos locaux. La proximité belge nous permet aussi de livrer des plateformes bilingues pour votre clientèle transfrontalière.",
           },
           {
             q: "Où sont hébergées les données et combien de temps pour démarrer ?",
@@ -227,23 +227,23 @@ export const MAUBEUGE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs d'Axion-IA pour une intervention à Maubeuge ?",
+      q: "Quels sont les tarifs d'Axion-IA.com pour une intervention à Maubeuge ?",
       a: "Les interventions à Maubeuge commencent à partir de {{price:intervention-4h|flat}} (format découverte). Tous nos tarifs sont publics et consultables sur axion-ia.com.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes voisines de Maubeuge ?",
+      q: "Axion-IA.com intervient-elle dans les communes voisines de Maubeuge ?",
       a: "Oui, nous nous déplaçons à Louvroil, Feignies, Rousies, Assevent, Élesmes, Mairieux, Neuf-Mesnil et dans l'agglomération Maubeuge-Val de Sambre.",
     },
     {
       q: "Quels délais pour une intervention IA à Maubeuge ?",
-      a: "Williams se déplace sur site à Maubeuge dans un délai de 5 jours ouvrés après validation de votre demande, via TER ou la N2.",
+      a: "Williams intervient sur site à Maubeuge dans un délai de 5 jours ouvrés après validation de votre demande.",
     },
     {
-      q: "Axion-IA respecte-t-elle le RGPD lors des interventions à Maubeuge ?",
+      q: "Axion-IA.com respecte-t-elle le RGPD lors des interventions à Maubeuge ?",
       a: "Oui, toutes nos interventions à Maubeuge respectent strictement le RGPD : code custom hébergé en Europe, traitements documentés et registre fourni au client.",
     },
     {
-      q: "Axion-IA travaille-t-elle avec les TPE industrielles de Maubeuge ?",
+      q: "Axion-IA.com travaille-t-elle avec les TPE industrielles de Maubeuge ?",
       a: "Oui, la métallurgie, la mécanique et la fabrication de machines sont des terrains prioritaires. Nous automatisons devis, suivi production et reportings qualité pour les TPE et PME industrielles.",
     },
     {

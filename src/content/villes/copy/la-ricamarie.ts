@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_RICAMARIE_COPY: VilleCopy = {
   pitchFr:
-    "La Ricamarie (42), commune en banlieue sud immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Héritage minier (ancien bassin houiller stéphanois). Tissu PME industrielles diversifiées (reconversion), TPE artisans BTP, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "La Ricamarie (42), commune en banlieue sud immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Héritage minier (ancien bassin houiller stéphanois). Tissu PME industrielles diversifiées (reconversion), TPE artisans BTP, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "La Ricamarie (42), commune en banlieue sud immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Héritage minier (ancien bassin houiller stéphanois). Tissu PME industrielles diversifiées (reconversion), TPE artisans BTP, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "La Ricamarie (42), commune en banlieue sud immédiate de Saint-Étienne dans la Loire, est intégrée à Saint-Étienne Métropole. Héritage minier (ancien bassin houiller stéphanois). Tissu PME industrielles diversifiées (reconversion), TPE artisans BTP, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ricamarie (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (héritage minier reconverti), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ricamarie (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (héritage minier reconverti), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ricamarie (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (héritage minier reconverti), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ricamarie (42). Nous accompagnons tous types d'activités : PME industrielles diversifiées (héritage minier reconverti), TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de Saint-Étienne Métropole.",
   seoHook: "industrielles diversifiées & héritage minier",
   ecosystemFr:
     "La Ricamarie est intégrée à Saint-Étienne Métropole, en banlieue sud immédiate de Saint-Étienne. Héritage minier important (ancien bassin houiller stéphanois historique, mémoire ouvrière). Reconversion contemporaine vers tissu PME industrielles diversifiées, tertiaires, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const LA_RICAMARIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Ricamarie et sud Saint-Étienne ?",
-      a: "Oui, Axion-IA intervient à La Ricamarie et toute la banlieue sud stéphanoise (Saint-Étienne à 10 min, Le Chambon-Feugerolles à 10 min, Firminy à 15 min). Consultants depuis Lyon (1h) ou Saint-Étienne (10 min).",
+      q: "Axion-IA.com intervient-il à La Ricamarie et sud Saint-Étienne ?",
+      a: "Oui, Axion-IA.com intervient à La Ricamarie et dans toute la banlieue sud stéphanoise (Saint-Étienne, Le Chambon-Feugerolles, Firminy).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles diversifiées ?",
@@ -64,8 +64,8 @@ export const LA_RICAMARIE_COPY: VilleCopy = {
       a: "Pour les indépendants et professions libérales à La Ricamarie, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : agents IA prise de RDV, classification documents, CRM augmentés.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ou Saint-Étienne ?",
-      a: "Nos consultants viennent de Lyon (1h) ou Saint-Étienne (10 min). Pour les multi-jours, hébergement local possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à La Ricamarie ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à La Ricamarie, comme partout en France, ou à distance.",
     },
   ],
 };

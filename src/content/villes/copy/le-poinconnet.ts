@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_POINCONNET_COPY: VilleCopy = {
   pitchFr:
-    "Le Poinçonnet (36), commune résidentielle de l'agglomération de Châteauroux dans l'Indre, bénéficie de la proximité immédiate de la préfecture. Tissu TPE artisans BTP, commerces de proximité, PME services aux entreprises, professions libérales santé. Axion-IA y intervient pour tous types d'activités.",
+    "Le Poinçonnet (36), commune résidentielle de l'agglomération de Châteauroux dans l'Indre, bénéficie de la proximité immédiate de la préfecture. Tissu TPE artisans BTP, commerces de proximité, PME services aux entreprises, professions libérales santé. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Le Poinçonnet (36), commune résidentielle de l'agglomération de Châteauroux dans l'Indre, bénéficie de la proximité immédiate de la préfecture. Tissu TPE artisans BTP, commerces de proximité, PME services aux entreprises, professions libérales santé. Axion-IA y intervient pour tous types d'activités.",
+    "Le Poinçonnet (36), commune résidentielle de l'agglomération de Châteauroux dans l'Indre, bénéficie de la proximité immédiate de la préfecture. Tissu TPE artisans BTP, commerces de proximité, PME services aux entreprises, professions libérales santé. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Poinçonnet (36). Nous accompagnons tous types d'activités : TPE artisans BTP, commerces de proximité, PME services aux entreprises agglo Châteauroux, professions libérales santé, prestataires logistique et sous-traitants industriels du bassin castelroussin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Poinçonnet (36). Nous accompagnons tous types d'activités : TPE artisans BTP, commerces de proximité, PME services aux entreprises agglo Châteauroux, professions libérales santé, prestataires logistique et sous-traitants industriels du bassin castelroussin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Poinçonnet (36). Nous accompagnons tous types d'activités : TPE artisans BTP, commerces de proximité, PME services aux entreprises agglo Châteauroux, professions libérales santé, prestataires logistique et sous-traitants industriels du bassin castelroussin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Poinçonnet (36). Nous accompagnons tous types d'activités : TPE artisans BTP, commerces de proximité, PME services aux entreprises agglo Châteauroux, professions libérales santé, prestataires logistique et sous-traitants industriels du bassin castelroussin.",
   seoHook: "commerce proximité & professions libérales",
   ecosystemFr:
     "Le Poinçonnet est une commune résidentielle de l'agglomération de Châteauroux (sud immédiat). Proximité zones d'activités castelroussines. Tissu TPE artisans BTP, commerces de proximité, PME services aux entreprises, professions libérales santé, sous-traitants industriels aéronautique (bassin Châteauroux-Déols).",
@@ -48,8 +48,8 @@ export const LE_POINCONNET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Poinçonnet et agglo Châteauroux ?",
-      a: "Oui, Axion-IA intervient au Poinçonnet et toute l'agglomération de Châteauroux (Déols, Saint-Maur, Ardentes). Consultants depuis Tours (1h30) ou sur site directement.",
+      q: "Axion-IA.com intervient-il au Poinçonnet et agglo Châteauroux ?",
+      a: "Oui, Axion-IA.com intervient au Poinçonnet et toute l'agglomération de Châteauroux (Déols, Saint-Maur, Ardentes). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les TPE artisans BTP du Poinçonnet ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_EN_RETZ_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-en-Retz (44), commune nouvelle du Pays de Retz en Loire-Atlantique, regroupe Bourgneuf-en-Retz et plusieurs communes entre Pornic et Machecoul. Tissu de TPE artisanales, commerçants, exploitations agricoles et ostréicoles, PME touristiques littorales. Axion-IA y intervient pour tous types d'activités du Pays de Retz.",
+    "Villeneuve-en-Retz (44), commune nouvelle du Pays de Retz en Loire-Atlantique, regroupe Bourgneuf-en-Retz et plusieurs communes entre Pornic et Machecoul. Tissu de TPE artisanales, commerçants, exploitations agricoles et ostréicoles, PME touristiques littorales. Axion-IA.com y intervient pour tous types d'activités du Pays de Retz.",
   pitchEn:
-    "Villeneuve-en-Retz (44), commune nouvelle du Pays de Retz en Loire-Atlantique, regroupe Bourgneuf-en-Retz et plusieurs communes entre Pornic et Machecoul. Tissu de TPE artisanales, commerçants, exploitations agricoles et ostréicoles, PME touristiques littorales. Axion-IA y intervient pour tous types d'activités du Pays de Retz.",
+    "Villeneuve-en-Retz (44), commune nouvelle du Pays de Retz en Loire-Atlantique, regroupe Bourgneuf-en-Retz et plusieurs communes entre Pornic et Machecoul. Tissu de TPE artisanales, commerçants, exploitations agricoles et ostréicoles, PME touristiques littorales. Axion-IA.com y intervient pour tous types d'activités du Pays de Retz.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-en-Retz (44). Nous accompagnons tous types d'activités : exploitations ostréicoles et agricoles, TPE artisans et commerçants, PME touristiques du littoral, professionnels de santé, services aux entreprises du Pays de Retz et du bassin Pornic–Machecoul. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-en-Retz (44). Nous accompagnons tous types d'activités : exploitations ostréicoles et agricoles, TPE artisans et commerçants, PME touristiques du littoral, professionnels de santé, services aux entreprises du Pays de Retz et du bassin Pornic–Machecoul. Audit sur place accessible.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-en-Retz (44). Nous accompagnons tous types d'activités : exploitations ostréicoles et agricoles, TPE artisans et commerçants, PME touristiques du littoral, professionnels de santé, services aux entreprises du Pays de Retz et du bassin Pornic–Machecoul. Audit sur place accessible.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-en-Retz (44). Nous accompagnons tous types d'activités : exploitations ostréicoles et agricoles, TPE artisans et commerçants, PME touristiques du littoral, professionnels de santé, services aux entreprises du Pays de Retz et du bassin Pornic–Machecoul. Audit sur place accessible.",
   seoHook: "pays de retz",
   ecosystemFr:
     "Villeneuve-en-Retz est une commune nouvelle de plus de 5 100 habitants dans le Pays de Retz, née de la fusion de Bourgneuf-en-Retz, Fresnay-en-Retz et Chéméré. L'économie locale repose sur l'ostréiculture (baie de Bourgneuf), l'agriculture (maraîchage, élevage), le tourisme littoral saisonnier, l'artisanat BTP et les commerces de proximité.",
@@ -48,8 +48,8 @@ export const VILLENEUVE_EN_RETZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villeneuve-en-Retz et dans le Pays de Retz ?",
-      a: "Oui, Axion-IA intervient à Villeneuve-en-Retz et dans tout le Pays de Retz (Pornic, Machecoul, Saint-Philbert-de-Grand-Lieu, Sainte-Pazanne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villeneuve-en-Retz et dans le Pays de Retz ?",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-en-Retz et dans tout le Pays de Retz (Pornic, Machecoul, Saint-Philbert-de-Grand-Lieu, Sainte-Pazanne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "L'IA est-elle utile pour les ostréiculteurs de la baie de Bourgneuf ?",
@@ -65,7 +65,7 @@ export const VILLENEUVE_EN_RETZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Villeneuve-en-Retz ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Villeneuve-en-Retz est à 35 min de l'aéroport Nantes Atlantique.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

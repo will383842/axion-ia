@@ -3,18 +3,14 @@ import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing, STATIC_LOCALES, type Locale } from "@/i18n/routing";
+import { auteurJsonLd } from "@/lib/seo/plume-ia";
 import { Section } from "@/components/layout/Section";
 import { Container } from "@/components/layout/Container";
 import { ArticleCard } from "@/components/marketing/ArticleCard";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { getAllBlogTagSlugs, getBlogPostsByTag } from "@/content/transversal";
-import {
-  buildProductMetadata,
-  buildBreadcrumbJsonLd,
-  buildCollectionPageJsonLd,
-  SITE_URL,
-} from "@/lib/seo";
+import { buildProductMetadata, buildCollectionPageJsonLd, SITE_URL } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;
@@ -34,8 +30,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/blog/tag/${slug}`,
-    title: isFr ? `Tag #${slug} · Axion-IA` : `Tag #${slug} · Axion-IA`,
-    description: isFr ? `Articles Axion-IA tagués #${slug}.` : `Axion-IA articles tagged #${slug}.`,
+    title: isFr ? `Tag #${slug} · Axion-IA.com` : `Tag #${slug} · Axion-IA.com`,
+    description: isFr
+      ? `Articles Axion-IA.com tagués #${slug}.`
+      : `Axion-IA.com articles tagged #${slug}.`,
   });
 }
 
@@ -51,14 +49,14 @@ export default async function BlogTagPage({ params }: Props) {
   const collectionJsonLd = buildCollectionPageJsonLd({
     locale: loc,
     path: `/blog/tag/${slug}`,
-    name: `#${slug} — ${isFr ? "Articles Axion-IA" : "Axion-IA articles"}`,
-    isPartOf: { "@type": "WebSite", name: "Axion-IA", url: SITE_URL },
+    name: `#${slug} — ${isFr ? "Articles Axion-IA.com" : "Axion-IA.com articles"}`,
+    isPartOf: { "@type": "WebSite", name: "Axion-IA.com", url: SITE_URL },
     hasPart: posts.map((p) => ({
       "@type": "Article",
       headline: p[loc].title,
       url: `${SITE_URL}/${locale}/blog/${p.slug}`,
       datePublished: p.publishedAt,
-      author: { "@type": "Person", name: p.author },
+      author: auteurJsonLd(p.author, SITE_URL),
     })),
   });
 
@@ -102,16 +100,6 @@ export default async function BlogTagPage({ params }: Props) {
           </ul>
         </Container>
       </Section>
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: loc,
-          items: [
-            { name: "Blog", href: "/blog" },
-            { name: `#${slug}`, href: `/blog/tag/${slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-blog-tag"
-      />
       <JsonLd data={collectionJsonLd} />
     </>
   );

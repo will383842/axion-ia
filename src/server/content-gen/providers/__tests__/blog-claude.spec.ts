@@ -12,7 +12,7 @@ const { sdk, notifyMock, reg } = vi.hoisted(() => ({
     config: null as null | Record<string, unknown>,
     configErreur: false,
     suspendu: null as unknown,
-    lignes: [] as Array<{ id: string; costUsd: number }>,
+    lignes: [] as Array<{ id: string; costUsd: number; role?: string }>,
     compteur: 0,
     totaux: [] as number[],
     upserts: [] as unknown[],
@@ -56,14 +56,18 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     $executeRaw: vi.fn(async () => 1),
     $queryRaw: vi.fn(async (q: { sql: string }) =>
-      q.sql.includes("SELECT 1 FROM content_gen_jobs")
+      q.sql.includes("FROM content_gen_jobs WHERE id")
         ? [{ "?column?": 1 }]
         : [{ total: reg.totaux.shift() ?? 0 }],
     ),
     costLedger: {
-      create: vi.fn(async ({ data }: { data: { costUsd: number } }) => {
+      create: vi.fn(async ({ data }: { data: { costUsd: number; role?: string } }) => {
         const id = `L${reg.lignes.length + 1}`;
-        reg.lignes.push({ id, costUsd: data.costUsd });
+        reg.lignes.push({
+          id,
+          costUsd: data.costUsd,
+          ...(data.role !== undefined ? { role: data.role } : {}),
+        });
         return { id };
       }),
       findUnique: vi.fn(async ({ where }: { where: { id: string } }) => {
@@ -148,6 +152,17 @@ function configOk(extra: Record<string, unknown> = {}): Record<string, unknown> 
       ...extra,
     },
   };
+}
+
+/** Erreur Anthropic finale « plus aucune clé utilisable » (drapeau posé par le fournisseur). */
+function toutesEpuisees(
+  code: "quota_exhausted" | "auth_failed",
+  extra: Record<string, unknown> = {},
+): ProviderError {
+  return Object.assign(new ProviderError("fin", code, "anthropic", false), {
+    toutesEpuisees: true,
+    ...extra,
+  });
 }
 
 const REPONSE = {
@@ -274,6 +289,20 @@ describe("plafonds invalides = refus avant tout appel", () => {
     await expect(assertPlafondsClaude(REQ, "ecriture")).rejects.toMatchObject({ code: "eteint" });
     expect(reg.lignes).toHaveLength(0);
   });
+  it("assertPlafondsClaude : les frais fixes (recherches web) s'ajoutent au coût RÉSERVÉ", async () => {
+    await assertPlafondsClaude(REQ, "court", new Date(), 0);
+    await assertPlafondsClaude(REQ, "court", new Date(), 0.5);
+    expect(reg.lignes).toHaveLength(2);
+    expect(reg.lignes[1]!.costUsd - reg.lignes[0]!.costUsd).toBeGreaterThanOrEqual(0.49);
+  });
+  it("assertPlafondsClaude : frais fixes négatifs ou non finis = refus avant écriture", async () => {
+    for (const f of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      await expect(assertPlafondsClaude(REQ, "court", new Date(), f)).rejects.toMatchObject({
+        code: "config_invalide",
+      });
+    }
+    expect(reg.lignes).toHaveLength(0);
+  });
   it("alerte non envoyée : la clé Redis est libérée pour un nouvel essai", async () => {
     notifyMock.mockResolvedValue({ ok: false });
     const { alerterBlogClaude } = await import("../anthropic-credit-alert");
@@ -297,9 +326,46 @@ describe("plafonds invalides = refus avant tout appel", () => {
   });
 });
 
+describe("rôles de la chaîne (L1) : clés neuves, rôle au registre, jugeMaxJour intact", () => {
+  it("chaine_opus : Opus 5.5, rôle écrit dans la ligne, aucune relecture comptée", async () => {
+    const accord = await assertPlafondsClaude(
+      { ...REQ, model: "claude-opus-5-5" },
+      "chaine_opus",
+      new Date(),
+      0.05,
+      "redacteur",
+    );
+    expect(accord.model).toBe("claude-opus-5-5");
+    expect(reg.lignes).toHaveLength(1);
+    expect(reg.lignes[0]!.role).toBe("redacteur");
+    expect([...reg.redis.keys()].some((k) => k.includes("juge"))).toBe(false);
+  });
+  it("chaine_opus passe même sans limite de relectures configurée (seule `relecture` en a besoin)", async () => {
+    reg.config = configOk({ blog_claude_juge_max_jour: undefined });
+    await expect(
+      assertPlafondsClaude(REQ, "chaine_opus", new Date(), 0, "strateg"),
+    ).resolves.toBeDefined();
+  });
+  it("sans rôle de registre, la ligne n'en porte pas (comportement d'avant)", async () => {
+    await assertPlafondsClaude(REQ, "ecriture");
+    expect(reg.lignes[0]).not.toHaveProperty("role");
+  });
+  it("chaine_sonnet refuse un modèle Opus", async () => {
+    await expect(
+      assertPlafondsClaude({ ...REQ, model: "claude-opus-5-5" }, "chaine_sonnet"),
+    ).rejects.toMatchObject({ code: "modele_interdit" });
+  });
+});
+
 describe("modèles exacts, jamais de temperature", () => {
-  it("écriture = sonnet 5.5, relecture = opus 5.5", () => {
-    expect(MODELES).toEqual({ ecriture: "claude-sonnet-5-5", relecture: "claude-opus-5-5" });
+  it("écriture et court = sonnet 5.5, relecture = opus 5.5", () => {
+    expect(MODELES).toEqual({
+      ecriture: "claude-sonnet-5-5",
+      relecture: "claude-opus-5-5",
+      court: "claude-sonnet-5-5",
+      chaine_sonnet: "claude-sonnet-5-5",
+      chaine_opus: "claude-opus-5-5",
+    });
   });
   it("transmet le modèle du rôle, sans temperature ni preferredProvider, avec réservation", async () => {
     sdk.mockResolvedValue(REPONSE);
@@ -332,12 +398,31 @@ describe("réservation et flux coupé", () => {
     expect(reg.compteur).toBeGreaterThan(1);
   });
   it("quota_exhausted : refus non relançable après comptage du refus de crédit", async () => {
-    sdk.mockRejectedValue(new ProviderError("crédit", "quota_exhausted", "anthropic", false));
+    sdk.mockRejectedValue(toutesEpuisees("quota_exhausted"));
     const err = await genererTexteBlogClaude(REQ, "ecriture").catch((e: unknown) => e);
     expect(err).toBeInstanceOf(BlogClaudeRefusError);
     expect((err as BlogClaudeRefusError).code).toBe("credit_refuse");
     expect(err).toBeInstanceOf(UnrecoverableError);
     expect(reg.redis.get("blog-claude:refus-credit")).toBe(1);
+  });
+  it("quota_exhausted d'UNE clé sur plusieurs (sans drapeau) : refus, mais ni comptage ni alerte", async () => {
+    sdk.mockRejectedValue(new ProviderError("une clé", "quota_exhausted", "anthropic", false));
+    for (let i = 0; i < 5; i++) {
+      const err = await genererTexteBlogClaude(REQ, "ecriture").catch((e: unknown) => e);
+      expect((err as BlogClaudeRefusError).code).toBe("credit_refuse");
+    }
+    expect(reg.redis.get("blog-claude:refus-credit")).toBeUndefined();
+    expect(reg.upserts).toHaveLength(0);
+  });
+  it("401 de toutes les clés : compté (compteur d'authentification) ; une seule clé refusée : non", async () => {
+    sdk.mockRejectedValue(toutesEpuisees("auth_failed", { status: 401 }));
+    await genererTexteBlogClaude(REQ, "ecriture").catch(() => undefined);
+    expect(reg.redis.get("blog-claude:refus-auth")).toBe(1);
+    sdk.mockRejectedValue(
+      Object.assign(new ProviderError("une", "auth_failed", "anthropic", false), { status: 403 }),
+    );
+    await genererTexteBlogClaude(REQ, "ecriture").catch(() => undefined);
+    expect(reg.redis.get("blog-claude:refus-auth")).toBe(1);
   });
   it("la porte ne solde PAS elle-même : c'est le fournisseur qui solde (la ligne reste au maximum ici)", async () => {
     // Le fournisseur est simulé : il ne solde rien. Un second solde dans la porte
@@ -425,7 +510,7 @@ describe("suspension et limite de relectures", () => {
     await expect(genererTexteBlogClaude(REQ, "ecriture")).resolves.toBeDefined();
   });
   it("3 refus de crédit : alerte puis drapeau de suspension posé", async () => {
-    sdk.mockRejectedValue(new ProviderError("crédit", "quota_exhausted", "anthropic", false));
+    sdk.mockRejectedValue(toutesEpuisees("quota_exhausted"));
     for (let i = 0; i < 3; i++) {
       await genererTexteBlogClaude(REQ, "ecriture").catch(() => undefined);
     }

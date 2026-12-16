@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne à Saint-Martin-d'Hères, deuxième ville de l'Isère, les TPE et PME du domaine universitaire et des zones commerciales de l'avenue Gabriel-Péri. Notre cabinet national se déplace pour auditer, former et déployer des outils IA sur mesure auprès des commerces, des artisans, des cabinets de services, des structures liées au campus universitaire et des viticulteurs IGP Isère. Quelques ETI martinéroises sollicitent également nos services en complément.",
+    "Axion-IA.com accompagne à Saint-Martin-d'Hères, deuxième ville de l'Isère, les TPE et PME du domaine universitaire et des zones commerciales de l'avenue Gabriel-Péri. Notre cabinet national se déplace pour auditer, former et déployer des outils IA sur mesure auprès des commerces, des artisans, des cabinets de services, des structures liées au campus universitaire et des viticulteurs IGP Isère. Quelques ETI martinéroises sollicitent également nos services en complément.",
   pitchEn:
-    "Axion-IA accompagne à Saint-Martin-d'Hères, deuxième ville de l'Isère, les TPE et PME du domaine universitaire et des zones commerciales de l'avenue Gabriel-Péri. Notre cabinet national se déplace pour auditer, former et déployer des outils IA sur mesure auprès des commerces, des artisans, des cabinets de services, des structures liées au campus universitaire et des viticulteurs IGP Isère. Quelques ETI martinéroises sollicitent également nos services en complément.",
+    "Axion-IA.com accompagne à Saint-Martin-d'Hères, deuxième ville de l'Isère, les TPE et PME du domaine universitaire et des zones commerciales de l'avenue Gabriel-Péri. Notre cabinet national se déplace pour auditer, former et déployer des outils IA sur mesure auprès des commerces, des artisans, des cabinets de services, des structures liées au campus universitaire et des viticulteurs IGP Isère. Quelques ETI martinéroises sollicitent également nos services en complément.",
   directAnswerFr:
-    "Axion-IA intervient à Saint-Martin-d'Hères auprès des TPE et PME implantées dans les zones commerciales de l'avenue Gabriel-Péri (Géant Casino, Darty, Castorama, Ikea, Lapeyre et leurs sous-traitants), des services liés au domaine universitaire (Polytech, bibliothèque interuniversitaire), ainsi que des viticulteurs IGP Isère et des acteurs du Bois de Chartreuse AOC. Nous proposons audits IA, formations, implémentations en code source propriétaire et sites web augmentés. Quelques ETI font également appel à nos services. Tarifs publics dès {{price:intervention-4h|flat}}.",
+    "Axion-IA.com intervient à Saint-Martin-d'Hères auprès des TPE et PME implantées dans les zones commerciales de l'avenue Gabriel-Péri (Géant Casino, Darty, Castorama, Ikea, Lapeyre et leurs sous-traitants), des services liés au domaine universitaire (Polytech, bibliothèque interuniversitaire), ainsi que des viticulteurs IGP Isère et des acteurs du Bois de Chartreuse AOC. Nous proposons audits IA, formations, implémentations en code source propriétaire et sites web augmentés. Quelques ETI font également appel à nos services. Tarifs publics dès {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA intervient à Saint-Martin-d'Hères auprès des TPE et PME implantées dans les zones commerciales de l'avenue Gabriel-Péri (Géant Casino, Darty, Castorama, Ikea, Lapeyre et leurs sous-traitants), des services liés au domaine universitaire (Polytech, bibliothèque interuniversitaire), ainsi que des viticulteurs IGP Isère et des acteurs du Bois de Chartreuse AOC. Nous proposons audits IA, formations, implémentations en code source propriétaire et sites web augmentés. Quelques ETI font également appel à nos services. Tarifs publics dès {{price:intervention-4h|flat}}.",
+    "Axion-IA.com intervient à Saint-Martin-d'Hères auprès des TPE et PME implantées dans les zones commerciales de l'avenue Gabriel-Péri (Géant Casino, Darty, Castorama, Ikea, Lapeyre et leurs sous-traitants), des services liés au domaine universitaire (Polytech, bibliothèque interuniversitaire), ainsi que des viticulteurs IGP Isère et des acteurs du Bois de Chartreuse AOC. Nous proposons audits IA, formations, implémentations en code source propriétaire et sites web augmentés. Quelques ETI font également appel à nos services. Tarifs publics dès {{price:intervention-4h|flat}}.",
   seoHook: "campus universitaire & zones commerciales",
   ecosystemFr:
     "Saint-Martin-d'Hères, 37 695 habitants, accueille la majeure partie du domaine universitaire (Polytech, bibliothèque interuniversitaire), une concentration commerciale notable sur l'avenue Gabriel-Péri (Géant Casino, Darty, Castorama, Ikea, Lapeyre) et une activité viticole IGP Isère. Le Bois de Chartreuse, première AOC de la filière bois en France, couvre partiellement la commune.",
@@ -52,7 +52,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Saint-Martin-d'Hères, 2e ville de l'Isère, est un cas singulier pour Axion-IA : c'est ici qu'ALMA, éditeur de logiciels CFAO né en 1979 d'un essaimage de mathématiciens universitaires, est devenu leader mondial de la découpe et de la tôlerie ; ici aussi que s'étend la majeure partie du Domaine universitaire (Institut Néel, LNCMI, Polytech) et que cohabitent une industrie de précision (SGL Carbon Technic, échangeurs graphite) et un pôle santé en pointe sur la FIV (Clinique Belledonne). Nous concevons sur place des sites web et plateformes SaaS augmentés par l'IA pour ces éditeurs, laboratoires, industriels et PME des zones d'activité martinéroises.",
+        hero: "Saint-Martin-d'Hères, 2e ville de l'Isère, est un cas singulier pour Axion-IA.com : c'est ici qu'ALMA, éditeur de logiciels CFAO né en 1979 d'un essaimage de mathématiciens universitaires, est devenu leader mondial de la découpe et de la tôlerie ; ici aussi que s'étend la majeure partie du Domaine universitaire (Institut Néel, LNCMI, Polytech) et que cohabitent une industrie de précision (SGL Carbon Technic, échangeurs graphite) et un pôle santé en pointe sur la FIV (Clinique Belledonne). Nous concevons sur place des sites web et plateformes SaaS augmentés par l'IA pour ces éditeurs, laboratoires, industriels et PME des zones d'activité martinéroises.",
         whyHere: [
           "Berceau d'ALMA et de son SaaS CFAO Almacam, Saint-Martin-d'Hères réunit une culture éditeur-logiciel rare : nous y concevons des plateformes IA-native (chatbot RAG, recherche sémantique, agents) pour les éditeurs et intégrateurs issus de cet écosystème.",
           "Le Domaine universitaire (Institut Néel, LNCMI, Polytech, l'institut d'études politiques (IEP), IUT 1) génère un flux de spin-offs et de labos : portails de valorisation de recherche, applications métier et interfaces data sur mesure, hébergées en UE.",
@@ -83,7 +83,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
           {
             step: "Recette et passation à Saint-Martin-d'Hères",
             detail:
-              "Recette finale en présentiel, formation de vos équipes, remise de la documentation. Vous gardez la main complète sur le code et les modèles — aucune dépendance Axion-IA, transférable à tout intégrateur de l'agglomération grenobloise.",
+              "Recette finale en présentiel, formation de vos équipes, remise de la documentation. Vous gardez la main complète sur le code et les modèles — aucune dépendance Axion-IA.com, transférable à tout intégrateur de l'agglomération grenobloise.",
           },
         ],
         pricing: [
@@ -131,14 +131,14 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
           },
           {
             q: "L'hébergement et les données sont-ils conformes au RGPD ?",
-            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception. Vous gardez la maîtrise complète du code, des modèles et des données — aucune dépendance Axion-IA, projet transférable à tout intégrateur de l'agglomération grenobloise.",
+            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception. Vous gardez la maîtrise complète du code, des modèles et des données — aucune dépendance Axion-IA.com, projet transférable à tout intégrateur de l'agglomération grenobloise.",
           },
         ],
         guarantees:
           "Devis à partir de 24 à 48 h selon la complexité, périmètre et livrables fixés au contrat. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et l'IA appliquée (chatbot RAG, recherche sémantique, agents). Hébergement en Union européenne par défaut, conformité RGPD et AI Act. Aucun lock-in : le code et les modèles restent votre propriété, transférables à tout intégrateur de Saint-Martin-d'Hères ou de la Métropole. Performances Web Vitals tenues sur vos pages stratégiques.",
       },
       en: {
-        hero: "Saint-Martin-d'Hères, the second-largest town in Isère, is a singular case for Axion-IA: this is where ALMA, a CAD/CAM software publisher founded in 1979 by mathematicians spun off from the local university, became a world leader in cutting and sheet-metal software; where most of the university campus stretches (Institut Néel, LNCMI, Polytech); and where precision industry (SGL Carbon Technic, graphite heat exchangers) coexists with leading-edge healthcare (Clinique Belledonne, IVF). We design on site AI-augmented websites and SaaS platforms for these publishers, laboratories, manufacturers and SMEs across the town's business zones.",
+        hero: "Saint-Martin-d'Hères, the second-largest town in Isère, is a singular case for Axion-IA.com: this is where ALMA, a CAD/CAM software publisher founded in 1979 by mathematicians spun off from the local university, became a world leader in cutting and sheet-metal software; where most of the university campus stretches (Institut Néel, LNCMI, Polytech); and where precision industry (SGL Carbon Technic, graphite heat exchangers) coexists with leading-edge healthcare (Clinique Belledonne, IVF). We design on site AI-augmented websites and SaaS platforms for these publishers, laboratories, manufacturers and SMEs across the town's business zones.",
         whyHere: [
           "Birthplace of ALMA and its Almacam CAD/CAM SaaS, Saint-Martin-d'Hères holds a rare software-publisher culture: we build AI-native platforms here (RAG chatbot, semantic search, agents) for the publishers and integrators stemming from that ecosystem.",
           "The university campus (Institut Néel, LNCMI, Polytech, the Institute of Political Studies (IEP), IUT 1) generates a flow of spin-offs and labs: research-valorisation portals, bespoke business apps and data interfaces, hosted in the EU.",
@@ -169,7 +169,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
           {
             step: "Acceptance and handover in Saint-Martin-d'Hères",
             detail:
-              "Final acceptance in person, team training, documentation handed over. You keep full control of code and models — no Axion-IA dependency, transferable to any integrator in the area.",
+              "Final acceptance in person, team training, documentation handed over. You keep full control of code and models — no Axion-IA.com dependency, transferable to any integrator in the area.",
           },
         ],
         pricing: [
@@ -217,7 +217,7 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
           },
           {
             q: "Are hosting and data GDPR-compliant?",
-            a: "Yes. EU hosting by default, GDPR and AI Act compliance built in from design. You keep full control of code, models and data — no Axion-IA dependency, project transferable to any integrator in the area.",
+            a: "Yes. EU hosting by default, GDPR and AI Act compliance built in from design. You keep full control of code, models and data — no Axion-IA.com dependency, project transferable to any integrator in the area.",
           },
         ],
         guarantees:
@@ -228,23 +228,23 @@ export const SAINT_MARTIN_D_HERES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Saint-Martin-d'Hères ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Saint-Martin-d'Hères ?",
       a: "Nos audits sur place débutent à {{price:audit-flash|flat}}, nos interventions essentielles à {{price:intervention-4h|flat}} et nos sessions 1-to-1 à {{price:intervention-dirigeants|flat}}. Tarifs publics consultables sur notre site.",
     },
     {
-      q: "Sous quel délai Axion-IA se déplace-t-il à Saint-Martin-d'Hères ?",
-      a: "Williams se déplace sur Saint-Martin-d'Hères sous 5 jours ouvrés en moyenne après validation du devis. Les missions courtes peuvent démarrer plus rapidement selon disponibilités.",
+      q: "Sous quel délai Axion-IA.com intervient-il à Saint-Martin-d'Hères ?",
+      a: "Williams intervient à Saint-Martin-d'Hères sous 5 jours ouvrés en moyenne après validation du devis. Les missions courtes peuvent démarrer plus rapidement selon disponibilités.",
     },
     {
       q: "Quelles communes autour de Saint-Martin-d'Hères sont couvertes ?",
       a: "Nous intervenons à La Tronche, Meylan, Gières, Poisat et Eybens, ainsi que dans l'ensemble de la métropole grenobloise.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD à Saint-Martin-d'Hères ?",
+      q: "Axion-IA.com respecte-t-il le RGPD à Saint-Martin-d'Hères ?",
       a: "Oui. Chaque livrable intègre une analyse de conformité RGPD et AI Act, avec hébergement des données en France ou UE et contrôle direct par le client.",
     },
     {
-      q: "Quels secteurs Axion-IA accompagne-t-il à Saint-Martin-d'Hères ?",
+      q: "Quels secteurs Axion-IA.com accompagne-t-il à Saint-Martin-d'Hères ?",
       a: "Nous priorisons les TPE et PME du commerce et de la grande distribution (avenue Gabriel-Péri), des services liés au campus universitaire, des professions libérales, de la viticulture IGP Isère et de la construction. Quelques ETI martinéroises sollicitent également nos services.",
     },
     {

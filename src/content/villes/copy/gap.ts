@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GAP_COPY: VilleCopy = {
   pitchFr:
-    "À Gap (40 000 hab., préfecture des Hautes-Alpes, ville la plus haute de France à 735 m), Axion-IA accompagne les TPE et PME du tourisme montagne 4 saisons, du BTP rénovation chalets, de l'agroalimentaire AOC et de la santé départementale avec des solutions IA portables et tarifs publics.",
+    "À Gap (40 000 hab., préfecture des Hautes-Alpes, ville la plus haute de France à 735 m), Axion-IA.com accompagne les TPE et PME du tourisme montagne 4 saisons, du BTP rénovation chalets, de l'agroalimentaire AOC et de la santé départementale avec des solutions IA portables et tarifs publics.",
   pitchEn:
-    "À Gap (40 000 hab., préfecture des Hautes-Alpes, ville la plus haute de France à 735 m), Axion-IA accompagne les TPE et PME du tourisme montagne 4 saisons, du BTP rénovation chalets, de l'agroalimentaire AOC et de la santé départementale avec des solutions IA portables et tarifs publics.",
+    "À Gap (40 000 hab., préfecture des Hautes-Alpes, ville la plus haute de France à 735 m), Axion-IA.com accompagne les TPE et PME du tourisme montagne 4 saisons, du BTP rénovation chalets, de l'agroalimentaire AOC et de la santé départementale avec des solutions IA portables et tarifs publics.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gap pour les TPE et PME du tissu local : hôtels-gîtes-locations saisonnières (porte des stations Orcières, Réallon, Champsaur, Devoluy + lac de Serre-Ponçon à 15 km), BTP rénovation thermique chalets et résidentiel parasismique altitude, agroalimentaire montagne (lait, fromage, agneau du Champsaur AOC), commerce centre-ville préfecture, et services aux entreprises du parc Gap-Tallard. Les ETI restent accompagnées en complément. Tarifs publics affichés, méthodologie audit-implémentation-coaching, RGPD strict.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gap pour les TPE et PME du tissu local : hôtels-gîtes-locations saisonnières (porte des stations Orcières, Réallon, Champsaur, Devoluy + lac de Serre-Ponçon à 15 km), BTP rénovation thermique chalets et résidentiel parasismique altitude, agroalimentaire montagne (lait, fromage, agneau du Champsaur AOC), commerce centre-ville préfecture, et services aux entreprises du parc Gap-Tallard. Les ETI restent accompagnées en complément. Tarifs publics affichés, méthodologie audit-implémentation-coaching, RGPD strict.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gap pour les TPE et PME du tissu local : hôtels-gîtes-locations saisonnières (porte des stations Orcières, Réallon, Champsaur, Devoluy + lac de Serre-Ponçon à 15 km), BTP rénovation thermique chalets et résidentiel parasismique altitude, agroalimentaire montagne (lait, fromage, agneau du Champsaur AOC), commerce centre-ville préfecture, et services aux entreprises du parc Gap-Tallard. Les ETI restent accompagnées en complément. Tarifs publics affichés, méthodologie audit-implémentation-coaching, RGPD strict.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gap pour les TPE et PME du tissu local : hôtels-gîtes-locations saisonnières (porte des stations Orcières, Réallon, Champsaur, Devoluy + lac de Serre-Ponçon à 15 km), BTP rénovation thermique chalets et résidentiel parasismique altitude, agroalimentaire montagne (lait, fromage, agneau du Champsaur AOC), commerce centre-ville préfecture, et services aux entreprises du parc Gap-Tallard. Les ETI restent accompagnées en complément. Tarifs publics affichés, méthodologie audit-implémentation-coaching, RGPD strict.",
   seoHook: "tourisme montagne, BTP & agroalimentaire AOC",
   ecosystemFr:
     "Gap concentre l'économie des Hautes-Alpes : tourisme 4 saisons (porte des stations de ski Orcières, Réallon, Champsaur-Valgaudemar, Devoluy à 30-60 min et lac de Serre-Ponçon à 15 km, plus grand lac artificiel de France 2 800 ha), BTP rénovation chalets et résidentiel parasismique altitude, agroalimentaire montagne (élevage agneau du Champsaur AOC, lait, fromage, bois), pôle santé départemental (CHICAS), commerce centre-ville préfecture, et cluster d'entreprises Gap-Tallard. Tissu dominé par TPE et PME, avec quelques ETI.",
@@ -30,30 +30,30 @@ export const GAP_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Gap, l'audit IA Axion-IA cible les hôtels et gîtes saisonniers (yield management ski + lac), les artisans BTP en rénovation thermique chalets, et les exploitants agroalimentaires AOC qui veulent prioriser leurs cas d'usage IA réalistes avant tout investissement.",
-      en: "À Gap, l'audit IA Axion-IA cible les hôtels et gîtes saisonniers (yield management ski + lac), les artisans BTP en rénovation thermique chalets, et les exploitants agroalimentaires AOC qui veulent prioriser leurs cas d'usage IA réalistes avant tout investissement.",
+      fr: "À Gap, l'audit IA Axion-IA.com cible les hôtels et gîtes saisonniers (yield management ski + lac), les artisans BTP en rénovation thermique chalets, et les exploitants agroalimentaires AOC qui veulent prioriser leurs cas d'usage IA réalistes avant tout investissement.",
+      en: "À Gap, l'audit IA Axion-IA.com cible les hôtels et gîtes saisonniers (yield management ski + lac), les artisans BTP en rénovation thermique chalets, et les exploitants agroalimentaires AOC qui veulent prioriser leurs cas d'usage IA réalistes avant tout investissement.",
     },
     interventions: {
-      fr: "À Gap, les interventions IA Axion-IA traitent les irritants concrets des TPE/PME locales : automatisation des réservations multi-saisons hôtels-gîtes, devis BTP rapides en rénovation chalets, traçabilité AOC agneau-fromage, et suivi des dossiers patients du pôle santé départemental.",
-      en: "À Gap, les interventions IA Axion-IA traitent les irritants concrets des TPE/PME locales : automatisation des réservations multi-saisons hôtels-gîtes, devis BTP rapides en rénovation chalets, traçabilité AOC agneau-fromage, et suivi des dossiers patients du pôle santé départemental.",
+      fr: "À Gap, les interventions IA Axion-IA.com traitent les irritants concrets des TPE/PME locales : automatisation des réservations multi-saisons hôtels-gîtes, devis BTP rapides en rénovation chalets, traçabilité AOC agneau-fromage, et suivi des dossiers patients du pôle santé départemental.",
+      en: "À Gap, les interventions IA Axion-IA.com traitent les irritants concrets des TPE/PME locales : automatisation des réservations multi-saisons hôtels-gîtes, devis BTP rapides en rénovation chalets, traçabilité AOC agneau-fromage, et suivi des dossiers patients du pôle santé départemental.",
     },
     implementation: {
-      fr: "À Gap, l'implémentation IA Axion-IA déploie des systèmes pour les hôteliers-loueurs saisonniers (CRM bilingue FR/IT-EN tourisme), les artisans BTP altitude (devis + planning parasismique), et les filières agroalimentaires AOC (traçabilité lot-élevage-DGCCRF).",
-      en: "À Gap, l'implémentation IA Axion-IA déploie des systèmes pour les hôteliers-loueurs saisonniers (CRM bilingue FR/IT-EN tourisme), les artisans BTP altitude (devis + planning parasismique), et les filières agroalimentaires AOC (traçabilité lot-élevage-DGCCRF).",
+      fr: "À Gap, l'implémentation IA Axion-IA.com déploie des systèmes pour les hôteliers-loueurs saisonniers (CRM bilingue FR/IT-EN tourisme), les artisans BTP altitude (devis + planning parasismique), et les filières agroalimentaires AOC (traçabilité lot-élevage-DGCCRF).",
+      en: "À Gap, l'implémentation IA Axion-IA.com déploie des systèmes pour les hôteliers-loueurs saisonniers (CRM bilingue FR/IT-EN tourisme), les artisans BTP altitude (devis + planning parasismique), et les filières agroalimentaires AOC (traçabilité lot-élevage-DGCCRF).",
     },
     unAUn: {
-      fr: "À Gap, le coaching un-à-un Axion-IA accompagne les dirigeants TPE/PME du tourisme montagne, du BTP rénovation et de l'agroalimentaire AOC qui veulent monter en compétence sur l'IA sans dépendre d'un prestataire externe permanent.",
-      en: "À Gap, le coaching un-à-un Axion-IA accompagne les dirigeants TPE/PME du tourisme montagne, du BTP rénovation et de l'agroalimentaire AOC qui veulent monter en compétence sur l'IA sans dépendre d'un prestataire externe permanent.",
+      fr: "À Gap, le coaching un-à-un Axion-IA.com accompagne les dirigeants TPE/PME du tourisme montagne, du BTP rénovation et de l'agroalimentaire AOC qui veulent monter en compétence sur l'IA sans dépendre d'un prestataire externe permanent.",
+      en: "À Gap, le coaching un-à-un Axion-IA.com accompagne les dirigeants TPE/PME du tourisme montagne, du BTP rénovation et de l'agroalimentaire AOC qui veulent monter en compétence sur l'IA sans dépendre d'un prestataire externe permanent.",
     },
     sitesWeb: {
-      fr: "À Gap, Axion-IA conçoit des sites web et plateformes SaaS IA sur mesure pour les hôtels-gîtes-locations saisonnières (réservation directe ski + lac), les artisans BTP (devis chalets en ligne) et les producteurs AOC (vente directe traçable).",
-      en: "À Gap, Axion-IA conçoit des sites web et plateformes SaaS IA sur mesure pour les hôtels-gîtes-locations saisonnières (réservation directe ski + lac), les artisans BTP (devis chalets en ligne) et les producteurs AOC (vente directe traçable).",
+      fr: "À Gap, Axion-IA.com conçoit des sites web et plateformes SaaS IA sur mesure pour les hôtels-gîtes-locations saisonnières (réservation directe ski + lac), les artisans BTP (devis chalets en ligne) et les producteurs AOC (vente directe traçable).",
+      en: "À Gap, Axion-IA.com conçoit des sites web et plateformes SaaS IA sur mesure pour les hôtels-gîtes-locations saisonnières (réservation directe ski + lac), les artisans BTP (devis chalets en ligne) et les producteurs AOC (vente directe traçable).",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Gap, préfecture des Hautes-Alpes et ville la plus haute de France (735 m), Axion-IA conçoit et augmente avec l'IA des sites web, applications et plateformes SaaS : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pour les ateliers de la filière aéronautique du pôle Excell'air et de l'aérocampus Polyaéro à Tallard, les hôteliers-loueurs porte des stations et de Serre-Ponçon, les distributeurs comme l'écosystème Andréty et le tissu de Micropolis. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Gap, itérations à distance.",
+        hero: "À Gap, préfecture des Hautes-Alpes et ville la plus haute de France (735 m), Axion-IA.com conçoit et augmente avec l'IA des sites web, applications et plateformes SaaS : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pour les ateliers de la filière aéronautique du pôle Excell'air et de l'aérocampus Polyaéro à Tallard, les hôteliers-loueurs porte des stations et de Serre-Ponçon, les distributeurs comme l'écosystème Andréty et le tissu de Micropolis. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Gap, itérations à distance.",
         whyHere: [
           "Filière aéronautique Gap-Tallard : ateliers de maintenance, centres de loisir aérien (CERPS Tallard, >30 000 sauts/an) et entreprises du pôle Excell'air ont besoin de portails de réservation, de planning chantier maintenance et de catalogues techniques en ligne — pas de site générique.",
           "Tourisme 4 saisons : moteurs de réservation directe et yield management pour les hôtels, gîtes et loueurs porte des stations (Orcières, Réallon, Champsaur, Dévoluy) et du lac de Serre-Ponçon, avec communication bilingue FR/IT-EN pour la clientèle transalpine.",
@@ -110,7 +110,7 @@ export const GAP_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit pour les acteurs structurants du bassin gapençais (santé CHICAS, agglomération Gap-Tallard-Durance).",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit pour les acteurs structurants du bassin gapençais (santé CHICAS, agglomération Gap-Tallard-Durance).",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const GAP_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison touristique. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région gapençaise ou repris en interne.",
       },
       en: {
-        hero: "In Gap, prefecture of the Hautes-Alpes and the highest city in France (735 m), Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. For the aeronautical maintenance workshops of the Excell'air pole and the Polyaéro aérocampus at Tallard, hotel and rental operators at the gateway to the ski resorts and Lake Serre-Ponçon, distributors like the Andréty ecosystem and the businesses of the Micropolis park. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Gap kick-off, remote iterations.",
+        hero: "In Gap, prefecture of the Hautes-Alpes and the highest city in France (735 m), Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. For the aeronautical maintenance workshops of the Excell'air pole and the Polyaéro aérocampus at Tallard, hotel and rental operators at the gateway to the ski resorts and Lake Serre-Ponçon, distributors like the Andréty ecosystem and the businesses of the Micropolis park. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Gap kick-off, remote iterations.",
         whyHere: [
           "Gap-Tallard aeronautical cluster: maintenance workshops, leisure-aviation centres (CERPS Tallard, 30,000+ jumps/year) and Excell'air-pole companies need booking portals, maintenance work-planning and online technical catalogues — not a generic website.",
           "Four-season tourism: direct-booking engines and yield management for hotels, gîtes and rental operators at the gateway to the resorts (Orcières, Réallon, Champsaur, Dévoluy) and Lake Serre-Ponçon, with bilingual FR/IT-EN communication for cross-Alpine clientele.",
@@ -196,7 +196,7 @@ export const GAP_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team for the structuring players of the Gap basin (CHICAS health, Gap-Tallard-Durance agglomeration).",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team for the structuring players of the Gap basin (CHICAS health, Gap-Tallard-Durance agglomeration).",
           },
         ],
         faq: [
@@ -229,28 +229,28 @@ export const GAP_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gap et dans les Hautes-Alpes ?",
-      a: "Oui, Axion-IA intervient à Gap (préfecture des Hautes-Alpes) et dans le département pour les TPE et PME du tourisme montagne, du BTP, de l'agroalimentaire AOC, du commerce et de la santé. Déplacements sur site possibles, complétés par visioconférence pour les phases d'audit et de coaching, afin d'optimiser le temps des dirigeants.",
+      q: "Axion-IA.com intervient-il à Gap et dans les Hautes-Alpes ?",
+      a: "Oui, Axion-IA.com intervient à Gap (préfecture des Hautes-Alpes) et dans le département pour les TPE et PME du tourisme montagne, du BTP, de l'agroalimentaire AOC, du commerce et de la santé. Déplacements sur site possibles, complétés par visioconférence pour les phases d'audit et de coaching, afin d'optimiser le temps des dirigeants.",
     },
     {
-      q: "Quels secteurs Axion-IA cible-t-il en priorité à Gap ?",
-      a: "À Gap, Axion-IA cible en priorité les hôtels, gîtes et locations saisonnières (porte des stations de ski et du lac de Serre-Ponçon), le BTP de rénovation chalets et résidentiel parasismique altitude, l'agroalimentaire AOC (agneau du Champsaur, lait, fromage), le commerce centre-ville et le pôle santé départemental (CHICAS).",
+      q: "Quels secteurs Axion-IA.com cible-t-il en priorité à Gap ?",
+      a: "À Gap, Axion-IA.com cible en priorité les hôtels, gîtes et locations saisonnières (porte des stations de ski et du lac de Serre-Ponçon), le BTP de rénovation chalets et résidentiel parasismique altitude, l'agroalimentaire AOC (agneau du Champsaur, lait, fromage), le commerce centre-ville et le pôle santé départemental (CHICAS).",
     },
     {
       q: "Combien coûte un audit IA à Gap pour une TPE ou PME ?",
-      a: "Les tarifs publics d'Axion-IA sont affichés sur la page Pricing et identiques à Gap : pas de surfacturation géographique, ni de devis opaque. Les TPE et PME bénéficient d'un cadrage clair sur les cas d'usage prioritaires, les coûts annexes (LLM, hébergement, formation) et le ROI attendu avant tout engagement.",
+      a: "Les tarifs publics d'Axion-IA.com sont affichés sur la page Pricing : pas de devis opaque. Les TPE et PME bénéficient d'un cadrage clair sur les cas d'usage prioritaires, les coûts annexes (LLM, hébergement, formation) et le ROI attendu avant tout engagement.",
     },
     {
-      q: "Axion-IA accompagne-t-il les hôtels et gîtes saisonniers à Gap ?",
-      a: "Oui, c'est même une priorité : Gap est la porte des stations de ski Orcières, Réallon, Champsaur-Valgaudemar et Devoluy, ainsi que du lac de Serre-Ponçon (15 km, plus grand lac artificiel de France). Axion-IA aide les hôteliers, gîteurs et loueurs saisonniers TPE/PME à automatiser réservations, relances, yield management et communication bilingue FR/IT-EN.",
+      q: "Axion-IA.com accompagne-t-il les hôtels et gîtes saisonniers à Gap ?",
+      a: "Oui, c'est même une priorité : Gap est la porte des stations de ski Orcières, Réallon, Champsaur-Valgaudemar et Devoluy, ainsi que du lac de Serre-Ponçon. Axion-IA.com aide les hôteliers, gîteurs et loueurs saisonniers TPE/PME à automatiser réservations, relances, yield management et communication bilingue FR/IT-EN.",
     },
     {
-      q: "Axion-IA peut-il aider les artisans BTP de Gap sur la rénovation chalets ?",
-      a: "Oui, le BTP est l'un des secteurs prioritaires d'Axion-IA à Gap. Les artisans TPE/PME font face à des contraintes spécifiques (rénovation thermique chalets, normes parasismiques altitude, montée saisonnière des chantiers). Axion-IA déploie des outils IA de devis rapide, planning chantier et suivi client, sans imposer de prestataire externe permanent.",
+      q: "Axion-IA.com peut-il aider les artisans BTP de Gap sur la rénovation chalets ?",
+      a: "Oui, le BTP est l'un des secteurs prioritaires d'Axion-IA.com à Gap. Les artisans TPE/PME font face à des contraintes spécifiques (rénovation thermique chalets, normes parasismiques altitude, montée saisonnière des chantiers). Axion-IA.com déploie des outils IA de devis rapide, planning chantier et suivi client, sans imposer de prestataire externe permanent.",
     },
     {
-      q: "Les solutions IA d'Axion-IA sont-elles compatibles RGPD et AOC à Gap ?",
-      a: "Oui, toutes les implémentations Axion-IA respectent le RGPD strict (hébergement UE, anonymisation, droit à l'effacement) et restent compatibles avec les exigences de traçabilité AOC pour la filière agneau du Champsaur, lait et fromage. Les ETI accompagnées en complément bénéficient des mêmes garanties.",
+      q: "Les solutions IA d'Axion-IA.com sont-elles compatibles RGPD et AOC à Gap ?",
+      a: "Oui, toutes les implémentations Axion-IA.com respectent le RGPD strict (hébergement UE, anonymisation, droit à l'effacement) et restent compatibles avec les exigences de traçabilité AOC pour la filière agneau du Champsaur, lait et fromage. Les ETI accompagnées en complément bénéficient des mêmes garanties.",
     },
   ],
 };

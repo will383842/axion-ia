@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LOGNES_COPY: VilleCopy = {
   pitchFr:
-    "Lognes (77), commune de la ville nouvelle de Marne-la-Vallée en Seine-et-Marne, passée de 248 habitants en 1975 à plus de 15 000 aujourd'hui. Zones d'activités économiques, TPE artisans et prestataires, PME services et technologie, commerçants, professions libérales. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Lognes (77), commune de la ville nouvelle de Marne-la-Vallée en Seine-et-Marne, passée de 248 habitants en 1975 à plus de 15 000 aujourd'hui. Zones d'activités économiques, TPE artisans et prestataires, PME services et technologie, commerçants, professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Lognes (77), commune de la ville nouvelle de Marne-la-Vallée en Seine-et-Marne, passée de 248 habitants en 1975 à plus de 15 000 aujourd'hui. Zones d'activités économiques, TPE artisans et prestataires, PME services et technologie, commerçants, professions libérales. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Lognes (77), commune de la ville nouvelle de Marne-la-Vallée en Seine-et-Marne, passée de 248 habitants en 1975 à plus de 15 000 aujourd'hui. Zones d'activités économiques, TPE artisans et prestataires, PME services et technologie, commerçants, professions libérales. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lognes (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME services et technologie des zones d'activités Marne-la-Vallée, commerçants, professions libérales et entreprises du secteur tertiaire de l'est francilien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lognes (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME services et technologie des zones d'activités Marne-la-Vallée, commerçants, professions libérales et entreprises du secteur tertiaire de l'est francilien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lognes (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME services et technologie des zones d'activités Marne-la-Vallée, commerçants, professions libérales et entreprises du secteur tertiaire de l'est francilien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lognes (77). Nous accompagnons tous types d'activités : TPE artisans et prestataires, PME services et technologie des zones d'activités Marne-la-Vallée, commerçants, professions libérales et entreprises du secteur tertiaire de l'est francilien. Audit sur place sur mesure.",
   seoHook: "services aux & informatique prestataires",
   ecosystemFr:
     "Lognes incarne la dynamique de Marne-la-Vallée : passée de village rural (248 habitants en 1975) à commune urbaine de plus de 15 000 habitants. Zones d'activités économiques accueillant PME tertiaires, prestataires informatiques et services aux entreprises. Proximité Disneyland Paris et du pôle Val d'Europe. Communes voisines : Torcy, Noisiel, Emerainville, Champs-sur-Marne.",
@@ -48,8 +48,8 @@ export const LOGNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lognes et Marne-la-Vallée ?",
-      a: "Oui, Axion-IA intervient à Lognes et dans tout le secteur Marne-la-Vallée (Torcy, Noisiel, Emerainville, Champs-sur-Marne, Bussy-Saint-Georges). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Lognes et Marne-la-Vallée ?",
+      a: "Oui, Axion-IA.com intervient à Lognes et dans tout le secteur Marne-la-Vallée (Torcy, Noisiel, Emerainville, Champs-sur-Marne, Bussy-Saint-Georges). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Lognes ?",
@@ -64,8 +64,8 @@ export const LOGNES_COPY: VilleCopy = {
       a: "Oui, nos interventions IA sur site à Lognes sont adaptées aux TPE artisans et commerces. Formats demi-journée ou journée complète, vos équipes repartent autonomes sur les outils IA configurés métier.",
     },
     {
-      q: "Comment accédez-vous à Lognes depuis Paris ?",
-      a: "Nos consultants rejoignent Lognes en 30 min depuis Paris Châtelet (RER A, station Lognes). Proximité A4 et gare TGV Marne-la-Vallée Chessy.",
+      q: "Comment se déroule une mission à Lognes ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Lognes, comme partout en France, ou à distance.",
     },
   ],
 };

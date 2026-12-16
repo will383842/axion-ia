@@ -20,6 +20,13 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
+import { compterDemandesARappeler } from "@/server/admin/demandes-nav-counts";
+import {
+  AVIS_A_VALIDER_VIDES,
+  compterAvisAValider,
+  type CompteursAvisAValider,
+} from "@/server/reviews/compteurs-a-valider";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { interrupteurAllume } from "@/server/qualiopi/formateurs-independants/interrupteur-allume";
 import {
@@ -132,6 +139,7 @@ import {
 import { peutConsulter } from "@/server/auth/habilitations";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { prefixeAdminAttendu, segmentConsole } from "@/lib/prefixe-admin";
+import { metadataConsole } from "@/lib/titre-console";
 import "@/app/admin.css";
 import "@/app/print.css";
 
@@ -181,10 +189,29 @@ export const dynamic = "force-dynamic";
  * geste sûr est de retirer la marque d'ici et de laisser le parent la poser une
  * fois : l'onglet lit « Console admin · Axion-IA ».
  */
-export const metadata: Metadata = {
-  title: { default: "Console admin", template: "%s" },
-  robots: { index: false, follow: false },
-};
+/**
+ * 🔴 V1-16 (2026-11-18) — UNE 404 PUBLIQUE NE S'ANNONCE PLUS « CONSOLE ADMIN ».
+ *
+ * `notFound()` rend la 404 À L'INTÉRIEUR de ce layout : l'onglet d'une page
+ * publique introuvable (ex. `/fr/cartographie`) portait « Console admin ».
+ * Pire, le titre variait avec la validité du préfixe : un titre différent entre
+ * un préfixe valide et un préfixe faux serait un oracle sur le préfixe secret.
+ *
+ * Règle : le titre ne dépend QUE de la session. Sans session authentifiée et
+ * dotée d'un rôle reconnu, c'est « Page introuvable », que le préfixe soit
+ * valide ou non. ⛔ Ne lire ici ni `adminPrefix` ni `ADMIN_URL_PREFIX` : verrouillé
+ * par `src/lib/__tests__/titre-console.spec.ts`.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  let authentifie = false;
+  try {
+    const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+    authentifie = Boolean(session?.user) && peutConsulter(session?.user?.role ?? null);
+  } catch {
+    authentifie = false;
+  }
+  return metadataConsole(authentifie);
+}
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -350,6 +377,12 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   let apporteursCounts: ApporteursNavCounts = APPORTEURS_NAV_VIDES;
   // Pastilles du groupe « Formateurs freelance » (lot F) : rien n'est lu groupe éteint.
   let formateursCounts: FormateursNavCounts = FORMATEURS_NAV_VIDES;
+  // Pastilles « Avis à valider » (fail-soft → 0).
+  let avisCounts: CompteursAvisAValider = AVIS_A_VALIDER_VIDES;
+  // Pastille « Collaborateurs » : fiches à valider (fail-soft → 0).
+  let collaborateursAValider = 0;
+  // Pastille « Demandes reçues » : à rappeler maintenant (calculée à la lecture, fail-soft → 0).
+  let demandesARappeler = { maintenant: 0, nonRecontactes: 0 };
 
   if (showSidebar) {
     // Fetch failedJobsCount + DB-stored anomaly alerts in parallel.
@@ -371,6 +404,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       rdvAFaireCount,
       apporteursNavCounts,
       formateursNavCounts,
+      avisNavCounts,
+      collaborateursNavAValider,
+      demandesNavARappeler,
     ] = await Promise.all([
       getFailedJobsCount().catch(() => 0),
       prisma.contentGenConfig
@@ -395,6 +431,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             honoraires: true,
           }).catch(() => FORMATEURS_NAV_VIDES)
         : FORMATEURS_NAV_VIDES,
+      compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
+      compterCollaborateursAValider().catch(() => 0),
+      compterDemandesARappeler(new Date()).catch(() => ({ maintenant: 0, nonRecontactes: 0 })),
     ]);
 
     failedJobsCount = failedCount;
@@ -406,6 +445,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     rendezVousAFaireCount = rdvAFaireCount;
     apporteursCounts = apporteursNavCounts;
     formateursCounts = formateursNavCounts;
+    avisCounts = avisNavCounts;
+    collaborateursAValider = collaborateursNavAValider;
+    demandesARappeler = demandesNavARappeler;
 
     // Build notification items from DB anomaly alerts.
     for (const row of anomalyRows) {
@@ -477,14 +519,17 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   // rendus par [locale]/layout.tsx. Cette approche remplace l'ancienne lecture
   // headers() dans le root layout qui forçait TOUTES les pages en dynamic (no-store),
   // cassant le BF-cache et dégradant le score Lighthouse best-practices des pages SSG.
-  // bg-terracotta = classe racine unique du Header public.
-  // bg-mocha-rich  = classe racine unique du Footer public.
+  // 🔴 2026-12-04 (audit UI console apporteurs, L12) — on vise des ATTRIBUTS
+  // STABLES (`data-chrome`), posés sur le <header> et le <footer> publics, et non
+  // des classes de couleur : le pied public est passé de `bg-mocha-rich` à
+  // `bg-sand` et le sélecteur ne le trouvait plus, donc ses liens publics
+  // s'affichaient sous chaque page de la console.
   const adminHidePublicShellCss = `
-    body:has(.admin-layout-v2) header.bg-terracotta,
-    body:has(.admin-layout-v2) footer.bg-mocha-rich,
+    body:has(.admin-layout-v2) header[data-chrome="entete-public"],
+    body:has(.admin-layout-v2) footer[data-chrome="pied-public"],
     body:has(.admin-layout-v2) aside.bg-sage-soft,
-    body:has(.admin-layout) header.bg-terracotta,
-    body:has(.admin-layout) footer.bg-mocha-rich,
+    body:has(.admin-layout) header[data-chrome="entete-public"],
+    body:has(.admin-layout) footer[data-chrome="pied-public"],
     body:has(.admin-layout) aside.bg-sage-soft { display: none !important; }
     /* 🔴 2026-09-02 (audit certificateur) — LE QUATRIÈME ÉLÉMENT DU SHELL PUBLIC,
        oublié pendant que les trois autres étaient masqués : le BANDEAU DE
@@ -562,6 +607,9 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             rendezVousAFaireCount={rendezVousAFaireCount}
             apporteursCounts={apporteursCounts}
             formateursCounts={formateursCounts}
+            avisCounts={avisCounts}
+            collaborateursCounts={{ aValider: collaborateursAValider }}
+            demandesCounts={demandesARappeler}
             userEmail={session.user.email ?? null}
             accountHref={adminBase}
             logoutAction={logoutAction}

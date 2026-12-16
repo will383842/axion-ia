@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const GENNEVILLIERS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Gennevilliers (50 979 habitants, Hauts-de-Seine), commune située à 2,1 km au nord-ouest de Paris. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les artisans, transporteurs et industriels installés autour du port de Gennevilliers — premier port fluvial d'Île-de-France et premier employeur portuaire de la commune.",
+    "Axion-IA.com accompagne les TPE et PME de Gennevilliers (50 979 habitants, Hauts-de-Seine), commune située à 2,1 km au nord-ouest de Paris. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les artisans, transporteurs et industriels installés autour du port de Gennevilliers — premier port fluvial d'Île-de-France et premier employeur portuaire de la commune.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Gennevilliers (50 979 habitants, Hauts-de-Seine), commune située à 2,1 km au nord-ouest de Paris. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les artisans, transporteurs et industriels installés autour du port de Gennevilliers — premier port fluvial d'Île-de-France et premier employeur portuaire de la commune.",
+    "Axion-IA.com accompagne les TPE et PME de Gennevilliers (50 979 habitants, Hauts-de-Seine), commune située à 2,1 km au nord-ouest de Paris. Notre cabinet code des solutions IA sur mesure (pas de no-code) pour les artisans, transporteurs et industriels installés autour du port de Gennevilliers — premier port fluvial d'Île-de-France et premier employeur portuaire de la commune.",
   directAnswerFr:
-    "Axion-IA se déplace à Gennevilliers (92230) pour auditer et automatiser les flux des TPE et PME locales : transport, négoce, BTP, industrie. La commune concentre 8 000 emplois directs autour du port fluvial (51 ha de voies d'eau, 220 ha de zone industrielle, 272 ha de zone portuaire) et bénéficie d'une desserte exceptionnelle : RER C, métro 13 (Gabriel Péri, Les Agnettes, Les Courtilles), tramway T1, autoroutes A15 et A86. Audit sur place dès {{price:audit-flash|flat}}, interventions dès {{price:intervention-4h|flat}}.",
+    "Axion-IA.com se déplace à Gennevilliers (92230) pour auditer et automatiser les flux des TPE et PME locales : transport, négoce, BTP, industrie. La commune concentre 8 000 emplois directs autour du port fluvial (51 ha de voies d'eau, 220 ha de zone industrielle, 272 ha de zone portuaire) et bénéficie d'une desserte exceptionnelle : RER C, métro 13 (Gabriel Péri, Les Agnettes, Les Courtilles), tramway T1, autoroutes A15 et A86. Audit sur place dès {{price:audit-flash|flat}}, interventions dès {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA se déplace à Gennevilliers (92230) pour auditer et automatiser les flux des TPE et PME locales : transport, négoce, BTP, industrie. La commune concentre 8 000 emplois directs autour du port fluvial (51 ha de voies d'eau, 220 ha de zone industrielle, 272 ha de zone portuaire) et bénéficie d'une desserte exceptionnelle : RER C, métro 13 (Gabriel Péri, Les Agnettes, Les Courtilles), tramway T1, autoroutes A15 et A86. Audit sur place dès {{price:audit-flash|flat}}, interventions dès {{price:intervention-4h|flat}}.",
+    "Axion-IA.com se déplace à Gennevilliers (92230) pour auditer et automatiser les flux des TPE et PME locales : transport, négoce, BTP, industrie. La commune concentre 8 000 emplois directs autour du port fluvial (51 ha de voies d'eau, 220 ha de zone industrielle, 272 ha de zone portuaire) et bénéficie d'une desserte exceptionnelle : RER C, métro 13 (Gabriel Péri, Les Agnettes, Les Courtilles), tramway T1, autoroutes A15 et A86. Audit sur place dès {{price:audit-flash|flat}}, interventions dès {{price:intervention-4h|flat}}.",
   seoHook: "logistique fluviale, négoce & industrie",
   ecosystemFr:
     "Gennevilliers est structurée autour du port industriel de Gennevilliers (premier port intérieur d'Île-de-France) qui accueille transporteurs, négociants en matériaux, recycleurs et logisticiens. L'héritage industriel — Gnome et Rhône, Chausson, Chenard et Walcker, Carbone Lorraine, Aciéries Delachaux — a laissé un tissu dense de PME mécaniques, métallurgiques et de sous-traitance. La proximité immédiate de Paris et l'accès direct aux autoroutes A15/A86 en font un nœud logistique stratégique pour les TPE du nord francilien.",
@@ -50,12 +50,12 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de Gennevilliers, première plateforme multimodale d'Île-de-France avec ses 401 hectares de port, ses ~250 entreprises et ses 8 000 emplois directs. Notre angle : outiller les transporteurs, négociants en matériaux, logisticiens e-commerce et industriels du tissu local — de l'écosystème Thales SIX GTS France (siège avenue des Louvresses) aux PME mécaniques héritières de Carbone Lorraine/Mersen et de l'ancienne usine Chausson. Code sur mesure (UX/UI, mobile, e-commerce multi-CMS, IA générative), hébergement UE conforme RGPD, zéro dépendance éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour les entreprises de Gennevilliers, première plateforme multimodale d'Île-de-France avec ses 401 hectares de port, ses ~250 entreprises et ses 8 000 emplois directs. Notre angle : outiller les transporteurs, négociants en matériaux, logisticiens e-commerce et industriels du tissu local — de l'écosystème Thales SIX GTS France (siège avenue des Louvresses) aux PME mécaniques héritières de Carbone Lorraine/Mersen et de l'ancienne usine Chausson. Code sur mesure (UX/UI, mobile, e-commerce multi-CMS, IA générative), hébergement UE conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "Le port de Gennevilliers concentre des flux logistiques massifs (conteneurs, BTP, métallurgie, produits valorisables) opérés par Amazon, DHL Supply Chain, Calberson, DB Schenker, DSV ou Lafarge : nous construisons des portails clients, des espaces de suivi d'expédition et des plateformes de devis qui parlent à ce métier multimodal.",
           "Plus de 2 500 établissements de la zone industrielle — négoce de matériaux, transport fluvial/routier, sous-traitance industrielle — ont besoin de sites web qui convertissent en B2B : configurateurs produits, catalogues techniques, prise de RDV transporteur. Nous codons ces fonctions, pas du template.",
           "Le tissu industriel issu de Le Carbone (usine de 1914 devenue Mersen) et de l'ancienne Chausson/Renault ETG laisse des PME mécaniques et métallurgiques qui modernisent leurs interfaces : extranet fournisseurs, documentation produit interrogeable par IA, recherche sémantique sur fiches techniques.",
-          "Desserte exceptionnelle (RER C, métro 13 à Gabriel Péri, tramway T1, A15/A86, Paris à 2,1 km) : nous intervenons sur site rapidement pour les ateliers UX et les recettes, à Gennevilliers comme dans les communes limitrophes (Asnières, Colombes, Villeneuve-la-Garenne, Saint-Ouen).",
+          "Nous intervenons sur site pour les ateliers UX et les recettes, à Gennevilliers comme dans les communes limitrophes (Asnières, Colombes, Villeneuve-la-Garenne, Saint-Ouen).",
         ],
         methodology: [
           {
@@ -81,7 +81,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
           {
             step: "Mise en ligne & transfert",
             detail:
-              "Déploiement, formation de vos équipes, remise complète du code et des accès. Vous restez propriétaire et autonome : aucun verrou Axion-IA, réversibilité totale vers un autre prestataire ou en interne.",
+              "Déploiement, formation de vos équipes, remise complète du code et des accès. Vous restez propriétaire et autonome : aucun verrou Axion-IA.com, réversibilité totale vers un autre prestataire ou en interne.",
           },
         ],
         pricing: [
@@ -112,7 +112,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Pourquoi choisir Axion-IA pour un site web ou un SaaS à Gennevilliers ?",
+            q: "Pourquoi choisir Axion-IA.com pour un site web ou un SaaS à Gennevilliers ?",
             a: "Parce que nous connaissons le métier dominant de la ville : la logistique multimodale du port de Gennevilliers (première plateforme d'Île-de-France) et son tissu de 2 500+ établissements. Nous construisons des portails de suivi d'expédition, des catalogues de négoce et des e-commerces qui répondent aux besoins des chargeurs, transporteurs et industriels locaux — pas des sites génériques.",
           },
           {
@@ -129,19 +129,19 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous sur place et dans les communes voisines ?",
-            a: "Oui, nous nous déplaçons à Gennevilliers pour les ateliers UX et les recettes — la commune est très accessible (RER C, métro 13, tramway T1, A15/A86, Paris à 2,1 km). Nous couvrons aussi Asnières-sur-Seine, Colombes, Villeneuve-la-Garenne, Saint-Ouen, Épinay-sur-Seine, L'Île-Saint-Denis et Argenteuil.",
+            a: "Oui, Axion IA intervient partout en France, sur site ou à distance, notamment à Gennevilliers. Nous couvrons aussi Asnières-sur-Seine, Colombes, Villeneuve-la-Garenne, Saint-Ouen, Épinay-sur-Seine, L'Île-Saint-Denis et Argenteuil.",
           },
         ],
         guarantees:
-          "Devis sous 24 à 48 h selon la complexité, après un premier échange de cadrage. Code sur mesure et propriété intégrale de votre site ou plateforme : vous récupérez l'ensemble du code et des accès, sans verrou Axion-IA ni dépendance éditeur. Hébergement dans l'Union européenne, conformité RGPD documentée, et respect des budgets de performance Web Vitals. Nos tarifs sont publics et transparents.",
+          "Devis sous 24 à 48 h selon la complexité, après un premier échange de cadrage. Code sur mesure et propriété intégrale de votre site ou plateforme : vous récupérez l'ensemble du code et des accès, sans verrou Axion-IA.com ni dépendance éditeur. Hébergement dans l'Union européenne, conformité RGPD documentée, et respect des budgets de performance Web Vitals. Nos tarifs sont publics et transparents.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Gennevilliers, the largest multimodal hub in the Paris region with its 401-hectare port, ~250 companies and 8,000 direct jobs. Our focus: equipping carriers, building-material traders, e-commerce logistics operators and manufacturers in the local fabric — from the Thales SIX GTS France ecosystem (head office on avenue des Louvresses) to the mechanical SMEs descended from Carbone Lorraine/Mersen and the former Chausson plant. Custom code (UX/UI, mobile, multi-CMS e-commerce, generative AI), EU hosting compliant with GDPR, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms for businesses in Gennevilliers, the largest multimodal hub in the Paris region with its 401-hectare port, ~250 companies and 8,000 direct jobs. Our focus: equipping carriers, building-material traders, e-commerce logistics operators and manufacturers in the local fabric — from the Thales SIX GTS France ecosystem (head office on avenue des Louvresses) to the mechanical SMEs descended from Carbone Lorraine/Mersen and the former Chausson plant. Custom code (UX/UI, mobile, multi-CMS e-commerce, generative AI), EU hosting compliant with GDPR, zero vendor lock-in.",
         whyHere: [
           "The Port of Gennevilliers concentrates massive logistics flows (containers, construction, metallurgy, recyclables) operated by Amazon, DHL Supply Chain, Calberson, DB Schenker, DSV and Lafarge: we build customer portals, shipment-tracking spaces and quoting platforms that speak this multimodal trade.",
           "More than 2,500 establishments in the industrial zone — material trading, river/road transport, industrial subcontracting — need websites that convert in B2B: product configurators, technical catalogues, carrier booking. We code these functions, not templates.",
           "The industrial fabric stemming from Le Carbone (1914 plant, now Mersen) and the former Chausson/Renault ETG leaves mechanical and metallurgical SMEs modernising their interfaces: supplier extranets, AI-searchable product documentation, semantic search over datasheets.",
-          "Outstanding access (RER C, metro line 13 at Gabriel Péri, tram T1, A15/A86, Paris 2.1 km away): we come on site quickly for UX workshops and acceptance testing, in Gennevilliers and neighbouring towns (Asnières, Colombes, Villeneuve-la-Garenne, Saint-Ouen).",
+          "We work on site for UX workshops and acceptance testing, in Gennevilliers and neighbouring towns (Asnières, Colombes, Villeneuve-la-Garenne, Saint-Ouen).",
         ],
         methodology: [
           {
@@ -167,7 +167,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
           {
             step: "Go-live & handover",
             detail:
-              "Deployment, training of your teams, full handover of code and access. You remain owner and autonomous: no Axion-IA lock-in, full reversibility to another provider or in-house.",
+              "Deployment, training of your teams, full handover of code and access. You remain owner and autonomous: no Axion-IA.com lock-in, full reversibility to another provider or in-house.",
           },
         ],
         pricing: [
@@ -198,7 +198,7 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Why choose Axion-IA for a website or SaaS in Gennevilliers?",
+            q: "Why choose Axion-IA.com for a website or SaaS in Gennevilliers?",
             a: "Because we understand the town's dominant trade: the multimodal logistics of the Port of Gennevilliers (the Paris region's leading hub) and its 2,500+ establishments. We build shipment-tracking portals, trading catalogues and e-commerce stores that meet the needs of local shippers, carriers and manufacturers — not generic sites.",
           },
           {
@@ -215,11 +215,11 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
           },
           {
             q: "Do you work on site and in nearby towns?",
-            a: "Yes, we come to Gennevilliers for UX workshops and acceptance testing — the town is highly accessible (RER C, metro 13, tram T1, A15/A86, Paris 2.1 km away). We also cover Asnières-sur-Seine, Colombes, Villeneuve-la-Garenne, Saint-Ouen, Épinay-sur-Seine, L'Île-Saint-Denis and Argenteuil.",
+            a: "Yes, we work on site in Gennevilliers for UX workshops and acceptance testing. We also cover Asnières-sur-Seine, Colombes, Villeneuve-la-Garenne, Saint-Ouen, Épinay-sur-Seine, L'Île-Saint-Denis and Argenteuil.",
           },
         ],
         guarantees:
-          "Quote within 24 to 48 hours depending on complexity, after an initial scoping discussion. Custom code and full ownership of your site or platform: you receive all code and access, with no Axion-IA lock-in or vendor dependency. Hosting within the European Union, documented GDPR compliance, and adherence to Web Vitals performance budgets. Our pricing is public and transparent.",
+          "Quote within 24 to 48 hours depending on complexity, after an initial scoping discussion. Custom code and full ownership of your site or platform: you receive all code and access, with no Axion-IA.com lock-in or vendor dependency. Hosting within the European Union, documented GDPR compliance, and adherence to Web Vitals performance budgets. Our pricing is public and transparent.",
       },
     },
   },
@@ -230,8 +230,8 @@ export const GENNEVILLIERS_COPY: VilleCopy = {
       a: "L'Audit sur place 4 h démarre à {{price:audit-flash|flat}}, la Formation 4 h à {{price:intervention-4h|flat}} et l'implémentation codée sur mesure à {{price:impl-poc|entry}}. Tarifs publics consultables sur notre site.",
     },
     {
-      q: "Sous quel délai Axion-IA peut-il intervenir à Gennevilliers ?",
-      a: "Notre équipe se déplace à Gennevilliers sous 5 jours ouvrés. Les accès RER C, métro 13 et autoroutes A15/A86 rendent la commune particulièrement rapide à rejoindre depuis Paris ou la province.",
+      q: "Sous quel délai Axion-IA.com peut-il intervenir à Gennevilliers ?",
+      a: "Notre équipe intervient à Gennevilliers sous 5 jours ouvrés.",
     },
     {
       q: "Intervenez-vous à Asnières-sur-Seine, Colombes ou Villeneuve-la-Garenne ?",

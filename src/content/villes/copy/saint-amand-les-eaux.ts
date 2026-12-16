@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_AMAND_LES_EAUX_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Amand-les-Eaux (59), station thermale historique du Nord au cœur du parc naturel régional Scarpe-Escaut, est réputée pour sa faïencerie, son abbaye et ses thermes. Tissu économique : TPE et PME du thermalisme et bien-être, artisanat faïencier et métiers d'art, commerces de centre-ville, professions libérales de santé, PME agroalimentaire et brassicole du Valenciennois. Axion-IA opère pour entreprises et indépendants du secteur du bassin amandinois.",
+    "Saint-Amand-les-Eaux (59), station thermale historique du Nord au cœur du parc naturel régional Scarpe-Escaut, est réputée pour sa faïencerie, son abbaye et ses thermes. Tissu économique : TPE et PME du thermalisme et bien-être, artisanat faïencier et métiers d'art, commerces de centre-ville, professions libérales de santé, PME agroalimentaire et brassicole du Valenciennois. Axion-IA.com opère pour entreprises et indépendants du secteur du bassin amandinois.",
   pitchEn:
-    "Saint-Amand-les-Eaux (59), station thermale historique du Nord au cœur du parc naturel régional Scarpe-Escaut, est réputée pour sa faïencerie, son abbaye et ses thermes. Tissu économique : TPE et PME du thermalisme et bien-être, artisanat faïencier et métiers d'art, commerces de centre-ville, professions libérales de santé, PME agroalimentaire et brassicole du Valenciennois. Axion-IA opère pour entreprises et indépendants du secteur du bassin amandinois.",
+    "Saint-Amand-les-Eaux (59), station thermale historique du Nord au cœur du parc naturel régional Scarpe-Escaut, est réputée pour sa faïencerie, son abbaye et ses thermes. Tissu économique : TPE et PME du thermalisme et bien-être, artisanat faïencier et métiers d'art, commerces de centre-ville, professions libérales de santé, PME agroalimentaire et brassicole du Valenciennois. Axion-IA.com opère pour entreprises et indépendants du secteur du bassin amandinois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Amand-les-Eaux (59). Nous accompagnons TPE et PME : établissements thermaux et bien-être, artisans faïenciers et métiers d'art, commerces de centre-ville, professions libérales de santé et PME agroalimentaires du Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Amand-les-Eaux (59). Nous accompagnons TPE et PME : établissements thermaux et bien-être, artisans faïenciers et métiers d'art, commerces de centre-ville, professions libérales de santé et PME agroalimentaires du Valenciennois.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Amand-les-Eaux (59). Nous accompagnons TPE et PME : établissements thermaux et bien-être, artisans faïenciers et métiers d'art, commerces de centre-ville, professions libérales de santé et PME agroalimentaires du Valenciennois.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Amand-les-Eaux (59). Nous accompagnons TPE et PME : établissements thermaux et bien-être, artisans faïenciers et métiers d'art, commerces de centre-ville, professions libérales de santé et PME agroalimentaires du Valenciennois.",
   seoHook: "thermalisme bien-être & artisanat faïencier",
   ecosystemFr:
     "Saint-Amand-les-Eaux est une ville thermale du Nord au cœur du parc naturel régional Scarpe-Escaut, entre Valenciennes (20 min) et Lille (45 min). L'économie locale repose sur le thermalisme et le bien-être (station thermale historique, centre Vauban), l'artisanat faïencier héritier d'une tradition séculaire, les commerces de centre-ville, les professions libérales de santé et les PME agroalimentaires et brassicoles du Valenciennois. Patrimoine touristique (abbaye, tour abbatiale) et écotourisme Scarpe-Escaut complètent le tissu économique.",
@@ -48,12 +48,12 @@ export const SAINT_AMAND_LES_EAUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Amand-les-Eaux et dans le Valenciennois ?",
-      a: "Oui, Axion-IA intervient à Saint-Amand-les-Eaux et dans tout le Valenciennois (Valenciennes, Condé-sur-l'Escaut, Mortagne-du-Nord, Vieux-Condé). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Amand-les-Eaux et dans le Valenciennois ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Amand-les-Eaux et dans tout le Valenciennois (Valenciennes, Condé-sur-l'Escaut, Mortagne-du-Nord, Vieux-Condé). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Saint-Amand-les-Eaux  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Saint-Amand-les-Eaux, il identifie les cas d'usage IA à fort ROI pour votre activité (thermalisme, artisanat d'art, commerce, santé, agroalimentaire). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Saint-Amand-les-Eaux, il identifie les cas d'usage IA à fort ROI pour votre activité (thermalisme, artisanat d'art, commerce, santé, agroalimentaire). Tarifs publics, sans engagement.",
     },
     {
       q: "Accompagnez-vous les établissements thermaux et de bien-être ?",
@@ -61,7 +61,7 @@ export const SAINT_AMAND_LES_EAUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Saint-Amand-les-Eaux ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels ou en visio. Pour missions multi-jours, hébergement à Valenciennes ou Saint-Amand-les-Eaux.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels ou en visio.",
     },
     {
       q: "Proposez-vous des solutions IA pour l'artisanat faïencier ?",

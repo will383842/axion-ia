@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
   pitchFr:
-    "Châlons-en-Champagne, préfecture de la Marne, concentre administration territoriale, École de gendarmerie nationale et tissu PME tertiaire au cœur de la Champagne viticole. Axion-IA y intervient pour les services publics, cabinets et entreprises agro-champagne du bassin.",
+    "Châlons-en-Champagne, préfecture de la Marne, concentre administration territoriale, École de gendarmerie nationale et tissu PME tertiaire au cœur de la Champagne viticole. Axion-IA.com y intervient pour les services publics, cabinets et entreprises agro-champagne du bassin.",
   pitchEn:
-    "Châlons-en-Champagne, préfecture de la Marne, concentre administration territoriale, École de gendarmerie nationale et tissu PME tertiaire au cœur de la Champagne viticole. Axion-IA y intervient pour les services publics, cabinets et entreprises agro-champagne du bassin.",
+    "Châlons-en-Champagne, préfecture de la Marne, concentre administration territoriale, École de gendarmerie nationale et tissu PME tertiaire au cœur de la Champagne viticole. Axion-IA.com y intervient pour les services publics, cabinets et entreprises agro-champagne du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châlons-en-Champagne (51) sur site. Nous accompagnons les administrations préfectorales, PME tertiaires châlonnaises, cabinets juridiques et entreprises de la filière champagne sur leurs cas IA opérationnels — audit chiffré, plan d'action, automatisations CRM/ERP. Vos équipes restent maîtres de la stack après notre mission.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châlons-en-Champagne (51) sur site. Nous accompagnons les administrations préfectorales, PME tertiaires châlonnaises, cabinets juridiques et entreprises de la filière champagne sur leurs cas IA opérationnels — audit chiffré, plan d'action, automatisations CRM/ERP. Vos équipes restent maîtres de la stack après notre mission.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châlons-en-Champagne (51) sur site. Nous accompagnons les administrations préfectorales, PME tertiaires châlonnaises, cabinets juridiques et entreprises de la filière champagne sur leurs cas IA opérationnels — audit chiffré, plan d'action, automatisations CRM/ERP. Vos équipes restent maîtres de la stack après notre mission.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châlons-en-Champagne (51) sur site. Nous accompagnons les administrations préfectorales, PME tertiaires châlonnaises, cabinets juridiques et entreprises de la filière champagne sur leurs cas IA opérationnels — audit chiffré, plan d'action, automatisations CRM/ERP. Vos équipes restent maîtres de la stack après notre mission.",
   seoHook: "administration publique & filière champagne",
   ecosystemFr:
     "Préfecture de la Marne, Châlons concentre les services régionaux (DDT, DREAL antenne), l'École nationale de gendarmerie, le tissu PME tertiaire châlonnais et les coopératives champagne en périphérie. Bassin économique cœur des grandes maisons (Reims-Épernay-Châlons), hub administratif Grand-Est sud.",
@@ -50,7 +50,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Châlons-en-Champagne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. On travaille le tissu réel du bassin — opérateurs logistiques de la plateforme Paris-Vatry (FM Logistic, Geodis, Veolog, Scapest), agro-industrie (usine McCain de Matougues, coopératives Cristal Union/Prodeva), maison Joseph Perrier et services publics du projet Connecte Châlons. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Châlons-en-Champagne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Châlons-en-Champagne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. On travaille le tissu réel du bassin — opérateurs logistiques de la plateforme Paris-Vatry (FM Logistic, Geodis, Veolog, Scapest), agro-industrie (usine McCain de Matougues, coopératives Cristal Union/Prodeva), maison Joseph Perrier et services publics du projet Connecte Châlons. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Châlons-en-Champagne, itérations à distance.",
         whyHere: [
           "Châlons est un hub logistique : la plateforme Paris-Vatry (~30 entreprises, ~1 300 emplois) concentre FM Logistic, Geodis, Veolog (pour LVMH) et Scapest (E. Leclerc) — on construit portails clients, suivi d'expédition et automatisations branchées sur WMS/TMS et flux EDI douane.",
           "Agro-industrie du bassin : usine McCain de Matougues (620-650 t de frites/jour, ~300 agriculteurs partenaires), coopératives Cristal Union et déshydratation Prodeva à Vatry — extranets agriculteurs, traçabilité contrats, tableaux de bord production.",
@@ -107,7 +107,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit — pour opérateurs logistiques, groupes agro-industriels et donneurs d'ordre de la plateforme Paris-Vatry.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit — pour opérateurs logistiques, groupes agro-industriels et donneurs d'ordre de la plateforme Paris-Vatry.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris sur des flux logistiques Vatry en service continu. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin Marne ou repris en interne.",
       },
       en: {
-        hero: "In Châlons-en-Champagne, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We work the real local fabric — logistics operators of the Paris-Vatry platform (FM Logistic, Geodis, Veolog, Scapest), agri-industry (McCain's Matougues plant, Cristal Union/Prodeva cooperatives), the Joseph Perrier champagne house and the public services of the Connecte Châlons project. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Châlons-en-Champagne kick-off, remote iterations.",
+        hero: "In Châlons-en-Champagne, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We work the real local fabric — logistics operators of the Paris-Vatry platform (FM Logistic, Geodis, Veolog, Scapest), agri-industry (McCain's Matougues plant, Cristal Union/Prodeva cooperatives), the Joseph Perrier champagne house and the public services of the Connecte Châlons project. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Châlons-en-Champagne kick-off, remote iterations.",
         whyHere: [
           "Châlons is a logistics hub: the Paris-Vatry platform (~30 companies, ~1,300 jobs) hosts FM Logistic, Geodis, Veolog (for LVMH) and Scapest (E. Leclerc) — we build customer portals, shipment tracking and automations wired to WMS/TMS and EDI/customs flows.",
           "Local agri-industry: McCain's Matougues plant (620-650 t of fries/day, ~300 partner farmers), Cristal Union cooperatives and Prodeva dehydration at Vatry — farmer extranets, contract traceability, production dashboards.",
@@ -193,7 +193,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team — for logistics operators, agri-industrial groups and the principals of the Paris-Vatry platform.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team — for logistics operators, agri-industrial groups and the principals of the Paris-Vatry platform.",
           },
         ],
         faq: [
@@ -226,8 +226,8 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châlons-en-Champagne ?",
-      a: "Oui, Axion-IA intervient sur site à Châlons-en-Champagne pour les administrations préfectorales, PME tertiaires, cabinets juridiques et entreprises de la filière champagne. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Châlons-en-Champagne ?",
+      a: "Oui, Axion-IA.com intervient sur site à Châlons-en-Champagne pour les administrations préfectorales, PME tertiaires, cabinets juridiques et entreprises de la filière champagne. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous spécifiquement à Châlons ?",
@@ -235,7 +235,7 @@ export const CHALONS_EN_CHAMPAGNE_COPY: VilleCopy = {
     },
     {
       q: "Quels formats d'intervention proposez-vous à Châlons ?",
-      a: "À Châlons-en-Champagne, nous proposons les 5 formats Axion-IA : audit IA (Sur place à Stratégique selon la taille), interventions sur site (demi-journée à 2 jours), implémentation, coaching 1-to-1 dirigeants, et développement de plateformes web/SaaS IA sur mesure.",
+      a: "À Châlons-en-Champagne, nous proposons les 5 formats Axion-IA.com : audit IA (Sur place à Stratégique selon la taille), interventions sur site (demi-journée à 2 jours), implémentation, coaching 1-to-1 dirigeants, et développement de plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Travaillez-vous avec les services préfectoraux et administrations ?",

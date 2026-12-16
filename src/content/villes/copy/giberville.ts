@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GIBERVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Giberville (14), commune de l'agglomération Caen est en Calvados, pôle urbain dynamique adossé à la métropole caennaise. Tissu TPE artisans BTP, PME industrie et logistique zone Colombelles, commerces, services aux entreprises, professionnels de santé. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Giberville (14), commune de l'agglomération Caen est en Calvados, pôle urbain dynamique adossé à la métropole caennaise. Tissu TPE artisans BTP, PME industrie et logistique zone Colombelles, commerces, services aux entreprises, professionnels de santé. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Giberville (14), commune de l'agglomération Caen est en Calvados, pôle urbain dynamique adossé à la métropole caennaise. Tissu TPE artisans BTP, PME industrie et logistique zone Colombelles, commerces, services aux entreprises, professionnels de santé. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Giberville (14), commune de l'agglomération Caen est en Calvados, pôle urbain dynamique adossé à la métropole caennaise. Tissu TPE artisans BTP, PME industrie et logistique zone Colombelles, commerces, services aux entreprises, professionnels de santé. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Giberville (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie et logistique zone Colombelles-Mondeville, commerces, professionnels de santé, indépendants et services aux entreprises de Caen la Mer.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Giberville (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie et logistique zone Colombelles-Mondeville, commerces, professionnels de santé, indépendants et services aux entreprises de Caen la Mer.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Giberville (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie et logistique zone Colombelles-Mondeville, commerces, professionnels de santé, indépendants et services aux entreprises de Caen la Mer.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Giberville (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie et logistique zone Colombelles-Mondeville, commerces, professionnels de santé, indépendants et services aux entreprises de Caen la Mer.",
   seoHook: "industrie logistique & artisanat second",
   ecosystemFr:
     "Giberville est une commune de l'agglomération Caen la Mer, positionnée à l'est de la métropole caennaise. Proximité immédiate des zones d'activité Colombelles et Mondeville (logistique, industrie, tertiaire). Tissu TPE/PME diversifié, commerces de proximité, professionnels libéraux et de santé.",
@@ -48,8 +48,8 @@ export const GIBERVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Giberville et dans l'agglo Caen est ?",
-      a: "Oui, Axion-IA intervient à Giberville et dans toute l'agglomération Caen la Mer (Colombelles, Mondeville, Hérouville, Caen). Nos consultants se déplacent depuis Caen (10 min) ou Paris (2h15 TGV).",
+      q: "Axion-IA.com intervient-il à Giberville et dans l'agglo Caen est ?",
+      a: "Oui, Axion-IA.com intervient à Giberville et dans toute l'agglomération Caen la Mer (Colombelles, Mondeville, Hérouville, Caen). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrie et logistique zone Colombelles ?",
@@ -64,8 +64,8 @@ export const GIBERVILLE_COPY: VilleCopy = {
       a: "Pour les commerces et professions libérales à Giberville, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : chatbot accueil, automatisation facturation, gestion agenda, classification documents.",
     },
     {
-      q: "Comment se passe une mission depuis Caen ou Paris ?",
-      a: "Nos consultants viennent de Caen (10 min) ou Paris (2h15 TGV gare Caen). Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à Giberville ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

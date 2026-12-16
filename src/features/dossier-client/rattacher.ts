@@ -191,6 +191,7 @@ export async function chargerFichesPourRattachement(
   // Personnes dont une adresse est connue, ou au même domaine professionnel.
   const adressesConnues = await tx.clientContactAdresse.findMany({
     where: {
+      effaceLe: null,
       OR: [
         ...(empreintes.length > 0 ? [{ emailHash: { in: empreintes } }] : []),
         ...domaines.map((d) => ({ email: { endsWith: `@${d}`, mode: "insensitive" as const } })),
@@ -487,7 +488,11 @@ export async function relierParticipantsAuxPersonnes(
     select: { id: true },
   });
   const adresses = await tx.clientContactAdresse.findMany({
-    where: { contactId: { in: contacts.map((c) => c.id) }, emailHash: { in: empreintes } },
+    where: {
+      contactId: { in: contacts.map((c) => c.id) },
+      emailHash: { in: empreintes },
+      effaceLe: null,
+    },
     select: { contactId: true, emailHash: true },
   });
   let relies = 0;

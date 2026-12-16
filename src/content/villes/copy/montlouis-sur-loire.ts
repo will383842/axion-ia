@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTLOUIS_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Montlouis-sur-Loire (37), commune d'Indre-et-Loire sur les bords de Loire, est renommée pour son AOC viticole Montlouis-sur-Loire (vins blancs effervescents et tranquilles). Tissu TPE viticulteurs, PME tourisme œnotouristique Loire, artisans BTP, commerces. Axion-IA y travaille avec les organisations du territoire.",
+    "Montlouis-sur-Loire (37), commune d'Indre-et-Loire sur les bords de Loire, est renommée pour son AOC viticole Montlouis-sur-Loire (vins blancs effervescents et tranquilles). Tissu TPE viticulteurs, PME tourisme œnotouristique Loire, artisans BTP, commerces. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Montlouis-sur-Loire (37), commune d'Indre-et-Loire sur les bords de Loire, est renommée pour son AOC viticole Montlouis-sur-Loire (vins blancs effervescents et tranquilles). Tissu TPE viticulteurs, PME tourisme œnotouristique Loire, artisans BTP, commerces. Axion-IA y travaille avec les organisations du territoire.",
+    "Montlouis-sur-Loire (37), commune d'Indre-et-Loire sur les bords de Loire, est renommée pour son AOC viticole Montlouis-sur-Loire (vins blancs effervescents et tranquilles). Tissu TPE viticulteurs, PME tourisme œnotouristique Loire, artisans BTP, commerces. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montlouis-sur-Loire (37). Nous accompagnons tous types d'activités : TPE viticulteurs AOC Montlouis, PME tourisme œnotouristique Loire, artisans BTP, commerçants et services aux entreprises de l'agglomération tourangelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montlouis-sur-Loire (37). Nous accompagnons tous types d'activités : TPE viticulteurs AOC Montlouis, PME tourisme œnotouristique Loire, artisans BTP, commerçants et services aux entreprises de l'agglomération tourangelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montlouis-sur-Loire (37). Nous accompagnons tous types d'activités : TPE viticulteurs AOC Montlouis, PME tourisme œnotouristique Loire, artisans BTP, commerçants et services aux entreprises de l'agglomération tourangelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montlouis-sur-Loire (37). Nous accompagnons tous types d'activités : TPE viticulteurs AOC Montlouis, PME tourisme œnotouristique Loire, artisans BTP, commerçants et services aux entreprises de l'agglomération tourangelle.",
   seoHook: "vallée loire",
   ecosystemFr:
     "Montlouis-sur-Loire est célèbre pour son AOC viticole (vins blancs effervescents et tranquilles, coteaux Loire). Tissu TPE viticulteurs et caves, œnotourisme Val de Loire UNESCO, PME tourisme fluvial, artisanat BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const MONTLOUIS_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montlouis-sur-Loire et bords de Loire ?",
-      a: "Oui, Axion-IA intervient à Montlouis-sur-Loire et toute l'agglomération tourangelle (Tours à 15 min, Amboise à 15 min, Vouvray voisin). Gare TGV Saint-Pierre-des-Corps à 10 min.",
+      q: "Axion-IA.com intervient-il à Montlouis-sur-Loire et bords de Loire ?",
+      a: "Oui. Nous intervenons à Montlouis-sur-Loire et dans toute l'agglomération tourangelle (Tours, Amboise, Vouvray).",
     },
     {
       q: "Travaillez-vous avec les viticulteurs AOC Montlouis ?",
@@ -65,7 +65,7 @@ export const MONTLOUIS_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Montlouis-sur-Loire ?",
-      a: "Nos consultants interviennent sur site à Montlouis-sur-Loire (Tours à 15 min).",
+      a: "Nous intervenons sur place à Montlouis-sur-Loire, comme partout en France, ou à distance.",
     },
   ],
 };

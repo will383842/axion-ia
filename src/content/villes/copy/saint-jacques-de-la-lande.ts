@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_JACQUES_DE_LA_LANDE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Jacques-de-la-Lande (35), commune du sud de Rennes Métropole, accueille l'aéroport Rennes-Bretagne et un tissu économique diversifié entre logistique aéroportuaire, services, TPE/PME et commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Jacques-de-la-Lande (35), commune du sud de Rennes Métropole, accueille l'aéroport Rennes-Bretagne et un tissu économique diversifié entre logistique aéroportuaire, services, TPE/PME et commerces. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Saint-Jacques-de-la-Lande (35), commune du sud de Rennes Métropole, accueille l'aéroport Rennes-Bretagne et un tissu économique diversifié entre logistique aéroportuaire, services, TPE/PME et commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Saint-Jacques-de-la-Lande (35), commune du sud de Rennes Métropole, accueille l'aéroport Rennes-Bretagne et un tissu économique diversifié entre logistique aéroportuaire, services, TPE/PME et commerces. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jacques-de-la-Lande (35). Nous accompagnons tous types d'activités : TPE et PME logistiques aéroportuaires, entreprises de services, commerçants, artisans, indépendants, professions libérales et activités tertiaires du sud de la métropole rennaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jacques-de-la-Lande (35). Nous accompagnons tous types d'activités : TPE et PME logistiques aéroportuaires, entreprises de services, commerçants, artisans, indépendants, professions libérales et activités tertiaires du sud de la métropole rennaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jacques-de-la-Lande (35). Nous accompagnons tous types d'activités : TPE et PME logistiques aéroportuaires, entreprises de services, commerçants, artisans, indépendants, professions libérales et activités tertiaires du sud de la métropole rennaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Jacques-de-la-Lande (35). Nous accompagnons tous types d'activités : TPE et PME logistiques aéroportuaires, entreprises de services, commerçants, artisans, indépendants, professions libérales et activités tertiaires du sud de la métropole rennaise.",
   seoHook: "proche rennes",
   ecosystemFr:
     "Saint-Jacques-de-la-Lande est la commune d'accueil de l'aéroport Rennes-Bretagne, porte aérienne de la Bretagne. Zone économique aéroportuaire (logistique, fret, services voyageurs), complétée par un tissu TPE/PME de services, commerces et activités tertiaires. Développement urbain rapide avec l'arrivée du métro ligne B, quartier de la Courrouze.",
@@ -48,8 +48,8 @@ export const SAINT_JACQUES_DE_LA_LANDE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Jacques-de-la-Lande ?",
-      a: "Oui, Axion-IA intervient à Saint-Jacques-de-la-Lande et tout le sud de Rennes Métropole (Bruz, Chartres-de-Bretagne, Noyal-Châtillon-sur-Seiche). Nos consultants se déplacent directement dans vos locaux, zone aéroportuaire comprise.",
+      q: "Axion-IA.com intervient-il à Saint-Jacques-de-la-Lande ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Jacques-de-la-Lande et tout le sud de Rennes Métropole (Bruz, Chartres-de-Bretagne, Noyal-Châtillon-sur-Seiche). Nos consultants se déplacent directement dans vos locaux, zone aéroportuaire comprise.",
     },
     {
       q: "Travaillez-vous avec les entreprises de la zone aéroportuaire ?",
@@ -65,7 +65,7 @@ export const SAINT_JACQUES_DE_LA_LANDE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Jacques-de-la-Lande ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Jacques-de-la-Lande, comme partout en France, ou à distance.",
     },
   ],
 };

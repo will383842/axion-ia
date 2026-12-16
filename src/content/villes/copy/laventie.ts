@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const LAVENTIE_COPY: VilleCopy = {
   pitchFr:
-    "Laventie (62), commune de la Flandre artesienne dans le Pas-de-Calais, reunit pres de 5 040 habitants. Situee entre Bethune et La Bassee, son economie associe agriculture, TPE artisanales, PME de services, commerces de centre-bourg et petites industries. Axion-IA y intervient pour tous types d'activites.",
+    "Laventie (62), commune de la Flandre artesienne dans le Pas-de-Calais, reunit pres de 5 040 habitants. Situee entre Bethune et La Bassee, son economie associe agriculture, TPE artisanales, PME de services, commerces de centre-bourg et petites industries. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Laventie (62), commune de la Flandre artesienne dans le Pas-de-Calais, reunit pres de 5 040 habitants. Situee entre Bethune et La Bassee, son economie associe agriculture, TPE artisanales, PME de services, commerces de centre-bourg et petites industries. Axion-IA y intervient pour tous types d'activites.",
+    "Laventie (62), commune de la Flandre artesienne dans le Pas-de-Calais, reunit pres de 5 040 habitants. Situee entre Bethune et La Bassee, son economie associe agriculture, TPE artisanales, PME de services, commerces de centre-bourg et petites industries. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "Flandre artesienne, agriculture & artisanat",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Laventie (62). Nous accompagnons les TPE, PME et ETI de la Flandre artesienne : agriculteurs, artisans, commercants, prestataires de services et petits industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Laventie (62). Nous accompagnons les TPE, PME et ETI de la Flandre artesienne : agriculteurs, artisans, commercants, prestataires de services et petits industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Laventie (62). Nous accompagnons les TPE, PME et ETI de la Flandre artesienne : agriculteurs, artisans, commercants, prestataires de services et petits industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Laventie (62). Nous accompagnons les TPE, PME et ETI de la Flandre artesienne : agriculteurs, artisans, commercants, prestataires de services et petits industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Laventie est situee en Flandre artesienne entre Bethune (15 km) et La Bassee (8 km). Tissu economique rural dynamique : agriculture (polyculture, elevage), TPE artisanales BTP, PME de services, commerces de centre-bourg et petites industries agroalimentaires.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LAVENTIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Laventie et en Flandre artesienne ?",
-      a: "Oui, Axion-IA intervient a Laventie et dans toute la Flandre artesienne (La Bassee, Bethune, Estaires, Sailly-sur-la-Lys). Consultants depuis Lille (40 min TER) ou Paris (TGV 1h30 via Lens).",
+      q: "Axion-IA.com intervient-il a Laventie et en Flandre artesienne ?",
+      a: "Oui, Axion-IA.com intervient a Laventie et dans toute la Flandre artesienne (La Bassee, Bethune, Estaires, Sailly-sur-la-Lys). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les agriculteurs de Laventie ?",

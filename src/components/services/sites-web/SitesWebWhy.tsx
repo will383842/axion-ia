@@ -4,7 +4,7 @@
  *
  * Fusion 2026-06-01 (Will) — calqué sur `AuditWhyAudit` (template /audit) :
  * bande de preuves + opposition « tout refaire de zéro » ❌ vs « la méthode
- * Axion-IA » ✅ (carte mise en avant). Message : on greffe l'IA sur votre
+ * Axion-IA.com » ✅ (carte mise en avant). Message : on greffe l'IA sur votre
  * existant — ou on construit IA-native — sans payer une refonte à l'aveugle.
  *
  * Server Component pur, zéro JS (budget Web Vitals). FR canonique — EN = miroir
@@ -46,7 +46,7 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
     { icon: Workflow, label: isFr ? "Du widget à la plateforme" : "From widget to platform" },
   ];
 
-  // « Tout refaire de zéro » — le coût de l'impasse (voix Axion-IA).
+  // « Tout refaire de zéro » — le coût de l'impasse (voix Axion-IA.com).
   const risks: ReadonlyArray<Pick<Row, "title" | "sub">> = [
     {
       title: isFr ? "Des mois de refonte" : "Months of rebuild",
@@ -68,14 +68,14 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
     },
   ];
 
-  // « La méthode Axion-IA » — ce qu'on verrouille (voix Axion-IA).
+  // « La méthode Axion-IA.com » — ce qu'on verrouille (voix Axion-IA.com).
   const wins: ReadonlyArray<Row> = [
     {
       icon: Bot,
       title: isFr ? "Un chatbot ancré sur vos données" : "A chatbot grounded in your data",
       sub: isFr
-        ? "RAG sur vos contenus : zéro hallucination, sources citées."
-        : "RAG on your content: zero hallucination, sources cited.",
+        ? "RAG sur vos contenus : réponses fondées sur vos sources, citées."
+        : "RAG on your content: answers based on your sources, cited.",
     },
     {
       icon: SearchCheck,
@@ -110,8 +110,8 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
               className="bg-terracotta mr-3 inline-block h-1.5 w-1.5 rounded-full align-middle"
             />
             {isFr
-              ? "Sites web & SaaS IA · la référence française"
-              : "AI websites & SaaS · the French benchmark"}
+              ? "Sites web & SaaS IA · partout en France"
+              : "AI websites & SaaS · across France"}
           </p>
           <h2 className="text-fg mt-5 text-[clamp(2.25rem,4.5vw,4rem)] leading-[1.04] font-semibold tracking-tight">
             {isFr ? "Un site, tout le monde en a un." : "Everyone has a website."}
@@ -190,7 +190,7 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
         })}
       </ul>
 
-      {/* Opposition visuelle — « tout refaire » ❌ vs « Axion-IA » ✅ */}
+      {/* Opposition visuelle — « tout refaire » ❌ vs « Axion-IA.com » ✅ */}
       <div className="relative mx-auto grid max-w-4xl gap-5 lg:grid-cols-2 lg:gap-6">
         <div
           aria-hidden="true"
@@ -228,10 +228,10 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
           </ul>
         </div>
 
-        {/* Colonne CHAUDE — la méthode Axion-IA */}
+        {/* Colonne CHAUDE — la méthode Axion-IA.com */}
         <div className="border-terracotta bg-paper shadow-card relative rounded-3xl border-2 p-5 sm:p-6">
           <span className="bg-terracotta text-mocha-fg absolute -top-3 right-6 rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.14em] uppercase">
-            {isFr ? "La méthode Axion-IA" : "The Axion-IA method"}
+            {isFr ? "La méthode Axion-IA.com" : "The Axion-IA.com method"}
           </span>
           <div className="mb-5 flex items-center gap-3">
             <span className="bg-terracotta-soft text-terracotta-deep flex h-10 w-10 items-center justify-center rounded-2xl">

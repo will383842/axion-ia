@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTEUX_COPY: VilleCopy = {
   pitchFr:
-    "Monteux (84), commune de la plaine du Comtat Venaissin, conjugue tradition agricole maraîchère, pôle de loisirs (Provence Spectacle, Wave Island) et tissu artisanal dynamique. TPE artisans et maraîchers, PME agroalimentaires, commerces de proximité et acteurs touristiques. Axion-IA y intervient pour tous types d'activités.",
+    "Monteux (84), commune de la plaine du Comtat Venaissin, conjugue tradition agricole maraîchère, pôle de loisirs (Provence Spectacle, Wave Island) et tissu artisanal dynamique. TPE artisans et maraîchers, PME agroalimentaires, commerces de proximité et acteurs touristiques. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Monteux (84), commune de la plaine du Comtat Venaissin, conjugue tradition agricole maraîchère, pôle de loisirs (Provence Spectacle, Wave Island) et tissu artisanal dynamique. TPE artisans et maraîchers, PME agroalimentaires, commerces de proximité et acteurs touristiques. Axion-IA y intervient pour tous types d'activités.",
+    "Monteux (84), commune de la plaine du Comtat Venaissin, conjugue tradition agricole maraîchère, pôle de loisirs (Provence Spectacle, Wave Island) et tissu artisanal dynamique. TPE artisans et maraîchers, PME agroalimentaires, commerces de proximité et acteurs touristiques. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monteux (84). Nous accompagnons TPE artisans, maraîchers, PME agroalimentaires, commerces et acteurs touristiques du Comtat Venaissin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monteux (84). Nous accompagnons TPE artisans, maraîchers, PME agroalimentaires, commerces et acteurs touristiques du Comtat Venaissin. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monteux (84). Nous accompagnons TPE artisans, maraîchers, PME agroalimentaires, commerces et acteurs touristiques du Comtat Venaissin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monteux (84). Nous accompagnons TPE artisans, maraîchers, PME agroalimentaires, commerces et acteurs touristiques du Comtat Venaissin. Audit sur place sur mesure.",
   seoHook: "agriculture maraîchère & artisanat",
   ecosystemFr:
     "Monteux est positionnée au cœur de la plaine du Comtat Venaissin, entre Avignon et Carpentras. Son activité économique repose sur le maraîchage (melon, tomate, fraise), les TPE artisans (BTP, agroalimentaire), les PME de transformation et négoce agricole, le tourisme évènementiel (Provence Spectacle, base Wave Island) et les commerces de proximité. Bassin d'emploi rattaché à l'agglomération du Grand Avignon.",
@@ -48,8 +48,8 @@ export const MONTEUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Monteux et dans le Comtat Venaissin ?",
-      a: "Oui, Axion-IA intervient à Monteux et dans tout le Comtat Venaissin (Carpentras, Pernes-les-Fontaines, Avignon, Vedène). Proximité immédiate du bassin d'emploi avignonnais via D942.",
+      q: "Axion-IA.com intervient-il à Monteux et dans le Comtat Venaissin ?",
+      a: "Oui, Axion-IA.com intervient à Monteux et dans tout le Comtat Venaissin (Carpentras, Pernes-les-Fontaines, Avignon, Vedène). Proximité immédiate du bassin d'emploi avignonnais via D942.",
     },
     {
       q: "Combien coûte un audit IA à Monteux  ?",
@@ -64,8 +64,8 @@ export const MONTEUX_COPY: VilleCopy = {
       a: "Oui, nous intervenons auprès des parcs de loisirs, hôteliers et restaurateurs sur gestion réservations, agents conversationnels multilingues, content marketing local et optimisation des fiches Google Business.",
     },
     {
-      q: "Comment se déplace Axion-IA à Monteux ?",
-      a: "Monteux est à 20 min d'Avignon et 10 min de Carpentras via D942. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à Monteux ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Monteux, comme partout en France, ou à distance.",
     },
   ],
 };

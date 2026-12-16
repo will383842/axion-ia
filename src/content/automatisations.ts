@@ -108,7 +108,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Une autre automatisation en tête ?",
       customDescription:
         "Cette liste n'est pas exhaustive. Si vous avez une idée précise — un cas que vous voyez chez un concurrent, un agacement quotidien chez vos équipes, une demande récurrente de vos clients — décrivez-la. On revient avec un devis ferme sous 48h ouvrées.",
-      metaTitle: "Automatisations IA service client · Axion-IA",
+      metaTitle: "Automatisations IA service client · Axion-IA.com",
       metaDescription:
         "7 automatisations IA service client à installer en forfait fixe : chatbot 24/7, tri des mails, standard téléphonique, suivi satisfaction, relance avis, réponse aux avis, centre d'aide.",
     },
@@ -169,7 +169,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Another automation in mind?",
       customDescription:
         "This list is not exhaustive. If you have a specific idea — something you saw at a competitor, a daily annoyance for your teams, a recurring customer request — describe it. We come back with a firm quote within 48 business hours.",
-      metaTitle: "AI customer service automations · Axion-IA",
+      metaTitle: "AI customer service automations · Axion-IA.com",
       metaDescription:
         "7 AI customer service automations on a fixed-fee basis: 24/7 chatbot, email triage, phone receptionist, satisfaction tracking, review requests, review replies, help center.",
     },
@@ -185,13 +185,13 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Automatisations",
       pageTitleEm: "ventes",
       pageDescription:
-        "Vos commerciaux ne perdent plus leur temps. Vos devis partent en 30 secondes. Vos prospects vous trouvent au lieu de l'inverse.",
+        "Vos commerciaux ne perdent plus leur temps. Vos devis partent plus vite. Vos prospects vous trouvent au lieu de l'inverse.",
       intro:
         "La fonction commerciale est celle où l'IA fait gagner le plus d'argent visible : plus de devis envoyés, mieux ciblés, mieux relancés. On installe ces automatisations en forfait fixe, sans commission ni abonnement.",
       itemsTitle: "Ce que l'on installe",
       items: [
         {
-          title: "Génération de devis en 30 secondes",
+          title: "Génération de devis automatique",
           benefit:
             "Vous décrivez le besoin à l'oral ou par mail, le devis sort prêt à envoyer. Vous faites 10 devis par matinée au lieu de 2.",
           audience: "Artisan, BTP, services B2B",
@@ -210,7 +210,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         },
         {
           title: "Relance automatique des devis non signés",
-          benefit: "Plus aucun devis oublié. Le taux de signature passe typiquement de 20 à 35 %.",
+          benefit: "Plus aucun devis oublié.",
           audience: "Tous B2B",
         },
         {
@@ -235,7 +235,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Un cas commercial à part ?",
       customDescription:
         "Vente complexe, cycle long, plusieurs interlocuteurs, secteur réglementé — chaque entreprise a son tempo. Décrivez votre processus de vente actuel, on revient avec une proposition d'automatisation chiffrée sous 48h ouvrées.",
-      metaTitle: "Automatisations IA ventes & prospection · Axion-IA",
+      metaTitle: "Automatisations IA ventes & prospection · Axion-IA.com",
       metaDescription:
         "7 automatisations IA ventes : génération devis 30s, prospection LinkedIn, scoring leads, relances, recherche prospects, assistant RDV, priorisation pipeline. Forfait fixe.",
     },
@@ -246,13 +246,13 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Sales",
       pageTitleEm: "automations",
       pageDescription:
-        "Your salespeople stop wasting time. Your quotes go out in 30 seconds. Your prospects find you instead of the other way around.",
+        "Your salespeople stop wasting time. Your quotes go out faster. Your prospects find you instead of the other way around.",
       intro:
         "Sales is where AI generates the most visible revenue: more quotes sent, better targeted, better followed up. We install these automations on a fixed fee, no commission, no subscription.",
       itemsTitle: "What we install",
       items: [
         {
-          title: "30-second quote generation",
+          title: "Automatic quote generation",
           benefit:
             "You describe the need by voice or email, the quote comes out ready to send. 10 quotes a morning instead of 2.",
           audience: "Trades, construction, B2B services",
@@ -270,7 +270,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         },
         {
           title: "Automatic follow-up on unsigned quotes",
-          benefit: "No quote forgotten. Sign rate typically goes from 20% to 35%.",
+          benefit: "No quote forgotten.",
           audience: "All B2B",
         },
         {
@@ -294,7 +294,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "A specific sales case?",
       customDescription:
         "Complex sale, long cycle, multiple stakeholders, regulated industry — every business has its rhythm. Describe your current sales process, we come back with a costed proposal within 48 business hours.",
-      metaTitle: "AI sales & prospecting automations · Axion-IA",
+      metaTitle: "AI sales & prospecting automations · Axion-IA.com",
       metaDescription:
         "7 AI sales automations: 30s quote generation, LinkedIn prospecting, lead scoring, follow-ups, prospect research, meeting assistant, pipeline prioritization. Fixed fee.",
     },
@@ -306,11 +306,11 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
     fr: {
       eyebrow: "Marketing & Communication",
       cardTitle: "Marketing & com'",
-      cardTagline: "Publier, écrire, créer — 10x plus vite, sans agence.",
+      cardTagline: "Publier, écrire, créer, sans agence.",
       pageTitle: "Automatisations",
       pageTitleEm: "marketing",
       pageDescription:
-        "Vos posts partent tous seuls. Votre site remonte sur Google. Vos visuels se créent en 30 secondes. Sans graphiste, sans rédacteur.",
+        "Vos posts partent tous seuls. Votre site remonte sur Google. Sans graphiste, sans rédacteur.",
       intro:
         "Le marketing est l'usage IA où l'on voit le résultat dans les 7 jours : plus de présence en ligne, plus de visibilité, moins de coûts d'agence. Forfait fixe, vous restez propriétaire de tout ce qu'on installe.",
       itemsTitle: "Ce que l'on installe",
@@ -318,7 +318,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Création automatique de posts réseaux sociaux",
           benefit:
-            "Un mois de contenu (LinkedIn, Instagram, Facebook) généré en 1 heure. Vous publiez 3x par semaine sans y penser.",
+            "Un mois de contenu (LinkedIn, Instagram, Facebook) généré à l'avance. Vous publiez régulièrement sans y penser.",
           audience: "Tous secteurs",
         },
         {
@@ -330,13 +330,13 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Génération d'articles SEO",
           benefit:
-            "Votre site remonte sur Google sur vos mots-clés métier, sans payer 1 500 €/mois à une agence." /* price-exempt: coût agence SEO concurrente, pas un tarif Axion-IA */,
+            "Votre site remonte sur Google sur vos mots-clés métier, sans payer 1 500 €/mois à une agence." /* price-exempt: coût agence SEO concurrente, pas un tarif Axion-IA.com */,
           audience: "PME → grands groupes",
         },
         {
           title: "Création de visuels produits",
           benefit:
-            "Photos détourées, fonds blancs, bannières, fiches produits — générées en 30 secondes par visuel.",
+            "Photos détourées, fonds blancs, bannières, fiches produits — générées automatiquement.",
           audience: "E-commerce, artisan, commerce",
         },
         {
@@ -360,18 +360,18 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Un besoin marketing spécifique ?",
       customDescription:
         "Stratégie de contenu sur un secteur précis, automatisation d'un événement annuel, gestion d'une communauté multi-langue — toute idée se chiffre. Décrivez le besoin, on revient sous 48h.",
-      metaTitle: "Automatisations IA marketing & communication · Axion-IA",
+      metaTitle: "Automatisations IA marketing & communication · Axion-IA.com",
       metaDescription:
         "7 automatisations IA marketing : posts réseaux sociaux, newsletter, articles SEO, visuels produits, DM Instagram, ads, personnalisation site. Forfait fixe.",
     },
     en: {
       eyebrow: "Marketing & Communications",
       cardTitle: "Marketing & comms",
-      cardTagline: "Publish, write, create — 10x faster, no agency needed.",
+      cardTagline: "Publish, write, create, no agency needed.",
       pageTitle: "Marketing",
       pageTitleEm: "automations",
       pageDescription:
-        "Your posts go out by themselves. Your site climbs on Google. Your visuals get created in 30 seconds. No designer, no copywriter.",
+        "Your posts go out by themselves. Your site climbs on Google. No designer, no copywriter.",
       intro:
         "Marketing is where AI shows results within 7 days: more online presence, more visibility, fewer agency costs. Fixed fee, you own everything we install.",
       itemsTitle: "What we install",
@@ -379,7 +379,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Automatic social media post creation",
           benefit:
-            "A month of content (LinkedIn, Instagram, Facebook) generated in 1 hour. You post 3x a week without thinking about it.",
+            "A month of content (LinkedIn, Instagram, Facebook) generated in advance. You post regularly without thinking about it.",
           audience: "All sectors",
         },
         {
@@ -391,13 +391,13 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "SEO article generation",
           benefit:
-            "Your site climbs on Google on your industry keywords, without paying €1,500/month to an agency." /* price-exempt: competitor SEO agency cost, not an Axion-IA price */,
+            "Your site climbs on Google on your industry keywords, without paying €1,500/month to an agency." /* price-exempt: competitor SEO agency cost, not an Axion-IA.com price */,
           audience: "Small business → mid-market",
         },
         {
           title: "Product visual creation",
           benefit:
-            "Cropped photos, white backgrounds, banners, product sheets — generated in 30 seconds per visual.",
+            "Cropped photos, white backgrounds, banners, product sheets — generated automatically.",
           audience: "E-commerce, retail, trades",
         },
         {
@@ -420,7 +420,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "A specific marketing need?",
       customDescription:
         "Content strategy in a specific sector, annual event automation, multi-language community management — any idea can be quoted. Describe the need, we come back within 48h.",
-      metaTitle: "AI marketing & communication automations · Axion-IA",
+      metaTitle: "AI marketing & communication automations · Axion-IA.com",
       metaDescription:
         "7 AI marketing automations: social posts, newsletter, SEO articles, product visuals, Instagram DMs, ads, site personalization. Fixed fee.",
     },
@@ -436,7 +436,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Automatisations",
       pageTitleEm: "back-office",
       pageDescription:
-        "Vos équipes administratives gagnent une demi-journée par jour. Les erreurs de saisie disparaissent. Le classement se fait tout seul.",
+        "Vos équipes administratives passent moins de temps sur les tâches répétitives. Les erreurs de saisie disparaissent. Le classement se fait tout seul.",
       intro:
         "Le back-office est l'usage IA le moins glamour mais le plus rentable : c'est là que vos équipes perdent le plus de temps sur des tâches répétitives. On automatise au forfait, sans abonnement.",
       itemsTitle: "Ce que l'on installe",
@@ -486,7 +486,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Un autre processus à automatiser ?",
       customDescription:
         "Toute tâche administrative répétitive est automatisable : déclarations sociales, notes de frais, relances clients, états de stock. Décrivez le processus actuel et le volume mensuel, on revient avec un devis sous 48h.",
-      metaTitle: "Automatisations IA administratif & back-office · Axion-IA",
+      metaTitle: "Automatisations IA : tâches administratives · Axion-IA.com",
       metaDescription:
         "7 automatisations IA back-office : saisie factures, tri mails, contrats, extraction PDF, rapprochement bancaire, comptes-rendus, bons de commande. Forfait fixe.",
     },
@@ -497,7 +497,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Back-office",
       pageTitleEm: "automations",
       pageDescription:
-        "Your admin teams save half a day, every day. Data entry errors disappear. Filing happens by itself.",
+        "Your admin teams spend less time on repetitive tasks. Data entry errors disappear. Filing happens by itself.",
       intro:
         "Back-office is the least glamorous but most profitable AI use: this is where your teams waste the most time on repetitive tasks. Fixed-fee automation, no subscription.",
       itemsTitle: "What we install",
@@ -546,7 +546,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Another process to automate?",
       customDescription:
         "Any repetitive admin task can be automated: payroll filings, expenses, customer reminders, inventory reports. Describe the current process and monthly volume, we come back with a quote within 48h.",
-      metaTitle: "AI back-office & admin automations · Axion-IA",
+      metaTitle: "AI back-office & admin automations · Axion-IA.com",
       metaDescription:
         "7 AI back-office automations: invoice entry, email sorting, contracts, PDF extraction, bank reconciliation, meeting minutes, purchase orders. Fixed fee.",
     },
@@ -562,7 +562,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Automatisations",
       pageTitleEm: "RH",
       pageDescription:
-        "Vous traitez 200 CV en 5 minutes. Vos nouveaux sont opérationnels en 1 semaine. Vos équipes ne posent plus 50 fois la même question.",
+        "Vous triez vos candidatures plus vite. Vos nouveaux arrivants trouvent les réponses sans solliciter vos équipes. Vos équipes ne posent plus 50 fois la même question.",
       intro:
         "L'IA appliquée aux RH fait gagner du temps sur le recrutement, l'onboarding et le quotidien des équipes. Tout au forfait, sans abonnement par utilisateur.",
       itemsTitle: "Ce que l'on installe",
@@ -570,7 +570,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Tri automatique des CV reçus",
           benefit:
-            "200 CV deviennent 10 finalistes en 5 minutes, avec scoring par adéquation au poste et raisons claires.",
+            "Vos CV deviennent une présélection, avec scoring par adéquation au poste et raisons claires.",
           audience: "PME → grand groupe (recrutement actif)",
         },
         {
@@ -587,7 +587,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         },
         {
           title: "Génération automatique de fiches de poste",
-          benefit: "Une fiche pro, conforme et attractive en 2 minutes au lieu de 2 heures.",
+          benefit: "Une fiche pro, conforme et attractive, rédigée pour vous.",
           audience: "RH actifs, cabinets de recrutement",
         },
         {
@@ -612,7 +612,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Un sujet RH spécifique ?",
       customDescription:
         "Politique de mobilité interne, automatisation des entretiens annuels, formation continue à la carte — chaque organisation a ses priorités RH. Décrivez le besoin, on revient sous 48h.",
-      metaTitle: "Automatisations IA ressources humaines · Axion-IA",
+      metaTitle: "Automatisations IA ressources humaines · Axion-IA.com",
       metaDescription:
         "7 automatisations IA RH : tri CV, réponse candidats, chatbot procédures, fiches de poste, onboarding, plannings, signaux démission. Forfait fixe.",
     },
@@ -623,15 +623,14 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "HR",
       pageTitleEm: "automations",
       pageDescription:
-        "200 CVs in 5 minutes. New hires up to speed in 1 week. Teams stop asking the same question 50 times.",
+        "You sort applications faster. New hires find answers without asking your teams. Teams stop asking the same question 50 times.",
       intro:
         "AI applied to HR saves time on hiring, onboarding and daily team operations. All on fixed fees, no per-seat subscription.",
       itemsTitle: "What we install",
       items: [
         {
           title: "Automatic CV screening",
-          benefit:
-            "200 CVs become 10 finalists in 5 minutes, with role-fit scoring and clear reasons.",
+          benefit: "Your CVs become a shortlist, with role-fit scoring and clear reasons.",
           audience: "SMB → enterprise (active recruiting)",
         },
         {
@@ -648,7 +647,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         },
         {
           title: "Automatic job description generation",
-          benefit: "A professional, compliant, attractive job ad in 2 minutes instead of 2 hours.",
+          benefit: "A professional, compliant, attractive job ad, drafted for you.",
           audience: "Active HR, search firms",
         },
         {
@@ -672,7 +671,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "A specific HR topic?",
       customDescription:
         "Internal mobility policy, automated annual reviews, on-demand learning — every organization has its HR priorities. Describe the need, we come back within 48h.",
-      metaTitle: "AI HR automations · Axion-IA",
+      metaTitle: "AI HR automations · Axion-IA.com",
       metaDescription:
         "7 AI HR automations: CV screening, candidate replies, procedure chatbot, job descriptions, onboarding, scheduling, attrition signals. Fixed fee.",
     },
@@ -739,7 +738,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Une analyse spécifique à automatiser ?",
       customDescription:
         "Analyse de cohorte, segmentation marketing, scoring de risque — tout indicateur que vous regardez aujourd'hui à la main peut être automatisé. Décrivez ce que vous suivez en Excel, on revient avec un devis sous 48h.",
-      metaTitle: "Automatisations IA données & pilotage · Axion-IA",
+      metaTitle: "Automatisations IA données & pilotage · Axion-IA.com",
       metaDescription:
         "7 automatisations IA pilotage : tableaux de bord, analyse client, détection churn, retours clients, veille, prévisions, anomalies. Forfait fixe.",
     },
@@ -801,7 +800,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "A specific analysis to automate?",
       customDescription:
         "Cohort analysis, marketing segmentation, risk scoring — any indicator you watch by hand today can be automated. Describe what you track in Excel, we come back with a quote within 48h.",
-      metaTitle: "AI data & analytics automations · Axion-IA",
+      metaTitle: "AI data & analytics automations · Axion-IA.com",
       metaDescription:
         "7 AI analytics automations: dashboards, customer analysis, churn detection, feedback, intel, forecasting, anomalies. Fixed fee.",
     },
@@ -817,7 +816,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Automatisations",
       pageTitleEm: "métier",
       pageDescription:
-        "Le BTP chiffre 3x plus vite. Le restaurateur commande sans y penser. Le SAV diagnostique en 30 secondes.",
+        "Le BTP chiffre plus vite. Le restaurateur commande sans y penser. Le SAV diagnostique plus vite.",
       intro:
         "Selon votre secteur, l'IA peut s'installer au cœur même de votre métier — pas seulement en support. Voici les usages les plus rentables, par profession.",
       itemsTitle: "Ce que l'on installe",
@@ -825,7 +824,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Chiffrage automatique de chantier (BTP, rénovation)",
           benefit:
-            "Vous chiffrez un chantier complet (matériaux, main d'œuvre, marges) en 10 minutes au lieu de 2 heures. À partir d'un brief vocal ou de photos.",
+            "Vous chiffrez un chantier complet (matériaux, main d'œuvre, marges) beaucoup plus vite. À partir d'un brief vocal ou de photos.",
           audience: "Artisan, BTP, rénovation",
         },
         {
@@ -837,24 +836,25 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Assistant juridique et conformité",
           benefit:
-            "Contrats vérifiés en 30 secondes. RGPD, CGV, baux, accords de confidentialité — toutes vos pièces juridiques relues par l'IA avant signature.",
+            "Contrats vérifiés avant signature. RGPD, CGV, baux, accords de confidentialité — toutes vos pièces juridiques relues par l'IA avant signature.",
           audience: "PME, cabinets, professions libérales",
         },
         {
           title: "Aide au diagnostic (médical, technique, SAV)",
           benefit:
-            "Vos techniciens trouvent la panne 3x plus vite. Le médecin gagne 10 min par consultation.",
+            "Vos techniciens trouvent la panne plus vite. Le médecin gagne du temps en consultation.",
           audience: "SAV, santé, industrie, automobile",
         },
         {
           title: "Optimisation des tournées",
-          benefit: "20 % de carburant en moins, 1 RDV de plus par jour, par technicien ou livreur.",
+          benefit:
+            "Moins de carburant dépensé, plus de rendez-vous tenus, par technicien ou livreur.",
           audience: "Logistique, plombiers, électriciens, livraison",
         },
         {
           title: "Génération automatique de rapports clients",
           benefit:
-            "Audit, expertise, état des lieux, diagnostic — un rapport pro et illustré en 15 minutes au lieu d'une demi-journée.",
+            "Audit, expertise, état des lieux, diagnostic — un rapport professionnel et illustré, prêt plus vite.",
           audience: "Conseil, immo, expertise, audit",
         },
         {
@@ -867,7 +867,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Votre métier n'est pas dans la liste ?",
       customDescription:
         "Tout métier a ses tâches répétitives ou ses moments de friction. Décrivez votre journée type ou votre processus opérationnel le plus pénible, on revient avec une proposition chiffrée sous 48h.",
-      metaTitle: "Automatisations IA métier & production · Axion-IA",
+      metaTitle: "Automatisations IA métier & production · Axion-IA.com",
       metaDescription:
         "7 automatisations IA métier : chiffrage chantier, menus restau, juridique, diagnostic, tournées, rapports, inventaire. Forfait fixe.",
     },
@@ -878,7 +878,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       pageTitle: "Operations",
       pageTitleEm: "automations",
       pageDescription:
-        "Construction quotes 3x faster. Restaurants order without thinking. Service teams diagnose in 30 seconds.",
+        "Construction quotes faster. Restaurants order without thinking. Service teams diagnose faster.",
       intro:
         "Depending on your industry, AI can sit at the heart of your craft — not just on the side. Here are the most profitable uses, by profession.",
       itemsTitle: "What we install",
@@ -886,7 +886,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Automatic construction quoting",
           benefit:
-            "You quote a full project (materials, labor, margin) in 10 minutes instead of 2 hours. From a voice brief or photos.",
+            "You quote a full project (materials, labor, margin) much faster. From a voice brief or photos.",
           audience: "Trades, construction, renovation",
         },
         {
@@ -898,24 +898,23 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Legal & compliance assistant",
           benefit:
-            "Contracts checked in 30 seconds. GDPR, T&Cs, leases, confidentiality agreements — every legal doc reviewed by AI before signing.",
+            "Contracts checked before signing. GDPR, T&Cs, leases, confidentiality agreements — every legal doc reviewed by AI before signing.",
           audience: "SMB, professional services",
         },
         {
           title: "Diagnosis support (medical, technical, service)",
-          benefit:
-            "Your technicians find faults 3x faster. The doctor saves 10 min per consultation.",
+          benefit: "Your technicians find faults faster. The doctor saves time in consultations.",
           audience: "Service, healthcare, manufacturing, automotive",
         },
         {
           title: "Route optimization",
-          benefit: "20% less fuel, 1 extra appointment per day per technician or driver.",
+          benefit: "Less fuel spent, more appointments kept, per technician or driver.",
           audience: "Logistics, plumbers, electricians, delivery",
         },
         {
           title: "Automatic customer report generation",
           benefit:
-            "Audit, expertise, inspection, diagnosis — a professional, illustrated report in 15 minutes instead of half a day.",
+            "Audit, expertise, inspection, diagnosis — a professional, illustrated report, ready faster.",
           audience: "Consulting, real estate, audit",
         },
         {
@@ -928,7 +927,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Your industry is not on the list?",
       customDescription:
         "Every craft has its repetitive tasks and friction moments. Describe a typical day or your most painful operational process, we come back with a costed proposal within 48h.",
-      metaTitle: "AI operations & core-business automations · Axion-IA",
+      metaTitle: "AI operations & core-business automations · Axion-IA.com",
       metaDescription:
         "7 AI operations automations: construction quotes, restaurant menus, legal, diagnosis, routes, reports, inventory. Fixed fee.",
     },
@@ -970,7 +969,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Recherche intelligente dans la base documentaire",
           benefit:
-            "Vos équipes trouvent en 5 secondes ce qu'elles cherchaient pendant 30 minutes dans Drive ou SharePoint.",
+            "Vos équipes trouvent vite ce qu'elles cherchaient longtemps dans Drive ou SharePoint.",
           audience: "PME → grand groupe",
         },
         {
@@ -989,7 +988,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "Un sujet de comm' interne particulier ?",
       customDescription:
         "Onboarding multi-sites, change management, animation de communauté interne — tout besoin de fluidification se chiffre. Décrivez le besoin, on revient sous 48h.",
-      metaTitle: "Automatisations IA communication interne · Axion-IA",
+      metaTitle: "Automatisations IA communication interne · Axion-IA.com",
       metaDescription:
         "6 automatisations IA communication interne : chatbot RH/IT, résumé réunions, traduction, recherche docs, procédures qualité, newsletter interne. Forfait fixe.",
     },
@@ -1026,7 +1025,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
         {
           title: "Smart search across your document library",
           benefit:
-            "Your teams find in 5 seconds what they used to look for 30 minutes in Drive or SharePoint.",
+            "Your teams quickly find what they used to spend ages looking for in Drive or SharePoint.",
           audience: "SMB → enterprise",
         },
         {
@@ -1045,7 +1044,7 @@ export const AUTOMATISATIONS: ReadonlyArray<AutomatisationCategory> = [
       customTitle: "A specific internal comms topic?",
       customDescription:
         "Multi-site onboarding, change management, internal community — any smoothing need can be quoted. Describe the need, we come back within 48h.",
-      metaTitle: "AI internal communication automations · Axion-IA",
+      metaTitle: "AI internal communication automations · Axion-IA.com",
       metaDescription:
         "6 AI internal communication automations: HR/IT chatbot, meeting summaries, translation, doc search, quality procedures, internal newsletter. Fixed fee.",
     },

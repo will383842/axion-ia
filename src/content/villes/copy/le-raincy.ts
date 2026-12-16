@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_RAINCY_COPY: VilleCopy = {
   pitchFr:
-    "Le Raincy (93), sous-préfecture de Seine-Saint-Denis, est une commune résidentielle atypique du département avec son allée de tilleuls, son église Notre-Dame (béton armé des frères Perret) et son tissu de professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Le Raincy (93), sous-préfecture de Seine-Saint-Denis, est une commune résidentielle atypique du département avec son allée de tilleuls, son église Notre-Dame (béton armé des frères Perret) et son tissu de professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Le Raincy (93), sous-préfecture de Seine-Saint-Denis, est une commune résidentielle atypique du département avec son allée de tilleuls, son église Notre-Dame (béton armé des frères Perret) et son tissu de professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Le Raincy (93), sous-préfecture de Seine-Saint-Denis, est une commune résidentielle atypique du département avec son allée de tilleuls, son église Notre-Dame (béton armé des frères Perret) et son tissu de professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Raincy (93). Nous accompagnons tous types d'activités : professions libérales, TPE commerçantes, cabinets spécialisés, PME tertiaires, artisans et indépendants de cette sous-préfecture résidentielle de Seine-Saint-Denis. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Raincy (93). Nous accompagnons tous types d'activités : professions libérales, TPE commerçantes, cabinets spécialisés, PME tertiaires, artisans et indépendants de cette sous-préfecture résidentielle de Seine-Saint-Denis. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Raincy (93). Nous accompagnons tous types d'activités : professions libérales, TPE commerçantes, cabinets spécialisés, PME tertiaires, artisans et indépendants de cette sous-préfecture résidentielle de Seine-Saint-Denis. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Raincy (93). Nous accompagnons tous types d'activités : professions libérales, TPE commerçantes, cabinets spécialisés, PME tertiaires, artisans et indépendants de cette sous-préfecture résidentielle de Seine-Saint-Denis. Audit sur place sur mesure.",
   seoHook: "TPE & PME Seine-Saint-Denis",
   ecosystemFr:
     "Le Raincy est la sous-préfecture de Seine-Saint-Denis, commune résidentielle atypique du département avec un cadre verdoyant et une forte proportion de professions libérales. L'église Notre-Dame du Raincy (1923, frères Perret) est classée monument historique. Tissu TPE commerces, professions libérales, cabinets juridiques et médicaux, PME tertiaires. Proximité de Villemomble, Gagny et du pôle commercial de Rosny-sous-Bois.",
@@ -48,8 +48,8 @@ export const LE_RAINCY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Raincy et dans l'est de la Seine-Saint-Denis ?",
-      a: "Oui, Axion-IA intervient au Raincy et dans tout l'est du 93 (Villemomble, Gagny, Montfermeil, Livry-Gargan, Rosny-sous-Bois, Clichy-sous-Bois). Accès rapide par RER E depuis Paris Gare de l'Est (25 min).",
+      q: "Axion-IA.com intervient-il au Raincy et dans l'est de la Seine-Saint-Denis ?",
+      a: "Oui, Axion-IA.com intervient au Raincy et dans tout l'est du 93 (Villemomble, Gagny, Montfermeil, Livry-Gargan, Rosny-sous-Bois, Clichy-sous-Bois).",
     },
     {
       q: "Quel est le tarif d'un audit IA au Raincy ?",
@@ -64,8 +64,8 @@ export const LE_RAINCY_COPY: VilleCopy = {
       a: "Pour les commerçants et artisans du Raincy : agents conversationnels vitrine en ligne, automatisation gestion stocks et commandes fournisseurs, outils planning et réservation, classification comptable automatisée. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
-      q: "Comment se passe le déplacement pour une mission au Raincy ?",
-      a: "Nos consultants se déplacent dans vos locaux au Raincy, accessibles en 25 min depuis Paris (RER E Gare de l'Est). Intervention sur vos cas métier réels, équipes autonomes en fin de journée.",
+      q: "Comment se déroule une intervention au Raincy ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur vos cas métier réels, équipes autonomes en fin de journée.",
     },
   ],
 };

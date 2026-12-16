@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_VALLIER_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Vallier (71), commune du bassin minier Le Creusot-Montceau en Saône-et-Loire. Héritage industriel et minier reconverti, proximité Montceau-les-Mines. Tissu TPE artisanat BTP, PME industrielles reconversion, commerce, services, logistique. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saint-Vallier (71), commune du bassin minier Le Creusot-Montceau en Saône-et-Loire. Héritage industriel et minier reconverti, proximité Montceau-les-Mines. Tissu TPE artisanat BTP, PME industrielles reconversion, commerce, services, logistique. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Saint-Vallier (71), commune du bassin minier Le Creusot-Montceau en Saône-et-Loire. Héritage industriel et minier reconverti, proximité Montceau-les-Mines. Tissu TPE artisanat BTP, PME industrielles reconversion, commerce, services, logistique. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Saint-Vallier (71), commune du bassin minier Le Creusot-Montceau en Saône-et-Loire. Héritage industriel et minier reconverti, proximité Montceau-les-Mines. Tissu TPE artisanat BTP, PME industrielles reconversion, commerce, services, logistique. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vallier (71). Nous accompagnons TPE et PME : artisans BTP, PME industrielles bassin Le Creusot-Montceau, commerçants, prestataires logistique, entreprises en reconversion industrielle. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vallier (71). Nous accompagnons TPE et PME : artisans BTP, PME industrielles bassin Le Creusot-Montceau, commerçants, prestataires logistique, entreprises en reconversion industrielle. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vallier (71). Nous accompagnons TPE et PME : artisans BTP, PME industrielles bassin Le Creusot-Montceau, commerçants, prestataires logistique, entreprises en reconversion industrielle. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vallier (71). Nous accompagnons TPE et PME : artisans BTP, PME industrielles bassin Le Creusot-Montceau, commerçants, prestataires logistique, entreprises en reconversion industrielle. Audit sur place sur mesure.",
   ecosystemFr:
     "Saint-Vallier est une commune du bassin minier Le Creusot-Montceau, marquée par un héritage industriel en reconversion. Proximité directe avec Montceau-les-Mines. Tissu TPE artisanat BTP, PME industrielles diversifiées, commerce, logistique, services aux entreprises.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINT_VALLIER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Vallier et dans le bassin Montceau ?",
-      a: "Oui, Axion-IA intervient à Saint-Vallier et tout le bassin Le Creusot-Montceau (Montceau-les-Mines à 5 min, Le Creusot-TGV à 20 min, Chalon-sur-Saône à 40 min).",
+      q: "Axion-IA.com intervient-il à Saint-Vallier et dans le bassin Montceau ?",
+      a: "Oui. Nous intervenons à Saint-Vallier et dans tout le bassin Le Creusot-Montceau : Montceau-les-Mines, Le Creusot et Chalon-sur-Saône.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles en reconversion ?",
@@ -65,7 +65,7 @@ export const SAINT_VALLIER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Vallier ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Saint-Vallier est à 20 min de la gare du Creusot-TGV et 40 min de Chalon-sur-Saône.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Vallier, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GIGEAN_COPY: VilleCopy = {
   pitchFr:
-    "Gigean (34), 6 639 habitants, commune de l'Hérault rattachée à Sète Agglopôle Méditerranée, à 14 km de Sète et 18 km de Montpellier. Entre l'étang de Thau à l'ouest et le massif de la Gardiole au sud, environnée de vignobles. Abbaye Saint-Félix-de-Montceau (Xᵉ siècle), église Saint-Géniès (XIIIᵉ), trois zones ZNIEFF. Tissu TPE commerce (32 % des entreprises locales), PME services, artisans BTP, viticulture, professions libérales. Axion-IA y accompagne TPE et PME du bassin de Thau avec des solutions IA codées sur mesure.",
+    "Gigean (34), 6 639 habitants, commune de l'Hérault rattachée à Sète Agglopôle Méditerranée, à 14 km de Sète et 18 km de Montpellier. Entre l'étang de Thau à l'ouest et le massif de la Gardiole au sud, environnée de vignobles. Abbaye Saint-Félix-de-Montceau (Xᵉ siècle), église Saint-Géniès (XIIIᵉ), trois zones ZNIEFF. Tissu TPE commerce (32 % des entreprises locales), PME services, artisans BTP, viticulture, professions libérales. Axion-IA.com y accompagne TPE et PME du bassin de Thau avec des solutions IA codées sur mesure.",
   pitchEn:
-    "Gigean (34), 6 639 habitants, commune de l'Hérault rattachée à Sète Agglopôle Méditerranée, à 14 km de Sète et 18 km de Montpellier. Entre l'étang de Thau à l'ouest et le massif de la Gardiole au sud, environnée de vignobles. Abbaye Saint-Félix-de-Montceau (Xᵉ siècle), église Saint-Géniès (XIIIᵉ), trois zones ZNIEFF. Tissu TPE commerce (32 % des entreprises locales), PME services, artisans BTP, viticulture, professions libérales. Axion-IA y accompagne TPE et PME du bassin de Thau avec des solutions IA codées sur mesure.",
+    "Gigean (34), 6 639 habitants, commune de l'Hérault rattachée à Sète Agglopôle Méditerranée, à 14 km de Sète et 18 km de Montpellier. Entre l'étang de Thau à l'ouest et le massif de la Gardiole au sud, environnée de vignobles. Abbaye Saint-Félix-de-Montceau (Xᵉ siècle), église Saint-Géniès (XIIIᵉ), trois zones ZNIEFF. Tissu TPE commerce (32 % des entreprises locales), PME services, artisans BTP, viticulture, professions libérales. Axion-IA.com y accompagne TPE et PME du bassin de Thau avec des solutions IA codées sur mesure.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Gigean (34) pour accompagner TPE commerçants (32 % du tissu local), PME de services, artisans BTP, exploitants viticoles et professions libérales du bassin de Thau-Sète. Présence sur Sète, Balaruc-les-Bains, Poussan, Frontignan et Montpellier à proximité. Employeurs locaux notables : Maison Tino (plats préparés), Auriac (grossiste surgelé). Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Gigean (34) pour accompagner TPE commerçants (32 % du tissu local), PME de services, artisans BTP, exploitants viticoles et professions libérales du bassin de Thau-Sète. Présence sur Sète, Balaruc-les-Bains, Poussan, Frontignan et Montpellier à proximité. Employeurs locaux notables : Maison Tino (plats préparés), Auriac (grossiste surgelé). Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Gigean (34) pour accompagner TPE commerçants (32 % du tissu local), PME de services, artisans BTP, exploitants viticoles et professions libérales du bassin de Thau-Sète. Présence sur Sète, Balaruc-les-Bains, Poussan, Frontignan et Montpellier à proximité. Employeurs locaux notables : Maison Tino (plats préparés), Auriac (grossiste surgelé). Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Gigean (34) pour accompagner TPE commerçants (32 % du tissu local), PME de services, artisans BTP, exploitants viticoles et professions libérales du bassin de Thau-Sète. Présence sur Sète, Balaruc-les-Bains, Poussan, Frontignan et Montpellier à proximité. Employeurs locaux notables : Maison Tino (plats préparés), Auriac (grossiste surgelé). Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Code IA sur mesure, pas de no-code.",
   ecosystemFr:
     "Gigean est une commune de 6 639 habitants de l'Hérault (Sète Agglopôle Méditerranée), entre garrigue du massif de la Gardiole (abbaye Saint-Félix-de-Montceau, Xᵉ siècle, site classé) et étang de Thau, dans l'aire urbaine de Sète et la zone d'influence de Montpellier. Accès direct A9, vignobles environnants, trois zones ZNIEFF. Commerce dominant (32,2 % des entreprises, au-dessus de la moyenne départementale 28 %). Employeurs majeurs : Maison Tino (plats préparés), Auriac (grossiste surgelé). Tissu TPE commerce, PME services, artisans BTP, viticulture, professions libérales. Croissance résidentielle marquée depuis 1962.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GIGEAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gigean ?",
-      a: "Oui, Axion-IA intervient à Gigean et dans tout le bassin de Thau-Sète Agglopôle Méditerranée. Nous nous déplaçons aussi à Sète (14 km), Balaruc-les-Bains, Poussan (limitrophe), Frontignan et Montpellier (25 min par A9).",
+      q: "Axion-IA.com intervient-il à Gigean ?",
+      a: "Oui, Axion-IA.com intervient à Gigean et dans tout le bassin de Thau-Sète Agglopôle Méditerranée. Nous intervenons aussi à Sète, Balaruc-les-Bains, Poussan, Frontignan et Montpellier.",
     },
     {
       q: "Proposez-vous des audits IA pour les PME de services et TPE commerce ?",
@@ -65,10 +65,10 @@ export const GIGEAN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'entrée pour une mission IA à Gigean ?",
-      a: "L'Audit sur place 4 h démarre à {{price:audit-flash|flat}}. Formation collective sur site à {{price:intervention-4h|flat}}. Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics identiques partout en France, pas de devis opaque.",
+      a: "L'Audit sur place 4 h démarre à {{price:audit-flash|flat}}. Formation collective sur site à {{price:intervention-4h|flat}}. Implémentation et coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics, pas de devis opaque.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD à Gigean ?",
+      q: "Axion-IA.com respecte-t-il le RGPD à Gigean ?",
       a: "Oui. Toutes nos interventions à Gigean sont conformes RGPD : hébergement EU, registre des traitements, DPA contractuel, code IA propriétaire client (pas de SaaS qui exfiltre vos données vers des tiers).",
     },
   ],

@@ -34,13 +34,13 @@ export function EmbedCodeButton({ imageUrl, pageUrl, alt, label }: EmbedCodeButt
   const [copied, setCopied] = useState(false);
 
   // Snippet HTML auto-attribué CC BY 4.0 — copie minimaliste, pas de iframe.
-  // L'attribution Axion-IA est inline (cf. license CC BY 4.0).
+  // L'attribution Axion-IA.com est inline (cf. license CC BY 4.0).
   const embedHtml = [
     `<a href="${pageUrl}" rel="noopener">`,
     `<img src="${imageUrl}" alt="${escapeHtmlAttr(alt)}" loading="lazy" />`,
     `</a>`,
     `<br>`,
-    `<small>Image: <a href="${pageUrl}">Axion-IA</a> — CC BY 4.0</small>`,
+    `<small>Image: <a href="${pageUrl}">Axion-IA.com</a> — CC BY 4.0</small>`,
   ].join("");
 
   return (

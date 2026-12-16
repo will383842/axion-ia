@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_DENIS_LES_BOURG_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Denis-lès-Bourg (01, Ain), commune en banlieue ouest immédiate de Bourg-en-Bresse, partage l'économie bressoise : volaille de Bresse AOP, agriculture, plasturgie et services. Son tissu mêle TPE artisans et agricoles, PME tertiaires et sous-traitantes, commerces de proximité. Axion-IA accompagne en priorité ces TPE puis les PME de l'agglomération burgienne, l'ETI restant marginale.",
+    "Saint-Denis-lès-Bourg (01, Ain), commune en banlieue ouest immédiate de Bourg-en-Bresse, partage l'économie bressoise : volaille de Bresse AOP, agriculture, plasturgie et services. Son tissu mêle TPE artisans et agricoles, PME tertiaires et sous-traitantes, commerces de proximité. Axion-IA.com accompagne en priorité ces TPE puis les PME de l'agglomération burgienne, l'ETI restant marginale.",
   pitchEn:
-    "Saint-Denis-lès-Bourg (01, Ain), commune en banlieue ouest immédiate de Bourg-en-Bresse, partage l'économie bressoise : volaille de Bresse AOP, agriculture, plasturgie et services. Son tissu mêle TPE artisans et agricoles, PME tertiaires et sous-traitantes, commerces de proximité. Axion-IA accompagne en priorité ces TPE puis les PME de l'agglomération burgienne, l'ETI restant marginale.",
+    "Saint-Denis-lès-Bourg (01, Ain), commune en banlieue ouest immédiate de Bourg-en-Bresse, partage l'économie bressoise : volaille de Bresse AOP, agriculture, plasturgie et services. Son tissu mêle TPE artisans et agricoles, PME tertiaires et sous-traitantes, commerces de proximité. Axion-IA.com accompagne en priorité ces TPE puis les PME de l'agglomération burgienne, l'ETI restant marginale.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Denis-lès-Bourg (01) et dans l'agglomération de Bourg-en-Bresse. Nous accompagnons en priorité les TPE — éleveurs et exploitants bressois, artisans, commerces — puis les PME tertiaires et sous-traitantes (agroalimentaire, plasturgie), l'ETI restant marginale. Nous définissons un cas d'usage IA concret — traçabilité AOP, planning, gestion documentaire, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Denis-lès-Bourg (01) et dans l'agglomération de Bourg-en-Bresse. Nous accompagnons en priorité les TPE — éleveurs et exploitants bressois, artisans, commerces — puis les PME tertiaires et sous-traitantes (agroalimentaire, plasturgie), l'ETI restant marginale. Nous définissons un cas d'usage IA concret — traçabilité AOP, planning, gestion documentaire, relation client — avant tout déploiement, sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Denis-lès-Bourg (01) et dans l'agglomération de Bourg-en-Bresse. Nous accompagnons en priorité les TPE — éleveurs et exploitants bressois, artisans, commerces — puis les PME tertiaires et sous-traitantes (agroalimentaire, plasturgie), l'ETI restant marginale. Nous définissons un cas d'usage IA concret — traçabilité AOP, planning, gestion documentaire, relation client — avant tout déploiement, sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Denis-lès-Bourg (01) et dans l'agglomération de Bourg-en-Bresse. Nous accompagnons en priorité les TPE — éleveurs et exploitants bressois, artisans, commerces — puis les PME tertiaires et sous-traitantes (agroalimentaire, plasturgie), l'ETI restant marginale. Nous définissons un cas d'usage IA concret — traçabilité AOP, planning, gestion documentaire, relation client — avant tout déploiement, sur site ou en visio.",
   seoHook: "agglo burgienne & agriculture",
   ecosystemFr:
     "Saint-Denis-lès-Bourg est une commune périurbaine accolée à Bourg-en-Bresse, intégrée à l'agglomération et à l'économie de la Bresse. On y trouve des exploitations agricoles et d'élevage (filière volaille AOP), des TPE artisans et BTP, des PME tertiaires et sous-traitantes de l'agroalimentaire et de la plasturgie, ainsi que des commerces de proximité desservant le bassin burgien.",
@@ -52,8 +52,8 @@ export const SAINT_DENIS_LES_BOURG_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Denis-lès-Bourg ?",
-      a: "Oui, Axion-IA intervient à Saint-Denis-lès-Bourg et dans toute l'agglomération burgienne (Bourg-en-Bresse à 5 min, Viriat, Péronnas). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Denis-lès-Bourg ?",
+      a: "Oui. Nous intervenons à Saint-Denis-lès-Bourg et dans toute l'agglomération burgienne (Bourg-en-Bresse, Viriat, Péronnas), sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les éleveurs et exploitants bressois ?",
@@ -72,7 +72,7 @@ export const SAINT_DENIS_LES_BOURG_COPY: VilleCopy = {
       a: "Nous intervenons partout en France, sur place ou à distance. L'intervention dure au moins une journée, sous forme d'atelier pratique dans vos locaux, pour rendre vos équipes autonomes.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD lors de ses interventions ?",
+      q: "Axion-IA.com respecte-t-il le RGPD lors de ses interventions ?",
       a: "Oui, toutes nos interventions à Saint-Denis-lès-Bourg sont conformes au RGPD : minimisation des données, hébergement maîtrisé et absence de dépendance bloquante aux outils déployés.",
     },
   ],

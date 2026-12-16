@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VERNOUILLET_COPY: VilleCopy = {
   pitchFr:
-    "Vernouillet (28), commune d'Eure-et-Loir dans l'agglomération de Dreux, est une ville résidentielle dynamique adossée au bassin économique drouais. Tissu TPE/PME tertiaires, commerces de proximité, PME industrielles zone Dreux, services aux entreprises. Axion-IA accompagne tout le tissu professionnel local.",
+    "Vernouillet (28), commune d'Eure-et-Loir dans l'agglomération de Dreux, est une ville résidentielle dynamique adossée au bassin économique drouais. Tissu TPE/PME tertiaires, commerces de proximité, PME industrielles zone Dreux, services aux entreprises. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Vernouillet (28), commune d'Eure-et-Loir dans l'agglomération de Dreux, est une ville résidentielle dynamique adossée au bassin économique drouais. Tissu TPE/PME tertiaires, commerces de proximité, PME industrielles zone Dreux, services aux entreprises. Axion-IA accompagne tout le tissu professionnel local.",
+    "Vernouillet (28), commune d'Eure-et-Loir dans l'agglomération de Dreux, est une ville résidentielle dynamique adossée au bassin économique drouais. Tissu TPE/PME tertiaires, commerces de proximité, PME industrielles zone Dreux, services aux entreprises. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernouillet (28). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Dreux, commerçants de proximité, PME industrielles bassin drouais, services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernouillet (28). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Dreux, commerçants de proximité, PME industrielles bassin drouais, services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernouillet (28). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Dreux, commerçants de proximité, PME industrielles bassin drouais, services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vernouillet (28). Nous accompagnons tous types d'activités : TPE/PME tertiaires agglomération Dreux, commerçants de proximité, PME industrielles bassin drouais, services aux entreprises.",
   seoHook: "tertiaires & industrielles bassin",
   ecosystemFr:
     "Vernouillet est une commune résidentielle de l'agglomération Dreux (Eure-et-Loir). Tissu TPE/PME tertiaires, commerces de proximité, PME industrielles zone d'activités drouaise, services aux entreprises, artisanat BTP.",
@@ -48,8 +48,8 @@ export const VERNOUILLET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vernouillet et agglomération Dreux ?",
-      a: "Oui, Axion-IA intervient à Vernouillet et toute l'agglomération de Dreux (Dreux à 5 min, Cherisy, Luray). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vernouillet et agglomération Dreux ?",
+      a: "Oui, Axion-IA.com intervient à Vernouillet et dans toute l'agglomération de Dreux (Dreux, Cherisy, Luray). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE/PME tertiaires de Vernouillet ?",
@@ -65,7 +65,7 @@ export const VERNOUILLET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vernouillet ?",
-      a: "Chartres (35 min) ou Paris Montparnasse (1h15 TER via Dreux).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vernouillet, comme partout en France, ou à distance.",
     },
   ],
 };

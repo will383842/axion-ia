@@ -23,6 +23,7 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
+import { traduireErreurAction, type ResultatAction } from "./_roles";
 
 // ─── Schemas ──────────────────────────────────────────────────────────────
 
@@ -246,7 +247,7 @@ export async function updateRssSourceInDb(
   }
 }
 
-export async function removeRssSourceFromDb(id: string): Promise<void> {
+export async function removeRssSourceFromDb(id: string): Promise<ResultatAction> {
   const session = await requireAdminWriteRateLimited(`removeRssSourceFromDb:${id}`, { limit: 30 });
 
   try {
@@ -254,12 +255,13 @@ export async function removeRssSourceFromDb(id: string): Promise<void> {
     if (!existing) throw new Error("source_not_found");
     await prisma.rssSource.delete({ where: { id } });
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/rss`);
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, {
       tags: { area: "content-gen", action: "removeRssSourceFromDb" },
       extra: { adminUserId: session.userId, id },
     });
-    throw e;
+    return { ok: false, message: traduireErreurAction(e) };
   }
 }
 

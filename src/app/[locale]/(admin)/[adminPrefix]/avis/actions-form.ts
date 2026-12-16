@@ -11,6 +11,7 @@ import {
   publishReviewAction,
   hideReviewAction,
   rejectReviewAction,
+  archiveReviewAction,
   replyReviewAction,
   toggleVerifiedReviewAction,
   toggleFeaturedReviewAction,
@@ -18,6 +19,7 @@ import {
   uploadReviewPhotoAction,
   removeReviewPhotoAction,
 } from "@/features/admin-reviews/actions";
+import { messageErreurDroits } from "@/features/admin-reviews/message-erreur";
 
 const EMPTY = { ok: false as const, error: "" };
 
@@ -38,7 +40,15 @@ const EMPTY = { ok: false as const, error: "" };
  * renverrait la moitié des échecs sur le mauvais écran.
  */
 async function executer(travail: () => Promise<{ ok: boolean; error?: string }>): Promise<void> {
-  const resultat = await travail();
+  let resultat: { ok: boolean; error?: string };
+  try {
+    resultat = await travail();
+  } catch (err) {
+    // Droits insuffisants : message à l'écran, pas la page d'erreur de la console (L13).
+    const droits = messageErreurDroits(err);
+    if (droits === null) throw err;
+    resultat = { ok: false, error: droits };
+  }
   if (resultat.ok) return;
 
   const referer = (await headers()).get("referer");
@@ -61,6 +71,9 @@ export async function hideForm(fd: FormData): Promise<void> {
 }
 export async function rejectForm(fd: FormData): Promise<void> {
   await executer(() => rejectReviewAction(EMPTY, fd));
+}
+export async function archiveForm(fd: FormData): Promise<void> {
+  await executer(() => archiveReviewAction(EMPTY, fd));
 }
 export async function replyForm(fd: FormData): Promise<void> {
   await executer(() => replyReviewAction(EMPTY, fd));

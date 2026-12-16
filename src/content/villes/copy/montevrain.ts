@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTEVRAIN_COPY: VilleCopy = {
   pitchFr:
-    "Montévrain (77), commune de Seine-et-Marne au coeur de Marne-la-Vallée, bénéficie de la dynamique économique liée à la proximité de Disneyland Paris et du pôle Val d'Europe. Tissu de TPE/PME hôtellerie-restauration, commerce, services aux entreprises, tourisme et professions libérales. Axion-IA couvre les activités professionnelles du bassin.",
+    "Montévrain (77), commune de Seine-et-Marne au coeur de Marne-la-Vallée, bénéficie de la dynamique économique liée à la proximité de Disneyland Paris et du pôle Val d'Europe. Tissu de TPE/PME hôtellerie-restauration, commerce, services aux entreprises, tourisme et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Montévrain (77), commune de Seine-et-Marne au coeur de Marne-la-Vallée, bénéficie de la dynamique économique liée à la proximité de Disneyland Paris et du pôle Val d'Europe. Tissu de TPE/PME hôtellerie-restauration, commerce, services aux entreprises, tourisme et professions libérales. Axion-IA couvre les activités professionnelles du bassin.",
+    "Montévrain (77), commune de Seine-et-Marne au coeur de Marne-la-Vallée, bénéficie de la dynamique économique liée à la proximité de Disneyland Paris et du pôle Val d'Europe. Tissu de TPE/PME hôtellerie-restauration, commerce, services aux entreprises, tourisme et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montévrain (77). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants, prestataires tourisme, services aux entreprises, professions libérales et indépendants du pôle Val d'Europe / Marne-la-Vallée. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montévrain (77). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants, prestataires tourisme, services aux entreprises, professions libérales et indépendants du pôle Val d'Europe / Marne-la-Vallée. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montévrain (77). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants, prestataires tourisme, services aux entreprises, professions libérales et indépendants du pôle Val d'Europe / Marne-la-Vallée. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montévrain (77). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants, prestataires tourisme, services aux entreprises, professions libérales et indépendants du pôle Val d'Europe / Marne-la-Vallée. Audit sur place sur mesure.",
   seoHook: "hôtellerie restauration & commerce détail",
   ecosystemFr:
     "Montévrain est intégrée au pôle Val d'Europe dans Marne-la-Vallée, à proximité immédiate de Disneyland Paris. Tissu économique porté par l'hôtellerie-restauration, le commerce, les services tourisme, les prestataires BtoB et les professions libérales. Zone d'activités en développement, attractivité renforcée par le parc et le centre commercial Val d'Europe.",
@@ -48,8 +48,8 @@ export const MONTEVRAIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montévrain et dans le pôle Val d'Europe ?",
-      a: "Oui, Axion-IA intervient à Montévrain et dans tout le pôle Val d'Europe / Marne-la-Vallée (Chessy, Serris, Bailly-Romainvilliers, Bussy-Saint-Georges). Gare TGV Marne-la-Vallée-Chessy à 5 min.",
+      q: "Axion-IA.com intervient-il à Montévrain et dans le pôle Val d'Europe ?",
+      a: "Oui, Axion-IA.com intervient à Montévrain et dans tout le pôle Val d'Europe / Marne-la-Vallée (Chessy, Serris, Bailly-Romainvilliers, Bussy-Saint-Georges).",
     },
     {
       q: "Quel est le prix d'un audit IA à Montévrain ?",
@@ -64,8 +64,8 @@ export const MONTEVRAIN_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention sur site demi-journée ou journée, coaching 1-to-1, implémentation IA métier. Cas typiques : automatisation devis, CRM intelligent, gestion stocks, facturation assistée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Montévrain ?",
-      a: "Nos consultants interviennent à Montévrain (40 min depuis Paris via RER A, gare TGV Marne-la-Vallée-Chessy à 5 min). Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
+      q: "Comment se déroule une mission Axion-IA.com à Montévrain ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés.",
     },
   ],
 };

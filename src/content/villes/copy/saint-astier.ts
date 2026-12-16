@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ASTIER_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Astier (24), bourg de la vallée de l'Isle en Dordogne, connu pour sa cimenterie historique et son abbatiale romane. Tissu TPE/PME commerce, artisanat, industrie ciment, agroalimentaire et services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Saint-Astier (24), bourg de la vallée de l'Isle en Dordogne, connu pour sa cimenterie historique et son abbatiale romane. Tissu TPE/PME commerce, artisanat, industrie ciment, agroalimentaire et services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Saint-Astier (24), bourg de la vallée de l'Isle en Dordogne, connu pour sa cimenterie historique et son abbatiale romane. Tissu TPE/PME commerce, artisanat, industrie ciment, agroalimentaire et services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Saint-Astier (24), bourg de la vallée de l'Isle en Dordogne, connu pour sa cimenterie historique et son abbatiale romane. Tissu TPE/PME commerce, artisanat, industrie ciment, agroalimentaire et services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Astier (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, de l'industrie, de l'agroalimentaire périgourdin et des services en vallée de l'Isle. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Astier (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, de l'industrie, de l'agroalimentaire périgourdin et des services en vallée de l'Isle. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Astier (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, de l'industrie, de l'agroalimentaire périgourdin et des services en vallée de l'Isle. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Astier (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, de l'industrie, de l'agroalimentaire périgourdin et des services en vallée de l'Isle. Audit sur place sur mesure.",
   ecosystemFr:
     "Saint-Astier est un bourg historique de la vallée de l'Isle, entre Périgueux et Mussidan. Connu pour sa cimenterie (chaux hydraulique naturelle, référence BTP/restauration patrimoine) et son abbatiale romane. Économie : commerce de proximité, artisanat, industrie ciment et matériaux, agroalimentaire (élevage, cultures), BTP et services.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const SAINT_ASTIER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Astier ?",
-      a: "Oui, Axion-IA intervient à Saint-Astier et dans la vallée de l'Isle (Mussidan, Neuvic, Montpon-Ménestérol). Gare SNCF Saint-Astier ligne Bordeaux–Périgueux.",
+      q: "Axion-IA.com intervient-il à Saint-Astier ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Astier et dans la vallée de l'Isle (Mussidan, Neuvic, Montpon-Ménestérol).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Saint-Astier  ?",
@@ -61,7 +61,7 @@ export const SAINT_ASTIER_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Saint-Astier ?",
-      a: "Intervention sous 5 jours ouvrés. Périgueux à 20 min, Bordeaux à 1h30 A89. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Intervention sous 5 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
       q: "Proposez-vous du coaching IA individuel en vallée de l'Isle ?",

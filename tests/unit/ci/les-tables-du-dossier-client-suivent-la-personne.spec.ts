@@ -40,6 +40,10 @@ const MODULE_EXPORT = "src/lib/rgpd-dossier-client.ts";
 const MODULE_EXPORT_RESEAU = "src/lib/rgpd-reseau-apporteur.ts";
 // Page « Recevoir le guide » (lot S2) : son export déchiffre le prénom, comme le réseau d'apporteurs.
 const MODULE_EXPORT_GUIDE_RESEAU = "src/lib/rgpd-guide-reseau.ts";
+// Chantier « Avis » (L12) : l'EXPORT des avis est dans un module à part. Sa neutralisation n'est PAS
+// comptée comme effacement tant qu'aucun parcours (console, rgpd-erase) ne l'appelle : elle est déclarée
+// en exception dans `EXCEPTIONS_EFFACEMENT_DOSSIER`.
+const MODULE_AVIS = "src/lib/rgpd-avis.ts";
 const MODULE_EFFACEMENT = "src/lib/rgpd-erase.ts";
 const ROUTE_EXPORT = "src/app/api/gdpr-export/route.ts";
 
@@ -147,7 +151,11 @@ describe("les tables du dossier client suivent la personne", () => {
   const creations = migrationDeCreation();
   const modeles = lireModeles();
   const sources = {
-    exporte: lire(MODULE_EXPORT) + lire(MODULE_EXPORT_RESEAU) + lire(MODULE_EXPORT_GUIDE_RESEAU),
+    exporte:
+      lire(MODULE_EXPORT) +
+      lire(MODULE_EXPORT_RESEAU) +
+      lire(MODULE_EXPORT_GUIDE_RESEAU) +
+      lire(MODULE_AVIS),
     efface: lire(MODULE_EFFACEMENT),
   };
 

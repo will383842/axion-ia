@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTPON_MENESTEROL_COPY: VilleCopy = {
   pitchFr:
-    "Montpon-Ménestérol (24), bourg de la Double en Dordogne au confluent de l'Isle et de la Crempse, entre Périgueux et Libourne. Tissu TPE/PME commerce, artisanat, agroalimentaire, BTP et services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Montpon-Ménestérol (24), bourg de la Double en Dordogne au confluent de l'Isle et de la Crempse, entre Périgueux et Libourne. Tissu TPE/PME commerce, artisanat, agroalimentaire, BTP et services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Montpon-Ménestérol (24), bourg de la Double en Dordogne au confluent de l'Isle et de la Crempse, entre Périgueux et Libourne. Tissu TPE/PME commerce, artisanat, agroalimentaire, BTP et services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Montpon-Ménestérol (24), bourg de la Double en Dordogne au confluent de l'Isle et de la Crempse, entre Périgueux et Libourne. Tissu TPE/PME commerce, artisanat, agroalimentaire, BTP et services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montpon-Ménestérol (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, de l'agroalimentaire et du BTP de l'ouest périgourdin. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montpon-Ménestérol (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, de l'agroalimentaire et du BTP de l'ouest périgourdin. Audit sur place sur mesure, intervention sur site ou en visio.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montpon-Ménestérol (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, de l'agroalimentaire et du BTP de l'ouest périgourdin. Audit sur place sur mesure, intervention sur site ou en visio.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montpon-Ménestérol (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, de l'agroalimentaire et du BTP de l'ouest périgourdin. Audit sur place sur mesure, intervention sur site ou en visio.",
   ecosystemFr:
     "Montpon-Ménestérol est un bourg-centre de la Double périgourdine, au confluent de l'Isle et de la Crempse. Pôle commercial pour le secteur ouest de la Dordogne, entre Périgueux et Libourne. Économie : commerce, artisanat BTP, agroalimentaire (viticulture, élevage, cultures), petite industrie et services de proximité.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MONTPON_MENESTEROL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Montpon-Ménestérol ?",
-      a: "Oui, Axion-IA intervient à Montpon-Ménestérol et dans l'ouest périgourdin (Mussidan, Ribérac, Saint-Astier). Gare SNCF Montpon ligne Bordeaux–Périgueux.",
+      q: "Axion-IA.com intervient-il à Montpon-Ménestérol ?",
+      a: "Oui, Axion-IA.com intervient à Montpon-Ménestérol et dans l'ouest périgourdin (Mussidan, Ribérac, Saint-Astier).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Montpon-Ménestérol  ?",
@@ -61,7 +61,7 @@ export const MONTPON_MENESTEROL_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Montpon-Ménestérol ?",
-      a: "Intervention sous 5 jours ouvrés. Périgueux à 40 min, Bordeaux à 1h15 A89. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Intervention sous 5 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
       q: "Proposez-vous du coaching IA individuel dans la Double ?",

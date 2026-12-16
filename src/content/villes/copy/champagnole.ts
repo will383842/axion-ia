@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAMPAGNOLE_COPY: VilleCopy = {
   pitchFr:
-    "Champagnole (39), ville industrielle du plateau du Jura entre Lons-le-Saunier et Pontarlier, concentre un tissu de TPE/PME de la plasturgie, de la lunetterie, de la sous-traitance industrielle, du commerce de centre-ville et des services de proximité. Axion-IA couvre les activités professionnelles du bassin.",
+    "Champagnole (39), ville industrielle du plateau du Jura entre Lons-le-Saunier et Pontarlier, concentre un tissu de TPE/PME de la plasturgie, de la lunetterie, de la sous-traitance industrielle, du commerce de centre-ville et des services de proximité. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Champagnole (39), ville industrielle du plateau du Jura entre Lons-le-Saunier et Pontarlier, concentre un tissu de TPE/PME de la plasturgie, de la lunetterie, de la sous-traitance industrielle, du commerce de centre-ville et des services de proximité. Axion-IA couvre les activités professionnelles du bassin.",
+    "Champagnole (39), ville industrielle du plateau du Jura entre Lons-le-Saunier et Pontarlier, concentre un tissu de TPE/PME de la plasturgie, de la lunetterie, de la sous-traitance industrielle, du commerce de centre-ville et des services de proximité. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagnole (39). Nous accompagnons TPE et PME : plasturgistes, lunettiers, sous-traitants industriels, commerçants de centre-ville, artisans du bâtiment et professions libérales du plateau jurassien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagnole (39). Nous accompagnons TPE et PME : plasturgistes, lunettiers, sous-traitants industriels, commerçants de centre-ville, artisans du bâtiment et professions libérales du plateau jurassien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagnole (39). Nous accompagnons TPE et PME : plasturgistes, lunettiers, sous-traitants industriels, commerçants de centre-ville, artisans du bâtiment et professions libérales du plateau jurassien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Champagnole (39). Nous accompagnons TPE et PME : plasturgistes, lunettiers, sous-traitants industriels, commerçants de centre-ville, artisans du bâtiment et professions libérales du plateau jurassien. Audit sur place sur mesure.",
   seoHook: "TPE & PME Jura",
   ecosystemFr:
     "Champagnole est une ville industrielle du plateau du Jura, positionnée entre Lons-le-Saunier (30 min) et Pontarlier (40 min). Tissu économique historiquement ancré dans la plasturgie et la lunetterie jurassienne, complété par la sous-traitance industrielle, le commerce de centre-ville, l'artisanat BTP et le tourisme vert (lacs, cascades du Hérisson).",
@@ -48,8 +48,8 @@ export const CHAMPAGNOLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Champagnole et sur le plateau du Jura ?",
-      a: "Oui, Axion-IA intervient à Champagnole et sur l'ensemble du plateau jurassien (Lons-le-Saunier à 30 min, Pontarlier à 40 min, Besançon à 1 h). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Champagnole et sur le plateau du Jura ?",
+      a: "Oui, Axion-IA.com intervient à Champagnole et sur l'ensemble du plateau jurassien (Lons-le-Saunier, Pontarlier, Besançon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les plasturgistes et lunettiers de Champagnole ?",
@@ -57,7 +57,7 @@ export const CHAMPAGNOLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Champagnole  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du plateau jurassien, il identifie les cas d'usage IA à fort ROI pour votre activité industrielle, commerciale ou libérale. Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du plateau jurassien, il identifie les cas d'usage IA à fort ROI pour votre activité industrielle, commerciale ou libérale. Tarifs publics.",
     },
     {
       q: "Proposez-vous des formations IA pour les PME industrielles ?",

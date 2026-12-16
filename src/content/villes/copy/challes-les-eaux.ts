@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CHALLES_LES_EAUX_COPY: VilleCopy = {
   pitchFr:
-    "Challes-les-Eaux (73), station thermale de l'agglomération de Chambéry en Savoie, réputée pour ses eaux sulfurées. Thermalisme et bien-être, hôtellerie de cure, professions de santé, TPE commerces, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Challes-les-Eaux (73), station thermale de l'agglomération de Chambéry en Savoie, réputée pour ses eaux sulfurées. Thermalisme et bien-être, hôtellerie de cure, professions de santé, TPE commerces, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Challes-les-Eaux (73), station thermale de l'agglomération de Chambéry en Savoie, réputée pour ses eaux sulfurées. Thermalisme et bien-être, hôtellerie de cure, professions de santé, TPE commerces, services. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Challes-les-Eaux (73), station thermale de l'agglomération de Chambéry en Savoie, réputée pour ses eaux sulfurées. Thermalisme et bien-être, hôtellerie de cure, professions de santé, TPE commerces, services. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challes-les-Eaux (73). Nous accompagnons TPE et PME : établissements thermaux et de bien-être, hôteliers de cure, professionnels de santé, commerçants et prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challes-les-Eaux (73). Nous accompagnons TPE et PME : établissements thermaux et de bien-être, hôteliers de cure, professionnels de santé, commerçants et prestataires de services.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challes-les-Eaux (73). Nous accompagnons TPE et PME : établissements thermaux et de bien-être, hôteliers de cure, professionnels de santé, commerçants et prestataires de services.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challes-les-Eaux (73). Nous accompagnons TPE et PME : établissements thermaux et de bien-être, hôteliers de cure, professionnels de santé, commerçants et prestataires de services.",
   seoHook: "thermalisme bien-être & hôtellerie cure",
   ecosystemFr:
-    "Challes-les-Eaux est une station thermale historique de l'agglomération chambérienne, connue pour ses eaux sulfurées naturelles. L'économie locale s'articule autour du thermalisme et du bien-être, de l'hôtellerie de cure, des professions de santé et paramédicales. Tissu TPE commerces de proximité actif, prestataires de services tournés vers le bassin de Chambéry. Proximité immédiate de La Ravoire et accès rapide à l'aéroport Chambéry-Savoie.",
+    "Challes-les-Eaux est une station thermale historique de l'agglomération chambérienne, connue pour ses eaux sulfurées naturelles. L'économie locale s'articule autour du thermalisme et du bien-être, de l'hôtellerie de cure, des professions de santé et paramédicales. Tissu TPE commerces de proximité actif, prestataires de services tournés vers le bassin de Chambéry et la commune voisine de La Ravoire.",
   ecosystemEn:
-    "Challes-les-Eaux est une station thermale historique de l'agglomération chambérienne, connue pour ses eaux sulfurées naturelles. L'économie locale s'articule autour du thermalisme et du bien-être, de l'hôtellerie de cure, des professions de santé et paramédicales. Tissu TPE commerces de proximité actif, prestataires de services tournés vers le bassin de Chambéry. Proximité immédiate de La Ravoire et accès rapide à l'aéroport Chambéry-Savoie.",
+    "Challes-les-Eaux est une station thermale historique de l'agglomération chambérienne, connue pour ses eaux sulfurées naturelles. L'économie locale s'articule autour du thermalisme et du bien-être, de l'hôtellerie de cure, des professions de santé et paramédicales. Tissu TPE commerces de proximité actif, prestataires de services tournés vers le bassin de Chambéry et la commune voisine de La Ravoire.",
   distancesFr:
     "Chambéry centre à 10 min voiture. La Ravoire à 5 min. Aéroport Chambéry-Savoie à 15 min. Lyon à 1h30.",
   distancesEn:
@@ -48,8 +48,8 @@ export const CHALLES_LES_EAUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Challes-les-Eaux et agglomération Chambéry ?",
-      a: "Oui, Axion-IA intervient à Challes-les-Eaux et toute l'agglomération chambérienne (La Ravoire, Barby, Saint-Jeoire-Prieuré, Chambéry). Couverture étendue Grand Chambéry et Savoie.",
+      q: "Axion-IA.com intervient-il à Challes-les-Eaux et agglomération Chambéry ?",
+      a: "Oui, Axion-IA.com intervient à Challes-les-Eaux et toute l'agglomération chambérienne (La Ravoire, Barby, Saint-Jeoire-Prieuré, Chambéry). Couverture étendue Grand Chambéry et Savoie.",
     },
     {
       q: "Accompagnez-vous les établissements thermaux de Challes-les-Eaux ?",
@@ -61,7 +61,7 @@ export const CHALLES_LES_EAUX_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour un hôtel de cure à Challes-les-Eaux ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour une TPE hôtelière à Challes-les-Eaux. Diagnostic complet en une journée : cartographie processus automatisables, ROI chiffré, feuille de route IA priorisée. Déplacement sur site.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour une TPE hôtelière à Challes-les-Eaux. Diagnostic complet en une journée : cartographie processus automatisables, ROI chiffré, feuille de route IA priorisée. Déplacement sur site.",
     },
     {
       q: "Comment se déroule une mission IA à Challes-les-Eaux ?",

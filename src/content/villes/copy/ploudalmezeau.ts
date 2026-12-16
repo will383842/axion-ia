@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLOUDALMEZEAU_COPY: VilleCopy = {
   pitchFr:
-    "Ploudalmézeau (29), bourg-centre du pays d'Iroise dans le nord-ouest Finistère, est historiquement lié à la récolte du goémon et aux activités maritimes. TPE artisans, PME de la filière algues, commerces de proximité, professions libérales, exploitants agricoles et acteurs du tourisme littoral composent son tissu économique. Axion-IA y travaille avec les organisations du territoire du pays d'Iroise.",
+    "Ploudalmézeau (29), bourg-centre du pays d'Iroise dans le nord-ouest Finistère, est historiquement lié à la récolte du goémon et aux activités maritimes. TPE artisans, PME de la filière algues, commerces de proximité, professions libérales, exploitants agricoles et acteurs du tourisme littoral composent son tissu économique. Axion-IA.com y travaille avec les organisations du territoire du pays d'Iroise.",
   pitchEn:
-    "Ploudalmézeau (29), bourg-centre du pays d'Iroise dans le nord-ouest Finistère, est historiquement lié à la récolte du goémon et aux activités maritimes. TPE artisans, PME de la filière algues, commerces de proximité, professions libérales, exploitants agricoles et acteurs du tourisme littoral composent son tissu économique. Axion-IA y travaille avec les organisations du territoire du pays d'Iroise.",
+    "Ploudalmézeau (29), bourg-centre du pays d'Iroise dans le nord-ouest Finistère, est historiquement lié à la récolte du goémon et aux activités maritimes. TPE artisans, PME de la filière algues, commerces de proximité, professions libérales, exploitants agricoles et acteurs du tourisme littoral composent son tissu économique. Axion-IA.com y travaille avec les organisations du territoire du pays d'Iroise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploudalmézeau (29). Nous accompagnons tous types d'activités : TPE artisans et goémoniers du pays d'Iroise, PME de la filière algues, commerçants de bourg, professions libérales, exploitants agricoles et indépendants du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploudalmézeau (29). Nous accompagnons tous types d'activités : TPE artisans et goémoniers du pays d'Iroise, PME de la filière algues, commerçants de bourg, professions libérales, exploitants agricoles et indépendants du secteur.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploudalmézeau (29). Nous accompagnons tous types d'activités : TPE artisans et goémoniers du pays d'Iroise, PME de la filière algues, commerçants de bourg, professions libérales, exploitants agricoles et indépendants du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploudalmézeau (29). Nous accompagnons tous types d'activités : TPE artisans et goémoniers du pays d'Iroise, PME de la filière algues, commerçants de bourg, professions libérales, exploitants agricoles et indépendants du secteur.",
   seoHook: "goémon & pays d'Iroise",
   ecosystemFr:
     "Ploudalmézeau est un bourg-centre du pays d'Iroise, à l'extrême nord-ouest du Finistère. L'économie locale repose sur la filière goémonière (récolte et transformation d'algues), l'agriculture, l'artisanat BTP, le commerce de proximité et le tourisme littoral (plages, sentier côtier GR34, patrimoine maritime). La commune joue un rôle de pôle de services pour les communes rurales et littorales environnantes.",
@@ -48,8 +48,8 @@ export const PLOUDALMEZEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ploudalmézeau et dans le pays d'Iroise ?",
-      a: "Oui, Axion-IA intervient à Ploudalmézeau et dans tout le pays d'Iroise (Portsall, Lampaul-Ploudalmézeau, Saint-Pabu, Landunvez), sur tout le littoral nord-ouest Finistère. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Ploudalmézeau et dans le pays d'Iroise ?",
+      a: "Oui, Axion-IA.com intervient à Ploudalmézeau et dans tout le pays d'Iroise (Portsall, Lampaul-Ploudalmézeau, Saint-Pabu, Landunvez), sur tout le littoral nord-ouest Finistère. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les goémoniers et les PME de la filière algues ?",
@@ -65,7 +65,7 @@ export const PLOUDALMEZEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ploudalmézeau ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare TGV de Brest sur la ligne Paris-Brest.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

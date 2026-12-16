@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NYONS_COPY: VilleCopy = {
   pitchFr:
-    "Nyons (26), capitale de la Drôme provençale, est mondialement réputée pour l'olive noire AOP de Nyons (huile d'olive + olives de table, plus ancienne AOP oléicole de France). Tissu PME oléicoles, viticulture, tourisme provençal, TPE artisans BTP, commerces. Axion-IA répond aux besoins des activités professionnelles présentes drômoises provençales.",
+    "Nyons (26), capitale de la Drôme provençale, est mondialement réputée pour l'olive noire AOP de Nyons (huile d'olive + olives de table, plus ancienne AOP oléicole de France). Tissu PME oléicoles, viticulture, tourisme provençal, TPE artisans BTP, commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes drômoises provençales.",
   pitchEn:
-    "Nyons (26), capitale de la Drôme provençale, est mondialement réputée pour l'olive noire AOP de Nyons (huile d'olive + olives de table, plus ancienne AOP oléicole de France). Tissu PME oléicoles, viticulture, tourisme provençal, TPE artisans BTP, commerces. Axion-IA répond aux besoins des activités professionnelles présentes drômoises provençales.",
+    "Nyons (26), capitale de la Drôme provençale, est mondialement réputée pour l'olive noire AOP de Nyons (huile d'olive + olives de table, plus ancienne AOP oléicole de France). Tissu PME oléicoles, viticulture, tourisme provençal, TPE artisans BTP, commerces. Axion-IA.com répond aux besoins des activités professionnelles présentes drômoises provençales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nyons (26). Nous accompagnons tous types d'activités : oléiculteurs AOP Nyons, viticulteurs, acteurs tourisme provençal, PME agroalimentaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises Drôme provençale.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nyons (26). Nous accompagnons tous types d'activités : oléiculteurs AOP Nyons, viticulteurs, acteurs tourisme provençal, PME agroalimentaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises Drôme provençale.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nyons (26). Nous accompagnons tous types d'activités : oléiculteurs AOP Nyons, viticulteurs, acteurs tourisme provençal, PME agroalimentaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises Drôme provençale.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nyons (26). Nous accompagnons tous types d'activités : oléiculteurs AOP Nyons, viticulteurs, acteurs tourisme provençal, PME agroalimentaires, TPE artisans BTP, commerçants, indépendants et services aux entreprises Drôme provençale.",
   seoHook: "oléiculture nyons & viticulture associée",
   ecosystemFr:
     "Nyons est la capitale de la Drôme provençale, mondialement réputée pour l'olive noire AOP de Nyons (huile d'olive AOP — reconnue première AOP oléicole de France, olives de table AOP). Tissu PME oléicoles et agroalimentaires (moulins, conserveries, distilleries), viticulture associée, tourisme provençal (lavande, marchés), TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const NYONS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nyons et Drôme provençale ?",
-      a: "Oui, Axion-IA intervient à Nyons et toute la Drôme provençale (Vaison-la-Romaine à 25 min, Buis-les-Baronnies, Valréas, Tulette). Nos consultants viennent de Lyon (2h A7) ou Avignon (1h).",
+      q: "Axion-IA.com intervient-il à Nyons et Drôme provençale ?",
+      a: "Oui, Axion-IA.com intervient à Nyons et dans toute la Drôme provençale (Vaison-la-Romaine, Buis-les-Baronnies, Valréas, Tulette).",
     },
     {
       q: "Travaillez-vous avec les oléiculteurs AOP Nyons ?",
@@ -64,8 +64,8 @@ export const NYONS_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Nyons, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, classification photos, agents IA RDV.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ou Avignon ?",
-      a: "Nos consultants viennent de Lyon (2h A7) ou Avignon (1h). Pour les multi-jours, hébergement local possible (gîtes Drôme provençale).",
+      q: "Comment se déroule une mission Axion-IA.com à Nyons ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const PALAISEAU_COPY: VilleCopy = {
   pitchFr:
-    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
+    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA.com y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
   pitchEn:
-    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
+    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA.com y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
   directAnswerFr:
-    "À Palaiseau, Axion-IA intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Williams se déplace depuis Paris via le RER B (Palaiseau, Palaiseau-Villebon, Lozère).",
+    "À Palaiseau, Axion-IA.com intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
   directAnswerEn:
-    "À Palaiseau, Axion-IA intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Williams se déplace depuis Paris via le RER B (Palaiseau, Palaiseau-Villebon, Lozère).",
+    "À Palaiseau, Axion-IA.com intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
   seoHook: "TPE & PME · IA opérationnelle",
   ecosystemFr:
     "Palaiseau est au cœur du cluster Paris-Saclay, l'un des principaux pôles scientifiques européens. La commune héberge l'École polytechnique, Télécom Paris, l'ENSTA Paris, ainsi que des centres de recherche d'Onera, du CEA et de Danone. Elle appartient à la communauté d'agglomération Paris-Saclay (créée en 2016 par fusion de deux intercommunalités) et est desservie par le RER B, le RER C et de nombreuses lignes de bus, avec des extensions prévues via le Grand Paris Express.",
@@ -51,7 +51,7 @@ export const PALAISEAU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Palaiseau, Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA pour un tissu unique en France : les spin-offs deeptech sorties de l'incubateur X-Tech du Drahi – X Novation Center, les jeunes pousses de l'École polytechnique, de Télécom Paris et de l'ENSTA, et les équipes R&D des centres implantés sur le plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). Nous construisons des produits IA-native — chatbots RAG sur corpus scientifique, moteurs de recherche sémantique, portails de valorisation de brevets, interfaces de pilotage de données expérimentales — en code custom, hébergés en Union européenne, sans verrou éditeur ni no-code.",
+        hero: "À Palaiseau, Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA pour un tissu unique en France : les spin-offs deeptech sorties de l'incubateur X-Tech du Drahi – X Novation Center, les jeunes pousses de l'École polytechnique, de Télécom Paris et de l'ENSTA, et les équipes R&D des centres implantés sur le plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). Nous construisons des produits IA-native — chatbots RAG sur corpus scientifique, moteurs de recherche sémantique, portails de valorisation de brevets, interfaces de pilotage de données expérimentales — en code custom, hébergés en Union européenne, sans verrou éditeur ni no-code.",
         whyHere: [
           "Palaiseau concentre un vivier rare de startups deeptech : l'accélérateur X-UP et l'incubateur X-Tech du Drahi – X Novation Center hébergent une trentaine de jeunes pousses qui ont besoin de sites vitrines crédibles et de SaaS solides pour lever et vendre.",
           "Le secteur dominant est la recherche appliquée — photovoltaïque (IPVF), nanotechnologies (C2N, CEA-List Nano-INNOV), instrumentation (Horiba), systèmes embarqués : nous savons transformer un corpus scientifique dense en search sémantique, chatbot documentaire et portail technique exploitables.",
@@ -82,7 +82,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           {
             step: "Mise en production et passation",
             detail:
-              "Déploiement, hébergement Union européenne conforme RGPD, documentation runbook remise. Vos équipes gardent la main complète sur le code, les modèles et les contenus — aucune dépendance Axion-IA, portable vers tout intégrateur.",
+              "Déploiement, hébergement Union européenne conforme RGPD, documentation runbook remise. Vos équipes gardent la main complète sur le code, les modèles et les contenus — aucune dépendance Axion-IA.com, portable vers tout intégrateur.",
           },
         ],
         pricing: [
@@ -137,7 +137,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           "Devis établi à partir de 24 à 48 h selon la complexité, kick-off sur site à Palaiseau. Code custom intégralement transféré, hébergement Union européenne conforme RGPD et AI Act (minimisation, journalisation, droit à l'effacement), aucun verrou éditeur ni dépendance contractuelle. Vos équipes — qu'il s'agisse d'une startup X-Tech, d'une spin-off de l'École polytechnique ou d'un centre R&D du plateau — gardent la maîtrise pleine du code, des modèles et des contenus, et le projet reste portable vers tout intégrateur du cluster Paris-Saclay.",
       },
       en: {
-        hero: "In Palaiseau, Axion-IA builds AI-augmented websites and SaaS platforms for a fabric found nowhere else in France: the deeptech spin-offs from the X-Tech incubator at the Drahi – X Novation Center, the startups out of École polytechnique, Télécom Paris and ENSTA, and the R&D teams of the centres on the plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). We ship AI-native products — RAG chatbots on scientific corpora, semantic search engines, patent valorisation portals, experimental-data dashboards — in custom code, hosted in the European Union, with no vendor lock-in and no no-code.",
+        hero: "In Palaiseau, Axion-IA.com builds AI-augmented websites and SaaS platforms for a fabric found nowhere else in France: the deeptech spin-offs from the X-Tech incubator at the Drahi – X Novation Center, the startups out of École polytechnique, Télécom Paris and ENSTA, and the R&D teams of the centres on the plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). We ship AI-native products — RAG chatbots on scientific corpora, semantic search engines, patent valorisation portals, experimental-data dashboards — in custom code, hosted in the European Union, with no vendor lock-in and no no-code.",
         whyHere: [
           "Palaiseau concentrates a rare pool of deeptech startups: the X-UP accelerator and X-Tech incubator at the Drahi – X Novation Center host about thirty young ventures that need credible showcase sites and solid SaaS to raise funds and sell.",
           "The dominant sector is applied research — photovoltaics (IPVF), nanotechnologies (C2N, CEA-List Nano-INNOV), instrumentation (Horiba), embedded systems: we turn dense scientific corpora into usable semantic search, documentary chatbots and technical portals.",
@@ -168,7 +168,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Deployment, European Union GDPR-compliant hosting, runbook documentation delivered. Your teams keep full control of the code, models and content — no Axion-IA dependency, portable to any integrator.",
+              "Deployment, European Union GDPR-compliant hosting, runbook documentation delivered. Your teams keep full control of the code, models and content — no Axion-IA.com dependency, portable to any integrator.",
           },
         ],
         pricing: [
@@ -231,8 +231,8 @@ export const PALAISEAU_COPY: VilleCopy = {
       a: "L'Audit sur place 4 heures à Palaiseau démarre à {{price:audit-flash|flat}}. Les interventions ciblées sur site commencent à {{price:intervention-4h|flat}}. Tarifs publics complets sur notre page tarifs.",
     },
     {
-      q: "Williams se déplace-t-il sur site à Palaiseau ?",
-      a: "Oui, Williams se déplace depuis Paris via le RER B (gares Palaiseau, Palaiseau-Villebon, Lozère). Pas de frais kilométriques additionnels sur l'Île-de-France.",
+      q: "Intervenez-vous à Palaiseau ?",
+      a: "Oui. Nous intervenons sur place à Palaiseau, comme partout en France, ou à distance.",
     },
     {
       q: "Quels délais pour un audit à Palaiseau ?",
@@ -243,7 +243,7 @@ export const PALAISEAU_COPY: VilleCopy = {
       a: "Nous intervenons aussi dans les communes limitrophes : Igny, Massy, Champlan, Villebon-sur-Yvette, Orsay, Saclay et Vauhallan, ainsi que dans tout le département de l'Essonne.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD à Palaiseau ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD à Palaiseau ?",
       a: "Toutes nos implémentations respectent le RGPD et l'AI Act : minimisation des données, hébergement UE, journalisation, registre des traitements, droit à l'effacement. Fiche conformité fournie par projet.",
     },
     {

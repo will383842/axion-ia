@@ -334,6 +334,11 @@ RUN chmod +x ./docker-entrypoint.sh
 # créer /var/data ; un volume nommé neuf reprend le propriétaire du dossier de l'image.
 RUN mkdir -p /var/data/guides-reseau && chown nextjs:nodejs /var/data/guides-reseau
 
+# Banque d'images : racine de stockage de la production (getStorageBasePath). Un volume
+# nommé commun à l'app et au worker (tous deux uid 1001) reprend ce propriétaire à sa
+# première création ; sans ce chown, l'écriture échouerait en EACCES.
+RUN mkdir -p /var/data/image-bank && chown nextjs:nodejs /var/data/image-bank
+
 USER nextjs
 
 EXPOSE 3000

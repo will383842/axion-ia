@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const EPERNAY_COPY: VilleCopy = {
   pitchFr:
-    "À Épernay, capitale du Champagne, Axion-IA accompagne les TPE et PME de la viticulture, de l'œnotourisme, du négoce et des services. Notre cabinet d'architectes seniors en intelligence artificielle aide les maisons familiales et les vignerons à automatiser leur administratif et à structurer leur relation client, sans jargon technique.",
+    "À Épernay, capitale du Champagne, Axion-IA.com accompagne les TPE et PME de la viticulture, de l'œnotourisme, du négoce et des services. Notre cabinet d'architectes seniors en intelligence artificielle aide les maisons familiales et les vignerons à automatiser leur administratif et à structurer leur relation client, sans jargon technique.",
   pitchEn:
-    "À Épernay, capitale du Champagne, Axion-IA accompagne les TPE et PME de la viticulture, de l'œnotourisme, du négoce et des services. Notre cabinet d'architectes seniors en intelligence artificielle aide les maisons familiales et les vignerons à automatiser leur administratif et à structurer leur relation client, sans jargon technique.",
+    "À Épernay, capitale du Champagne, Axion-IA.com accompagne les TPE et PME de la viticulture, de l'œnotourisme, du négoce et des services. Notre cabinet d'architectes seniors en intelligence artificielle aide les maisons familiales et les vignerons à automatiser leur administratif et à structurer leur relation client, sans jargon technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Épernay pour accompagner les TPE et PME locales. Le long de l'avenue de Champagne, où se concentrent les grandes maisons comme Moët & Chandon, Mercier et De Castellane, mais surtout auprès des nombreux vignerons et négociants indépendants, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Épernay pour accompagner les TPE et PME locales. Le long de l'avenue de Champagne, où se concentrent les grandes maisons comme Moët & Chandon, Mercier et De Castellane, mais surtout auprès des nombreux vignerons et négociants indépendants, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Épernay pour accompagner les TPE et PME locales. Le long de l'avenue de Champagne, où se concentrent les grandes maisons comme Moët & Chandon, Mercier et De Castellane, mais surtout auprès des nombreux vignerons et négociants indépendants, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Épernay pour accompagner les TPE et PME locales. Le long de l'avenue de Champagne, où se concentrent les grandes maisons comme Moët & Chandon, Mercier et De Castellane, mais surtout auprès des nombreux vignerons et négociants indépendants, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   seoHook: "champagne, viticulture & œnotourisme",
   ecosystemFr:
-    "Épernay est le cœur économique du vignoble champenois, organisée autour de l'avenue de Champagne et de ses caves prestigieuses. Au-delà des grandes maisons emblématiques comme Moët & Chandon, Mercier ou De Castellane, le territoire vit surtout d'une multitude de vignerons indépendants, coopératives, négociants et acteurs de l'œnotourisme. À cela s'ajoutent les services, le commerce et l'artisanat qui gravitent autour de la filière. Ce tissu dense de TPE et PME familiales, attaché à la qualité et à la tradition, trouve dans Axion-IA un partenaire pour moderniser sa gestion sans dénaturer son savoir-faire.",
+    "Épernay est le cœur économique du vignoble champenois, organisée autour de l'avenue de Champagne et de ses caves prestigieuses. Au-delà des grandes maisons emblématiques comme Moët & Chandon, Mercier ou De Castellane, le territoire vit surtout d'une multitude de vignerons indépendants, coopératives, négociants et acteurs de l'œnotourisme. À cela s'ajoutent les services, le commerce et l'artisanat qui gravitent autour de la filière. Ce tissu dense de TPE et PME familiales, attaché à la qualité et à la tradition, trouve dans Axion-IA.com un partenaire pour moderniser sa gestion sans dénaturer son savoir-faire.",
   ecosystemEn:
-    "Épernay est le cœur économique du vignoble champenois, organisée autour de l'avenue de Champagne et de ses caves prestigieuses. Au-delà des grandes maisons emblématiques comme Moët & Chandon, Mercier ou De Castellane, le territoire vit surtout d'une multitude de vignerons indépendants, coopératives, négociants et acteurs de l'œnotourisme. À cela s'ajoutent les services, le commerce et l'artisanat qui gravitent autour de la filière. Ce tissu dense de TPE et PME familiales, attaché à la qualité et à la tradition, trouve dans Axion-IA un partenaire pour moderniser sa gestion sans dénaturer son savoir-faire.",
+    "Épernay est le cœur économique du vignoble champenois, organisée autour de l'avenue de Champagne et de ses caves prestigieuses. Au-delà des grandes maisons emblématiques comme Moët & Chandon, Mercier ou De Castellane, le territoire vit surtout d'une multitude de vignerons indépendants, coopératives, négociants et acteurs de l'œnotourisme. À cela s'ajoutent les services, le commerce et l'artisanat qui gravitent autour de la filière. Ce tissu dense de TPE et PME familiales, attaché à la qualité et à la tradition, trouve dans Axion-IA.com un partenaire pour moderniser sa gestion sans dénaturer son savoir-faire.",
   distancesFr:
     "Épernay se trouve à environ 30 km de Reims, accessible en une trentaine de minutes par la route ou le train. Paris est à environ 1h15 en train direct depuis la gare d'Épernay, ce qui place la ville à portée immédiate de la capitale pour les marchés et les visiteurs. L'aéroport Paris-Charles-de-Gaulle est à environ 1h30 de route. Cette accessibilité facilite à la fois l'œnotourisme international et les déplacements de nos consultants dans la vallée de la Marne.",
   distancesEn:
@@ -53,7 +53,7 @@ export const EPERNAY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Épernay des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, réservation de visites de cave, vente de champagne en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Champagne, où l'économie se joue le long de l'avenue de Champagne — classée au patrimoine mondial de l'UNESCO depuis 2015 et bordée de plus de 100 km de caves creusées dans la craie — entre grandes maisons emblématiques et une multitude de vignerons indépendants, coopératives et négociants tournés vers l'export et l'œnotourisme. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Épernay, près de la place de la République, itérations à distance dans la vallée de la Marne.",
+        hero: "Axion-IA.com conçoit et augmente à Épernay des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, réservation de visites de cave, vente de champagne en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Champagne, où l'économie se joue le long de l'avenue de Champagne — classée au patrimoine mondial de l'UNESCO depuis 2015 et bordée de plus de 100 km de caves creusées dans la craie — entre grandes maisons emblématiques et une multitude de vignerons indépendants, coopératives et négociants tournés vers l'export et l'œnotourisme. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Épernay, près de la place de la République, itérations à distance dans la vallée de la Marne.",
         whyHere: [
           "Filière champagne tournée vers l'export et une clientèle internationale, des États-Unis au Japon : nos boutiques e-commerce (Shopify, WooCommerce, PrestaShop) et chatbots RAG sont multilingues par défaut, calibrés pour la vente directe de cuvées, l'allotement par marché, la gestion des commandes professionnelles et les contraintes de transport d'alcool par pays de destination.",
           "Avenue de Champagne classée à l'UNESCO et œnotourisme dense — maisons comme Moët & Chandon, Mercier et De Castellane, plus des dizaines de domaines visitables et leurs galeries souterraines : on construit des moteurs de réservation de visites de cave, d'ateliers de dégustation et de billetterie, branchés sur vos disponibilités réelles, avec parcours mobile-first pour les visiteurs en mobilité place de la République comme dans la vallée de la Marne.",
@@ -110,7 +110,7 @@ export const EPERNAY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grandes maisons et groupes du champagne implantés sur l'avenue de Champagne : refonte de plateformes de marque, design system, e-commerce international, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grandes maisons et groupes du champagne implantés sur l'avenue de Champagne : refonte de plateformes de marque, design system, e-commerce international, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const EPERNAY_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison œnotouristique ou pendant les campagnes de vente de fin d'année. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technologique. Solution transférable à tout prestataire local de la Marne ou du Grand Est, ou reprise en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Épernay des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, réservation de visites de cave, vente de champagne en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Champagne, où l'économie se joue le long de l'avenue de Champagne — classée au patrimoine mondial de l'UNESCO depuis 2015 et bordée de plus de 100 km de caves creusées dans la craie — entre grandes maisons emblématiques et une multitude de vignerons indépendants, coopératives et négociants tournés vers l'export et l'œnotourisme. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Épernay, près de la place de la République, itérations à distance dans la vallée de la Marne.",
+        hero: "Axion-IA.com conçoit et augmente à Épernay des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, réservation de visites de cave, vente de champagne en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Champagne, où l'économie se joue le long de l'avenue de Champagne — classée au patrimoine mondial de l'UNESCO depuis 2015 et bordée de plus de 100 km de caves creusées dans la craie — entre grandes maisons emblématiques et une multitude de vignerons indépendants, coopératives et négociants tournés vers l'export et l'œnotourisme. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Épernay, près de la place de la République, itérations à distance dans la vallée de la Marne.",
         whyHere: [
           "Filière champagne tournée vers l'export et une clientèle internationale, des États-Unis au Japon : nos boutiques e-commerce (Shopify, WooCommerce, PrestaShop) et chatbots RAG sont multilingues par défaut, calibrés pour la vente directe de cuvées, l'allotement par marché, la gestion des commandes professionnelles et les contraintes de transport d'alcool par pays de destination.",
           "Avenue de Champagne classée à l'UNESCO et œnotourisme dense — maisons comme Moët & Chandon, Mercier et De Castellane, plus des dizaines de domaines visitables et leurs galeries souterraines : on construit des moteurs de réservation de visites de cave, d'ateliers de dégustation et de billetterie, branchés sur vos disponibilités réelles, avec parcours mobile-first pour les visiteurs en mobilité place de la République comme dans la vallée de la Marne.",
@@ -196,7 +196,7 @@ export const EPERNAY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grandes maisons et groupes du champagne implantés sur l'avenue de Champagne : refonte de plateformes de marque, design system, e-commerce international, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grandes maisons et groupes du champagne implantés sur l'avenue de Champagne : refonte de plateformes de marque, design system, e-commerce international, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const EPERNAY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il à Épernay ?",
-      a: "Oui, nos consultants se rendent directement dans vos caves, bureaux ou domaines à Épernay et dans la vallée de la Marne. La première rencontre se fait sur site, afin de comprendre votre activité viticole avant toute recommandation.",
+      q: "Intervenez-vous à Épernay ?",
+      a: "Oui. Nous intervenons directement dans vos caves, bureaux ou domaines à Épernay et dans la vallée de la Marne. La première rencontre se fait sur site, afin de comprendre votre activité viticole avant toute recommandation.",
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Épernay ?",
@@ -241,7 +241,7 @@ export const EPERNAY_COPY: VilleCopy = {
       a: "Oui. Nous n'intervenons jamais sur le cœur du métier viticole, mais sur l'administratif, la relation client et la logistique. L'IA libère du temps pour que vos équipes se concentrent sur la vigne, la vinification et l'accueil des visiteurs.",
     },
     {
-      q: "Faut-il changer mes logiciels pour travailler avec Axion-IA ?",
+      q: "Faut-il changer mes logiciels pour travailler avec Axion-IA.com ?",
       a: "Non. Nous nous appuyons sur vos outils existants quand c'est possible et évitons toute dépendance technologique imposée. L'objectif est d'augmenter votre efficacité sans vous enfermer dans une solution propriétaire.",
     },
     {

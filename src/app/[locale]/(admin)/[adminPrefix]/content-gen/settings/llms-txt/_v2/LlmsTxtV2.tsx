@@ -1,49 +1,39 @@
-// Refonte admin mai 2026 — PR 7 (ADR 0028 IMPLEMENTATION-PLAN.md § PR 7).
-//
-// llms.txt V2 — AdminPageShell + AdminPageHeader + AdminCard.
+// llms.txt V2 — lecture seule du vrai contenu servi à /llms.txt.
 
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
-import { updateLlmsTxt } from "@/server/actions/content-gen/policies";
 
 interface Props {
-  content: string;
+  /** Texte réellement produit pour /llms.txt ; `null` si indisponible. */
+  content: string | null;
 }
 
 export function LlmsTxtV2({ content }: Props): React.ReactElement {
-  async function save(formData: FormData) {
-    "use server";
-    await updateLlmsTxt(String(formData.get("content") ?? ""));
-  }
-
   return (
     <AdminPageShell>
-      <AdminPageHeader
-        title="llms.txt"
-        description="Édition manuelle du fichier servi à /llms.txt (indexation LLM)."
-      />
+      <AdminPageHeader title="llms.txt" description="Le fichier lu par les assistants IA." />
 
       <AdminCard>
-        <form action={save}>
-          <div className="admin-field">
-            <label htmlFor="content" className="admin-label">
-              Contenu (Markdown, max 50 000 caractères)
-            </label>
-            <textarea
-              id="content"
-              name="content"
-              rows={28}
-              className="admin-input admin-input-mono admin-input-sm"
-              defaultValue={content}
-              maxLength={50_000}
-              required
-            />
-          </div>
-          <div className="admin-filters-actions">
-            <button type="submit" className="admin-button">
-              Enregistrer et mettre le fichier en ligne
-            </button>
-          </div>
-        </form>
+        <p>
+          Ce fichier est produit automatiquement à partir du contenu du site. Il se met à jour tout
+          seul : rien à modifier ici.
+        </p>
+        <p>
+          Voir en ligne : <a href="/llms.txt">/llms.txt</a> ·{" "}
+          <a href="/llms-full.txt">/llms-full.txt</a>
+        </p>
+      </AdminCard>
+
+      <AdminCard>
+        {content === null ? (
+          <p role="status">
+            Le texte n’est pas disponible pour le moment. Ouvrez le lien /llms.txt ci-dessus pour le
+            lire directement.
+          </p>
+        ) : (
+          <pre className="admin-input-mono" style={{ whiteSpace: "pre-wrap" }}>
+            {content}
+          </pre>
+        )}
       </AdminCard>
     </AdminPageShell>
   );

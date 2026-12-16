@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PITHIVIERS_COPY: VilleCopy = {
   pitchFr:
-    "Pithiviers (45), sous-prefecture du Loiret au coeur de la Beauce, est le pole economique du Pithiverais avec un tissu TPE/PME ancre dans l'agroalimentaire, l'agriculture cerealiere, le commerce, l'artisanat et les services. Axion-IA y intervient pour tous types d'activites.",
+    "Pithiviers (45), sous-prefecture du Loiret au coeur de la Beauce, est le pole economique du Pithiverais avec un tissu TPE/PME ancre dans l'agroalimentaire, l'agriculture cerealiere, le commerce, l'artisanat et les services. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Pithiviers (45), sous-prefecture du Loiret au coeur de la Beauce, est le pole economique du Pithiverais avec un tissu TPE/PME ancre dans l'agroalimentaire, l'agriculture cerealiere, le commerce, l'artisanat et les services. Axion-IA y intervient pour tous types d'activites.",
+    "Pithiviers (45), sous-prefecture du Loiret au coeur de la Beauce, est le pole economique du Pithiverais avec un tissu TPE/PME ancre dans l'agroalimentaire, l'agriculture cerealiere, le commerce, l'artisanat et les services. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Pithiviers (45). Nous accompagnons TPE et PME : entreprises agroalimentaires, exploitants agricoles, commercants, artisans et prestataires de services du Pithiverais. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Pithiviers (45). Nous accompagnons TPE et PME : entreprises agroalimentaires, exploitants agricoles, commercants, artisans et prestataires de services du Pithiverais. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Pithiviers (45). Nous accompagnons TPE et PME : entreprises agroalimentaires, exploitants agricoles, commercants, artisans et prestataires de services du Pithiverais. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Pithiviers (45). Nous accompagnons TPE et PME : entreprises agroalimentaires, exploitants agricoles, commercants, artisans et prestataires de services du Pithiverais. Audit sur place des {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Pithiviers est la sous-prefecture nord du Loiret, au coeur de la Beauce cerealiere. L'economie locale repose sur l'agroalimentaire (sucreries, silos, cooperatives cerealieres), l'agriculture intensive, le commerce de centre-ville, l'artisanat et les services. La ville est celebre pour son pithiviers patissier et son fromage de chevre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const PITHIVIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Pithiviers et dans le Pithiverais ?",
-      a: "Oui, Axion-IA intervient a Pithiviers et dans tout le Pithiverais (Malesherbes, Puiseaux, Beaune-la-Rolande). Orleans a 45 min, Paris a 1h30, Etampes RER C a 40 min.",
+      q: "Axion-IA.com intervient-il a Pithiviers et dans le Pithiverais ?",
+      a: "Oui, Axion-IA.com intervient a Pithiviers et dans tout le Pithiverais (Malesherbes, Puiseaux, Beaune-la-Rolande). Nous intervenons sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Pithiviers ?",

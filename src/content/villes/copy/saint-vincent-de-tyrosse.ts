@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_VINCENT_DE_TYROSSE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Vincent-de-Tyrosse (40), chef-lieu du canton du Pays tyrossais dans les Landes, est un bourg dynamique entre littoral et arrière-pays landais. Traditions (fêtes, corrida), commerce de proximité, TPE artisans, PME services, agriculture, professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Vincent-de-Tyrosse (40), chef-lieu du canton du Pays tyrossais dans les Landes, est un bourg dynamique entre littoral et arrière-pays landais. Traditions (fêtes, corrida), commerce de proximité, TPE artisans, PME services, agriculture, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Saint-Vincent-de-Tyrosse (40), chef-lieu du canton du Pays tyrossais dans les Landes, est un bourg dynamique entre littoral et arrière-pays landais. Traditions (fêtes, corrida), commerce de proximité, TPE artisans, PME services, agriculture, professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Saint-Vincent-de-Tyrosse (40), chef-lieu du canton du Pays tyrossais dans les Landes, est un bourg dynamique entre littoral et arrière-pays landais. Traditions (fêtes, corrida), commerce de proximité, TPE artisans, PME services, agriculture, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vincent-de-Tyrosse (40). Nous accompagnons TPE et PME du commerce de proximité, artisans BTP, agriculteurs, professions libérales, prestataires de services et acteurs du tourisme événementiel du Pays tyrossais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vincent-de-Tyrosse (40). Nous accompagnons TPE et PME du commerce de proximité, artisans BTP, agriculteurs, professions libérales, prestataires de services et acteurs du tourisme événementiel du Pays tyrossais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vincent-de-Tyrosse (40). Nous accompagnons TPE et PME du commerce de proximité, artisans BTP, agriculteurs, professions libérales, prestataires de services et acteurs du tourisme événementiel du Pays tyrossais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Vincent-de-Tyrosse (40). Nous accompagnons TPE et PME du commerce de proximité, artisans BTP, agriculteurs, professions libérales, prestataires de services et acteurs du tourisme événementiel du Pays tyrossais.",
   seoHook: "commerce, artisanat & Pays tyrossais",
   ecosystemFr:
     "Saint-Vincent-de-Tyrosse est le chef-lieu du canton du Pays tyrossais (11 communes). Bourg landais dynamique entre littoral (Capbreton, Hossegor à 15 min) et arrière-pays. Traditions taurines (corrida, fêtes de la Madeleine). Économie diversifiée : commerce de proximité, artisanat BTP, PME services, professions libérales, agriculture (maïs, élevage), restauration.",
@@ -48,8 +48,8 @@ export const SAINT_VINCENT_DE_TYROSSE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Vincent-de-Tyrosse et le Pays tyrossais ?",
-      a: "Oui, Axion-IA intervient à Saint-Vincent-de-Tyrosse et les 11 communes du Pays tyrossais (Bénesse-Maremne, Josse, Saubion, Orx, Sainte-Marie-de-Gosse). Couverture complète entre littoral et arrière-pays.",
+      q: "Axion-IA.com intervient-il à Saint-Vincent-de-Tyrosse et le Pays tyrossais ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Vincent-de-Tyrosse et les 11 communes du Pays tyrossais (Bénesse-Maremne, Josse, Saubion, Orx, Sainte-Marie-de-Gosse). Couverture complète entre littoral et arrière-pays.",
     },
     {
       q: "Proposez-vous des audits IA pour les commerçants tyrossais ?",
@@ -65,7 +65,7 @@ export const SAINT_VINCENT_DE_TYROSSE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-Vincent-de-Tyrosse ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Saint-Vincent-de-Tyrosse, à 25 min de Bayonne et de Dax, occupe une position centrale entre littoral et intérieur des Landes. Missions sur site dans votre établissement.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre établissement.",
     },
   ],
 };

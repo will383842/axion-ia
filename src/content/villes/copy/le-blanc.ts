@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_BLANC_COPY: VilleCopy = {
   pitchFr:
-    "Le Blanc (36), sous-préfecture de l'Indre en bordure de la Brenne, est une ville de caractère sur les rives de la Creuse, aux portes du Parc naturel régional de la Brenne. TPE artisans, PME agricoles et agroalimentaires, commerçants, professions libérales, acteurs du tourisme nature, indépendants et services publics composent son tissu économique. Axion-IA opère pour toutes les structures économiques de la commune du sud Berry.",
+    "Le Blanc (36), sous-préfecture de l'Indre en bordure de la Brenne, est une ville de caractère sur les rives de la Creuse, aux portes du Parc naturel régional de la Brenne. TPE artisans, PME agricoles et agroalimentaires, commerçants, professions libérales, acteurs du tourisme nature, indépendants et services publics composent son tissu économique. Axion-IA.com opère pour toutes les structures économiques de la commune du sud Berry.",
   pitchEn:
-    "Le Blanc (36), sous-préfecture de l'Indre en bordure de la Brenne, est une ville de caractère sur les rives de la Creuse, aux portes du Parc naturel régional de la Brenne. TPE artisans, PME agricoles et agroalimentaires, commerçants, professions libérales, acteurs du tourisme nature, indépendants et services publics composent son tissu économique. Axion-IA opère pour toutes les structures économiques de la commune du sud Berry.",
+    "Le Blanc (36), sous-préfecture de l'Indre en bordure de la Brenne, est une ville de caractère sur les rives de la Creuse, aux portes du Parc naturel régional de la Brenne. TPE artisans, PME agricoles et agroalimentaires, commerçants, professions libérales, acteurs du tourisme nature, indépendants et services publics composent son tissu économique. Axion-IA.com opère pour toutes les structures économiques de la commune du sud Berry.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Blanc (36), sous-préfecture de l'Indre aux portes de la Brenne. Nous accompagnons tous types d'activités : TPE artisans, PME agricoles, commerçants, acteurs du tourisme nature, professions libérales, indépendants et services publics du sud Berry.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Blanc (36), sous-préfecture de l'Indre aux portes de la Brenne. Nous accompagnons tous types d'activités : TPE artisans, PME agricoles, commerçants, acteurs du tourisme nature, professions libérales, indépendants et services publics du sud Berry.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Blanc (36), sous-préfecture de l'Indre aux portes de la Brenne. Nous accompagnons tous types d'activités : TPE artisans, PME agricoles, commerçants, acteurs du tourisme nature, professions libérales, indépendants et services publics du sud Berry.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Blanc (36), sous-préfecture de l'Indre aux portes de la Brenne. Nous accompagnons tous types d'activités : TPE artisans, PME agricoles, commerçants, acteurs du tourisme nature, professions libérales, indépendants et services publics du sud Berry.",
   seoHook: "agriculture, élevage & artisanat services",
   ecosystemFr:
     "Le Blanc est une sous-préfecture de l'Indre sur les bords de la Creuse, porte d'entrée du Parc naturel régional de la Brenne (« pays aux mille étangs »). L'économie locale repose sur l'agriculture (élevage, polyculture), l'artisanat BTP, le commerce de centre-ville, les services publics et de santé, le tourisme nature (ornithologie, pêche, randonnée en Brenne) et les professions libérales.",
@@ -48,8 +48,8 @@ export const LE_BLANC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Blanc et en Brenne ?",
-      a: "Oui, Axion-IA intervient au Blanc et dans tout le sud Berry, y compris le Parc naturel régional de la Brenne (Mézières-en-Brenne, Bélâbre, Saint-Gaultier). Couverture également Châteauroux à 1h, Poitiers à 1h et Tours à 1h45.",
+      q: "Axion-IA.com intervient-il au Blanc et en Brenne ?",
+      a: "Oui, Axion-IA.com intervient au Blanc et dans tout le sud Berry, y compris le Parc naturel régional de la Brenne (Mézières-en-Brenne, Bélâbre, Saint-Gaultier).",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles et PME du sud Berry ?",
@@ -65,7 +65,7 @@ export const LE_BLANC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA au Blanc ?",
-      a: "Nos consultants se déplacent par la route depuis Châteauroux (1h), Poitiers (1h) ou Tours (1h45). La gare du Blanc offre une desserte limitée ; la gare de Châteauroux (Intercités Paris-Austerlitz 2h15) est la connexion principale.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

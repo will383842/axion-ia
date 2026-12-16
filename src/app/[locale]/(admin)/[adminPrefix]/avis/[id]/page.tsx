@@ -11,6 +11,7 @@ import {
   publishForm,
   hideForm,
   rejectForm,
+  archiveForm,
   replyForm,
   verifyForm,
   featureForm,
@@ -18,7 +19,10 @@ import {
   uploadPhotoForm,
   removePhotoForm,
 } from "../actions-form";
+import { prisma } from "@/lib/prisma";
+import { adresseCorrespondAClientConnu } from "@/server/reviews/client-connu";
 import { Ban } from "lucide-react";
+import { MOTIFS_REFUS } from "@/lib/reviews/motifs-refus";
 
 export const dynamic = "force-dynamic";
 
@@ -45,10 +49,21 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
   const role = (session.user as { role?: string }).role;
+  // Garde de rôle posée sur la page elle-même (et non plus sur la seule session).
+  if (role !== "super_admin" && role !== "admin" && role !== "editor") notFound();
   const isSuperAdmin = role === "super_admin";
 
   const r = await getReviewDetailAction(id);
   if (!r) notFound();
+
+  // M15 : un avis spontané se vérifie ; une invitation l'a déjà été (le lien est personnel).
+  const origine = await prisma.customerReview
+    .findUnique({ where: { id }, select: { origine: true, contactEmailEnc: true } })
+    .catch(() => null);
+  const connu =
+    origine && origine.origine !== "invitation"
+      ? await adresseCorrespondAClientConnu(origine.contactEmailEnc)
+      : null;
 
   const base = `/fr/${adminPrefix}/avis`;
   const author = `${r.authorFirstName} ${r.authorLastInitial}`.trim();
@@ -103,43 +118,67 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
               </dd>
               <dt>Consentement</dt>
               <dd>{r.consentVersion ?? "—"}</dd>
+              <dt>Origine</dt>
+              <dd>{origine?.origine === "invitation" ? "Sur invitation" : "Dépôt spontané"}</dd>
+              {connu ? (
+                <>
+                  <dt>Client connu</dt>
+                  <dd>
+                    {connu === "oui"
+                      ? "Oui : l'adresse correspond à un client ou à un contact connu"
+                      : connu === "non"
+                        ? "Non : aucune demande ni contact avec cette adresse. Vérifiez avant de publier."
+                        : "Impossible à vérifier"}
+                  </dd>
+                </>
+              ) : null}
             </dl>
           </AdminCard>
 
-          {/* Réponse Axion-IA */}
-          <AdminCard>
-            <h3 className="mb-2 font-semibold">Réponse d’Axion-IA (publique)</h3>
-            <p className="admin-meta-small mb-3">
-              Le client ne peut pas répondre. Votre réponse apparaît publiquement sous l’avis.
-            </p>
-            <form action={replyForm} className="space-y-3">
-              <input type="hidden" name="id" value={r.id} />
-              {/* 🔴 L'unique nom accessible du champ était le TEXTE DU
+          {isSuperAdmin ? (
+            <>
+              {/* Réponse Axion-IA */}
+              <AdminCard>
+                <h3 className="mb-2 font-semibold">Réponse d’Axion-IA (publique)</h3>
+                <p className="admin-meta-small mb-3">
+                  Le client ne peut pas répondre. Votre réponse apparaît publiquement sous l’avis.
+                </p>
+                <form action={replyForm} className="space-y-3">
+                  <input type="hidden" name="id" value={r.id} />
+                  {/* 🔴 L'unique nom accessible du champ était le TEXTE DU
                   PLACEHOLDER : un lecteur d'écran annonçait « Merci pour votre
                   retour » comme intitulé, c'est-à-dire l'exemple à la place de
                   la question. */}
-              <label htmlFor="replyBody" className="admin-label">
-                Votre réponse publique
-              </label>
-              <textarea
-                id="replyBody"
-                name="replyBody"
-                rows={4}
-                maxLength={3000}
-                defaultValue={r.replyBody ?? ""}
-                className="admin-input"
-                placeholder="Merci pour votre retour…"
-              />
-              <button type="submit" className="admin-button">
-                Enregistrer la réponse
-              </button>
-              {r.repliedAt ? (
-                <span className="admin-meta-small ml-3">
-                  Dernière réponse : {DATE_FMT.format(r.repliedAt)} par {r.repliedBy}
-                </span>
-              ) : null}
-            </form>
-          </AdminCard>
+                  <label htmlFor="replyBody" className="admin-label">
+                    Votre réponse publique
+                  </label>
+                  <textarea
+                    id="replyBody"
+                    name="replyBody"
+                    rows={4}
+                    maxLength={3000}
+                    defaultValue={r.replyBody ?? ""}
+                    className="admin-input"
+                    placeholder="Merci pour votre retour…"
+                  />
+                  <button type="submit" className="admin-button">
+                    Enregistrer la réponse
+                  </button>
+                  {r.repliedAt ? (
+                    <span className="admin-meta-small ml-3">
+                      Dernière réponse : {DATE_FMT.format(r.repliedAt)} par {r.repliedBy}
+                    </span>
+                  ) : null}
+                </form>
+              </AdminCard>
+            </>
+          ) : (
+            <AdminCard>
+              <p className="admin-meta-small">
+                Publier, refuser, répondre et archiver : réservé au rôle super administrateur.
+              </p>
+            </AdminCard>
+          )}
         </div>
 
         {/* Colonne latérale : photo + modération */}
@@ -206,12 +245,14 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
             <h3 className="mb-3 font-semibold">Modération</h3>
             <div className="flex flex-col gap-2">
               {r.status !== "published" ? (
-                <form action={publishForm}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <button type="submit" className="admin-button admin-button-block">
-                    Publier
-                  </button>
-                </form>
+                isSuperAdmin ? (
+                  <form action={publishForm}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <button type="submit" className="admin-button admin-button-block">
+                      Publier
+                    </button>
+                  </form>
+                ) : null
               ) : (
                 <form action={hideForm}>
                   <input type="hidden" name="id" value={r.id} />
@@ -237,24 +278,61 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
                 </button>
               </form>
 
-              <form action={rejectForm} className="mt-2 space-y-2">
-                <input type="hidden" name="id" value={r.id} />
-                <input
-                  aria-label="Motif du rejet (optionnel)"
-                  name="notes"
-                  className="admin-input"
-                  placeholder="Motif du rejet (optionnel)"
-                  defaultValue={r.moderationNotes ?? ""}
-                />
-                <button type="submit" className="admin-button-ghost admin-button-block">
-                  <Ban
-                    size={14}
-                    aria-hidden="true"
-                    className="inline-block shrink-0 align-[-0.125em]"
-                  />{" "}
-                  Rejeter
-                </button>
-              </form>
+              {isSuperAdmin ? (
+                <form action={rejectForm} className="mt-2 space-y-2">
+                  <input type="hidden" name="id" value={r.id} />
+                  <label htmlFor="motif-refus" className="admin-meta-small block">
+                    Motif du refus (lu par l’auteur, par e-mail)
+                  </label>
+                  <select
+                    id="motif-refus"
+                    name="motif"
+                    required
+                    defaultValue={r.motifRefus ?? ""}
+                    className="admin-input"
+                  >
+                    <option value="" disabled>
+                      Choisir un motif…
+                    </option>
+                    {MOTIFS_REFUS.map((m) => (
+                      <option key={m.code} value={m.code}>
+                        {m.libelle}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    aria-label="Note interne (optionnelle)"
+                    name="notes"
+                    className="admin-input"
+                    placeholder="Note interne (optionnelle, non envoyée)"
+                    defaultValue={r.moderationNotes ?? ""}
+                  />
+                  <button type="submit" className="admin-button-ghost admin-button-block">
+                    <Ban
+                      size={14}
+                      aria-hidden="true"
+                      className="inline-block shrink-0 align-[-0.125em]"
+                    />{" "}
+                    Refuser
+                  </button>
+                  {r.status === "rejected" ? (
+                    <p className="admin-meta-small">
+                      {r.motifRefusNotifieAt
+                        ? `Auteur informé le ${DATE_FMT.format(r.motifRefusNotifieAt)}.`
+                        : "Auteur pas encore informé par e-mail."}
+                    </p>
+                  ) : null}
+                </form>
+              ) : null}
+
+              {isSuperAdmin && r.status !== "archived" ? (
+                <form action={archiveForm}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <button type="submit" className="admin-button-ghost admin-button-block">
+                    Archiver
+                  </button>
+                </form>
+              ) : null}
 
               {isSuperAdmin ? (
                 <form

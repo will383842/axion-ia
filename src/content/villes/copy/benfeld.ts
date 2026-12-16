@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BENFELD_COPY: VilleCopy = {
   pitchFr:
-    "Benfeld (67), commune de 5 973 habitants en Bas-Rhin, située dans le Ried au bord de l'Ill, est ancrée dans un tissu rural et agricole structurant, complété par l'artisanat, le commerce et les services. Tissu TPE/PME agriculture, agroalimentaire, artisanat, commerces, services, restauration. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Benfeld (67), commune de 5 973 habitants en Bas-Rhin, située dans le Ried au bord de l'Ill, est ancrée dans un tissu rural et agricole structurant, complété par l'artisanat, le commerce et les services. Tissu TPE/PME agriculture, agroalimentaire, artisanat, commerces, services, restauration. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Benfeld (67), commune de 5 973 habitants en Bas-Rhin, située dans le Ried au bord de l'Ill, est ancrée dans un tissu rural et agricole structurant, complété par l'artisanat, le commerce et les services. Tissu TPE/PME agriculture, agroalimentaire, artisanat, commerces, services, restauration. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Benfeld (67), commune de 5 973 habitants en Bas-Rhin, située dans le Ried au bord de l'Ill, est ancrée dans un tissu rural et agricole structurant, complété par l'artisanat, le commerce et les services. Tissu TPE/PME agriculture, agroalimentaire, artisanat, commerces, services, restauration. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Benfeld (67). Nous accompagnons tous types d'activités : TPE/PME agriculture et agroalimentaire du Ried, artisans, commerces, restaurateurs, professions de services et acteurs économiques des bords de l'Ill.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Benfeld (67). Nous accompagnons tous types d'activités : TPE/PME agriculture et agroalimentaire du Ried, artisans, commerces, restaurateurs, professions de services et acteurs économiques des bords de l'Ill.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Benfeld (67). Nous accompagnons tous types d'activités : TPE/PME agriculture et agroalimentaire du Ried, artisans, commerces, restaurateurs, professions de services et acteurs économiques des bords de l'Ill.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Benfeld (67). Nous accompagnons tous types d'activités : TPE/PME agriculture et agroalimentaire du Ried, artisans, commerces, restaurateurs, professions de services et acteurs économiques des bords de l'Ill.",
   ecosystemFr:
     "Benfeld est une commune du Ried alsacien, au bord de l'Ill, marquée par un tissu rural et agricole structurant, l'agroalimentaire de proximité et l'artisanat. Tissu TPE/PME agriculture, agroalimentaire, artisanat, commerces de proximité, restauration, services. Bassin de vie rural entre Strasbourg et Sélestat.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BENFELD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Benfeld ?",
-      a: "Oui, Axion-IA intervient à Benfeld et dans le Ried alsacien (Erstein, Sélestat, Marckolsheim). Consultants via A35 ou gares SNCF. Bassin rural et agricole entre Strasbourg et Sélestat, au bord de l'Ill.",
+      q: "Axion-IA.com intervient-il à Benfeld ?",
+      a: "Oui, Axion-IA.com intervient à Benfeld et dans le Ried alsacien (Erstein, Sélestat, Marckolsheim). Bassin rural et agricole entre Strasbourg et Sélestat, au bord de l'Ill.",
     },
     {
       q: "Travaillez-vous avec les TPE/PME agriculture et agroalimentaire ?",
@@ -65,7 +65,7 @@ export const BENFELD_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Benfeld ?",
-      a: "Nos consultants se déplacent via autoroute A35 (accès direct 5 min) ou gares SNCF. Bassin rural et agricole du Ried, entre Strasbourg (35 min) et Sélestat (15 min).",
+      a: "Nous intervenons dans vos locaux à Benfeld, dans le bassin rural et agricole du Ried, ou en visio.",
     },
   ],
 };

@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Saint-Ouen-l'Aumône (Val-d'Oise), commune intégrée à la ville nouvelle de Cergy-Pontoise. Le Parc d'activités des Béthunes, l'un des plus importants pôles d'activités d'Europe depuis le milieu des années 1980, structure le tissu économique local autour de la logistique, du commerce de gros, de la fabrication mécanique et des services aux entreprises. Notre cabinet déploie des solutions d'intelligence artificielle pragmatiques pour les dirigeants du Vexin et de l'ouest francilien.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Ouen-l'Aumône (Val-d'Oise), commune intégrée à la ville nouvelle de Cergy-Pontoise. Le Parc d'activités des Béthunes, l'un des plus importants pôles d'activités d'Europe depuis le milieu des années 1980, structure le tissu économique local autour de la logistique, du commerce de gros, de la fabrication mécanique et des services aux entreprises. Notre cabinet déploie des solutions d'intelligence artificielle pragmatiques pour les dirigeants du Vexin et de l'ouest francilien.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Saint-Ouen-l'Aumône (Val-d'Oise), commune intégrée à la ville nouvelle de Cergy-Pontoise. Le Parc d'activités des Béthunes, l'un des plus importants pôles d'activités d'Europe depuis le milieu des années 1980, structure le tissu économique local autour de la logistique, du commerce de gros, de la fabrication mécanique et des services aux entreprises. Notre cabinet déploie des solutions d'intelligence artificielle pragmatiques pour les dirigeants du Vexin et de l'ouest francilien.",
+    "Axion-IA.com accompagne les TPE et PME de Saint-Ouen-l'Aumône (Val-d'Oise), commune intégrée à la ville nouvelle de Cergy-Pontoise. Le Parc d'activités des Béthunes, l'un des plus importants pôles d'activités d'Europe depuis le milieu des années 1980, structure le tissu économique local autour de la logistique, du commerce de gros, de la fabrication mécanique et des services aux entreprises. Notre cabinet déploie des solutions d'intelligence artificielle pragmatiques pour les dirigeants du Vexin et de l'ouest francilien.",
   directAnswerFr:
-    "À Saint-Ouen-l'Aumône, Axion-IA propose aux TPE et PME du Val-d'Oise des audits d'opportunités IA, des formations sur site et des implémentations en code custom adaptées à la logistique, au commerce de gros, aux ateliers mécaniques et aux services professionnels du Parc d'activités des Béthunes et des zones environnantes. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures et {{price:intervention-4h|flat}} pour une intervention sur site, avec un interlocuteur unique pour la mission.",
+    "À Saint-Ouen-l'Aumône, Axion-IA.com propose aux TPE et PME du Val-d'Oise des audits d'opportunités IA, des formations sur site et des implémentations en code custom adaptées à la logistique, au commerce de gros, aux ateliers mécaniques et aux services professionnels du Parc d'activités des Béthunes et des zones environnantes. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures et {{price:intervention-4h|flat}} pour une intervention sur site, avec un interlocuteur unique pour la mission.",
   directAnswerEn:
-    "À Saint-Ouen-l'Aumône, Axion-IA propose aux TPE et PME du Val-d'Oise des audits d'opportunités IA, des formations sur site et des implémentations en code custom adaptées à la logistique, au commerce de gros, aux ateliers mécaniques et aux services professionnels du Parc d'activités des Béthunes et des zones environnantes. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures et {{price:intervention-4h|flat}} pour une intervention sur site, avec un interlocuteur unique pour la mission.",
+    "À Saint-Ouen-l'Aumône, Axion-IA.com propose aux TPE et PME du Val-d'Oise des audits d'opportunités IA, des formations sur site et des implémentations en code custom adaptées à la logistique, au commerce de gros, aux ateliers mécaniques et aux services professionnels du Parc d'activités des Béthunes et des zones environnantes. Nos prestations démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures et {{price:intervention-4h|flat}} pour une intervention sur site, avec un interlocuteur unique pour la mission.",
   seoHook: "commerce gros & transport entreposage",
   ecosystemFr:
     "Saint-Ouen-l'Aumône concentre une partie majeure de l'activité économique de l'agglomération de Cergy-Pontoise grâce au Parc d'activités des Béthunes et aux zones d'Épluches et de Maubuisson. L'héritage industriel local (distilleries, fabrication mécanique des XIXe et XXe siècles) s'est mué en un pôle logistique, de commerce de gros et de services aux entreprises, alimenté par l'accès direct à l'A15, à l'ancienne RN14 et à la Francilienne, ainsi qu'aux liaisons ferroviaires vers Paris, Creil et Argenteuil.",
@@ -52,7 +52,7 @@ export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Ouen-l'Aumône des sites web, applications, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour le tissu du Parc d'activités des Béthunes — l'un des plus grands pôles logistiques d'Europe — comme pour les zones d'Épluches et de Maubuisson : logistique, commerce de gros, ateliers mécaniques et services aux entreprises au cœur de l'agglomération de Cergy-Pontoise. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Ouen-l'Aumône, le long de l'A15 et de la Francilienne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Ouen-l'Aumône des sites web, applications, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour le tissu du Parc d'activités des Béthunes — l'un des plus grands pôles logistiques d'Europe — comme pour les zones d'Épluches et de Maubuisson : logistique, commerce de gros, ateliers mécaniques et services aux entreprises au cœur de l'agglomération de Cergy-Pontoise. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Nous intervenons dans vos locaux à Saint-Ouen-l'Aumône, comme partout en France, avec des itérations à distance.",
         whyHere: [
           "Le Parc d'activités des Béthunes, l'un des plus grands pôles d'Europe, concentre logistique et commerce de gros le long de l'A15 et de la Francilienne : on construit des portails B2B mobile-first, des catalogues e-commerce multi-CMS et des espaces clients connectés à vos WMS et ERP pour fluidifier la prise de commande, le suivi de flux et la relation transporteurs à l'échelle de Cergy-Pontoise.",
           "Tissu de TPE/PME industrielles — fabrication de produits métalliques, de machines et d'équipements — hérité des distilleries et ateliers des Béthunes des XIXe et XXe siècles : on greffe l'IA sur l'existant, sans refonte coûteuse, via devis intelligent, recherche sémantique de pièces et configurateur produit, branchés sur vos outils métier dans les zones d'Épluches et de Maubuisson.",
@@ -68,7 +68,7 @@ export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
           {
             step: "Conception UX/UI mobile-first",
             detail:
-              "Wireframes, design system et maquettes Figma à votre marque ; prototype cliquable testé avant tout développement, pensé mobile-first pour des acheteurs et logisticiens souvent en déplacement entre l'A15, l'ancienne RN14 et la Francilienne. UX/UI sur mesure, pas un thème générique.",
+              "Wireframes, design system et maquettes Figma à votre marque ; prototype cliquable testé avant tout développement, pensé mobile-first pour des acheteurs et logisticiens souvent en mobilité. UX/UI sur mesure, pas un thème générique.",
           },
           {
             step: "Développement par sprints",
@@ -109,7 +109,7 @@ export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et plateformes logistiques de l'agglomération de Cergy-Pontoise : refonte de plateformes, design system, automatisations à l'échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et plateformes logistiques de l'agglomération de Cergy-Pontoise : refonte de plateformes, design system, automatisations à l'échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -138,7 +138,7 @@ export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison logistique. Web Vitals et accessibilité contrôlés à la livraison, mobile-first pour des utilisateurs en mobilité entre l'A15 et la Francilienne. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, transférable à tout prestataire local du Val-d'Oise ou repris en interne par vos équipes de Saint-Ouen-l'Aumône.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Saint-Ouen-l'Aumône des sites web, applications, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour le tissu du Parc d'activités des Béthunes — l'un des plus grands pôles logistiques d'Europe — comme pour les zones d'Épluches et de Maubuisson : logistique, commerce de gros, ateliers mécaniques et services aux entreprises au cœur de l'agglomération de Cergy-Pontoise. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Ouen-l'Aumône, le long de l'A15 et de la Francilienne, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Saint-Ouen-l'Aumône des sites web, applications, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour le tissu du Parc d'activités des Béthunes — l'un des plus grands pôles logistiques d'Europe — comme pour les zones d'Épluches et de Maubuisson : logistique, commerce de gros, ateliers mécaniques et services aux entreprises au cœur de l'agglomération de Cergy-Pontoise. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Nous intervenons dans vos locaux à Saint-Ouen-l'Aumône, comme partout en France, avec des itérations à distance.",
         whyHere: [
           "Le Parc d'activités des Béthunes, l'un des plus grands pôles d'Europe, concentre logistique et commerce de gros le long de l'A15 et de la Francilienne : on construit des portails B2B mobile-first, des catalogues e-commerce multi-CMS et des espaces clients connectés à vos WMS et ERP pour fluidifier la prise de commande, le suivi de flux et la relation transporteurs à l'échelle de Cergy-Pontoise.",
           "Tissu de TPE/PME industrielles — fabrication de produits métalliques, de machines et d'équipements — hérité des distilleries et ateliers des Béthunes des XIXe et XXe siècles : on greffe l'IA sur l'existant, sans refonte coûteuse, via devis intelligent, recherche sémantique de pièces et configurateur produit, branchés sur vos outils métier dans les zones d'Épluches et de Maubuisson.",
@@ -154,7 +154,7 @@ export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
           {
             step: "Conception UX/UI mobile-first",
             detail:
-              "Wireframes, design system et maquettes Figma à votre marque ; prototype cliquable testé avant tout développement, pensé mobile-first pour des acheteurs et logisticiens souvent en déplacement entre l'A15, l'ancienne RN14 et la Francilienne. UX/UI sur mesure, pas un thème générique.",
+              "Wireframes, design system et maquettes Figma à votre marque ; prototype cliquable testé avant tout développement, pensé mobile-first pour des acheteurs et logisticiens souvent en mobilité. UX/UI sur mesure, pas un thème générique.",
           },
           {
             step: "Développement par sprints",
@@ -195,7 +195,7 @@ export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et plateformes logistiques de l'agglomération de Cergy-Pontoise : refonte de plateformes, design system, automatisations à l'échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et plateformes logistiques de l'agglomération de Cergy-Pontoise : refonte de plateformes, design system, automatisations à l'échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -228,19 +228,19 @@ export const SAINT_OUEN_L_AUMONE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Saint-Ouen-l'Aumône ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Saint-Ouen-l'Aumône ?",
       a: "À Saint-Ouen-l'Aumône, nos tarifs publics démarrent à {{price:audit-flash|flat}} pour un Audit sur place de 4 heures, {{price:intervention-4h|flat}} pour une intervention sur site et {{price:intervention-dirigeants|flat}} pour un accompagnement un-à-un dédié aux dirigeants de TPE et PME.",
     },
     {
       q: "Combien de temps pour une intervention sur site à Saint-Ouen-l'Aumône ?",
-      a: "Williams et l'équipe Axion-IA se déplacent à Saint-Ouen-l'Aumône sous 5 jours ouvrés en moyenne après validation du devis, via l'A15, la Francilienne ou les lignes Transilien H et J.",
+      a: "Williams et l'équipe Axion-IA.com interviennent à Saint-Ouen-l'Aumône sous 5 jours ouvrés en moyenne après validation du devis, comme partout en France.",
     },
     {
-      q: "Comment Axion-IA respecte le RGPD à Saint-Ouen-l'Aumône ?",
+      q: "Comment Axion-IA.com respecte le RGPD à Saint-Ouen-l'Aumône ?",
       a: "Toutes nos missions à Saint-Ouen-l'Aumône respectent le RGPD : hébergement européen, minimisation des données, registre des traitements et clauses contractuelles dédiées sont systématiquement mis en place.",
     },
     {
-      q: "Axion-IA couvre-t-il les communes autour de Saint-Ouen-l'Aumône ?",
+      q: "Axion-IA.com couvre-t-il les communes autour de Saint-Ouen-l'Aumône ?",
       a: "Oui, nous intervenons dans l'agglomération de Cergy-Pontoise et notamment à Cergy, Pontoise, Éragny-sur-Oise, Osny, Jouy-le-Moutier et Vauréal.",
     },
     {

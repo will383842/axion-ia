@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_MENE_COPY: VilleCopy = {
   pitchFr:
-    "Le Mené (22), commune nouvelle du centre Bretagne dans les Côtes-d'Armor, est un pôle agroalimentaire et agricole majeur du pays de Loudéac. TPE artisans, PME agroalimentaires, exploitants agricoles, commerces de bourg, coopératives et professions libérales composent son tissu économique. Axion-IA opère pour toutes les structures économiques de la commune du centre Bretagne.",
+    "Le Mené (22), commune nouvelle du centre Bretagne dans les Côtes-d'Armor, est un pôle agroalimentaire et agricole majeur du pays de Loudéac. TPE artisans, PME agroalimentaires, exploitants agricoles, commerces de bourg, coopératives et professions libérales composent son tissu économique. Axion-IA.com opère pour toutes les structures économiques de la commune du centre Bretagne.",
   pitchEn:
-    "Le Mené (22), commune nouvelle du centre Bretagne dans les Côtes-d'Armor, est un pôle agroalimentaire et agricole majeur du pays de Loudéac. TPE artisans, PME agroalimentaires, exploitants agricoles, commerces de bourg, coopératives et professions libérales composent son tissu économique. Axion-IA opère pour toutes les structures économiques de la commune du centre Bretagne.",
+    "Le Mené (22), commune nouvelle du centre Bretagne dans les Côtes-d'Armor, est un pôle agroalimentaire et agricole majeur du pays de Loudéac. TPE artisans, PME agroalimentaires, exploitants agricoles, commerces de bourg, coopératives et professions libérales composent son tissu économique. Axion-IA.com opère pour toutes les structures économiques de la commune du centre Bretagne.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mené (22). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et coopératives agricoles du centre Bretagne, commerçants de bourg, transporteurs, professions libérales et indépendants du pays de Loudéac.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mené (22). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et coopératives agricoles du centre Bretagne, commerçants de bourg, transporteurs, professions libérales et indépendants du pays de Loudéac.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mené (22). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et coopératives agricoles du centre Bretagne, commerçants de bourg, transporteurs, professions libérales et indépendants du pays de Loudéac.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mené (22). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et coopératives agricoles du centre Bretagne, commerçants de bourg, transporteurs, professions libérales et indépendants du pays de Loudéac.",
   seoHook: "pays de loudéac",
   ecosystemFr:
     "Le Mené est une commune nouvelle née en 2016 de la fusion de sept communes du centre Bretagne, dans le pays de Loudéac. L'économie locale repose sur l'agroalimentaire (porc, volaille, lait), l'agriculture intensive, les coopératives, l'artisanat BTP, le transport routier et le commerce de bourg. La commune est pionnière en énergies renouvelables (méthanisation, éolien).",
@@ -48,8 +48,8 @@ export const LE_MENE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Mené et dans le centre Bretagne ?",
-      a: "Oui, Axion-IA intervient au Mené et dans tout le pays de Loudéac (Loudéac, Merdrignac, Collinée, Plémet, Uzel). Saint-Brieuc à 40 min, Rennes à 1h15, Pontivy à 35 min.",
+      q: "Axion-IA.com intervient-il au Mené et dans le centre Bretagne ?",
+      a: "Oui, Axion-IA.com intervient au Mené et dans tout le pays de Loudéac (Loudéac, Merdrignac, Collinée, Plémet, Uzel).",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires du secteur ?",
@@ -65,7 +65,7 @@ export const LE_MENE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA au Mené ?",
-      a: "Nos consultants se déplacent depuis Saint-Brieuc (40 min) ou Rennes (1h15). Gare TGV de Saint-Brieuc sur la ligne Paris-Brest, puis route vers Loudéac et Le Mené.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

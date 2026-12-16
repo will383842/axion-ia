@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient au Petit-Quevilly (22 208 habitants, Métropole Rouen Normandie), commune au passé industriel marqué (chimie Malétra fondée en 1808, filature La Foudre, explosifs Davey Bickford) aujourd'hui reconvertie autour de Seine Innopolis — pôle tech installé dans l'ancienne filature — et de six zones d'activités dont l'Actipôle des Chartreux. Notre cabinet accompagne les TPE et PME locales avec une IA codée sur mesure, sans plateformes no-code.",
+    "Axion-IA.com intervient au Petit-Quevilly (22 208 habitants, Métropole Rouen Normandie), commune au passé industriel marqué (chimie Malétra fondée en 1808, filature La Foudre, explosifs Davey Bickford) aujourd'hui reconvertie autour de Seine Innopolis — pôle tech installé dans l'ancienne filature — et de six zones d'activités dont l'Actipôle des Chartreux. Notre cabinet accompagne les TPE et PME locales avec une IA codée sur mesure, sans plateformes no-code.",
   pitchEn:
-    "Axion-IA intervient au Petit-Quevilly (22 208 habitants, Métropole Rouen Normandie), commune au passé industriel marqué (chimie Malétra fondée en 1808, filature La Foudre, explosifs Davey Bickford) aujourd'hui reconvertie autour de Seine Innopolis — pôle tech installé dans l'ancienne filature — et de six zones d'activités dont l'Actipôle des Chartreux. Notre cabinet accompagne les TPE et PME locales avec une IA codée sur mesure, sans plateformes no-code.",
+    "Axion-IA.com intervient au Petit-Quevilly (22 208 habitants, Métropole Rouen Normandie), commune au passé industriel marqué (chimie Malétra fondée en 1808, filature La Foudre, explosifs Davey Bickford) aujourd'hui reconvertie autour de Seine Innopolis — pôle tech installé dans l'ancienne filature — et de six zones d'activités dont l'Actipôle des Chartreux. Notre cabinet accompagne les TPE et PME locales avec une IA codée sur mesure, sans plateformes no-code.",
   directAnswerFr:
-    "Axion-IA se déplace au Petit-Quevilly pour auditer et automatiser les processus des TPE et PME implantées dans les six zones d'activités locales, dont Seine Innopolis (pôle numérique dans l'ancienne filature La Foudre) et l'Actipôle des Chartreux. Notre équipe accompagne les éditeurs SaaS, agences digitales, sociétés de services et commerçants du Petit-Quevilly et des communes limitrophes (Rouen, Le Grand-Quevilly, Sotteville-lès-Rouen). Nous codons chaque automatisation en interne (Python, Node.js, TypeScript) — facturation, devis, CRM, reporting — sans aucune dépendance à Zapier, Make ou autre plateforme no-code.",
+    "Axion-IA.com se déplace au Petit-Quevilly pour auditer et automatiser les processus des TPE et PME implantées dans les six zones d'activités locales, dont Seine Innopolis (pôle numérique dans l'ancienne filature La Foudre) et l'Actipôle des Chartreux. Notre équipe accompagne les éditeurs SaaS, agences digitales, sociétés de services et commerçants du Petit-Quevilly et des communes limitrophes (Rouen, Le Grand-Quevilly, Sotteville-lès-Rouen). Nous codons chaque automatisation en interne (Python, Node.js, TypeScript) — facturation, devis, CRM, reporting — sans aucune dépendance à Zapier, Make ou autre plateforme no-code.",
   directAnswerEn:
-    "Axion-IA se déplace au Petit-Quevilly pour auditer et automatiser les processus des TPE et PME implantées dans les six zones d'activités locales, dont Seine Innopolis (pôle numérique dans l'ancienne filature La Foudre) et l'Actipôle des Chartreux. Notre équipe accompagne les éditeurs SaaS, agences digitales, sociétés de services et commerçants du Petit-Quevilly et des communes limitrophes (Rouen, Le Grand-Quevilly, Sotteville-lès-Rouen). Nous codons chaque automatisation en interne (Python, Node.js, TypeScript) — facturation, devis, CRM, reporting — sans aucune dépendance à Zapier, Make ou autre plateforme no-code.",
+    "Axion-IA.com se déplace au Petit-Quevilly pour auditer et automatiser les processus des TPE et PME implantées dans les six zones d'activités locales, dont Seine Innopolis (pôle numérique dans l'ancienne filature La Foudre) et l'Actipôle des Chartreux. Notre équipe accompagne les éditeurs SaaS, agences digitales, sociétés de services et commerçants du Petit-Quevilly et des communes limitrophes (Rouen, Le Grand-Quevilly, Sotteville-lès-Rouen). Nous codons chaque automatisation en interne (Python, Node.js, TypeScript) — facturation, devis, CRM, reporting — sans aucune dépendance à Zapier, Make ou autre plateforme no-code.",
   seoHook: "Seine Innopolis & reconversion industrielle",
   ecosystemFr:
     "Le Petit-Quevilly compte 622 entreprises (+48 % entre 2007 et 2010), structurées autour de six zones d'activités. Seine Innopolis, installé dans l'ancienne filature La Foudre, héberge un incubateur numérique et de nombreux éditeurs et agences. L'Actipôle des Chartreux concentre PME industrielles et tertiaires. La commune appartient à la Métropole Rouen Normandie et est intégrée au tissu économique de l'agglomération avec ses voisines Rouen, Le Grand-Quevilly et Sotteville-lès-Rouen. Cinq stations de tramway et la RN 338 desservent la ville.",
@@ -32,12 +32,12 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Le Petit-Quevilly, l'audit Axion-IA cible les éditeurs et agences de Seine Innopolis, les PME tertiaires de l'Actipôle des Chartreux et les commerçants locaux. Cartographie des tâches manuelles (devis, facturation, support, reporting). Audit sur place 4h dès {{price:audit-flash|flat}}.",
-      en: "À Le Petit-Quevilly, l'audit Axion-IA cible les éditeurs et agences de Seine Innopolis, les PME tertiaires de l'Actipôle des Chartreux et les commerçants locaux. Cartographie des tâches manuelles (devis, facturation, support, reporting). Audit sur place 4h dès {{price:audit-flash|flat}}.",
+      fr: "À Le Petit-Quevilly, l'audit Axion-IA.com cible les éditeurs et agences de Seine Innopolis, les PME tertiaires de l'Actipôle des Chartreux et les commerçants locaux. Cartographie des tâches manuelles (devis, facturation, support, reporting). Audit sur place 4h dès {{price:audit-flash|flat}}.",
+      en: "À Le Petit-Quevilly, l'audit Axion-IA.com cible les éditeurs et agences de Seine Innopolis, les PME tertiaires de l'Actipôle des Chartreux et les commerçants locaux. Cartographie des tâches manuelles (devis, facturation, support, reporting). Audit sur place 4h dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Nos interventions au Petit-Quevilly couvrent les TPE-PME des six zones d'activités : automatisation CRM, génération de devis, intégration ERP, reporting financier. Intervention essentielle dès {{price:intervention-4h|flat}}, équipe nationale déplacée sur site (5 stations tramway desservent la commune).",
-      en: "Nos interventions au Petit-Quevilly couvrent les TPE-PME des six zones d'activités : automatisation CRM, génération de devis, intégration ERP, reporting financier. Intervention essentielle dès {{price:intervention-4h|flat}}, équipe nationale déplacée sur site (5 stations tramway desservent la commune).",
+      fr: "Nos interventions au Petit-Quevilly couvrent les TPE-PME des six zones d'activités : automatisation CRM, génération de devis, intégration ERP, reporting financier. Intervention essentielle dès {{price:intervention-4h|flat}}, réalisée sur site.",
+      en: "Nos interventions au Petit-Quevilly couvrent les TPE-PME des six zones d'activités : automatisation CRM, génération de devis, intégration ERP, reporting financier. Intervention essentielle dès {{price:intervention-4h|flat}}, réalisée sur site.",
     },
     implementation: {
       fr: "L'implémentation au Petit-Quevilly s'adresse aux PME tech de Seine Innopolis et aux industriels héritiers de la chimie locale : outil IA codé sur mesure (Python/Node), hébergé en France, sans abonnement no-code. Dès {{price:impl-poc|entry}}, code livré et documenté.",
@@ -51,7 +51,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente au Petit-Quevilly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la Métropole Rouen Normandie (~22 208 habitants) où Seine Innopolis — pépinière-hôtel d'entreprises de 10 000 m² installée dans l'ancienne filature La Foudre (bâtiment de 1847) et animée par sa Cantine Numérique — côtoie un tissu d'éditeurs SaaS, d'agences digitales et de PME industrielles héritières de la chimie Malétra, réparties sur six zones d'activités dont l'Actipôle des Chartreux. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Petit-Quevilly, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Petit-Quevilly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la Métropole Rouen Normandie (~22 208 habitants) où Seine Innopolis — pépinière-hôtel d'entreprises de 10 000 m² installée dans l'ancienne filature La Foudre (bâtiment de 1847) et animée par sa Cantine Numérique — côtoie un tissu d'éditeurs SaaS, d'agences digitales et de PME industrielles héritières de la chimie Malétra, réparties sur six zones d'activités dont l'Actipôle des Chartreux. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Petit-Quevilly, itérations à distance.",
         whyHere: [
           "Seine Innopolis, pépinière-hôtel numérique de 10 000 m² dans l'ancienne filature La Foudre (1847) et sa Cantine Numérique : ce vivier d'éditeurs SaaS et de start-up en incubation est notre terrain pour construire des plateformes SaaS IA-native, des portails clients et des interfaces produit sur mesure, ou pour greffer une brique IA — recherche sémantique, agents — sur un produit déjà en exploitation.",
           "PME industrielles et tertiaires de l'Actipôle des Chartreux et des cinq autres zones d'activités du Petit-Quevilly : on refond leurs sites vitrines et boutiques e-commerce sur WordPress, Shopify, WooCommerce, PrestaShop ou Magento, avec une UX/UI mobile-first et des automatisations devis-facturation reliées à leur ERP, le tout codé et livré chez elles sans plateforme no-code.",
@@ -108,7 +108,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la Métropole Rouen Normandie : refonte de plateformes, design system mutualisé, recherche sémantique à l'échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de la Métropole Rouen Normandie : refonte de plateformes, design system mutualisé, recherche sémantique à l'échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
           "Devis ferme en forfait fixe, remis à partir de 24-48 h selon la complexité : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou un SaaS déjà en exploitation. Web Vitals et accessibilité contrôlés et mesurés à la livraison. Code source, bases et modèles livrés et documentés dans votre infrastructure (hébergement France/UE chez OVH ou Scaleway), conformes RGPD et AI Act : propriété totale, aucun abonnement no-code imposé, aucun verrou propriétaire. L'ensemble reste repris en interne ou transférable à tout prestataire local de la Métropole Rouen Normandie.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente au Petit-Quevilly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la Métropole Rouen Normandie (~22 208 habitants) où Seine Innopolis — pépinière-hôtel d'entreprises de 10 000 m² installée dans l'ancienne filature La Foudre (bâtiment de 1847) et animée par sa Cantine Numérique — côtoie un tissu d'éditeurs SaaS, d'agences digitales et de PME industrielles héritières de la chimie Malétra, réparties sur six zones d'activités dont l'Actipôle des Chartreux. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Petit-Quevilly, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Petit-Quevilly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, boutiques e-commerce, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de la Métropole Rouen Normandie (~22 208 habitants) où Seine Innopolis — pépinière-hôtel d'entreprises de 10 000 m² installée dans l'ancienne filature La Foudre (bâtiment de 1847) et animée par sa Cantine Numérique — côtoie un tissu d'éditeurs SaaS, d'agences digitales et de PME industrielles héritières de la chimie Malétra, réparties sur six zones d'activités dont l'Actipôle des Chartreux. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Petit-Quevilly, itérations à distance.",
         whyHere: [
           "Seine Innopolis, pépinière-hôtel numérique de 10 000 m² dans l'ancienne filature La Foudre (1847) et sa Cantine Numérique : ce vivier d'éditeurs SaaS et de start-up en incubation est notre terrain pour construire des plateformes SaaS IA-native, des portails clients et des interfaces produit sur mesure, ou pour greffer une brique IA — recherche sémantique, agents — sur un produit déjà en exploitation.",
           "PME industrielles et tertiaires de l'Actipôle des Chartreux et des cinq autres zones d'activités du Petit-Quevilly : on refond leurs sites vitrines et boutiques e-commerce sur WordPress, Shopify, WooCommerce, PrestaShop ou Magento, avec une UX/UI mobile-first et des automatisations devis-facturation reliées à leur ERP, le tout codé et livré chez elles sans plateforme no-code.",
@@ -194,7 +194,7 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de la Métropole Rouen Normandie : refonte de plateformes, design system mutualisé, recherche sémantique à l'échelle et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de la Métropole Rouen Normandie : refonte de plateformes, design system mutualisé, recherche sémantique à l'échelle et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -227,28 +227,28 @@ export const LE_PETIT_QUEVILLY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs d'Axion-IA pour une intervention IA au Petit-Quevilly ?",
-      a: "L'Audit sur place 4h démarre à {{price:audit-flash|flat}}, l'intervention essentielle sur site à {{price:intervention-4h|flat}}, et une implémentation codée sur mesure à {{price:impl-poc|entry}}. Tarifs publiés sur axion-ia.com/tarifs et identiques en Métropole Rouen Normandie.",
+      q: "Quels sont les tarifs d'Axion-IA.com pour une intervention IA au Petit-Quevilly ?",
+      a: "L'Audit sur place 4h démarre à {{price:audit-flash|flat}}, l'intervention essentielle sur site à {{price:intervention-4h|flat}}, et une implémentation codée sur mesure à {{price:impl-poc|entry}}. Tarifs publiés sur axion-ia.com/tarifs.",
     },
     {
-      q: "Axion-IA se déplace-t-il dans les communes autour de Le Petit-Quevilly ?",
-      a: "Oui. Nous intervenons sur les communes limitrophes Rouen, Le Grand-Quevilly et Sotteville-lès-Rouen, ainsi qu'à Saint-Étienne-du-Rouvray, Bihorel, Mont-Saint-Aignan et Canteleu — toutes desservies par la Métropole Rouen Normandie.",
+      q: "Intervenez-vous dans les communes autour du Petit-Quevilly ?",
+      a: "Oui. Nous intervenons sur les communes limitrophes Rouen, Le Grand-Quevilly et Sotteville-lès-Rouen, ainsi qu'à Saint-Étienne-du-Rouvray, Bihorel, Mont-Saint-Aignan et Canteleu, sur toute la Métropole Rouen Normandie.",
     },
     {
       q: "Quels délais pour un audit IA au Petit-Quevilly ?",
       a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit avec cartographie des tâches automatisables et chiffrage est livré sous 5 jours après la visite.",
     },
     {
-      q: "Comment Axion-IA assure-t-il la conformité RGPD au Petit-Quevilly ?",
+      q: "Comment Axion-IA.com assure-t-il la conformité RGPD au Petit-Quevilly ?",
       a: "Le code livré est hébergé en France (OVH ou Scaleway), nous signons un DPA, et les données restent sur vos serveurs sans transfert hors UE. Aucune dépendance no-code étrangère, ce qui simplifie l'analyse d'impact RGPD pour les PME tech de Seine Innopolis.",
     },
     {
-      q: "Quels secteurs locaux Axion-IA accompagne-t-il au Petit-Quevilly ?",
+      q: "Quels secteurs locaux Axion-IA.com accompagne-t-il au Petit-Quevilly ?",
       a: "Principalement les éditeurs SaaS et agences digitales de Seine Innopolis, les PME industrielles et tertiaires de l'Actipôle des Chartreux, les commerçants des axes RN 338, ainsi que les sociétés de transport et de services du bassin rouennais.",
     },
     {
-      q: "Axion-IA propose-t-il du no-code (Make, Zapier, n8n) au Petit-Quevilly ?",
-      a: "Non. Axion-IA code chaque automatisation en interne (Python, Node.js, TypeScript). Vous récupérez le code source, déployable sur votre propre infrastructure, sans abonnement mensuel à une plateforme tierce. Idéal pour les éditeurs de Seine Innopolis qui veulent garder la maîtrise technique.",
+      q: "Axion-IA.com propose-t-il du no-code (Make, Zapier, n8n) au Petit-Quevilly ?",
+      a: "Non. Axion-IA.com code chaque automatisation en interne (Python, Node.js, TypeScript). Vous récupérez le code source, déployable sur votre propre infrastructure, sans abonnement mensuel à une plateforme tierce. Idéal pour les éditeurs de Seine Innopolis qui veulent garder la maîtrise technique.",
     },
   ],
 };

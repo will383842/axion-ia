@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SIMIANE_COLLONGUE_COPY: VilleCopy = {
   pitchFr:
-    "Simiane-Collongue (13), village provençal résidentiel haut-de-gamme adossé à la Chaîne de l'Étoile, en lisière nord d'Aix-en-Provence. Tissu de cabinets libéraux (santé, droit, expertise comptable), conseil indépendant, commerces de prestige et professions médicales installés à proximité immédiate du pôle commercial Plan de Campagne (Cabriès). Proximité de l'Aqueduc de Roquefavour. Axion-IA y opère pour toutes les structures économiques.",
+    "Simiane-Collongue (13), village provençal résidentiel haut-de-gamme adossé à la Chaîne de l'Étoile, en lisière nord d'Aix-en-Provence. Tissu de cabinets libéraux (santé, droit, expertise comptable), conseil indépendant, commerces de prestige et professions médicales installés à proximité immédiate du pôle commercial Plan de Campagne (Cabriès). Proximité de l'Aqueduc de Roquefavour. Axion-IA.com y opère pour toutes les structures économiques.",
   pitchEn:
-    "Simiane-Collongue (13), village provençal résidentiel haut-de-gamme adossé à la Chaîne de l'Étoile, en lisière nord d'Aix-en-Provence. Tissu de cabinets libéraux (santé, droit, expertise comptable), conseil indépendant, commerces de prestige et professions médicales installés à proximité immédiate du pôle commercial Plan de Campagne (Cabriès). Proximité de l'Aqueduc de Roquefavour. Axion-IA y opère pour toutes les structures économiques.",
+    "Simiane-Collongue (13), village provençal résidentiel haut-de-gamme adossé à la Chaîne de l'Étoile, en lisière nord d'Aix-en-Provence. Tissu de cabinets libéraux (santé, droit, expertise comptable), conseil indépendant, commerces de prestige et professions médicales installés à proximité immédiate du pôle commercial Plan de Campagne (Cabriès). Proximité de l'Aqueduc de Roquefavour. Axion-IA.com y opère pour toutes les structures économiques.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Simiane-Collongue (13). Nous accompagnons en priorité les TPE (cabinets libéraux santé, avocats, experts-comptables, consultants indépendants) puis les PME tertiaires du nord aixois, ainsi que les commerces de prestige situés près du Plan de Campagne. Les ETI restent en complément. Audit sur place sur mesure, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Simiane-Collongue (13). Nous accompagnons en priorité les TPE (cabinets libéraux santé, avocats, experts-comptables, consultants indépendants) puis les PME tertiaires du nord aixois, ainsi que les commerces de prestige situés près du Plan de Campagne. Les ETI restent en complément. Audit sur place sur mesure, ROI documenté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Simiane-Collongue (13). Nous accompagnons en priorité les TPE (cabinets libéraux santé, avocats, experts-comptables, consultants indépendants) puis les PME tertiaires du nord aixois, ainsi que les commerces de prestige situés près du Plan de Campagne. Les ETI restent en complément. Audit sur place sur mesure, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Simiane-Collongue (13). Nous accompagnons en priorité les TPE (cabinets libéraux santé, avocats, experts-comptables, consultants indépendants) puis les PME tertiaires du nord aixois, ainsi que les commerces de prestige situés près du Plan de Campagne. Les ETI restent en complément. Audit sur place sur mesure, ROI documenté.",
   seoHook: "professions libérales & cabinets juridiques",
   ecosystemFr:
     "Simiane-Collongue est un ancien village provençal devenu commune résidentielle prisée du nord aixois, adossée à la Chaîne de l'Étoile (massif calcaire entre Marseille et Aix). L'économie locale repose sur les professions libérales (cabinets médicaux, dentaires, kinésithérapeutes, avocats, notaires, experts-comptables), le conseil indépendant rattaché au bassin d'Aix, les commerces de prestige et l'artisanat de qualité (jardiniers, piscinistes, ravalement). Le pôle commercial Plan de Campagne, situé à Cabriès limitrophe, attire des flux quotidiens. Le patrimoine local inclut l'Aqueduc de Roquefavour (à proximité ouest, ouvrage Franz Mayor de Montricher). Bassin d'emploi intégré à la Métropole Aix-Marseille-Provence.",
@@ -50,8 +50,8 @@ export const SIMIANE_COLLONGUE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Simiane-Collongue et dans le nord d'Aix-en-Provence ?",
-      a: "Oui, Axion-IA intervient à Simiane-Collongue et dans toutes les communes voisines du nord aixois : Bouc-Bel-Air, Cabriès (Plan de Campagne), Mimet, Gardanne. Accès direct via A51. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Simiane-Collongue et dans le nord d'Aix-en-Provence ?",
+      a: "Oui, Axion-IA.com intervient à Simiane-Collongue et dans toutes les communes voisines du nord aixois : Bouc-Bel-Air, Cabriès (Plan de Campagne), Mimet, Gardanne. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les cabinets médicaux et professions de santé libérales ?",
@@ -63,11 +63,11 @@ export const SIMIANE_COLLONGUE_COPY: VilleCopy = {
     },
     {
       q: "Pouvez-vous intervenir sur les commerces du Plan de Campagne ?",
-      a: "Oui, les commerces de prestige situés à Plan de Campagne (Cabriès, à 10 min de Simiane-Collongue) bénéficient de nos missions content marketing local, fiches Google Business, agents conversationnels SAV, automatisation campagnes email, classification feedback clients.",
+      a: "Oui, les commerces de prestige situés à Plan de Campagne (Cabriès) bénéficient de nos missions content marketing local, fiches Google Business, agents conversationnels SAV, automatisation campagnes email, classification feedback clients.",
     },
     {
       q: "Comment se passe une intervention à Simiane-Collongue ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, dans vos cabinets ou locaux. Simiane-Collongue est à 15 min d'Aix-en-Provence centre via A51, 30 min de Marseille et 20 min de la gare TGV Aix.",
+      a: "Nous intervenons partout en France, sur place ou à distance, dans vos cabinets ou locaux.",
     },
   ],
 };

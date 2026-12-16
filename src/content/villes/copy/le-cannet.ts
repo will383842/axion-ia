@@ -8,13 +8,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_CANNET_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME du Cannet dans l'automatisation de leurs opérations. Commune des Alpes-Maritimes (41 938 habitants en 2023), Le Cannet jouxte Cannes au nord et s'inscrit dans la Communauté d'agglomération Cannes Pays de Lérins. Son économie est portée par le commerce de proximité, l'hôtellerie-restauration, les services aux entreprises et l'événementiel lié à la Côte d'Azur. Nos consultants livrent du code applicatif sur mesure — pas de no-code — adapté aux contraintes saisonnières locales.",
+    "Axion-IA.com accompagne les TPE et PME du Cannet dans l'automatisation de leurs opérations. Commune des Alpes-Maritimes (41 938 habitants en 2023), Le Cannet jouxte Cannes au nord et s'inscrit dans la Communauté d'agglomération Cannes Pays de Lérins. Son économie est portée par le commerce de proximité, l'hôtellerie-restauration, les services aux entreprises et l'événementiel lié à la Côte d'Azur. Nos consultants livrent du code applicatif sur mesure — pas de no-code — adapté aux contraintes saisonnières locales.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME du Cannet dans l'automatisation de leurs opérations. Commune des Alpes-Maritimes (41 938 habitants en 2023), Le Cannet jouxte Cannes au nord et s'inscrit dans la Communauté d'agglomération Cannes Pays de Lérins. Son économie est portée par le commerce de proximité, l'hôtellerie-restauration, les services aux entreprises et l'événementiel lié à la Côte d'Azur. Nos consultants livrent du code applicatif sur mesure — pas de no-code — adapté aux contraintes saisonnières locales.",
+    "Axion-IA.com accompagne les TPE et PME du Cannet dans l'automatisation de leurs opérations. Commune des Alpes-Maritimes (41 938 habitants en 2023), Le Cannet jouxte Cannes au nord et s'inscrit dans la Communauté d'agglomération Cannes Pays de Lérins. Son économie est portée par le commerce de proximité, l'hôtellerie-restauration, les services aux entreprises et l'événementiel lié à la Côte d'Azur. Nos consultants livrent du code applicatif sur mesure — pas de no-code — adapté aux contraintes saisonnières locales.",
   directAnswerFr:
-    "Axion-IA intervient au Cannet (Alpes-Maritimes, PACA) pour les TPE, PME et, en complément, les ETI de la Communauté d'agglomération Cannes Pays de Lérins. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions sur site (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour le commerce de proximité, l'hôtellerie-restauration, l'événementiel et les services aux entreprises. Nos consultants se déplacent depuis Paris via l'aéroport Nice Côte d'Azur ou la gare de Cannes, dans le respect strict du RGPD et avec remise du code applicatif au client.",
+    "Axion-IA.com intervient au Cannet (Alpes-Maritimes, PACA) pour les TPE, PME et, en complément, les ETI de la Communauté d'agglomération Cannes Pays de Lérins. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions sur site (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour le commerce de proximité, l'hôtellerie-restauration, l'événementiel et les services aux entreprises. Nous intervenons partout en France, sur place ou à distance.",
   directAnswerEn:
-    "Axion-IA intervient au Cannet (Alpes-Maritimes, PACA) pour les TPE, PME et, en complément, les ETI de la Communauté d'agglomération Cannes Pays de Lérins. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions sur site (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour le commerce de proximité, l'hôtellerie-restauration, l'événementiel et les services aux entreprises. Nos consultants se déplacent depuis Paris via l'aéroport Nice Côte d'Azur ou la gare de Cannes, dans le respect strict du RGPD et avec remise du code applicatif au client.",
+    "Axion-IA.com intervient au Cannet (Alpes-Maritimes, PACA) pour les TPE, PME et, en complément, les ETI de la Communauté d'agglomération Cannes Pays de Lérins. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions sur site (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour le commerce de proximité, l'hôtellerie-restauration, l'événementiel et les services aux entreprises. Nous intervenons partout en France, sur place ou à distance.",
   seoHook: "commerce, hôtellerie-restauration & événementiel",
   ecosystemFr:
     "Le Cannet est situé à environ 2 km au nord de Cannes et appartient à la Communauté d'agglomération Cannes Pays de Lérins. Son tissu économique est dominé par le commerce, l'hôtellerie-restauration, les services et un secteur événementiel structuré par les grands rendez-vous cannois (Festival, MIPIM, MIPCOM). La commune accueille également le musée Bonnard, témoin de son patrimoine culturel.",
@@ -53,7 +53,7 @@ export const LE_CANNET_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises du Cannet (Alpes-Maritimes, Communauté d'agglomération Cannes Pays de Lérins). Le tissu local — 1 281 établissements employeurs, 1 024 créations d'entreprises en 2024 dont 276 en services spécialisés, techniques et soutien administratif — est dominé par des TPE de services B2B, le commerce de proximité (boulevard Carnot, Rocheville, Vieux Cannet), l'hôtellerie-restauration adossée à la Côte d'Azur et une silver economy dense (résidences services seniors, six EHPAD). Nous livrons du code applicatif sur mesure — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, agents IA — hébergé en UE et conforme RGPD, sans verrou éditeur ni dépendance no-code.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises du Cannet (Alpes-Maritimes, Communauté d'agglomération Cannes Pays de Lérins). Le tissu local — 1 281 établissements employeurs, 1 024 créations d'entreprises en 2024 dont 276 en services spécialisés, techniques et soutien administratif — est dominé par des TPE de services B2B, le commerce de proximité (boulevard Carnot, Rocheville, Vieux Cannet), l'hôtellerie-restauration adossée à la Côte d'Azur et une silver economy dense (résidences services seniors, six EHPAD). Nous livrons du code applicatif sur mesure — UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, agents IA — hébergé en UE et conforme RGPD, sans verrou éditeur ni dépendance no-code.",
         whyHere: [
           "Les services B2B sont le premier vivier de créations cannettanes (276 entreprises en 2024 en activités spécialisées, scientifiques, techniques et soutien administratif) : conseil, ingénierie, agences. Ces TPE ont besoin de sites vitrines crédibles et d'outils SaaS internes (devis, suivi mission, portail client) que nous codons sur mesure.",
           "Le commerce de proximité du boulevard Carnot, de Rocheville et du Vieux Cannet (rue Saint-Sauveur, rue Cavasse) bascule vers l'omnicanal : nous construisons des boutiques e-commerce multi-CMS (Shopify, WooCommerce, headless) avec click-and-collect, réservation et recommandation produit par IA.",
@@ -128,7 +128,7 @@ export const LE_CANNET_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous au-delà du Cannet, dans l'agglomération Cannes Pays de Lérins ?",
-            a: "Oui, sans surcoût de périmètre : Cannes, Mougins, Vallauris, Mandelieu-la-Napoule, Théoule-sur-Mer et l'ensemble de la Communauté d'agglomération Cannes Pays de Lérins, ainsi qu'Antibes et Grasse à proximité. Le kick-off se tient sur site, le développement se poursuit à distance avec points réguliers.",
+            a: "Oui : Cannes, Mougins, Vallauris, Mandelieu-la-Napoule, Théoule-sur-Mer et l'ensemble de la Communauté d'agglomération Cannes Pays de Lérins, ainsi qu'Antibes et Grasse à proximité. Le kick-off se tient sur site, le développement se poursuit à distance avec points réguliers.",
           },
           {
             q: "Sous quel délai recevons-nous un devis pour un site ou une plateforme SaaS ?",
@@ -139,7 +139,7 @@ export const LE_CANNET_COPY: VilleCopy = {
           "Code applicatif livré et documenté, propriété intégrale du client — aucun verrou éditeur, aucune solution no-code propriétaire. Hébergement en Union européenne par défaut, conformité RGPD (DPA signé avant toute collecte, minimisation, traçabilité), DPO sur demande. Performance Web Vitals stricte intégrée dès la conception. Devis transparent à partir de 24 à 48 h selon la complexité ; périmètre, stack et brique IA détaillés avant signature. La plateforme reste maintenable par vos équipes ou tout intégrateur de la région, sans contrat de prestation continue imposé.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms for businesses in Le Cannet (Alpes-Maritimes, Cannes Pays de Lérins agglomeration). The local fabric — 1,281 employer establishments, 1,024 new businesses created in 2024 of which 276 in specialised, technical and administrative-support services — is dominated by B2B service micro-firms, neighbourhood retail (boulevard Carnot, Rocheville, Vieux Cannet), French Riviera hospitality and a dense silver economy (senior-services residences, six care homes). We deliver bespoke application code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, AI agents — hosted in the EU and GDPR-compliant, with no vendor lock-in and no no-code dependency.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Le Cannet (Alpes-Maritimes, Cannes Pays de Lérins agglomeration). The local fabric — 1,281 employer establishments, 1,024 new businesses created in 2024 of which 276 in specialised, technical and administrative-support services — is dominated by B2B service micro-firms, neighbourhood retail (boulevard Carnot, Rocheville, Vieux Cannet), French Riviera hospitality and a dense silver economy (senior-services residences, six care homes). We deliver bespoke application code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, AI agents — hosted in the EU and GDPR-compliant, with no vendor lock-in and no no-code dependency.",
         whyHere: [
           "B2B services are Le Cannet's leading source of new businesses (276 firms in 2024 in specialised, scientific, technical and administrative-support activities): consulting, engineering, agencies. These micro-firms need credible showcase sites and internal SaaS tools (quotes, engagement tracking, client portals) that we code bespoke.",
           "Neighbourhood retail on boulevard Carnot, in Rocheville and the Vieux Cannet (rue Saint-Sauveur, rue Cavasse) is going omnichannel: we build multi-CMS e-commerce stores (Shopify, WooCommerce, headless) with click-and-collect, booking and AI product recommendation.",
@@ -170,7 +170,7 @@ export const LE_CANNET_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "On-site acceptance in Le Cannet, go-live, then handover of code and documentation. Your teams keep control — no lock-in. Performance and AI-layer monitoring after launch.",
+              "On-site acceptance in Le Cannet, go-live, then handover of code and documentation. Your teams keep control — no lock-in.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const LE_CANNET_COPY: VilleCopy = {
           },
           {
             q: "Do you work beyond Le Cannet, across the Cannes Pays de Lérins agglomeration?",
-            a: "Yes, with no perimeter surcharge: Cannes, Mougins, Vallauris, Mandelieu-la-Napoule, Théoule-sur-Mer and the whole Cannes Pays de Lérins agglomeration, plus nearby Antibes and Grasse. The kick-off is on site; development continues remotely with regular check-ins.",
+            a: "Yes. Cannes, Mougins, Vallauris, Mandelieu-la-Napoule, Théoule-sur-Mer and the whole Cannes Pays de Lérins agglomeration, plus nearby Antibes and Grasse. The kick-off is on site; development continues remotely with regular check-ins.",
           },
           {
             q: "How quickly do we get a quote for a site or SaaS platform?",
@@ -229,28 +229,28 @@ export const LE_CANNET_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs publics d'Axion-IA pour intervenir au Cannet ?",
-      a: "Nos tarifs publics démarrent à {{price:audit-flash|flat}} pour l'Audit sur place 4h, {{price:intervention-4h|flat}} pour une intervention en groupe et {{price:intervention-dirigeants|flat}} pour une Implémentation ou un accompagnement un-à-un. Le déplacement depuis Paris est inclus pour ces formats.",
+      q: "Quels sont les tarifs publics d'Axion-IA.com pour intervenir au Cannet ?",
+      a: "Nos tarifs publics démarrent à {{price:audit-flash|flat}} pour l'Audit sur place 4h, {{price:intervention-4h|flat}} pour une intervention en groupe et {{price:intervention-dirigeants|flat}} pour une Implémentation ou un accompagnement un-à-un.",
     },
     {
       q: "Quels délais pour une intervention IA au Cannet après prise de contact ?",
       a: "L'Audit sur place est planifié sous 5 à 10 jours ouvrés. Une intervention en groupe est cadrée sous 2 à 3 semaines. Les implémentations plus complexes (CRM hôtelier, back-office événementiel) s'étalent sur 4 à 8 semaines.",
     },
     {
-      q: "Axion-IA intervient-elle dans les communes proches du Cannet ?",
-      a: "Oui. Nous couvrons sans surcoût Cannes, Mougins, Vallauris, Mandelieu-la-Napoule et l'ensemble de la Communauté d'agglomération Cannes Pays de Lérins, ainsi qu'Antibes et Grasse à proximité.",
+      q: "Axion-IA.com intervient-elle dans les communes proches du Cannet ?",
+      a: "Oui. Nous couvrons Cannes, Mougins, Vallauris, Mandelieu-la-Napoule et l'ensemble de la Communauté d'agglomération Cannes Pays de Lérins, ainsi qu'Antibes et Grasse à proximité.",
     },
     {
-      q: "Comment Axion-IA garantit-elle le respect du RGPD lors d'une mission au Cannet ?",
+      q: "Comment Axion-IA.com garantit-elle le respect du RGPD lors d'une mission au Cannet ?",
       a: "Toutes nos interventions appliquent un cadre RGPD strict : DPA signé avant collecte, hébergement UE, minimisation des données, traçabilité des accès. Nous livrons le code applicatif au client et n'utilisons aucune solution no-code propriétaire.",
     },
     {
-      q: "Quels secteurs cannettans sont prioritaires pour Axion-IA ?",
+      q: "Quels secteurs cannettans sont prioritaires pour Axion-IA.com ?",
       a: "Nous accompagnons en priorité le commerce de proximité, l'hôtellerie-restauration, les services aux entreprises et l'événementiel lié aux grands rendez-vous cannois (Festival, MIPIM, MIPCOM).",
     },
     {
-      q: "Vos consultants se déplacent-ils réellement au Cannet ou tout est-il à distance ?",
-      a: "Nos consultants se déplacent physiquement au Cannet pour les phases de cadrage et d'ateliers utilisateurs. Le développement est ensuite effectué à distance, avec des points hebdomadaires en visio et un retour sur site pour la mise en production.",
+      q: "Intervenez-vous réellement sur site au Cannet ou tout est-il à distance ?",
+      a: "Nos consultants interviennent physiquement au Cannet pour les phases de cadrage et d'ateliers utilisateurs. Le développement est ensuite effectué à distance, avec des points hebdomadaires en visio et un retour sur site pour la mise en production.",
     },
   ],
 };

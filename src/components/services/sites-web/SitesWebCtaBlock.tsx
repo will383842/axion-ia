@@ -62,6 +62,7 @@ export function SitesWebCtaBlock({ isFr, villeContext }: SitesWebCtaBlockProps):
         <p className="text-mocha-fg/70 mt-4 text-base leading-relaxed">{description}</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link
+            prefetch={false}
             href={"/appel" as never}
             data-cta="sites-web-augmentes-cta-appel"
             {...villeAttr}

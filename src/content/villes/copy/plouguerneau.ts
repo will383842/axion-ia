@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLOUGUERNEAU_COPY: VilleCopy = {
   pitchFr:
-    "Plouguerneau (29), commune littorale du pays des Abers dans le nord Finistère, abrite le phare de l'Île Vierge, le plus haut phare en pierre d'Europe. TPE artisans, PME touristiques, commerces de proximité, ostréiculteurs, goémoniers, professions libérales et exploitants agricoles composent son économie. Axion-IA y travaille avec les organisations du territoire du pays des Abers.",
+    "Plouguerneau (29), commune littorale du pays des Abers dans le nord Finistère, abrite le phare de l'Île Vierge, le plus haut phare en pierre d'Europe. TPE artisans, PME touristiques, commerces de proximité, ostréiculteurs, goémoniers, professions libérales et exploitants agricoles composent son économie. Axion-IA.com y travaille avec les organisations du territoire du pays des Abers.",
   pitchEn:
-    "Plouguerneau (29), commune littorale du pays des Abers dans le nord Finistère, abrite le phare de l'Île Vierge, le plus haut phare en pierre d'Europe. TPE artisans, PME touristiques, commerces de proximité, ostréiculteurs, goémoniers, professions libérales et exploitants agricoles composent son économie. Axion-IA y travaille avec les organisations du territoire du pays des Abers.",
+    "Plouguerneau (29), commune littorale du pays des Abers dans le nord Finistère, abrite le phare de l'Île Vierge, le plus haut phare en pierre d'Europe. TPE artisans, PME touristiques, commerces de proximité, ostréiculteurs, goémoniers, professions libérales et exploitants agricoles composent son économie. Axion-IA.com y travaille avec les organisations du territoire du pays des Abers.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouguerneau (29). Nous accompagnons tous types d'activités : TPE artisans et goémoniers du littoral, PME touristiques du pays des Abers, ostréiculteurs, commerçants, professions libérales, exploitants agricoles et indépendants du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouguerneau (29). Nous accompagnons tous types d'activités : TPE artisans et goémoniers du littoral, PME touristiques du pays des Abers, ostréiculteurs, commerçants, professions libérales, exploitants agricoles et indépendants du secteur.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouguerneau (29). Nous accompagnons tous types d'activités : TPE artisans et goémoniers du littoral, PME touristiques du pays des Abers, ostréiculteurs, commerçants, professions libérales, exploitants agricoles et indépendants du secteur.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouguerneau (29). Nous accompagnons tous types d'activités : TPE artisans et goémoniers du littoral, PME touristiques du pays des Abers, ostréiculteurs, commerçants, professions libérales, exploitants agricoles et indépendants du secteur.",
   seoHook: "tourisme littoral & goémon",
   ecosystemFr:
     "Plouguerneau est une commune littorale étendue du pays des Abers, entre Aber Wrac'h et Aber Benoît. Son économie repose sur le tourisme balnéaire (phare de l'Île Vierge, sentier côtier GR34), la récolte et la transformation du goémon, l'ostréiculture, l'agriculture et les commerces de proximité. La commune attire résidents et touristes grâce à son patrimoine maritime exceptionnel.",
@@ -48,8 +48,8 @@ export const PLOUGUERNEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Plouguerneau et dans le pays des Abers ?",
-      a: "Oui, Axion-IA intervient à Plouguerneau et dans tout le pays des Abers (Lannilis, Landéda, Plabennec, Saint-Pabu), sur tout le littoral nord Finistère. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Plouguerneau et dans le pays des Abers ?",
+      a: "Oui, Axion-IA.com intervient à Plouguerneau et dans tout le pays des Abers (Lannilis, Landéda, Plabennec, Saint-Pabu), sur tout le littoral nord Finistère. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme et de la mer ?",
@@ -65,7 +65,7 @@ export const PLOUGUERNEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Plouguerneau ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare TGV de Brest sur la ligne Paris-Brest. Aéroport Brest-Bretagne à 40 min.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PIERRELATTE_COPY: VilleCopy = {
   pitchFr:
-    "Pierrelatte (26), commune du sud-Drôme dans la plaine du Tricastin, est ancrée dans un bassin industriel notable (plateforme nucléaire civile Tricastin) et agricole (vergers, vignobles AOC Grignan-les-Adhémar). Tissu PME industrielles, agriculture, TPE artisans BTP, commerces. Axion-IA accompagne tout le tissu professionnel local tricastines.",
+    "Pierrelatte (26), commune du sud-Drôme dans la plaine du Tricastin, est ancrée dans un bassin industriel notable (plateforme nucléaire civile Tricastin) et agricole (vergers, vignobles AOC Grignan-les-Adhémar). Tissu PME industrielles, agriculture, TPE artisans BTP, commerces. Axion-IA.com accompagne tout le tissu professionnel local tricastines.",
   pitchEn:
-    "Pierrelatte (26), commune du sud-Drôme dans la plaine du Tricastin, est ancrée dans un bassin industriel notable (plateforme nucléaire civile Tricastin) et agricole (vergers, vignobles AOC Grignan-les-Adhémar). Tissu PME industrielles, agriculture, TPE artisans BTP, commerces. Axion-IA accompagne tout le tissu professionnel local tricastines.",
+    "Pierrelatte (26), commune du sud-Drôme dans la plaine du Tricastin, est ancrée dans un bassin industriel notable (plateforme nucléaire civile Tricastin) et agricole (vergers, vignobles AOC Grignan-les-Adhémar). Tissu PME industrielles, agriculture, TPE artisans BTP, commerces. Axion-IA.com accompagne tout le tissu professionnel local tricastines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pierrelatte (26). Nous accompagnons tous types d'activités : PME industrielles bassin Tricastin (sous-traitants techniques), agriculteurs et viticulteurs (AOC Grignan-les-Adhémar), TPE artisans BTP, commerçants, indépendants et services aux entreprises sud-Drôme.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pierrelatte (26). Nous accompagnons tous types d'activités : PME industrielles bassin Tricastin (sous-traitants techniques), agriculteurs et viticulteurs (AOC Grignan-les-Adhémar), TPE artisans BTP, commerçants, indépendants et services aux entreprises sud-Drôme.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pierrelatte (26). Nous accompagnons tous types d'activités : PME industrielles bassin Tricastin (sous-traitants techniques), agriculteurs et viticulteurs (AOC Grignan-les-Adhémar), TPE artisans BTP, commerçants, indépendants et services aux entreprises sud-Drôme.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pierrelatte (26). Nous accompagnons tous types d'activités : PME industrielles bassin Tricastin (sous-traitants techniques), agriculteurs et viticulteurs (AOC Grignan-les-Adhémar), TPE artisans BTP, commerçants, indépendants et services aux entreprises sud-Drôme.",
   seoHook: "bassin industriel notable",
   ecosystemFr:
     "Pierrelatte est positionnée dans la plaine du Tricastin (sud-Drôme), abritant historiquement la plateforme nucléaire civile du Tricastin (sites industriels haute-sécurité). Tissu PME industrielles et sous-traitants techniques liés au nucléaire, agriculture importante (vergers, viticulture AOC Grignan-les-Adhémar), TPE artisanat BTP, commerces. Axe A7 Lyon-Marseille.",
@@ -48,8 +48,8 @@ export const PIERRELATTE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pierrelatte et bassin Tricastin ?",
-      a: "Oui, Axion-IA intervient à Pierrelatte et tout le bassin Tricastin sud-Drôme (Saint-Paul-Trois-Châteaux, Bollène à 10 min, Donzère, Grignan). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pierrelatte et bassin Tricastin ?",
+      a: "Oui, Axion-IA.com intervient à Pierrelatte et dans tout le bassin Tricastin sud-Drôme (Saint-Paul-Trois-Châteaux, Bollène, Donzère, Grignan). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants techniques du Tricastin ?",
@@ -65,7 +65,7 @@ export const PIERRELATTE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Pierrelatte ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Pierrelatte, comme partout en France, ou à distance.",
     },
   ],
 };

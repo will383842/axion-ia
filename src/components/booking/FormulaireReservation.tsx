@@ -773,7 +773,7 @@ export function FormulaireReservation({
             className="accent-terracotta mt-0.5 h-5 w-5 shrink-0"
           />
           <span>
-            J&apos;accepte qu&apos;Axion-IA enregistre ces informations pour organiser ce
+            J&apos;accepte qu&apos;Axion-IA.com enregistre ces informations pour organiser ce
             rendez-vous et me recontacter à ce sujet.
           </span>
         </label>

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FONTAINEBLEAU_COPY: VilleCopy = {
   pitchFr:
-    "Fontainebleau (77), sous-préfecture de Seine-et-Marne, est mondialement connue pour son château classé UNESCO et sa forêt domaniale de 25 000 hectares. Ville d'enseignement supérieur (INSEAD, Mines ParisTech campus), tourisme international, hôtellerie haut de gamme, TPE artisans, PME services, commerçants et professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Fontainebleau (77), sous-préfecture de Seine-et-Marne, est mondialement connue pour son château classé UNESCO et sa forêt domaniale de 25 000 hectares. Ville d'enseignement supérieur (INSEAD, Mines ParisTech campus), tourisme international, hôtellerie haut de gamme, TPE artisans, PME services, commerçants et professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Fontainebleau (77), sous-préfecture de Seine-et-Marne, est mondialement connue pour son château classé UNESCO et sa forêt domaniale de 25 000 hectares. Ville d'enseignement supérieur (INSEAD, Mines ParisTech campus), tourisme international, hôtellerie haut de gamme, TPE artisans, PME services, commerçants et professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Fontainebleau (77), sous-préfecture de Seine-et-Marne, est mondialement connue pour son château classé UNESCO et sa forêt domaniale de 25 000 hectares. Ville d'enseignement supérieur (INSEAD, Mines ParisTech campus), tourisme international, hôtellerie haut de gamme, TPE artisans, PME services, commerçants et professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontainebleau (77). Nous accompagnons tous types d'activités : acteurs du tourisme international (château UNESCO, forêt domaniale), hôtellerie et restauration haut de gamme, établissements d'enseignement supérieur (INSEAD), TPE artisans, PME services, commerçants et professions libérales bellifontaines. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontainebleau (77). Nous accompagnons tous types d'activités : acteurs du tourisme international (château UNESCO, forêt domaniale), hôtellerie et restauration haut de gamme, établissements d'enseignement supérieur (INSEAD), TPE artisans, PME services, commerçants et professions libérales bellifontaines. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontainebleau (77). Nous accompagnons tous types d'activités : acteurs du tourisme international (château UNESCO, forêt domaniale), hôtellerie et restauration haut de gamme, établissements d'enseignement supérieur (INSEAD), TPE artisans, PME services, commerçants et professions libérales bellifontaines. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontainebleau (77). Nous accompagnons tous types d'activités : acteurs du tourisme international (château UNESCO, forêt domaniale), hôtellerie et restauration haut de gamme, établissements d'enseignement supérieur (INSEAD), TPE artisans, PME services, commerçants et professions libérales bellifontaines. Audit sur place sur mesure.",
   seoHook: "tourisme patrimoine & hôtellerie restauration",
   ecosystemFr:
     "Fontainebleau est une ville à rayonnement international grâce à son château classé au patrimoine mondial UNESCO et sa forêt domaniale de 25 000 hectares. L'INSEAD, l'une des premières business schools mondiales, et le campus Mines ParisTech y attirent cadres et entrepreneurs internationaux. Tissu TPE artisans, PME hôtellerie-restauration haut de gamme, tourisme, commerces centre-ville, professions libérales. Communes voisines : Avon, Samois-sur-Seine, Thomery, Bourron-Marlotte.",
@@ -48,8 +48,8 @@ export const FONTAINEBLEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Fontainebleau en Seine-et-Marne ?",
-      a: "Oui, Axion-IA intervient à Fontainebleau et dans le sud Seine-et-Marne (Avon, Samois-sur-Seine, Thomery, Bourron-Marlotte, Moret-sur-Loing). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Fontainebleau en Seine-et-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Fontainebleau et dans le sud Seine-et-Marne (Avon, Samois-sur-Seine, Thomery, Bourron-Marlotte, Moret-sur-Loing). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Fontainebleau ?",
@@ -64,8 +64,8 @@ export const FONTAINEBLEAU_COPY: VilleCopy = {
       a: "Oui, nous accompagnons l'hôtellerie et la restauration haut de gamme à Fontainebleau : automatisation gestion réservations, yield management IA, chatbots conciergerie multilingues, analyse satisfaction client, optimisation staffing saisonnier.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Fontainebleau ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions multi-jours possibles avec hébergement local. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à Fontainebleau ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Fontainebleau, comme partout en France, ou à distance.",
     },
   ],
 };

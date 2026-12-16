@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SENAS_COPY: VilleCopy = {
   pitchFr:
-    "Sénas (13), commune agricole et logistique en bordure de Durance sur l'axe A7, se situe entre Salon-de-Provence et Cavaillon. Tissu de TPE agricoles, transporteurs, artisans BTP, commerçants et PME logistique. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Sénas (13), commune agricole et logistique en bordure de Durance sur l'axe A7, se situe entre Salon-de-Provence et Cavaillon. Tissu de TPE agricoles, transporteurs, artisans BTP, commerçants et PME logistique. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Sénas (13), commune agricole et logistique en bordure de Durance sur l'axe A7, se situe entre Salon-de-Provence et Cavaillon. Tissu de TPE agricoles, transporteurs, artisans BTP, commerçants et PME logistique. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Sénas (13), commune agricole et logistique en bordure de Durance sur l'axe A7, se situe entre Salon-de-Provence et Cavaillon. Tissu de TPE agricoles, transporteurs, artisans BTP, commerçants et PME logistique. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sénas (13). Nous accompagnons TPE agricoles, artisans BTP, transporteurs, PME logistique et commerçants de la vallée de la Durance. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sénas (13). Nous accompagnons TPE agricoles, artisans BTP, transporteurs, PME logistique et commerçants de la vallée de la Durance. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sénas (13). Nous accompagnons TPE agricoles, artisans BTP, transporteurs, PME logistique et commerçants de la vallée de la Durance. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sénas (13). Nous accompagnons TPE agricoles, artisans BTP, transporteurs, PME logistique et commerçants de la vallée de la Durance. Audit sur place sur mesure.",
   seoHook: "agriculture maraîchage & logistique transport",
   ecosystemFr:
     "Sénas est une commune de la vallée de la Durance, au carrefour de l'A7 (autoroute du Soleil) et de la RD7n. Économie mixte agriculture (vergers, maraîchage Durance), logistique et transport (nœud autoroutier), artisanat BTP et commerces de proximité. Zone d'activités en développement.",
@@ -48,8 +48,8 @@ export const SENAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sénas et dans la vallée de la Durance ?",
-      a: "Oui, Axion-IA intervient à Sénas et dans toute la vallée de la Durance (Mallemort, Charleval, La Roque-d'Anthéron, Alleins). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sénas et dans la vallée de la Durance ?",
+      a: "Oui, Axion-IA.com intervient à Sénas et dans toute la vallée de la Durance (Mallemort, Charleval, La Roque-d'Anthéron, Alleins). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une PME logistique à Sénas ?",
@@ -65,7 +65,7 @@ export const SENAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Sénas ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux. Sénas est sur l'axe A7, à 15 min de Salon-de-Provence et 35 min d'Aix.",
+      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux.",
     },
   ],
 };

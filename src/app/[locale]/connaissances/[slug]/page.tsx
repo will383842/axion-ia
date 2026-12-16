@@ -22,9 +22,10 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { Link } from "@/i18n/navigation";
-import { prisma } from "@/lib/prisma";
-import { buildProductMetadata, buildBreadcrumbJsonLd, SITE_URL } from "@/lib/seo";
-import { buildArticleJsonLd, buildPersonManonJsonLd } from "@/lib/seo-content-gen-factories";
+import { buildProductMetadata, SITE_URL } from "@/lib/seo";
+import { FOUNDER } from "@/lib/brand";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
+import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
 import { findRedirectFromHistory } from "@/lib/knowledge/slug-history";
 import { getServiceForEntrySlug } from "@/lib/knowledge/readers";
@@ -48,11 +49,20 @@ import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 export const revalidate = 3600;
 export const dynamicParams = true;
 
+// H4 — fiche cachable. Une route à segment dynamique SANS `generateStaticParams` n'est pas
+// rangée en ISR : Next la sert en `no-store`, malgré `revalidate` (docs Next,
+// generate-static-params.md : « You must return an empty array … in order to revalidate (ISR)
+// paths at runtime »). Le tableau vide ne prérend RIEN au build (aucun appel base : contrat
+// des stubs `stub.invalid` intact) ; chaque fiche est rendue à la première visite, puis
+// servie en `s-maxage` pendant `revalidate`, puis régénérée en arrière-plan.
+export function generateStaticParams(): Array<{ slug: string }> {
+  return [];
+}
+
 // Libellés FR propres pour le type d'entrée KB (au lieu du slug brut
 // "industry_use_case" → "industry use case"). Défaut sobre « Ressource ».
 const TYPE_LABEL: Readonly<Record<string, string>> = {
-  fact: "Donnée clé",
-  industry_use_case: "Cas d'usage",
+  industry_use_case: "Exemple concret",
   case_study: "Cas concret",
   guide: "Guide",
   comparison: "Comparatif",
@@ -81,11 +91,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/connaissances/${slug}`,
-    title: entry.metaTitle ?? `${entry.title} · Axion-IA`,
+    title: entry.metaTitle ?? entry.title,
     description:
       entry.metaDescription ??
       entry.excerpt ??
-      `Article de la base de connaissances Axion-IA — ${entry.title}.`,
+      `Article de la base de connaissances Axion-IA.com — ${entry.title}.`,
     alternates: { fr: `/connaissances/${slug}`, en: `/connaissances/${slug}` },
     ogType: "article", // VIS-05/SEO-05
   });
@@ -125,17 +135,11 @@ export default async function ConnaissanceDetail({ params }: Props) {
   // KB V4.1 Service Binding — service rattaché (tag service:*) → CTA + Offer.
   const service = await getServiceForEntrySlug(slug);
 
-  // E-E-A-T (doctrine v2.1) — attribution à Manon (persona éditoriale IA
-  // disclosed), JAMAIS Will (anti-trompeur). Le byline visible + le node
+  // E-E-A-T — attribution à l'auteur réel, Williams Jullin : le byline visible et le nœud
   // Person JSON-LD résolvent l'`@id` author/creator posé par buildArticleJsonLd.
-  // Stub-safe : au build (stub.invalid) → null → byline fallback "Manon" + pas
-  // de node Person (l'ISR runtime le réhydrate).
-  const author = await prisma.authorProfile
-    .findUnique({ where: { slug: "manon" } })
-    .catch(() => null);
-  const personJsonLd = author?.slug === "manon" ? buildPersonManonJsonLd(author) : null;
-  const authorName = author?.displayName ?? "Manon";
-  const authorTitle = author?.jobTitle ?? null;
+  const personJsonLd = buildPersonWilliamsJsonLd(locale);
+  const authorName = FOUNDER.fullName;
+  const authorTitle = FOUNDER.jobTitleFr;
 
   const publishedStr = formatDate(entry.publishedAt);
   const updatedStr = formatDate(entry.updatedAt);
@@ -195,6 +199,9 @@ export default async function ConnaissanceDetail({ params }: Props) {
 
   return (
     <>
+      {/* GEO V2-18 — alternate Markdown brut pour l'ingestion par les LLM. */}
+      <link rel="alternate" type="text/markdown" href={`/api/markdown/connaissances/${slug}`} />
+
       {/* HÉRO éditorial — fond halo-warm + eyebrow terracotta + H1 serif
           (taille adaptative) + réponse directe (AEO) + meta + CTA contextuel.
           Modèle « contenu premium », PAS un hub service (intention informationnelle). */}
@@ -243,12 +250,23 @@ export default async function ConnaissanceDetail({ params }: Props) {
               <>
                 Par{" "}
                 <Link
-                  href={{ pathname: "/equipe/[slug]", params: { slug: "manon" } }}
+                  href={{ pathname: "/equipe/[slug]", params: { slug: FOUNDER.slug } }}
                   className="text-terracotta-deep font-medium underline-offset-2 hover:underline"
                 >
                   {authorName}
                 </Link>
                 {authorTitle ? <>, {authorTitle}</> : null}
+              </>
+              <>
+                {" "}
+                · rédigé avec l&apos;aide de l&apos;IA (
+                <Link
+                  href="/transparence"
+                  className="text-terracotta-deep underline-offset-2 hover:underline"
+                >
+                  transparence
+                </Link>
+                )
               </>
               {publishedStr ? <> · publié le {publishedStr}</> : null}
               {updatedStr && updatedStr !== publishedStr ? (
@@ -303,7 +321,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
             limit: 4,
           })
         ).map((r) => ({
-          href: `/blog/${r.slug}`,
+          href: `/fr/blog/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,
@@ -324,22 +342,11 @@ export default async function ConnaissanceDetail({ params }: Props) {
         eyebrow="Un sujet IA à creuser ?"
         title="Parlons de votre projet IA,"
         titleEm="concrètement"
-        description="Un échange pour comprendre votre besoin et vous dire ce qui est réalisable — du quick-win à l'agent connecté à vos outils. Sans engagement."
+        description="Un échange pour comprendre votre besoin et vous dire ce qui est réalisable, des gains rapides aux tâches qui se font seules, reliées à vos logiciels. Sans engagement."
         track="-connaissances"
       />
 
       <JsonLd data={articleJsonLd} />
-      {/* AEO/GEO 2026 — BreadcrumbList (chaîne d'attribution Claude/Perplexity/SGE). */}
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: locale as Locale,
-          items: [
-            { name: "Connaissances", href: "/connaissances" },
-            { name: entry.title, href: `/connaissances/${entry.slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-connaissance"
-      />
       {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
     </>
   );

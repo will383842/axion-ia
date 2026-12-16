@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CABRIES_COPY: VilleCopy = {
   pitchFr:
-    "Cabriès (13), commune au nord d'Aix-en-Provence, accueille la plus grande zone commerciale en plein air d'Europe : Plan de Campagne (350+ enseignes). TPE commerçants, franchisés, restaurateurs, PME services, artisans BTP et professions libérales. Axion-IA couvre les activités professionnelles du bassin.",
+    "Cabriès (13), commune au nord d'Aix-en-Provence, accueille la plus grande zone commerciale en plein air d'Europe : Plan de Campagne (350+ enseignes). TPE commerçants, franchisés, restaurateurs, PME services, artisans BTP et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Cabriès (13), commune au nord d'Aix-en-Provence, accueille la plus grande zone commerciale en plein air d'Europe : Plan de Campagne (350+ enseignes). TPE commerçants, franchisés, restaurateurs, PME services, artisans BTP et professions libérales. Axion-IA couvre les activités professionnelles du bassin.",
+    "Cabriès (13), commune au nord d'Aix-en-Provence, accueille la plus grande zone commerciale en plein air d'Europe : Plan de Campagne (350+ enseignes). TPE commerçants, franchisés, restaurateurs, PME services, artisans BTP et professions libérales. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cabriès (13). Nous accompagnons TPE commerçants, franchisés, restaurateurs, PME de services, artisans BTP et professions libérales de la zone Plan de Campagne et du nord aixois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cabriès (13). Nous accompagnons TPE commerçants, franchisés, restaurateurs, PME de services, artisans BTP et professions libérales de la zone Plan de Campagne et du nord aixois. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cabriès (13). Nous accompagnons TPE commerçants, franchisés, restaurateurs, PME de services, artisans BTP et professions libérales de la zone Plan de Campagne et du nord aixois. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cabriès (13). Nous accompagnons TPE commerçants, franchisés, restaurateurs, PME de services, artisans BTP et professions libérales de la zone Plan de Campagne et du nord aixois. Audit sur place sur mesure.",
   seoHook: "commerce détail & restauration franchises",
   ecosystemFr:
     "Cabriès est à mi-chemin entre Marseille et Aix-en-Provence, à proximité de l'aéroport Marseille-Provence. La zone commerciale Plan de Campagne (à cheval Cabriès / Les Pennes-Mirabeau) rassemble plus de 350 enseignes : prêt-à-porter, équipement maison, restauration, automobile, loisirs. Tissu dense de TPE commerçants franchisés, restaurateurs, PME de services et artisans BTP.",
@@ -48,8 +48,8 @@ export const CABRIES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cabriès et autour de Plan de Campagne ?",
-      a: "Oui, Axion-IA intervient à Cabriès et dans tout le secteur Plan de Campagne (Les Pennes-Mirabeau, Vitrolles, Bouc-Bel-Air, Simiane-Collongue, Septèmes-les-Vallons). Proximité aéroport Marseille-Provence et A51.",
+      q: "Axion-IA.com intervient-il à Cabriès et autour de Plan de Campagne ?",
+      a: "Oui, Axion-IA.com intervient à Cabriès et dans tout le secteur Plan de Campagne (Les Pennes-Mirabeau, Vitrolles, Bouc-Bel-Air, Simiane-Collongue, Septèmes-les-Vallons).",
     },
     {
       q: "Quel est le tarif d'un audit IA à Cabriès  ?",
@@ -64,8 +64,8 @@ export const CABRIES_COPY: VilleCopy = {
       a: "Oui, nous intervenons en restauration sur prévision affluence, optimisation pertes alimentaires, automatisation prise commande, agents IA réservation, marketing avis locaux et e-réputation.",
     },
     {
-      q: "Comment se déplace Axion-IA à Cabriès ?",
-      a: "Cabriès est à 15 min de l'aéroport Marseille-Provence, 20 min de Marseille et 15 min d'Aix via A51. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à Cabriès ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Cabriès, comme partout en France, ou à distance.",
     },
   ],
 };

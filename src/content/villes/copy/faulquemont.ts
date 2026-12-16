@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FAULQUEMONT_COPY: VilleCopy = {
   pitchFr:
-    "Faulquemont (57), commune de 5 109 habitants en Moselle, bureau centralisateur du canton et siège du district urbain, ancrée dans le bassin houiller lorrain reconverti vers l'industrie diversifiée, la logistique et les services. Tissu TPE/PME industrie reconvertie, sous-traitance, commerces de proximité, artisans, services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Faulquemont (57), commune de 5 109 habitants en Moselle, bureau centralisateur du canton et siège du district urbain, ancrée dans le bassin houiller lorrain reconverti vers l'industrie diversifiée, la logistique et les services. Tissu TPE/PME industrie reconvertie, sous-traitance, commerces de proximité, artisans, services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Faulquemont (57), commune de 5 109 habitants en Moselle, bureau centralisateur du canton et siège du district urbain, ancrée dans le bassin houiller lorrain reconverti vers l'industrie diversifiée, la logistique et les services. Tissu TPE/PME industrie reconvertie, sous-traitance, commerces de proximité, artisans, services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Faulquemont (57), commune de 5 109 habitants en Moselle, bureau centralisateur du canton et siège du district urbain, ancrée dans le bassin houiller lorrain reconverti vers l'industrie diversifiée, la logistique et les services. Tissu TPE/PME industrie reconvertie, sous-traitance, commerces de proximité, artisans, services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Faulquemont (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie, sous-traitance, logistique, artisans, commerces du centre, professions de services et acteurs du district urbain et du pays de Nied.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Faulquemont (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie, sous-traitance, logistique, artisans, commerces du centre, professions de services et acteurs du district urbain et du pays de Nied.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Faulquemont (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie, sous-traitance, logistique, artisans, commerces du centre, professions de services et acteurs du district urbain et du pays de Nied.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Faulquemont (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie, sous-traitance, logistique, artisans, commerces du centre, professions de services et acteurs du district urbain et du pays de Nied.",
   ecosystemFr:
     "Faulquemont est une commune du bassin de vie de la Moselle-est, bureau centralisateur de canton et siège du district urbain dans le pays de Nied. Tissu TPE/PME industrie reconvertie après la fermeture de la mine, sous-traitance industrielle, logistique, commerces de proximité, artisanat, services. Bassin de vie tourné vers Saint-Avold, Metz et la Sarre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FAULQUEMONT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Faulquemont ?",
-      a: "Oui, Axion-IA intervient à Faulquemont et dans le bassin de la Moselle-est (Saint-Avold, Boulay, Creutzwald, Forbach). Consultants via A4 (accès 15 min) ou gare SNCF Faulquemont sur la ligne Metz-Strasbourg. Position centrale du district urbain et du pays de Nied.",
+      q: "Axion-IA.com intervient-il à Faulquemont ?",
+      a: "Oui, Axion-IA.com intervient à Faulquemont et dans le bassin de la Moselle-est (Saint-Avold, Boulay, Creutzwald, Forbach). Position centrale du district urbain et du pays de Nied.",
     },
     {
       q: "Travaillez-vous avec les TPE/PME industrielles et de sous-traitance ?",
@@ -65,7 +65,7 @@ export const FAULQUEMONT_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Faulquemont ?",
-      a: "Nos consultants se déplacent via autoroute A4 (accès 15 min) ou gare SNCF Faulquemont (ligne Metz-Strasbourg). Position centrale entre Metz (35 min) et la Sarre.",
+      a: "Nous intervenons sur place à Faulquemont, comme partout en France, ou à distance.",
     },
   ],
 };

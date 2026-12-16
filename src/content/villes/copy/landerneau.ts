@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const LANDERNEAU_COPY: VilleCopy = {
   pitchFr:
-    "Landerneau (29), sous-préfecture du Finistère nichée dans la vallée de l'Élorn, célèbre pour son pont habité de Rohan et le Fonds Hélène & Édouard Leclerc pour la culture. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-bourg, professions libérales et services aux entreprises au carrefour nord-Finistère. Axion-IA y intervient pour tous types d'activités.",
+    "Landerneau (29), sous-préfecture du Finistère nichée dans la vallée de l'Élorn, célèbre pour son pont habité de Rohan et le Fonds Hélène & Édouard Leclerc pour la culture. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-bourg, professions libérales et services aux entreprises au carrefour nord-Finistère. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Landerneau (29), sous-préfecture du Finistère nichée dans la vallée de l'Élorn, célèbre pour son pont habité de Rohan et le Fonds Hélène & Édouard Leclerc pour la culture. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-bourg, professions libérales et services aux entreprises au carrefour nord-Finistère. Axion-IA y intervient pour tous types d'activités.",
+    "Landerneau (29), sous-préfecture du Finistère nichée dans la vallée de l'Élorn, célèbre pour son pont habité de Rohan et le Fonds Hélène & Édouard Leclerc pour la culture. Tissu de TPE artisanales, PME agroalimentaires, commerces de centre-bourg, professions libérales et services aux entreprises au carrefour nord-Finistère. Axion-IA.com y intervient pour tous types d'activités.",
   seoHook: "agroalimentaire & commerce de centre-bourg",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Landerneau (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, professions libérales et services de cette sous-préfecture du nord-Finistère au bord de l'Élorn. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Landerneau (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, professions libérales et services de cette sous-préfecture du nord-Finistère au bord de l'Élorn. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Landerneau (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, professions libérales et services de cette sous-préfecture du nord-Finistère au bord de l'Élorn. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Landerneau (29). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME agroalimentaires, professions libérales et services de cette sous-préfecture du nord-Finistère au bord de l'Élorn. Audit sur place sur mesure.",
   ecosystemFr:
     "Landerneau est une sous-préfecture dynamique du nord-Finistère, à la confluence de l'Élorn et de la Penfeld. Son centre-ville animé mêle commerce de détail, artisanat et services. L'agroalimentaire (laiteries, légumiers bretons) structure le bassin d'emploi. Le Fonds Leclerc pour la Culture attire un rayonnement régional. Communes voisines : Brest, Plougastel-Daoulas, Daoulas, Dirinon, La Roche-Maurice.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LANDERNEAU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Landerneau ?",
-      a: "Oui, Axion-IA intervient à Landerneau et dans tout le nord-Finistère (Brest, Plougastel-Daoulas, Daoulas, Dirinon, La Roche-Maurice). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Landerneau ?",
+      a: "Oui, Axion-IA.com intervient à Landerneau et dans tout le nord-Finistère (Brest, Plougastel-Daoulas, Daoulas, Dirinon, La Roche-Maurice). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Combien coûte un audit IA à Landerneau  ?",
@@ -65,7 +65,7 @@ export const LANDERNEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Landerneau ?",
-      a: "Nos consultants rejoignent Landerneau par la RN12 depuis Brest (20 min) ou via la gare SNCF de Landerneau (TER Brest-Quimper).",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

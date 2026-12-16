@@ -5,6 +5,7 @@
 // "policies"` que /settings/policies (SSOT unique) — on préserve les autres champs
 // via closure sur `cfg` (aucun reset).
 
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ArrowRight, ExternalLink, CheckCircle2, AlertTriangle } from "lucide-react";
@@ -50,12 +51,13 @@ export function NewsControlV2({
     // On repart de la config complète (closure) et on n'écrase QUE les champs
     // news → les autres policies (plagiat, retention, auto-publish…) intactes.
     // Une case décochée n'est PAS transmise → on lit explicitement le checkbox.
-    await updatePolicies({
+    const resultat = await updatePolicies({
       ...cfg,
       newsAutoPublish: formData.get("newsAutoPublish") === "on",
       rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? cfg.rssMaxPerDay),
       rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? cfg.rssMaxAgeDays),
     });
+    if (!resultat.ok) return resultat;
     // Feedback visible : `updatePolicies` revalide la page Policies (SSOT), pas
     // celle-ci → on rafraîchit CETTE page + on redirige avec ?saved=1 pour
     // afficher la confirmation (sinon l'utilisateur croit que « rien ne se passe »).
@@ -119,7 +121,7 @@ export function NewsControlV2({
       </AdminCard>
 
       <AdminCard>
-        <form action={save}>
+        <FormulaireAction action={save} messageSucces="Réglages enregistrés.">
           <div className="admin-field">
             <label className="admin-label">
               <input type="checkbox" name="newsAutoPublish" defaultChecked={cfg.newsAutoPublish} />{" "}
@@ -127,6 +129,9 @@ export function NewsControlV2({
               file de relecture avant mise en ligne
             </label>
             <p className="admin-meta-block">
+              {cfg.publicationSansRelectureAutorisee === true
+                ? null
+                : "⚠️ Sans effet tant que « Autoriser la publication sans relecture » (Règles de publication) est décoché : toutes les actualités partent en relecture. "}
               Quand activé, une actualité est publiée dès que son score qualité atteint{" "}
               <strong>{cfg.rssAutoPublishMinScore}</strong> (réglable dans Policies). En dessous,
               elle part en relecture. L&apos;anti-plagiat vs source (Jaccard{" "}
@@ -172,7 +177,7 @@ export function NewsControlV2({
               Enregistrer
             </button>
           </div>
-        </form>
+        </FormulaireAction>
 
         <p className="admin-meta-block mt-[var(--space-admin-4)]">
           Réglages avancés (score auto-publish, seuils anti-plagiat, rétention) :{" "}

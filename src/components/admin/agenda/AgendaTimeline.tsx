@@ -32,6 +32,7 @@ import { LIBELLE_CANAL } from "@/server/calendly/canal";
 import { RejoindreVisioBouton } from "@/components/admin/contacts/RejoindreVisioBouton";
 import { LIBELLE_TYPE_RDV } from "@/features/admin-rendezvous/type-rdv";
 import { couleurDe } from "./teinte-agenda";
+import { formatDateFrShort } from "@/lib/format-date-fr";
 
 /** Une réservation dit son TYPE (« Diagnostic IA »…), le reste sa source (lot L3). */
 function etiquetteDe(i: AgendaItem): string {
@@ -220,6 +221,9 @@ export function AgendaTimeline({
                   {/* Le format n'apparaît que s'il est établi : « à préciser »
                       dans une ligne d'agenda serait du bruit à chaque ligne. */}
                   {i.format === "inconnu" ? "" : ` · ${LIBELLE_CANAL[i.format]}`}
+                  {i.contratEnvoyeLe
+                    ? ` · Contrat envoyé le ${formatDateFrShort(i.contratEnvoyeLe)}`
+                    : ""}
                   {i.annule ? " · annulé" : ""}
                 </span>
               </>

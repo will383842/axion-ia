@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const WISSEMBOURG_COPY: VilleCopy = {
   pitchFr:
-    "Wissembourg (67), sous-préfecture du Bas-Rhin située à la frontière allemande, cité médiévale au riche patrimoine architectural (abbatiale, remparts) et porte d'entrée du Palatinat. Tissu TPE/PME industrie, tourisme transfrontalier, viticulture, BTP, commerces, services et artisanat. Axion-IA y travaille avec les organisations du territoire.",
+    "Wissembourg (67), sous-préfecture du Bas-Rhin située à la frontière allemande, cité médiévale au riche patrimoine architectural (abbatiale, remparts) et porte d'entrée du Palatinat. Tissu TPE/PME industrie, tourisme transfrontalier, viticulture, BTP, commerces, services et artisanat. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Wissembourg (67), sous-préfecture du Bas-Rhin située à la frontière allemande, cité médiévale au riche patrimoine architectural (abbatiale, remparts) et porte d'entrée du Palatinat. Tissu TPE/PME industrie, tourisme transfrontalier, viticulture, BTP, commerces, services et artisanat. Axion-IA y travaille avec les organisations du territoire.",
+    "Wissembourg (67), sous-préfecture du Bas-Rhin située à la frontière allemande, cité médiévale au riche patrimoine architectural (abbatiale, remparts) et porte d'entrée du Palatinat. Tissu TPE/PME industrie, tourisme transfrontalier, viticulture, BTP, commerces, services et artisanat. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wissembourg (67). Nous accompagnons tous types d'activités : TPE/PME industrie et viticulture, professionnels du tourisme transfrontalier, artisans BTP, commerces de proximité et entrepreneurs frontaliers de la sous-préfecture nord-alsacienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wissembourg (67). Nous accompagnons tous types d'activités : TPE/PME industrie et viticulture, professionnels du tourisme transfrontalier, artisans BTP, commerces de proximité et entrepreneurs frontaliers de la sous-préfecture nord-alsacienne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wissembourg (67). Nous accompagnons tous types d'activités : TPE/PME industrie et viticulture, professionnels du tourisme transfrontalier, artisans BTP, commerces de proximité et entrepreneurs frontaliers de la sous-préfecture nord-alsacienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wissembourg (67). Nous accompagnons tous types d'activités : TPE/PME industrie et viticulture, professionnels du tourisme transfrontalier, artisans BTP, commerces de proximité et entrepreneurs frontaliers de la sous-préfecture nord-alsacienne.",
   ecosystemFr:
     "Wissembourg est une sous-préfecture bas-rhinoise frontalière de l'Allemagne (Palatinat), cité médiévale au patrimoine remarquable. Tissu TPE/PME industrie, viticulture, tourisme transfrontalier, BTP, commerces, services, artisanat. Dynamique économique portée par le bilinguisme franco-allemand et l'attractivité patrimoniale.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const WISSEMBOURG_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Wissembourg ?",
-      a: "Oui, Axion-IA intervient à Wissembourg et dans toute l'Outre-Forêt (Cleebourg, Soultz-sous-Forêts, Lauterbourg, Seebach). Wissembourg est desservie par la gare SNCF et l'autoroute A35 puis la D263. Strasbourg accessible en 1h, Karlsruhe à 45 min.",
+      q: "Axion-IA.com intervient-il à Wissembourg ?",
+      a: "Oui, Axion-IA.com intervient à Wissembourg et dans toute l'Outre-Forêt (Cleebourg, Soultz-sous-Forêts, Lauterbourg, Seebach).",
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme transfrontalier ?",
@@ -65,7 +65,7 @@ export const WISSEMBOURG_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Wissembourg ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Wissembourg est desservie par sa gare SNCF (ligne Strasbourg–Neustadt) et l'autoroute A35 puis la D263, à 45 min de Karlsruhe et 35 min de l'aéroport Karlsruhe-Baden-Baden.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

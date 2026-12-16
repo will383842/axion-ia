@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THOUARE_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Thouaré-sur-Loire (44), commune de l'agglomération nantaise est en bord de Loire, est adossée au vignoble du Muscadet. Tissu de TPE tertiaires, PME logistiques (proximité périphérique est), viticulteurs, commerces et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Thouaré-sur-Loire (44), commune de l'agglomération nantaise est en bord de Loire, est adossée au vignoble du Muscadet. Tissu de TPE tertiaires, PME logistiques (proximité périphérique est), viticulteurs, commerces et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Thouaré-sur-Loire (44), commune de l'agglomération nantaise est en bord de Loire, est adossée au vignoble du Muscadet. Tissu de TPE tertiaires, PME logistiques (proximité périphérique est), viticulteurs, commerces et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Thouaré-sur-Loire (44), commune de l'agglomération nantaise est en bord de Loire, est adossée au vignoble du Muscadet. Tissu de TPE tertiaires, PME logistiques (proximité périphérique est), viticulteurs, commerces et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thouaré-sur-Loire (44). Nous accompagnons tous types d'activités : TPE tertiaires et professions libérales, PME logistiques du périphérique est nantais, viticulteurs Muscadet Sèvre-et-Maine, commerçants, artisans et services aux entreprises de Nantes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thouaré-sur-Loire (44). Nous accompagnons tous types d'activités : TPE tertiaires et professions libérales, PME logistiques du périphérique est nantais, viticulteurs Muscadet Sèvre-et-Maine, commerçants, artisans et services aux entreprises de Nantes Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thouaré-sur-Loire (44). Nous accompagnons tous types d'activités : TPE tertiaires et professions libérales, PME logistiques du périphérique est nantais, viticulteurs Muscadet Sèvre-et-Maine, commerçants, artisans et services aux entreprises de Nantes Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thouaré-sur-Loire (44). Nous accompagnons tous types d'activités : TPE tertiaires et professions libérales, PME logistiques du périphérique est nantais, viticulteurs Muscadet Sèvre-et-Maine, commerçants, artisans et services aux entreprises de Nantes Métropole.",
   seoHook: "tertiaires professions & logistique/transport",
   ecosystemFr:
     "Thouaré-sur-Loire est une commune résidentielle de la première couronne est de Nantes Métropole, en bord de Loire. Proximité du périphérique nantais est et de la zone d'activités de Sainte-Luce. Vignoble Muscadet Sèvre-et-Maine sur le coteau. Tissu TPE tertiaires, PME logistiques/transport, professions libérales, viticulture, commerces de proximité.",
@@ -48,8 +48,8 @@ export const THOUARE_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thouaré-sur-Loire et est nantais ?",
-      a: "Oui, Axion-IA intervient à Thouaré-sur-Loire et tout l'est de Nantes Métropole (Sainte-Luce, Mauves-sur-Loire, Le Cellier, Carquefou). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Thouaré-sur-Loire et est nantais ?",
+      a: "Oui, Axion-IA.com intervient à Thouaré-sur-Loire et tout l'est de Nantes Métropole (Sainte-Luce, Mauves-sur-Loire, Le Cellier, Carquefou). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Muscadet ?",
@@ -65,7 +65,7 @@ export const THOUARE_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Thouaré-sur-Loire ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Thouaré est en première couronne, aucun frais de déplacement excessif. Tarifs publics, frais facturés à part du forfait.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Thouaré est en première couronne. Tarifs publics.",
     },
   ],
 };

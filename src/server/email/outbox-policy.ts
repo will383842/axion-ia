@@ -169,6 +169,13 @@ export const EMAILS_AUTOMATIQUES_PAR_DEFAUT: readonly string[] = [
   // la demande de l'attestation de vigilance, exigée par la loi au seuil de 5 000 €.
   "apporteur-dossier-a-verifier",
   "apporteur-vigilance",
+  // Changement d'adresse e-mail d'un apporteur (2026-12-12) : e-mails de SÉCURITÉ (lien valable 24 h, alerte
+  // « ce n'est pas moi »). Retenus en corbeille, ils arriveraient trop tard pour servir : ils partent seuls.
+  "apporteur-email-a-confirmer",
+  "apporteur-email-alerte-ancienne",
+  "apporteur-email-deja-utilisee",
+  "apporteur-email-change",
+  "apporteur-email-demande-bloquee",
 ] as const;
 
 /**
@@ -214,27 +221,69 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   ),
   "apporteur-dossier-lien": "Apporteur : lien de son dossier en ligne",
   "apporteur-dossier-a-completer": "Apporteur : dossier à compléter",
+  "apporteur-pieces-a-renvoyer": "Apporteur : pièces à renvoyer",
   "apporteur-dossier-refuse": "Apporteur : dossier non retenu",
   "apporteur-dossier-a-verifier": "Alerte interne : dossier apporteur à vérifier",
   "apporteur-dossier-recu": "Apporteur : dossier bien reçu (à sa signature)",
+  "apporteur-kbis-a-deposer": "Apporteur : Kbis à déposer",
   "apporteur-non-commissionne": "Apporteur : produit hors grille constaté non commissionné (A1.7)",
   "apporteur-commission-suspension":
     "Apporteur : commission suspendue, puis libérée (contestation du client)",
+  "apporteur-regime-tva": "Apporteur : changement de régime de TVA (art. 4.7 et 6.3)",
+  "apporteur-resiliation-notifiee": "Apporteur : résiliation du contrat notifiée (art. 11 et 12.5)",
+  "apporteur-resiliation-effective": "Apporteur : résiliation du contrat prise d'effet",
+  "apporteur-compte-a-confirmer": "Apporteur : confirmer le changement de compte bancaire",
+  "apporteur-compte-demande-bloquee": "Apporteur : demande de changement de compte bloquée",
+  "apporteur-compte-change": "Apporteur : compte bancaire changé",
+  "apporteur-compte-refuse": "Apporteur : changement de compte refusé",
+  "apporteur-compte-expire": "Apporteur : demande de changement de compte non confirmée",
+  "apporteur-coordonnees-corrigees": "Apporteur : adresse e-mail corrigée par la console",
+  "apporteur-email-a-confirmer": "Apporteur : confirmer sa nouvelle adresse e-mail",
+  "apporteur-email-alerte-ancienne":
+    "Apporteur : alerte sur l'ancienne adresse (changement demandé)",
+  "apporteur-email-deja-utilisee": "Apporteur : adresse e-mail déjà reliée à un autre espace",
+  "apporteur-email-change": "Apporteur : adresse e-mail changée",
+  "apporteur-email-demande-bloquee": "Apporteur : changement d'adresse e-mail annulé",
+  "apporteur-page-invitation": "Apporteur : invitation à créer sa page sur le site (et rappels)",
+  "apporteur-photo-a-refaire": "Apporteur : photo de la page Équipe à refaire",
+  "apporteur-page-precisions": "Apporteur : précisions possibles sur sa page",
+  "apporteur-page-refusee": "Apporteur : sa page n'a pas été retenue en l'état",
+  "apporteur-page-en-ligne": "Apporteur : sa page est en ligne",
+  "apporteur-demande-via-page": "Apporteur : une entreprise a écrit depuis sa page",
+  "entreprise-demande-page-relance": "Entreprise : relance après une demande faite depuis une page",
+  "equipe-questionnaire-invitation": "Équipe : invitation au questionnaire de la page",
+  "equipe-page-en-ligne": "Équipe : page en ligne (lien de retrait)",
   "apporteur-manquement": "Apporteur : manquement ou fraude notifié avec les faits (art. 4.5 bis)",
   "apporteur-commission-avoir-client":
-    "Apporteur : commission facturée annulée par un avoir, après l'avoir du client (art. 4.5)",
+    "Apporteur : commission réduite, annulée, retenue ou reprise après l'avoir du client (art. 4.5)",
   "apporteur-contrat-signe": "Apporteur : contrat contresigné",
   "apporteur-presentation-recue": "Apporteur : entreprise bien reçue",
   "apporteur-presentation-refusee": "Apporteur : entreprise non réservée",
+  "apporteur-presentation-non-retenue": "Apporteur : entreprise non retenue",
   "entreprise-prise-de-contact-apporteur": "Prise de contact avec une entreprise présentée",
+  "apporteur-presentation-recue-rendez-vous": "Apporteur : entreprise bien reçue (rendez-vous)",
   "apporteur-vigilance": "Apporteur : attestation URSSAF demandée",
   "apporteur-commande-signee": "Apporteur : une commande signée",
   "apporteur-commande-non-attribuee":
     "Apporteur : une commande ne lui est pas attribuée (motif, contestation ; art. 3.1)",
   "apporteur-attribution-confirmee": "Apporteur : attribution confirmée ou protection prolongée",
   "apporteur-releve": "Apporteur : commission facturée et autofacture",
+  "apporteur-releve-mensuel": "Apporteur : relevé mensuel de ses commissions (récapitulatif)",
+  "apporteur-file-attente-premier-rang":
+    "Apporteur : une entreprise qu'il avait déclarée est de nouveau disponible (file d'attente, art. 3.5)",
   "apporteur-virement-fait": "Apporteur : virement de commission confirmé",
-  "apporteur-lien-espace": "Apporteur : lien de son espace, à sa demande",
+  "apporteur-avenant-propose":
+    "Apporteur : une mise à jour de son contrat lui est proposée (avenant 2.8)",
+  "apporteur-avenant-relance":
+    "Apporteur : rappel unique de la mise à jour de son contrat (avenant 2.8)",
+  "apporteur-avenant-enregistre": "Apporteur : son acceptation de l'avenant 2.8 est enregistrée",
+  "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
+  "apporteur-declaration-accuse":
+    "Apporteur : accusé de déclaration (entreprise réservée jusqu'au…)",
+  "apporteur-reservation-j10": "Apporteur : point sur la réservation, 10 jours avant le terme",
+  "apporteur-reservation-terminee": "Apporteur : la réservation d'une entreprise est terminée",
+  "apporteur-lien-espace":
+    "Apporteur : lien de son espace, à sa demande ou envoyé depuis la console",
   "devis-envoi": "Envoi d'un devis",
   "relance-devis-client": "Relance d'un devis sans réponse",
   "convention-envoi": "Envoi d'une convention",

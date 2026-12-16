@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NEUVILLE_SUR_SAONE_COPY: VilleCopy = {
   pitchFr:
-    "Neuville-sur-Saône (69), commune du val de Saône nord dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine nord : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du nord lyonnais.",
+    "Neuville-sur-Saône (69), commune du val de Saône nord dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine nord : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du nord lyonnais.",
   pitchEn:
-    "Neuville-sur-Saône (69), commune du val de Saône nord dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine nord : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du nord lyonnais.",
+    "Neuville-sur-Saône (69), commune du val de Saône nord dans le Rhône, est intégrée à la Métropole de Lyon. Position péri-urbaine nord : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du nord lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-sur-Saône (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-sur-Saône (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-sur-Saône (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-sur-Saône (69). Nous accompagnons tous types d'activités : PME tertiaires nord lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires nord & agriculture résiduelle",
   ecosystemFr:
     "Neuville-sur-Saône est intégrée à la Métropole de Lyon, en banlieue nord (val de Saône). Tissu péri-urbain : PME tertiaires, TPE artisanat BTP, commerces de proximité, professions libérales installées, agriculture résiduelle val de Saône.",
@@ -48,8 +48,8 @@ export const NEUVILLE_SUR_SAONE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Neuville-sur-Saône et nord lyonnais ?",
-      a: "Oui, Axion-IA intervient à Neuville-sur-Saône et tout le nord lyonnais (Fontaines-sur-Saône limitrophe, Rillieux-la-Pape, Caluire-et-Cuire). Consultants depuis Lyon (20 min).",
+      q: "Axion-IA.com intervient-il à Neuville-sur-Saône et nord lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Neuville-sur-Saône et tout le nord lyonnais (Fontaines-sur-Saône limitrophe, Rillieux-la-Pape, Caluire-et-Cuire). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales neuvillois ?",
@@ -64,8 +64,8 @@ export const NEUVILLE_SUR_SAONE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Neuville-sur-Saône, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (20 min). Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à Neuville-sur-Saône ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Neuville-sur-Saône, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUDINCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Audincourt (25), commune du Pays de Montbéliard dans le Doubs, est historiquement liée à l'industrie automobile et à la sous-traitance mécanique. Tissu PME sous-traitance automobile, TPE usinage et mécanique de précision, industrie métallurgique, commerces centre-ville, services aux entreprises industrielles. Axion-IA y travaille avec les organisations du territoire.",
+    "Audincourt (25), commune du Pays de Montbéliard dans le Doubs, est historiquement liée à l'industrie automobile et à la sous-traitance mécanique. Tissu PME sous-traitance automobile, TPE usinage et mécanique de précision, industrie métallurgique, commerces centre-ville, services aux entreprises industrielles. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Audincourt (25), commune du Pays de Montbéliard dans le Doubs, est historiquement liée à l'industrie automobile et à la sous-traitance mécanique. Tissu PME sous-traitance automobile, TPE usinage et mécanique de précision, industrie métallurgique, commerces centre-ville, services aux entreprises industrielles. Axion-IA y travaille avec les organisations du territoire.",
+    "Audincourt (25), commune du Pays de Montbéliard dans le Doubs, est historiquement liée à l'industrie automobile et à la sous-traitance mécanique. Tissu PME sous-traitance automobile, TPE usinage et mécanique de précision, industrie métallurgique, commerces centre-ville, services aux entreprises industrielles. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audincourt (25). Nous accompagnons TPE et PME du Pays de Montbéliard : sous-traitants automobile, usineurs et mécaniciens de précision, métallurgistes, commerçants et prestataires services aux entreprises industrielles de l'agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audincourt (25). Nous accompagnons TPE et PME du Pays de Montbéliard : sous-traitants automobile, usineurs et mécaniciens de précision, métallurgistes, commerçants et prestataires services aux entreprises industrielles de l'agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audincourt (25). Nous accompagnons TPE et PME du Pays de Montbéliard : sous-traitants automobile, usineurs et mécaniciens de précision, métallurgistes, commerçants et prestataires services aux entreprises industrielles de l'agglomération.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audincourt (25). Nous accompagnons TPE et PME du Pays de Montbéliard : sous-traitants automobile, usineurs et mécaniciens de précision, métallurgistes, commerçants et prestataires services aux entreprises industrielles de l'agglomération.",
   seoHook: "sous-traitance automobile & usinage mécanique",
   ecosystemFr:
     "Audincourt est une commune industrielle du Pays de Montbéliard (14 071 habitants), au cœur d'un bassin historiquement lié à l'automobile. Économie structurée autour de la sous-traitance automobile, l'usinage de précision, la métallurgie et les services aux entreprises industrielles. En reconversion progressive vers l'industrie du futur et l'électromobilité.",
@@ -48,8 +48,8 @@ export const AUDINCOURT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Audincourt et dans le Pays de Montbéliard ?",
-      a: "Oui, Axion-IA intervient à Audincourt et dans tout le Pays de Montbéliard (Montbéliard, Valentigney, Sochaux, Hérimoncourt, Bavans). Gare TGV Belfort-Montbéliard à 15 min. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Audincourt et dans le Pays de Montbéliard ?",
+      a: "Oui, Axion-IA.com intervient à Audincourt et dans tout le Pays de Montbéliard (Montbéliard, Valentigney, Sochaux, Hérimoncourt, Bavans). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants automobile et équipementiers ?",

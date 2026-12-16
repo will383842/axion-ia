@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SCHILTIGHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Schiltigheim, commune du Bas-Rhin limitrophe nord de Strasbourg (34 708 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Surnommée la « cité des Brasseurs » pour son héritage industriel (Kronenbourg, Fischer, Adelshoffen, Schützenberger), la ville accueille aujourd'hui l'Espace Européen de l'Entreprise et un tissu de services, commerces et activités tertiaires. Notre cabinet code en custom, sans no-code, pour les dirigeants schilikois.",
+    "Axion-IA.com accompagne les TPE et PME de Schiltigheim, commune du Bas-Rhin limitrophe nord de Strasbourg (34 708 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Surnommée la « cité des Brasseurs » pour son héritage industriel (Kronenbourg, Fischer, Adelshoffen, Schützenberger), la ville accueille aujourd'hui l'Espace Européen de l'Entreprise et un tissu de services, commerces et activités tertiaires. Notre cabinet code en custom, sans no-code, pour les dirigeants schilikois.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Schiltigheim, commune du Bas-Rhin limitrophe nord de Strasbourg (34 708 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Surnommée la « cité des Brasseurs » pour son héritage industriel (Kronenbourg, Fischer, Adelshoffen, Schützenberger), la ville accueille aujourd'hui l'Espace Européen de l'Entreprise et un tissu de services, commerces et activités tertiaires. Notre cabinet code en custom, sans no-code, pour les dirigeants schilikois.",
+    "Axion-IA.com accompagne les TPE et PME de Schiltigheim, commune du Bas-Rhin limitrophe nord de Strasbourg (34 708 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Surnommée la « cité des Brasseurs » pour son héritage industriel (Kronenbourg, Fischer, Adelshoffen, Schützenberger), la ville accueille aujourd'hui l'Espace Européen de l'Entreprise et un tissu de services, commerces et activités tertiaires. Notre cabinet code en custom, sans no-code, pour les dirigeants schilikois.",
   directAnswerFr:
-    "Axion-IA se déplace à Schiltigheim (Bas-Rhin, Grand Est) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Limitrophe nord de Strasbourg, Schiltigheim concentre une économie tertiaire structurée autour de l'Espace Européen de l'Entreprise (96 hectares, environ 500 sociétés et 9 000 emplois), des services, du commerce de gros et de l'industrie agroalimentaire. Nous proposons audits, interventions, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com se déplace à Schiltigheim (Bas-Rhin, Grand Est) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Limitrophe nord de Strasbourg, Schiltigheim concentre une économie tertiaire structurée autour de l'Espace Européen de l'Entreprise (96 hectares, environ 500 sociétés et 9 000 emplois), des services, du commerce de gros et de l'industrie agroalimentaire. Nous proposons audits, interventions, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA se déplace à Schiltigheim (Bas-Rhin, Grand Est) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Limitrophe nord de Strasbourg, Schiltigheim concentre une économie tertiaire structurée autour de l'Espace Européen de l'Entreprise (96 hectares, environ 500 sociétés et 9 000 emplois), des services, du commerce de gros et de l'industrie agroalimentaire. Nous proposons audits, interventions, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com se déplace à Schiltigheim (Bas-Rhin, Grand Est) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Limitrophe nord de Strasbourg, Schiltigheim concentre une économie tertiaire structurée autour de l'Espace Européen de l'Entreprise (96 hectares, environ 500 sociétés et 9 000 emplois), des services, du commerce de gros et de l'industrie agroalimentaire. Nous proposons audits, interventions, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
   seoHook: "services aux entreprises, commerce gros & agroalimentaire",
   ecosystemFr:
     "Schiltigheim, intégrée à l'Eurométropole de Strasbourg, héberge l'Espace Européen de l'Entreprise (EEE), parc d'activités créé en 1994 sur 96 hectares regroupant environ 500 sociétés et 9 000 emplois (services, conseil, BtoB, IT). La ville conserve son identité de « cité des Brasseurs » avec un héritage agroalimentaire historique (Kronenbourg, Fischer, Adelshoffen, Schützenberger, L'Espérance). Elle est traversée par les axes ferroviaires Paris-Strasbourg et Strasbourg-Lauterbourg.",
@@ -52,7 +52,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA à Schiltigheim, commune de l'Eurométropole de Strasbourg passée du statut de « Cité des Brasseurs » à premier pôle tertiaire de l'agglomération. Nous adressons trois réalités locales précises : les ~540 entreprises de l'Espace Européen de l'Entreprise (EEE) — où sont implantés Capgemini Technology Services, Orange Direction Nord-Est ou Securitas France — qui ont besoin de plateformes B2B et d'outils métier IA-native ; les commerces neufs du Quartier Fischer, livré fin 2024 sur l'ancienne friche brassicole, qui montent leurs vitrines e-commerce ; et les PME schilikoises de services, conseil et ingénierie. Code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA à Schiltigheim, commune de l'Eurométropole de Strasbourg passée du statut de « Cité des Brasseurs » à premier pôle tertiaire de l'agglomération. Nous adressons trois réalités locales précises : les ~540 entreprises de l'Espace Européen de l'Entreprise (EEE) — où sont implantés Capgemini Technology Services, Orange Direction Nord-Est ou Securitas France — qui ont besoin de plateformes B2B et d'outils métier IA-native ; les commerces neufs du Quartier Fischer, livré fin 2024 sur l'ancienne friche brassicole, qui montent leurs vitrines e-commerce ; et les PME schilikoises de services, conseil et ingénierie. Code custom, hébergement UE conforme RGPD, zéro lock-in éditeur.",
         whyHere: [
           "L'Espace Européen de l'Entreprise (créé en 1994, ~110 ha, ~540 entreprises, ~9 000 emplois, fibre très haut débit) concentre conseil, IT, banque, assurance et ingénierie : un terrain dense pour des plateformes SaaS B2B, portails clients et search sémantique sur documentation technique.",
           "Le Quartier Fischer, livré le 31 décembre 2024 sur la friche de l'ancienne brasserie Fischer (~3 960 m² de commerces et locaux d'activité en pied d'immeuble, cinéma, services), fait émerger une demande concrète de vitrines e-commerce et de sites de commerce de proximité.",
@@ -81,9 +81,9 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
               "Recette sur site à Schiltigheim : tests d'acceptation, conformité RGPD, performance (Web Vitals), accessibilité. Mise en production sur hébergement UE, formation de vos équipes à l'administration du site et des outils IA.",
           },
           {
-            step: "Transfert et suivi",
+            step: "Transfert",
             detail:
-              "Documentation runbook remise, code et accès intégralement chez vous, transférables à tout intégrateur de l'Eurométropole ou repris en interne. Suivi post-lancement à distance : monitoring, ajustements, mesure des conversions.",
+              "Documentation runbook remise, code et accès intégralement chez vous, transférables à tout intégrateur de l'Eurométropole ou repris en interne.",
           },
         ],
         pricing: [
@@ -138,7 +138,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
           "Engagement contractuel sur le périmètre défini au cahier des charges, livraison dans les délais convenus à la signature. Hébergement en UE par défaut, conformité RGPD, accessibilité et performance Web Vitals contrôlées à la recette. Code, accès et runbook remis intégralement : votre site ou plateforme est transférable à tout intégrateur de l'Eurométropole de Strasbourg ou repris en interne, sans contrat de maintenance imposé. UX/UI, mobile, e-commerce multi-CMS et couche IA livrés sans verrou éditeur.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Schiltigheim, a commune of the Eurométropole de Strasbourg that has shifted from being the « City of Brewers » to the leading tertiary hub of the agglomeration. We address three precise local realities: the ~540 companies of the Espace Européen de l'Entreprise (EEE) — home to Capgemini Technology Services, Orange's Northeast Division and Securitas France — that need B2B platforms and AI-native business tools; the new retail units of the Quartier Fischer, delivered in late 2024 on the former brewery brownfield, building their e-commerce storefronts; and Schiltigheim SMEs in services, consulting and engineering. Custom code, EU hosting GDPR-compliant, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Schiltigheim, a commune of the Eurométropole de Strasbourg that has shifted from being the « City of Brewers » to the leading tertiary hub of the agglomeration. We address three precise local realities: the ~540 companies of the Espace Européen de l'Entreprise (EEE) — home to Capgemini Technology Services, Orange's Northeast Division and Securitas France — that need B2B platforms and AI-native business tools; the new retail units of the Quartier Fischer, delivered in late 2024 on the former brewery brownfield, building their e-commerce storefronts; and Schiltigheim SMEs in services, consulting and engineering. Custom code, EU hosting GDPR-compliant, zero vendor lock-in.",
         whyHere: [
           "The Espace Européen de l'Entreprise (created in 1994, ~110 ha, ~540 companies, ~9,000 jobs, very-high-speed fibre) concentrates consulting, IT, banking, insurance and engineering: a dense ground for B2B SaaS platforms, client portals and semantic search over technical documentation.",
           "The Quartier Fischer, delivered on 31 December 2024 on the former Fischer brewery brownfield (~3,960 m² of ground-floor retail and business premises, a cinema, services), creates concrete demand for e-commerce storefronts and local retail websites.",
@@ -167,9 +167,9 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
               "On-site acceptance in Schiltigheim: acceptance tests, GDPR compliance, performance (Web Vitals), accessibility. Production go-live on EU hosting, training of your teams to administer the site and AI tools.",
           },
           {
-            step: "Handover and follow-up",
+            step: "Handover",
             detail:
-              "Runbook documentation delivered, code and access fully with you, transferable to any Eurométropole integrator or kept in-house. Post-launch remote follow-up: monitoring, adjustments, conversion measurement.",
+              "Runbook documentation delivered, code and access fully with you, transferable to any Eurométropole integrator or kept in-house.",
           },
         ],
         pricing: [
@@ -232,11 +232,11 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
       a: "Nos interventions IA à Schiltigheim démarrent à {{price:intervention-4h|flat}} pour le format collectif (1 journée), après un Audit sur place à {{price:audit-flash|flat}}. Tarifs publics affichés.",
     },
     {
-      q: "Williams se déplace-t-il à Schiltigheim ?",
-      a: "Oui, Williams se déplace à Schiltigheim dans les 5 jours ouvrés suivant la signature, pour intervenir directement chez vous ou à l'Espace Européen de l'Entreprise.",
+      q: "Axion-IA.com intervient-il à Schiltigheim ?",
+      a: "Oui, Williams intervient à Schiltigheim dans les 5 jours ouvrés suivant la signature, directement chez vous ou à l'Espace Européen de l'Entreprise.",
     },
     {
-      q: "Quels secteurs schilikois Axion-IA accompagne-t-il ?",
+      q: "Quels secteurs schilikois Axion-IA.com accompagne-t-il ?",
       a: "Nous accompagnons en priorité les TPE et PME de Schiltigheim dans les services aux entreprises (EEE), le commerce de gros, l'industrie agroalimentaire, le conseil et la programmation informatique, secteurs structurants du tissu local.",
     },
     {
@@ -244,7 +244,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
       a: "Oui, nous intervenons à Strasbourg, Bischheim, Hœnheim, Niederhausbergen, Mittelhausbergen, Oberhausbergen et Souffelweyersheim, toutes limitrophes de Schiltigheim. Plus largement, nous intervenons partout en France, sur place ou à distance.",
     },
     {
-      q: "Axion-IA garantit-il la conformité RGPD à Schiltigheim ?",
+      q: "Axion-IA.com garantit-il la conformité RGPD à Schiltigheim ?",
       a: "Oui, toutes nos solutions IA déployées à Schiltigheim respectent strictement le RGPD : code custom hébergé UE, anonymisation des données, journalisation des accès et contrats de sous-traitance conformes aux exigences de la CNIL.",
     },
   ],

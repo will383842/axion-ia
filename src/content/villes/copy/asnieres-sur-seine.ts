@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Asnières-sur-Seine concentre plus de 7 500 établissements actifs dans un bassin économique dense entre Clichy et Levallois-Perret. Axion-IA intervient sur site auprès des TPE, PME et ETI asniéroises pour déployer des usages IA concrets, mesurables et opérationnels.",
+    "Asnières-sur-Seine concentre plus de 7 500 établissements actifs dans un bassin économique dense entre Clichy et Levallois-Perret. Axion-IA.com intervient sur site auprès des TPE, PME et ETI asniéroises pour déployer des usages IA concrets, mesurables et opérationnels.",
   pitchEn:
-    "Asnières-sur-Seine concentre plus de 7 500 établissements actifs dans un bassin économique dense entre Clichy et Levallois-Perret. Axion-IA intervient sur site auprès des TPE, PME et ETI asniéroises pour déployer des usages IA concrets, mesurables et opérationnels.",
+    "Asnières-sur-Seine concentre plus de 7 500 établissements actifs dans un bassin économique dense entre Clichy et Levallois-Perret. Axion-IA.com intervient sur site auprès des TPE, PME et ETI asniéroises pour déployer des usages IA concrets, mesurables et opérationnels.",
   directAnswerFr:
-    "Axion-IA accompagne les entreprises d'Asnières-sur-Seine — du commerce de détail aux activités informatiques — avec une méthode structurée en trois temps : audit des processus, identification des chantiers prioritaires, implémentation outillée. La Zone d'activités des Hauts d'Asnières et la ZAC du Bac d'Asnières accueillent des structures pour lesquelles l'automatisation des tâches répétitives et la fiabilisation des données constituent des gains opérationnels directs.",
+    "Axion-IA.com accompagne les entreprises d'Asnières-sur-Seine — du commerce de détail aux activités informatiques — avec une méthode structurée en trois temps : audit des processus, identification des chantiers prioritaires, implémentation outillée. La Zone d'activités des Hauts d'Asnières et la ZAC du Bac d'Asnières accueillent des structures pour lesquelles l'automatisation des tâches répétitives et la fiabilisation des données constituent des gains opérationnels directs.",
   directAnswerEn:
-    "Axion-IA accompagne les entreprises d'Asnières-sur-Seine — du commerce de détail aux activités informatiques — avec une méthode structurée en trois temps : audit des processus, identification des chantiers prioritaires, implémentation outillée. La Zone d'activités des Hauts d'Asnières et la ZAC du Bac d'Asnières accueillent des structures pour lesquelles l'automatisation des tâches répétitives et la fiabilisation des données constituent des gains opérationnels directs.",
+    "Axion-IA.com accompagne les entreprises d'Asnières-sur-Seine — du commerce de détail aux activités informatiques — avec une méthode structurée en trois temps : audit des processus, identification des chantiers prioritaires, implémentation outillée. La Zone d'activités des Hauts d'Asnières et la ZAC du Bac d'Asnières accueillent des structures pour lesquelles l'automatisation des tâches répétitives et la fiabilisation des données constituent des gains opérationnels directs.",
   seoHook: "commerce détail & construction immobilier",
   ecosystemFr:
     "Le tissu économique asniérois s'appuie sur des secteurs variés : commerce de détail, construction, services financiers. Yves Rocher et Conforama y sont implantés. Les pôles Systematic Paris-Region et Finance Innovation structurent l'environnement d'innovation régional dans lequel s'inscrivent les entreprises du territoire.",
@@ -40,8 +40,8 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
       en: "Interventions collectives sur site dans vos locaux asniérois — adaptées aux équipes des secteurs commerce, informatique ou services financiers. Format demi-journée ou journée, sans prérequis technique. Programmes détaillés sur la sous-page /interventions.",
     },
     implementation: {
-      fr: "Implémentation d'outils IA opérationnels — agents RAG (Retrieval-Augmented Generation), automatisations métier — intégrés à vos systèmes existants, CRM ou ERP inclus. Suivi post-déploiement inclus. Périmètre complet sur la sous-page /implementations.",
-      en: "Implémentation d'outils IA opérationnels — agents RAG (Retrieval-Augmented Generation), automatisations métier — intégrés à vos systèmes existants, CRM ou ERP inclus. Suivi post-déploiement inclus. Périmètre complet sur la sous-page /implementations.",
+      fr: "Implémentation d'outils IA opérationnels — agents RAG (Retrieval-Augmented Generation), automatisations métier — intégrés à vos systèmes existants, CRM ou ERP inclus. Périmètre complet sur la sous-page /implementations.",
+      en: "Implémentation d'outils IA opérationnels — agents RAG (Retrieval-Augmented Generation), automatisations métier — intégrés à vos systèmes existants, CRM ou ERP inclus. Périmètre complet sur la sous-page /implementations.",
     },
     unAUn: {
       fr: "Accompagnement individuel dirigeant à Asnières-sur-Seine : sessions stratégiques en tête-à-tête avec Williams pour cadrer votre feuille de route IA, prioriser les investissements et sécuriser les décisions. Modalités sur la sous-page /un-a-un.",
@@ -51,7 +51,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Asnières-sur-Seine, c'est le berceau de Louis Vuitton : l'atelier de la rue de la Comète, ouvert en 1859 sur les quais de Seine, produit toujours la Haute Maroquinerie avec près de 200 artisans (commandes spéciales, cuirs précieux et exotiques, malles rigides). Autour de ce pôle luxe gravitent l'industrie agroalimentaire (Lesieur, quai Aulagnier), le conseil et l'audit (KPMG), la reconversion tertiaire de la friche PSA Peugeot Citroën (ZAC PSA, campus Nexity) et une dense couche d'agences web, e-commerce et SEO du Quartier de Seine. Axion-IA conçoit pour ces TPE, PME et ETI asniéroises des sites web et plateformes SaaS augmentés par l'IA, sur site dans vos locaux le long de la Seine — du commerce de détail premium au e-commerce, en passant par les services financiers.",
+        hero: "Asnières-sur-Seine, c'est le berceau de Louis Vuitton : l'atelier de la rue de la Comète, ouvert en 1859 sur les quais de Seine, produit toujours la Haute Maroquinerie avec près de 200 artisans (commandes spéciales, cuirs précieux et exotiques, malles rigides). Autour de ce pôle luxe gravitent l'industrie agroalimentaire (Lesieur, quai Aulagnier), le conseil et l'audit (KPMG), la reconversion tertiaire de la friche PSA Peugeot Citroën (ZAC PSA, campus Nexity) et une dense couche d'agences web, e-commerce et SEO du Quartier de Seine. Axion-IA.com conçoit pour ces TPE, PME et ETI asniéroises des sites web et plateformes SaaS augmentés par l'IA, sur site dans vos locaux le long de la Seine — du commerce de détail premium au e-commerce, en passant par les services financiers.",
         whyHere: [
           "Asnières-sur-Seine combine un patrimoine de luxe artisanal unique (atelier Louis Vuitton rue de la Comète, ~200 artisans, Galerie/Musée) et une attente e-commerce premium : nous concevons des vitrines et configurateurs produits dignes de ce positionnement, avec recherche sémantique et recommandation IA.",
           "Le tissu retail et grande distribution asniérois (commerce de détail dominant dans les créations d'entreprises) a besoin de sites marchands multi-CMS performants : nous livrons sur Shopify, WooCommerce, PrestaShop ou headless selon votre catalogue, hébergés en UE.",
@@ -82,7 +82,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Recette, formation & autonomie",
             detail:
-              "Tests d'acceptation sur site à Asnières, formation de vos équipes, documentation runbook remise. Vous gardez la main complète sur la stack (code, prompts, intégrations), sans dépendance contractuelle Axion-IA.",
+              "Tests d'acceptation sur site à Asnières, formation de vos équipes, documentation runbook remise. Vous gardez la main complète sur la stack (code, prompts, intégrations), sans dépendance contractuelle Axion-IA.com.",
           },
         ],
         pricing: [
@@ -130,14 +130,14 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le site ? Sommes-nous propriétaires du code ?",
-            a: "Hébergement UE par défaut, conforme RGPD et AI Act. Vous êtes pleinement propriétaire du code, des prompts et des intégrations livrés : aucune licence Axion-IA imposée, aucun lock-in éditeur. À la fin de la mission, votre équipe asniéroise ou tout prestataire d'Île-de-France peut reprendre la maintenance. Documentation runbook remise.",
+            a: "Hébergement UE par défaut, conforme RGPD et AI Act. Vous êtes pleinement propriétaire du code, des prompts et des intégrations livrés : aucune licence Axion-IA.com imposée, aucun lock-in éditeur. À la fin de la mission, votre équipe asniéroise ou tout prestataire d'Île-de-France peut reprendre la maintenance. Documentation runbook remise.",
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité du projet. Hébergement UE par défaut, conformité RGPD et AI Act, revue des flux de données incluse. Code, prompts et intégrations livrés restent intégralement votre propriété — aucun lock-in éditeur, aucune dépendance contractuelle Axion-IA : votre équipe asniéroise ou tout intégrateur d'Île-de-France peut reprendre la main après la mission. UX/UI, mobile-first et e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) couverts en interne. Recette et formation sur site dans vos locaux le long de la Seine.",
+          "Devis à partir de 24-48 h selon la complexité du projet. Hébergement UE par défaut, conformité RGPD et AI Act, revue des flux de données incluse. Code, prompts et intégrations livrés restent intégralement votre propriété — aucun lock-in éditeur, aucune dépendance contractuelle Axion-IA.com : votre équipe asniéroise ou tout intégrateur d'Île-de-France peut reprendre la main après la mission. UX/UI, mobile-first et e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) couverts en interne. Recette et formation sur site dans vos locaux le long de la Seine.",
       },
       en: {
-        hero: "Asnières-sur-Seine is the birthplace of Louis Vuitton: the rue de la Comète workshop, opened in 1859 on the banks of the Seine, still produces Haute Maroquinerie with nearly 200 artisans (special orders, precious and exotic leathers, rigid trunks). Around this luxury hub gravitate food-industry manufacturing (Lesieur, quai Aulagnier), audit and consulting (KPMG), the tertiary reconversion of the former PSA Peugeot Citroën brownfield (ZAC PSA, Nexity campus) and a dense layer of web, e-commerce and SEO agencies along the Quartier de Seine. Axion-IA designs AI-augmented websites and SaaS platforms for these Asnières micro-businesses, SMEs and mid-caps, on site at your offices along the Seine — from premium retail to e-commerce and financial services.",
+        hero: "Asnières-sur-Seine is the birthplace of Louis Vuitton: the rue de la Comète workshop, opened in 1859 on the banks of the Seine, still produces Haute Maroquinerie with nearly 200 artisans (special orders, precious and exotic leathers, rigid trunks). Around this luxury hub gravitate food-industry manufacturing (Lesieur, quai Aulagnier), audit and consulting (KPMG), the tertiary reconversion of the former PSA Peugeot Citroën brownfield (ZAC PSA, Nexity campus) and a dense layer of web, e-commerce and SEO agencies along the Quartier de Seine. Axion-IA.com designs AI-augmented websites and SaaS platforms for these Asnières micro-businesses, SMEs and mid-caps, on site at your offices along the Seine — from premium retail to e-commerce and financial services.",
         whyHere: [
           "Asnières-sur-Seine combines a unique artisanal luxury heritage (Louis Vuitton workshop on rue de la Comète, ~200 artisans, Galerie/Museum) with premium e-commerce expectations: we build storefronts and product configurators worthy of that positioning, with semantic search and AI recommendation.",
           "The Asnières retail and large-distribution fabric (retail is the dominant sector in new business creations) needs high-performance multi-CMS commerce sites: we deliver on Shopify, WooCommerce, PrestaShop or headless depending on your catalogue, hosted in the EU.",
@@ -168,7 +168,7 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Acceptance, training & autonomy",
             detail:
-              "User acceptance tests on site in Asnières, training of your teams, runbook documentation handed over. You keep full control of the stack (code, prompts, integrations), with no Axion-IA contractual dependency.",
+              "User acceptance tests on site in Asnières, training of your teams, runbook documentation handed over. You keep full control of the stack (code, prompts, integrations), with no Axion-IA.com contractual dependency.",
           },
         ],
         pricing: [
@@ -216,19 +216,19 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Where are the data and the site hosted? Do we own the code?",
-            a: "EU hosting by default, GDPR and AI Act compliant. You fully own the delivered code, prompts and integrations: no imposed Axion-IA licence, no vendor lock-in. At the end of the mission, your Asnières team or any Île-de-France provider can take over maintenance. Runbook documentation handed over.",
+            a: "EU hosting by default, GDPR and AI Act compliant. You fully own the delivered code, prompts and integrations: no imposed Axion-IA.com licence, no vendor lock-in. At the end of the mission, your Asnières team or any Île-de-France provider can take over maintenance. Runbook documentation handed over.",
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on project complexity. EU hosting by default, GDPR and AI Act compliance, data-flow review included. The delivered code, prompts and integrations remain entirely your property — no vendor lock-in, no Axion-IA contractual dependency: your Asnières team or any Île-de-France integrator can take over after the mission. UX/UI, mobile-first and multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop, headless) covered in-house. Acceptance and training on site at your offices along the Seine.",
+          "Quote from 24-48 h depending on project complexity. EU hosting by default, GDPR and AI Act compliance, data-flow review included. The delivered code, prompts and integrations remain entirely your property — no vendor lock-in, no Axion-IA.com contractual dependency: your Asnières team or any Île-de-France integrator can take over after the mission. UX/UI, mobile-first and multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop, headless) covered in-house. Acceptance and training on site at your offices along the Seine.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il physiquement à Asnières-sur-Seine pour les audits ?",
-      a: "Oui. Williams et l'équipe Axion-IA interviennent sur site dans vos locaux asniérois. L'audit se déroule en immersion dans votre environnement de travail réel, ce qui garantit une lecture précise de vos processus. Aucun déplacement préalable du client n'est nécessaire.",
+      q: "Intervenez-vous à Asnières-sur-Seine pour les audits ?",
+      a: "Oui. Williams et l'équipe Axion-IA.com interviennent sur site dans vos locaux asniérois. L'audit se déroule en immersion dans votre environnement de travail réel, ce qui garantit une lecture précise de vos processus.",
     },
     {
       q: "Quels sont les tarifs d'un audit IA pour une PME basée à Asnières-sur-Seine ?",
@@ -236,18 +236,18 @@ export const ASNIERES_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Nos équipes sont réparties entre Asnières-sur-Seine et Clichy — comment gérez-vous les interventions multi-sites ?",
-      a: "Axion-IA structure les interventions multi-sites en sessions coordonnées : une journée par site ou un format hybride présentiel/distanciel selon la configuration de vos équipes. Le programme est défini en amont avec le responsable opérationnel pour garantir la cohérence entre sites.",
+      a: "Axion-IA.com structure les interventions multi-sites en sessions coordonnées : une journée par site ou un format hybride présentiel/distanciel selon la configuration de vos équipes. Le programme est défini en amont avec le responsable opérationnel pour garantir la cohérence entre sites.",
     },
     {
-      q: "Nos données clients sont sensibles — comment Axion-IA garantit-il la conformité RGPD lors d'une implémentation IA ?",
-      a: "Axion-IA travaille exclusivement avec des architectures où vos données restent sous votre contrôle (hébergement EU, pas de transfert vers des modèles tiers sans accord explicite). Chaque implémentation inclut une revue des flux de données et une documentation conforme aux exigences RGPD et AI Act.",
+      q: "Nos données clients sont sensibles — comment Axion-IA.com garantit-il la conformité RGPD lors d'une implémentation IA ?",
+      a: "Axion-IA.com travaille exclusivement avec des architectures où vos données restent sous votre contrôle (hébergement EU, pas de transfert vers des modèles tiers sans accord explicite). Chaque implémentation inclut une revue des flux de données et une documentation conforme aux exigences RGPD et AI Act.",
     },
     {
       q: "En tant que dirigeant d'une TPE asniéroise, quel format d'accompagnement me correspond le mieux ?",
       a: "Pour une TPE, le point d'entrée le plus efficace est l'Audit sur place à {{price:audit-flash|flat}} : il identifie en 4h le premier outil IA rentable à déployer. Si vous souhaitez un cadrage stratégique individuel, le 1-to-1 dirigeant démarre à {{price:intervention-dirigeants|flat}}. Les deux formats sont disponibles sur site à Asnières-sur-Seine.",
     },
     {
-      q: "Axion-IA propose-t-il des formats adaptés aux secteurs commerce et services financiers présents à Asnières-sur-Seine ?",
+      q: "Axion-IA.com propose-t-il des formats adaptés aux secteurs commerce et services financiers présents à Asnières-sur-Seine ?",
       a: "Oui. Les interventions et implémentations sont construites à partir des cas d'usage propres à chaque secteur : automatisation des relances et gestion des stocks pour le commerce de détail, traitement documentaire et conformité pour les services financiers. Aucun contenu générique — chaque session part de vos processus réels.",
     },
   ],

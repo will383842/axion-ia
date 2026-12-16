@@ -88,8 +88,8 @@ async function ensureManonAuthor(): Promise<string> {
     data: {
       slug: "manon",
       name: "Manon",
-      bioFr: "Plume éditoriale fictive d'Axion-IA (persona IA disclosed).",
-      bioEn: "AI-generated editorial persona for Axion-IA (disclosed).",
+      bioFr: "Manon est un personnage éditorial fictif d'Axion-IA.",
+      bioEn: "Manon is a fictional editorial character of Axion-IA.",
     },
   });
   return created.id;

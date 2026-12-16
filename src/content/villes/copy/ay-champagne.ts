@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AY_CHAMPAGNE_COPY: VilleCopy = {
   pitchFr:
-    "Aÿ-Champagne (51), commune nouvelle au cœur de la Montagne de Reims, est un berceau historique du champagne classé UNESCO. TPE et PME viticoles, maisons de champagne, négoce et œnotourisme, artisans tonneliers et services viticoles, commerces de bourg. Axion-IA y travaille avec les organisations du territoire.",
+    "Aÿ-Champagne (51), commune nouvelle au cœur de la Montagne de Reims, est un berceau historique du champagne classé UNESCO. TPE et PME viticoles, maisons de champagne, négoce et œnotourisme, artisans tonneliers et services viticoles, commerces de bourg. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Aÿ-Champagne (51), commune nouvelle au cœur de la Montagne de Reims, est un berceau historique du champagne classé UNESCO. TPE et PME viticoles, maisons de champagne, négoce et œnotourisme, artisans tonneliers et services viticoles, commerces de bourg. Axion-IA y travaille avec les organisations du territoire.",
+    "Aÿ-Champagne (51), commune nouvelle au cœur de la Montagne de Reims, est un berceau historique du champagne classé UNESCO. TPE et PME viticoles, maisons de champagne, négoce et œnotourisme, artisans tonneliers et services viticoles, commerces de bourg. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aÿ-Champagne (51). Nous accompagnons TPE et PME : vignerons récoltants-manipulants, maisons de champagne, prestataires viticoles, acteurs de l'œnotourisme, commerces et artisans du bourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aÿ-Champagne (51). Nous accompagnons TPE et PME : vignerons récoltants-manipulants, maisons de champagne, prestataires viticoles, acteurs de l'œnotourisme, commerces et artisans du bourg. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aÿ-Champagne (51). Nous accompagnons TPE et PME : vignerons récoltants-manipulants, maisons de champagne, prestataires viticoles, acteurs de l'œnotourisme, commerces et artisans du bourg. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aÿ-Champagne (51). Nous accompagnons TPE et PME : vignerons récoltants-manipulants, maisons de champagne, prestataires viticoles, acteurs de l'œnotourisme, commerces et artisans du bourg. Audit sur place sur mesure.",
   seoHook: "viticulture vinification & négoce commerce",
   ecosystemFr:
     "Aÿ-Champagne est une commune nouvelle au cœur de la Montagne de Reims, berceau historique du champagne (coteaux classés UNESCO). Tissu TPE/PME : vignerons récoltants-manipulants, maisons de champagne, négoce, œnotourisme, services viticoles, artisanat tonnelier.",
@@ -48,8 +48,8 @@ export const AY_CHAMPAGNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aÿ-Champagne et sur la Montagne de Reims ?",
-      a: "Oui, Axion-IA intervient à Aÿ-Champagne et dans tout le vignoble champenois. Épernay à 5 min, Reims à 25 min, Paris à 1 h 15 via A4.",
+      q: "Axion-IA.com intervient-il à Aÿ-Champagne et sur la Montagne de Reims ?",
+      a: "Oui, Axion-IA.com intervient à Aÿ-Champagne et dans tout le vignoble champenois.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Aÿ-Champagne  ?",
@@ -65,7 +65,7 @@ export const AY_CHAMPAGNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Aÿ-Champagne ?",
-      a: "Reims à 25 min par route, Épernay à 5 min. Paris à 1 h 15 via A4. Gare SNCF Aÿ sur ligne Reims-Épernay.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Aÿ-Champagne, comme partout en France, ou à distance.",
     },
   ],
 };

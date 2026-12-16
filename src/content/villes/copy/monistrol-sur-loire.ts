@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONISTROL_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Monistrol-sur-Loire (43), deuxième ville du Velay, domine la vallée de la Loire sur l'axe Lyon–Toulouse par le Massif central. Forte expansion fin XXe siècle. Tissu PME industrielles (plasturgie, mécanique), TPE artisans BTP, commerces, services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Monistrol-sur-Loire (43), deuxième ville du Velay, domine la vallée de la Loire sur l'axe Lyon–Toulouse par le Massif central. Forte expansion fin XXe siècle. Tissu PME industrielles (plasturgie, mécanique), TPE artisans BTP, commerces, services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Monistrol-sur-Loire (43), deuxième ville du Velay, domine la vallée de la Loire sur l'axe Lyon–Toulouse par le Massif central. Forte expansion fin XXe siècle. Tissu PME industrielles (plasturgie, mécanique), TPE artisans BTP, commerces, services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Monistrol-sur-Loire (43), deuxième ville du Velay, domine la vallée de la Loire sur l'axe Lyon–Toulouse par le Massif central. Forte expansion fin XXe siècle. Tissu PME industrielles (plasturgie, mécanique), TPE artisans BTP, commerces, services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monistrol-sur-Loire (43). Nous accompagnons TPE et PME : entreprises plasturgie et mécanique, artisans BTP, commerçants, services aux entreprises du bassin Velay-Rochebaron.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monistrol-sur-Loire (43). Nous accompagnons TPE et PME : entreprises plasturgie et mécanique, artisans BTP, commerçants, services aux entreprises du bassin Velay-Rochebaron.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monistrol-sur-Loire (43). Nous accompagnons TPE et PME : entreprises plasturgie et mécanique, artisans BTP, commerçants, services aux entreprises du bassin Velay-Rochebaron.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Monistrol-sur-Loire (43). Nous accompagnons TPE et PME : entreprises plasturgie et mécanique, artisans BTP, commerçants, services aux entreprises du bassin Velay-Rochebaron.",
   seoHook: "vallée loire",
   ecosystemFr:
     "Monistrol-sur-Loire est la deuxième ville du Velay (communauté de communes Marches du Velay-Rochebaron). Axe Lyon–Toulouse, vallée de la Loire. Tissu industriel PME (plasturgie, mécanique, sous-traitance), TPE artisanat BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const MONISTROL_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Monistrol-sur-Loire et bassin Velay ?",
-      a: "Oui, Axion-IA intervient à Monistrol-sur-Loire et tout le bassin Velay-Rochebaron (Bas-en-Basset, Sainte-Sigolène, Aurec-sur-Loire). Consultants depuis Saint-Étienne (40 min) ou Lyon (1h20).",
+      q: "Axion-IA.com intervient-il à Monistrol-sur-Loire et bassin Velay ?",
+      a: "Oui, Axion-IA.com intervient à Monistrol-sur-Loire et tout le bassin Velay-Rochebaron (Bas-en-Basset, Sainte-Sigolène, Aurec-sur-Loire). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME plasturgie et mécanique ?",
@@ -64,8 +64,8 @@ export const MONISTROL_SUR_LOIRE_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Saint-Étienne ou Lyon ?",
-      a: "Saint-Étienne (40 min) ou Lyon (1h20).",
+      q: "Comment se déroule une mission Axion-IA.com à Monistrol-sur-Loire ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

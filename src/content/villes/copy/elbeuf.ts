@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ELBEUF_COPY: VilleCopy = {
   pitchFr:
-    "Elbeuf (76), commune de la boucle de Seine en Seine-Maritime, est historiquement connue pour son industrie du drap, aujourd'hui reconvertie. Membre de la Métropole Rouen Normandie, tissu TPE artisans, PME industrielles reconverties, commerces, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune de la boucle de Seine.",
+    "Elbeuf (76), commune de la boucle de Seine en Seine-Maritime, est historiquement connue pour son industrie du drap, aujourd'hui reconvertie. Membre de la Métropole Rouen Normandie, tissu TPE artisans, PME industrielles reconverties, commerces, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune de la boucle de Seine.",
   pitchEn:
-    "Elbeuf (76), commune de la boucle de Seine en Seine-Maritime, est historiquement connue pour son industrie du drap, aujourd'hui reconvertie. Membre de la Métropole Rouen Normandie, tissu TPE artisans, PME industrielles reconverties, commerces, professions libérales. Axion-IA opère pour toutes les structures économiques de la commune de la boucle de Seine.",
+    "Elbeuf (76), commune de la boucle de Seine en Seine-Maritime, est historiquement connue pour son industrie du drap, aujourd'hui reconvertie. Membre de la Métropole Rouen Normandie, tissu TPE artisans, PME industrielles reconverties, commerces, professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune de la boucle de Seine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Elbeuf (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles reconverties, professions libérales, services aux entreprises de la boucle de Seine (Métropole Rouen Normandie). Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Elbeuf (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles reconverties, professions libérales, services aux entreprises de la boucle de Seine (Métropole Rouen Normandie). Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Elbeuf (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles reconverties, professions libérales, services aux entreprises de la boucle de Seine (Métropole Rouen Normandie). Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Elbeuf (76). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles reconverties, professions libérales, services aux entreprises de la boucle de Seine (Métropole Rouen Normandie). Audit sur place sur mesure.",
   seoHook: "industrie reconvertie & boucle de Seine",
   ecosystemFr:
     "Elbeuf est dans la boucle de Seine, membre de la Métropole Rouen Normandie. Ancienne capitale du drap reconvertie vers l'industrie légère et les services. Tissu TPE artisans, PME industrielles, commerces de centre-ville et professions libérales.",
@@ -48,8 +48,8 @@ export const ELBEUF_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Elbeuf et boucle de Seine ?",
-      a: "Oui, Axion-IA intervient à Elbeuf et toute la boucle de Seine (Cléon, Saint-Aubin-lès-Elbeuf, Oissel à 8 km, Louviers à 15 km). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Elbeuf et boucle de Seine ?",
+      a: "Oui, Axion-IA.com intervient à Elbeuf et dans toute la boucle de Seine (Cléon, Saint-Aubin-lès-Elbeuf, Oissel, Louviers), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles d'Elbeuf ?",
@@ -65,7 +65,7 @@ export const ELBEUF_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Elbeuf ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Elbeuf, comme partout en France, ou à distance.",
     },
   ],
 };

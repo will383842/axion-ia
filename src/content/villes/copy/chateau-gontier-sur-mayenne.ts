@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAU_GONTIER_SUR_MAYENNE_COPY: VilleCopy = {
   pitchFr:
-    "Château-Gontier-sur-Mayenne (53), sous-préfecture de la Mayenne aux bords de la rivière Mayenne, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville, professions libérales, prestataires de services et acteurs du tourisme fluvial. Axion-IA accompagne entreprises et indépendants.",
+    "Château-Gontier-sur-Mayenne (53), sous-préfecture de la Mayenne aux bords de la rivière Mayenne, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville, professions libérales, prestataires de services et acteurs du tourisme fluvial. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Château-Gontier-sur-Mayenne (53), sous-préfecture de la Mayenne aux bords de la rivière Mayenne, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville, professions libérales, prestataires de services et acteurs du tourisme fluvial. Axion-IA accompagne entreprises et indépendants.",
+    "Château-Gontier-sur-Mayenne (53), sous-préfecture de la Mayenne aux bords de la rivière Mayenne, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville, professions libérales, prestataires de services et acteurs du tourisme fluvial. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Château-Gontier-sur-Mayenne (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants de centre-ville, professions libérales, éleveurs, prestataires de services et acteurs du tourisme fluvial du sud-Mayenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Château-Gontier-sur-Mayenne (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants de centre-ville, professions libérales, éleveurs, prestataires de services et acteurs du tourisme fluvial du sud-Mayenne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Château-Gontier-sur-Mayenne (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants de centre-ville, professions libérales, éleveurs, prestataires de services et acteurs du tourisme fluvial du sud-Mayenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Château-Gontier-sur-Mayenne (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants de centre-ville, professions libérales, éleveurs, prestataires de services et acteurs du tourisme fluvial du sud-Mayenne.",
   seoHook: "vallée rivière",
   ecosystemFr:
     "Château-Gontier-sur-Mayenne est la sous-préfecture du sud de la Mayenne, située aux bords de la rivière Mayenne. Foire aux bestiaux réputée (bovins), patrimoine médiéval, tourisme fluvial. Économie diversifiée : agroalimentaire, industrie, artisanat, commerces, services, agriculture (élevage bovin laitier).",
@@ -48,8 +48,8 @@ export const CHATEAU_GONTIER_SUR_MAYENNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Château-Gontier-sur-Mayenne et dans le sud-Mayenne ?",
-      a: "Oui, Axion-IA intervient à Château-Gontier-sur-Mayenne et dans tout le sud-Mayenne (Cossé-le-Vivien, Craon, Grez-en-Bouère). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Château-Gontier-sur-Mayenne et dans le sud-Mayenne ?",
+      a: "Oui, Axion-IA.com intervient à Château-Gontier-sur-Mayenne et dans tout le sud-Mayenne (Cossé-le-Vivien, Craon, Grez-en-Bouère). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires et éleveurs du sud-Mayenne ?",
@@ -65,7 +65,7 @@ export const CHATEAU_GONTIER_SUR_MAYENNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Château-Gontier ?",
-      a: "Nos consultants interviennent directement dans vos locaux. Gare TER Château-Gontier (30 min Laval, 50 min Angers). Format mixte sur site + visio.",
+      a: "Nos consultants interviennent directement dans vos locaux. Format mixte sur site + visio.",
     },
   ],
 };

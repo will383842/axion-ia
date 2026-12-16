@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GRAND_CHAMP_COPY: VilleCopy = {
   pitchFr:
-    "Grand-Champ (56), commune rurale de l'arrière-pays vannetais dans le Morbihan, allie agriculture, TPE artisanales, PME agroalimentaires et commerces de bourg au coeur d'un territoire en croissance résidentielle. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Grand-Champ (56), commune rurale de l'arrière-pays vannetais dans le Morbihan, allie agriculture, TPE artisanales, PME agroalimentaires et commerces de bourg au coeur d'un territoire en croissance résidentielle. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Grand-Champ (56), commune rurale de l'arrière-pays vannetais dans le Morbihan, allie agriculture, TPE artisanales, PME agroalimentaires et commerces de bourg au coeur d'un territoire en croissance résidentielle. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Grand-Champ (56), commune rurale de l'arrière-pays vannetais dans le Morbihan, allie agriculture, TPE artisanales, PME agroalimentaires et commerces de bourg au coeur d'un territoire en croissance résidentielle. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grand-Champ (56). Nous accompagnons tous types d'activités : exploitations agricoles, TPE artisanales, PME agroalimentaires, commerces de bourg, professions libérales et indépendants de l'arrière-pays vannetais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grand-Champ (56). Nous accompagnons tous types d'activités : exploitations agricoles, TPE artisanales, PME agroalimentaires, commerces de bourg, professions libérales et indépendants de l'arrière-pays vannetais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grand-Champ (56). Nous accompagnons tous types d'activités : exploitations agricoles, TPE artisanales, PME agroalimentaires, commerces de bourg, professions libérales et indépendants de l'arrière-pays vannetais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grand-Champ (56). Nous accompagnons tous types d'activités : exploitations agricoles, TPE artisanales, PME agroalimentaires, commerces de bourg, professions libérales et indépendants de l'arrière-pays vannetais.",
   ecosystemFr:
     "Grand-Champ est une commune rurale dynamique de l'arrière-pays vannetais, en croissance démographique grâce à sa proximité avec Vannes. L'économie locale repose sur l'agriculture (élevage laitier et porcin, cultures céréalières), l'agroalimentaire, l'artisanat du bâtiment et les commerces de proximité. Le cadre rural attire également des professions libérales et indépendants en télétravail.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GRAND_CHAMP_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Grand-Champ et dans l'arrière-pays vannetais ?",
-      a: "Oui, Axion-IA intervient à Grand-Champ et dans tout l'arrière-pays vannetais (Locminé, Plaudren, Moustoir-Ac, Brandivy, Colpo). Couverture Vannes (15 min) et axe Vannes-Pontivy.",
+      q: "Axion-IA.com intervient-il à Grand-Champ et dans l'arrière-pays vannetais ?",
+      a: "Oui, Axion-IA.com intervient à Grand-Champ et dans tout l'arrière-pays vannetais (Locminé, Plaudren, Moustoir-Ac, Brandivy, Colpo).",
     },
     {
       q: "Travaillez-vous avec les exploitations agricoles et PME agroalimentaires de Grand-Champ ?",
@@ -65,7 +65,7 @@ export const GRAND_CHAMP_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Grand-Champ ?",
-      a: "Nos consultants se déplacent dans vos locaux à Grand-Champ ou interviennent en visio. Vannes est à 15 min. Pour les missions multi-jours, hébergement local possible.",
+      a: "Nos consultants se déplacent dans vos locaux à Grand-Champ ou interviennent en visio.",
     },
   ],
 };

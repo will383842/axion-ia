@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ORSAY_COPY: VilleCopy = {
   pitchFr:
-    "Orsay (91), commune de la Vallée de Chevreuse en Essonne, abrite le campus Paris-Saclay et des laboratoires CNRS de renommée mondiale. Tissu recherche et innovation, startups deeptech, services aux chercheurs, TPE conseil scientifique, PME high-tech. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Orsay (91), commune de la Vallée de Chevreuse en Essonne, abrite le campus Paris-Saclay et des laboratoires CNRS de renommée mondiale. Tissu recherche et innovation, startups deeptech, services aux chercheurs, TPE conseil scientifique, PME high-tech. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Orsay (91), commune de la Vallée de Chevreuse en Essonne, abrite le campus Paris-Saclay et des laboratoires CNRS de renommée mondiale. Tissu recherche et innovation, startups deeptech, services aux chercheurs, TPE conseil scientifique, PME high-tech. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Orsay (91), commune de la Vallée de Chevreuse en Essonne, abrite le campus Paris-Saclay et des laboratoires CNRS de renommée mondiale. Tissu recherche et innovation, startups deeptech, services aux chercheurs, TPE conseil scientifique, PME high-tech. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orsay (91). Nous accompagnons TPE et PME : startups deeptech campus Paris-Saclay, spin-offs laboratoires CNRS, prestataires de services aux chercheurs, TPE conseil scientifique, PME high-tech Vallée de Chevreuse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orsay (91). Nous accompagnons TPE et PME : startups deeptech campus Paris-Saclay, spin-offs laboratoires CNRS, prestataires de services aux chercheurs, TPE conseil scientifique, PME high-tech Vallée de Chevreuse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orsay (91). Nous accompagnons TPE et PME : startups deeptech campus Paris-Saclay, spin-offs laboratoires CNRS, prestataires de services aux chercheurs, TPE conseil scientifique, PME high-tech Vallée de Chevreuse. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orsay (91). Nous accompagnons TPE et PME : startups deeptech campus Paris-Saclay, spin-offs laboratoires CNRS, prestataires de services aux chercheurs, TPE conseil scientifique, PME high-tech Vallée de Chevreuse. Audit sur place sur mesure.",
   seoHook: "recherche scientifique & startups deeptech",
   ecosystemFr:
     "Orsay est au cœur du campus Paris-Saclay, premier pôle scientifique européen, avec l'université Paris-Saclay et de nombreux laboratoires CNRS. Tissu startups deeptech, recherche fondamentale et appliquée, TPE conseil scientifique, PME high-tech, services aux chercheurs.",
@@ -48,8 +48,8 @@ export const ORSAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Orsay et sur le campus Paris-Saclay ?",
-      a: "Oui, Axion-IA intervient à Orsay et sur tout le campus Paris-Saclay (Palaiseau à 5 min, Massy TGV à 10 min, Paris centre à 30 min en RER B).",
+      q: "Axion-IA.com intervient-il à Orsay et sur le campus Paris-Saclay ?",
+      a: "Oui, Axion-IA.com intervient à Orsay et sur tout le campus Paris-Saclay (Palaiseau, Massy).",
     },
     {
       q: "Travaillez-vous avec les startups deeptech du plateau de Saclay ?",
@@ -64,8 +64,8 @@ export const ORSAY_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ou Massy ?",
-      a: "Paris centre (30 min RER B). Massy TGV (10 min). Aéroport Orly (20 min).",
+      q: "Comment se déroule une mission Axion-IA.com à Orsay ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

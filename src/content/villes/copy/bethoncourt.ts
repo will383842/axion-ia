@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BETHONCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Bethoncourt (25), commune residentielle du Pays de Montbeliard, est situee entre Montbeliard et la frontiere suisse. Tissu TPE/PME commerce de proximite, services a la personne, sous-traitance industrielle, BTP, restauration. Axion-IA y intervient pour tous types d'activites.",
+    "Bethoncourt (25), commune residentielle du Pays de Montbeliard, est situee entre Montbeliard et la frontiere suisse. Tissu TPE/PME commerce de proximite, services a la personne, sous-traitance industrielle, BTP, restauration. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Bethoncourt (25), commune residentielle du Pays de Montbeliard, est situee entre Montbeliard et la frontiere suisse. Tissu TPE/PME commerce de proximite, services a la personne, sous-traitance industrielle, BTP, restauration. Axion-IA y intervient pour tous types d'activites.",
+    "Bethoncourt (25), commune residentielle du Pays de Montbeliard, est situee entre Montbeliard et la frontiere suisse. Tissu TPE/PME commerce de proximite, services a la personne, sous-traitance industrielle, BTP, restauration. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Bethoncourt (25). Nous accompagnons TPE et PME : commercants de proximite, prestataires de services a la personne, sous-traitants industriels du bassin automobile, artisans BTP et restaurateurs du Pays de Montbeliard. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Bethoncourt (25). Nous accompagnons TPE et PME : commercants de proximite, prestataires de services a la personne, sous-traitants industriels du bassin automobile, artisans BTP et restaurateurs du Pays de Montbeliard. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Bethoncourt (25). Nous accompagnons TPE et PME : commercants de proximite, prestataires de services a la personne, sous-traitants industriels du bassin automobile, artisans BTP et restaurateurs du Pays de Montbeliard. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Bethoncourt (25). Nous accompagnons TPE et PME : commercants de proximite, prestataires de services a la personne, sous-traitants industriels du bassin automobile, artisans BTP et restaurateurs du Pays de Montbeliard. Audit sur place des {{price:audit-flash|flat}}.",
   seoHook: "commerce proximite & services personne",
   ecosystemFr:
     "Bethoncourt est une commune residentielle du Pays de Montbeliard, au nord du Doubs. La ville beneficie de la proximite du bassin industriel automobile Stellantis-Sochaux. L'economie locale repose sur le commerce de proximite, les services a la personne, la sous-traitance industrielle et l'artisanat du batiment.",
@@ -48,8 +48,8 @@ export const BETHONCOURT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Bethoncourt et dans le Pays de Montbeliard ?",
-      a: "Oui, Axion-IA intervient a Bethoncourt et dans tout le Pays de Montbeliard (Montbeliard, Sochaux, Audincourt, Grand-Charmont). Gare TGV Belfort-Montbeliard a 12 km.",
+      q: "Axion-IA.com intervient-il a Bethoncourt et dans le Pays de Montbeliard ?",
+      a: "Oui, Axion-IA.com intervient a Bethoncourt et dans tout le Pays de Montbeliard (Montbeliard, Sochaux, Audincourt, Grand-Charmont).",
     },
     {
       q: "Accompagnez-vous les prestataires de services a la personne ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOIS_COLOMBES_COPY: VilleCopy = {
   pitchFr:
-    "Bois-Colombes (92), commune résidentielle et tertiaire des Hauts-de-Seine, abrite sièges sociaux, services financiers et numériques, professions libérales et commerces de proximité, à deux pas de La Défense. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME locales, les ETI en complément.",
+    "Bois-Colombes (92), commune résidentielle et tertiaire des Hauts-de-Seine, abrite sièges sociaux, services financiers et numériques, professions libérales et commerces de proximité, à deux pas de La Défense. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME locales, les ETI en complément.",
   pitchEn:
-    "Bois-Colombes (92), commune résidentielle et tertiaire des Hauts-de-Seine, abrite sièges sociaux, services financiers et numériques, professions libérales et commerces de proximité, à deux pas de La Défense. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME locales, les ETI en complément.",
+    "Bois-Colombes (92), commune résidentielle et tertiaire des Hauts-de-Seine, abrite sièges sociaux, services financiers et numériques, professions libérales et commerces de proximité, à deux pas de La Défense. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME locales, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bois-Colombes et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services financiers, agences numériques, professions libérales, commerces et services de proximité — puis les ETI et sièges en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bois-Colombes et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services financiers, agences numériques, professions libérales, commerces et services de proximité — puis les ETI et sièges en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bois-Colombes et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services financiers, agences numériques, professions libérales, commerces et services de proximité — puis les ETI et sièges en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bois-Colombes et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME locales — cabinets de conseil et services financiers, agences numériques, professions libérales, commerces et services de proximité — puis les ETI et sièges en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "tertiaire, services & proximité 92",
   ecosystemFr:
     "Bois-Colombes combine fonctions tertiaires (sièges, services financiers, numérique) et économie résidentielle de proximité, portée par la proximité de La Défense et de Paris. Le tissu est dominé par les TPE/PME de services et les professions libérales.",
@@ -53,12 +53,12 @@ export const BOIS_COLOMBES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Bois-Colombes (92), Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu singulier : les sièges tertiaires de la ZAC des Bruyères — IBM France et son campus « Europe Avenue » avenue de l'Europe, Colgate-Palmolive France, Abeille Assurances (ex-Aviva), Coface, et le pôle gazier GRTgaz/NaTran avec Storengy et Elengy autour des immeubles Cityzen — autant que les TPE/PME de services, professions libérales et commerces de cette commune résidentielle aux portes de La Défense. Portails clients, espaces partenaires, applications métier IA-native : code sur mesure, hébergement en UE conforme RGPD, zéro verrou éditeur. Devis à partir de 24-48 h selon la complexité.",
+        hero: "À Bois-Colombes (92), Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu singulier : les sièges tertiaires de la ZAC des Bruyères — IBM France et son campus « Europe Avenue » avenue de l'Europe, Colgate-Palmolive France, Abeille Assurances (ex-Aviva), Coface, et le pôle gazier GRTgaz/NaTran avec Storengy et Elengy autour des immeubles Cityzen — autant que les TPE/PME de services, professions libérales et commerces de cette commune résidentielle aux portes de La Défense. Portails clients, espaces partenaires, applications métier IA-native : code sur mesure, hébergement en UE conforme RGPD, zéro verrou éditeur. Devis à partir de 24-48 h selon la complexité.",
         whyHere: [
           "Bois-Colombes concentre des sièges et DSI de grands groupes sur l'avenue de l'Europe et la ZAC des Bruyères — IBM France, Colgate-Palmolive, Abeille Assurances, Coface (env. 1 300 collaborateurs), GRTgaz/NaTran, Storengy, Elengy — qui ont des besoins de portails internes, extranets partenaires et applications métier à interfacer avec leurs systèmes existants.",
           "La ZAC des Bruyères, née sur les friches de l'ancienne usine Hispano-Suiza et desservie par la gare de Bécon-les-Bruyères, héberge des fonctions tertiaires (énergie/gaz, assurance, crédit-export, biens de grande consommation) où la production documentaire et le reporting sont des cas d'usage IA prioritaires pour un site ou une plateforme.",
           "Au pied des sièges, un tissu résidentiel dense de TPE/PME — cabinets de conseil, services financiers, agences numériques, professions libérales (santé, droit, expertise) et commerces de proximité — pour qui un site vitrine ou e-commerce avec prise de RDV, qualification et base documentaire interrogeable change l'acquisition.",
-          "Nous intervenons sur site à Bois-Colombes et dans l'ouest francilien (Courbevoie, Asnières, La Défense à env. 10 min, Paris à env. 7 km) : ateliers de conception en présentiel, puis itérations à distance, sans nous substituer à vos équipes.",
+          "Nous intervenons sur site à Bois-Colombes et dans l'ouest francilien (Courbevoie, Asnières, La Défense, Paris) : ateliers de conception en présentiel, puis itérations à distance, sans nous substituer à vos équipes.",
         ],
         methodology: [
           {
@@ -84,7 +84,7 @@ export const BOIS_COLOMBES_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Déploiement, documentation runbook et transfert de compétences à vos équipes ou à votre prestataire habituel. Vous gardez la main sur le code, les modèles et les contenus — aucun verrou Axion-IA, maintenance externalisable où vous voulez.",
+              "Déploiement, documentation runbook et transfert de compétences à vos équipes ou à votre prestataire habituel. Vous gardez la main sur le code, les modèles et les contenus — aucun verrou Axion-IA.com, maintenance externalisable où vous voulez.",
           },
         ],
         pricing: [
@@ -132,19 +132,19 @@ export const BOIS_COLOMBES_COPY: VilleCopy = {
           },
           {
             q: "Restons-nous propriétaires du code et autonomes après la mise en ligne ?",
-            a: "Oui. Code sur mesure, modèles et contenus restent intégralement chez vous, avec documentation runbook et transfert à vos équipes ou à votre prestataire. Aucun verrou éditeur, aucune licence Axion-IA imposée : la maintenance est externalisable où vous le souhaitez, dans l'ouest francilien ou ailleurs.",
+            a: "Oui. Code sur mesure, modèles et contenus restent intégralement chez vous, avec documentation runbook et transfert à vos équipes ou à votre prestataire. Aucun verrou éditeur, aucune licence Axion-IA.com imposée : la maintenance est externalisable où vous le souhaitez, dans l'ouest francilien ou ailleurs.",
           },
         ],
         guarantees:
           "Sites et plateformes hébergés en UE par défaut, conformité RGPD, DPO sur demande, code sur mesure dont vous restez propriétaire — aucun verrou éditeur ni dépendance contractuelle imposée. Devis chiffré à partir de 24-48 h selon la complexité, périmètre et livrables définis avant tout engagement, ateliers de conception en présentiel à Bois-Colombes et dans l'ouest francilien. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA intégrée. Documentation et transfert de compétences livrés en fin de mission : vos équipes ou votre prestataire reprennent la main, maintenance externalisable librement.",
       },
       en: {
-        hero: 'In Bois-Colombes (92), Axion-IA builds AI-augmented websites and SaaS platforms for a distinctive fabric: the corporate headquarters of the ZAC des Bruyères — IBM France and its "Europe Avenue" campus on avenue de l\'Europe, Colgate-Palmolive France, Abeille Assurances (formerly Aviva), Coface, and the gas cluster GRTgaz/NaTran with Storengy and Elengy around the Cityzen buildings — alongside the service SMEs, liberal professions and shops of this residential town at the gates of La Défense. Client portals, partner extranets, AI-native business apps: custom code, EU hosting compliant with GDPR, no vendor lock-in. Quote from 24-48 h depending on complexity.',
+        hero: 'In Bois-Colombes (92), Axion-IA.com builds AI-augmented websites and SaaS platforms for a distinctive fabric: the corporate headquarters of the ZAC des Bruyères — IBM France and its "Europe Avenue" campus on avenue de l\'Europe, Colgate-Palmolive France, Abeille Assurances (formerly Aviva), Coface, and the gas cluster GRTgaz/NaTran with Storengy and Elengy around the Cityzen buildings — alongside the service SMEs, liberal professions and shops of this residential town at the gates of La Défense. Client portals, partner extranets, AI-native business apps: custom code, EU hosting compliant with GDPR, no vendor lock-in. Quote from 24-48 h depending on complexity.',
         whyHere: [
           "Bois-Colombes concentrates headquarters and IT divisions of major groups on avenue de l'Europe and in the ZAC des Bruyères — IBM France, Colgate-Palmolive, Abeille Assurances, Coface (about 1,300 staff), GRTgaz/NaTran, Storengy, Elengy — with strong needs for internal portals, partner extranets and business apps to interface with their existing systems.",
           "The ZAC des Bruyères, born on the former Hispano-Suiza factory wasteland and served by Bécon-les-Bruyères station, hosts tertiary functions (energy/gas, insurance, export credit, consumer goods) where document production and reporting are priority AI use cases for a website or platform.",
           "At the foot of the headquarters, a dense residential fabric of micro-businesses and SMEs — consulting firms, financial services, digital agencies, liberal professions (health, law, expertise) and local shops — for whom a showcase or e-commerce site with booking, qualification and a searchable knowledge base transforms acquisition.",
-          "We work on site in Bois-Colombes and across western Île-de-France (Courbevoie, Asnières, La Défense about 10 min away, Paris about 7 km): in-person design workshops, then remote iterations, without replacing your teams.",
+          "Axion-IA.com works anywhere in France, on site or remotely, including in Bois-Colombes: in-person design workshops, then remote iterations, without replacing your teams.",
         ],
         methodology: [
           {
@@ -170,7 +170,7 @@ export const BOIS_COLOMBES_COPY: VilleCopy = {
           {
             step: "Go-live & autonomy",
             detail:
-              "Deployment, runbook documentation and skills transfer to your teams or your usual provider. You keep control of the code, models and content — no Axion-IA lock-in, maintenance can be outsourced wherever you wish.",
+              "Deployment, runbook documentation and skills transfer to your teams or your usual provider. You keep control of the code, models and content — no Axion-IA.com lock-in, maintenance can be outsourced wherever you wish.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const BOIS_COLOMBES_COPY: VilleCopy = {
           },
           {
             q: "Do we keep ownership of the code and stay autonomous after go-live?",
-            a: "Yes. Custom code, models and content remain entirely with you, with runbook documentation and transfer to your teams or provider. No vendor lock-in, no imposed Axion-IA licence: maintenance can be outsourced wherever you wish, in western Île-de-France or elsewhere.",
+            a: "Yes. Custom code, models and content remain entirely with you, with runbook documentation and transfer to your teams or provider. No vendor lock-in, no imposed Axion-IA.com licence: maintenance can be outsourced wherever you wish, in western Île-de-France or elsewhere.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const BOIS_COLOMBES_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bois-Colombes et dans le 92 ?",
-      a: "Oui, Axion-IA se déplace sur site à Bois-Colombes, Courbevoie, Asnières, La Défense et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      q: "Axion-IA.com intervient-il à Bois-Colombes et dans le 92 ?",
+      a: "Oui, Axion-IA.com se déplace sur site à Bois-Colombes, Courbevoie, Asnières, La Défense et dans tout l'ouest francilien. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les cabinets de conseil et services financiers ?",
@@ -245,7 +245,7 @@ export const BOIS_COLOMBES_COPY: VilleCopy = {
       a: "Oui. Audit sur place à tarif public, intervention d'une journée pour outiller l'équipe et automatisation des tâches administratives et de la relation client.",
     },
     {
-      q: "Faut-il être un grand siège pour travailler avec Axion-IA à Bois-Colombes ?",
+      q: "Faut-il être un grand siège pour travailler avec Axion-IA.com à Bois-Colombes ?",
       a: "Non. Notre priorité, ce sont les TPE et PME locales. On démarre petit avec un Audit sur place à tarif public et un ROI quantifié avant tout engagement.",
     },
     {

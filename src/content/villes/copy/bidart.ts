@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BIDART_COPY: VilleCopy = {
   pitchFr:
-    "Bidart (64), commune de la Côte Basque entre Biarritz et Guéthary, 7 689 habitants. Spot de surf réputé, piment d'Espelette, tourisme balnéaire haut de gamme, TPE artisans et hébergeurs saisonniers. Axion-IA répond aux besoins de toutes les entreprises de la Côte Basque.",
+    "Bidart (64), commune de la Côte Basque entre Biarritz et Guéthary, 7 689 habitants. Spot de surf réputé, piment d'Espelette, tourisme balnéaire haut de gamme, TPE artisans et hébergeurs saisonniers. Axion-IA.com répond aux besoins de toutes les entreprises de la Côte Basque.",
   pitchEn:
-    "Bidart (64), commune de la Côte Basque entre Biarritz et Guéthary, 7 689 habitants. Spot de surf réputé, piment d'Espelette, tourisme balnéaire haut de gamme, TPE artisans et hébergeurs saisonniers. Axion-IA répond aux besoins de toutes les entreprises de la Côte Basque.",
+    "Bidart (64), commune de la Côte Basque entre Biarritz et Guéthary, 7 689 habitants. Spot de surf réputé, piment d'Espelette, tourisme balnéaire haut de gamme, TPE artisans et hébergeurs saisonniers. Axion-IA.com répond aux besoins de toutes les entreprises de la Côte Basque.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bidart (64). Nous accompagnons TPE, PME et artisans de la Côte Basque : tourisme, surf, produits du terroir, hébergement, restauration. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bidart (64). Nous accompagnons TPE, PME et artisans de la Côte Basque : tourisme, surf, produits du terroir, hébergement, restauration. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bidart (64). Nous accompagnons TPE, PME et artisans de la Côte Basque : tourisme, surf, produits du terroir, hébergement, restauration. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bidart (64). Nous accompagnons TPE, PME et artisans de la Côte Basque : tourisme, surf, produits du terroir, hébergement, restauration. Audit sur place sur mesure.",
   seoHook: "tourisme balnéaire & produits terroir",
   ecosystemFr:
     "Bidart est une commune balnéaire de 7 689 habitants sur la Côte Basque, entre Biarritz et Guéthary. Spots de surf mondialement connus (Parlementia, Pavillon Royal), filière piment d'Espelette AOP (Atelier du Piment), hébergements haut de gamme, TPE artisans du terroir, restauration et commerces saisonniers.",
@@ -48,8 +48,8 @@ export const BIDART_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bidart et sur la Côte Basque ?",
-      a: "Oui, Axion-IA intervient à Bidart et sur toute la Côte Basque (Biarritz, Guéthary, Saint-Jean-de-Luz, Anglet). Nos consultants accèdent via l'aéroport Biarritz Pays Basque (5 min) ou la gare de Biarritz (8 min).",
+      q: "Axion-IA.com intervient-il à Bidart et sur la Côte Basque ?",
+      a: "Oui, Axion-IA.com intervient à Bidart et sur toute la Côte Basque (Biarritz, Guéthary, Saint-Jean-de-Luz, Anglet).",
     },
     {
       q: "Quels services IA pour les hébergeurs et écoles de surf à Bidart ?",
@@ -65,7 +65,7 @@ export const BIDART_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Bidart ?",
-      a: "Nos consultants accèdent à Bidart via l'aéroport Biarritz Pays Basque (5 min) ou par l'A63. Mission sur site dans vos hébergements, restaurants, ateliers ou écoles de surf.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos hébergements, restaurants, ateliers ou écoles de surf.",
     },
   ],
 };

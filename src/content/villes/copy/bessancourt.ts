@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BESSANCOURT_COPY: VilleCopy = {
   pitchFr:
-    "Bessancourt (95), commune résidentielle du Val-d'Oise en lisière de la forêt de Montmorency, abrite un tissu de TPE artisanales, PME de services, commerces de proximité et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Bessancourt (95), commune résidentielle du Val-d'Oise en lisière de la forêt de Montmorency, abrite un tissu de TPE artisanales, PME de services, commerces de proximité et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Bessancourt (95), commune résidentielle du Val-d'Oise en lisière de la forêt de Montmorency, abrite un tissu de TPE artisanales, PME de services, commerces de proximité et professions libérales. Axion-IA y intervient pour tous types d'activités.",
+    "Bessancourt (95), commune résidentielle du Val-d'Oise en lisière de la forêt de Montmorency, abrite un tissu de TPE artisanales, PME de services, commerces de proximité et professions libérales. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bessancourt (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales, indépendants et prestataires de la vallée de Montmorency.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bessancourt (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales, indépendants et prestataires de la vallée de Montmorency.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bessancourt (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales, indépendants et prestataires de la vallée de Montmorency.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bessancourt (95). Nous accompagnons tous types d'activités : TPE artisanales, PME de services et conseil, commerçants, professions libérales, indépendants et prestataires de la vallée de Montmorency.",
   seoHook: "artisanat paysagisme & commerce proximité",
   ecosystemFr:
     "Bessancourt est une commune résidentielle du Val-d'Oise, en lisière de la forêt de Montmorency, entre Taverny et Frépillon. Tissu économique de TPE artisanales BTP et paysagistes, PME de services aux entreprises, commerces de proximité, professions libérales de santé et prestataires tertiaires connectés au bassin Cergy-Pontoise.",
@@ -48,8 +48,8 @@ export const BESSANCOURT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bessancourt et dans la vallée de Montmorency ?",
-      a: "Oui, Axion-IA intervient à Bessancourt et dans toute la vallée de Montmorency (Taverny, Beauchamp, Frépillon, Saint-Leu-la-Forêt). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bessancourt et dans la vallée de Montmorency ?",
+      a: "Oui, Axion-IA.com intervient à Bessancourt et dans toute la vallée de Montmorency (Taverny, Beauchamp, Frépillon, Saint-Leu-la-Forêt). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA à Bessancourt ?",
@@ -64,7 +64,7 @@ export const BESSANCOURT_COPY: VilleCopy = {
       a: "Interventions sur site demi-journée ou journée complète dans vos locaux à Bessancourt. Sessions en visio également possibles. Vos équipes repartent avec des outils IA configurés et opérationnels pour leur métier.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Bessancourt ?",
+      q: "Comment se déroule une mission Axion-IA.com à Bessancourt ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Intervention dans vos locaux, atelier pratique avec vos équipes, livraison d'outils configurés. Visio possible selon préférence.",
     },
   ],

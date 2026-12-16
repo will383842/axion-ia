@@ -16,7 +16,7 @@
  *   9. glossary_term           — Définition glossaire pour topic IA
  *  10. what_is_x               — "Qu'est-ce que X" (intent informationnel)
  *  11. faq_geo                 — FAQ géolocalisée (paire ville × topic)
- *  12. case_study_local        — Cas concret client local
+ *  12. case_study_local        — Démarche concrète par secteur
  *
  * Audit runtime 2026-05-24 — Productionisation V2 :
  *   + parseLlmJson helper centralisé (strip markdown fences)
@@ -24,7 +24,7 @@
  *   + injectExternalLinks 4 sources d'autorité
  *   + Quality loop 3 iter + $0.15 budget cap + temperature progressive
  *   + maxTokens 8000 (au lieu de 3072)
- *   + Prompts renforcés : wordCount ≥ 1200, H2 ≥ 6, H3 ≥ 10, FAQ 8-12, links ≥ 4
+ *   + Prompts renforcés : wordCount ≥ 1200, H2 ≥ 6, H3 ≥ 10, FAQ 6-8, links ≥ 4
  *   + Best-iteration tracking (en cas d'oscillation qualité)
  *
  * Note : les nouveaux ContentType enum values ne sont pas encore dans le client
@@ -33,18 +33,24 @@
 
 import { hashPrompt } from "../provenance/provenance-logger";
 import { buildPh3PromptAugmentation } from "../prompt-augmentation";
+import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { generate as routerGenerate } from "../providers/provider-router";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
+import { generateAvecRelance } from "../shared/relance-sortie";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
+import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
+import { avecConsigneConviction } from "../brand/guide-conviction";
 import { consigneAngle } from "../brand/positionnement";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
 import { computeReadabilityFr, readabilityFitScore } from "../quality/readability";
+import { controlerLisibiliteV2 } from "../quality/lisibilite-v2";
 import { seoContentKind } from "./seo-content-kind";
 import { appendSourcesSection } from "../quality/article-quality";
+import { analyserArticleCas, TYPE_CAS } from "../quality/controle-cas";
 import { computeSeoScore, buildAuxBodyText } from "../quality/seo-score";
 import { keywordPresentInText } from "@/server/content-gen/shared/keyword-match";
 import { checkDoctrine } from "../quality/doctrine-check";
@@ -72,6 +78,57 @@ const QUALITY_THRESHOLD = 60;
 const MAX_QUALITY_ITERATIONS = 3;
 const BUDGET_CAP_USD = 0.15;
 const MIN_WORD_COUNT = 1200;
+/** « Démarche concrète » : le contrôle des cas exige 1 500 mots au moins. */
+const MIN_WORD_COUNT_CAS = 1500;
+
+export function minMotsPourType(contentTypeSlug: string): number {
+  return contentTypeSlug === TYPE_CAS ? MIN_WORD_COUNT_CAS : MIN_WORD_COUNT;
+}
+
+/** Types de la base de connaissances injectés comme sources internes. Les cas (`case_study`) sont exclus pour la démarche concrète : aucun client à recopier. */
+type TypesKb = NonNullable<Parameters<typeof kbRetrieve>[0]["filters"]>["types"];
+
+export function typesSourcesInternes(contentTypeSlug: string): NonNullable<TypesKb> {
+  return contentTypeSlug === TYPE_CAS
+    ? ["methodology", "doctrine", "industry_use_case"]
+    : ["methodology", "doctrine", "case_study", "industry_use_case"];
+}
+
+/**
+ * Prompt système commun des générateurs v7-phase8 : doctrine + voix de marque + lisibilité V2
+ * + `suffixe`, puis guide de conviction (idempotent ; éteint = sortie identique à l'existant).
+ */
+export function composerSystemPromptPhase8(
+  systemPromptOverride: string,
+  contentTypeSlug: string,
+  suffixe: string,
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return avecConsigneConviction(
+    `${systemPromptOverride}\n\n${getBrandVoiceForContentType(contentTypeSlug)}${consigneLisibiliteV2(contentTypeSlug, env)}${suffixe}`,
+    env,
+  );
+}
+
+/**
+ * Jargon interne / promesse d'un outil inexistant (ex. « calculateur interactif
+ * arrive Session 12+ ») : interdit sur une page publique.
+ */
+// Ciblé : « session 2 de formation » (texte légitime) n'est PAS touché ; seule la promesse l'est.
+const PROMESSE_SRC =
+  "(?:arrive|bient[ôo]t|prochainement|pr[ée]vu|disponible|sera)\\b[^.<>]{0,40}?Session\\s*\\d+|Session\\s*\\d+\\s*\\+|calculateur\\s+interactif\\s+arrive";
+const PROMESSE_OUTIL_FUTUR_RE = new RegExp(PROMESSE_SRC, "i");
+
+export function contientPromesseOutilFutur(texte: string): boolean {
+  return PROMESSE_OUTIL_FUTUR_RE.test(texte);
+}
+
+/** Retire les phrases / paragraphes porteurs de la promesse (filet de sécurité). */
+export function retirerPromesseOutilFutur(html: string): string {
+  return html
+    .replace(new RegExp(`<(p|li)[^>]*>[^<]*(?:${PROMESSE_SRC})[^<]*<\\/\\1>`, "gi"), "")
+    .replace(new RegExp(`[^.<>]*(?:${PROMESSE_SRC})[^.<>]*\\.?`, "gi"), "");
+}
 
 export interface V7Phase8GeneratorConfig {
   /** Slug enum ContentType (string cast côté local en attendant regen client). */
@@ -160,7 +217,7 @@ export async function runV7Phase8Pipeline(
     k: 8,
     filters: {
       audiences: ["public"],
-      types: ["methodology", "doctrine", "case_study", "industry_use_case"],
+      types: typesSourcesInternes(config.contentTypeSlug),
     },
     mode: "hybrid",
   });
@@ -171,7 +228,11 @@ export async function runV7Phase8Pipeline(
 
   // PH3b — augmentation pain-matrix + ancrage local APPENDUE APRÈS la brand-voice
   // (jamais en remplacement). No-op (chaîne vide) si flag QUALITY_PROFILES_ENABLED OFF.
-  const systemPromptWithBrandVoice = `${config.systemPromptOverride}\n\n${getBrandVoiceForContentType(config.contentTypeSlug)}${buildPh3PromptAugmentation(input)}`;
+  const systemPromptWithBrandVoice = composerSystemPromptPhase8(
+    config.systemPromptOverride,
+    config.contentTypeSlug,
+    `${buildPh3PromptAugmentation(input)}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`,
+  );
 
   let bestParsed: ParsedOutput | null = null;
   let bestScore = -1;
@@ -182,6 +243,9 @@ export async function runV7Phase8Pipeline(
     doctrinePassed: boolean;
   } | null = null;
   let accumulatedCostUsd = 0;
+  // Lot CG-L23 : dernière sortie restée coupée après relances → relecture humaine.
+  let sortieTronquee = false;
+  let bestTronque = false;
   let lastTokensInput = 0;
   let lastTokensOutput = 0;
   let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
@@ -201,17 +265,17 @@ ${localAnchorBlock ? `\n${localAnchorBlock}\n` : safeVilleSlug ? `Ville cible : 
 ${config.userPromptFocusSection}
 
 ## CONTRAINTES STRICTES (re-gen si non-respect)
-- Body HTML : ${MIN_WORD_COUNT}-2000 mots minimum (anti-doorway HCU 2024)
+- Body HTML : ${minMotsPourType(config.contentTypeSlug)}-2000 mots minimum (anti-doorway HCU 2024)
 - Structure : ≥ 6 balises <h2> + ≥ 10 balises <h3>
 - Sous CHAQUE <h2>, commence la section par une réponse autonome de 40 à 60 mots, en une phrase complète qui répond directement au titre de la section et reste citable hors contexte. Enveloppe-la dans <p data-aeo="answer">…</p>. Le reste du développement suit ensuite.
 - ${REGLE_CHIFFRES_SOURCES}
 - À la première occurrence d'un terme technique, encadre-le avec <dfn> ou <span class="glossary-term" title="définition courte">terme</span>.
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
-- FAQ : 8-12 paires Q/R substantielles (réponses ≥ 2 lignes)
+- FAQ : 6-8 paires Q/R substantielles (réponses ≥ 2 lignes)
 - ≥ 4 liens externes <a> vers sources d'autorité (INSEE, DARES, BPI, EU AI Act…)
 - ≥ 3 liens internes vers /audit, /formations, /implementation, /un-a-un
 - Le primary keyword DOIT apparaître textuellement dans le <h1> ET début du metaTitle.
-- metaTitle : OBLIGATOIREMENT 50 à 60 caractères (compte les espaces). NE JAMAIS descendre sous 50 : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 60.
+- metaTitle : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute). NE JAMAIS descendre sous 40 : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49.
 - metaDescription : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète. NE JAMAIS descendre sous 140 : développe jusqu'à la fourchette. NE PAS dépasser 160.
 - INTERDIT (marketing-hype, doctrine §21 — chaque mot fait baisser la note qualité ; « garanti » et « sans risque » promettant un résultat bloquent la publication) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Écris factuel et sobre.
 - FINANCEMENT : ne mentionne AUCUN financement ni aide publique (ni CPF, Mon Compte Formation, RNCP, OPCO, France Travail, ni financement « à 100 % », « intégral » ou « gratuit »). Axion-IA n'a pas cette habilitation : mention illégale.
@@ -235,21 +299,28 @@ label : ${config.recommendedCtaLabel}
 
 ${consigneAngle(input.jobId)}
 ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown)
-{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×8-12], tags:[string×4-8], keyTakeaway, expertTake }`;
+{ title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}×6-8], tags:[string×4-8], keyTakeaway, expertTake }`;
 
     lastPromptHash = hashPrompt(systemPromptWithBrandVoice + userPrompt);
 
-    const llmResult = await routerGenerate({
-      jobId: input.jobId,
-      contentType: config.contentTypeSlug as ContentType,
-      role: "text",
-      systemPrompt: systemPromptWithBrandVoice,
-      userPrompt,
-      maxTokens: 8000,
-      temperature: iteration === 0 ? 0.7 : iteration === 1 ? 0.5 : 0.3,
-    });
+    const llmResult = await generateAvecRelance(
+      routerGenerate,
+      {
+        jobId: input.jobId,
+        contentType: config.contentTypeSlug as ContentType,
+        role: "text",
+        blogClaudeRole: "ecriture",
+        systemPrompt: systemPromptWithBrandVoice,
+        userPrompt,
+        maxTokens: 8000,
+        temperature: iteration === 0 ? 0.7 : iteration === 1 ? 0.5 : 0.3,
+      },
+      { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
+    );
 
     accumulatedCostUsd += llmResult.costUsd;
+
+    sortieTronquee = llmResult.tronque === true;
     lastTokensInput = llmResult.tokensInput;
     lastTokensOutput = llmResult.tokensOutput;
     lastCitations = llmResult.citations ?? [];
@@ -274,6 +345,15 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
     parsed.faq = Array.isArray(parsed.faq) ? parsed.faq : [];
     parsed.tags = Array.isArray(parsed.tags) ? parsed.tags : [];
 
+    // Garde : jamais de jargon interne ni de promesse d'outil inexistant en public.
+    const gardePromesse = config.contentTypeSlug === "calculator_roi";
+    if (gardePromesse && contientPromesseOutilFutur(parsed.bodyHtml)) {
+      parsed.bodyHtml = retirerPromesseOutilFutur(parsed.bodyHtml);
+    }
+    parsed.faq = parsed.faq.filter(
+      (f) => !gardePromesse || !contientPromesseOutilFutur(`${f?.q ?? ""} ${f?.a ?? ""}`),
+    );
+
     // keyword-in-H1 hard-gate (parité blog_from_keywords, 2026-06-22) — le H1
     // rendu de la page = `parsed.title` (le sanitizer interdit un <h1> dans le
     // body). Si le primary keyword n'apparaît pas textuellement dans le titre,
@@ -292,7 +372,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       // couvrir le mot-clé (snippet SERP/AEO). Matching par tokens.
       const mt = (parsed.metaTitle ?? "").trim();
       if (mt.length < 15 || !keywordPresentInText(input.primaryKeyword, mt)) {
-        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (50-60 caractères, mot-clé au début).`;
+        prevFeedback = `Le metaTitle "${mt || "(vide)"}" doit couvrir le mot-clé "${input.primaryKeyword}" (40-49 caractères, sans « Axion-IA », mot-clé au début).`;
         if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
         continue;
       }
@@ -357,6 +437,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
     if (score > bestScore) {
       bestScore = score;
       bestParsed = parsed;
+      bestTronque = sortieTronquee;
       bestExtras = {
         wordCount,
         readabilityScore: readability.score,
@@ -365,25 +446,33 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
       };
     }
 
-    if (score >= QUALITY_THRESHOLD && wordCount >= MIN_WORD_COUNT) break;
+    // Démarche concrète : les problèmes du contrôle des cas (témoignage, chiffre sans source, sources) sont rendus au modèle.
+    const problemesCas = analyserArticleCas(parsed.bodyHtml, config.contentTypeSlug).problemes;
+    const minMots = minMotsPourType(config.contentTypeSlug);
+    if (score >= QUALITY_THRESHOLD && wordCount >= minMots && problemesCas.length === 0) break;
     if (accumulatedCostUsd >= BUDGET_CAP_USD) break;
 
     const issues: string[] = [];
-    if (wordCount < MIN_WORD_COUNT)
-      issues.push(`wordCount=${wordCount} < ${MIN_WORD_COUNT} requis — étoffer chaque section`);
+    if (wordCount < minMots)
+      issues.push(`wordCount=${wordCount} < ${minMots} requis — étoffer chaque section`);
     if (seo.score < 60) issues.push("densité keyword faible OU balises H2/H3 insuffisantes");
     if (readability.score < 60) issues.push("phrases trop longues — viser 15-20 mots/phrase max");
+    // Lisibilité V2 (CONTENU_LISIBILITE_V2) : liste vide si l'interrupteur est éteint.
+    for (const p of controlerLisibiliteV2(parsed.bodyHtml, process.env, config.contentTypeSlug)) {
+      issues.push(p.message);
+    }
     if (!doctrine.passed)
       issues.push(
         `violations doctrine : ${doctrine.blockingViolations.map((v) => v.pattern).join(", ")}`,
       );
-    if (parsed.faq.length < 8) issues.push(`FAQ ${parsed.faq.length} < 8 — ajouter questions`);
+    if (parsed.faq.length < 6) issues.push(`FAQ ${parsed.faq.length} < 6 — ajouter questions`);
     if (citationCount < 4)
       issues.push(`citations externes ${citationCount} < 4 — ajouter sources d'autorité`);
     if (internalLinkCount < 3)
       issues.push(
         `internal_links ${internalLinkCount} < 3 — lier /audit, /formations, /implementation`,
       );
+    issues.push(...problemesCas);
     prevFeedback = `Score ${score}/100 insuffisant. À corriger : ${issues.join(" ; ")}.`;
   }
 
@@ -496,6 +585,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
     wordCount: bestExtras.wordCount,
     readingTimeMinutes: finalReadingTimeMinutes,
     totalTokens: lastTokensInput + lastTokensOutput,
+    ...(bestTronque ? { sortieTronquee: true } : {}),
     totalCostUsd: accumulatedCostUsd + originalityCostUsd,
     citations: lastCitations,
     // External Links DB — IDs des liens d'autorité injectés (propagés au worker

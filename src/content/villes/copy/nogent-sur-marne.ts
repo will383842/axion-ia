@@ -5,22 +5,22 @@ import type { VilleCopy } from "./types";
 
 export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Nogent-sur-Marne (94), sous-préfecture du Val-de-Marne, est l'une des communes les plus prisées de l'est parisien, célèbre pour ses bords de Marne, ses guinguettes et le Pavillon Baltard. Cette ville résidentielle haut de gamme concentre professions libérales, cabinets, petites PME de services, commerces premium et acteurs de l'immobilier et de la santé. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser l'administratif et soigner la relation client, avec des solutions concrètes et un retour sur investissement mesurable.",
+    "Nogent-sur-Marne (94), sous-préfecture du Val-de-Marne, est l'une des communes les plus prisées de l'est parisien, célèbre pour ses bords de Marne, ses guinguettes et le Pavillon Baltard. Cette ville résidentielle haut de gamme concentre professions libérales, cabinets, petites PME de services, commerces premium et acteurs de l'immobilier et de la santé. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser l'administratif et soigner la relation client, avec des solutions concrètes et un retour sur investissement mesurable.",
   pitchEn:
-    "Nogent-sur-Marne (94), sous-préfecture du Val-de-Marne, est l'une des communes les plus prisées de l'est parisien, célèbre pour ses bords de Marne, ses guinguettes et le Pavillon Baltard. Cette ville résidentielle haut de gamme concentre professions libérales, cabinets, petites PME de services, commerces premium et acteurs de l'immobilier et de la santé. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser l'administratif et soigner la relation client, avec des solutions concrètes et un retour sur investissement mesurable.",
+    "Nogent-sur-Marne (94), sous-préfecture du Val-de-Marne, est l'une des communes les plus prisées de l'est parisien, célèbre pour ses bords de Marne, ses guinguettes et le Pavillon Baltard. Cette ville résidentielle haut de gamme concentre professions libérales, cabinets, petites PME de services, commerces premium et acteurs de l'immobilier et de la santé. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les TPE puis les PME pour automatiser l'administratif et soigner la relation client, avec des solutions concrètes et un retour sur investissement mesurable.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nogent-sur-Marne (94, Val-de-Marne) et dans l'est parisien. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME de l'immobilier, de la santé et du conseil ancrées sur les bords de Marne. Notre approche : un audit ciblé des tâches répétitives, des automatisations utiles posées sur vos outils, et la formation de vos équipes pour rester autonomes. Les ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nogent-sur-Marne (94, Val-de-Marne) et dans l'est parisien. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME de l'immobilier, de la santé et du conseil ancrées sur les bords de Marne. Notre approche : un audit ciblé des tâches répétitives, des automatisations utiles posées sur vos outils, et la formation de vos équipes pour rester autonomes. Les ETI restent une part marginale de notre clientèle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nogent-sur-Marne (94, Val-de-Marne) et dans l'est parisien. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME de l'immobilier, de la santé et du conseil ancrées sur les bords de Marne. Notre approche : un audit ciblé des tâches répétitives, des automatisations utiles posées sur vos outils, et la formation de vos équipes pour rester autonomes. Les ETI restent une part marginale de notre clientèle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nogent-sur-Marne (94, Val-de-Marne) et dans l'est parisien. Nous accompagnons en priorité les TPE de services, professions libérales et commerces, puis les PME de l'immobilier, de la santé et du conseil ancrées sur les bords de Marne. Notre approche : un audit ciblé des tâches répétitives, des automatisations utiles posées sur vos outils, et la formation de vos équipes pour rester autonomes. Les ETI restent une part marginale de notre clientèle.",
   seoHook: "services & immobilier bords de Marne",
   ecosystemFr:
     "Nogent-sur-Marne profite de sa position privilégiée aux portes de Paris, sur des bords de Marne classés et touristiques autour du Pavillon Baltard et du bois de Vincennes. Son économie résidentielle aisée s'appuie sur des professions libérales, des cabinets de conseil et de santé, des agences immobilières, un commerce et une restauration premium ainsi que de petites PME de services. Ces TPE et PME, dirigées par des indépendants exigeants sur la qualité de service, trouvent dans l'IA appliquée un levier direct pour libérer du temps et fluidifier la relation client.",
   ecosystemEn:
     "Nogent-sur-Marne profite de sa position privilégiée aux portes de Paris, sur des bords de Marne classés et touristiques autour du Pavillon Baltard et du bois de Vincennes. Son économie résidentielle aisée s'appuie sur des professions libérales, des cabinets de conseil et de santé, des agences immobilières, un commerce et une restauration premium ainsi que de petites PME de services. Ces TPE et PME, dirigées par des indépendants exigeants sur la qualité de service, trouvent dans l'IA appliquée un levier direct pour libérer du temps et fluidifier la relation client.",
   distancesFr:
-    "Paris intra-muros à 10 min (RER A et RER E Nogent-Le Perreux). Gare de Lyon à 10 km, aéroport de Paris-Orly à 20 km, Roissy-CDG à 30 min. Bois de Vincennes limitrophe. Nos consultants se déplacent sur site depuis Paris, frais indiqués séparément, ou interviennent en visio.",
+    "Paris intra-muros à 10 min (RER A et RER E Nogent-Le Perreux). Gare de Lyon à 10 km, aéroport de Paris-Orly à 20 km, Roissy-CDG à 30 min. Bois de Vincennes limitrophe. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
-    "Paris intra-muros à 10 min (RER A et RER E Nogent-Le Perreux). Gare de Lyon à 10 km, aéroport de Paris-Orly à 20 km, Roissy-CDG à 30 min. Bois de Vincennes limitrophe. Nos consultants se déplacent sur site depuis Paris, frais indiqués séparément, ou interviennent en visio.",
+    "Paris intra-muros à 10 min (RER A et RER E Nogent-Le Perreux). Gare de Lyon à 10 km, aéroport de Paris-Orly à 20 km, Roissy-CDG à 30 min. Bois de Vincennes limitrophe. Nous intervenons partout en France, sur place ou à distance.",
   topSectorsNaf: [
     "Professions libérales (juridique, conseil, santé)",
     "Activités immobilières et gestion de patrimoine",
@@ -53,12 +53,12 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Nogent-sur-Marne (94) concentre son tissu économique le long du pôle gare RER A, où la Cité d'Affaires Nogent Baltard livrée par Eiffage Immobilier en 2019 aligne 7 400 m² de bureaux tertiaires posés sur une structure-pont au-dessus des voies du RER A, à côté du Pavillon Baltard. Entre l'Hôpital Privé Armand Brillard et sa nouvelle Maison médicale, le siège de Bourrelier Group rue Jean Monnet, les professions libérales et le commerce premium des bords de Marne, Axion-IA conçoit sur site des sites web et plateformes SaaS augmentés par l'IA : prise de rendez-vous patient, portails métier immobilier, billetterie et réservation d'événements, vitrines de cabinets. Code sur mesure, hébergement Europe RGPD, zéro verrou éditeur.",
+        hero: "Nogent-sur-Marne (94) concentre son tissu économique le long du pôle gare RER A, où la Cité d'Affaires Nogent Baltard livrée par Eiffage Immobilier en 2019 aligne 7 400 m² de bureaux tertiaires posés sur une structure-pont au-dessus des voies du RER A, à côté du Pavillon Baltard. Entre l'Hôpital Privé Armand Brillard et sa nouvelle Maison médicale, le siège de Bourrelier Group rue Jean Monnet, les professions libérales et le commerce premium des bords de Marne, Axion-IA.com conçoit sur site des sites web et plateformes SaaS augmentés par l'IA : prise de rendez-vous patient, portails métier immobilier, billetterie et réservation d'événements, vitrines de cabinets. Code sur mesure, hébergement Europe RGPD, zéro verrou éditeur.",
         whyHere: [
           "Le pôle tertiaire de la Cité d'Affaires Nogent Baltard (bureaux Eiffage au-dessus du RER A) et le siège de Bourrelier Group génèrent une demande de portails métier et d'applicatifs SaaS internes que nous concevons IA-native (recherche sémantique sur documents, agents conversationnels, automatisation de back-office).",
           "La filière santé locale — Hôpital Privé Armand Brillard (Ramsay, av. Watteau), nouvelle Maison médicale Nogent Baltard, nombreux cabinets libéraux — a besoin de sites de prise de rendez-vous, de pré-qualification patient et de portails conformes RGPD avec hébergement maîtrisé des données de santé.",
           "Le Pavillon Baltard (2 700 m², jusqu'à 2 200 personnes, salons et congrès) et l'écosystème événementiel/guinguettes des bords de Marne appellent des sites de billetterie, de réservation et de planification d'événements dopés à l'IA (assistant programme, réponses automatiques, suivi exposants).",
-          "L'économie résidentielle haut de gamme — agences immobilières, gestion de patrimoine, restauration et commerce premium du Cœur de Nogent — valorise des vitrines soignées en UX/UI mobile-first avec e-commerce multi-CMS et réponses client automatisées, à 10 minutes de Paris par RER A et RER E.",
+          "L'économie résidentielle haut de gamme — agences immobilières, gestion de patrimoine, restauration et commerce premium du Cœur de Nogent — valorise des vitrines soignées en UX/UI mobile-first avec e-commerce multi-CMS et réponses client automatisées.",
         ],
         methodology: [
           {
@@ -84,7 +84,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et autonomie",
             detail:
-              "Tests sur vos vrais contenus, formation de votre équipe à la mise à jour du site et au pilotage des fonctions IA, documentation remise. Vous restez propriétaire du code et des accès, sans dépendance contractuelle à Axion-IA.",
+              "Tests sur vos vrais contenus, formation de votre équipe à la mise à jour du site et au pilotage des fonctions IA, documentation remise. Vous restez propriétaire du code et des accès, sans dépendance contractuelle à Axion-IA.com.",
           },
         ],
         pricing: [
@@ -128,7 +128,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Le site sera-t-il rapide et bien référencé sur mobile ?",
-            a: "Oui. Nous concevons en mobile-first avec une attention forte aux performances (temps de chargement, fluidité) et au référencement local. C'est décisif pour les commerces du Cœur de Nogent et les cabinets visés par une clientèle de proximité à 10 minutes de Paris en RER.",
+            a: "Oui. Nous concevons en mobile-first avec une attention forte aux performances (temps de chargement, fluidité) et au référencement local.",
           },
           {
             q: "Quel est le délai pour démarrer un projet de site à Nogent-sur-Marne ?",
@@ -139,12 +139,12 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           "Devis établi à partir de 24 à 48 heures selon la complexité. Hébergement en Europe et conformité RGPD par défaut, point central pour les données de santé des cabinets et de l'Hôpital Privé Armand Brillard comme pour les données clients des agences immobilières nogentaises. Vous restez propriétaire du code, des contenus et des accès : le site ou la plateforme est maintenable par votre équipe, par nous ou par tout prestataire, sans dépendance contractuelle ni verrou éditeur. UX/UI mobile-first, e-commerce multi-CMS et modules IA inclus selon le périmètre validé.",
       },
       en: {
-        hero: "Nogent-sur-Marne (94) concentrates its economy along the RER A station hub, where the Cité d'Affaires Nogent Baltard delivered by Eiffage Immobilier in 2019 lines up 7,400 sqm of tertiary offices set on a bridge structure above the RER A tracks, next to the Pavillon Baltard. Between the Hôpital Privé Armand Brillard and its new medical centre, the Bourrelier Group head office on rue Jean Monnet, the liberal professions and the premium retail of the Marne riverbanks, Axion-IA designs on site AI-augmented websites and SaaS platforms: patient booking, real-estate portals, event ticketing and booking, practice showcases. Custom code, EU GDPR hosting, no vendor lock-in.",
+        hero: "Nogent-sur-Marne (94) concentrates its economy along the RER A station hub, where the Cité d'Affaires Nogent Baltard delivered by Eiffage Immobilier in 2019 lines up 7,400 sqm of tertiary offices set on a bridge structure above the RER A tracks, next to the Pavillon Baltard. Between the Hôpital Privé Armand Brillard and its new medical centre, the Bourrelier Group head office on rue Jean Monnet, the liberal professions and the premium retail of the Marne riverbanks, Axion-IA.com designs on site AI-augmented websites and SaaS platforms: patient booking, real-estate portals, event ticketing and booking, practice showcases. Custom code, EU GDPR hosting, no vendor lock-in.",
         whyHere: [
           "The tertiary hub of the Cité d'Affaires Nogent Baltard (Eiffage offices above the RER A) and the Bourrelier Group head office drive demand for business portals and internal SaaS apps that we build AI-native (semantic document search, conversational agents, back-office automation).",
           "The local healthcare sector — Hôpital Privé Armand Brillard (Ramsay, av. Watteau), the new Maison médicale Nogent Baltard, many liberal practices — needs booking websites, patient pre-qualification and GDPR-compliant portals with controlled hosting of health data.",
           "The Pavillon Baltard (2,700 sqm, up to 2,200 people, fairs and congresses) and the events/guinguette ecosystem on the Marne riverbanks call for AI-augmented ticketing, booking and event-planning sites (programme assistant, automatic replies, exhibitor tracking).",
-          "The upmarket residential economy — estate agencies, wealth management, premium retail and restaurants of the Cœur de Nogent — values polished mobile-first UX/UI with multi-CMS e-commerce and automated client replies, 10 minutes from Paris by RER A and RER E.",
+          "The upmarket residential economy — estate agencies, wealth management, premium retail and restaurants of the Cœur de Nogent — values polished mobile-first UX/UI with multi-CMS e-commerce and automated client replies. Axion-IA.com works anywhere in France, on site or remotely, including in Nogent-sur-Marne.",
         ],
         methodology: [
           {
@@ -170,7 +170,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and autonomy",
             detail:
-              "Testing on your real content, training your team to update the site and operate the AI features, documentation handed over. You keep ownership of the code and access, with no contractual dependency on Axion-IA.",
+              "Testing on your real content, training your team to update the site and operate the AI features, documentation handed over. You keep ownership of the code and access, with no contractual dependency on Axion-IA.com.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Will the site be fast and well-ranked on mobile?",
-            a: "Yes. We design mobile-first with strong attention to performance (load time, smoothness) and local SEO. This is decisive for Cœur de Nogent retailers and practices targeting nearby clients 10 minutes from Paris by RER.",
+            a: "Yes. We design mobile-first with strong attention to performance (load time, smoothness) and local SEO. This is decisive for Cœur de Nogent retailers and practices targeting nearby clients.",
           },
           {
             q: "How quickly can a website project start in Nogent-sur-Marne?",
@@ -229,8 +229,8 @@ export const NOGENT_SUR_MARNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nogent-sur-Marne et dans l'est parisien ?",
-      a: "Oui. Nous couvrons Nogent-sur-Marne et l'est du Val-de-Marne (Le Perreux, Vincennes, Joinville-le-Pont). Nos consultants se déplacent sur site depuis Paris, à 10 min en RER, ou interviennent en visio selon votre besoin.",
+      q: "Axion-IA.com intervient-il à Nogent-sur-Marne et dans l'est parisien ?",
+      a: "Oui. Nous couvrons Nogent-sur-Marne et l'est du Val-de-Marne (Le Perreux, Vincennes, Joinville-le-Pont). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales et TPE de services ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TRELISSAC_COPY: VilleCopy = {
   pitchFr:
-    "Trélissac (24), commune de l'est de l'agglomération de Périgueux en Dordogne, dotée de zones commerciales et d'activités dynamiques. Tissu TPE/PME commerce, artisanat, services, logistique et agroalimentaire. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Trélissac (24), commune de l'est de l'agglomération de Périgueux en Dordogne, dotée de zones commerciales et d'activités dynamiques. Tissu TPE/PME commerce, artisanat, services, logistique et agroalimentaire. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Trélissac (24), commune de l'est de l'agglomération de Périgueux en Dordogne, dotée de zones commerciales et d'activités dynamiques. Tissu TPE/PME commerce, artisanat, services, logistique et agroalimentaire. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Trélissac (24), commune de l'est de l'agglomération de Périgueux en Dordogne, dotée de zones commerciales et d'activités dynamiques. Tissu TPE/PME commerce, artisanat, services, logistique et agroalimentaire. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trélissac (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, des services et de la logistique de l'est de l'agglomération périgourdine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trélissac (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, des services et de la logistique de l'est de l'agglomération périgourdine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trélissac (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, des services et de la logistique de l'est de l'agglomération périgourdine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Trélissac (24). Nous accompagnons TPE/PME du commerce, de l'artisanat, des services et de la logistique de l'est de l'agglomération périgourdine. Audit sur place sur mesure.",
   ecosystemFr:
     "Trélissac est une commune dynamique de l'est de l'agglomération de Périgueux. Importantes zones commerciales (Boulazac–Trélissac), artisanat et PME industrielles, logistique, services aux entreprises et agroalimentaire périgourdin. Axe routier vers Brive et Sarlat, porte d'entrée du Périgord Noir depuis Périgueux.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const TRELISSAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Trélissac ?",
-      a: "Oui, Axion-IA intervient à Trélissac et dans toute l'agglomération de Périgueux (Boulazac, Coulounieix-Chamiers, Marsac). Périgueux à 7 min, A89 accès proche.",
+      q: "Axion-IA.com intervient-il à Trélissac ?",
+      a: "Oui, Axion-IA.com intervient à Trélissac et dans toute l'agglomération de Périgueux (Boulazac, Coulounieix-Chamiers, Marsac).",
     },
     {
       q: "Combien coûte un audit IA à Trélissac  ?",
@@ -61,7 +61,7 @@ export const TRELISSAC_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Trélissac ?",
-      a: "Intervention sous 5 jours ouvrés. Périgueux à 7 min, Bordeaux à 1h30 A89. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Intervention sous 5 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
       q: "Proposez-vous des formations IA pour équipes logistique à Trélissac ?",

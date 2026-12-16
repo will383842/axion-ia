@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PIERRE_EN_FAUCIGNY_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pierre-en-Faucigny (74), commune du Faucigny en Haute-Savoie, est positionnée sur l'axe stratégique Annecy-Genève à proximité de Bonneville. Tissu diversifié de PME industrielles, entreprises de décolletage, TPE artisans BTP, agriculteurs et commerces. Axion-IA y intervient pour tous types d'activités du Faucigny.",
+    "Saint-Pierre-en-Faucigny (74), commune du Faucigny en Haute-Savoie, est positionnée sur l'axe stratégique Annecy-Genève à proximité de Bonneville. Tissu diversifié de PME industrielles, entreprises de décolletage, TPE artisans BTP, agriculteurs et commerces. Axion-IA.com y intervient pour tous types d'activités du Faucigny.",
   pitchEn:
-    "Saint-Pierre-en-Faucigny (74), commune du Faucigny en Haute-Savoie, est positionnée sur l'axe stratégique Annecy-Genève à proximité de Bonneville. Tissu diversifié de PME industrielles, entreprises de décolletage, TPE artisans BTP, agriculteurs et commerces. Axion-IA y intervient pour tous types d'activités du Faucigny.",
+    "Saint-Pierre-en-Faucigny (74), commune du Faucigny en Haute-Savoie, est positionnée sur l'axe stratégique Annecy-Genève à proximité de Bonneville. Tissu diversifié de PME industrielles, entreprises de décolletage, TPE artisans BTP, agriculteurs et commerces. Axion-IA.com y intervient pour tous types d'activités du Faucigny.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-en-Faucigny (74). Nous accompagnons TPE et PME : industriels du décolletage et de la mécanique, artisans BTP, agriculteurs, commerçants et prestataires de services du bassin de Bonneville.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-en-Faucigny (74). Nous accompagnons TPE et PME : industriels du décolletage et de la mécanique, artisans BTP, agriculteurs, commerçants et prestataires de services du bassin de Bonneville.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-en-Faucigny (74). Nous accompagnons TPE et PME : industriels du décolletage et de la mécanique, artisans BTP, agriculteurs, commerçants et prestataires de services du bassin de Bonneville.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-en-Faucigny (74). Nous accompagnons TPE et PME : industriels du décolletage et de la mécanique, artisans BTP, agriculteurs, commerçants et prestataires de services du bassin de Bonneville.",
   seoHook: "vallée arve",
   ecosystemFr:
     "Saint-Pierre-en-Faucigny est située dans la province historique du Faucigny, à 5 min de Bonneville et sur l'axe autoroutier Annecy-Genève. Issue de la fusion de trois communes en 1965, elle accueille un tissu économique diversifié : PME industrielles héritières du décolletage, TPE artisanat BTP dynamiques, exploitations agricoles périurbaines et commerces de proximité bénéficiant de la croissance résidentielle du bassin.",
@@ -48,8 +48,8 @@ export const SAINT_PIERRE_EN_FAUCIGNY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Pierre-en-Faucigny ?",
-      a: "Oui, Axion-IA intervient à Saint-Pierre-en-Faucigny et dans tout le Faucigny (Bonneville, Contamine-sur-Arve, Vougy, Ayze, Marignier). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Pierre-en-Faucigny ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Pierre-en-Faucigny et dans tout le Faucigny (Bonneville, Contamine-sur-Arve, Vougy, Ayze, Marignier). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Faucigny ?",
@@ -57,7 +57,7 @@ export const SAINT_PIERRE_EN_FAUCIGNY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Saint-Pierre-en-Faucigny ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Saint-Pierre-en-Faucigny. Diagnostic complet des opportunités IA dans votre activité (industrie, BTP, agriculture, commerce), ROI chiffré sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Saint-Pierre-en-Faucigny. Diagnostic complet des opportunités IA dans votre activité (industrie, BTP, agriculture, commerce), ROI chiffré sous 5 jours ouvrés.",
     },
     {
       q: "Accompagnez-vous les artisans BTP à Saint-Pierre-en-Faucigny ?",
@@ -65,7 +65,7 @@ export const SAINT_PIERRE_EN_FAUCIGNY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Pierre-en-Faucigny ?",
-      a: "Nous intervenons partout en France, sur place ou à distance : dans vos locaux à Saint-Pierre-en-Faucigny (atelier, chantier, commerce) ou en visio.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Pierre-en-Faucigny, comme partout en France, ou à distance.",
     },
   ],
 };

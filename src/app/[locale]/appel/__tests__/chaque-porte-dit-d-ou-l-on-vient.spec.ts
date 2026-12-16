@@ -59,8 +59,14 @@ describe("🔑 chaque lien principal porte son emplacement", () => {
   it.each(PORTES)("%s → depuis=%s", (fichier, depuis, texte) => {
     expect(lireDepuis(depuis)).toBe(depuis);
     const code = sansCommentaires(lire(fichier));
-    const forme = new RegExp(`/appel\\?depuis=${depuis}"|query: \\{ depuis: "${depuis}" \\}`);
-    expect(code).toMatch(forme);
+    // H10 : plus de `?depuis=` dans l'adresse ; l'emplacement part dans l'événement
+    // Plausible « Appel clic » (classe lue par l'extension tagged-events, sans JS).
+    expect(code).not.toMatch(new RegExp(`/appel\\?depuis=${depuis}"`));
+    expect(code).toMatch(
+      new RegExp(
+        `plausible-event-name=Appel\\+clic plausible-event-depuis=${depuis}|evenementDepuis="${depuis}"|classeEvenementAppel\\("${depuis}"\\)`,
+      ),
+    );
     expect(code).toContain(texte);
   });
 
@@ -117,7 +123,7 @@ describe("🔑 la consigne du compte rendu visio dit UN seul rendez-vous gratuit
 
   it("45 minutes, un seul : ni « Échange projet » proposé, ni deux rendez-vous", () => {
     expect(consigne).toContain(
-      "le plus souvent le Diagnostic IA gratuit de 45 minutes réservé sur le site",
+      "le plus souvent le Diagnostic IA de 45 minutes réservé sur le site",
     );
     expect(consigne).not.toMatch(/\b(15|20|30) minutes/);
     expect(consigne).not.toMatch(/l'un des deux rendez-vous/);

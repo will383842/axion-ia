@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LUDON_MEDOC_COPY: VilleCopy = {
   pitchFr:
-    "Ludon-Médoc (33), commune viticole à l'entrée du Médoc et terre du château La Lagune (Haut-Médoc classé 1855), conjugue vignobles AOC, artisanat BTP, commerces et professions libérales dans un cadre résidentiel prisé entre Bordeaux et l'estuaire. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de l'entrée du Médoc, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Ludon-Médoc (33), commune viticole à l'entrée du Médoc et terre du château La Lagune (Haut-Médoc classé 1855), conjugue vignobles AOC, artisanat BTP, commerces et professions libérales dans un cadre résidentiel prisé entre Bordeaux et l'estuaire. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de l'entrée du Médoc, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Ludon-Médoc (33), commune viticole à l'entrée du Médoc et terre du château La Lagune (Haut-Médoc classé 1855), conjugue vignobles AOC, artisanat BTP, commerces et professions libérales dans un cadre résidentiel prisé entre Bordeaux et l'estuaire. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de l'entrée du Médoc, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Ludon-Médoc (33), commune viticole à l'entrée du Médoc et terre du château La Lagune (Haut-Médoc classé 1855), conjugue vignobles AOC, artisanat BTP, commerces et professions libérales dans un cadre résidentiel prisé entre Bordeaux et l'estuaire. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de l'entrée du Médoc, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ludon-Médoc (33) auprès des TPE et PME de l'entrée du Médoc : vignerons et châteaux Haut-Médoc, artisans BTP, commerçants et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ludon-Médoc (33) auprès des TPE et PME de l'entrée du Médoc : vignerons et châteaux Haut-Médoc, artisans BTP, commerçants et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ludon-Médoc (33) auprès des TPE et PME de l'entrée du Médoc : vignerons et châteaux Haut-Médoc, artisans BTP, commerçants et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ludon-Médoc (33) auprès des TPE et PME de l'entrée du Médoc : vignerons et châteaux Haut-Médoc, artisans BTP, commerçants et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "viticulture Haut-Médoc & artisanat",
   ecosystemFr:
     "Ludon-Médoc, à l'entrée du Médoc entre Blanquefort et Macau, est une commune viticole structurée autour des AOC Haut-Médoc, dont le château La Lagune classé en 1855. Le tissu économique mêle propriétés viticoles, oenotourisme, TPE d'artisanat BTP, commerces de proximité et professions libérales, dans un cadre résidentiel attractif proche de Bordeaux. La rocade A630 et la route du Médoc D2 le relient à la métropole, offrant un terrain propice à une IA appliquée à la traçabilité viticole et à la gestion locale.",
@@ -52,8 +52,8 @@ export const LUDON_MEDOC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ludon-Médoc ?",
-      a: "Oui, Axion-IA intervient à Ludon-Médoc et dans l'entrée du Médoc (Blanquefort, Parempuyre, Le Pian-Médoc, Macau). Nos experts IA seniors se déplacent depuis Bordeaux (25 min) ou travaillent en visio.",
+      q: "Axion-IA.com intervient-il à Ludon-Médoc ?",
+      a: "Oui, Axion-IA.com intervient à Ludon-Médoc et dans l'entrée du Médoc (Blanquefort, Parempuyre, Le Pian-Médoc, Macau). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Ludon-Médoc ?",
@@ -68,12 +68,12 @@ export const LUDON_MEDOC_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP : audit sur place dès {{price:audit-flash|flat}}, intervention sur site, coaching un-à-un, automatisation des devis et gestion de planning, calibrés selon votre taille et votre budget.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
       a: "Non. Nous priorisons les TPE puis les PME de l'entrée du Médoc ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon vos cas d'usage réels.",
     },
     {
       q: "Comment se déroule une mission à Ludon-Médoc ?",
-      a: "Nous démarrons par un audit, puis intervenons en chai, en atelier ou en visio depuis Bordeaux centre (25 min). Livrables documentés, équipes formées, aucune dépendance technique imposée.",
+      a: "Nous démarrons par un audit, puis intervenons en chai, en atelier ou en visio. Livrables documentés, équipes formées, aucune dépendance technique imposée.",
     },
   ],
 };

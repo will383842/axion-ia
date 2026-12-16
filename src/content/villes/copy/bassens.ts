@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BASSENS_COPY: VilleCopy = {
   pitchFr:
-    "Bassens (33), commune de la rive droite de Bordeaux Métropole, abrite le Grand Port Maritime de Bordeaux (terminaux industriels, logistique) et un tissu de PME industrielles, artisans BTP et commerces. Axion-IA opère pour toutes les structures économiques de la commune du port et de la rive droite bordelaise.",
+    "Bassens (33), commune de la rive droite de Bordeaux Métropole, abrite le Grand Port Maritime de Bordeaux (terminaux industriels, logistique) et un tissu de PME industrielles, artisans BTP et commerces. Axion-IA.com opère pour toutes les structures économiques de la commune du port et de la rive droite bordelaise.",
   pitchEn:
-    "Bassens (33), commune de la rive droite de Bordeaux Métropole, abrite le Grand Port Maritime de Bordeaux (terminaux industriels, logistique) et un tissu de PME industrielles, artisans BTP et commerces. Axion-IA opère pour toutes les structures économiques de la commune du port et de la rive droite bordelaise.",
+    "Bassens (33), commune de la rive droite de Bordeaux Métropole, abrite le Grand Port Maritime de Bordeaux (terminaux industriels, logistique) et un tissu de PME industrielles, artisans BTP et commerces. Axion-IA.com opère pour toutes les structures économiques de la commune du port et de la rive droite bordelaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bassens (33). Nous accompagnons TPE et PME de la rive droite bordelaise : entreprises portuaires et logistiques, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bassens (33). Nous accompagnons TPE et PME de la rive droite bordelaise : entreprises portuaires et logistiques, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bassens (33). Nous accompagnons TPE et PME de la rive droite bordelaise : entreprises portuaires et logistiques, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bassens (33). Nous accompagnons TPE et PME de la rive droite bordelaise : entreprises portuaires et logistiques, PME industrielles, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "agglomération port maritime",
   ecosystemFr:
     "Bassens accueille les terminaux du Grand Port Maritime de Bordeaux (vrac, céréales, hydrocarbures). Tissu industriel portuaire dense, PME logistiques et de transformation, artisanat BTP et commerces résidentiels. Accès rocade A630 et rive droite Bordeaux.",
@@ -48,8 +48,8 @@ export const BASSENS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bassens et sur la rive droite ?",
-      a: "Oui, Axion-IA intervient à Bassens et sur toute la rive droite bordelaise (Carbon-Blanc, Lormont, Cenon, Floirac). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bassens et sur la rive droite ?",
+      a: "Oui, Axion-IA.com intervient à Bassens et sur toute la rive droite bordelaise (Carbon-Blanc, Lormont, Cenon, Floirac). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Bassens  ?",

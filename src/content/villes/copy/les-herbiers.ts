@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_HERBIERS_COPY: VilleCopy = {
   pitchFr:
-    "Les Herbiers (85), commune de Vendée dans le bocage vendéen, rassemble plus de 16 500 habitants. Pôle industriel majeur (mécanique, agroalimentaire, plasturgie) à proximité du Puy du Fou, tissu dense de TPE artisanales, PME industrielles et commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Les Herbiers (85), commune de Vendée dans le bocage vendéen, rassemble plus de 16 500 habitants. Pôle industriel majeur (mécanique, agroalimentaire, plasturgie) à proximité du Puy du Fou, tissu dense de TPE artisanales, PME industrielles et commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Les Herbiers (85), commune de Vendée dans le bocage vendéen, rassemble plus de 16 500 habitants. Pôle industriel majeur (mécanique, agroalimentaire, plasturgie) à proximité du Puy du Fou, tissu dense de TPE artisanales, PME industrielles et commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Les Herbiers (85), commune de Vendée dans le bocage vendéen, rassemble plus de 16 500 habitants. Pôle industriel majeur (mécanique, agroalimentaire, plasturgie) à proximité du Puy du Fou, tissu dense de TPE artisanales, PME industrielles et commerces. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Herbiers (85). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles du bocage vendéen (mécanique, agroalimentaire, plasturgie), acteurs du tourisme Puy du Fou, commerçants et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Herbiers (85). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles du bocage vendéen (mécanique, agroalimentaire, plasturgie), acteurs du tourisme Puy du Fou, commerçants et professions libérales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Herbiers (85). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles du bocage vendéen (mécanique, agroalimentaire, plasturgie), acteurs du tourisme Puy du Fou, commerçants et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Herbiers (85). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles du bocage vendéen (mécanique, agroalimentaire, plasturgie), acteurs du tourisme Puy du Fou, commerçants et professions libérales.",
   seoHook: "TPE & PME Vendée",
   ecosystemFr:
     "Les Herbiers est un pôle économique majeur du bocage vendéen. Industries mécaniques, agroalimentaires et plasturgiques de rang national. Proximité du Puy du Fou (10 min), 2e parc à thème français. Taux de chômage parmi les plus bas de France. Cholet à 30 min, Nantes à 1h, La Roche-sur-Yon à 40 min.",
@@ -48,8 +48,8 @@ export const LES_HERBIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Herbiers et dans le bocage vendéen ?",
-      a: "Oui, Axion-IA intervient aux Herbiers et dans tout le bocage vendéen (Pouzauges, Mortagne-sur-Sèvre, Cholet). Consultants accessibles depuis Nantes (1h) ou La Roche-sur-Yon (40 min).",
+      q: "Axion-IA.com intervient-il aux Herbiers et dans le bocage vendéen ?",
+      a: "Oui, Axion-IA.com intervient aux Herbiers et dans tout le bocage vendéen (Pouzauges, Mortagne-sur-Sèvre, Cholet). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME industrielles des Herbiers ?",
@@ -65,7 +65,7 @@ export const LES_HERBIERS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA aux Herbiers ?",
-      a: "Nos consultants interviennent depuis Nantes (1h) ou La Roche-sur-Yon (40 min). Déplacement sur site dans vos locaux industriels, ateliers ou commerces. Autoroute A87 accessible en 20 min.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux industriels, ateliers ou commerces.",
     },
   ],
 };

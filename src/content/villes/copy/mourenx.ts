@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MOURENX_COPY: VilleCopy = {
   pitchFr:
-    "Mourenx (64), ville nouvelle créée pour le gisement de gaz de Lacq, 5 695 habitants. Reconversion industrielle vers la chimie verte et les matériaux, TPE artisans, PME industrielles et commerces. Axion-IA couvre les activités professionnelles du bassin du bassin de Lacq.",
+    "Mourenx (64), ville nouvelle créée pour le gisement de gaz de Lacq, 5 695 habitants. Reconversion industrielle vers la chimie verte et les matériaux, TPE artisans, PME industrielles et commerces. Axion-IA.com couvre les activités professionnelles du bassin du bassin de Lacq.",
   pitchEn:
-    "Mourenx (64), ville nouvelle créée pour le gisement de gaz de Lacq, 5 695 habitants. Reconversion industrielle vers la chimie verte et les matériaux, TPE artisans, PME industrielles et commerces. Axion-IA couvre les activités professionnelles du bassin du bassin de Lacq.",
+    "Mourenx (64), ville nouvelle créée pour le gisement de gaz de Lacq, 5 695 habitants. Reconversion industrielle vers la chimie verte et les matériaux, TPE artisans, PME industrielles et commerces. Axion-IA.com couvre les activités professionnelles du bassin du bassin de Lacq.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mourenx (64). Nous accompagnons TPE, PME et industriels du bassin de Lacq : chimie, matériaux, industrie, services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mourenx (64). Nous accompagnons TPE, PME et industriels du bassin de Lacq : chimie, matériaux, industrie, services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mourenx (64). Nous accompagnons TPE, PME et industriels du bassin de Lacq : chimie, matériaux, industrie, services. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mourenx (64). Nous accompagnons TPE, PME et industriels du bassin de Lacq : chimie, matériaux, industrie, services. Audit sur place sur mesure.",
   seoHook: "chimie verte & industrie",
   ecosystemFr:
     "Mourenx est une ville nouvelle de 5 695 habitants, construite dans les années 1960 pour le gisement de gaz de Lacq. En reconversion : plateforme chimie Induslacq (chimie verte, matériaux avancés, carbonates), PME industrielles sous-traitantes, TPE artisans, commerces et services de proximité.",
@@ -48,8 +48,8 @@ export const MOURENX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mourenx et dans le bassin de Lacq ?",
-      a: "Oui, Axion-IA intervient à Mourenx et dans tout le bassin de Lacq (Artix, Lagor, Os-Marsillon). Nos consultants accèdent via la gare de Pau (25 min voiture) ou l'A64 (échangeur Artix).",
+      q: "Axion-IA.com intervient-il à Mourenx et dans le bassin de Lacq ?",
+      a: "Oui, Axion-IA.com intervient à Mourenx et dans tout le bassin de Lacq (Artix, Lagor, Os-Marsillon).",
     },
     {
       q: "Quels services IA pour les industriels du bassin de Lacq ?",
@@ -65,7 +65,7 @@ export const MOURENX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Mourenx ?",
-      a: "Nos consultants accèdent à Mourenx via la gare de Pau (TGV 4h20 Paris, 25 min voiture) ou l'A64. Mission sur site dans vos usines, ateliers ou bureaux du bassin de Lacq.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos usines, ateliers ou bureaux du bassin de Lacq.",
     },
   ],
 };

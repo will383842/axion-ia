@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLAN_DE_CUQUES_COPY: VilleCopy = {
   pitchFr:
-    "Plan-de-Cuques (13), commune résidentielle au nord-est de Marseille dans les Bouches-du-Rhône, offre un cadre de vie prisé entre collines et proximité métropolitaine. TPE artisans, PME services, commerces de village, professions libérales et prestataires de proximité. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord-est marseillais.",
+    "Plan-de-Cuques (13), commune résidentielle au nord-est de Marseille dans les Bouches-du-Rhône, offre un cadre de vie prisé entre collines et proximité métropolitaine. TPE artisans, PME services, commerces de village, professions libérales et prestataires de proximité. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord-est marseillais.",
   pitchEn:
-    "Plan-de-Cuques (13), commune résidentielle au nord-est de Marseille dans les Bouches-du-Rhône, offre un cadre de vie prisé entre collines et proximité métropolitaine. TPE artisans, PME services, commerces de village, professions libérales et prestataires de proximité. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord-est marseillais.",
+    "Plan-de-Cuques (13), commune résidentielle au nord-est de Marseille dans les Bouches-du-Rhône, offre un cadre de vie prisé entre collines et proximité métropolitaine. TPE artisans, PME services, commerces de village, professions libérales et prestataires de proximité. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord-est marseillais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plan-de-Cuques (13). Nous accompagnons TPE artisans et commerçants, PME de services du nord-est de Marseille, professions libérales et entreprises résidentielles. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plan-de-Cuques (13). Nous accompagnons TPE artisans et commerçants, PME de services du nord-est de Marseille, professions libérales et entreprises résidentielles. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plan-de-Cuques (13). Nous accompagnons TPE artisans et commerçants, PME de services du nord-est de Marseille, professions libérales et entreprises résidentielles. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plan-de-Cuques (13). Nous accompagnons TPE artisans et commerçants, PME de services du nord-est de Marseille, professions libérales et entreprises résidentielles. Audit sur place sur mesure, sans engagement.",
   seoHook: "résidentiel & services nord-est Marseille",
   ecosystemFr:
     "Plan-de-Cuques est une commune résidentielle prisée au nord-est immédiat de Marseille, entre Allauch et les quartiers nord-est. Économie locale de proximité : TPE artisans du bâtiment, commerces de village, professions libérales, PME services et prestataires pour particuliers et entreprises.",
@@ -48,8 +48,8 @@ export const PLAN_DE_CUQUES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Plan-de-Cuques ?",
-      a: "Oui, Axion-IA intervient à Plan-de-Cuques et dans tout le nord-est de Marseille (Allauch à 5 min, Marseille 11e/12e, Aubagne à 25 min). Couverture complète métropole Aix-Marseille.",
+      q: "Axion-IA.com intervient-il à Plan-de-Cuques ?",
+      a: "Axion IA intervient partout en France, sur site ou à distance. Couverture complète métropole Aix-Marseille.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Plan-de-Cuques ?",

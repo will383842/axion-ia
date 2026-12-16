@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BAYONNE_COPY: VilleCopy = {
   pitchFr:
-    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises, les ETI en complément.",
+    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises, les ETI en complément.",
   pitchEn:
-    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises, les ETI en complément.",
+    "Bayonne (64), capitale économique du Pays basque à la confluence de la Nive et de l'Adour, conjugue port, agroalimentaire de terroir (jambon, chocolat), commerce, tourisme et sous-traitance aéronautique du bassin Pau-Bayonne. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME bayonnaises, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Bayonne et dans tout le BAB (Bayonne-Anglet-Biarritz). Nous accompagnons en priorité les TPE et PME locales — artisans de bouche et chocolatiers, négoce du port de l'Adour, commerces du Petit Bayonne, hôtellerie-restauration et sous-traitants aéronautiques — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "port, agroalimentaire & aéronautique",
   ecosystemFr:
     "Le tissu bayonnais mêle agroalimentaire de terroir (jambon de Bayonne, chocolat), port de commerce et de pêche sur l'Adour, commerce et tourisme, et sous-traitance aéronautique du bassin Pau-Bayonne. Une majorité de TPE et PME familiales, quelques ETI industrielles.",
@@ -53,7 +53,7 @@ export const BAYONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Le tissu de Bayonne et du BAB (Bayonne-Anglet-Biarritz) ne ressemble à aucun autre : le port de l'Adour, 9e port français, exporte le maïs des silos Maïsica par train et abrite la sidérurgie de Boucau-Tarnos (Celsa, Laminoir des Landes), les engrais TIMAC AGRO et le terminal bitume CHANE ; la filière aéronautique-composites de Technocité (Pika Composites, Dassault à Anglet, sous-traitance Turbomeca) pèse 10 000 emplois ; la côte basque forme le 3e pôle mondial de la glisse (incubateur Olatu, Eurosima) ; et l'agroalimentaire de terroir vit du Jambon de Bayonne IGP et du chocolat. Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces entreprises — du e-commerce des producteurs basques aux éditeurs logiciels d'Izarbel.",
+        hero: "Le tissu de Bayonne et du BAB (Bayonne-Anglet-Biarritz) ne ressemble à aucun autre : le port de l'Adour, 9e port français, exporte le maïs des silos Maïsica par train et abrite la sidérurgie de Boucau-Tarnos (Celsa, Laminoir des Landes), les engrais TIMAC AGRO et le terminal bitume CHANE ; la filière aéronautique-composites de Technocité (Pika Composites, Dassault à Anglet, sous-traitance Turbomeca) pèse 10 000 emplois ; la côte basque forme le 3e pôle mondial de la glisse (incubateur Olatu, Eurosima) ; et l'agroalimentaire de terroir vit du Jambon de Bayonne IGP et du chocolat. Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour ces entreprises — du e-commerce des producteurs basques aux éditeurs logiciels d'Izarbel.",
         whyHere: [
           "Le e-commerce des produits du terroir est central ici : conserveries, chocolatiers et maisons de salaison vendant du Jambon de Bayonne IGP (à la manière de Pierre Oteiza aux Aldudes) ont besoin de boutiques multilingues FR/ES/EU, de recommandation IA et de gestion de saisonnalité — pas d'un site vitrine générique.",
           "Le négoce et la logistique du port de l'Adour (silos maïs Maïsica, sidérurgie Celsa/Laminoir des Landes, engrais TIMAC AGRO, bitume CHANE) demandent des portails métier : suivi d'expéditions, génération de documents douaniers, agents IA de traitement des e-mails et devis.",
@@ -110,7 +110,7 @@ export const BAYONNE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme multi-site & plateforme à fort trafic",
             detail:
-              "Pour grands comptes et groupes implantés sur le BAB (Dassault Anglet, terminaux portuaires, French Tech Pays Basque) : architecture scalable, multi-pays FR/ES, équipe Axion-IA dédiée, intégrations avancées.",
+              "Pour grands comptes et groupes implantés sur le BAB (Dassault Anglet, terminaux portuaires, French Tech Pays Basque) : architecture scalable, multi-pays FR/ES, équipe Axion-IA.com dédiée, intégrations avancées.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const BAYONNE_COPY: VilleCopy = {
           "Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande — essentiel pour le e-commerce des producteurs basques et les données du négoce portuaire. Aucun verrou éditeur : code, données et comptes restent intégralement chez vous, transférables à tout prestataire du Pays basque ou repris en interne. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop) et l'intégration IA. Devis remis à partir de 24-48 h selon la complexité, grille tarifaire publique.",
       },
       en: {
-        hero: "Bayonne and the BAB area (Bayonne-Anglet-Biarritz) has a fabric like no other: the Adour port, France's 9th, exports corn from the Maïsica silos by rail and hosts the Boucau-Tarnos steel industry (Celsa, Laminoir des Landes), TIMAC AGRO fertilizers and the CHANE bitumen terminal; the Technocité aeronautics-composites cluster (Pika Composites, Dassault in Anglet, Turbomeca subcontracting) accounts for 10,000 jobs; the Basque coast forms the world's 3rd surf-industry hub (Olatu incubator, Eurosima); and local agri-food lives off Jambon de Bayonne PGI and chocolate. Axion-IA builds AI-augmented websites and SaaS platforms for these businesses — from Basque producers' e-commerce to Izarbel software publishers.",
+        hero: "Bayonne and the BAB area (Bayonne-Anglet-Biarritz) has a fabric like no other: the Adour port, France's 9th, exports corn from the Maïsica silos by rail and hosts the Boucau-Tarnos steel industry (Celsa, Laminoir des Landes), TIMAC AGRO fertilizers and the CHANE bitumen terminal; the Technocité aeronautics-composites cluster (Pika Composites, Dassault in Anglet, Turbomeca subcontracting) accounts for 10,000 jobs; the Basque coast forms the world's 3rd surf-industry hub (Olatu incubator, Eurosima); and local agri-food lives off Jambon de Bayonne PGI and chocolate. Axion-IA.com builds AI-augmented websites and SaaS platforms for these businesses — from Basque producers' e-commerce to Izarbel software publishers.",
         whyHere: [
           "Terroir-product e-commerce is central here: canneries, chocolatiers and curing houses selling Jambon de Bayonne PGI (like Pierre Oteiza in Les Aldudes) need multilingual FR/ES/EU stores, AI recommendation and seasonality handling — not a generic showcase site.",
           "Adour port trade and logistics (Maïsica corn silos, Celsa/Laminoir des Landes steel, TIMAC AGRO fertilizers, CHANE bitumen) require business portals: shipment tracking, customs document generation, AI agents for email and quote handling.",
@@ -196,7 +196,7 @@ export const BAYONNE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-site program & high-traffic platform",
             detail:
-              "For large accounts and groups based in the BAB (Dassault Anglet, port terminals, French Tech Pays Basque): scalable architecture, FR/ES multi-country, dedicated Axion-IA team, advanced integrations.",
+              "For large accounts and groups based in the BAB (Dassault Anglet, port terminals, French Tech Pays Basque): scalable architecture, FR/ES multi-country, dedicated Axion-IA.com team, advanced integrations.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const BAYONNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bayonne et dans le BAB ?",
-      a: "Oui, Axion-IA se déplace sur site à Bayonne, Anglet, Biarritz et dans tout le Pays basque. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      q: "Axion-IA.com intervient-il à Bayonne et dans le BAB ?",
+      a: "Oui, Axion-IA.com se déplace sur site à Bayonne, Anglet, Biarritz et dans tout le Pays basque. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les artisans de bouche et chocolatiers bayonnais ?",
@@ -245,7 +245,7 @@ export const BAYONNE_COPY: VilleCopy = {
       a: "Oui. Pour le négoce et la logistique portuaire, nous automatisons la saisie documentaire, le suivi des expéditions et le traitement des e-mails, avec un cadre RGPD strict.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA à Bayonne ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com à Bayonne ?",
       a: "Non. Notre cœur de cible, ce sont les TPE et PME bayonnaises. Un Audit sur place permet de démarrer petit, à tarif public, avec un ROI quantifié avant tout engagement.",
     },
     {

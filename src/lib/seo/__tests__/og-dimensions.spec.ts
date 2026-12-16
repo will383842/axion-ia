@@ -42,10 +42,10 @@ const BASE = {
 };
 
 describe("dimensions déclarées de l'image de partage", () => {
-  it("sans image fournie : déclare la taille RÉELLE de notre carte /api/og", async () => {
+  it("sans image fournie : déclare la taille RÉELLE de notre carte /api/og/carte", async () => {
     const image = await premiereImageOg(buildProductMetadata(BASE));
 
-    expect(image.url).toContain("/api/og?title=");
+    expect(image.url).toContain("/api/og/carte/");
     expect(image.width).toBe(OG_IMAGE_LARGEUR);
     expect(image.height).toBe(OG_IMAGE_HAUTEUR);
   });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TULLINS_COPY: VilleCopy = {
   pitchFr:
-    "Tullins (38), commune du Pays voironnais en Isère, est positionnée sur l'axe stratégique A48. Tissu PME industrielles, agriculture vallée de l'Isère, TPE artisans BTP, commerces et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune du Voironnais / Sud Grésivaudan.",
+    "Tullins (38), commune du Pays voironnais en Isère, est positionnée sur l'axe stratégique A48. Tissu PME industrielles, agriculture vallée de l'Isère, TPE artisans BTP, commerces et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune du Voironnais / Sud Grésivaudan.",
   pitchEn:
-    "Tullins (38), commune du Pays voironnais en Isère, est positionnée sur l'axe stratégique A48. Tissu PME industrielles, agriculture vallée de l'Isère, TPE artisans BTP, commerces et services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune du Voironnais / Sud Grésivaudan.",
+    "Tullins (38), commune du Pays voironnais en Isère, est positionnée sur l'axe stratégique A48. Tissu PME industrielles, agriculture vallée de l'Isère, TPE artisans BTP, commerces et services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune du Voironnais / Sud Grésivaudan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tullins (38). Nous accompagnons tous types d'activités : PME industrielles Voironnais, TPE artisans BTP, commerçants, agriculteurs vallée de l'Isère, indépendants, professions libérales et services aux entreprises du Sud Grésivaudan / Pays voironnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tullins (38). Nous accompagnons tous types d'activités : PME industrielles Voironnais, TPE artisans BTP, commerçants, agriculteurs vallée de l'Isère, indépendants, professions libérales et services aux entreprises du Sud Grésivaudan / Pays voironnais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tullins (38). Nous accompagnons tous types d'activités : PME industrielles Voironnais, TPE artisans BTP, commerçants, agriculteurs vallée de l'Isère, indépendants, professions libérales et services aux entreprises du Sud Grésivaudan / Pays voironnais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Tullins (38). Nous accompagnons tous types d'activités : PME industrielles Voironnais, TPE artisans BTP, commerçants, agriculteurs vallée de l'Isère, indépendants, professions libérales et services aux entreprises du Sud Grésivaudan / Pays voironnais.",
   seoHook: "pays voironnais en",
   ecosystemFr:
     "Tullins est intégrée à la communauté d'agglomération du Pays voironnais (~93 000 hab) sur l'axe stratégique A48. Tissu PME industrielles, activité agricole vallée de l'Isère (élevage, céréales, maraîchage), commerces, services et tissu TPE artisanat BTP. Position de transit sur l'A48, proximité Voiron (15 min).",
@@ -48,8 +48,8 @@ export const TULLINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Tullins et Pays voironnais ?",
-      a: "Oui, Axion-IA intervient à Tullins et tout le Pays voironnais (Voiron, Moirans, La Buisse, Coublevie, Saint-Geoire-en-Valdaine). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Tullins et Pays voironnais ?",
+      a: "Oui, Axion-IA.com intervient à Tullins et tout le Pays voironnais (Voiron, Moirans, La Buisse, Coublevie, Saint-Geoire-en-Valdaine). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Voironnais ?",
@@ -65,7 +65,7 @@ export const TULLINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Sur place ou à distance, selon votre besoin. Pour les multi-jours, hébergement local possible (hôtels Voiron). Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Sur place ou à distance, selon votre besoin. Tarifs transparents.",
     },
   ],
 };

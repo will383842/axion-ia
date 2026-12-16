@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MORMANT_COPY: VilleCopy = {
   pitchFr:
-    "Mormant (77), bourg rural de la Brie en Seine-et-Marne, carrefour agricole et commercial entre Melun et Provins. TPE artisanat, commerces de bourg, PME agroalimentaire, exploitations agricoles, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Mormant (77), bourg rural de la Brie en Seine-et-Marne, carrefour agricole et commercial entre Melun et Provins. TPE artisanat, commerces de bourg, PME agroalimentaire, exploitations agricoles, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Mormant (77), bourg rural de la Brie en Seine-et-Marne, carrefour agricole et commercial entre Melun et Provins. TPE artisanat, commerces de bourg, PME agroalimentaire, exploitations agricoles, professions libérales. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Mormant (77), bourg rural de la Brie en Seine-et-Marne, carrefour agricole et commercial entre Melun et Provins. TPE artisanat, commerces de bourg, PME agroalimentaire, exploitations agricoles, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mormant (77). Nous accompagnons TPE et PME : artisans, commerçants de bourg, PME agroalimentaire, exploitants agricoles de la Brie, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mormant (77). Nous accompagnons TPE et PME : artisans, commerçants de bourg, PME agroalimentaire, exploitants agricoles de la Brie, professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mormant (77). Nous accompagnons TPE et PME : artisans, commerçants de bourg, PME agroalimentaire, exploitants agricoles de la Brie, professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mormant (77). Nous accompagnons TPE et PME : artisans, commerçants de bourg, PME agroalimentaire, exploitants agricoles de la Brie, professions libérales. Audit sur place sur mesure.",
   seoHook: "commerce bourg & agroalimentaire",
   ecosystemFr:
     "Mormant est un bourg rural de la Brie en Seine-et-Marne, carrefour entre Melun et Provins. Tissu TPE artisanat, commerces de bourg, PME agroalimentaire, exploitations agricoles céréalières et betteravières, professions libérales.",
@@ -48,8 +48,8 @@ export const MORMANT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mormant et environs ?",
-      a: "Oui, Axion-IA intervient à Mormant et toute la Brie seine-et-marnaise (Melun à 20 min, Provins à 30 min, RER D Combs-la-Ville à 15 min, Paris à 50 min).",
+      q: "Axion-IA.com intervient-il à Mormant et environs ?",
+      a: "Oui. Nous intervenons à Mormant et dans toute la Brie seine-et-marnaise (Melun, Provins, Combs-la-Ville).",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles ?",
@@ -65,7 +65,7 @@ export const MORMANT_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi à Melun et Provins ?",
-      a: "Oui, nous couvrons Mormant, Melun, Provins, Nangis et toute la Brie seine-et-marnaise. Coûts de déplacement à part, tarification transparente.",
+      a: "Oui, nous couvrons Mormant, Melun, Provins, Nangis et toute la Brie seine-et-marnaise.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAURAY_COPY: VilleCopy = {
   pitchFr:
-    "Chauray (79), commune de l'agglomération de Niort dans les Deux-Sèvres, concentre plusieurs zones d'activités économiques majeures (Mendès-France, La Coupe). Tissu TPE artisans, PME tertiaires et logistiques, commerces, prestataires de services. Axion-IA accompagne tout le tissu professionnel local de l'agglomération niortaise.",
+    "Chauray (79), commune de l'agglomération de Niort dans les Deux-Sèvres, concentre plusieurs zones d'activités économiques majeures (Mendès-France, La Coupe). Tissu TPE artisans, PME tertiaires et logistiques, commerces, prestataires de services. Axion-IA.com accompagne tout le tissu professionnel local de l'agglomération niortaise.",
   pitchEn:
-    "Chauray (79), commune de l'agglomération de Niort dans les Deux-Sèvres, concentre plusieurs zones d'activités économiques majeures (Mendès-France, La Coupe). Tissu TPE artisans, PME tertiaires et logistiques, commerces, prestataires de services. Axion-IA accompagne tout le tissu professionnel local de l'agglomération niortaise.",
+    "Chauray (79), commune de l'agglomération de Niort dans les Deux-Sèvres, concentre plusieurs zones d'activités économiques majeures (Mendès-France, La Coupe). Tissu TPE artisans, PME tertiaires et logistiques, commerces, prestataires de services. Axion-IA.com accompagne tout le tissu professionnel local de l'agglomération niortaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauray (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants des zones d'activités, PME tertiaires et logistiques, prestataires mutuelles niortaises, professions libérales et services aux entreprises de l'agglomération de Niort.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauray (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants des zones d'activités, PME tertiaires et logistiques, prestataires mutuelles niortaises, professions libérales et services aux entreprises de l'agglomération de Niort.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauray (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants des zones d'activités, PME tertiaires et logistiques, prestataires mutuelles niortaises, professions libérales et services aux entreprises de l'agglomération de Niort.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauray (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants des zones d'activités, PME tertiaires et logistiques, prestataires mutuelles niortaises, professions libérales et services aux entreprises de l'agglomération de Niort.",
   seoHook: "artisanat services & tertiaires agglomération",
   ecosystemFr:
     "Chauray fait partie de l'agglomération de Niort, capitale française des mutuelles. La commune accueille des zones d'activités dynamiques (Mendès-France, La Coupe) avec un tissu TPE/PME tertiaires, logistique, commerces et artisanat. Proximité directe du bassin d'emploi niortais (assurances, mutuelles, services).",
@@ -48,8 +48,8 @@ export const CHAURAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chauray et agglomération Niort ?",
-      a: "Oui, Axion-IA intervient à Chauray et toute l'agglomération niortaise (Niort à 5 min, Aiffres, Bessines, Échiré). Nous intervenons partout en France, sur place ou à distance. Couverture complète des Deux-Sèvres.",
+      q: "Axion-IA.com intervient-il à Chauray et agglomération Niort ?",
+      a: "Oui, Axion-IA.com intervient à Chauray et dans toute l'agglomération niortaise (Niort, Aiffres, Bessines, Échiré). Nous intervenons partout en France, sur place ou à distance. Couverture complète des Deux-Sèvres.",
     },
     {
       q: "Travaillez-vous avec les prestataires des mutuelles niortaises ?",
@@ -61,11 +61,11 @@ export const CHAURAY_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les PME tertiaires et logistiques ?",
-      a: "Pour les PME tertiaires et logistiques de Chauray, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les PME tertiaires et logistiques de Chauray, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1 dirigeants, et plateformes web/SaaS IA sur mesure.",
     },
     {
       q: "Comment se déroule une mission à Chauray ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Chauray, comme partout en France, ou à distance.",
     },
   ],
 };

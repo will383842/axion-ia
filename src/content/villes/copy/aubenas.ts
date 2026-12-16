@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBENAS_COPY: VilleCopy = {
   pitchFr:
-    "Aubenas (07), sous-préfecture de l'Ardèche méridionale, est positionnée en surplomb de la vallée de l'Ardèche (château d'Aubenas, centre historique). Tissu tourisme Ardèche méridionale (gorges de l'Ardèche à proximité), agriculture (châtaigneraie, viticulture), TPE artisans BTP, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Aubenas (07), sous-préfecture de l'Ardèche méridionale, est positionnée en surplomb de la vallée de l'Ardèche (château d'Aubenas, centre historique). Tissu tourisme Ardèche méridionale (gorges de l'Ardèche à proximité), agriculture (châtaigneraie, viticulture), TPE artisans BTP, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Aubenas (07), sous-préfecture de l'Ardèche méridionale, est positionnée en surplomb de la vallée de l'Ardèche (château d'Aubenas, centre historique). Tissu tourisme Ardèche méridionale (gorges de l'Ardèche à proximité), agriculture (châtaigneraie, viticulture), TPE artisans BTP, commerces. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Aubenas (07), sous-préfecture de l'Ardèche méridionale, est positionnée en surplomb de la vallée de l'Ardèche (château d'Aubenas, centre historique). Tissu tourisme Ardèche méridionale (gorges de l'Ardèche à proximité), agriculture (châtaigneraie, viticulture), TPE artisans BTP, commerces. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubenas (07). Nous accompagnons tous types d'activités : acteurs tourisme Ardèche méridionale (gorges), agriculteurs (châtaigneraie, viticulture), administration sous-préfecture, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubenas (07). Nous accompagnons tous types d'activités : acteurs tourisme Ardèche méridionale (gorges), agriculteurs (châtaigneraie, viticulture), administration sous-préfecture, TPE artisans BTP, commerçants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubenas (07). Nous accompagnons tous types d'activités : acteurs tourisme Ardèche méridionale (gorges), agriculteurs (châtaigneraie, viticulture), administration sous-préfecture, TPE artisans BTP, commerçants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubenas (07). Nous accompagnons tous types d'activités : acteurs tourisme Ardèche méridionale (gorges), agriculteurs (châtaigneraie, viticulture), administration sous-préfecture, TPE artisans BTP, commerçants et services aux entreprises.",
   seoHook: "tourisme ardèche & agriculture",
   ecosystemFr:
     "Aubenas est la sous-préfecture d'Ardèche méridionale (château, centre historique). Proximité gorges de l'Ardèche (site touristique majeur). Agriculture : châtaigneraie ardéchoise (marrons d'Ardèche AOC), viticulture (Côtes du Vivarais). Tissu tourisme, administration, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const AUBENAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aubenas et Ardèche méridionale ?",
-      a: "Oui, Axion-IA intervient à Aubenas et toute l'Ardèche méridionale (Vals-les-Bains, Joyeuse, Les Vans, gorges de l'Ardèche). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Aubenas et Ardèche méridionale ?",
+      a: "Oui, Axion-IA.com intervient à Aubenas et toute l'Ardèche méridionale (Vals-les-Bains, Joyeuse, Les Vans, gorges de l'Ardèche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme gorges Ardèche ?",
@@ -65,7 +65,7 @@ export const AUBENAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Aubenas ?",
-      a: "Lyon (2h) ou Valence (1h).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Aubenas, comme partout en France, ou à distance.",
     },
   ],
 };

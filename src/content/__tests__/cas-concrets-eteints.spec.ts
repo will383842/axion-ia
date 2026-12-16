@@ -43,7 +43,7 @@ describe("cas concrets éteints", () => {
     // l'interrupteur.
     "src/components/nav/Footer.tsx",
     "src/app/sitemap.ts",
-    "src/app/llms.txt/route.ts",
+    "src/app/_llms/llms-txt-court.ts",
     "src/app/llms-full.txt/route.ts",
     "src/app/api/markdown/[type]/[slug]/route.ts",
     "src/content/press.ts",
@@ -62,7 +62,6 @@ describe("cas concrets éteints", () => {
       "src/app/[locale]/error.tsx",
       "src/app/[locale]/methodologie/page.tsx",
       "src/app/[locale]/confirmation/page.tsx",
-      "src/components/sections/FounderProfile.tsx",
       "src/components/sections/ProductPageTemplate.tsx",
     ]) {
       const src = lire(fichier);

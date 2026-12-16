@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIRE_NORMANDIE_COPY: VilleCopy = {
   pitchFr:
-    "Vire Normandie (14), commune nouvelle du bocage normand dans le Calvados, est la sous-préfecture sud du département. Célèbre pour l'andouille de Vire (IGP), la commune rayonne sur un bassin d'emploi agroalimentaire, industriel et artisanal. Tissu TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Vire Normandie (14), commune nouvelle du bocage normand dans le Calvados, est la sous-préfecture sud du département. Célèbre pour l'andouille de Vire (IGP), la commune rayonne sur un bassin d'emploi agroalimentaire, industriel et artisanal. Tissu TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Vire Normandie (14), commune nouvelle du bocage normand dans le Calvados, est la sous-préfecture sud du département. Célèbre pour l'andouille de Vire (IGP), la commune rayonne sur un bassin d'emploi agroalimentaire, industriel et artisanal. Tissu TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Vire Normandie (14), commune nouvelle du bocage normand dans le Calvados, est la sous-préfecture sud du département. Célèbre pour l'andouille de Vire (IGP), la commune rayonne sur un bassin d'emploi agroalimentaire, industriel et artisanal. Tissu TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vire Normandie (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bocage, PME agroalimentaires (andouille de Vire IGP, produits laitiers), industriels, professions libérales, indépendants et services aux entreprises du sud-Calvados.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vire Normandie (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bocage, PME agroalimentaires (andouille de Vire IGP, produits laitiers), industriels, professions libérales, indépendants et services aux entreprises du sud-Calvados.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vire Normandie (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bocage, PME agroalimentaires (andouille de Vire IGP, produits laitiers), industriels, professions libérales, indépendants et services aux entreprises du sud-Calvados.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vire Normandie (14). Nous accompagnons tous types d'activités : TPE artisans et commerçants du bocage, PME agroalimentaires (andouille de Vire IGP, produits laitiers), industriels, professions libérales, indépendants et services aux entreprises du sud-Calvados.",
   seoHook: "agroalimentaire & industrie manufacturière",
   ecosystemFr:
     "Vire Normandie est la sous-préfecture sud du Calvados, au cœur du bocage normand. Commune nouvelle depuis 2016, elle est le pôle économique du Bocage virois. L'agroalimentaire domine (andouille de Vire IGP, laiteries, abattoirs). Tissu TPE artisans, PME industrielles, commerces de centre-ville, services aux entreprises et professions libérales.",
@@ -48,8 +48,8 @@ export const VIRE_NORMANDIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vire Normandie et dans le bocage ?",
-      a: "Oui, Axion-IA intervient à Vire Normandie et tout le Bocage virois (Souleuvre-en-Bocage, Condé-en-Normandie, Valdallière, Tinchebray-Bocage). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vire Normandie et dans le bocage ?",
+      a: "Oui, Axion-IA.com intervient à Vire Normandie et tout le Bocage virois (Souleuvre-en-Bocage, Condé-en-Normandie, Valdallière, Tinchebray-Bocage). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les entreprises agroalimentaires du bocage ?",
@@ -65,7 +65,7 @@ export const VIRE_NORMANDIE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vire Normandie ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

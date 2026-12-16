@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PANAZOL_COPY: VilleCopy = {
   pitchFr:
-    "Panazol (87), commune résidentielle et commerciale de l'est de l'agglomération de Limoges, est intégrée à Limoges Métropole. Tissu TPE artisans, PME tertiaires, commerces grande distribution et proximité, professions libérales et services. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglo limougeaude est.",
+    "Panazol (87), commune résidentielle et commerciale de l'est de l'agglomération de Limoges, est intégrée à Limoges Métropole. Tissu TPE artisans, PME tertiaires, commerces grande distribution et proximité, professions libérales et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglo limougeaude est.",
   pitchEn:
-    "Panazol (87), commune résidentielle et commerciale de l'est de l'agglomération de Limoges, est intégrée à Limoges Métropole. Tissu TPE artisans, PME tertiaires, commerces grande distribution et proximité, professions libérales et services. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'agglo limougeaude est.",
+    "Panazol (87), commune résidentielle et commerciale de l'est de l'agglomération de Limoges, est intégrée à Limoges Métropole. Tissu TPE artisans, PME tertiaires, commerces grande distribution et proximité, professions libérales et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'agglo limougeaude est.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Panazol (87). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération de Limoges est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Panazol (87). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération de Limoges est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Panazol (87). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération de Limoges est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Panazol (87). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants, professions libérales, indépendants et services aux entreprises de l'agglomération de Limoges est.",
   seoHook: "commerce grande & tertiaires services",
   ecosystemFr:
     "Panazol (11 342 hab) est la troisième commune de Haute-Vienne, résidentielle et commerciale à l'est de Limoges. Zone commerciale importante (enseignes nationales), tissu PME tertiaires, TPE artisans, professions libérales (santé, juridique). Intégrée à Limoges Métropole, elle bénéficie de la proximité directe du centre-ville (10 min) et du campus universitaire.",
@@ -48,8 +48,8 @@ export const PANAZOL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Panazol et agglo Limoges ?",
-      a: "Oui, Axion-IA intervient à Panazol et toute l'agglomération de Limoges (Feytiat, Couzeix, Isle, Condat-sur-Vienne, Le Palais-sur-Vienne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Panazol et agglo Limoges ?",
+      a: "Oui, Axion-IA.com intervient à Panazol et toute l'agglomération de Limoges (Feytiat, Couzeix, Isle, Condat-sur-Vienne, Le Palais-sur-Vienne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Panazol ?",
@@ -64,8 +64,8 @@ export const PANAZOL_COPY: VilleCopy = {
       a: "Pour les professions libérales à Panazol (médecins, avocats, experts-comptables), audit sur place {{price:audit-flash|flat}}, intervention formation, coaching 1-to-1. Cas typiques : automatisation secrétariat, classification documents, synthèse dossiers, agents IA.",
     },
     {
-      q: "Comment se passe une mission depuis Limoges centre ?",
-      a: "Nos consultants viennent de Limoges centre (10 min en voiture). Panazol est directement desservie par le réseau STLC.",
+      q: "Comment se déroule une mission à Panazol ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Panazol, comme partout en France, ou à distance.",
     },
   ],
 };

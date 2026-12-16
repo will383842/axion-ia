@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NOGENT_LE_ROTROU_COPY: VilleCopy = {
   pitchFr:
-    "Nogent-le-Rotrou (28), sous-préfecture d'Eure-et-Loir et capitale du Perche, est une ville industrielle historique dominée par le château Saint-Jean. Tissu TPE/PME industrie mécanique, agroalimentaire, artisanat, commerces centre-ville et services de proximité. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Nogent-le-Rotrou (28), sous-préfecture d'Eure-et-Loir et capitale du Perche, est une ville industrielle historique dominée par le château Saint-Jean. Tissu TPE/PME industrie mécanique, agroalimentaire, artisanat, commerces centre-ville et services de proximité. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Nogent-le-Rotrou (28), sous-préfecture d'Eure-et-Loir et capitale du Perche, est une ville industrielle historique dominée par le château Saint-Jean. Tissu TPE/PME industrie mécanique, agroalimentaire, artisanat, commerces centre-ville et services de proximité. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Nogent-le-Rotrou (28), sous-préfecture d'Eure-et-Loir et capitale du Perche, est une ville industrielle historique dominée par le château Saint-Jean. Tissu TPE/PME industrie mécanique, agroalimentaire, artisanat, commerces centre-ville et services de proximité. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nogent-le-Rotrou (28). Nous accompagnons tous types d'activités : PME industrielles mécanique/métallurgie, TPE artisans, commerçants du centre-ville, exploitants agricoles du Perche, agroalimentaire et services aux entreprises de la sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nogent-le-Rotrou (28). Nous accompagnons tous types d'activités : PME industrielles mécanique/métallurgie, TPE artisans, commerçants du centre-ville, exploitants agricoles du Perche, agroalimentaire et services aux entreprises de la sous-préfecture.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nogent-le-Rotrou (28). Nous accompagnons tous types d'activités : PME industrielles mécanique/métallurgie, TPE artisans, commerçants du centre-ville, exploitants agricoles du Perche, agroalimentaire et services aux entreprises de la sous-préfecture.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nogent-le-Rotrou (28). Nous accompagnons tous types d'activités : PME industrielles mécanique/métallurgie, TPE artisans, commerçants du centre-ville, exploitants agricoles du Perche, agroalimentaire et services aux entreprises de la sous-préfecture.",
   seoHook: "industrie mécanique & agroalimentaire perche",
   ecosystemFr:
     "Nogent-le-Rotrou est la sous-préfecture d'Eure-et-Loir et la capitale historique du Perche, dominée par le château Saint-Jean (XIe siècle). L'économie locale repose sur l'industrie mécanique (sous-traitance automobile, métallurgie), l'agroalimentaire, l'artisanat BTP, les commerces de centre-ville et les exploitations agricoles percheronnes.",
@@ -48,8 +48,8 @@ export const NOGENT_LE_ROTROU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nogent-le-Rotrou et dans le Perche ?",
-      a: "Oui, Axion-IA intervient à Nogent-le-Rotrou et tout le Perche eurélien (Thiron-Gardais, La Loupe, Authon-du-Perche). Consultants depuis Paris (1h50) ou Chartres (50 min).",
+      q: "Axion-IA.com intervient-il à Nogent-le-Rotrou et dans le Perche ?",
+      a: "Oui, Axion-IA.com intervient à Nogent-le-Rotrou et tout le Perche eurélien (Thiron-Gardais, La Loupe, Authon-du-Perche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles de Nogent-le-Rotrou ?",
@@ -65,7 +65,7 @@ export const NOGENT_LE_ROTROU_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Nogent-le-Rotrou ?",
-      a: "Nos consultants se déplacent depuis Paris (1h50 via A11) ou Chartres (50 min). Gare SNCF Nogent-le-Rotrou sur la ligne TER Chartres-Le Mans. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
     },
   ],
 };

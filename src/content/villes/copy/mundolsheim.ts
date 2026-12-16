@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MUNDOLSHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Mundolsheim (67), commune de 5 322 habitants au nord de l'Eurométropole de Strasbourg, est un pôle commercial et tertiaire majeur du Bas-Rhin. Centre commercial régional (zone Cora). Tissu commerce et grande distribution, PME tertiaires, TPE services et artisans, restauration, logistique, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Mundolsheim (67), commune de 5 322 habitants au nord de l'Eurométropole de Strasbourg, est un pôle commercial et tertiaire majeur du Bas-Rhin. Centre commercial régional (zone Cora). Tissu commerce et grande distribution, PME tertiaires, TPE services et artisans, restauration, logistique, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Mundolsheim (67), commune de 5 322 habitants au nord de l'Eurométropole de Strasbourg, est un pôle commercial et tertiaire majeur du Bas-Rhin. Centre commercial régional (zone Cora). Tissu commerce et grande distribution, PME tertiaires, TPE services et artisans, restauration, logistique, services aux entreprises. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Mundolsheim (67), commune de 5 322 habitants au nord de l'Eurométropole de Strasbourg, est un pôle commercial et tertiaire majeur du Bas-Rhin. Centre commercial régional (zone Cora). Tissu commerce et grande distribution, PME tertiaires, TPE services et artisans, restauration, logistique, services aux entreprises. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mundolsheim (67). Nous accompagnons tous types d'activités : TPE/PME commerce et grande distribution, services tertiaires, artisans, restauration, logistique et services aux entreprises de l'Eurométropole nord de Strasbourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mundolsheim (67). Nous accompagnons tous types d'activités : TPE/PME commerce et grande distribution, services tertiaires, artisans, restauration, logistique et services aux entreprises de l'Eurométropole nord de Strasbourg.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mundolsheim (67). Nous accompagnons tous types d'activités : TPE/PME commerce et grande distribution, services tertiaires, artisans, restauration, logistique et services aux entreprises de l'Eurométropole nord de Strasbourg.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mundolsheim (67). Nous accompagnons tous types d'activités : TPE/PME commerce et grande distribution, services tertiaires, artisans, restauration, logistique et services aux entreprises de l'Eurométropole nord de Strasbourg.",
   seoHook: "commerce grande & services tertiaires",
   ecosystemFr:
     "Mundolsheim est un pôle commercial et tertiaire de l'Eurométropole de Strasbourg nord. Centre commercial régional zone Cora, axe A4/A35. Tissu commerce et grande distribution, PME tertiaires, TPE services et artisans, restauration, logistique, services aux entreprises. Forte attractivité commerciale métropolitaine.",
@@ -48,8 +48,8 @@ export const MUNDOLSHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mundolsheim et Eurométropole nord ?",
-      a: "Oui, Axion-IA intervient à Mundolsheim et toute l'Eurométropole de Strasbourg nord (Schiltigheim, Bischheim, Hoenheim, Reichstett, Lampertheim). Consultants depuis Strasbourg (12 min) ou gare TER Mundolsheim.",
+      q: "Axion-IA.com intervient-il à Mundolsheim et Eurométropole nord ?",
+      a: "Oui, Axion-IA.com intervient à Mundolsheim et toute l'Eurométropole de Strasbourg nord (Schiltigheim, Bischheim, Hoenheim, Reichstett, Lampertheim). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les commerces et grande distribution ?",

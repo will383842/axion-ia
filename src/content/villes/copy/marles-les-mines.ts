@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const MARLES_LES_MINES_COPY: VilleCopy = {
   pitchFr:
-    "Marles-les-Mines (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 410 habitants. Situee entre Bethune et Bruay-la-Buissiere, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les activites liees a la reconversion miniere. Axion-IA y intervient pour tous types d'activites.",
+    "Marles-les-Mines (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 410 habitants. Situee entre Bethune et Bruay-la-Buissiere, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les activites liees a la reconversion miniere. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Marles-les-Mines (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 410 habitants. Situee entre Bethune et Bruay-la-Buissiere, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les activites liees a la reconversion miniere. Axion-IA y intervient pour tous types d'activites.",
+    "Marles-les-Mines (62), commune du bassin minier du Pas-de-Calais, reunit pres de 5 410 habitants. Situee entre Bethune et Bruay-la-Buissiere, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les activites liees a la reconversion miniere. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "bassin minier, reconversion & artisanat",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Marles-les-Mines (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et petits industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Marles-les-Mines (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et petits industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Marles-les-Mines (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et petits industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Marles-les-Mines (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et petits industriels. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Marles-les-Mines est situee dans le bassin minier entre Calonne-Ricouart (3 km) et Auchel (2 km). Tissu economique en reconversion : TPE artisanales BTP, PME de services, commerces de centre-bourg, professions de sante et petite industrie. Heritage minier reconverti progressivement.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MARLES_LES_MINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Marles-les-Mines et dans le bassin minier ?",
-      a: "Oui, Axion-IA intervient a Marles-les-Mines et dans tout le bassin minier (Auchel, Calonne-Ricouart, Bethune, Bruay-la-Buissiere). Consultants depuis Lille (1h10 TER) ou Paris (TGV via Lens 1h50).",
+      q: "Axion-IA.com intervient-il a Marles-les-Mines et dans le bassin minier ?",
+      a: "Oui, Axion-IA.com intervient a Marles-les-Mines et dans tout le bassin minier (Auchel, Calonne-Ricouart, Bethune, Bruay-la-Buissiere). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les TPE de Marles-les-Mines ?",

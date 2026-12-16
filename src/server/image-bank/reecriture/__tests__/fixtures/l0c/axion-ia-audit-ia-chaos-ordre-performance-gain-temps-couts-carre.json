@@ -1,0 +1,46 @@
+{
+  "title": "Audit IA : remettre de l'ordre entre devis, mails, chantiers",
+  "alt": "Loupe grossissant une puce orange IA, entre un fouillis de fils et papiers à gauche et quatre icônes à droite",
+  "caption": "Du désordre des papiers et des questions à des repères clairs : ce que peut apporter un audit à une petite entreprise.",
+  "description": "Entre devis, mails et chantiers, plus rien n'est rangé au même endroit ? Sur l'image, à gauche, des fils emmêlés mêlent points d'interrogation, courriers, feuilles et horloges. Au centre, une loupe grossit une puce orange marquée IA. À droite, des fils orange partent vers quatre icônes. On y voit un petit graphique en barres croissantes, une horloge, une pièce de monnaie et une cible. Prenons l'exemple d'une petite entreprise du bâtiment. Les photos de chantier se perdent dans les messages, et un devis promis reste introuvable. Vous voulez retrouver du temps, de la sérénité et mieux suivre vos dépenses. Un audit sert à cela : on regarde comment vous travaillez, tâche par tâche. On repère ce qui vous prend le plus de temps. Puis on classe les pistes par priorité, avec vous. L'IA, avec des outils comme ChatGPT ou Claude réglés pour votre métier, vient ensuite, là où elle vous aide. Rien de technique à préparer : on part de vos vrais dossiers. Parlons-en : écrivez-nous (/fr/contact). Pour commencer : la Journée IA (/fr/journee-ia), qui associe l'audit et la formation de vos équipes, dans vos locaux.",
+  "aiSummary": "Un audit IA permet de voir où votre petite entreprise perd du temps et quelles pistes comptent en premier. Il part de vos vrais dossiers et classe les gains par priorité, sans rien promettre.",
+  "metaTitle": "Audit IA : sortir du désordre devis, mails et chantiers",
+  "metaDescription": "Une loupe sur une puce IA orange, des fils emmêlés à gauche : découvrez l'audit Axion-IA, pour y voir plus clair dans vos devis, mails et chantiers.",
+  "ogTitle": "Audit IA : remettre de l'ordre dans votre quotidien",
+  "ogDescription": "Des fils emmêlés, une loupe, des repères clairs : l'audit aide à voir où gagner du temps dans votre entreprise.",
+  "embedTitle": "Audit IA : du désordre à des repères clairs",
+  "keywordsPrimary": "audit IA petite entreprise",
+  "keywordsSecondary": [
+    "audit IA BTP",
+    "gagner du temps sur les devis",
+    "remettre de l'ordre dans les dossiers",
+    "diagnostic IA TPE",
+    "Journée IA"
+  ],
+  "liens": ["/fr/audit", "/fr/journee-ia", "/fr/contact"],
+  "faq": [
+    {
+      "question": "À qui s'adresse l'audit ?",
+      "reponse": "Aux TPE et PME qui veulent savoir par où commencer avec l'IA. On part de vos vrais dossiers, sans rien de technique à préparer."
+    },
+    {
+      "question": "Que contient le rapport de l'audit ?",
+      "reponse": "Il fait le point sur votre entreprise et vos priorités, puis classe vos plus gros gains possibles. Il estime ce que chaque piste peut vous apporter."
+    },
+    {
+      "question": "Peut-on prendre l'audit seul ?",
+      "reponse": "Oui. Chaque prestation peut être prise seule ou s'inscrire dans un plan d'ensemble. La Journée IA associe l'audit le matin et la formation de vos équipes l'après-midi."
+    },
+    {
+      "question": "Cette image est-elle réutilisable ?",
+      "reponse": "Oui, sous licence CC BY 4.0, avec le crédit « AXION IA SAS »."
+    }
+  ],
+  "angle": {
+    "profil": "TPE",
+    "situation": "Entre devis, mails et chantiers, plus rien n'est rangé au même endroit",
+    "secteur": "BTP",
+    "processus": ["devis-relances", "production-chantier"],
+    "offre": "audit"
+  }
+}

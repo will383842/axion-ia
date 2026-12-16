@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GARCHES_COPY: VilleCopy = {
   pitchFr:
-    "Garches (92), commune résidentielle bourgeoise de l'ouest parisien dans les Hauts-de-Seine, accueille un tissu de PME tertiaires, professions libérales de santé (pôle hospitalier Raymond-Poincaré), TPE artisans, commerces et cabinets conseil. Axion-IA y intervient pour tous types d'activités de l'ouest francilien.",
+    "Garches (92), commune résidentielle bourgeoise de l'ouest parisien dans les Hauts-de-Seine, accueille un tissu de PME tertiaires, professions libérales de santé (pôle hospitalier Raymond-Poincaré), TPE artisans, commerces et cabinets conseil. Axion-IA.com y intervient pour tous types d'activités de l'ouest francilien.",
   pitchEn:
-    "Garches (92), commune résidentielle bourgeoise de l'ouest parisien dans les Hauts-de-Seine, accueille un tissu de PME tertiaires, professions libérales de santé (pôle hospitalier Raymond-Poincaré), TPE artisans, commerces et cabinets conseil. Axion-IA y intervient pour tous types d'activités de l'ouest francilien.",
+    "Garches (92), commune résidentielle bourgeoise de l'ouest parisien dans les Hauts-de-Seine, accueille un tissu de PME tertiaires, professions libérales de santé (pôle hospitalier Raymond-Poincaré), TPE artisans, commerces et cabinets conseil. Axion-IA.com y intervient pour tous types d'activités de l'ouest francilien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Garches (92). Nous accompagnons TPE et PME : cabinets conseil ouest parisien, professions libérales de santé, PME tertiaires Hauts-de-Seine, commerçants et artisans de cette commune résidentielle proche La Défense.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Garches (92). Nous accompagnons TPE et PME : cabinets conseil ouest parisien, professions libérales de santé, PME tertiaires Hauts-de-Seine, commerçants et artisans de cette commune résidentielle proche La Défense.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Garches (92). Nous accompagnons TPE et PME : cabinets conseil ouest parisien, professions libérales de santé, PME tertiaires Hauts-de-Seine, commerçants et artisans de cette commune résidentielle proche La Défense.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Garches (92). Nous accompagnons TPE et PME : cabinets conseil ouest parisien, professions libérales de santé, PME tertiaires Hauts-de-Seine, commerçants et artisans de cette commune résidentielle proche La Défense.",
   seoHook: "professions libérales & tertiaires cabinets",
   ecosystemFr:
     "Garches est une commune résidentielle haut de gamme de l'ouest des Hauts-de-Seine, entre Saint-Cloud et Vaucresson. Présence marquée du secteur médical (hôpital Raymond-Poincaré AP-HP, médecins spécialistes, paramédicaux). Tissu économique : PME tertiaires et cabinets conseil, professions libérales (santé, juridique, patrimoine), TPE artisanat bâtiment, commerces de centre-ville. Proximité immédiate de La Défense et du quartier d'affaires.",
@@ -48,8 +48,8 @@ export const GARCHES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Garches et dans l'ouest parisien ?",
-      a: "Oui, Axion-IA intervient à Garches et dans tout l'ouest des Hauts-de-Seine (Saint-Cloud à 5 min, Rueil-Malmaison, Vaucresson, Marnes-la-Coquette). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Garches et dans l'ouest parisien ?",
+      a: "Oui, Axion-IA.com intervient à Garches et dans tout l'ouest des Hauts-de-Seine (Saint-Cloud, Rueil-Malmaison, Vaucresson, Marnes-la-Coquette). Nous intervenons sur place à Garches, comme partout en France, ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions médicales à Garches ?",
@@ -57,15 +57,15 @@ export const GARCHES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Garches  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest parisien, il identifie les cas d'usage IA à fort ROI pour votre activité (santé, conseil, patrimoine, commerce). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest parisien, il identifie les cas d'usage IA à fort ROI pour votre activité (santé, conseil, patrimoine, commerce). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les cabinets conseil des Hauts-de-Seine ?",
-      a: "Oui, nous accompagnons les PME et cabinets conseil de l'ouest Hauts-de-Seine sur leurs cas IA : automatisation workflow, agents conversationnels B2B, classification documents, reporting augmenté, CRM intelligent. Proximité La Défense (10 min).",
+      a: "Oui, nous accompagnons les PME et cabinets conseil de l'ouest Hauts-de-Seine sur leurs cas IA : automatisation workflow, agents conversationnels B2B, classification documents, reporting augmenté, CRM intelligent.",
     },
     {
       q: "Comment se déroule une mission à Garches ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare Garches — Marnes-la-Coquette sur le Transilien L.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Garches, comme partout en France, ou à distance.",
     },
   ],
 };

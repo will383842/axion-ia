@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
   pitchFr:
-    "Brétigny-sur-Orge, ville de l'Essonne (91) au sud de Paris, en pleine reconversion (ancienne base aérienne 217 transformée en ZAC Clause-Bois Badeau, 130 ha). Tissu PME tertiaires, pôle santé en développement, TPE artisanales et commerces. Axion-IA y intervient pour les TPE, indépendants, PME bréthignolaises et entreprises sud-IDF.",
+    "Brétigny-sur-Orge, ville de l'Essonne (91) au sud de Paris, en pleine reconversion (ancienne base aérienne 217 transformée en ZAC Clause-Bois Badeau, 130 ha). Tissu PME tertiaires, pôle santé en développement, TPE artisanales et commerces. Axion-IA.com y intervient pour les TPE, indépendants, PME bréthignolaises et entreprises sud-IDF.",
   pitchEn:
-    "Brétigny-sur-Orge, ville de l'Essonne (91) au sud de Paris, en pleine reconversion (ancienne base aérienne 217 transformée en ZAC Clause-Bois Badeau, 130 ha). Tissu PME tertiaires, pôle santé en développement, TPE artisanales et commerces. Axion-IA y intervient pour les TPE, indépendants, PME bréthignolaises et entreprises sud-IDF.",
+    "Brétigny-sur-Orge, ville de l'Essonne (91) au sud de Paris, en pleine reconversion (ancienne base aérienne 217 transformée en ZAC Clause-Bois Badeau, 130 ha). Tissu PME tertiaires, pôle santé en développement, TPE artisanales et commerces. Axion-IA.com y intervient pour les TPE, indépendants, PME bréthignolaises et entreprises sud-IDF.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brétigny-sur-Orge (91) en banlieue sud parisienne. Nous accompagnons les TPE indépendantes, PME tertiaires bréthignolaises, structures de santé (centre hospitalier, professions libérales) et entreprises de la ZAC Clause-Bois Badeau sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brétigny-sur-Orge (91) en banlieue sud parisienne. Nous accompagnons les TPE indépendantes, PME tertiaires bréthignolaises, structures de santé (centre hospitalier, professions libérales) et entreprises de la ZAC Clause-Bois Badeau sur leurs cas IA opérationnels.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brétigny-sur-Orge (91) en banlieue sud parisienne. Nous accompagnons les TPE indépendantes, PME tertiaires bréthignolaises, structures de santé (centre hospitalier, professions libérales) et entreprises de la ZAC Clause-Bois Badeau sur leurs cas IA opérationnels.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brétigny-sur-Orge (91) en banlieue sud parisienne. Nous accompagnons les TPE indépendantes, PME tertiaires bréthignolaises, structures de santé (centre hospitalier, professions libérales) et entreprises de la ZAC Clause-Bois Badeau sur leurs cas IA opérationnels.",
   seoHook: "tertiaires sud-essonne & santé professions",
   ecosystemFr:
     "Brétigny-sur-Orge est en pleine transformation urbaine : reconversion de la base aérienne 217 (1300 ha au total) en ZAC Clause-Bois Badeau (130 ha, 6500 logements, pôle économique). Tissu existant de PME tertiaires, TPE artisanales, commerces, centre hospitalier sud-Essonne. Bassin d'emploi élargi vers Évry-Courcouronnes et Massy.",
@@ -49,7 +49,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Brétigny-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons une économie sud-essonnienne en pleine reconversion, où l'ancienne base aérienne 217 (1300 ha) laisse place à la ZAC Clause-Bois Badeau (130 ha, 6500 logements) et à un parc d'activités tourné vers la logistique et l'agriculture urbaine, pendant que le tissu reste porté par les PME tertiaires, les TPE artisanales, les commerces du centre-ville et les professions de santé du bassin. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Brétigny, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Brétigny-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons une économie sud-essonnienne en pleine reconversion, où l'ancienne base aérienne 217 (1300 ha) laisse place à la ZAC Clause-Bois Badeau (130 ha, 6500 logements) et à un parc d'activités tourné vers la logistique et l'agriculture urbaine, pendant que le tissu reste porté par les PME tertiaires, les TPE artisanales, les commerces du centre-ville et les professions de santé du bassin. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Brétigny, itérations à distance.",
         whyHere: [
           "La ZAC Clause-Bois Badeau, née sur l'emprise de la base aérienne 217, attire de nouvelles PME tertiaires et de services autour des 6500 logements programmés : terrain idéal pour des sites vitrines, portails clients et plateformes métier sur mesure, ou des outils existants augmentés à l'IA (recherche sémantique, espaces clients) sans refonte coûteuse ni interruption d'activité.",
           "Pôle santé sud-Essonne dense — centre hospitalier, cabinets médicaux, professions libérales installées vers le centre-ville et Saint-Michel-sur-Orge : nos chatbots RAG et agents conversationnels gèrent la prise de RDV, l'orientation patient et la transcription de consultations, dans un cadre RGPD-santé strict, secret médical respecté et hébergement UE maîtrisé.",
@@ -106,7 +106,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et établissements du bassin (centre hospitalier, logistique proximité Orly, filière agriculture urbaine) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et établissements du bassin (centre hospitalier, logistique proximité Orly, filière agriculture urbaine) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -128,14 +128,14 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous m'aider à vendre au-delà du bassin local ?",
-            a: "Oui. Avec la connexion RER C (30 min d'Austerlitz) et l'axe N20, votre marché dépasse largement Brétigny. On construit une boutique e-commerce et un SEO local calibrés pour Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois et le sud-IDF, avec recherche sémantique et parcours d'achat optimisés mobile-first pour convertir cette clientèle régionale.",
+            a: "Oui. Votre marché dépasse largement Brétigny. On construit une boutique e-commerce et un SEO local calibrés pour Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois et le sud-IDF, avec recherche sémantique et parcours d'achat optimisés mobile-first pour convertir cette clientèle régionale.",
           },
         ],
         guarantees:
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — un cabinet ou un commerce du centre ne coupe jamais son activité. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, pas de lock-in, transférable à tout prestataire sud-Essonne ou repris par vos équipes en interne.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Brétigny-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons une économie sud-essonnienne en pleine reconversion, où l'ancienne base aérienne 217 (1300 ha) laisse place à la ZAC Clause-Bois Badeau (130 ha, 6500 logements) et à un parc d'activités tourné vers la logistique et l'agriculture urbaine, pendant que le tissu reste porté par les PME tertiaires, les TPE artisanales, les commerces du centre-ville et les professions de santé du bassin. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Brétigny, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Brétigny-sur-Orge des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons une économie sud-essonnienne en pleine reconversion, où l'ancienne base aérienne 217 (1300 ha) laisse place à la ZAC Clause-Bois Badeau (130 ha, 6500 logements) et à un parc d'activités tourné vers la logistique et l'agriculture urbaine, pendant que le tissu reste porté par les PME tertiaires, les TPE artisanales, les commerces du centre-ville et les professions de santé du bassin. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Brétigny, itérations à distance.",
         whyHere: [
           "La ZAC Clause-Bois Badeau, née sur l'emprise de la base aérienne 217, attire de nouvelles PME tertiaires et de services autour des 6500 logements programmés : terrain idéal pour des sites vitrines, portails clients et plateformes métier sur mesure, ou des outils existants augmentés à l'IA (recherche sémantique, espaces clients) sans refonte coûteuse ni interruption d'activité.",
           "Pôle santé sud-Essonne dense — centre hospitalier, cabinets médicaux, professions libérales installées vers le centre-ville et Saint-Michel-sur-Orge : nos chatbots RAG et agents conversationnels gèrent la prise de RDV, l'orientation patient et la transcription de consultations, dans un cadre RGPD-santé strict, secret médical respecté et hébergement UE maîtrisé.",
@@ -192,7 +192,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs et établissements du bassin (centre hospitalier, logistique proximité Orly, filière agriculture urbaine) : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs et établissements du bassin (centre hospitalier, logistique proximité Orly, filière agriculture urbaine) : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -214,7 +214,7 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous m'aider à vendre au-delà du bassin local ?",
-            a: "Oui. Avec la connexion RER C (30 min d'Austerlitz) et l'axe N20, votre marché dépasse largement Brétigny. On construit une boutique e-commerce et un SEO local calibrés pour Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois et le sud-IDF, avec recherche sémantique et parcours d'achat optimisés mobile-first pour convertir cette clientèle régionale.",
+            a: "Oui. Votre marché dépasse largement Brétigny. On construit une boutique e-commerce et un SEO local calibrés pour Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois et le sud-IDF, avec recherche sémantique et parcours d'achat optimisés mobile-first pour convertir cette clientèle régionale.",
           },
         ],
         guarantees:
@@ -225,8 +225,8 @@ export const BRETIGNY_SUR_ORGE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Brétigny-sur-Orge et sud Essonne ?",
-      a: "Oui, Axion-IA intervient à Brétigny-sur-Orge et tout le sud-Essonne (Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois, Saint-Michel-sur-Orge). Couverture sud-IDF, desservie par le RER C.",
+      q: "Axion-IA.com intervient-il à Brétigny-sur-Orge et sud Essonne ?",
+      a: "Oui, Axion-IA.com intervient à Brétigny-sur-Orge et tout le sud-Essonne (Évry-Courcouronnes, Massy, Sainte-Geneviève-des-Bois, Saint-Michel-sur-Orge).",
     },
     {
       q: "Travaillez-vous avec les structures de santé bréthignolaises ?",

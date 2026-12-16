@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NANS_LES_PINS_COPY: VilleCopy = {
   pitchFr:
-    "Nans-les-Pins (83), commune au pied du massif de la Sainte-Baume, conjugue cadre forestier exceptionnel, golf 18 trous et tissu économique tourné vers le tourisme et l'artisanat. TPE artisans, PME tourisme et hôtellerie de plein air, exploitations forestières, professions libérales et commerces de proximité dans un bassin entre Provence verte et bassin aubagnais. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Nans-les-Pins (83), commune au pied du massif de la Sainte-Baume, conjugue cadre forestier exceptionnel, golf 18 trous et tissu économique tourné vers le tourisme et l'artisanat. TPE artisans, PME tourisme et hôtellerie de plein air, exploitations forestières, professions libérales et commerces de proximité dans un bassin entre Provence verte et bassin aubagnais. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Nans-les-Pins (83), commune au pied du massif de la Sainte-Baume, conjugue cadre forestier exceptionnel, golf 18 trous et tissu économique tourné vers le tourisme et l'artisanat. TPE artisans, PME tourisme et hôtellerie de plein air, exploitations forestières, professions libérales et commerces de proximité dans un bassin entre Provence verte et bassin aubagnais. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Nans-les-Pins (83), commune au pied du massif de la Sainte-Baume, conjugue cadre forestier exceptionnel, golf 18 trous et tissu économique tourné vers le tourisme et l'artisanat. TPE artisans, PME tourisme et hôtellerie de plein air, exploitations forestières, professions libérales et commerces de proximité dans un bassin entre Provence verte et bassin aubagnais. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nans-les-Pins (83). Nous accompagnons TPE artisans, PME tourisme, hôtellerie, professions libérales et commerces du massif de la Sainte-Baume. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nans-les-Pins (83). Nous accompagnons TPE artisans, PME tourisme, hôtellerie, professions libérales et commerces du massif de la Sainte-Baume. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nans-les-Pins (83). Nous accompagnons TPE artisans, PME tourisme, hôtellerie, professions libérales et commerces du massif de la Sainte-Baume. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nans-les-Pins (83). Nous accompagnons TPE artisans, PME tourisme, hôtellerie, professions libérales et commerces du massif de la Sainte-Baume. Audit sur place sur mesure.",
   seoHook: "tourisme nature, & artisanat",
   ecosystemFr:
     "Nans-les-Pins est positionnée au pied nord-ouest du massif de la Sainte-Baume, en bordure de la forêt domaniale, à mi-chemin entre Saint-Maximin et Aubagne. Commune dont l'activité économique repose sur le tourisme nature et golf (Domaine de Châteauneuf), les TPE artisans (BTP, services), PME hôtellerie de plein air et restauration, exploitations forestières, professions libérales et commerces de proximité.",
@@ -48,8 +48,8 @@ export const NANS_LES_PINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nans-les-Pins et au massif de la Sainte-Baume ?",
-      a: "Oui, Axion-IA intervient à Nans-les-Pins et dans tout le massif de la Sainte-Baume (Plan-d'Aups, Saint-Zacharie, Rougiers, Mazaugues). Accès direct depuis A8 et axes départementaux.",
+      q: "Axion-IA.com intervient-il à Nans-les-Pins et au massif de la Sainte-Baume ?",
+      a: "Oui, Axion-IA.com intervient à Nans-les-Pins et dans tout le massif de la Sainte-Baume (Plan-d'Aups, Saint-Zacharie, Rougiers, Mazaugues).",
     },
     {
       q: "Tarifs audit IA à Nans-les-Pins  : quel budget prévoir ?",
@@ -64,8 +64,8 @@ export const NANS_LES_PINS_COPY: VilleCopy = {
       a: "Oui, nous intervenons en BTP, artisanat et commerce de proximité sur automatisation devis, gestion planning chantiers, content marketing local, fiches Google Business, SAV conversationnel.",
     },
     {
-      q: "Comment se déplace Axion-IA à Nans-les-Pins ?",
-      a: "Nans-les-Pins est à 15 min de Saint-Maximin et 35 min d'Aix-en-Provence via A8. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à Nans-les-Pins ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Nans-les-Pins, comme partout en France, ou à distance.",
     },
   ],
 };

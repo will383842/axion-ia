@@ -27,12 +27,13 @@ import {
   supprimerDefinitivementFormAction,
   remettreDansLeReseauAction,
   retirerDuReseauAction,
+  retirerDuReseauFormAction,
   supprimerDefinitivementAction,
 } from "../actions-retrait";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const gestes = [
-  () => retirerDuReseauAction({ apporteurId: ID }),
+  () => retirerDuReseauAction({ apporteurId: ID, motif: "Sans suite." }),
   () => remettreDansLeReseauAction({ apporteurId: ID }),
   () => supprimerDefinitivementAction({ apporteurId: ID, nomTape: "Claire Durand" }),
 ];
@@ -58,7 +59,7 @@ describe("garde serveur", () => {
   it("administrateur : le métier reçoit l'identifiant et l'auteur", async () => {
     h.session = { user: { id: "adm-1", role: "admin" } };
     for (const g of gestes) expect((await g()).ok).toBe(true);
-    expect(h.retirer).toHaveBeenCalledWith(ID, "adm-1");
+    expect(h.retirer).toHaveBeenCalledWith(ID, "adm-1", "Sans suite.");
     expect(h.supprimer).toHaveBeenCalledWith(ID, "adm-1", "Claire Durand");
   });
 
@@ -102,5 +103,26 @@ describe("versions formulaire (sans JavaScript)", () => {
       ),
     ).rejects.toThrow(/retraitErreur=/);
     expect(h.supprimer).not.toHaveBeenCalled();
+  });
+});
+
+describe("retour visible et droit vérifié par le registre", () => {
+  it.each(["secretaire", "responsable_qualite", "editor"])(
+    "rôle %s : refusé, le métier n'est jamais appelé",
+    async (role) => {
+      h.session = { user: { id: "u", role } };
+      for (const g of gestes) expect((await g()).ok).toBe(false);
+      expect(h.retirer).not.toHaveBeenCalled();
+    },
+  );
+
+  it("le retour mène à l'onglet « fin » et à l'ancre du message", async () => {
+    h.session = { user: { id: "adm-1", role: "admin" } };
+    const fd = new FormData();
+    fd.set("apporteurId", ID);
+    fd.set("motif", "Sans suite.");
+    await expect(retirerDuReseauFormAction(fd)).rejects.toThrow(
+      new RegExp(`REDIRECT:/fr/adm/apporteurs/${ID}\\?onglet=fin&retrait=.*#retour-retrait$`),
+    );
   });
 });

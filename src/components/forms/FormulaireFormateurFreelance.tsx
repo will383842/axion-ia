@@ -343,9 +343,9 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
             disabled={submitting}
           />
           <span className="text-fg-soft">
-            J&apos;accepte qu&apos;Axion-IA conserve ma candidature dans son vivier pendant 2 ans
-            afin de me recontacter pour d&apos;autres opportunités correspondant à mon profil. Je
-            peux retirer cet accord à tout moment (contact@axion-ia.com ou le lien présent dans
+            J&apos;accepte qu&apos;Axion-IA.com conserve ma candidature dans son vivier pendant 2
+            ans afin de me recontacter pour d&apos;autres opportunités correspondant à mon profil.
+            Je peux retirer cet accord à tout moment (contact@axion-ia.com ou le lien présent dans
             chaque message). Détails :{" "}
             <a
               href="/fr/politique-confidentialite"
@@ -364,9 +364,9 @@ export function FormulaireFormateurFreelance({ offerId, invitationAuto }: Props)
             Comment nous traitons vos informations : lire en 2 lignes
           </summary>
           <p>
-            Axion-IA les utilise pour étudier votre candidature et vous proposer un échange. Votre
-            candidature et votre CV sont conservés 2 ans après notre dernier échange, puis effacés ;
-            vous pouvez en demander l&apos;effacement plus tôt à contact@axion-ia.com.
+            Axion-IA.com les utilise pour étudier votre candidature et vous proposer un échange.
+            Votre candidature et votre CV sont conservés 2 ans après notre dernier échange, puis
+            effacés ; vous pouvez en demander l&apos;effacement plus tôt à contact@axion-ia.com.
           </p>
         </details>
       </fieldset>

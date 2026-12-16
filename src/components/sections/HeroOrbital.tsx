@@ -6,7 +6,7 @@
 //    Copilot, Perplexity, Midjourney, Sora, HeyGen) au lieu de dots colorés.
 //  - Plus de profondeur visuelle : gradients radiaux sur les satellites, ombre
 //    portée subtile, anneau supplémentaire de raffinement.
-//  - Typo serif italique sur les labels d'outils (cohérent identité Axion-IA
+//  - Typo serif italique sur les labels d'outils (cohérent identité Axion-IA.com
 //    éditoriale).
 //
 // viewBox 560×560 + `overflow:visible` + classe `.hero-schema` — aligné sur

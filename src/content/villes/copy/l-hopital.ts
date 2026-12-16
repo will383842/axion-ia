@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const L_HOPITAL_COPY: VilleCopy = {
   pitchFr:
-    "L'Hôpital (57), commune de 5 183 habitants en Moselle, ancrée dans le bassin houiller lorrain et à proximité immédiate de la frontière franco-allemande, conserve l'héritage minier reconverti vers l'industrie, la logistique et l'artisanat. Tissu TPE/PME industrie reconvertie, sous-traitance, logistique transfrontalière, commerces de proximité, artisans, services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "L'Hôpital (57), commune de 5 183 habitants en Moselle, ancrée dans le bassin houiller lorrain et à proximité immédiate de la frontière franco-allemande, conserve l'héritage minier reconverti vers l'industrie, la logistique et l'artisanat. Tissu TPE/PME industrie reconvertie, sous-traitance, logistique transfrontalière, commerces de proximité, artisans, services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "L'Hôpital (57), commune de 5 183 habitants en Moselle, ancrée dans le bassin houiller lorrain et à proximité immédiate de la frontière franco-allemande, conserve l'héritage minier reconverti vers l'industrie, la logistique et l'artisanat. Tissu TPE/PME industrie reconvertie, sous-traitance, logistique transfrontalière, commerces de proximité, artisans, services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "L'Hôpital (57), commune de 5 183 habitants en Moselle, ancrée dans le bassin houiller lorrain et à proximité immédiate de la frontière franco-allemande, conserve l'héritage minier reconverti vers l'industrie, la logistique et l'artisanat. Tissu TPE/PME industrie reconvertie, sous-traitance, logistique transfrontalière, commerces de proximité, artisans, services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Hôpital (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie, sous-traitance, logistique transfrontalière, artisans, commerces du centre, professions de services et acteurs du bassin houiller de Moselle-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Hôpital (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie, sous-traitance, logistique transfrontalière, artisans, commerces du centre, professions de services et acteurs du bassin houiller de Moselle-est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Hôpital (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie, sous-traitance, logistique transfrontalière, artisans, commerces du centre, professions de services et acteurs du bassin houiller de Moselle-est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Hôpital (57). Nous accompagnons tous types d'activités : TPE/PME industrie reconvertie, sous-traitance, logistique transfrontalière, artisans, commerces du centre, professions de services et acteurs du bassin houiller de Moselle-est.",
   ecosystemFr:
     "L'Hôpital est une commune du bassin houiller lorrain, en Moselle-est, à proximité immédiate de la frontière franco-allemande. Tissu TPE/PME industrie reconvertie après la fin de l'exploitation minière, sous-traitance, logistique transfrontalière, commerces de proximité, artisanat, services. Bassin de vie tourné vers Saint-Avold, Forbach et la Sarre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const L_HOPITAL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à L'Hôpital ?",
-      a: "Oui, Axion-IA intervient à L'Hôpital et dans le bassin houiller de la Moselle-est (Saint-Avold, Carling, Freyming-Merlebach, Forbach). Consultants via A4 (accès 15 min) ou gares SNCF de Saint-Avold et Forbach. Position frontalière avec l'Allemagne (Sarrebruck à 30 min).",
+      q: "Axion-IA.com intervient-il à L'Hôpital ?",
+      a: "Oui, Axion-IA.com intervient à L'Hôpital et dans le bassin houiller de la Moselle-est (Saint-Avold, Carling, Freyming-Merlebach, Forbach).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME industrielles et de sous-traitance ?",
@@ -65,7 +65,7 @@ export const L_HOPITAL_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à L'Hôpital ?",
-      a: "Nos consultants se déplacent via autoroute A4 (accès 15 min) ou gares SNCF de Saint-Avold et Forbach. Position frontalière stratégique avec Sarrebruck (30 min) et Luxembourg (1h10).",
+      a: "Nous intervenons sur place à L'Hôpital, comme partout en France, ou à distance.",
     },
   ],
 };

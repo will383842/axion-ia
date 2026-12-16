@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLECRESNES_COPY: VilleCopy = {
   pitchFr:
-    "Villecresnes (94), commune résidentielle du sud-est du Val-de-Marne, bénéficie d'un tissu économique de proximité entre Boissy-Saint-Léger et Mandres-les-Roses. TPE artisanat et services, PME tertiaires, commerces de proximité, professions libérales, petite logistique. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Villecresnes (94), commune résidentielle du sud-est du Val-de-Marne, bénéficie d'un tissu économique de proximité entre Boissy-Saint-Léger et Mandres-les-Roses. TPE artisanat et services, PME tertiaires, commerces de proximité, professions libérales, petite logistique. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Villecresnes (94), commune résidentielle du sud-est du Val-de-Marne, bénéficie d'un tissu économique de proximité entre Boissy-Saint-Léger et Mandres-les-Roses. TPE artisanat et services, PME tertiaires, commerces de proximité, professions libérales, petite logistique. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Villecresnes (94), commune résidentielle du sud-est du Val-de-Marne, bénéficie d'un tissu économique de proximité entre Boissy-Saint-Léger et Mandres-les-Roses. TPE artisanat et services, PME tertiaires, commerces de proximité, professions libérales, petite logistique. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villecresnes (94). Nous accompagnons TPE et PME : artisans et prestataires de services, PME tertiaires, commerçants de proximité, professions libérales, entreprises de logistique locale. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villecresnes (94). Nous accompagnons TPE et PME : artisans et prestataires de services, PME tertiaires, commerçants de proximité, professions libérales, entreprises de logistique locale. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villecresnes (94). Nous accompagnons TPE et PME : artisans et prestataires de services, PME tertiaires, commerçants de proximité, professions libérales, entreprises de logistique locale. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villecresnes (94). Nous accompagnons TPE et PME : artisans et prestataires de services, PME tertiaires, commerçants de proximité, professions libérales, entreprises de logistique locale. Audit sur place sur mesure.",
   seoHook: "artisanat & logistique locale",
   ecosystemFr:
     "Villecresnes est une commune résidentielle du sud-est du Val-de-Marne, entre Boissy-Saint-Léger et Mandres-les-Roses. Tissu TPE artisanat et services, PME tertiaires, commerces de proximité, professions libérales, petite logistique.",
@@ -48,8 +48,8 @@ export const VILLECRESNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villecresnes et sud-est Val-de-Marne ?",
-      a: "Oui, Axion-IA intervient à Villecresnes et tout le sud-est du Val-de-Marne (Boissy-Saint-Léger à 5 min, Créteil à 15 min, Paris à 30 min). Aéroport Orly à 20 min.",
+      q: "Axion-IA.com intervient-il à Villecresnes et sud-est Val-de-Marne ?",
+      a: "Oui. Axion-IA.com intervient à Villecresnes et dans tout le sud-est du Val-de-Marne, notamment à Boissy-Saint-Léger et à Créteil.",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans de Villecresnes ?",
@@ -65,7 +65,7 @@ export const VILLECRESNES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villecresnes ?",
-      a: "Paris-Gare de Lyon (30 min RER A via Boissy-Saint-Léger). Aéroport Orly à 20 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villecresnes, comme partout en France, ou à distance.",
     },
   ],
 };

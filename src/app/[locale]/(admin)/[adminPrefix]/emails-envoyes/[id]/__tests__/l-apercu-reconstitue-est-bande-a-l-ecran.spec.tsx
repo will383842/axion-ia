@@ -14,6 +14,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+// Le bouton « Lever le blocage » importe la Server Action (garde → next-auth) : hors sujet ici.
+vi.mock("@/features/admin-emails/actions", () => ({ leverBlocageAdresseFormulaire: vi.fn() }));
+
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     submission: {
@@ -113,8 +116,8 @@ describe("🔴 l'écran bande l'aperçu reconstitué", () => {
     );
     expect(html).not.toContain("Reconstitué");
     expect(html).toContain("Copie exacte");
-    // Onglet texte : pas d'iframe, le texte brut.
-    expect(html).not.toContain("<iframe");
+    // Vue texte : le lecteur coche « Texte brut » et porte le texte brut.
+    expect(html).toMatch(/<input[^>]*checked=""[^>]*value="texte"/);
     expect(html).toContain("<pre");
   });
 
@@ -139,7 +142,7 @@ describe("🔴 l'écran bande l'aperçu reconstitué", () => {
         adminPrefix="p"
       />,
     );
-    expect(html).not.toContain("<iframe");
+    expect(html).toMatch(/<input[^>]*checked=""[^>]*value="texte"/);
     expect(html).toContain("convention.pdf, programme.pdf");
     expect(html).toContain("non conservées dans la copie");
   });

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PORT_MARLY_COPY: VilleCopy = {
   pitchFr:
-    "Le Port-Marly (78), commune des Yvelines en bord de Seine face à la forêt de Saint-Germain-en-Laye, entre Marly-le-Roi et Louveciennes. Tissu de TPE artisans et commerçants, PME de services, professions libérales, activités nautiques et restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Le Port-Marly (78), commune des Yvelines en bord de Seine face à la forêt de Saint-Germain-en-Laye, entre Marly-le-Roi et Louveciennes. Tissu de TPE artisans et commerçants, PME de services, professions libérales, activités nautiques et restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Le Port-Marly (78), commune des Yvelines en bord de Seine face à la forêt de Saint-Germain-en-Laye, entre Marly-le-Roi et Louveciennes. Tissu de TPE artisans et commerçants, PME de services, professions libérales, activités nautiques et restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Le Port-Marly (78), commune des Yvelines en bord de Seine face à la forêt de Saint-Germain-en-Laye, entre Marly-le-Roi et Louveciennes. Tissu de TPE artisans et commerçants, PME de services, professions libérales, activités nautiques et restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Port-Marly (78). Nous accompagnons TPE et PME : artisans et commerçants du centre-ville, PME de services boucle de Seine, professions libérales, activités nautiques et restaurateurs des bords de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Port-Marly (78). Nous accompagnons TPE et PME : artisans et commerçants du centre-ville, PME de services boucle de Seine, professions libérales, activités nautiques et restaurateurs des bords de Seine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Port-Marly (78). Nous accompagnons TPE et PME : artisans et commerçants du centre-ville, PME de services boucle de Seine, professions libérales, activités nautiques et restaurateurs des bords de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Port-Marly (78). Nous accompagnons TPE et PME : artisans et commerçants du centre-ville, PME de services boucle de Seine, professions libérales, activités nautiques et restaurateurs des bords de Seine. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "Le Port-Marly est une commune résidentielle des Yvelines en bord de Seine, face à la forêt de Saint-Germain-en-Laye. Cadre prisé entre Marly-le-Roi et Louveciennes. Tissu économique : TPE artisans et commerçants, PME de services, professions libérales, activités liées au fleuve, restauration. Communes voisines : Marly-le-Roi, Louveciennes, Saint-Germain-en-Laye, Bougival.",
@@ -48,8 +48,8 @@ export const LE_PORT_MARLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Port-Marly ?",
-      a: "Oui, Axion-IA intervient au Port-Marly et dans toute la boucle de Seine ouest (Marly-le-Roi à 3 min, Bougival à 3 min, Saint-Germain-en-Laye à 5 min, La Défense à 20 min). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il au Port-Marly ?",
+      a: "Oui, Axion-IA.com intervient au Port-Marly et dans toute la boucle de Seine ouest (Marly-le-Roi, Bougival, Saint-Germain-en-Laye, La Défense), sur site ou en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Port-Marly ?",
@@ -65,7 +65,7 @@ export const LE_PORT_MARLY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA au Port-Marly ?",
-      a: "Nos consultants rejoignent Le Port-Marly via le Transilien L (gare Marly-le-Roi, 30 min Paris Saint-Lazare) ou par l'A13.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LES_ACHARDS_COPY: VilleCopy = {
   pitchFr:
-    "Les Achards (85), commune nouvelle du bocage vendéen au sud-ouest de La Roche-sur-Yon, structure un bassin économique rural-périurbain où prospèrent TPE artisans, PME industrielles et agroalimentaires, commerces, professions libérales et prestataires du littoral vendéen intérieur. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Les Achards (85), commune nouvelle du bocage vendéen au sud-ouest de La Roche-sur-Yon, structure un bassin économique rural-périurbain où prospèrent TPE artisans, PME industrielles et agroalimentaires, commerces, professions libérales et prestataires du littoral vendéen intérieur. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Les Achards (85), commune nouvelle du bocage vendéen au sud-ouest de La Roche-sur-Yon, structure un bassin économique rural-périurbain où prospèrent TPE artisans, PME industrielles et agroalimentaires, commerces, professions libérales et prestataires du littoral vendéen intérieur. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Les Achards (85), commune nouvelle du bocage vendéen au sud-ouest de La Roche-sur-Yon, structure un bassin économique rural-périurbain où prospèrent TPE artisans, PME industrielles et agroalimentaires, commerces, professions libérales et prestataires du littoral vendéen intérieur. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Achards (85). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles (mécanique, agroalimentaire), commerces, professions libérales et prestataires du bocage vendéen entre La Roche-sur-Yon et le littoral.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Achards (85). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles (mécanique, agroalimentaire), commerces, professions libérales et prestataires du bocage vendéen entre La Roche-sur-Yon et le littoral.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Achards (85). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles (mécanique, agroalimentaire), commerces, professions libérales et prestataires du bocage vendéen entre La Roche-sur-Yon et le littoral.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Achards (85). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles (mécanique, agroalimentaire), commerces, professions libérales et prestataires du bocage vendéen entre La Roche-sur-Yon et le littoral.",
   seoHook: "bassin économique rural-périurbain",
   ecosystemFr:
     "Les Achards est une commune nouvelle créée en 2017 (fusion de La Mothe-Achard et La Chapelle-Achard) dans le bocage vendéen, à mi-chemin entre La Roche-sur-Yon et le littoral des Sables-d'Olonne. Bassin économique structuré autour de l'industrie mécanique, de l'agroalimentaire, de l'artisanat BTP, du commerce de proximité et du tissu PME familial vendéen.",
@@ -48,8 +48,8 @@ export const LES_ACHARDS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il aux Achards et dans le bocage vendéen ?",
-      a: "Oui, Axion-IA intervient aux Achards et dans tout le bocage vendéen central (La Roche-sur-Yon, Aizenay, Coëx, Beaulieu-sous-la-Roche, Le Girouard). Nos consultants se déplacent entre La Roche-sur-Yon et le littoral vendéen.",
+      q: "Axion-IA.com intervient-il aux Achards et dans le bocage vendéen ?",
+      a: "Oui, Axion-IA.com intervient aux Achards et dans tout le bocage vendéen central (La Roche-sur-Yon, Aizenay, Coëx, Beaulieu-sous-la-Roche, Le Girouard). Nos consultants se déplacent entre La Roche-sur-Yon et le littoral vendéen.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et agroalimentaires vendéennes ?",
@@ -64,8 +64,8 @@ export const LES_ACHARDS_COPY: VilleCopy = {
       a: "Oui, nos interventions forment vos équipes aux outils IA pratiques : devis automatisé, RDV intelligents, agents conversationnels clients, génération de documents, marketing local, gestion stocks. Sur site aux Achards ou en visio.",
     },
     {
-      q: "Comment se passe une mission IA aux Achards depuis La Roche ou Nantes ?",
-      a: "Nos consultants interviennent directement dans vos locaux aux Achards. La Roche-sur-Yon à 22 km, Les Sables-d'Olonne à 20 km, Nantes à 80 km. Accès A87 à 25 km.",
+      q: "Comment se déroule une mission Axion-IA.com aux Achards ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

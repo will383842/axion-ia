@@ -1,0 +1,63 @@
+name: Liens cassés (hebdomadaire, non bloquant)
+
+# G13 (plan SEO, V3) : explore le site EN LIGNE avec lychee et dépose le rapport en artefact.
+# NON BLOQUANT par construction : `fail: false`, `continue-on-error`, aucun contexte exigé,
+# aucun `needs:` ailleurs. Aucun secret : seul le site public est lu, jeton GitHub par défaut
+# (lecture seule) pour la limite de débit.
+# Passer en bloquant se décide après lecture de quelques rapports (décision de Will).
+
+on:
+  schedule:
+    - cron: "23 5 * * 1" # lundi, 05 h 23 UTC (jamais sur la minute 0)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: liens-casses
+  cancel-in-progress: true
+
+jobs:
+  lychee:
+    name: Liens cassés · site en ligne
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - name: Explorer le site public
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # Page d'accueil, plan de site et pages-pivots : lychee suit les liens de ces pages.
+          args: >-
+            --no-progress
+            --max-redirects 5
+            --max-retries 2
+            --timeout 20
+            --max-concurrency 8
+            --accept 200,204,301,302,308,429
+            --exclude-path node_modules
+            --exclude '^https://axion-ia\.com/(fr|en)/admin'
+            --exclude '^mailto:'
+            --exclude '^tel:'
+            --format markdown
+            --output lychee-rapport.md
+            'https://axion-ia.com/fr'
+            'https://axion-ia.com/fr/connaissances'
+            'https://axion-ia.com/fr/galerie'
+            'https://axion-ia.com/fr/blog'
+            'https://axion-ia.com/fr/glossaire'
+          fail: false
+          jobSummary: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Déposer le rapport
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-liens-casses
+          path: lychee-rapport.md
+          if-no-files-found: ignore
+          retention-days: 30

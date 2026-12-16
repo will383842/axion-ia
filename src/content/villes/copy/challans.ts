@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHALLANS_COPY: VilleCopy = {
   pitchFr:
-    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "volaille & agroalimentaire vendéen",
   ecosystemFr:
     "Challans, au cœur du Marais nord-vendéen, doit sa renommée à la filière avicole et au canard de Challans, soutenue par un agroalimentaire dynamique et un marché traditionnel emblématique. Porte d'entrée du littoral (Saint-Jean-de-Monts, Noirmoutier), la ville accueille un commerce de détail vivant, de l'artisanat, du BTP, de la logistique et un tourisme saisonnier fort. Ce tissu de TPE et PME, à la fois rural, agroalimentaire et tourné vers la côte, constitue un terrain concret pour une IA appliquée à la production, à la vente et à la gestion saisonnière.",
@@ -53,7 +53,7 @@ export const CHALLANS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Challans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce terroir multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Marais nord-vendéen, où la filière avicole et le canard de Challans Label Rouge côtoient un agroalimentaire dynamique, un commerce de centre-ville rythmé par le marché traditionnel et le festival Autrefois Challans, et un tourisme littoral saisonnier vers Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie et Noirmoutier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Challans, itérations à distance, à 40 minutes de Nantes par la D937.",
+        hero: "Axion-IA.com conçoit et augmente à Challans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce terroir multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Marais nord-vendéen, où la filière avicole et le canard de Challans Label Rouge côtoient un agroalimentaire dynamique, un commerce de centre-ville rythmé par le marché traditionnel et le festival Autrefois Challans, et un tourisme littoral saisonnier vers Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie et Noirmoutier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Challans, itérations à distance, à 40 minutes de Nantes par la D937.",
         whyHere: [
           "Filière canard de Challans et agroalimentaire avicole, portés par l'appellation Label Rouge et des transformateurs reconnus du nord-vendéen : éleveurs, abatteurs et conserveurs ont besoin de traçabilité fine et de vente directe. On construit des e-boutiques terroir et des portails B2B avec recommandation, étiquetage et suivi de lots automatisés, branchés sur vos outils existants, sans refonte du SI.",
           "Commerce de centre-ville rythmé par le marché traditionnel hebdomadaire et l'affluence du festival Autrefois Challans : pour les boutiques, primeurs, conserveurs et artisans, on greffe une vitrine e-commerce click-and-collect multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop) et un chatbot RAG qui répond stocks, horaires de marché et disponibilités produits, le tout pensé mobile-first.",
@@ -110,7 +110,7 @@ export const CHALLANS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs agroalimentaires et industriels de la région : refonte de plateformes, design system unifié, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs agroalimentaires et industriels de la région : refonte de plateformes, design system unifié, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const CHALLANS_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique sur le littoral ou en période de fêtes pour la volaille de Challans. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé, transférable à tout prestataire des Pays de la Loire ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Challans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce terroir multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Marais nord-vendéen, où la filière avicole et le canard de Challans Label Rouge côtoient un agroalimentaire dynamique, un commerce de centre-ville rythmé par le marché traditionnel et le festival Autrefois Challans, et un tourisme littoral saisonnier vers Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie et Noirmoutier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Challans, itérations à distance, à 40 minutes de Nantes par la D937.",
+        hero: "Axion-IA.com conçoit et augmente à Challans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce terroir multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Marais nord-vendéen, où la filière avicole et le canard de Challans Label Rouge côtoient un agroalimentaire dynamique, un commerce de centre-ville rythmé par le marché traditionnel et le festival Autrefois Challans, et un tourisme littoral saisonnier vers Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie et Noirmoutier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Challans, itérations à distance, à 40 minutes de Nantes par la D937.",
         whyHere: [
           "Filière canard de Challans et agroalimentaire avicole, portés par l'appellation Label Rouge et des transformateurs reconnus du nord-vendéen : éleveurs, abatteurs et conserveurs ont besoin de traçabilité fine et de vente directe. On construit des e-boutiques terroir et des portails B2B avec recommandation, étiquetage et suivi de lots automatisés, branchés sur vos outils existants, sans refonte du SI.",
           "Commerce de centre-ville rythmé par le marché traditionnel hebdomadaire et l'affluence du festival Autrefois Challans : pour les boutiques, primeurs, conserveurs et artisans, on greffe une vitrine e-commerce click-and-collect multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop) et un chatbot RAG qui répond stocks, horaires de marché et disponibilités produits, le tout pensé mobile-first.",
@@ -196,7 +196,7 @@ export const CHALLANS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs agroalimentaires et industriels de la région : refonte de plateformes, design system unifié, équipe dédiée Axion-IA en mode produit avec roadmap partagée.",
+              "Programmes pluriannuels pour les grands employeurs agroalimentaires et industriels de la région : refonte de plateformes, design system unifié, équipe dédiée Axion-IA.com en mode produit avec roadmap partagée.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const CHALLANS_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Challans ?",
-      a: "Oui, Axion-IA intervient à Challans et dans le nord-ouest vendéen (Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie, Machecoul, Noirmoutier). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
+      q: "Axion-IA.com intervient-il à Challans ?",
+      a: "Oui, Axion-IA.com intervient à Challans et dans le nord-ouest vendéen (Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie, Machecoul, Noirmoutier). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Challans ?",
@@ -245,12 +245,12 @@ export const CHALLANS_COPY: VilleCopy = {
       a: "Pour les commerces et l'hôtellerie : agents conversationnels, gestion des réservations, automatisation des devis et présence en ligne enrichie par l'IA, calibrés selon votre taille et votre budget.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
       a: "Non. Nous priorisons les TPE puis les PME de Challans ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {
       q: "Comment se déroule une mission à Challans ?",
-      a: "Nous démarrons par un audit, puis intervenons sur site ou en visio, à 40 min de Nantes. Livrables documentés, équipes formées, aucune dépendance technique imposée.",
+      a: "Nous démarrons par un audit, puis intervenons sur site ou en visio. Livrables documentés, équipes formées, aucune dépendance technique imposée.",
     },
   ],
 };

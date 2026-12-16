@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RONCQ_COPY: VilleCopy = {
   pitchFr:
-    "Roncq (59), commune de l'agglomération Lille-Tourcoing à la frontière belge, est connue pour ses importantes zones commerciales et son tissu économique dynamique. TPE, PME et enseignes commerciales côtoient prestataires logistiques, artisans, professions libérales et PME B2B transfrontalières franco-belges sur l'axe Lille-Bruges. Axion-IA opère sur l'ensemble des activités professionnelles locales de la métropole lilloise nord.",
+    "Roncq (59), commune de l'agglomération Lille-Tourcoing à la frontière belge, est connue pour ses importantes zones commerciales et son tissu économique dynamique. TPE, PME et enseignes commerciales côtoient prestataires logistiques, artisans, professions libérales et PME B2B transfrontalières franco-belges sur l'axe Lille-Bruges. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la métropole lilloise nord.",
   pitchEn:
-    "Roncq (59), commune de l'agglomération Lille-Tourcoing à la frontière belge, est connue pour ses importantes zones commerciales et son tissu économique dynamique. TPE, PME et enseignes commerciales côtoient prestataires logistiques, artisans, professions libérales et PME B2B transfrontalières franco-belges sur l'axe Lille-Bruges. Axion-IA opère sur l'ensemble des activités professionnelles locales de la métropole lilloise nord.",
+    "Roncq (59), commune de l'agglomération Lille-Tourcoing à la frontière belge, est connue pour ses importantes zones commerciales et son tissu économique dynamique. TPE, PME et enseignes commerciales côtoient prestataires logistiques, artisans, professions libérales et PME B2B transfrontalières franco-belges sur l'axe Lille-Bruges. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de la métropole lilloise nord.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roncq (59). Nous accompagnons TPE et PME : enseignes et commerces de zones commerciales, prestataires logistiques, artisans, professions libérales et PME B2B transfrontalières franco-belges de l'axe Lille-Tourcoing.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roncq (59). Nous accompagnons TPE et PME : enseignes et commerces de zones commerciales, prestataires logistiques, artisans, professions libérales et PME B2B transfrontalières franco-belges de l'axe Lille-Tourcoing.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roncq (59). Nous accompagnons TPE et PME : enseignes et commerces de zones commerciales, prestataires logistiques, artisans, professions libérales et PME B2B transfrontalières franco-belges de l'axe Lille-Tourcoing.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roncq (59). Nous accompagnons TPE et PME : enseignes et commerces de zones commerciales, prestataires logistiques, artisans, professions libérales et PME B2B transfrontalières franco-belges de l'axe Lille-Tourcoing.",
   seoHook: "commerce grande & logistique entreposage",
   ecosystemFr:
     "Roncq est une commune de la métropole lilloise nord, entre Tourcoing et la frontière belge (Mouscron), sur l'axe stratégique Lille-Bruges. L'économie locale est dominée par d'importantes zones commerciales (Grand Roncq, Roncq Retail Park) attirant des enseignes et commerçants de toute la métropole, complétées par des prestataires logistiques (entrepôts et plateformes), des artisans, professions libérales et des PME B2B transfrontalières franco-belges profitant de la proximité immédiate de la Belgique (Mouscron, Menin).",
@@ -48,12 +48,12 @@ export const RONCQ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Roncq et dans la métropole lilloise nord ?",
-      a: "Oui, Axion-IA intervient à Roncq et dans toute la métropole lilloise nord (Tourcoing, Halluin, Neuville-en-Ferrain, Linselles, Bousbecque) ainsi que côté belge (Mouscron, Menin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Roncq et dans la métropole lilloise nord ?",
+      a: "Oui, Axion-IA.com intervient à Roncq et dans toute la métropole lilloise nord (Tourcoing, Halluin, Neuville-en-Ferrain, Linselles, Bousbecque) ainsi que côté belge (Mouscron, Menin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Roncq  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Roncq et de la métropole lilloise nord, il identifie les cas d'usage IA à fort ROI pour votre activité (commerce, logistique, B2B transfrontalier, artisanat). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Roncq et de la métropole lilloise nord, il identifie les cas d'usage IA à fort ROI pour votre activité (commerce, logistique, B2B transfrontalier, artisanat). Tarifs publics, sans engagement.",
     },
     {
       q: "Accompagnez-vous les enseignes des zones commerciales de Roncq ?",
@@ -61,7 +61,7 @@ export const RONCQ_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roncq ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux commerciaux, entrepôt ou bureau. Pour missions multi-jours, hébergement à Lille ou Tourcoing.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux commerciaux, entrepôt ou bureau.",
     },
     {
       q: "Proposez-vous des solutions IA pour les prestataires logistiques de Roncq ?",

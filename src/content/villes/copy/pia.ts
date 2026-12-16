@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PIA_COPY: VilleCopy = {
   pitchFr:
-    "Pia (66), commune résidentielle de la Salanque en périphérie nord de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones d'activités, commerces, agriculture maraîchère Salanque. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération perpignanaise.",
+    "Pia (66), commune résidentielle de la Salanque en périphérie nord de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones d'activités, commerces, agriculture maraîchère Salanque. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération perpignanaise.",
   pitchEn:
-    "Pia (66), commune résidentielle de la Salanque en périphérie nord de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones d'activités, commerces, agriculture maraîchère Salanque. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération perpignanaise.",
+    "Pia (66), commune résidentielle de la Salanque en périphérie nord de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones d'activités, commerces, agriculture maraîchère Salanque. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération perpignanaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pia (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones d'activités, commerçants, agriculteurs maraîchers Salanque, indépendants et professions libérales de l'agglo Perpignan nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pia (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones d'activités, commerçants, agriculteurs maraîchers Salanque, indépendants et professions libérales de l'agglo Perpignan nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pia (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones d'activités, commerçants, agriculteurs maraîchers Salanque, indépendants et professions libérales de l'agglo Perpignan nord.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pia (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones d'activités, commerçants, agriculteurs maraîchers Salanque, indépendants et professions libérales de l'agglo Perpignan nord.",
   seoHook: "agriculture maraîchère & zones d'activités",
   ecosystemFr:
     "Pia est une commune résidentielle en forte croissance au nord de Perpignan, dans la plaine de la Salanque. Intégrée à Perpignan Méditerranée Métropole. Zones d'activités, TPE artisanat, agriculture maraîchère (fruits, légumes), commerces de proximité, services.",
@@ -48,8 +48,8 @@ export const PIA_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pia et dans la Salanque ?",
-      a: "Oui, Axion-IA intervient à Pia et toute la Salanque perpignanaise (Saint-Laurent-de-la-Salanque, Claira, Bompas, Saint-Estève). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Pia et dans la Salanque ?",
+      a: "Oui, Axion-IA.com intervient à Pia et toute la Salanque perpignanaise (Saint-Laurent-de-la-Salanque, Claira, Bompas, Saint-Estève). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs maraîchers de la Salanque ?",

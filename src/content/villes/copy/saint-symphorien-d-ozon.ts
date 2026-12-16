@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_SYMPHORIEN_D_OZON_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Symphorien-d'Ozon (69), commune en banlieue sud-est de Lyon dans le Rhône, est positionnée sur l'axe Lyon-Vienne. Tissu péri-urbain : PME tertiaires et logistiques, TPE artisans BTP, commerces, agriculture résiduelle. Axion-IA opère pour entreprises et indépendants du secteur du SE lyonnais.",
+    "Saint-Symphorien-d'Ozon (69), commune en banlieue sud-est de Lyon dans le Rhône, est positionnée sur l'axe Lyon-Vienne. Tissu péri-urbain : PME tertiaires et logistiques, TPE artisans BTP, commerces, agriculture résiduelle. Axion-IA.com opère pour entreprises et indépendants du secteur du SE lyonnais.",
   pitchEn:
-    "Saint-Symphorien-d'Ozon (69), commune en banlieue sud-est de Lyon dans le Rhône, est positionnée sur l'axe Lyon-Vienne. Tissu péri-urbain : PME tertiaires et logistiques, TPE artisans BTP, commerces, agriculture résiduelle. Axion-IA opère pour entreprises et indépendants du secteur du SE lyonnais.",
+    "Saint-Symphorien-d'Ozon (69), commune en banlieue sud-est de Lyon dans le Rhône, est positionnée sur l'axe Lyon-Vienne. Tissu péri-urbain : PME tertiaires et logistiques, TPE artisans BTP, commerces, agriculture résiduelle. Axion-IA.com opère pour entreprises et indépendants du secteur du SE lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Symphorien-d'Ozon (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques SE lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Symphorien-d'Ozon (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques SE lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Symphorien-d'Ozon (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques SE lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Symphorien-d'Ozon (69). Nous accompagnons tous types d'activités : PME tertiaires et logistiques SE lyonnais, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises.",
   seoHook: "proche lyon",
   ecosystemFr:
     "Saint-Symphorien-d'Ozon est positionnée en banlieue SE de Lyon, sur l'axe Lyon-Vienne. Tissu péri-urbain : PME tertiaires et logistiques, TPE artisanat BTP, commerces, professions libérales, agriculture résiduelle.",
@@ -48,8 +48,8 @@ export const SAINT_SYMPHORIEN_D_OZON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Symphorien-d'Ozon et SE lyonnais ?",
-      a: "Oui, Axion-IA intervient à Saint-Symphorien-d'Ozon et tout le SE lyonnais (Corbas à 10 min, Mions, Chaponnay, Vienne à 20 min). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Symphorien-d'Ozon et SE lyonnais ?",
+      a: "Oui. Nous intervenons à Saint-Symphorien-d'Ozon et dans tout le sud-est lyonnais : Corbas, Mions, Chaponnay et Vienne, comme partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques ?",
@@ -65,7 +65,7 @@ export const SAINT_SYMPHORIEN_D_OZON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Symphorien-d'Ozon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Symphorien-d'Ozon, comme partout en France, ou à distance.",
     },
   ],
 };

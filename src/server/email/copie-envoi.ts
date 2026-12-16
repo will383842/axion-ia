@@ -32,6 +32,7 @@
 import { prisma } from "@/lib/prisma";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
 import { masquerCode } from "@/server/email/code-en-file";
+import { GABARITS_COPIE_SANS_COORDONNEES } from "@/lib/email/gabarits-copie-sans-coordonnees";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { EmailLogStatus } from "../../../prisma/generated/client";
@@ -40,6 +41,9 @@ import { lireEtatDossierSession } from "@/server/qualiopi/dossier-session/interr
 function estStub(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
 }
+
+export const CONTENU_NON_CONSERVE_COORDONNEES =
+  "[Contenu non conservé : coordonnées d'une demande transmises au collaborateur]";
 
 export interface CopieEnvoi {
   /** Identifiant du job BullMQ — c'est par lui que la ligne du journal se retrouve. */
@@ -74,10 +78,20 @@ export async function enregistrerCopieEnvoi(copie: CopieEnvoi): Promise<boolean>
     });
     if (!ligne) return false;
     const aCode = copie.template !== undefined && GABARITS_A_CODE_UNIQUE.has(copie.template);
+    const sansCoordonnees =
+      copie.template !== undefined && GABARITS_COPIE_SANS_COORDONNEES.has(copie.template);
     const masque = masquerSecretsEmail({
       subject: aCode ? masquerCode(copie.subject, copie.codeAMasquer ?? null) : copie.subject,
-      html: aCode ? masquerCode(copie.html, copie.codeAMasquer ?? null) : copie.html,
-      text: aCode ? masquerCode(copie.text, copie.codeAMasquer ?? null) : copie.text,
+      html: sansCoordonnees
+        ? CONTENU_NON_CONSERVE_COORDONNEES
+        : aCode
+          ? masquerCode(copie.html, copie.codeAMasquer ?? null)
+          : copie.html,
+      text: sansCoordonnees
+        ? CONTENU_NON_CONSERVE_COORDONNEES
+        : aCode
+          ? masquerCode(copie.text, copie.codeAMasquer ?? null)
+          : copie.text,
     });
     const donnees = {
       subject: masque.subject.slice(0, 998),

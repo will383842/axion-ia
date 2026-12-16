@@ -53,14 +53,14 @@ describe("🔑 /appel montre le choix, puis le bon calendrier", () => {
     expect(page).toContain("<ChoixDuRendezVous");
   });
 
-  it("🔑 UN SEUL rendez-vous gratuit (règle r10 du Brain) : la carte « Diagnostic IA gratuit », 45 minutes", () => {
+  it("🔑 UN SEUL rendez-vous gratuit (règle r10 du Brain) : la carte « Diagnostic IA », 45 minutes", () => {
     const diag = page.indexOf('data-cta="appel_choix_diagnostic"');
     expect(diag).toBeGreaterThan(-1);
     // Plus de carte « Échange projet » : une seule carte, un seul bouton.
     expect(page).not.toContain('data-cta="appel_choix_projet"');
     expect(page).not.toContain("Échange projet");
     expect(page.match(/data-cta="appel_choix_/g)).toHaveLength(1);
-    expect(page).toContain("Diagnostic IA gratuit");
+    expect(page).toContain("Diagnostic IA");
     // La durée de la carte est la promesse du site, écrite en dur : la durée lue chez
     // Calendly ne sert qu'à l'écran du calendrier.
     expect(page).toContain("Gratuit · 45 minutes · Sans engagement");
@@ -117,7 +117,7 @@ describe("🔴 aucune page du parcours ne relit l'URL Calendly en direct", () =>
   it("le formulaire maison réserve le type choisi et envoie l'arrivée en bloc", () => {
     const actions = sansCommentaires(lire("src/app/[locale]/appel/reserver/actions.ts"));
     expect(actions).toContain("resoudreChoix(choix)");
-    expect(actions).toContain("...provenanceEnBloc(suivi, utm)");
+    expect(actions).toContain("...provenanceDeLaReservation(suivi, utm, provenanceOk)");
     const pageReserver = sansCommentaires(lire("src/app/[locale]/appel/reserver/page.tsx"));
     // Le type choisi décide aussi du masquage (la visio du Tour demande la ville).
     expect(pageReserver).toMatch(/resoudreEventTypePourReservation\(resolu\.url, \{/);

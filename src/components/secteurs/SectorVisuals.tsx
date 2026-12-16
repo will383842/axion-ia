@@ -47,7 +47,7 @@ export const SECTOR_ICON: Record<ClientSectorSlug, LucideIcon> = {
   collectivites_public: Landmark,
 };
 
-/** Icône par service Axion-IA (= `ServiceDef.slug`). */
+/** Icône par service Axion-IA.com (= `ServiceDef.slug`). */
 export const SERVICE_ICON: Record<string, LucideIcon> = {
   audit: Target,
   implementation: Sparkles,

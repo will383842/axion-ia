@@ -54,9 +54,9 @@ export const GALLERY_LABEL = { fr: "Galerie", en: "Gallery" } as const;
 export const DEFAULT_LICENSE_TYPE = "cc-by-4.0";
 export const DEFAULT_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 /** Entité juridique française. */
-export const DEFAULT_COPYRIGHT_HOLDER = "Axion-IA";
+export const DEFAULT_COPYRIGHT_HOLDER = "Axion-IA.com";
 /** Credit text (CC BY 4.0 attribution short form). */
-export const DEFAULT_CREDIT_TEXT = "Axion-IA";
+export const DEFAULT_CREDIT_TEXT = "Axion-IA.com";
 
 /**
  * Normalise un copyright holder pour l'affichage/JSON-LD (2026-06-14).
@@ -69,6 +69,8 @@ export const DEFAULT_CREDIT_TEXT = "Axion-IA";
 export function resolveCopyrightHolder(raw?: string | null): string {
   if (!raw) return DEFAULT_COPYRIGHT_HOLDER;
   const cleaned = raw.replace(/\s*OÜ/gi, "").trim();
+  // Lot 1b : l'ancien défaut « Axion-IA » (lignes en base, `@default` du schéma) vaut le nouveau.
+  if (cleaned === "Axion-IA") return DEFAULT_COPYRIGHT_HOLDER;
   return cleaned || DEFAULT_COPYRIGHT_HOLDER;
 }
 
@@ -111,6 +113,18 @@ export const WEBP_QUALITY = 80;
 export const WEBP_EFFORT = 4;
 export const AVIF_QUALITY = 55;
 export const AVIF_EFFORT = 6;
+
+/**
+ * Profil « épingle » de l'import (réception des infographies du Studio). Le reste de la banque ne
+ * passe jamais par ici : sans `ImportInput.profil`, rien de ceci ne s'applique.
+ * Un aplat ou du bruit à AVIF effort 6 coûtait des dizaines de secondes ; l'effort 2 suffit pour
+ * une infographie servie en WebP d'abord.
+ */
+export const AVIF_EFFORT_EPINGLE = 2;
+/** Pixels d'entrée maximum d'une épingle : 3000 × 4500. */
+export const PIXELS_MAX_EPINGLE = 3000 * 4500;
+/** Délai de CHAQUE traitement Sharp du chemin épingle (secondes). */
+export const DELAI_SHARP_EPINGLE_S = 60;
 
 /** File size budget LCP (lg WebP). */
 export const LCP_IMAGE_BYTES_MAX = 200_000;
@@ -208,7 +222,7 @@ export const CLAUDE_MAX_TOKENS_ENRICH = 3000;
 
 // ─── Sources autorisées ──────────────────────────────────────────────────────
 
-export const SOURCE_TYPES = ["local", "upload", "ai_generated"] as const;
+export const SOURCE_TYPES = ["local", "upload", "ai_generated", "epingle"] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
 // ─── Aspect / orientation ────────────────────────────────────────────────────

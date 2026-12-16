@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VAL_DE_MODER_COPY: VilleCopy = {
   pitchFr:
-    "Val-de-Moder (67), commune nouvelle née de la fusion autour de Pfaffenhoffen dans la vallée de la Moder en Alsace du Nord, Bas-Rhin. Tissu TPE artisans, PME industrielles et de services, commerces de bourg, professions libérales et indépendants. Axion-IA opère pour entreprises et indépendants du secteur de la vallée de la Moder.",
+    "Val-de-Moder (67), commune nouvelle née de la fusion autour de Pfaffenhoffen dans la vallée de la Moder en Alsace du Nord, Bas-Rhin. Tissu TPE artisans, PME industrielles et de services, commerces de bourg, professions libérales et indépendants. Axion-IA.com opère pour entreprises et indépendants du secteur de la vallée de la Moder.",
   pitchEn:
-    "Val-de-Moder (67), commune nouvelle née de la fusion autour de Pfaffenhoffen dans la vallée de la Moder en Alsace du Nord, Bas-Rhin. Tissu TPE artisans, PME industrielles et de services, commerces de bourg, professions libérales et indépendants. Axion-IA opère pour entreprises et indépendants du secteur de la vallée de la Moder.",
+    "Val-de-Moder (67), commune nouvelle née de la fusion autour de Pfaffenhoffen dans la vallée de la Moder en Alsace du Nord, Bas-Rhin. Tissu TPE artisans, PME industrielles et de services, commerces de bourg, professions libérales et indépendants. Axion-IA.com opère pour entreprises et indépendants du secteur de la vallée de la Moder.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val-de-Moder (67). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants de la vallée de la Moder en Alsace du Nord, autour de Pfaffenhoffen. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val-de-Moder (67). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants de la vallée de la Moder en Alsace du Nord, autour de Pfaffenhoffen. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val-de-Moder (67). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants de la vallée de la Moder en Alsace du Nord, autour de Pfaffenhoffen. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Val-de-Moder (67). Nous accompagnons TPE artisans, PME industrielles et de services, commerçants, professions libérales et indépendants de la vallée de la Moder en Alsace du Nord, autour de Pfaffenhoffen. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "industrie sous-traitance & artisanat",
   ecosystemFr:
     "Val-de-Moder est une commune nouvelle d'Alsace du Nord créée par fusion autour de Pfaffenhoffen, située dans la vallée de la Moder. Tissu TPE artisans BTP, PME industrielles (mécanique, agroalimentaire, transformation bois), PME de services aux entreprises, commerces de bourg, professions libérales (santé, juridique) et indépendants. Pôle économique de la vallée intermédiaire entre Haguenau et Saverne.",
@@ -48,8 +48,8 @@ export const VAL_DE_MODER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Val-de-Moder et dans la vallée de la Moder ?",
-      a: "Oui, Axion-IA intervient à Val-de-Moder (Pfaffenhoffen) et dans toute la vallée de la Moder (Bouxwiller, Ingwiller, Niederbronn-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Val-de-Moder et dans la vallée de la Moder ?",
+      a: "Oui, Axion-IA.com intervient à Val-de-Moder (Pfaffenhoffen) et dans toute la vallée de la Moder (Bouxwiller, Ingwiller, Niederbronn-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Val-de-Moder  ?",
@@ -64,7 +64,7 @@ export const VAL_DE_MODER_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans, commerçants et professions libérales de la vallée de la Moder.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Val-de-Moder ?",
+      q: "Comment se passe une mission Axion-IA.com à Val-de-Moder ?",
       a: "Nous intervenons partout en France, sur place ou à distance. Val-de-Moder est au centre de la vallée de la Moder, déplacements quotidiens optimisés. Sessions sur site ou en visio selon vos préférences.",
     },
   ],

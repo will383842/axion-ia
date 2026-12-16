@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { urlPorteUnSecret } from "./routes-privees";
+import { urlPorteUnSecret, urlSansMesureDePerformance } from "./routes-privees";
 
 describe("urlPorteUnSecret", () => {
   it.each([
@@ -48,5 +48,43 @@ describe("urlPorteUnSecret", () => {
     expect(urlPorteUnSecret(null)).toBe(false);
     expect(urlPorteUnSecret(undefined)).toBe(false);
     expect(urlPorteUnSecret("")).toBe(false);
+  });
+});
+
+describe("urlSansMesureDePerformance (Score IA TPE-PME)", () => {
+  it("coupe la mesure sur /diagnostic, avec ou sans locale", () => {
+    expect(urlSansMesureDePerformance("/fr/diagnostic")).toBe(true);
+    expect(urlSansMesureDePerformance("/diagnostic")).toBe(true);
+    expect(urlSansMesureDePerformance("/fr/diagnostic/")).toBe(true);
+  });
+
+  it("ne coupe PAS la mesure des pages voisines (garde étroite)", () => {
+    expect(urlSansMesureDePerformance("/fr/diagnostic-gratuit")).toBe(false);
+    expect(urlSansMesureDePerformance("/fr/roi")).toBe(false);
+    expect(urlSansMesureDePerformance("/fr/appel")).toBe(false);
+    expect(urlSansMesureDePerformance("/")).toBe(false);
+  });
+
+  it("ne casse pas sur une valeur absente", () => {
+    expect(urlSansMesureDePerformance(null)).toBe(false);
+    expect(urlSansMesureDePerformance(undefined)).toBe(false);
+    expect(urlSansMesureDePerformance("")).toBe(false);
+  });
+});
+
+describe("urlPorteUnSecret : liens à jeton de l'équipe (A2)", () => {
+  const J = "Abcdefghijklmnopqrstuvwxyz0123456789_-ABCDE"; // 43 caractères base64url
+
+  it("est vrai pour le questionnaire et le retrait, avec ou sans locale", () => {
+    expect(J).toHaveLength(43);
+    expect(urlPorteUnSecret(`/fr/equipe/questionnaire/${J}`)).toBe(true);
+    expect(urlPorteUnSecret(`/equipe/retrait/${J}`)).toBe(true);
+    expect(urlPorteUnSecret(`/fr/equipe/retrait/${J}?x=1`)).toBe(true);
+  });
+
+  it("reste faux pour les pages publiques de l'équipe", () => {
+    expect(urlPorteUnSecret("/fr/equipe")).toBe(false);
+    expect(urlPorteUnSecret("/fr/equipe/camille-lyon")).toBe(false);
+    expect(urlPorteUnSecret("/fr/equipe/questionnaires-utiles")).toBe(false);
   });
 });

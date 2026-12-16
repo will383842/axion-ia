@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_FARE_LES_OLIVIERS_COPY: VilleCopy = {
   pitchFr:
-    "La Fare-les-Oliviers (13), commune provençale au nord de l'étang de Berre, mêle vocation résidentielle, oléiculture historique et services aux entreprises du bassin Aix-Marseille. Tissu de TPE artisans, professions libérales, commerçants, PME tertiaires, oléiculteurs et viticulteurs. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "La Fare-les-Oliviers (13), commune provençale au nord de l'étang de Berre, mêle vocation résidentielle, oléiculture historique et services aux entreprises du bassin Aix-Marseille. Tissu de TPE artisans, professions libérales, commerçants, PME tertiaires, oléiculteurs et viticulteurs. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "La Fare-les-Oliviers (13), commune provençale au nord de l'étang de Berre, mêle vocation résidentielle, oléiculture historique et services aux entreprises du bassin Aix-Marseille. Tissu de TPE artisans, professions libérales, commerçants, PME tertiaires, oléiculteurs et viticulteurs. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "La Fare-les-Oliviers (13), commune provençale au nord de l'étang de Berre, mêle vocation résidentielle, oléiculture historique et services aux entreprises du bassin Aix-Marseille. Tissu de TPE artisans, professions libérales, commerçants, PME tertiaires, oléiculteurs et viticulteurs. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Fare-les-Oliviers (13). Nous accompagnons TPE artisans, oléiculteurs, viticulteurs, professions libérales, commerçants et PME tertiaires du bassin de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Fare-les-Oliviers (13). Nous accompagnons TPE artisans, oléiculteurs, viticulteurs, professions libérales, commerçants et PME tertiaires du bassin de Berre. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Fare-les-Oliviers (13). Nous accompagnons TPE artisans, oléiculteurs, viticulteurs, professions libérales, commerçants et PME tertiaires du bassin de Berre. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Fare-les-Oliviers (13). Nous accompagnons TPE artisans, oléiculteurs, viticulteurs, professions libérales, commerçants et PME tertiaires du bassin de Berre. Audit sur place sur mesure.",
   seoHook: "oléiculture moulins & viticulture coteaux",
   ecosystemFr:
     "La Fare-les-Oliviers est une commune résidentielle au nord de l'étang de Berre, sur l'axe Aix-Salon (D113). Oléiculture historique (moulins, oliveraies), vignobles AOC Coteaux d'Aix, artisanat, commerces de proximité et résidents cadres travaillant à Aix, Marseille, Vitrolles, Marignane ou sur le technopôle de l'Arbois.",
@@ -48,8 +48,8 @@ export const LA_FARE_LES_OLIVIERS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Fare-les-Oliviers et autour de l'étang de Berre ?",
-      a: "Oui, Axion-IA intervient à La Fare-les-Oliviers et dans tout le pourtour nord de l'étang de Berre (Velaux, Coudoux, Ventabren, Pélissanne, Lançon-Provence, Berre-l'Étang). Accès A7-A8 immédiat.",
+      q: "Axion-IA.com intervient-il à La Fare-les-Oliviers et autour de l'étang de Berre ?",
+      a: "Oui, Axion-IA.com intervient à La Fare-les-Oliviers et dans tout le pourtour nord de l'étang de Berre (Velaux, Coudoux, Ventabren, Pélissanne, Lançon-Provence, Berre-l'Étang).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à La Fare-les-Oliviers  ?",
@@ -64,8 +64,8 @@ export const LA_FARE_LES_OLIVIERS_COPY: VilleCopy = {
       a: "Oui, nos interventions et coaching 1-to-1 sont disponibles en présentiel (vos locaux à La Fare-les-Oliviers) ou en visio. Format flexible adapté aux cadres et professions libérales.",
     },
     {
-      q: "Comment se déplace Axion-IA à La Fare-les-Oliviers ?",
-      a: "La Fare-les-Oliviers est à 15 min de Salon et 20 min d'Aix via D113/A7. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à La Fare-les-Oliviers ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à La Fare-les-Oliviers, comme partout en France, ou à distance.",
     },
   ],
 };

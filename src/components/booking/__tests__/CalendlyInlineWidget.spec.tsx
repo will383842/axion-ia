@@ -11,6 +11,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 
 const fetchAvailableSlotsMock = vi.fn();
+// C7d : la provenance ne part chez Calendly qu'avec l'accord du visiteur ; ces cas supposent l'accord donné.
+vi.mock("@/lib/arrivee-accord", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/arrivee-accord")>()),
+  provenanceAccepteeDuVisiteur: async () => true,
+}));
+
 vi.mock("@/server/calendly/availability", () => ({
   fetchAvailableSlots: (...args: unknown[]) => fetchAvailableSlotsMock(...args),
 }));

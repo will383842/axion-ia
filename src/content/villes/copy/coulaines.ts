@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COULAINES_COPY: VilleCopy = {
   pitchFr:
-    "Coulaines (72), commune de l'agglomération mancelle au nord du Mans en Sarthe, regroupe zones résidentielles et tissu économique de proximité où évoluent TPE artisans, PME de services, commerces, professions libérales et prestataires du bassin manceau nord. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Coulaines (72), commune de l'agglomération mancelle au nord du Mans en Sarthe, regroupe zones résidentielles et tissu économique de proximité où évoluent TPE artisans, PME de services, commerces, professions libérales et prestataires du bassin manceau nord. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Coulaines (72), commune de l'agglomération mancelle au nord du Mans en Sarthe, regroupe zones résidentielles et tissu économique de proximité où évoluent TPE artisans, PME de services, commerces, professions libérales et prestataires du bassin manceau nord. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Coulaines (72), commune de l'agglomération mancelle au nord du Mans en Sarthe, regroupe zones résidentielles et tissu économique de proximité où évoluent TPE artisans, PME de services, commerces, professions libérales et prestataires du bassin manceau nord. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulaines (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, professions libérales (santé, juridique), prestataires et entreprises du nord de l'agglomération mancelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulaines (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, professions libérales (santé, juridique), prestataires et entreprises du nord de l'agglomération mancelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulaines (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, professions libérales (santé, juridique), prestataires et entreprises du nord de l'agglomération mancelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coulaines (72). Nous accompagnons tous types d'activités : TPE artisans, PME de services, commerçants, professions libérales (santé, juridique), prestataires et entreprises du nord de l'agglomération mancelle.",
   seoHook: "artisanat proximité & commerce distribution",
   ecosystemFr:
     "Coulaines est l'une des principales communes de Le Mans Métropole, au nord du Mans. Tissu économique de proximité : artisanat, commerces, professions libérales, services à la personne, petites PME tertiaires. Proximité directe avec les zones d'activités mancelles et accès rapide au centre.",
@@ -48,8 +48,8 @@ export const COULAINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Coulaines et dans le nord du Mans ?",
-      a: "Oui, Axion-IA intervient à Coulaines et dans tout le nord de Le Mans Métropole (Saint-Pavace, Sargé-lès-le-Mans, Yvré-l'Évêque, Savigné-l'Évêque). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Coulaines et dans le nord du Mans ?",
+      a: "Oui, Axion-IA.com intervient à Coulaines et dans tout le nord de Le Mans Métropole (Saint-Pavace, Sargé-lès-le-Mans, Yvré-l'Évêque, Savigné-l'Évêque). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les artisans et professions libérales de Coulaines ?",
@@ -65,7 +65,7 @@ export const COULAINES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Coulaines ?",
-      a: "Nos consultants interviennent directement dans vos locaux à Coulaines. Gare TGV Le Mans à 4 km (55 min Paris). Accès A11 et A28.",
+      a: "Nos consultants interviennent directement dans vos locaux à Coulaines.",
     },
   ],
 };

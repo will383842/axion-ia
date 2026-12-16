@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAYENNE_COPY: VilleCopy = {
   pitchFr:
-    "Mayenne (53), sous-préfecture du nord de la Mayenne aux bords de la rivière éponyme, dotée d'un château carolingien classé, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville, professions libérales et prestataires de services. Axion-IA accompagne entreprises et indépendants.",
+    "Mayenne (53), sous-préfecture du nord de la Mayenne aux bords de la rivière éponyme, dotée d'un château carolingien classé, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville, professions libérales et prestataires de services. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Mayenne (53), sous-préfecture du nord de la Mayenne aux bords de la rivière éponyme, dotée d'un château carolingien classé, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville, professions libérales et prestataires de services. Axion-IA accompagne entreprises et indépendants.",
+    "Mayenne (53), sous-préfecture du nord de la Mayenne aux bords de la rivière éponyme, dotée d'un château carolingien classé, concentre un tissu de TPE artisans, PME agroalimentaires et industrielles, commerces de centre-ville, professions libérales et prestataires de services. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mayenne (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants, professions libérales, éleveurs, services aux entreprises et acteurs du tourisme patrimonial du nord-Mayenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mayenne (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants, professions libérales, éleveurs, services aux entreprises et acteurs du tourisme patrimonial du nord-Mayenne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mayenne (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants, professions libérales, éleveurs, services aux entreprises et acteurs du tourisme patrimonial du nord-Mayenne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mayenne (53). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et industrielles, commerçants, professions libérales, éleveurs, services aux entreprises et acteurs du tourisme patrimonial du nord-Mayenne.",
   seoHook: "agroalimentaire & industrie",
   ecosystemFr:
     "Mayenne est la sous-préfecture du nord du département, aux bords de la rivière Mayenne. Château carolingien (peintures murales les plus anciennes d'Europe), patrimoine remarquable. Économie : agroalimentaire (lait, viande), industrie (plasturgie, mécanique), artisanat, commerces, services, élevage bovin laitier.",
@@ -48,8 +48,8 @@ export const MAYENNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mayenne et dans le nord du département ?",
-      a: "Oui, Axion-IA intervient à Mayenne et dans tout le nord-Mayenne (Gorron, Ambrières-les-Vallées, Lassay-les-Châteaux, Villaines-la-Juhel). Nos consultants se déplacent depuis Laval (30 min N162).",
+      q: "Axion-IA.com intervient-il à Mayenne et dans le nord du département ?",
+      a: "Oui, Axion-IA.com intervient à Mayenne et dans tout le nord-Mayenne (Gorron, Ambrières-les-Vallées, Lassay-les-Châteaux, Villaines-la-Juhel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME agroalimentaires et laitières du nord-Mayenne ?",
@@ -64,8 +64,8 @@ export const MAYENNE_COPY: VilleCopy = {
       a: "Oui, nos interventions forment vos équipes aux outils IA adaptés à la plasturgie : contrôle qualité par vision, maintenance prédictive, optimisation cycles de production, automatisation tri et conditionnement.",
     },
     {
-      q: "Comment se passe une mission IA à Mayenne depuis Laval ?",
-      a: "Nos consultants viennent de Laval (30 min N162). Gare TER Mayenne desservie. Pour les missions multi-jours, hébergement local possible. Format mixte sur site + visio. Tarifs publics.",
+      q: "Comment se déroule une mission Axion-IA.com à Mayenne ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Format mixte sur site + visio. Tarifs publics.",
     },
   ],
 };

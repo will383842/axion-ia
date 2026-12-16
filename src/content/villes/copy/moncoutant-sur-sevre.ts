@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONCOUTANT_SUR_SEVRE_COPY: VilleCopy = {
   pitchFr:
-    "Moncoutant-sur-Sèvre (79), commune nouvelle du Bocage bressuirais en Deux-Sèvres, née de la fusion de Moncoutant et Le Breuil-Bernard (2019). Tissu PME industrielles (mécanique, agroalimentaire), TPE artisans BTP, commerces ruraux, exploitations agricoles bocagères et services. Axion-IA opère sur l'ensemble des activités professionnelles locales du Bocage bressuirais.",
+    "Moncoutant-sur-Sèvre (79), commune nouvelle du Bocage bressuirais en Deux-Sèvres, née de la fusion de Moncoutant et Le Breuil-Bernard (2019). Tissu PME industrielles (mécanique, agroalimentaire), TPE artisans BTP, commerces ruraux, exploitations agricoles bocagères et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Bocage bressuirais.",
   pitchEn:
-    "Moncoutant-sur-Sèvre (79), commune nouvelle du Bocage bressuirais en Deux-Sèvres, née de la fusion de Moncoutant et Le Breuil-Bernard (2019). Tissu PME industrielles (mécanique, agroalimentaire), TPE artisans BTP, commerces ruraux, exploitations agricoles bocagères et services. Axion-IA opère sur l'ensemble des activités professionnelles locales du Bocage bressuirais.",
+    "Moncoutant-sur-Sèvre (79), commune nouvelle du Bocage bressuirais en Deux-Sèvres, née de la fusion de Moncoutant et Le Breuil-Bernard (2019). Tissu PME industrielles (mécanique, agroalimentaire), TPE artisans BTP, commerces ruraux, exploitations agricoles bocagères et services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du Bocage bressuirais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moncoutant-sur-Sèvre (79). Nous accompagnons tous types d'activités : PME industrielles mécanique/agroalimentaire, TPE artisans BTP, commerçants ruraux, exploitations agricoles bocagères, professions libérales et services aux entreprises du Bocage bressuirais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moncoutant-sur-Sèvre (79). Nous accompagnons tous types d'activités : PME industrielles mécanique/agroalimentaire, TPE artisans BTP, commerçants ruraux, exploitations agricoles bocagères, professions libérales et services aux entreprises du Bocage bressuirais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moncoutant-sur-Sèvre (79). Nous accompagnons tous types d'activités : PME industrielles mécanique/agroalimentaire, TPE artisans BTP, commerçants ruraux, exploitations agricoles bocagères, professions libérales et services aux entreprises du Bocage bressuirais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Moncoutant-sur-Sèvre (79). Nous accompagnons tous types d'activités : PME industrielles mécanique/agroalimentaire, TPE artisans BTP, commerçants ruraux, exploitations agricoles bocagères, professions libérales et services aux entreprises du Bocage bressuirais.",
   seoHook: "industrielles mécanique & artisanat métiers",
   ecosystemFr:
     "Moncoutant-sur-Sèvre est une commune nouvelle du nord des Deux-Sèvres, au cœur du Bocage bressuirais. Née de la fusion de Moncoutant et Le Breuil-Bernard en 2019, elle s'inscrit dans un tissu rural dynamique : PME industrielles (mécanique, agroalimentaire), TPE artisans BTP, exploitations agricoles (élevage bovin, polyculture), commerces de proximité et services.",
@@ -48,8 +48,8 @@ export const MONCOUTANT_SUR_SEVRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Moncoutant-sur-Sèvre et Bocage bressuirais ?",
-      a: "Oui, Axion-IA intervient à Moncoutant-sur-Sèvre et tout le Bocage bressuirais (Bressuire à 20 min, Cerizay, Mauléon, Le Pin). Nos consultants viennent depuis Nantes (1h30) ou Poitiers (1h30).",
+      q: "Axion-IA.com intervient-il à Moncoutant-sur-Sèvre et Bocage bressuirais ?",
+      a: "Oui. Nous intervenons à Moncoutant-sur-Sèvre et dans tout le Bocage bressuirais (Bressuire, Cerizay, Mauléon, Le Pin).",
     },
     {
       q: "Travaillez-vous avec les PME industrielles du Bocage bressuirais ?",
@@ -64,8 +64,8 @@ export const MONCOUTANT_SUR_SEVRE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Moncoutant-sur-Sèvre, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, gestion planning, agents IA prise de RDV, classification photos chantiers.",
     },
     {
-      q: "Comment se déroule une mission dans le Bocage depuis Paris ?",
-      a: "Nos consultants viennent de Paris en TGV (Nantes 2h15 puis 1h30 route, ou Poitiers 1h40 puis 1h30 route). Pour les multi-jours, hébergement local possible (Bressuire).",
+      q: "Comment se déroule une mission Axion-IA.com à Moncoutant-sur-Sèvre ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

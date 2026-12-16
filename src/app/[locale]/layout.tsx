@@ -5,6 +5,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing, STATIC_LOCALES } from "@/i18n/routing";
 import { SkipToContent } from "@/components/a11y/SkipToContent";
+import { ScrollToTop } from "@/components/nav/ScrollToTop";
 import { Header } from "@/components/nav/Header";
 import { Footer } from "@/components/nav/Footer";
 import { QualiopiReassuranceBand } from "@/components/qualiopi/QualiopiReassuranceBand";
@@ -167,7 +168,7 @@ export function generateStaticParams() {
 //     Chrome Android URL bar + PWA splash. Doit matcher --color-terracotta
 //     défini dans globals.css. Next exige une string littérale ici (pas de
 //     CSS var possible), donc le hex est duppliqué intentionnellement.
-//   - colorScheme "light" : Axion-IA est light-only (charte ivoire/sand) — on
+//   - colorScheme "light" : Axion-IA.com est light-only (charte ivoire/sand) — on
 //     bloque le dark auto pour préserver l'identité éditoriale
 //   - width device-width + initialScale 1 : mobile-first standard
 export const viewport: Viewport = {
@@ -199,13 +200,13 @@ export async function generateMetadata({
     metadataBase: new URL(SITE_URL),
     title: {
       default: isFr
-        ? "Axion-IA — Cabinet IA opérationnel"
-        : "Axion-IA — Operational AI consultancy",
-      template: "%s · Axion-IA",
+        ? "Axion-IA.com — L’IA chez vous, partout en France"
+        : "Axion-IA.com — AI at your company, across France",
+      template: "%s · Axion-IA.com",
     },
     description: isFr
-      ? "Cabinet IA opérationnel · interventions, audit et implémentation IA pour entreprises."
-      : "Operational AI consultancy · on-site AI sessions, audits and implementation for companies.",
+      ? "Axion-IA.com, start-up française : une journée dans vos locaux pour repérer vos gains avec l’IA, puis la mise en place. Partout en France."
+      : "Axion-IA.com, a French start-up: a day in your premises to spot your AI gains, then the rollout. Across France.",
     // GEO-138 (audit GEO/AEO 2026-08-15) — PAS d'`alternates` ici.
     //
     // Next Metadata fait hériter aux pages tout champ top-level qu'elles ne
@@ -225,7 +226,7 @@ export async function generateMetadata({
       type: "website",
       locale: isFr ? "fr_FR" : "en_US",
       url: `${SITE_URL}/${locale}`,
-      siteName: "Axion-IA",
+      siteName: "Axion-IA.com",
     },
     twitter: { card: "summary_large_image" },
     // Refonte AEO 2026-06-22 — directives fines (snippet/-image/-video preview)
@@ -245,16 +246,15 @@ export async function generateMetadata({
     // En prod 2026-05-13 : GSC vérifié par DNS TXT, Bing par Import OAuth GSC
     // → ces meta restent ici en fallback si on bascule en méthode meta tag.
     // Build conditionnel : meta absente si env vars non définies (dev/preview).
-    ...(env.GOOGLE_SITE_VERIFICATION || env.BING_SITE_VERIFICATION
-      ? {
-          verification: {
-            ...(env.GOOGLE_SITE_VERIFICATION ? { google: env.GOOGLE_SITE_VERIFICATION } : {}),
-            ...(env.BING_SITE_VERIFICATION
-              ? { other: { "msvalidate.01": env.BING_SITE_VERIFICATION } }
-              : {}),
-          },
-        }
-      : {}),
+    // Vérification Pinterest du domaine (26/11/2026) : valeur PUBLIQUE, pas un secret,
+    // donc constante en dur et émise TOUJOURS (rendu : <meta name="p:domain_verify">).
+    verification: {
+      ...(env.GOOGLE_SITE_VERIFICATION ? { google: env.GOOGLE_SITE_VERIFICATION } : {}),
+      other: {
+        ...(env.BING_SITE_VERIFICATION ? { "msvalidate.01": env.BING_SITE_VERIFICATION } : {}),
+        "p:domain_verify": "3510b4e1cdf428ff298256466292bec9",
+      },
+    },
   };
 }
 
@@ -390,6 +390,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <link rel="preconnect" href="https://challenges.cloudflare.com" crossOrigin="anonymous" />
         ) : null}
         <SkipToContent />
+        {/* Remonter en haut à chaque changement de page (hors ancre #… et
+            bouton Précédent/Suivant). Composant client sans rendu, < 1 KB. */}
+        <ScrollToTop />
         <NextIntlClientProvider messages={messagesClient(messages)} locale={locale}>
           {/* Header/Footer publics toujours rendus — masqués sur les routes admin
               via CSS :has() injecté dans le layout admin (force-dynamic).

@@ -24,6 +24,7 @@ import { Check, FileUp, ImageUp, X } from "lucide-react";
 import { submitJobApplicationAction } from "@/features/job-application/actions";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { HoneypotField } from "@/components/forms/HoneypotField";
+import { domaineEmailInexistant, memeDomaineEmail } from "@/lib/forms/domaine-email-inexistant";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 
 // 16 px sous `sm` : en dessous, Safari iOS zoome sur le champ dès qu'on le
@@ -147,6 +148,8 @@ export function JobApplicationForm({
   // ne serait pas un consentement (RGPD art. 4.11 : « acte positif clair »).
   const [consentVivier, setConsentVivier] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
+  // Avertissement (jamais bloquant) : le domaine de l'e-mail n'existe pas.
+  const [domaineSuspect, setDomaineSuspect] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState<string | null>(null);
   const {
@@ -368,7 +371,23 @@ export function JobApplicationForm({
               maxLength={180}
               className={FIELD}
               disabled={submitting}
+              onChange={() => setDomaineSuspect(false)}
+              onBlur={(e) => {
+                const champ = e.currentTarget;
+                const saisi = champ.value;
+                void domaineEmailInexistant(saisi).then((inexistant) => {
+                  // Réponse tardive : le champ a changé de domaine entre-temps.
+                  if (memeDomaineEmail(champ.value, saisi)) setDomaineSuspect(inexistant);
+                });
+              }}
             />
+            {domaineSuspect ? (
+              <p role="status" className="mt-1 text-sm">
+                {isFr
+                  ? "Ce nom de domaine ne semble pas recevoir d'e-mails : vérifiez l'adresse. Vous pouvez quand même envoyer votre candidature."
+                  : "This domain does not seem to receive e-mail: please check the address. You can still send your application."}
+              </p>
+            ) : null}
           </div>
           <div>
             <label htmlFor="phone" className={LABEL}>
@@ -529,8 +548,8 @@ export function JobApplicationForm({
                         ? "ex. prix par vidéo, par jour ou par mission"
                         : "e.g. price per video, per day or per project"
                       : isFr
-                        ? "ex. 35–42 k€ brut/an" /* price-exempt: fourchette salariale marché candidat, pas un prix Axion-IA */
-                        : "e.g. 35–42 k€ gross/yr" /* price-exempt: market salary range, not an Axion-IA price */
+                        ? "ex. 35–42 k€ brut/an" /* price-exempt: fourchette salariale marché candidat, pas un prix Axion-IA.com */
+                        : "e.g. 35–42 k€ gross/yr" /* price-exempt: market salary range, not an Axion-IA.com price */
                   }
                 />
               </div>
@@ -796,9 +815,9 @@ export function JobApplicationForm({
             disabled={submitting}
           />
           <span className="text-fg-soft">
-            J&apos;accepte qu&apos;Axion-IA conserve ma candidature dans son vivier pendant 2 ans
-            afin de me recontacter pour d&apos;autres opportunités correspondant à mon profil. Je
-            peux retirer cet accord à tout moment (contact@axion-ia.com ou le lien présent dans
+            J&apos;accepte qu&apos;Axion-IA.com conserve ma candidature dans son vivier pendant 2
+            ans afin de me recontacter pour d&apos;autres opportunités correspondant à mon profil.
+            Je peux retirer cet accord à tout moment (contact@axion-ia.com ou le lien présent dans
             chaque message). Détails :{" "}
             <a
               href="/fr/politique-confidentialite"

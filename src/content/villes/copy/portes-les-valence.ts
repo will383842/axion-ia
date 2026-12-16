@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PORTES_LES_VALENCE_COPY: VilleCopy = {
   pitchFr:
-    "Portes-lès-Valence (26), commune en banlieue sud immédiate de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Position ferroviaire stratégique (gare de triage SNCF) et axe rhodanien A7. Tissu PME industrielles, logistique, TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Portes-lès-Valence (26), commune en banlieue sud immédiate de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Position ferroviaire stratégique (gare de triage SNCF) et axe rhodanien A7. Tissu PME industrielles, logistique, TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Portes-lès-Valence (26), commune en banlieue sud immédiate de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Position ferroviaire stratégique (gare de triage SNCF) et axe rhodanien A7. Tissu PME industrielles, logistique, TPE artisans BTP, commerces. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Portes-lès-Valence (26), commune en banlieue sud immédiate de Valence dans la Drôme, est intégrée à Valence Romans Agglo. Position ferroviaire stratégique (gare de triage SNCF) et axe rhodanien A7. Tissu PME industrielles, logistique, TPE artisans BTP, commerces. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Portes-lès-Valence (26). Nous accompagnons tous types d'activités : PME industrielles et logistiques (axe ferroviaire et A7), TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises de Valence Romans Agglo.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Portes-lès-Valence (26). Nous accompagnons tous types d'activités : PME industrielles et logistiques (axe ferroviaire et A7), TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises de Valence Romans Agglo.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Portes-lès-Valence (26). Nous accompagnons tous types d'activités : PME industrielles et logistiques (axe ferroviaire et A7), TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises de Valence Romans Agglo.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Portes-lès-Valence (26). Nous accompagnons tous types d'activités : PME industrielles et logistiques (axe ferroviaire et A7), TPE artisans BTP, commerçants, agriculteurs vallée du Rhône, indépendants, professions libérales et services aux entreprises de Valence Romans Agglo.",
   seoHook: "industrielles logistiques & ferroviaire",
   ecosystemFr:
     "Portes-lès-Valence est intégrée à Valence Romans Agglo (~225 000 hab) en banlieue sud de Valence. Position stratégique : gare de triage SNCF historique (nœud ferroviaire majeur Lyon-Marseille), axe A7. Tissu PME industrielles et logistiques, TPE artisanat BTP, agriculture vallée du Rhône, commerces et services.",
@@ -48,8 +48,8 @@ export const PORTES_LES_VALENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Portes-lès-Valence et Valence Romans Agglo ?",
-      a: "Oui, Axion-IA intervient à Portes-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Bourg-de-Péage). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Portes-lès-Valence et Valence Romans Agglo ?",
+      a: "Oui, Axion-IA.com intervient à Portes-lès-Valence et toute Valence Romans Agglo (Valence, Bourg-lès-Valence, Romans-sur-Isère, Bourg-de-Péage). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques rhodaniens ?",
@@ -65,7 +65,7 @@ export const PORTES_LES_VALENCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Portes-lès-Valence ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible (hôtels Valence).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Portes-lès-Valence, comme partout en France, ou à distance.",
     },
   ],
 };

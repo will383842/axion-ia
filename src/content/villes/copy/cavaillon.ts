@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CAVAILLON_COPY: VilleCopy = {
   pitchFr:
-    "Cavaillon, 25 636 habitants (2023), 4ème commune du Vaucluse en Provence-Alpes-Côte d'Azur, est siège de l'agglomération Luberon Monts de Vaucluse au pied de la colline Saint-Jacques. Capitale française du melon, la ville abrite un Marché d'Intérêt National (MIN) structurant la filière fruits et légumes (melons, pommes, poires, cerises). Axion-IA, cabinet IA en code custom, accompagne ici les TPE et PME du maraîchage, du commerce de détail et de la logistique agroalimentaire avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Cavaillon, 25 636 habitants (2023), 4ème commune du Vaucluse en Provence-Alpes-Côte d'Azur, est siège de l'agglomération Luberon Monts de Vaucluse au pied de la colline Saint-Jacques. Capitale française du melon, la ville abrite un Marché d'Intérêt National (MIN) structurant la filière fruits et légumes (melons, pommes, poires, cerises). Axion-IA.com, cabinet IA en code custom, accompagne ici les TPE et PME du maraîchage, du commerce de détail et de la logistique agroalimentaire avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   pitchEn:
-    "Cavaillon, 25 636 habitants (2023), 4ème commune du Vaucluse en Provence-Alpes-Côte d'Azur, est siège de l'agglomération Luberon Monts de Vaucluse au pied de la colline Saint-Jacques. Capitale française du melon, la ville abrite un Marché d'Intérêt National (MIN) structurant la filière fruits et légumes (melons, pommes, poires, cerises). Axion-IA, cabinet IA en code custom, accompagne ici les TPE et PME du maraîchage, du commerce de détail et de la logistique agroalimentaire avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Cavaillon, 25 636 habitants (2023), 4ème commune du Vaucluse en Provence-Alpes-Côte d'Azur, est siège de l'agglomération Luberon Monts de Vaucluse au pied de la colline Saint-Jacques. Capitale française du melon, la ville abrite un Marché d'Intérêt National (MIN) structurant la filière fruits et légumes (melons, pommes, poires, cerises). Axion-IA.com, cabinet IA en code custom, accompagne ici les TPE et PME du maraîchage, du commerce de détail et de la logistique agroalimentaire avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   directAnswerFr:
-    "Axion-IA intervient à Cavaillon (Vaucluse, 84300) auprès des TPE, PME puis ETI du Luberon — maraîchers, négociants du MIN, commerces de détail, transporteurs de la zone A7 (sortie 25). Notre cabinet basé en France développe en code custom (TypeScript, Python) des automatisations IA mesurables : gestion d'achats fruits et légumes, traçabilité agricole, reporting RGPD. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, parc régional du Luberon couvert.",
+    "Axion-IA.com intervient à Cavaillon (Vaucluse, 84300) auprès des TPE, PME puis ETI du Luberon — maraîchers, négociants du MIN, commerces de détail, transporteurs de la zone A7 (sortie 25). Notre cabinet basé en France développe en code custom (TypeScript, Python) des automatisations IA mesurables : gestion d'achats fruits et légumes, traçabilité agricole, reporting RGPD. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, parc régional du Luberon couvert.",
   directAnswerEn:
-    "Axion-IA intervient à Cavaillon (Vaucluse, 84300) auprès des TPE, PME puis ETI du Luberon — maraîchers, négociants du MIN, commerces de détail, transporteurs de la zone A7 (sortie 25). Notre cabinet basé en France développe en code custom (TypeScript, Python) des automatisations IA mesurables : gestion d'achats fruits et légumes, traçabilité agricole, reporting RGPD. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, parc régional du Luberon couvert.",
+    "Axion-IA.com intervient à Cavaillon (Vaucluse, 84300) auprès des TPE, PME puis ETI du Luberon — maraîchers, négociants du MIN, commerces de détail, transporteurs de la zone A7 (sortie 25). Notre cabinet basé en France développe en code custom (TypeScript, Python) des automatisations IA mesurables : gestion d'achats fruits et légumes, traçabilité agricole, reporting RGPD. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, parc régional du Luberon couvert.",
   seoHook: "MIN fruits et légumes & filière melon",
   ecosystemFr:
     "Cavaillon structure son économie autour du Marché d'Intérêt National (MIN) avec halle dédiée, de la filière fruits et légumes (melon AOC, pommes, poires, cerises) et du Parc Naturel Régional du Luberon. La Chambre de Commerce et d'Industrie y est implantée. Le tissu local mêle exploitations agricoles familiales, négociants, transporteurs frigorifiques, commerces spécialisés et supermarchés. La ville est siège de l'agglomération Luberon Monts de Vaucluse.",
@@ -51,7 +51,7 @@ export const CAVAILLON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Cavaillon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale française du melon, où le Marché d'Intérêt National (MIN) — 27 hectares, environ 76 entreprises et une douzaine de grossistes, près d'un million de tonnes de fruits et légumes par an — structure une filière de maraîchers, négociants et transporteurs frigorifiques, au pied de la colline Saint-Jacques et au cœur du Parc Naturel Régional du Luberon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cavaillon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cavaillon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale française du melon, où le Marché d'Intérêt National (MIN) — 27 hectares, environ 76 entreprises et une douzaine de grossistes, près d'un million de tonnes de fruits et légumes par an — structure une filière de maraîchers, négociants et transporteurs frigorifiques, au pied de la colline Saint-Jacques et au cœur du Parc Naturel Régional du Luberon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cavaillon, itérations à distance.",
         whyHere: [
           "Capitale du melon et MIN structurant : sur ses 27 hectares, la halle réunit une douzaine de grossistes et près de 76 entreprises qui gèrent achats, lots et traçabilité au rythme d'un million de tonnes par an. Terrain idéal pour des portails fournisseurs, des catalogues e-commerce de produits du Luberon et des agents qui automatisent bons de commande et reporting branchés sur votre SI.",
           "Filière melon IGP et exploitations familiales de la vallée de la Durance : le syndicat des producteurs de melon de Cavaillon rassemble une cinquantaine de maraîchers et une dizaine d'expéditeurs autour de l'IGP « Melon de Cavaillon ». On greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse — suivi qualité saisonnier, recherche sémantique sur fiches produits, boutique e-commerce de vente directe pour les producteurs.",
@@ -108,7 +108,7 @@ export const CAVAILLON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les acteurs structurants de la filière agroalimentaire régionale — coopératives, expéditeurs, industriels de l'agroalimentaire : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les acteurs structurants de la filière agroalimentaire régionale — coopératives, expéditeurs, industriels de l'agroalimentaire : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -137,7 +137,7 @@ export const CAVAILLON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison du melon de Cavaillon de juin à septembre. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé, aucun lock-in technologique. L'ensemble est transférable à tout prestataire local du Vaucluse ou de la région PACA, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Cavaillon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale française du melon, où le Marché d'Intérêt National (MIN) — 27 hectares, environ 76 entreprises et une douzaine de grossistes, près d'un million de tonnes de fruits et légumes par an — structure une filière de maraîchers, négociants et transporteurs frigorifiques, au pied de la colline Saint-Jacques et au cœur du Parc Naturel Régional du Luberon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cavaillon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Cavaillon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale française du melon, où le Marché d'Intérêt National (MIN) — 27 hectares, environ 76 entreprises et une douzaine de grossistes, près d'un million de tonnes de fruits et légumes par an — structure une filière de maraîchers, négociants et transporteurs frigorifiques, au pied de la colline Saint-Jacques et au cœur du Parc Naturel Régional du Luberon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cavaillon, itérations à distance.",
         whyHere: [
           "Capitale du melon et MIN structurant : sur ses 27 hectares, la halle réunit une douzaine de grossistes et près de 76 entreprises qui gèrent achats, lots et traçabilité au rythme d'un million de tonnes par an. Terrain idéal pour des portails fournisseurs, des catalogues e-commerce de produits du Luberon et des agents qui automatisent bons de commande et reporting branchés sur votre SI.",
           "Filière melon IGP et exploitations familiales de la vallée de la Durance : le syndicat des producteurs de melon de Cavaillon rassemble une cinquantaine de maraîchers et une dizaine d'expéditeurs autour de l'IGP « Melon de Cavaillon ». On greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse — suivi qualité saisonnier, recherche sémantique sur fiches produits, boutique e-commerce de vente directe pour les producteurs.",
@@ -194,7 +194,7 @@ export const CAVAILLON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les acteurs structurants de la filière agroalimentaire régionale — coopératives, expéditeurs, industriels de l'agroalimentaire : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les acteurs structurants de la filière agroalimentaire régionale — coopératives, expéditeurs, industriels de l'agroalimentaire : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -227,15 +227,15 @@ export const CAVAILLON_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention à Cavaillon ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention à Cavaillon ?",
       a: "Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à partir de {{price:intervention-4h|flat}}, implémentation et coaching un-à-un dès {{price:intervention-dirigeants|flat}}. Tous nos tarifs publics sont consultables sur axion-ia.com.",
     },
     {
-      q: "Sous quels délais Axion-IA intervient-il à Cavaillon ?",
-      a: "Nous nous déplaçons à Cavaillon sous 5 jours ouvrés après validation. La proximité d'Avignon (24 km) et l'accès A7 sortie 25 facilitent nos interventions courtes ou récurrentes.",
+      q: "Sous quels délais Axion-IA.com intervient-il à Cavaillon ?",
+      a: "Nous intervenons à Cavaillon sous 5 jours ouvrés après validation, pour des interventions courtes ou récurrentes.",
     },
     {
-      q: "Axion-IA couvre-t-il les communes autour de Cavaillon ?",
+      q: "Axion-IA.com couvre-t-il les communes autour de Cavaillon ?",
       a: "Oui, nous intervenons aussi à L'Isle-sur-la-Sorgue, Robion, Cheval-Blanc, Caumont-sur-Durance, Le Thor, Cabannes, Plan-d'Orgon, Orgon et Taillades, et plus largement dans le Luberon.",
     },
     {
@@ -243,12 +243,12 @@ export const CAVAILLON_COPY: VilleCopy = {
       a: "Le MIN fruits et légumes, le maraîchage (filière melon), le commerce de détail, la logistique frigorifique et les industries alimentaires sont nos secteurs prioritaires à Cavaillon — automatisation des achats, traçabilité, reporting.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD et AI Act à Cavaillon ?",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD et AI Act à Cavaillon ?",
       a: "Nos automatisations sont développées en code custom (pas no-code), hébergées en Union européenne, avec registre des traitements, DPIA et journal d'audit IA conformes RGPD et AI Act. Adapté aux TPE/PME maraîchères et commerciales.",
     },
     {
-      q: "Axion-IA propose-t-il du no-code à Cavaillon ?",
-      a: "Non. Axion-IA développe exclusivement en code custom (TypeScript, Python, Next.js) pour garantir la propriété intellectuelle, la portabilité et la conformité réglementaire des automatisations livrées aux TPE/PME de Cavaillon.",
+      q: "Axion-IA.com propose-t-il du no-code à Cavaillon ?",
+      a: "Non. Axion-IA.com développe exclusivement en code custom (TypeScript, Python, Next.js) pour garantir la propriété intellectuelle, la portabilité et la conformité réglementaire des automatisations livrées aux TPE/PME de Cavaillon.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAIZIERES_LES_METZ_COPY: VilleCopy = {
   pitchFr:
-    "Maizières-lès-Metz (57), commune de 11 580 habitants en Moselle, située dans le pays messin au nord de Metz, est marquée par ses zones d'activités et son centre commercial régional. Tissu TPE/PME commerce, logistique, distribution, services, artisanat, sous-traitance industrielle messine. Axion-IA y intervient pour tous types d'activités.",
+    "Maizières-lès-Metz (57), commune de 11 580 habitants en Moselle, située dans le pays messin au nord de Metz, est marquée par ses zones d'activités et son centre commercial régional. Tissu TPE/PME commerce, logistique, distribution, services, artisanat, sous-traitance industrielle messine. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Maizières-lès-Metz (57), commune de 11 580 habitants en Moselle, située dans le pays messin au nord de Metz, est marquée par ses zones d'activités et son centre commercial régional. Tissu TPE/PME commerce, logistique, distribution, services, artisanat, sous-traitance industrielle messine. Axion-IA y intervient pour tous types d'activités.",
+    "Maizières-lès-Metz (57), commune de 11 580 habitants en Moselle, située dans le pays messin au nord de Metz, est marquée par ses zones d'activités et son centre commercial régional. Tissu TPE/PME commerce, logistique, distribution, services, artisanat, sous-traitance industrielle messine. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maizières-lès-Metz (57). Nous accompagnons tous types d'activités : TPE/PME commerce et distribution, logisticiens, artisans, sous-traitants industriels, professions de services et acteurs des zones d'activités maizièroises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maizières-lès-Metz (57). Nous accompagnons tous types d'activités : TPE/PME commerce et distribution, logisticiens, artisans, sous-traitants industriels, professions de services et acteurs des zones d'activités maizièroises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maizières-lès-Metz (57). Nous accompagnons tous types d'activités : TPE/PME commerce et distribution, logisticiens, artisans, sous-traitants industriels, professions de services et acteurs des zones d'activités maizièroises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maizières-lès-Metz (57). Nous accompagnons tous types d'activités : TPE/PME commerce et distribution, logisticiens, artisans, sous-traitants industriels, professions de services et acteurs des zones d'activités maizièroises.",
   ecosystemFr:
     "Maizières-lès-Metz est un chef-lieu de canton du pays messin au nord de Metz, marqué par ses zones d'activités et son centre commercial régional. Tissu TPE/PME commerce, distribution, logistique, sous-traitance industrielle, services aux entreprises, artisanat.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MAIZIERES_LES_METZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Maizières-lès-Metz ?",
-      a: "Oui, Axion-IA intervient à Maizières-lès-Metz et dans le pays messin nord (Hagondange, Talange, Semécourt). Consultants via gare SNCF Maizières-lès-Metz ou A31. Position stratégique entre Metz (15 min) et Thionville (20 min).",
+      q: "Axion-IA.com intervient-il à Maizières-lès-Metz ?",
+      a: "Oui, Axion-IA.com intervient à Maizières-lès-Metz et dans le pays messin nord (Hagondange, Talange, Semécourt).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME commerce et distribution ?",
@@ -65,7 +65,7 @@ export const MAIZIERES_LES_METZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Maizières-lès-Metz ?",
-      a: "Nos consultants se déplacent via gare SNCF Maizières-lès-Metz (ligne Metz–Thionville) ou autoroute A31. Position stratégique pays messin nord, Metz à 15 min.",
+      a: "Nous intervenons sur place à Maizières-lès-Metz, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLOUGASTEL_DAOULAS_COPY: VilleCopy = {
   pitchFr:
-    "Plougastel-Daoulas (29), presqu'île emblématique du Finistère, est célèbre pour ses fraises AOC et son calvaire monumental du XVIe siècle. Tissu TPE agricoles (maraîchage, horticulture), PME ostréicoles et maritimes, artisans BTP, commerces et services. Axion-IA y déploie son expertise pour toutes les organisations de la presqu'île et de l'agglomération brestoise.",
+    "Plougastel-Daoulas (29), presqu'île emblématique du Finistère, est célèbre pour ses fraises AOC et son calvaire monumental du XVIe siècle. Tissu TPE agricoles (maraîchage, horticulture), PME ostréicoles et maritimes, artisans BTP, commerces et services. Axion-IA.com y déploie son expertise pour toutes les organisations de la presqu'île et de l'agglomération brestoise.",
   pitchEn:
-    "Plougastel-Daoulas (29), presqu'île emblématique du Finistère, est célèbre pour ses fraises AOC et son calvaire monumental du XVIe siècle. Tissu TPE agricoles (maraîchage, horticulture), PME ostréicoles et maritimes, artisans BTP, commerces et services. Axion-IA y déploie son expertise pour toutes les organisations de la presqu'île et de l'agglomération brestoise.",
+    "Plougastel-Daoulas (29), presqu'île emblématique du Finistère, est célèbre pour ses fraises AOC et son calvaire monumental du XVIe siècle. Tissu TPE agricoles (maraîchage, horticulture), PME ostréicoles et maritimes, artisans BTP, commerces et services. Axion-IA.com y déploie son expertise pour toutes les organisations de la presqu'île et de l'agglomération brestoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plougastel-Daoulas (29). Nous accompagnons tous types d'activités : TPE maraîchères et horticoles (fraises AOC), PME ostréicoles et maritimes, artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la presqu'île et de Brest Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plougastel-Daoulas (29). Nous accompagnons tous types d'activités : TPE maraîchères et horticoles (fraises AOC), PME ostréicoles et maritimes, artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la presqu'île et de Brest Métropole.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plougastel-Daoulas (29). Nous accompagnons tous types d'activités : TPE maraîchères et horticoles (fraises AOC), PME ostréicoles et maritimes, artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la presqu'île et de Brest Métropole.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plougastel-Daoulas (29). Nous accompagnons tous types d'activités : TPE maraîchères et horticoles (fraises AOC), PME ostréicoles et maritimes, artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de la presqu'île et de Brest Métropole.",
   seoHook: "TPE & PME Finistère",
   ecosystemFr:
     "Plougastel-Daoulas (13 434 hab) est une presqu'île rattachée à Brest Métropole, reliée par le pont Albert-Louppe et le pont de l'Iroise. Économie caractérisée par la culture fraisière AOC (premier producteur historique de France), l'ostréiculture en rade de Brest, le maraîchage, l'horticulture et un tissu TPE artisans BTP / commerces soutenu par la proximité de Brest (15 min).",
@@ -48,8 +48,8 @@ export const PLOUGASTEL_DAOULAS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Plougastel-Daoulas et Brest Métropole ?",
-      a: "Oui, Axion-IA intervient à Plougastel-Daoulas et toute Brest Métropole (Brest, Guipavas, Le Relecq-Kerhuon, Gouesnou, Guilers). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Plougastel-Daoulas et Brest Métropole ?",
+      a: "Oui, Axion-IA.com intervient à Plougastel-Daoulas et toute Brest Métropole (Brest, Guipavas, Le Relecq-Kerhuon, Gouesnou, Guilers). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les producteurs de fraises AOC de Plougastel ?",
@@ -65,7 +65,7 @@ export const PLOUGASTEL_DAOULAS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission sur la presqu'île de Plougastel ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement possible à Brest ou Daoulas. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LANGUEUX_COPY: VilleCopy = {
   pitchFr:
-    "Langueux (22), commune de l'agglomération de Saint-Brieuc en Côtes-d'Armor, concentre d'importantes zones d'activités commerciales et artisanales (ZA des Châtelets, ZA du Plateau). TPE artisans, PME commerciales, services aux entreprises, logistique, restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Langueux (22), commune de l'agglomération de Saint-Brieuc en Côtes-d'Armor, concentre d'importantes zones d'activités commerciales et artisanales (ZA des Châtelets, ZA du Plateau). TPE artisans, PME commerciales, services aux entreprises, logistique, restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Langueux (22), commune de l'agglomération de Saint-Brieuc en Côtes-d'Armor, concentre d'importantes zones d'activités commerciales et artisanales (ZA des Châtelets, ZA du Plateau). TPE artisans, PME commerciales, services aux entreprises, logistique, restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Langueux (22), commune de l'agglomération de Saint-Brieuc en Côtes-d'Armor, concentre d'importantes zones d'activités commerciales et artisanales (ZA des Châtelets, ZA du Plateau). TPE artisans, PME commerciales, services aux entreprises, logistique, restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langueux (22). Nous accompagnons TPE et PME : commerces et enseignes des zones d'activités, artisans, PME de services, logisticiens, restaurateurs de l'agglomération briochine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langueux (22). Nous accompagnons TPE et PME : commerces et enseignes des zones d'activités, artisans, PME de services, logisticiens, restaurateurs de l'agglomération briochine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langueux (22). Nous accompagnons TPE et PME : commerces et enseignes des zones d'activités, artisans, PME de services, logisticiens, restaurateurs de l'agglomération briochine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Langueux (22). Nous accompagnons TPE et PME : commerces et enseignes des zones d'activités, artisans, PME de services, logisticiens, restaurateurs de l'agglomération briochine. Audit sur place sur mesure.",
   seoHook: "commerce zones & artisanat",
   ecosystemFr:
     "Langueux est un pôle commercial majeur de l'agglomération de Saint-Brieuc (Côtes-d'Armor), avec plusieurs zones d'activités (ZA des Châtelets, ZA du Plateau) regroupant grandes enseignes, commerces, artisans, services aux entreprises et logistique. Proximité immédiate du centre-ville de Saint-Brieuc.",
@@ -48,8 +48,8 @@ export const LANGUEUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Langueux et agglo Saint-Brieuc ?",
-      a: "Oui, Axion-IA intervient à Langueux et toute l'agglomération de Saint-Brieuc (Plérin, Ploufragan, Trégueux, Lamballe). Nos consultants se déplacent en 2h45 depuis Paris (TGV Saint-Brieuc).",
+      q: "Axion-IA.com intervient-il à Langueux et agglo Saint-Brieuc ?",
+      a: "Oui, Axion-IA.com intervient à Langueux et toute l'agglomération de Saint-Brieuc (Plérin, Ploufragan, Trégueux, Lamballe). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les commerces des zones d'activités ?",
@@ -64,8 +64,8 @@ export const LANGUEUX_COPY: VilleCopy = {
       a: "Optimisation supply chain, prédiction demande, gestion entrepôt augmentée, automatisation commandes et traçabilité, reporting temps réel pour logisticiens et distributeurs.",
     },
     {
-      q: "Comment se déroule une mission depuis Paris ou Rennes ?",
-      a: "Paris-Saint-Brieuc en 2h45 (TGV direct). Rennes à 1h (N12). Gare Saint-Brieuc à 10 min de Langueux.",
+      q: "Comment se déroule une mission Axion-IA.com à Langueux ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

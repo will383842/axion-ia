@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLERIN_COPY: VilleCopy = {
   pitchFr:
-    "Plérin (22), commune littorale de l'agglomération de Saint-Brieuc, entre plage Martin et zones d'activités commerciales en Côtes-d'Armor. Tissu de TPE et PME du commerce, de la restauration balnéaire, des services aux entreprises, professions libérales et artisans. Axion-IA couvre les activités professionnelles du bassin de l'agglo briochine.",
+    "Plérin (22), commune littorale de l'agglomération de Saint-Brieuc, entre plage Martin et zones d'activités commerciales en Côtes-d'Armor. Tissu de TPE et PME du commerce, de la restauration balnéaire, des services aux entreprises, professions libérales et artisans. Axion-IA.com couvre les activités professionnelles du bassin de l'agglo briochine.",
   pitchEn:
-    "Plérin (22), commune littorale de l'agglomération de Saint-Brieuc, entre plage Martin et zones d'activités commerciales en Côtes-d'Armor. Tissu de TPE et PME du commerce, de la restauration balnéaire, des services aux entreprises, professions libérales et artisans. Axion-IA couvre les activités professionnelles du bassin de l'agglo briochine.",
+    "Plérin (22), commune littorale de l'agglomération de Saint-Brieuc, entre plage Martin et zones d'activités commerciales en Côtes-d'Armor. Tissu de TPE et PME du commerce, de la restauration balnéaire, des services aux entreprises, professions libérales et artisans. Axion-IA.com couvre les activités professionnelles du bassin de l'agglo briochine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plérin (22). Nous accompagnons TPE et PME : commerces, restaurateurs, artisans, PME de services et professions libérales de cette commune littorale de l'agglomération de Saint-Brieuc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plérin (22). Nous accompagnons TPE et PME : commerces, restaurateurs, artisans, PME de services et professions libérales de cette commune littorale de l'agglomération de Saint-Brieuc. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plérin (22). Nous accompagnons TPE et PME : commerces, restaurateurs, artisans, PME de services et professions libérales de cette commune littorale de l'agglomération de Saint-Brieuc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plérin (22). Nous accompagnons TPE et PME : commerces, restaurateurs, artisans, PME de services et professions libérales de cette commune littorale de l'agglomération de Saint-Brieuc. Audit sur place sur mesure.",
   seoHook: "commerce détail & restauration activités",
   ecosystemFr:
     "Plérin est une commune littorale de l'agglomération de Saint-Brieuc, en Côtes-d'Armor. Plage Martin, port du Légué partagé avec Saint-Brieuc, zones commerciales dynamiques. Tissu économique : TPE commerces, restauration, artisanat, PME services aux entreprises, professions libérales, activités balnéaires saisonnières. Communes voisines : Saint-Brieuc, Pordic, Trégueux, Langueux, Ploufragan.",
@@ -48,8 +48,8 @@ export const PLERIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Plérin ?",
-      a: "Oui, Axion-IA intervient à Plérin et dans toute l'agglomération de Saint-Brieuc (Saint-Brieuc, Pordic, Trégueux, Langueux, Ploufragan). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Plérin ?",
+      a: "Oui, Axion-IA.com intervient à Plérin et dans toute l'agglomération de Saint-Brieuc (Saint-Brieuc, Pordic, Trégueux, Langueux, Ploufragan). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Plérin  ?",
@@ -65,7 +65,7 @@ export const PLERIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Plérin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Plérin est à 10 min de la gare de Saint-Brieuc (TGV) et desservie par la RN12.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -93,7 +93,7 @@ describe("hashEmailForLookup", () => {
     // redeviendrait muette, exactement le défaut d'origine.
     vi.stubEnv("PII_ENCRYPTION_KEY", "");
     vi.stubEnv("NODE_ENV", "production");
-    expect(() => hashEmailForLookup("jean@exemple.fr")).toThrow(/PII_ENCRYPTION_KEY/);
+    expect(() => hashEmailForLookup("jean@exemple.fr")).toThrow(/clé de chiffrement PII/);
   });
 
   it("tolère l'absence de clé hors production, pour ne pas casser le développement", () => {

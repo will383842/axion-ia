@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_BARP_COPY: VilleCopy = {
   pitchFr:
-    "Le Barp (33), commune de la forêt landaise au sud de Bordeaux, combine activités liées au site CEA/CESTA (défense, laser), exploitation forestière, artisanat BTP et commerces. Axion-IA répond aux besoins de toutes les entreprises du sud bordelais.",
+    "Le Barp (33), commune de la forêt landaise au sud de Bordeaux, combine activités liées au site CEA/CESTA (défense, laser), exploitation forestière, artisanat BTP et commerces. Axion-IA.com répond aux besoins de toutes les entreprises du sud bordelais.",
   pitchEn:
-    "Le Barp (33), commune de la forêt landaise au sud de Bordeaux, combine activités liées au site CEA/CESTA (défense, laser), exploitation forestière, artisanat BTP et commerces. Axion-IA répond aux besoins de toutes les entreprises du sud bordelais.",
+    "Le Barp (33), commune de la forêt landaise au sud de Bordeaux, combine activités liées au site CEA/CESTA (défense, laser), exploitation forestière, artisanat BTP et commerces. Axion-IA.com répond aux besoins de toutes les entreprises du sud bordelais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Barp (33). Nous accompagnons TPE et PME du sud bordelais : sous-traitants défense/tech, entreprises forestières, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Barp (33). Nous accompagnons TPE et PME du sud bordelais : sous-traitants défense/tech, entreprises forestières, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Barp (33). Nous accompagnons TPE et PME du sud bordelais : sous-traitants défense/tech, entreprises forestières, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Barp (33). Nous accompagnons TPE et PME du sud bordelais : sous-traitants défense/tech, entreprises forestières, artisans BTP, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "massif landaise",
   ecosystemFr:
     "Le Barp accueille le site CEA/CESTA (Centre d'Études Scientifiques et Techniques d'Aquitaine, laser Mégajoule). En forêt landaise, la commune combine sous-traitance défense/tech, exploitation forestière, artisanat BTP et commerces. Accès A63 vers Bordeaux et Bayonne.",
@@ -48,8 +48,8 @@ export const LE_BARP_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Barp ?",
-      a: "Oui, Axion-IA intervient au Barp et dans le sud bordelais (Cestas, Marcheprime, Belin-Béliet, Salles). Nos consultants se déplacent depuis Bordeaux (30 min A63) ou Paris (TGV 2h + 30 min).",
+      q: "Axion-IA.com intervient-il au Barp ?",
+      a: "Oui, Axion-IA.com intervient au Barp et dans le sud bordelais (Cestas, Marcheprime, Belin-Béliet, Salles). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Barp ?",
@@ -65,7 +65,7 @@ export const LE_BARP_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission au Barp ?",
-      a: "Nos consultants interviennent dans vos locaux ou en visio. Depuis Bordeaux (30 min A63). Livrables documentés, tarifs publics.",
+      a: "Nos consultants interviennent dans vos locaux ou en visio. Livrables documentés, tarifs publics.",
     },
   ],
 };

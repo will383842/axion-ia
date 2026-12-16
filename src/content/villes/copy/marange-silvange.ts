@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARANGE_SILVANGE_COPY: VilleCopy = {
   pitchFr:
-    "Marange-Silvange (57), commune résidentielle du Pays de l'Orne en Moselle, à proximité immédiate de Metz et de l'agglomération messine. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA collabore avec toutes les structures locales du nord mosellan.",
+    "Marange-Silvange (57), commune résidentielle du Pays de l'Orne en Moselle, à proximité immédiate de Metz et de l'agglomération messine. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com collabore avec toutes les structures locales du nord mosellan.",
   pitchEn:
-    "Marange-Silvange (57), commune résidentielle du Pays de l'Orne en Moselle, à proximité immédiate de Metz et de l'agglomération messine. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA collabore avec toutes les structures locales du nord mosellan.",
+    "Marange-Silvange (57), commune résidentielle du Pays de l'Orne en Moselle, à proximité immédiate de Metz et de l'agglomération messine. Tissu TPE artisans, PME de services, commerces de proximité, professions libérales et indépendants. Axion-IA.com collabore avec toutes les structures locales du nord mosellan.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marange-Silvange (57). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants du Pays de l'Orne et de l'agglomération messine. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marange-Silvange (57). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants du Pays de l'Orne et de l'agglomération messine. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marange-Silvange (57). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants du Pays de l'Orne et de l'agglomération messine. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marange-Silvange (57). Nous accompagnons TPE artisans, PME de services, commerçants, professions libérales et indépendants du Pays de l'Orne et de l'agglomération messine. Audit sur place sur mesure, interventions sur site et coaching dirigeants.",
   seoHook: "artisanat & professions libérales",
   ecosystemFr:
     "Marange-Silvange est une commune résidentielle attractive du Pays de l'Orne, à 15 min de Metz. Cadre de vie prisé avec son château, à mi-chemin entre l'agglomération messine et la vallée de l'Orne. Tissu TPE artisans BTP, PME de services aux entreprises, commerces de bourg, professions libérales (santé, juridique, conseil) et indépendants. Proximité du sillon mosellan et du Luxembourg.",
@@ -48,8 +48,8 @@ export const MARANGE_SILVANGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marange-Silvange et dans le Pays de l'Orne ?",
-      a: "Oui, Axion-IA intervient à Marange-Silvange et dans tout le Pays de l'Orne (Hagondange, Amnéville, Rombas, Maizières-lès-Metz). Nos consultants se déplacent depuis Metz, accessibles en 15 min via A31.",
+      q: "Axion-IA.com intervient-il à Marange-Silvange et dans le Pays de l'Orne ?",
+      a: "Oui, Axion-IA.com intervient à Marange-Silvange et dans tout le Pays de l'Orne (Hagondange, Amnéville, Rombas, Maizières-lès-Metz). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Marange-Silvange  ?",
@@ -64,8 +64,8 @@ export const MARANGE_SILVANGE_COPY: VilleCopy = {
       a: "Nous proposons audit sur place 4h ({{price:audit-flash|flat}}), interventions sur site demi-journée ou journée, coaching dirigeant 1-to-1 et implémentation clé en main. Formats adaptés aux contraintes des TPE artisans et commerçants.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Marange-Silvange ?",
-      a: "Nos consultants interviennent depuis Metz en 15 min via A31. Marange-Silvange fait partie de l'aire d'attraction messine, déplacements sans surcoût hébergement. Sessions sur site ou en visio selon vos préférences.",
+      q: "Comment se passe une mission Axion-IA.com à Marange-Silvange ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Marange-Silvange fait partie de l'aire d'attraction messine. Sessions sur site ou en visio selon vos préférences.",
     },
   ],
 };

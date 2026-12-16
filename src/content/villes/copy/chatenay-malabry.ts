@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATENAY_MALABRY_COPY: VilleCopy = {
   pitchFr:
-    "Châtenay-Malabry (92, Hauts-de-Seine), 35 825 habitants, commune résidentielle au sud de Paris à 10 km. Ancienne implantation de l'École Centrale Paris (transférée à Saclay en 2018) reconvertie en éco-quartier LaVallée. Siège de l'Agence Française de Lutte contre le Dopage (AFLD). Cité-jardin de la Butte-Rouge (4 000 logements sociaux, patrimoine remarquable). Desservie par le tramway T10 depuis 2023. Axion-IA accompagne TPE, PME et professions libérales locales.",
+    "Châtenay-Malabry (92, Hauts-de-Seine), 35 825 habitants, commune résidentielle au sud de Paris à 10 km. Ancienne implantation de l'École Centrale Paris (transférée à Saclay en 2018) reconvertie en éco-quartier LaVallée. Siège de l'Agence Française de Lutte contre le Dopage (AFLD). Cité-jardin de la Butte-Rouge (4 000 logements sociaux, patrimoine remarquable). Desservie par le tramway T10 depuis 2023. Axion-IA.com accompagne TPE, PME et professions libérales locales.",
   pitchEn:
-    "Châtenay-Malabry (92, Hauts-de-Seine), 35 825 habitants, commune résidentielle au sud de Paris à 10 km. Ancienne implantation de l'École Centrale Paris (transférée à Saclay en 2018) reconvertie en éco-quartier LaVallée. Siège de l'Agence Française de Lutte contre le Dopage (AFLD). Cité-jardin de la Butte-Rouge (4 000 logements sociaux, patrimoine remarquable). Desservie par le tramway T10 depuis 2023. Axion-IA accompagne TPE, PME et professions libérales locales.",
+    "Châtenay-Malabry (92, Hauts-de-Seine), 35 825 habitants, commune résidentielle au sud de Paris à 10 km. Ancienne implantation de l'École Centrale Paris (transférée à Saclay en 2018) reconvertie en éco-quartier LaVallée. Siège de l'Agence Française de Lutte contre le Dopage (AFLD). Cité-jardin de la Butte-Rouge (4 000 logements sociaux, patrimoine remarquable). Desservie par le tramway T10 depuis 2023. Axion-IA.com accompagne TPE, PME et professions libérales locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenay-Malabry (92). Nous accompagnons les TPE, PME, professions libérales et commerces de la commune et des villes limitrophes (Antony, Sceaux, Clamart, Le Plessis-Robinson) avec des audits IA, interventions sur site et coaching 1-to-1. Audit sur place à {{price:audit-flash|flat}}, interventions sur devis. Code custom, pas no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenay-Malabry (92). Nous accompagnons les TPE, PME, professions libérales et commerces de la commune et des villes limitrophes (Antony, Sceaux, Clamart, Le Plessis-Robinson) avec des audits IA, interventions sur site et coaching 1-to-1. Audit sur place à {{price:audit-flash|flat}}, interventions sur devis. Code custom, pas no-code.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenay-Malabry (92). Nous accompagnons les TPE, PME, professions libérales et commerces de la commune et des villes limitrophes (Antony, Sceaux, Clamart, Le Plessis-Robinson) avec des audits IA, interventions sur site et coaching 1-to-1. Audit sur place à {{price:audit-flash|flat}}, interventions sur devis. Code custom, pas no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenay-Malabry (92). Nous accompagnons les TPE, PME, professions libérales et commerces de la commune et des villes limitrophes (Antony, Sceaux, Clamart, Le Plessis-Robinson) avec des audits IA, interventions sur site et coaching 1-to-1. Audit sur place à {{price:audit-flash|flat}}, interventions sur devis. Code custom, pas no-code.",
   seoHook: "TPE/PME résidentielles & professions libérales sud Paris",
   ecosystemFr:
     "Tissu économique de Châtenay-Malabry dominé par les services aux entreprises, professions libérales (santé, conseil), commerces de proximité du centre-ville et de la rue Jean Longuet, artisanat et BTP. Présence institutionnelle forte (AFLD, CREPS Île-de-France). L'éco-quartier LaVallée (ex-Centrale) ouvre une nouvelle dynamique tertiaire. Proximité du pôle d'affaires d'Antony et du plateau de Saclay.",
@@ -49,7 +49,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Châtenay-Malabry n'est pas une banlieue dortoir comme une autre : depuis septembre 2024, le siège France de Lidl (près de 1 000 salariés, ~40 000 m²) s'est installé dans l'éco-quartier LaVallée, bâti sur l'ancien site de l'École Centrale Paris. Autour de ce poids lourd, le tissu local reste très atomisé — environ 2 031 entreprises dont près des trois quarts dans le commerce et les services, et une majorité de TPE de moins de dix salariés (centre-ville, rue Jean Longuet, Zone Europe, projet Appert-Justice). Axion-IA conçoit pour ces structures des sites web et plateformes SaaS augmentés par l'IA : code custom, hébergement UE/RGPD, UX/UI, mobile, e-commerce multi-CMS et IA conversationnelle, sans verrou éditeur.",
+        hero: "Châtenay-Malabry n'est pas une banlieue dortoir comme une autre : depuis septembre 2024, le siège France de Lidl (près de 1 000 salariés, ~40 000 m²) s'est installé dans l'éco-quartier LaVallée, bâti sur l'ancien site de l'École Centrale Paris. Autour de ce poids lourd, le tissu local reste très atomisé — environ 2 031 entreprises dont près des trois quarts dans le commerce et les services, et une majorité de TPE de moins de dix salariés (centre-ville, rue Jean Longuet, Zone Europe, projet Appert-Justice). Axion-IA.com conçoit pour ces structures des sites web et plateformes SaaS augmentés par l'IA : code custom, hébergement UE/RGPD, UX/UI, mobile, e-commerce multi-CMS et IA conversationnelle, sans verrou éditeur.",
         whyHere: [
           "Le siège France de Lidl à LaVallée et son campus tertiaire attirent prestataires, sous-traitants logistiques et services B2B autour de Châtenay-Malabry : un terreau direct pour des portails fournisseurs, des plateformes SaaS métier et des sites corporate IA-native.",
           "L'éco-quartier LaVallée (ex-École Centrale, première SEMOP d'aménagement de France) mêle 40 000 m² de bureaux, 15 000 m² de commerces et une ferme urbaine : commerces, restaurants et nouvelles enseignes y ont besoin de vitrines e-commerce et de réservation en ligne, pas de sites figés.",
@@ -111,7 +111,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Axion-IA conçoit-il des sites web et plateformes SaaS à Châtenay-Malabry ?",
+            q: "Axion-IA.com conçoit-il des sites web et plateformes SaaS à Châtenay-Malabry ?",
             a: "Oui. Nous concevons sites vitrines, e-commerce et plateformes SaaS augmentés par l'IA pour les entreprises de Châtenay-Malabry et des communes limitrophes (Antony, Sceaux, Clamart, Le Plessis-Robinson), du commerce de la rue Jean Longuet aux prestataires de l'éco-quartier LaVallée. Code custom, hébergement UE/RGPD, kick-off sur site.",
           },
           {
@@ -128,14 +128,14 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
           },
           {
             q: "Mes données et celles de mes clients restent-elles en Europe ?",
-            a: "Oui. Hébergement en Union européenne par défaut et conformité RGPD dès la conception : registre de traitements, anonymisation, gestion des consentements. Le code et les données vous appartiennent ; vous pouvez reprendre la main ou confier la maintenance à tout intégrateur de la Vallée Sud Grand Paris, sans dépendance à Axion-IA.",
+            a: "Oui. Hébergement en Union européenne par défaut et conformité RGPD dès la conception : registre de traitements, anonymisation, gestion des consentements. Le code et les données vous appartiennent ; vous pouvez reprendre la main ou confier la maintenance à tout intégrateur de la Vallée Sud Grand Paris, sans dépendance à Axion-IA.com.",
           },
         ],
         guarantees:
           "Vous restez propriétaire du code source et de vos données, hébergées en Union européenne avec conformité RGPD dès la conception. Aucun verrou éditeur : votre site ou plateforme — UX/UI, mobile, e-commerce multi-CMS, briques IA — est maintenable par vos équipes ou par tout intégrateur de la Vallée Sud Grand Paris après livraison. Devis à partir de 24-48 h selon la complexité, périmètre et prix arrêtés avant signature, kick-off sur site à Châtenay-Malabry. Code custom, pas de no-code opaque.",
       },
       en: {
-        hero: "Châtenay-Malabry is not just another commuter suburb: since September 2024, Lidl France's head office (nearly 1,000 staff, ~40,000 sqm) has moved into the LaVallée eco-district, built on the former École Centrale Paris campus. Around that anchor, the local fabric stays highly fragmented — about 2,031 businesses, nearly three quarters in retail and services, mostly micro-firms under ten staff (town centre, rue Jean Longuet, Zone Europe, Appert-Justice project). Axion-IA builds AI-augmented websites and SaaS platforms for these structures: custom code, EU/GDPR hosting, UX/UI, mobile, multi-CMS e-commerce and conversational AI, with no vendor lock-in.",
+        hero: "Châtenay-Malabry is not just another commuter suburb: since September 2024, Lidl France's head office (nearly 1,000 staff, ~40,000 sqm) has moved into the LaVallée eco-district, built on the former École Centrale Paris campus. Around that anchor, the local fabric stays highly fragmented — about 2,031 businesses, nearly three quarters in retail and services, mostly micro-firms under ten staff (town centre, rue Jean Longuet, Zone Europe, Appert-Justice project). Axion-IA.com builds AI-augmented websites and SaaS platforms for these structures: custom code, EU/GDPR hosting, UX/UI, mobile, multi-CMS e-commerce and conversational AI, with no vendor lock-in.",
         whyHere: [
           "Lidl France's head office at LaVallée and its tertiary campus draw in suppliers, logistics subcontractors and B2B services around Châtenay-Malabry: direct ground for supplier portals, vertical SaaS platforms and AI-native corporate sites.",
           "The LaVallée eco-district (former École Centrale, France's first development SEMOP) mixes 40,000 sqm of offices, 15,000 sqm of retail and an urban farm: shops, restaurants and new brands need e-commerce storefronts and online booking, not static sites.",
@@ -197,7 +197,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Does Axion-IA build websites and SaaS platforms in Châtenay-Malabry?",
+            q: "Does Axion-IA.com build websites and SaaS platforms in Châtenay-Malabry?",
             a: "Yes. We build AI-augmented showcase sites, e-commerce and SaaS platforms for businesses in Châtenay-Malabry and neighbouring towns (Antony, Sceaux, Clamart, Le Plessis-Robinson), from rue Jean Longuet retail to LaVallée eco-district suppliers. Custom code, EU/GDPR hosting, on-site kick-off.",
           },
           {
@@ -214,7 +214,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
           },
           {
             q: "Do my data and my clients' data stay in Europe?",
-            a: "Yes. EU hosting by default and GDPR compliance by design: processing register, anonymisation, consent management. The code and data are yours; you can take over or hand maintenance to any Vallée Sud Grand Paris integrator, with no dependency on Axion-IA.",
+            a: "Yes. EU hosting by default and GDPR compliance by design: processing register, anonymisation, consent management. The code and data are yours; you can take over or hand maintenance to any Vallée Sud Grand Paris integrator, with no dependency on Axion-IA.com.",
           },
         ],
         guarantees:
@@ -225,8 +225,8 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Châtenay-Malabry ?",
-      a: "Oui, Axion-IA intervient à Châtenay-Malabry et dans les communes limitrophes : Antony, Sceaux, Clamart, Le Plessis-Robinson, Verrières-le-Buisson. Déplacement sur site possible (T10 ou A86).",
+      q: "Axion-IA.com intervient-il à Châtenay-Malabry ?",
+      a: "Oui, Axion-IA.com intervient à Châtenay-Malabry et dans les communes limitrophes : Antony, Sceaux, Clamart, Le Plessis-Robinson, Verrières-le-Buisson, sur site ou à distance.",
     },
     {
       q: "Quels sont les tarifs pour une mission IA à Châtenay-Malabry ?",
@@ -237,7 +237,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
       a: "Oui, nous accompagnons cabinets médicaux, conseils et professions libérales : automatisation plannings, classification dossiers, agents IA réponse patient. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Axion-IA respecte-t-il le RGPD à Châtenay-Malabry ?",
+      q: "Axion-IA.com respecte-t-il le RGPD à Châtenay-Malabry ?",
       a: "Oui, toutes nos implémentations IA respectent strictement le RGPD : hébergement UE, anonymisation, registre de traitements, AIPD si nécessaire. Code custom, pas de no-code opaque.",
     },
     {

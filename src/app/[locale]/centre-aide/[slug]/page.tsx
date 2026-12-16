@@ -20,7 +20,7 @@ import {
 } from "@/lib/help-articles/reader";
 import { buildProductMetadata, SITE_EDITORIAL_DATE, buildQAPageJsonLd } from "@/lib/seo";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd } from "@/lib/seo/manon-person";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { splitTitleEm } from "@/lib/title";
 
 interface Props {
@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildProductMetadata({
     locale,
     path: `/centre-aide/${slug}`,
-    title: `${copy.title} · ${locale === "fr" ? "Aide Axion-IA" : "Axion-IA help"}`,
+    title: `${copy.title} · ${locale === "fr" ? "Aide Axion-IA.com" : "Axion-IA.com help"}`,
     description: copy.excerpt,
     alternates: { fr: `/centre-aide/${slug}`, en: `/help/${slug}` },
     ogType: "article", // VIS-05/SEO-05
@@ -107,8 +107,8 @@ export default async function HelpArticlePage({ params }: Props) {
     datePublished: SITE_EDITORIAL_DATE,
   });
 
-  // VIS-05 — co-émet le nœud Person Manon (résout l'author @id de l'Article factory).
-  const personJsonLd = await getManonPersonJsonLd();
+  // VIS-05 — co-émet le nœud Person de Williams Jullin (auteur des articles).
+  const personJsonLd = buildPersonWilliamsJsonLd(loc);
 
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
   // est ajouté automatiquement par le composant.

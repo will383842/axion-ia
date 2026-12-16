@@ -8,13 +8,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de La Seyne-sur-Mer (Var, 63 732 habitants), deuxième ville du département après Toulon. Située entre Marseille et Saint-Tropez, sur la rade de Toulon, La Seyne-sur-Mer s'est reconvertie après la fermeture des Forges et Chantiers de la Méditerranée en 1989 vers le tourisme, la plaisance, les services et l'industrie de niche. CNIM Systèmes Industriels y maintient une activité d'environ 450 collaborateurs. Nous concevons pour les artisans, commerçants des Sablettes, prestataires touristiques, PME industrielles et professionnels de santé seynois des agents IA et automatisations sur mesure en code custom francophone — jamais en no-code. Williams se déplace sur site pour auditer vos processus, prototyper et déployer une solution conforme RGPD.",
+    "Axion-IA.com accompagne les TPE et PME de La Seyne-sur-Mer (Var, 63 732 habitants), deuxième ville du département après Toulon. Située entre Marseille et Saint-Tropez, sur la rade de Toulon, La Seyne-sur-Mer s'est reconvertie après la fermeture des Forges et Chantiers de la Méditerranée en 1989 vers le tourisme, la plaisance, les services et l'industrie de niche. CNIM Systèmes Industriels y maintient une activité d'environ 450 collaborateurs. Nous concevons pour les artisans, commerçants des Sablettes, prestataires touristiques, PME industrielles et professionnels de santé seynois des agents IA et automatisations sur mesure en code custom francophone — jamais en no-code. Williams intervient sur site pour auditer vos processus, prototyper et déployer une solution conforme RGPD.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de La Seyne-sur-Mer (Var, 63 732 habitants), deuxième ville du département après Toulon. Située entre Marseille et Saint-Tropez, sur la rade de Toulon, La Seyne-sur-Mer s'est reconvertie après la fermeture des Forges et Chantiers de la Méditerranée en 1989 vers le tourisme, la plaisance, les services et l'industrie de niche. CNIM Systèmes Industriels y maintient une activité d'environ 450 collaborateurs. Nous concevons pour les artisans, commerçants des Sablettes, prestataires touristiques, PME industrielles et professionnels de santé seynois des agents IA et automatisations sur mesure en code custom francophone — jamais en no-code. Williams se déplace sur site pour auditer vos processus, prototyper et déployer une solution conforme RGPD.",
+    "Axion-IA.com accompagne les TPE et PME de La Seyne-sur-Mer (Var, 63 732 habitants), deuxième ville du département après Toulon. Située entre Marseille et Saint-Tropez, sur la rade de Toulon, La Seyne-sur-Mer s'est reconvertie après la fermeture des Forges et Chantiers de la Méditerranée en 1989 vers le tourisme, la plaisance, les services et l'industrie de niche. CNIM Systèmes Industriels y maintient une activité d'environ 450 collaborateurs. Nous concevons pour les artisans, commerçants des Sablettes, prestataires touristiques, PME industrielles et professionnels de santé seynois des agents IA et automatisations sur mesure en code custom francophone — jamais en no-code. Williams intervient sur site pour auditer vos processus, prototyper et déployer une solution conforme RGPD.",
   directAnswerFr:
-    "À La Seyne-sur-Mer (Var, PACA), Axion-IA déploie ses interventions IA chez les TPE et PME locales : commerces et restaurants des Sablettes, artisans du BTP, prestataires touristiques et de plaisance, PME industrielles autour de CNIM et de l'ancien site des chantiers navals reconverti en Parc de la Navale, professionnels de santé. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, OCR, planning équipes, relance client, reporting. Cadrage clair, livrable opérationnel, conformité RGPD intégrée dès la conception. Williams se déplace sur site depuis Paris pour auditer, prototyper et transférer la solution.",
+    "À La Seyne-sur-Mer (Var, PACA), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces et restaurants des Sablettes, artisans du BTP, prestataires touristiques et de plaisance, PME industrielles autour de CNIM et de l'ancien site des chantiers navals reconverti en Parc de la Navale, professionnels de santé. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, OCR, planning équipes, relance client, reporting. Cadrage clair, livrable opérationnel, conformité RGPD intégrée dès la conception. Nous nous déplaçons chez vous pour auditer, prototyper et transférer la solution.",
   directAnswerEn:
-    "À La Seyne-sur-Mer (Var, PACA), Axion-IA déploie ses interventions IA chez les TPE et PME locales : commerces et restaurants des Sablettes, artisans du BTP, prestataires touristiques et de plaisance, PME industrielles autour de CNIM et de l'ancien site des chantiers navals reconverti en Parc de la Navale, professionnels de santé. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, OCR, planning équipes, relance client, reporting. Cadrage clair, livrable opérationnel, conformité RGPD intégrée dès la conception. Williams se déplace sur site depuis Paris pour auditer, prototyper et transférer la solution.",
+    "À La Seyne-sur-Mer (Var, PACA), Axion-IA.com déploie ses interventions IA chez les TPE et PME locales : commerces et restaurants des Sablettes, artisans du BTP, prestataires touristiques et de plaisance, PME industrielles autour de CNIM et de l'ancien site des chantiers navals reconverti en Parc de la Navale, professionnels de santé. Nous codons des agents IA et automatisations sur mesure en code custom francophone (Python, Node) : devis, facturation, OCR, planning équipes, relance client, reporting. Cadrage clair, livrable opérationnel, conformité RGPD intégrée dès la conception. Nous nous déplaçons chez vous pour auditer, prototyper et transférer la solution.",
   seoHook: "tourisme, plaisance & PME industrielles",
   ecosystemFr:
     "Le tissu économique seynois s'articule autour du tourisme balnéaire (Sablettes, Mar Vivo, Tamaris), des activités portuaires de plaisance et pêche, du commerce et de la restauration côtière, de l'artisanat BTP, et d'un noyau industriel hérité reconverti. CNIM Systèmes Industriels (~450 salariés) reste le principal employeur industriel privé. La friche des anciens chantiers FCM accueille désormais le Parc de la Navale et des projets de renouvellement urbain pilotés à l'échelle de la métropole Toulon Provence Méditerranée.",
@@ -38,8 +38,8 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
       en: "Audit IA à La Seyne-sur-Mer — diagnostic des goulots opérationnels chez les TPE/PME du tourisme, de la restauration, du nautisme et des PME industrielles autour de CNIM. Audit sur place dès {{price:audit-flash|flat}}, livré sous 5 jours.",
     },
     interventions: {
-      fr: "Intervention sur site à La Seyne-sur-Mer — Williams se déplace pour cadrer et déployer un agent IA opérationnel (réservations, planning équipes, OCR factures fournisseurs, reporting saisonnier). Formation 4 h dès {{price:intervention-4h|flat}}.",
-      en: "Intervention sur site à La Seyne-sur-Mer — Williams se déplace pour cadrer et déployer un agent IA opérationnel (réservations, planning équipes, OCR factures fournisseurs, reporting saisonnier). Formation 4 h dès {{price:intervention-4h|flat}}.",
+      fr: "Intervention sur site à La Seyne-sur-Mer — Williams intervient pour cadrer et déployer un agent IA opérationnel (réservations, planning équipes, OCR factures fournisseurs, reporting saisonnier). Formation 4 h dès {{price:intervention-4h|flat}}.",
+      en: "Intervention sur site à La Seyne-sur-Mer — Williams intervient pour cadrer et déployer un agent IA opérationnel (réservations, planning équipes, OCR factures fournisseurs, reporting saisonnier). Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA pour TPE/PME seynoises : agents en code custom francophone (Python, Node) intégrés à vos outils existants (Lightspeed, Pennylane, Sage, Google Workspace). Forfait dès {{price:impl-poc|entry}}.",
@@ -53,7 +53,7 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "La Seyne-sur-Mer concentre un écosystème de robotique sous-marine et de défense navale rare en France : le Technopôle de la Mer (premier technopôle européen de sécurité maritime, partagé avec Ollioules), Exail (ex-ECA Group, leader mondial des drones navals ROV/USV/AUV depuis plus de 50 ans), le site Naval Group d'Ollioules et le bassin de maintenance navale Toulon–La Seyne–Saint-Mandrier, CNIM héritier des chantiers FCM, plus le port scientifique de Brégaillon où Ifremer Méditerranée et l'infrastructure CNRS MEUST opèrent le plus grand port scientifique d'Europe. Axion-IA conçoit pour ce tissu — sous-traitants navals, PME de robotique marine, bureaux d'études, mais aussi commerces et prestataires touristiques des Sablettes et de Tamaris — des sites web et plateformes SaaS augmentés par l'IA, en code custom, hébergement UE conforme RGPD.",
+        hero: "La Seyne-sur-Mer concentre un écosystème de robotique sous-marine et de défense navale rare en France : le Technopôle de la Mer (premier technopôle européen de sécurité maritime, partagé avec Ollioules), Exail (ex-ECA Group, leader mondial des drones navals ROV/USV/AUV depuis plus de 50 ans), le site Naval Group d'Ollioules et le bassin de maintenance navale Toulon–La Seyne–Saint-Mandrier, CNIM héritier des chantiers FCM, plus le port scientifique de Brégaillon où Ifremer Méditerranée et l'infrastructure CNRS MEUST opèrent le plus grand port scientifique d'Europe. Axion-IA.com conçoit pour ce tissu — sous-traitants navals, PME de robotique marine, bureaux d'études, mais aussi commerces et prestataires touristiques des Sablettes et de Tamaris — des sites web et plateformes SaaS augmentés par l'IA, en code custom, hébergement UE conforme RGPD.",
         whyHere: [
           "Le Technopôle de la Mer et la base marine de Brégaillon (Pôle Mer Méditerranée, Ifremer, CNRS MEUST) génèrent une demande de plateformes techniques pointues : portails de données océanographiques, configurateurs d'équipements sous-marins, espaces documentaires réglementaires pour bureaux d'études et PME de la robotique marine.",
           "Le bassin de défense navale — Exail (drones sous-marins), Naval Group Ollioules, CNIM, SeaOwl et leurs sous-traitants MCO — impose des sites et applicatifs à exigences de souveraineté : hébergement UE strict, cloisonnement des données sensibles, zéro dépendance éditeur, ce qui correspond exactement à notre approche code custom.",
@@ -127,8 +127,8 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
             a: "Un devis est établi à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine TPE le périmètre se cadre vite ; pour une plateforme SaaS IA-native destinée à une PME du bassin naval, le chiffrage demande l'analyse de vos intégrations et de vos contraintes de données.",
           },
           {
-            q: "Williams se déplace-t-il à La Seyne-sur-Mer ?",
-            a: "Oui. La Seyne-sur-Mer est accessible par TGV via Toulon, puis une dizaine de minutes en TER ou voiture. Le kick-off se tient toujours dans vos locaux — du Technopôle de la Mer et de Brégaillon au centre-ville et aux Sablettes — et nous nous déplaçons aussi à Ollioules, Six-Fours-les-Plages, Saint-Mandrier-sur-Mer, Toulon et Sanary-sur-Mer.",
+            q: "Intervenez-vous à La Seyne-sur-Mer ?",
+            a: "Oui. Le kick-off se tient toujours dans vos locaux — du Technopôle de la Mer et de Brégaillon au centre-ville et aux Sablettes — et nous intervenons aussi à Ollioules, Six-Fours-les-Plages, Saint-Mandrier-sur-Mer, Toulon et Sanary-sur-Mer.",
           },
           {
             q: "Comment garantissez-vous la conformité RGPD et la souveraineté des données ?",
@@ -139,7 +139,7 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
           "Code custom intégralement transférable : vous restez propriétaire du code source, des accès et des données, sans verrou éditeur ni dépendance contractuelle obligatoire — la solution est reprenable en interne ou par tout prestataire de la région toulonnaise. Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception, cloisonnement renforcé pour les clients à exigence de souveraineté (défense navale, sciences de la mer). Devis établi à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature. Aucun chiffre de performance ni référence client n'est communiqué sans accord explicite.",
       },
       en: {
-        hero: "La Seyne-sur-Mer concentre un écosystème de robotique sous-marine et de défense navale rare en France : le Technopôle de la Mer (premier technopôle européen de sécurité maritime, partagé avec Ollioules), Exail (ex-ECA Group, leader mondial des drones navals ROV/USV/AUV depuis plus de 50 ans), le site Naval Group d'Ollioules et le bassin de maintenance navale Toulon–La Seyne–Saint-Mandrier, CNIM héritier des chantiers FCM, plus le port scientifique de Brégaillon où Ifremer Méditerranée et l'infrastructure CNRS MEUST opèrent le plus grand port scientifique d'Europe. Axion-IA conçoit pour ce tissu — sous-traitants navals, PME de robotique marine, bureaux d'études, mais aussi commerces et prestataires touristiques des Sablettes et de Tamaris — des sites web et plateformes SaaS augmentés par l'IA, en code custom, hébergement UE conforme RGPD.",
+        hero: "La Seyne-sur-Mer concentre un écosystème de robotique sous-marine et de défense navale rare en France : le Technopôle de la Mer (premier technopôle européen de sécurité maritime, partagé avec Ollioules), Exail (ex-ECA Group, leader mondial des drones navals ROV/USV/AUV depuis plus de 50 ans), le site Naval Group d'Ollioules et le bassin de maintenance navale Toulon–La Seyne–Saint-Mandrier, CNIM héritier des chantiers FCM, plus le port scientifique de Brégaillon où Ifremer Méditerranée et l'infrastructure CNRS MEUST opèrent le plus grand port scientifique d'Europe. Axion-IA.com conçoit pour ce tissu — sous-traitants navals, PME de robotique marine, bureaux d'études, mais aussi commerces et prestataires touristiques des Sablettes et de Tamaris — des sites web et plateformes SaaS augmentés par l'IA, en code custom, hébergement UE conforme RGPD.",
         whyHere: [
           "Le Technopôle de la Mer et la base marine de Brégaillon (Pôle Mer Méditerranée, Ifremer, CNRS MEUST) génèrent une demande de plateformes techniques pointues : portails de données océanographiques, configurateurs d'équipements sous-marins, espaces documentaires réglementaires pour bureaux d'études et PME de la robotique marine.",
           "Le bassin de défense navale — Exail (drones sous-marins), Naval Group Ollioules, CNIM, SeaOwl et leurs sous-traitants MCO — impose des sites et applicatifs à exigences de souveraineté : hébergement UE strict, cloisonnement des données sensibles, zéro dépendance éditeur, ce qui correspond exactement à notre approche code custom.",
@@ -213,8 +213,8 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
             a: "Un devis est établi à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine TPE le périmètre se cadre vite ; pour une plateforme SaaS IA-native destinée à une PME du bassin naval, le chiffrage demande l'analyse de vos intégrations et de vos contraintes de données.",
           },
           {
-            q: "Williams se déplace-t-il à La Seyne-sur-Mer ?",
-            a: "Oui. La Seyne-sur-Mer est accessible par TGV via Toulon, puis une dizaine de minutes en TER ou voiture. Le kick-off se tient toujours dans vos locaux — du Technopôle de la Mer et de Brégaillon au centre-ville et aux Sablettes — et nous nous déplaçons aussi à Ollioules, Six-Fours-les-Plages, Saint-Mandrier-sur-Mer, Toulon et Sanary-sur-Mer.",
+            q: "Intervenez-vous à La Seyne-sur-Mer ?",
+            a: "Oui. Le kick-off se tient toujours dans vos locaux — du Technopôle de la Mer et de Brégaillon au centre-ville et aux Sablettes — et nous intervenons aussi à Ollioules, Six-Fours-les-Plages, Saint-Mandrier-sur-Mer, Toulon et Sanary-sur-Mer.",
           },
           {
             q: "Comment garantissez-vous la conformité RGPD et la souveraineté des données ?",
@@ -230,11 +230,11 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit IA à La Seyne-sur-Mer ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site à La Seyne-sur-Mer, livré sous 5 jours ouvrés. Formation 4 h dès {{price:intervention-4h|flat}}, implémentation complète dès {{price:impl-poc|entry}}. Tous nos tarifs sont publics et fixes.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures sur site à La Seyne-sur-Mer, livré sous 5 jours ouvrés. Formation 4 h dès {{price:intervention-4h|flat}}, implémentation complète dès {{price:impl-poc|entry}}. Tous nos tarifs sont publics et fixes.",
     },
     {
-      q: "Williams se déplace-t-il à La Seyne-sur-Mer depuis Paris ?",
-      a: "Oui. La Seyne-sur-Mer est accessible par TGV via Toulon (3h45 depuis Paris-Gare de Lyon), puis ~10 min en TER ou voiture. Williams intervient directement dans vos locaux, des Sablettes au centre-ville en passant par les zones d'activité.",
+      q: "Vous déplacez-vous à La Seyne-sur-Mer ?",
+      a: "Oui. Williams intervient directement dans vos locaux, des Sablettes au centre-ville en passant par les zones d'activité.",
     },
     {
       q: "Quels délais pour une intervention IA à La Seyne-sur-Mer ?",
@@ -246,10 +246,10 @@ export const LA_SEYNE_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de La Seyne-sur-Mer ?",
-      a: "Oui. Nous nous déplaçons également à Ollioules, Six-Fours-les-Plages, Saint-Mandrier-sur-Mer, Toulon et Sanary-sur-Mer. Le déplacement est inclus dans le forfait dans un rayon de 20 km autour de La Seyne-sur-Mer.",
+      a: "Oui. Nous nous déplaçons également à Ollioules, Six-Fours-les-Plages, Saint-Mandrier-sur-Mer, Toulon et Sanary-sur-Mer.",
     },
     {
-      q: "Comment Axion-IA garantit la conformité RGPD à La Seyne-sur-Mer ?",
+      q: "Comment Axion-IA.com garantit la conformité RGPD à La Seyne-sur-Mer ?",
       a: "Toutes nos automatisations sont conçues RGPD-by-design : hébergement UE, chiffrement au repos et en transit, journalisation des accès, contrat de sous-traitance art. 28 RGPD signé avant tout traitement de données personnelles. Aucun export hors UE par défaut.",
     },
   ],

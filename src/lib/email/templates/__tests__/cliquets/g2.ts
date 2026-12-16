@@ -26,6 +26,9 @@ export const GROUPE_G2 = {
     "rdv-salon-rappel-j1",
     "chatbot-demande-transmise",
     "avis-recu",
+    "avis-demande-client",
+    "avis-refuse",
+    "avis-publie",
     "submission-reply",
     "ressources-magic-link",
     "preavis-sous-traitants",
@@ -39,6 +42,9 @@ export const GROUPE_G2 = {
   ] as const,
   dettes: {
     nonMigre: [
+      "avis-demande-client",
+      "avis-refuse",
+      "avis-publie",
       "newsletter-confirm-optin",
       "guide-ia-envoi",
       "roi-report",

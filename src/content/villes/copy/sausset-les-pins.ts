@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAUSSET_LES_PINS_COPY: VilleCopy = {
   pitchFr:
-    "Sausset-les-Pins (13), station balnéaire de la Côte Bleue entre Marseille et Martigues, possède un port de pêche pittoresque et un accès aux calanques du parc marin. Tissu de TPE commerçants, restaurateurs, artisans, PME tourisme et pêche artisanale. Axion-IA y travaille avec les organisations du territoire.",
+    "Sausset-les-Pins (13), station balnéaire de la Côte Bleue entre Marseille et Martigues, possède un port de pêche pittoresque et un accès aux calanques du parc marin. Tissu de TPE commerçants, restaurateurs, artisans, PME tourisme et pêche artisanale. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Sausset-les-Pins (13), station balnéaire de la Côte Bleue entre Marseille et Martigues, possède un port de pêche pittoresque et un accès aux calanques du parc marin. Tissu de TPE commerçants, restaurateurs, artisans, PME tourisme et pêche artisanale. Axion-IA y travaille avec les organisations du territoire.",
+    "Sausset-les-Pins (13), station balnéaire de la Côte Bleue entre Marseille et Martigues, possède un port de pêche pittoresque et un accès aux calanques du parc marin. Tissu de TPE commerçants, restaurateurs, artisans, PME tourisme et pêche artisanale. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sausset-les-Pins (13). Nous accompagnons TPE restaurateurs, commerçants, artisans, PME du tourisme balnéaire, pêcheurs et entreprises de la Côte Bleue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sausset-les-Pins (13). Nous accompagnons TPE restaurateurs, commerçants, artisans, PME du tourisme balnéaire, pêcheurs et entreprises de la Côte Bleue. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sausset-les-Pins (13). Nous accompagnons TPE restaurateurs, commerçants, artisans, PME du tourisme balnéaire, pêcheurs et entreprises de la Côte Bleue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sausset-les-Pins (13). Nous accompagnons TPE restaurateurs, commerçants, artisans, PME du tourisme balnéaire, pêcheurs et entreprises de la Côte Bleue. Audit sur place sur mesure.",
   seoHook: "tourisme balnéaire & restauration gastronomie",
   ecosystemFr:
     "Sausset-les-Pins est une station balnéaire familiale de la Côte Bleue, entre Carry-le-Rouet et Martigues. Port de pêche traditionnel, parc marin de la Côte Bleue (réserve marine). Économie tournée vers le tourisme saisonnier, la restauration, la pêche artisanale et un tissu résidentiel de TPE/PME services.",
@@ -48,8 +48,8 @@ export const SAUSSET_LES_PINS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sausset-les-Pins et sur la Côte Bleue ?",
-      a: "Oui, Axion-IA intervient à Sausset-les-Pins et toute la Côte Bleue (Carry-le-Rouet, Ensuès-la-Redonne, Martigues, Châteauneuf-les-Martigues). Gare TER locale, aéroport Marseille-Provence à 15 min.",
+      q: "Axion-IA.com intervient-il à Sausset-les-Pins et sur la Côte Bleue ?",
+      a: "Oui, Axion-IA.com intervient à Sausset-les-Pins et toute la Côte Bleue (Carry-le-Rouet, Ensuès-la-Redonne, Martigues, Châteauneuf-les-Martigues).",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un restaurant à Sausset-les-Pins ?",
@@ -65,7 +65,7 @@ export const SAUSSET_LES_PINS_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Sausset-les-Pins ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux. Sausset-les-Pins est desservie par le TER et l'A55.",
+      a: "Nous intervenons partout en France, sur place ou à distance, dans vos locaux.",
     },
   ],
 };

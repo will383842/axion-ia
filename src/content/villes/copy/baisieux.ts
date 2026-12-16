@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BAISIEUX_COPY: VilleCopy = {
   pitchFr:
-    "Baisieux (59), commune résidentielle de l'agglomération lilloise est dans le Nord, est située à la frontière belge (Tournai à 20 min). Tissu TPE artisans, PME services aux entreprises, commerces, professions libérales, activités transfrontalières. Axion-IA y intervient pour tous types d'activités.",
+    "Baisieux (59), commune résidentielle de l'agglomération lilloise est dans le Nord, est située à la frontière belge (Tournai à 20 min). Tissu TPE artisans, PME services aux entreprises, commerces, professions libérales, activités transfrontalières. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Baisieux (59), commune résidentielle de l'agglomération lilloise est dans le Nord, est située à la frontière belge (Tournai à 20 min). Tissu TPE artisans, PME services aux entreprises, commerces, professions libérales, activités transfrontalières. Axion-IA y intervient pour tous types d'activités.",
+    "Baisieux (59), commune résidentielle de l'agglomération lilloise est dans le Nord, est située à la frontière belge (Tournai à 20 min). Tissu TPE artisans, PME services aux entreprises, commerces, professions libérales, activités transfrontalières. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baisieux (59). Nous accompagnons TPE artisans, PME services et logistique, commerçants, indépendants, professions libérales et acteurs transfrontaliers de cette commune limitrophe de la Belgique en agglomération lilloise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baisieux (59). Nous accompagnons TPE artisans, PME services et logistique, commerçants, indépendants, professions libérales et acteurs transfrontaliers de cette commune limitrophe de la Belgique en agglomération lilloise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baisieux (59). Nous accompagnons TPE artisans, PME services et logistique, commerçants, indépendants, professions libérales et acteurs transfrontaliers de cette commune limitrophe de la Belgique en agglomération lilloise. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baisieux (59). Nous accompagnons TPE artisans, PME services et logistique, commerçants, indépendants, professions libérales et acteurs transfrontaliers de cette commune limitrophe de la Belgique en agglomération lilloise. Audit sur place sur mesure.",
   ecosystemFr:
     "Baisieux est une commune résidentielle de l'agglomération lilloise est, limitrophe de la Belgique (Tournai à 20 min). Position transfrontalière stratégique sur l'axe Lille-Tournai-Bruxelles. Tissu dense de TPE artisans BTP, PME services aux entreprises et logistique transfrontalière, commerces de proximité, professions libérales et indépendants.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const BAISIEUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Baisieux et dans l'est lillois ?",
-      a: "Oui, Axion-IA intervient à Baisieux et dans tout l'est de l'agglomération lilloise (Cysoing, Templeuve, Orchies, Genech). Couverture transfrontalière Tournai/Belgique incluse.",
+      q: "Axion-IA.com intervient-il à Baisieux et dans l'est lillois ?",
+      a: "Oui, Axion-IA.com intervient à Baisieux et dans tout l'est de l'agglomération lilloise (Cysoing, Templeuve, Orchies, Genech). Couverture transfrontalière Tournai/Belgique incluse.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Baisieux  ?",
@@ -61,7 +61,7 @@ export const BAISIEUX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Baisieux ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Baisieux, comme partout en France, ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Baisieux ?",

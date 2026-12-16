@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SURGERES_COPY: VilleCopy = {
   pitchFr:
-    "Surgères (17), commune de Charente-Maritime, capitale du beurre Charentes-Poitou AOP et pôle agroalimentaire laitier. Tissu de TPE artisans, PME agroalimentaires et laitières, coopératives, commerces de proximité et services. Axion-IA accompagne tout le tissu professionnel local du bassin de Surgères.",
+    "Surgères (17), commune de Charente-Maritime, capitale du beurre Charentes-Poitou AOP et pôle agroalimentaire laitier. Tissu de TPE artisans, PME agroalimentaires et laitières, coopératives, commerces de proximité et services. Axion-IA.com accompagne tout le tissu professionnel local du bassin de Surgères.",
   pitchEn:
-    "Surgères (17), commune de Charente-Maritime, capitale du beurre Charentes-Poitou AOP et pôle agroalimentaire laitier. Tissu de TPE artisans, PME agroalimentaires et laitières, coopératives, commerces de proximité et services. Axion-IA accompagne tout le tissu professionnel local du bassin de Surgères.",
+    "Surgères (17), commune de Charente-Maritime, capitale du beurre Charentes-Poitou AOP et pôle agroalimentaire laitier. Tissu de TPE artisans, PME agroalimentaires et laitières, coopératives, commerces de proximité et services. Axion-IA.com accompagne tout le tissu professionnel local du bassin de Surgères.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Surgères (17). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et laitières, coopératives agricoles, commerçants et indépendants de cette capitale du beurre AOP Charentes-Poitou.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Surgères (17). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et laitières, coopératives agricoles, commerçants et indépendants de cette capitale du beurre AOP Charentes-Poitou.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Surgères (17). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et laitières, coopératives agricoles, commerçants et indépendants de cette capitale du beurre AOP Charentes-Poitou.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Surgères (17). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires et laitières, coopératives agricoles, commerçants et indépendants de cette capitale du beurre AOP Charentes-Poitou.",
   seoHook: "bassin de surgères",
   ecosystemFr:
     "Surgères est la capitale du beurre Charentes-Poitou AOP, pôle agroalimentaire laitier majeur de Charente-Maritime. Coopératives laitières, PME agroalimentaires, industrie de transformation, agriculture (élevage laitier, céréales), TPE artisans, commerces de centre-ville. Nœud ferroviaire entre La Rochelle et Niort.",
@@ -48,8 +48,8 @@ export const SURGERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Surgères et dans le bassin laitier ?",
-      a: "Oui, Axion-IA intervient à Surgères et tout le bassin laitier Charentes-Poitou. Nous intervenons partout en France, sur place ou à distance. Surgères est desservie par sa gare TER (La Rochelle et Niort à 30 min) et la N11.",
+      q: "Axion-IA.com intervient-il à Surgères et dans le bassin laitier ?",
+      a: "Oui, Axion-IA.com intervient à Surgères et tout le bassin laitier Charentes-Poitou. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour l'agroalimentaire laitier à Surgères ?",

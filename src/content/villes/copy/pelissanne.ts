@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PELISSANNE_COPY: VilleCopy = {
   pitchFr:
-    "Pélissanne (13), commune résidentielle de l'agglomération de Salon-de-Provence dans les Bouches-du-Rhône, allie qualité de vie provençale et dynamisme économique local. TPE artisans, PME services, commerces de centre-bourg et professions libérales. Axion-IA y intervient pour tous types d'activités du bassin salonais.",
+    "Pélissanne (13), commune résidentielle de l'agglomération de Salon-de-Provence dans les Bouches-du-Rhône, allie qualité de vie provençale et dynamisme économique local. TPE artisans, PME services, commerces de centre-bourg et professions libérales. Axion-IA.com y intervient pour tous types d'activités du bassin salonais.",
   pitchEn:
-    "Pélissanne (13), commune résidentielle de l'agglomération de Salon-de-Provence dans les Bouches-du-Rhône, allie qualité de vie provençale et dynamisme économique local. TPE artisans, PME services, commerces de centre-bourg et professions libérales. Axion-IA y intervient pour tous types d'activités du bassin salonais.",
+    "Pélissanne (13), commune résidentielle de l'agglomération de Salon-de-Provence dans les Bouches-du-Rhône, allie qualité de vie provençale et dynamisme économique local. TPE artisans, PME services, commerces de centre-bourg et professions libérales. Axion-IA.com y intervient pour tous types d'activités du bassin salonais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pélissanne (13). Nous accompagnons TPE artisans, PME de services de l'agglomération de Salon-de-Provence, commerces de centre-bourg et professions libérales. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pélissanne (13). Nous accompagnons TPE artisans, PME de services de l'agglomération de Salon-de-Provence, commerces de centre-bourg et professions libérales. Audit sur place sur mesure, sans engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pélissanne (13). Nous accompagnons TPE artisans, PME de services de l'agglomération de Salon-de-Provence, commerces de centre-bourg et professions libérales. Audit sur place sur mesure, sans engagement.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pélissanne (13). Nous accompagnons TPE artisans, PME de services de l'agglomération de Salon-de-Provence, commerces de centre-bourg et professions libérales. Audit sur place sur mesure, sans engagement.",
   seoHook: "résidentiel & services agglo Salon",
   ecosystemFr:
     "Pélissanne est une commune résidentielle de l'agglomération de Salon-de-Provence, entre Aix et Arles. Économie locale de proximité tournée vers les services, l'artisanat et le commerce. TPE artisans du bâtiment, commerçants, professions libérales, PME services et prestataires locaux.",
@@ -48,8 +48,8 @@ export const PELISSANNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pélissanne et agglomération Salon ?",
-      a: "Oui, Axion-IA intervient à Pélissanne et dans toute l'agglomération de Salon-de-Provence (Salon à 10 min, Lambesc à 10 min, Lançon-Provence). Couverture complète du pays salonais.",
+      q: "Axion-IA.com intervient-il à Pélissanne et agglomération Salon ?",
+      a: "Axion IA intervient partout en France, sur site ou à distance. Couverture complète du pays salonais.",
     },
     {
       q: "Quels sont les tarifs pour un audit IA à Pélissanne ?",

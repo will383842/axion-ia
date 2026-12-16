@@ -108,7 +108,7 @@ beforeEach(() => {
   d.recordConsent.mockResolvedValue(true);
   d.notify.mockResolvedValue({ ok: true });
   d.eraseNewsletter.mockResolvedValue({ deleted: 1, guideDeleted: 1 });
-  d.eraseTraces.mockResolvedValue({ logsPseudonymises: 2, outboxSupprimes: 0 });
+  d.eraseTraces.mockResolvedValue({ logsPseudonymises: 2, outboxNeutralises: 0 });
   d.eraseOutboxCrm.mockResolvedValue({ supprimees: 1 });
   d.propagate.mockResolvedValue({ status: "deferred", detail: "drapeau" });
   d.ecarter.mockResolvedValue({

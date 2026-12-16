@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const OLORON_SAINTE_MARIE_COPY: VilleCopy = {
   pitchFr:
-    "Oloron-Sainte-Marie (64), sous-préfecture des Pyrénées-Atlantiques au confluent des gaves d'Aspe et d'Ossau, 10 684 habitants. Capitale du béret, tissu de TPE artisans, PME textile/agroalimentaire, tourisme pyrénéen et commerces. Axion-IA couvre les activités professionnelles du bassin du Haut-Béarn.",
+    "Oloron-Sainte-Marie (64), sous-préfecture des Pyrénées-Atlantiques au confluent des gaves d'Aspe et d'Ossau, 10 684 habitants. Capitale du béret, tissu de TPE artisans, PME textile/agroalimentaire, tourisme pyrénéen et commerces. Axion-IA.com couvre les activités professionnelles du bassin du Haut-Béarn.",
   pitchEn:
-    "Oloron-Sainte-Marie (64), sous-préfecture des Pyrénées-Atlantiques au confluent des gaves d'Aspe et d'Ossau, 10 684 habitants. Capitale du béret, tissu de TPE artisans, PME textile/agroalimentaire, tourisme pyrénéen et commerces. Axion-IA couvre les activités professionnelles du bassin du Haut-Béarn.",
+    "Oloron-Sainte-Marie (64), sous-préfecture des Pyrénées-Atlantiques au confluent des gaves d'Aspe et d'Ossau, 10 684 habitants. Capitale du béret, tissu de TPE artisans, PME textile/agroalimentaire, tourisme pyrénéen et commerces. Axion-IA.com couvre les activités professionnelles du bassin du Haut-Béarn.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oloron-Sainte-Marie (64). Nous accompagnons TPE, PME et artisans du Haut-Béarn : textile (bérets), agroalimentaire, tourisme pyrénéen, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oloron-Sainte-Marie (64). Nous accompagnons TPE, PME et artisans du Haut-Béarn : textile (bérets), agroalimentaire, tourisme pyrénéen, commerces. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oloron-Sainte-Marie (64). Nous accompagnons TPE, PME et artisans du Haut-Béarn : textile (bérets), agroalimentaire, tourisme pyrénéen, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oloron-Sainte-Marie (64). Nous accompagnons TPE, PME et artisans du Haut-Béarn : textile (bérets), agroalimentaire, tourisme pyrénéen, commerces. Audit sur place sur mesure.",
   seoHook: "textile béret & agroalimentaire",
   ecosystemFr:
     "Oloron-Sainte-Marie est sous-préfecture du Haut-Béarn au confluent des gaves d'Aspe et d'Ossau, 10 684 habitants. Capitale historique du béret basque, filière textile artisanale, PME agroalimentaires (fromages, charcuterie), tourisme pyrénéen (vallées d'Aspe et d'Ossau, chemin de Saint-Jacques), commerces de centre-ville et artisanat d'art.",
@@ -48,8 +48,8 @@ export const OLORON_SAINTE_MARIE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Oloron-Sainte-Marie et dans le Haut-Béarn ?",
-      a: "Oui, Axion-IA intervient à Oloron-Sainte-Marie et dans tout le Haut-Béarn (vallées d'Aspe et d'Ossau, Arudy, Bedous). Nos consultants accèdent via le TER Pau-Oloron (35 min) ou par la route (35 min Pau).",
+      q: "Axion-IA.com intervient-il à Oloron-Sainte-Marie et dans le Haut-Béarn ?",
+      a: "Oui, Axion-IA.com intervient à Oloron-Sainte-Marie et dans tout le Haut-Béarn (vallées d'Aspe et d'Ossau, Arudy, Bedous).",
     },
     {
       q: "Quels services IA pour les artisans textile et béretiers d'Oloron ?",
@@ -65,7 +65,7 @@ export const OLORON_SAINTE_MARIE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Oloron-Sainte-Marie ?",
-      a: "Nos consultants accèdent à Oloron-Sainte-Marie par TER (35 min Pau) ou voiture. Mission sur site dans vos ateliers, fromageries, hébergements ou commerces.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos ateliers, fromageries, hébergements ou commerces.",
     },
   ],
 };

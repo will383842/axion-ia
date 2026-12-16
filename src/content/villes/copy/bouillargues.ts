@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BOUILLARGUES_COPY: VilleCopy = {
   pitchFr:
-    "Bouillargues (30), commune résidentielle de l'agglomération nîmoise sud, proche de l'aéroport Nîmes-Garons. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et viticulture Costières. Axion-IA y intervient pour tous types d'activités de l'agglomération nîmoise sud.",
+    "Bouillargues (30), commune résidentielle de l'agglomération nîmoise sud, proche de l'aéroport Nîmes-Garons. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et viticulture Costières. Axion-IA.com y intervient pour tous types d'activités de l'agglomération nîmoise sud.",
   pitchEn:
-    "Bouillargues (30), commune résidentielle de l'agglomération nîmoise sud, proche de l'aéroport Nîmes-Garons. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et viticulture Costières. Axion-IA y intervient pour tous types d'activités de l'agglomération nîmoise sud.",
+    "Bouillargues (30), commune résidentielle de l'agglomération nîmoise sud, proche de l'aéroport Nîmes-Garons. Tissu TPE/PME services aux entreprises, commerces, artisanat BTP, professions libérales et viticulture Costières. Axion-IA.com y intervient pour tous types d'activités de l'agglomération nîmoise sud.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Bouillargues (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et viticulteurs Costières de l'agglo nîmoise sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Bouillargues (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et viticulteurs Costières de l'agglo nîmoise sud. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Bouillargues (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et viticulteurs Costières de l'agglo nîmoise sud. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Bouillargues (30). Nous accompagnons les TPE, PME et ETI locales : entreprises de services, commerçants, artisans BTP, professions libérales et viticulteurs Costières de l'agglo nîmoise sud. Audit sur place sur mesure.",
   seoHook: "artisanat & viticulture costières",
   ecosystemFr:
     "Bouillargues (~6 100 hab) est une commune résidentielle de l'agglo nîmoise sud, à proximité de l'aéroport Nîmes-Garons. Services aux entreprises, commerces, artisanat BTP, professions libérales, viticulture Costières de Nîmes. Croissance démographique soutenue, accès A9.",
@@ -48,8 +48,8 @@ export const BOUILLARGUES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bouillargues et agglo Nîmes sud ?",
-      a: "Oui, Axion-IA intervient à Bouillargues et dans toute l'agglo nîmoise sud (Milhaud, Garons, Bernis, Manduel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Bouillargues et agglo Nîmes sud ?",
+      a: "Oui, Axion-IA.com intervient à Bouillargues et dans toute l'agglo nîmoise sud (Milhaud, Garons, Bernis, Manduel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Tarifs audit IA à Bouillargues  : quel budget prévoir ?",

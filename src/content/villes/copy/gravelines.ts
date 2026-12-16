@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GRAVELINES_COPY: VilleCopy = {
   pitchFr:
-    "Gravelines (59), commune littorale de la Mer du Nord abritant la citadelle Vauban et la plus puissante centrale nucléaire d'Europe occidentale. Tissu TPE/PME énergie, sous-traitance nucléaire, pêche, tourisme balnéaire (Petit-Fort-Philippe), logistique portuaire (port de Dunkerque). Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Gravelines (59), commune littorale de la Mer du Nord abritant la citadelle Vauban et la plus puissante centrale nucléaire d'Europe occidentale. Tissu TPE/PME énergie, sous-traitance nucléaire, pêche, tourisme balnéaire (Petit-Fort-Philippe), logistique portuaire (port de Dunkerque). Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Gravelines (59), commune littorale de la Mer du Nord abritant la citadelle Vauban et la plus puissante centrale nucléaire d'Europe occidentale. Tissu TPE/PME énergie, sous-traitance nucléaire, pêche, tourisme balnéaire (Petit-Fort-Philippe), logistique portuaire (port de Dunkerque). Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Gravelines (59), commune littorale de la Mer du Nord abritant la citadelle Vauban et la plus puissante centrale nucléaire d'Europe occidentale. Tissu TPE/PME énergie, sous-traitance nucléaire, pêche, tourisme balnéaire (Petit-Fort-Philippe), logistique portuaire (port de Dunkerque). Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gravelines (59). Nous accompagnons TPE et PME : sous-traitance nucléaire et énergie, pêche et mareyage, tourisme balnéaire, logistique portuaire dunkerquoise, commerces de proximité et artisans.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gravelines (59). Nous accompagnons TPE et PME : sous-traitance nucléaire et énergie, pêche et mareyage, tourisme balnéaire, logistique portuaire dunkerquoise, commerces de proximité et artisans.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gravelines (59). Nous accompagnons TPE et PME : sous-traitance nucléaire et énergie, pêche et mareyage, tourisme balnéaire, logistique portuaire dunkerquoise, commerces de proximité et artisans.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gravelines (59). Nous accompagnons TPE et PME : sous-traitance nucléaire et énergie, pêche et mareyage, tourisme balnéaire, logistique portuaire dunkerquoise, commerces de proximité et artisans.",
   ecosystemFr:
     "Gravelines est une commune littorale du Nord, entre Dunkerque et Calais, connue pour sa citadelle Vauban et la centrale nucléaire de Gravelines (6 réacteurs, la plus puissante d'Europe occidentale). L'économie locale associe sous-traitance nucléaire-énergie, pêche et mareyage, tourisme balnéaire (Petit-Fort-Philippe), logistique portuaire (proximité port de Dunkerque) et commerces. Tissu TPE/PME diversifié.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GRAVELINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gravelines et sur le littoral dunkerquois ?",
-      a: "Oui, Axion-IA intervient à Gravelines et sur tout le littoral dunkerquois (Dunkerque, Grand-Fort-Philippe, Loon-Plage, Bourbourg). Nos consultants accèdent via la gare SNCF Gravelines ou l'autoroute A16.",
+      q: "Axion-IA.com intervient-il à Gravelines et sur le littoral dunkerquois ?",
+      a: "Oui, Axion-IA.com intervient à Gravelines et sur tout le littoral dunkerquois (Dunkerque, Grand-Fort-Philippe, Loon-Plage, Bourbourg).",
     },
     {
       q: "Accompagnez-vous les TPE et PME de la sous-traitance nucléaire ?",
@@ -57,7 +57,7 @@ export const GRAVELINES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Gravelines  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du littoral dunkerquois, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du littoral dunkerquois, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour la pêche et le tourisme balnéaire à Gravelines ?",
@@ -65,7 +65,7 @@ export const GRAVELINES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Gravelines ?",
-      a: "Nos consultants se déplacent à Gravelines via gare SNCF (TER Dunkerque–Calais) ou autoroute A16. Dunkerque à 15 min, Calais à 25 min. Intervention sur site ou en visio.",
+      a: "Intervention sur site ou en visio.",
     },
   ],
 };

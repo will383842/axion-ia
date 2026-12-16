@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const RIEDISHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Riedisheim (68), ville résidentielle de 12 200 habitants à l'est immédiat de Mulhouse en Haut-Rhin, est un bassin de vie tourné vers les services, l'artisanat et le commerce de proximité. Tissu TPE/PME services, professions libérales, commerces, artisanat. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Riedisheim (68), ville résidentielle de 12 200 habitants à l'est immédiat de Mulhouse en Haut-Rhin, est un bassin de vie tourné vers les services, l'artisanat et le commerce de proximité. Tissu TPE/PME services, professions libérales, commerces, artisanat. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Riedisheim (68), ville résidentielle de 12 200 habitants à l'est immédiat de Mulhouse en Haut-Rhin, est un bassin de vie tourné vers les services, l'artisanat et le commerce de proximité. Tissu TPE/PME services, professions libérales, commerces, artisanat. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Riedisheim (68), ville résidentielle de 12 200 habitants à l'est immédiat de Mulhouse en Haut-Rhin, est un bassin de vie tourné vers les services, l'artisanat et le commerce de proximité. Tissu TPE/PME services, professions libérales, commerces, artisanat. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Riedisheim (68). Nous accompagnons tous types d'activités : TPE/PME services et professions libérales, artisans, commerces de proximité et acteurs du bassin de vie mulhousien est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Riedisheim (68). Nous accompagnons tous types d'activités : TPE/PME services et professions libérales, artisans, commerces de proximité et acteurs du bassin de vie mulhousien est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Riedisheim (68). Nous accompagnons tous types d'activités : TPE/PME services et professions libérales, artisans, commerces de proximité et acteurs du bassin de vie mulhousien est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Riedisheim (68). Nous accompagnons tous types d'activités : TPE/PME services et professions libérales, artisans, commerces de proximité et acteurs du bassin de vie mulhousien est.",
   ecosystemFr:
     "Riedisheim est une commune résidentielle de l'agglomération mulhousienne est, orientée services de proximité, professions libérales, artisanat et commerce. Tissu TPE/PME services, santé, professions libérales, artisans. Bassin de vie connecté à Mulhouse et au sud-Alsace.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const RIEDISHEIM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Riedisheim ?",
-      a: "Oui, Axion-IA intervient à Riedisheim et dans l'agglomération mulhousienne est (Mulhouse, Rixheim, Brunstatt). Consultants via A36 ou gare de Mulhouse-Ville (10 min). Proximité de l'aéroport Bâle-Mulhouse (20 min) et de la Suisse.",
+      q: "Axion-IA.com intervient-il à Riedisheim ?",
+      a: "Oui, Axion-IA.com intervient à Riedisheim et dans l'agglomération mulhousienne est (Mulhouse, Rixheim, Brunstatt).",
     },
     {
       q: "Travaillez-vous avec les TPE/PME services et professions libérales ?",
@@ -65,7 +65,7 @@ export const RIEDISHEIM_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Riedisheim ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Riedisheim, en périphérie immédiate de Mulhouse, est à 10 min de l'autoroute A36 et de la gare de Mulhouse-Ville, avec un accès facile vers la Suisse et l'Allemagne.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

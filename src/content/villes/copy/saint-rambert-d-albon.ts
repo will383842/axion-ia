@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_RAMBERT_D_ALBON_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Rambert-d'Albon (26), commune du nord-Drôme, occupe une position logistique stratégique sur l'axe A7 / ferroviaire Lyon-Marseille. Tissu PME industrielles et logistiques (plateformes majeures vallée Rhône), TPE artisans BTP, agriculture vallée, commerces. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord-Drôme.",
+    "Saint-Rambert-d'Albon (26), commune du nord-Drôme, occupe une position logistique stratégique sur l'axe A7 / ferroviaire Lyon-Marseille. Tissu PME industrielles et logistiques (plateformes majeures vallée Rhône), TPE artisans BTP, agriculture vallée, commerces. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord-Drôme.",
   pitchEn:
-    "Saint-Rambert-d'Albon (26), commune du nord-Drôme, occupe une position logistique stratégique sur l'axe A7 / ferroviaire Lyon-Marseille. Tissu PME industrielles et logistiques (plateformes majeures vallée Rhône), TPE artisans BTP, agriculture vallée, commerces. Axion-IA opère sur l'ensemble des activités professionnelles locales du nord-Drôme.",
+    "Saint-Rambert-d'Albon (26), commune du nord-Drôme, occupe une position logistique stratégique sur l'axe A7 / ferroviaire Lyon-Marseille. Tissu PME industrielles et logistiques (plateformes majeures vallée Rhône), TPE artisans BTP, agriculture vallée, commerces. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du nord-Drôme.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rambert-d'Albon (26). Nous accompagnons tous types d'activités : opérateurs logistiques axe A7/SNCF, PME industrielles nord-Drôme, agriculteurs vallée du Rhône, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rambert-d'Albon (26). Nous accompagnons tous types d'activités : opérateurs logistiques axe A7/SNCF, PME industrielles nord-Drôme, agriculteurs vallée du Rhône, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rambert-d'Albon (26). Nous accompagnons tous types d'activités : opérateurs logistiques axe A7/SNCF, PME industrielles nord-Drôme, agriculteurs vallée du Rhône, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Rambert-d'Albon (26). Nous accompagnons tous types d'activités : opérateurs logistiques axe A7/SNCF, PME industrielles nord-Drôme, agriculteurs vallée du Rhône, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   seoHook: "logistique axe & industrielles nord-drôme",
   ecosystemFr:
     "Saint-Rambert-d'Albon est positionnée en nord-Drôme, à mi-chemin entre Lyon et Valence sur l'axe A7 (péage majeur) et la ligne ferroviaire Lyon-Marseille. Tissu PME industrielles et plateformes logistiques (transit nord-sud), agriculture vallée du Rhône (vergers, viticulture périphérique), TPE artisanat BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const SAINT_RAMBERT_D_ALBON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Rambert-d'Albon et nord-Drôme ?",
-      a: "Oui, Axion-IA intervient à Saint-Rambert-d'Albon et tout le nord-Drôme (Sablons, Le Péage-de-Roussillon limitrophe Isère, Saint-Vallier). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Rambert-d'Albon et nord-Drôme ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Rambert-d'Albon et tout le nord-Drôme (Sablons, Le Péage-de-Roussillon limitrophe Isère, Saint-Vallier). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les opérateurs logistiques axe A7 ?",
@@ -65,7 +65,7 @@ export const SAINT_RAMBERT_D_ALBON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Rambert-d'Albon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Rambert-d'Albon, comme partout en France, ou à distance.",
     },
   ],
 };

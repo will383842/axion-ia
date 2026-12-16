@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { Section } from "@/components/layout/Section";
 import { Cta } from "@/components/marketing/Cta";
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 
 // Audit GSC 2026-05-18 — fix "Exclue par la balise noindex" sur soft 404.
 //
@@ -22,7 +23,7 @@ import { Link } from "@/i18n/navigation";
 // si Next 16 ne propage pas 404 sur streamed response (limitation documentée),
 // Google honore le noindex explicite et désindexe l'URL en 2-4 semaines.
 export const metadata: Metadata = {
-  title: "Page introuvable · Page not found · Axion-IA",
+  title: "Page introuvable · Page not found · Axion-IA.com",
   robots: { index: false, follow: false },
   alternates: {},
 };
@@ -70,6 +71,7 @@ export default async function LocaleNotFound() {
               <li key={s.href}>
                 <Link
                   href={s.href as never}
+                  prefetch={prefetchPourHref(s.href)}
                   className="bg-paper border-border hover:border-terracotta hover:shadow-card group flex items-center justify-between rounded-xl border px-5 py-4 text-sm font-semibold transition-all"
                 >
                   <span className="text-fg">{s.label}</span>

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_BENOIT_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Benoît (86), commune de l'agglomération de Poitiers sud en Vienne, est traversée par le Clain et le Miosson. Tissu TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales (santé, juridique), associations et activités liées au patrimoine abbatial bénédictin. Axion-IA opère pour toutes les structures économiques de la commune du sud de l'agglomération poitevine.",
+    "Saint-Benoît (86), commune de l'agglomération de Poitiers sud en Vienne, est traversée par le Clain et le Miosson. Tissu TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales (santé, juridique), associations et activités liées au patrimoine abbatial bénédictin. Axion-IA.com opère pour toutes les structures économiques de la commune du sud de l'agglomération poitevine.",
   pitchEn:
-    "Saint-Benoît (86), commune de l'agglomération de Poitiers sud en Vienne, est traversée par le Clain et le Miosson. Tissu TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales (santé, juridique), associations et activités liées au patrimoine abbatial bénédictin. Axion-IA opère pour toutes les structures économiques de la commune du sud de l'agglomération poitevine.",
+    "Saint-Benoît (86), commune de l'agglomération de Poitiers sud en Vienne, est traversée par le Clain et le Miosson. Tissu TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales (santé, juridique), associations et activités liées au patrimoine abbatial bénédictin. Axion-IA.com opère pour toutes les structures économiques de la commune du sud de l'agglomération poitevine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Benoît (86). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, PME tertiaires, professions libérales (médecins, avocats), services aux entreprises, associations et acteurs patrimoine/culture du Grand Poitiers sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Benoît (86). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, PME tertiaires, professions libérales (médecins, avocats), services aux entreprises, associations et acteurs patrimoine/culture du Grand Poitiers sud.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Benoît (86). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, PME tertiaires, professions libérales (médecins, avocats), services aux entreprises, associations et acteurs patrimoine/culture du Grand Poitiers sud.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Benoît (86). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, PME tertiaires, professions libérales (médecins, avocats), services aux entreprises, associations et acteurs patrimoine/culture du Grand Poitiers sud.",
   seoHook: "artisanat services & professions libérales",
   ecosystemFr:
     "Saint-Benoît est une commune résidentielle du sud de l'agglomération Grand Poitiers, connue pour son abbaye bénédictine romane (XIe siècle). Traversée par le Clain, elle offre un cadre verdoyant. Tissu économique périurbain : TPE artisans, commerces de proximité, PME tertiaires/services, professions libérales (santé, juridique, gestion), associations culturelles et sociales.",
@@ -48,8 +48,8 @@ export const SAINT_BENOIT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Benoît et Grand Poitiers sud ?",
-      a: "Oui, Axion-IA intervient à Saint-Benoît et toute l'agglomération Grand Poitiers sud (Poitiers centre à 10 min, Ligugé, Vivonne, Fontaine-le-Comte). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Benoît et Grand Poitiers sud ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Benoît et dans toute l'agglomération Grand Poitiers sud (Poitiers centre, Ligugé, Vivonne, Fontaine-le-Comte). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales à Saint-Benoît ?",
@@ -65,7 +65,7 @@ export const SAINT_BENOIT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Benoît ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement Poitiers centre.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Benoît, comme partout en France, ou à distance.",
     },
   ],
 };

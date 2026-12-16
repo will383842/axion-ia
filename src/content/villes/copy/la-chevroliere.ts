@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_CHEVROLIERE_COPY: VilleCopy = {
   pitchFr:
-    "La Chevrolière (44), commune résidentielle du sud de l'agglomération nantaise en Loire-Atlantique, en bordure du lac de Grand-Lieu. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, exploitations maraîchères, services de proximité. Axion-IA couvre les activités professionnelles du bassin du sud nantais.",
+    "La Chevrolière (44), commune résidentielle du sud de l'agglomération nantaise en Loire-Atlantique, en bordure du lac de Grand-Lieu. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, exploitations maraîchères, services de proximité. Axion-IA.com couvre les activités professionnelles du bassin du sud nantais.",
   pitchEn:
-    "La Chevrolière (44), commune résidentielle du sud de l'agglomération nantaise en Loire-Atlantique, en bordure du lac de Grand-Lieu. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, exploitations maraîchères, services de proximité. Axion-IA couvre les activités professionnelles du bassin du sud nantais.",
+    "La Chevrolière (44), commune résidentielle du sud de l'agglomération nantaise en Loire-Atlantique, en bordure du lac de Grand-Lieu. Tissu TPE artisans et commerçants, PME tertiaires, professions libérales, exploitations maraîchères, services de proximité. Axion-IA.com couvre les activités professionnelles du bassin du sud nantais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chevrolière (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, exploitations maraîchères et services de proximité du sud nantais, en bordure du lac de Grand-Lieu.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chevrolière (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, exploitations maraîchères et services de proximité du sud nantais, en bordure du lac de Grand-Lieu.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chevrolière (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, exploitations maraîchères et services de proximité du sud nantais, en bordure du lac de Grand-Lieu.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chevrolière (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tertiaires, professions libérales, exploitations maraîchères et services de proximité du sud nantais, en bordure du lac de Grand-Lieu.",
   seoHook: "artisanat commerce & tertiaires services",
   ecosystemFr:
     "La Chevrolière est une commune résidentielle en bordure du lac de Grand-Lieu, au sud de Nantes. Maraîchage, viticulture, artisanat. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et services de proximité. Cadre de vie nature attractif.",
@@ -48,8 +48,8 @@ export const LA_CHEVROLIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Chevrolière et sud Nantes ?",
-      a: "Oui, Axion-IA intervient à La Chevrolière et tout le sud nantais (Pont-Saint-Martin, Saint-Philbert-de-Grand-Lieu, Bouaye, Rezé). Consultants depuis Nantes centre (20 min). Couverture complète sud Loire-Atlantique.",
+      q: "Axion-IA.com intervient-il à La Chevrolière et sud Nantes ?",
+      a: "Oui, Axion-IA.com intervient à La Chevrolière et tout le sud nantais (Pont-Saint-Martin, Saint-Philbert-de-Grand-Lieu, Bouaye, Rezé). Nous intervenons partout en France, sur place ou à distance. Couverture complète sud Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les exploitations maraîchères ?",
@@ -64,8 +64,8 @@ export const LA_CHEVROLIERE_COPY: VilleCopy = {
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du sud nantais.",
     },
     {
-      q: "Comment se déroule une mission depuis Nantes ?",
-      a: "Nos consultants se déplacent depuis Nantes centre (20 min). Formats demi-journée ou journée complète, sur site ou en visio.",
+      q: "Comment se déroule une mission Axion-IA.com à La Chevrolière ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Formats demi-journée ou journée complète, sur site ou en visio.",
     },
   ],
 };

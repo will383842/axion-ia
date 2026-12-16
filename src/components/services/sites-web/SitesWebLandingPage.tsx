@@ -18,6 +18,7 @@ import {
 import type { Locale } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { MisAJourLe } from "@/components/marketing/MisAJourLe";
 import { ProductPageTemplate } from "@/components/sections/ProductPageTemplate";
 import { DetailHeroSchema } from "@/components/sections/DetailHeroSchema";
 import { SitesWebContactBand } from "@/components/services/sites-web/SitesWebContactBand";
@@ -83,11 +84,11 @@ export function SitesWebLandingPage({
       {
         src: "/illustrations/home-bandeau-team.avif",
         name: isFr
-          ? `Équipe Axion-IA — ${label} pour sites web et SaaS`
-          : `Axion-IA team — ${label} for websites and SaaS`,
+          ? `Équipe Axion-IA.com — ${label} pour sites web et SaaS`
+          : `Axion-IA.com team — ${label} for websites and SaaS`,
         alt: isFr
-          ? `Équipe Axion-IA en conception de site web augmenté IA : ${copy.answer}`
-          : `Axion-IA team designing an AI-augmented website: ${copy.answer}`,
+          ? "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel"
+          : `Axion-IA.com team designing an AI-augmented website: ${copy.answer}`,
         width: 1961,
         height: 802,
         encodingFormat: "image/avif",
@@ -95,11 +96,11 @@ export function SitesWebLandingPage({
       {
         src: "/illustrations/home-founder-william.avif",
         name: isFr
-          ? "Williams — Fondateur Axion-IA, architecte sites web IA"
-          : "Williams — Axion-IA founder, AI website architect",
+          ? "Williams — Fondateur Axion-IA.com, architecte sites web IA"
+          : "Williams — Axion-IA.com founder, AI website architect",
         alt: isFr
-          ? "Portrait de Williams, fondateur d'Axion-IA, qui pilote l'intégration IA des sites web et SaaS pour TPE, PME, ETI et grands groupes français."
-          : "Portrait of Williams, Axion-IA founder, driving AI integration of websites and SaaS for French SMEs and mid-caps.",
+          ? "Portrait de Williams Jullin, fondateur d'Axion-IA.com : cheveux gris, veste beige, feuillage vert en arrière-plan"
+          : "Portrait of Williams, Axion-IA.com founder, driving AI integration of websites and SaaS for French SMEs and mid-caps.",
         width: 800,
         height: 1000,
         encodingFormat: "image/avif",
@@ -114,8 +115,8 @@ export function SitesWebLandingPage({
     locale,
     path,
     name: isFr
-      ? `Intégrer ${copy.title.toLowerCase()} avec Axion-IA`
-      : `Integrate ${copy.title.toLowerCase()} with Axion-IA`,
+      ? `Intégrer ${copy.title.toLowerCase()} avec Axion-IA.com`
+      : `Integrate ${copy.title.toLowerCase()} with Axion-IA.com`,
     description: copy.answer,
     steps: copy.processSteps.map((s) => ({ name: s.title, text: s.description })),
   });
@@ -151,6 +152,7 @@ export function SitesWebLandingPage({
         jsonLd={jsonLd}
       />
       <SitesWebSubPageExtras isFr={isFr} slug={slug} />
+      <MisAJourLe locale={locale} chemin={path} />
     </>
   );
 }

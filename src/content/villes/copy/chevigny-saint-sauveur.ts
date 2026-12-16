@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const CHEVIGNY_SAINT_SAUVEUR_COPY: VilleCopy = {
   pitchFr:
-    "Chevigny-Saint-Sauveur (21), pôle dynamique à l'est de Dijon, concentre plusieurs zones d'activités majeures de la Métropole : Cap Nord, Valmy, et de nombreuses PME industrielles et tertiaires. Axion-IA couvre les activités professionnelles du bassin du bassin est-dijonnais.",
+    "Chevigny-Saint-Sauveur (21), pôle dynamique à l'est de Dijon, concentre plusieurs zones d'activités majeures de la Métropole : Cap Nord, Valmy, et de nombreuses PME industrielles et tertiaires. Axion-IA.com couvre les activités professionnelles du bassin du bassin est-dijonnais.",
   pitchEn:
-    "Chevigny-Saint-Sauveur (21), pôle dynamique à l'est de Dijon, concentre plusieurs zones d'activités majeures de la Métropole : Cap Nord, Valmy, et de nombreuses PME industrielles et tertiaires. Axion-IA couvre les activités professionnelles du bassin du bassin est-dijonnais.",
+    "Chevigny-Saint-Sauveur (21), pôle dynamique à l'est de Dijon, concentre plusieurs zones d'activités majeures de la Métropole : Cap Nord, Valmy, et de nombreuses PME industrielles et tertiaires. Axion-IA.com couvre les activités professionnelles du bassin du bassin est-dijonnais.",
   seoHook: "zones d'activités, logistique & industrie",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevigny-Saint-Sauveur (21). Nous accompagnons TPE, PME et ETI des zones d'activités est-dijonnaises : logistique, industrie, négoce, services aux entreprises, commerce. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevigny-Saint-Sauveur (21). Nous accompagnons TPE, PME et ETI des zones d'activités est-dijonnaises : logistique, industrie, négoce, services aux entreprises, commerce. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevigny-Saint-Sauveur (21). Nous accompagnons TPE, PME et ETI des zones d'activités est-dijonnaises : logistique, industrie, négoce, services aux entreprises, commerce. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chevigny-Saint-Sauveur (21). Nous accompagnons TPE, PME et ETI des zones d'activités est-dijonnaises : logistique, industrie, négoce, services aux entreprises, commerce. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Chevigny-Saint-Sauveur est un pôle économique majeur de l'est dijonnais. Ses zones d'activités (Cap Nord, Valmy, zone commerciale Quetigny-Chevigny) accueillent un tissu dense de TPE/PME : logistique et transport, industrie légère, négoce, services B2B, grande distribution. Commune en forte croissance démographique, carrefour autoroutier A31/A39.",
   ecosystemEn:
@@ -48,12 +48,12 @@ export const CHEVIGNY_SAINT_SAUVEUR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chevigny-Saint-Sauveur et dans l'est dijonnais ?",
-      a: "Oui, Axion-IA intervient à Chevigny-Saint-Sauveur et dans tout le bassin est de Dijon (Quetigny, Saint-Apollinaire, Crimolois, Neuilly-lès-Dijon). Nos consultants se déplacent dans les zones d'activités Cap Nord et Valmy.",
+      q: "Axion-IA.com intervient-il à Chevigny-Saint-Sauveur et dans l'est dijonnais ?",
+      a: "Oui, Axion-IA.com intervient à Chevigny-Saint-Sauveur et dans tout le bassin est de Dijon (Quetigny, Saint-Apollinaire, Crimolois, Neuilly-lès-Dijon). Nos consultants se déplacent dans les zones d'activités Cap Nord et Valmy.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Chevigny-Saint-Sauveur  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME des zones d'activités de Chevigny, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME des zones d'activités de Chevigny, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Accompagnez-vous les entreprises logistiques de Chevigny ?",
@@ -64,8 +64,8 @@ export const CHEVIGNY_SAINT_SAUVEUR_COPY: VilleCopy = {
       a: "Pour les PME industrielles de Chevigny, nous proposons Audit sur place {{price:audit-flash|flat}}, intervention formation équipe, implémentation sur mesure. Cas typiques : maintenance prédictive, contrôle qualité IA, automatisation planification production, agents IA fournisseurs.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Chevigny-Saint-Sauveur ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site dans vos locaux à Chevigny ou en visio. Chaque mission inclut un livrable actionnable et un suivi post-mission de 30 jours.",
+      q: "Comment se déroule une mission Axion-IA.com à Chevigny-Saint-Sauveur ?",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site dans vos locaux à Chevigny ou en visio. Chaque mission inclut un livrable actionnable.",
     },
   ],
 };

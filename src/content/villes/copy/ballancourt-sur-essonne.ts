@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BALLANCOURT_SUR_ESSONNE_COPY: VilleCopy = {
   pitchFr:
-    "Ballancourt-sur-Essonne (91), commune résidentielle semi-rurale de la vallée de l'Essonne. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, agriculture locale. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Ballancourt-sur-Essonne (91), commune résidentielle semi-rurale de la vallée de l'Essonne. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, agriculture locale. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Ballancourt-sur-Essonne (91), commune résidentielle semi-rurale de la vallée de l'Essonne. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, agriculture locale. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Ballancourt-sur-Essonne (91), commune résidentielle semi-rurale de la vallée de l'Essonne. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, agriculture locale. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballancourt-sur-Essonne (91). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles de la vallée de l'Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballancourt-sur-Essonne (91). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles de la vallée de l'Essonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballancourt-sur-Essonne (91). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles de la vallée de l'Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ballancourt-sur-Essonne (91). Nous accompagnons TPE et PME : artisans, commerçants de proximité, prestataires de services, professions libérales, exploitants agricoles de la vallée de l'Essonne. Audit sur place sur mesure.",
   seoHook: "services & agriculture locale",
   ecosystemFr:
     "Ballancourt-sur-Essonne est une commune résidentielle semi-rurale de la vallée de l'Essonne, entre Mennecy et La Ferté-Alais. Tissu TPE artisanat, commerces de proximité, PME services, professions libérales, agriculture locale.",
@@ -48,8 +48,8 @@ export const BALLANCOURT_SUR_ESSONNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ballancourt-sur-Essonne ?",
-      a: "Oui, Axion-IA intervient à Ballancourt-sur-Essonne et toute la vallée de l'Essonne (Mennecy à 10 min, Corbeil-Essonnes à 15 min, Évry-Courcouronnes à 20 min, Paris à 45 min).",
+      q: "Axion-IA.com intervient-il à Ballancourt-sur-Essonne ?",
+      a: "Oui. Nous intervenons sur place à Ballancourt-sur-Essonne et dans toute la vallée de l'Essonne (Mennecy, Corbeil-Essonnes, Évry-Courcouronnes), comme partout en France, ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans et petits commerces ?",

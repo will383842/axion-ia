@@ -35,7 +35,13 @@ import { StarRating } from "@/components/reviews/StarRating";
 import { ReviewAvatar } from "@/components/reviews/ReviewAvatar";
 import { RelatedReviews } from "@/components/reviews/RelatedReviews";
 import { reviewAuthorName } from "@/lib/reviews/display";
-import { getServiceLine, serviceLineLabel } from "@/lib/reviews/service-lines";
+import { getOffre } from "@/lib/reviews/offres";
+import { offreDeAvis, slugFacetteOffre } from "@/lib/reviews/offre-avis";
+import {
+  datePublicationAffichee,
+  libelleDatePublication,
+  libelleMoisExperience,
+} from "@/lib/reviews/dates";
 import { clientSectorLabel } from "@/content/sectors";
 import { AGGREGATE_MIN_COUNT, FACET_MIN_COUNT } from "@/lib/reviews/config";
 import { avisPublies } from "@/server/reviews/presence";
@@ -67,14 +73,15 @@ const fmtNote = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  if (!(await avisPublies())) return { robots: { index: false, follow: false } };
   const review = await getReviewBySlug(slug);
   if (!review) {
     return { robots: { index: false, follow: false } };
   }
   const author = reviewAuthorName(review);
   const title = review.title
-    ? `${review.title} — avis de ${author} · Axion-IA`
-    : `Avis de ${author} sur Axion-IA`;
+    ? `${review.title} — avis de ${author} · Axion-IA.com`
+    : `Avis de ${author} sur Axion-IA.com`;
   return buildProductMetadata({
     locale,
     path: `/avis/${slug}`,
@@ -98,8 +105,9 @@ export default async function AvisDetailPage({ params }: Props) {
   if (!review) notFound();
 
   const author = reviewAuthorName(review);
-  const date = review.publishedAt ?? review.createdAt;
-  const svc = review.serviceLine ? getServiceLine(review.serviceLine) : undefined;
+  const date = datePublicationAffichee(review);
+  const offreAvis = offreDeAvis(review);
+  const svc = offreAvis ? getOffre(offreAvis) : undefined;
   const sectorLabel = review.clientSector ? clientSectorLabel(review.clientSector) : null;
   const cityLabel = review.cityName ?? (review.citySlug ? prettifyCity(review.citySlug) : null);
 
@@ -107,7 +115,7 @@ export default async function AvisDetailPage({ params }: Props) {
   // phrase « en contexte » (factuelle) et au gating des liens de facettes.
   const [related, serviceAgg, sectorAgg, cityAgg, deptAgg] = await Promise.all([
     getRelatedReviews(review, 3),
-    review.serviceLine ? getAggregateRating({ serviceLine: review.serviceLine }) : null,
+    offreAvis ? getAggregateRating({ offre: offreAvis }) : null,
     review.clientSector ? getAggregateRating({ clientSector: review.clientSector }) : null,
     review.citySlug ? getAggregateRating({ citySlug: review.citySlug }) : null,
     review.departmentCode ? getAggregateRating({ departmentCode: review.departmentCode }) : null,
@@ -115,19 +123,19 @@ export default async function AvisDetailPage({ params }: Props) {
 
   // Snippet-0 : résumé factuel dérivé UNIQUEMENT des données de l'avis.
   const takeaway = review.title ?? firstSentence(review.comment);
-  const answerBody = `${author} attribue la note de ${review.rating}/5 à Axion-IA${
-    svc ? ` pour ${svc.labelFr.toLowerCase()}` : ""
+  const answerBody = `${author} attribue la note de ${review.rating}/5 à Axion-IA.com${
+    svc ? ` pour ${svc.libelle.toLowerCase()}` : ""
   }${cityLabel ? `, à ${cityLabel}` : ""}. « ${takeaway} »`;
 
   // Phrase « en contexte » : le scope le plus pertinent ayant au moins
   // AGGREGATE_MIN_COUNT (5) avis — pas de note moyenne en dessous.
   const contextPhrase =
     svc && serviceAgg && serviceAgg.reviewCount >= AGGREGATE_MIN_COUNT
-      ? `Axion-IA est noté ${fmtNote(serviceAgg.ratingValue)}/5 sur ${serviceAgg.reviewCount} avis pour ${svc.labelFr.toLowerCase()}.`
+      ? `Axion-IA.com est noté ${fmtNote(serviceAgg.ratingValue)}/5 sur ${serviceAgg.reviewCount} avis pour ${svc.libelle.toLowerCase()}.`
       : sectorLabel && sectorAgg && sectorAgg.reviewCount >= AGGREGATE_MIN_COUNT
-        ? `Dans le secteur ${sectorLabel.toLowerCase()}, Axion-IA affiche ${fmtNote(sectorAgg.ratingValue)}/5 sur ${sectorAgg.reviewCount} avis clients.`
+        ? `Dans le secteur ${sectorLabel.toLowerCase()}, Axion-IA.com affiche ${fmtNote(sectorAgg.ratingValue)}/5 sur ${sectorAgg.reviewCount} avis clients.`
         : cityLabel && cityAgg && cityAgg.reviewCount >= AGGREGATE_MIN_COUNT
-          ? `À ${cityLabel}, Axion-IA affiche ${fmtNote(cityAgg.ratingValue)}/5 sur ${cityAgg.reviewCount} avis clients.`
+          ? `À ${cityLabel}, Axion-IA.com affiche ${fmtNote(cityAgg.ratingValue)}/5 sur ${cityAgg.reviewCount} avis clients.`
           : null;
 
   // Maillage interne : uniquement les facettes ≥ FACET_MIN_COUNT (sinon lien mort).
@@ -140,11 +148,14 @@ export default async function AvisDetailPage({ params }: Props) {
       label: `Avis ${clientSectorLabel(review.clientSector).toLowerCase()} (${sectorAgg.reviewCount})`,
     });
   }
-  if (review.serviceLine && serviceAgg && serviceAgg.reviewCount >= FACET_MIN_COUNT) {
+  if (offreAvis && svc && serviceAgg && serviceAgg.reviewCount >= FACET_MIN_COUNT) {
     facetLinks.push({
       key: "service",
-      href: { pathname: "/avis/service/[service]", params: { service: review.serviceLine } },
-      label: `Avis ${serviceLineLabel(review.serviceLine).toLowerCase()} (${serviceAgg.reviewCount})`,
+      href: {
+        pathname: "/avis/service/[service]",
+        params: { service: slugFacetteOffre(offreAvis) },
+      },
+      label: `Avis ${svc.libelle.toLowerCase()} (${serviceAgg.reviewCount})`,
     });
   }
   if (review.citySlug && cityAgg && cityAgg.reviewCount >= FACET_MIN_COUNT) {
@@ -183,9 +194,9 @@ export default async function AvisDetailPage({ params }: Props) {
         />
         <div className="mt-6 max-w-2xl">
           <AnswerCard
-            question={`Que retient ${author} de son expérience avec Axion-IA ?`}
+            question={`Que retient ${author} de son expérience avec Axion-IA.com ?`}
             locale="fr"
-            sourceLabel={`Avis ${review.isVerified ? "vérifié · " : ""}${DATE_FMT.format(date)}`}
+            sourceLabel={`Avis ${review.origine === "invitation" ? "à expérience vérifiée · " : ""}${libelleDatePublication(date)}`}
           >
             {answerBody}
           </AnswerCard>
@@ -235,12 +246,18 @@ export default async function AvisDetailPage({ params }: Props) {
                   {svc ? (
                     <span className="inline-flex items-center gap-1">
                       <Briefcase aria-hidden="true" className="text-terracotta h-3.5 w-3.5" />
-                      {svc.labelFr}
+                      {svc.libelle}
                     </span>
                   ) : null}
                 </p>
+                {review.dateExperience ? (
+                  <p className="text-fg-muted mt-0.5 text-xs">
+                    Expérience : {libelleMoisExperience(review.dateExperience)}
+                  </p>
+                ) : null}
                 <p className="text-fg-muted mt-0.5 text-xs">
-                  <time dateTime={date.toISOString()}>{DATE_FMT.format(date)}</time>
+                  Publié le{" "}
+                  <time dateTime={date.toISOString()}>{libelleDatePublication(date)}</time>
                 </p>
               </div>
             </div>
@@ -260,8 +277,8 @@ export default async function AvisDetailPage({ params }: Props) {
             {svc ? (
               <p className="text-fg-muted mt-4 text-sm">
                 Service concerné :{" "}
-                <Link href={svc.path as never} className="text-primary underline">
-                  {serviceLineLabel(review.serviceLine!)}
+                <Link href={svc.chemin as never} className="text-primary underline">
+                  {svc.libelle}
                 </Link>
               </p>
             ) : null}
@@ -269,7 +286,7 @@ export default async function AvisDetailPage({ params }: Props) {
             {/* Notre réponse */}
             {review.replyBody ? (
               <div className="border-l-terracotta bg-sand/60 mt-6 rounded-lg border border-l-2 p-4">
-                <p className="text-terracotta-deep text-sm font-semibold">Réponse d’Axion-IA</p>
+                <p className="text-terracotta-deep text-sm font-semibold">Réponse d’Axion-IA.com</p>
                 <p className="text-fg-soft mt-1 whitespace-pre-wrap">{review.replyBody}</p>
                 {review.repliedAt ? (
                   <p className="text-fg-muted mt-2 text-xs">
@@ -282,6 +299,14 @@ export default async function AvisDetailPage({ params }: Props) {
             ) : null}
           </article>
         </div>
+      </Section>
+
+      <Section tone="canvas">
+        <p className="text-center">
+          <Link href="/avis/charte" className="text-primary font-medium underline">
+            Comment nous contrôlons les avis →
+          </Link>
+        </p>
       </Section>
 
       {/* 3. Cet avis en contexte — agrégats SSOT + maillage interne gaté */}
@@ -344,7 +369,7 @@ export default async function AvisDetailPage({ params }: Props) {
               Déposer mon avis
             </Cta>
             {svc ? (
-              <Cta href={svc.path} variant="outline">
+              <Cta href={svc.chemin} variant="outline">
                 Découvrir ce service
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Cta>

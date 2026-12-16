@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_CRECHE_COPY: VilleCopy = {
   pitchFr:
-    "La Crèche (79), commune résidentielle à l'est de l'agglomération niortaise dans les Deux-Sèvres, bénéficie de la proximité directe du bassin d'emploi de Niort (mutuelles, assurances). Tissu TPE artisans BTP, commerçants, PME tertiaires, professions libérales, services à la personne. Axion-IA accompagne entreprises et indépendants du bassin niortais est.",
+    "La Crèche (79), commune résidentielle à l'est de l'agglomération niortaise dans les Deux-Sèvres, bénéficie de la proximité directe du bassin d'emploi de Niort (mutuelles, assurances). Tissu TPE artisans BTP, commerçants, PME tertiaires, professions libérales, services à la personne. Axion-IA.com accompagne entreprises et indépendants du bassin niortais est.",
   pitchEn:
-    "La Crèche (79), commune résidentielle à l'est de l'agglomération niortaise dans les Deux-Sèvres, bénéficie de la proximité directe du bassin d'emploi de Niort (mutuelles, assurances). Tissu TPE artisans BTP, commerçants, PME tertiaires, professions libérales, services à la personne. Axion-IA accompagne entreprises et indépendants du bassin niortais est.",
+    "La Crèche (79), commune résidentielle à l'est de l'agglomération niortaise dans les Deux-Sèvres, bénéficie de la proximité directe du bassin d'emploi de Niort (mutuelles, assurances). Tissu TPE artisans BTP, commerçants, PME tertiaires, professions libérales, services à la personne. Axion-IA.com accompagne entreprises et indépendants du bassin niortais est.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Crèche (79). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME tertiaires liées au bassin niortais mutuelles/assurances, professions libérales, services à la personne et prestataires du Haut-Val-de-Sèvre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Crèche (79). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME tertiaires liées au bassin niortais mutuelles/assurances, professions libérales, services à la personne et prestataires du Haut-Val-de-Sèvre.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Crèche (79). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME tertiaires liées au bassin niortais mutuelles/assurances, professions libérales, services à la personne et prestataires du Haut-Val-de-Sèvre.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Crèche (79). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants, PME tertiaires liées au bassin niortais mutuelles/assurances, professions libérales, services à la personne et prestataires du Haut-Val-de-Sèvre.",
   seoHook: "tertiaires bassin & services personne",
   ecosystemFr:
     "La Crèche est une commune résidentielle dynamique à l'est de l'agglomération niortaise. Profite du bassin d'emploi de Niort (capitale des mutuelles). Tissu TPE artisans BTP, commerces de proximité, PME tertiaires, professions libérales et services à la personne. Carrefour routier vers Poitiers (N11/A10).",
@@ -48,8 +48,8 @@ export const LA_CRECHE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Crèche et bassin niortais ?",
-      a: "Oui, Axion-IA intervient à La Crèche et tout le bassin niortais est (Niort à 15 min, Saint-Maixent-l'École, Chauray, Échiré). Consultants depuis Poitiers (50 min) ou La Rochelle (1h15). Couverture complète du Haut-Val-de-Sèvre.",
+      q: "Axion-IA.com intervient-il à La Crèche et bassin niortais ?",
+      a: "Oui, Axion-IA.com intervient à La Crèche et dans tout le bassin niortais est (Niort, Saint-Maixent-l'École, Chauray, Échiré). Couverture complète du Haut-Val-de-Sèvre.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP de La Crèche ?",
@@ -61,11 +61,11 @@ export const LA_CRECHE_COPY: VilleCopy = {
     },
     {
       q: "Quels services pour les professions libérales et commerces ?",
-      a: "Pour les professions libérales et commerces de La Crèche, nous proposons les 5 services Axion-IA : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1, et plateformes web/SaaS IA sur mesure.",
+      a: "Pour les professions libérales et commerces de La Crèche, nous proposons les 5 services Axion-IA.com : audit IA (Sur place à Stratégique), interventions sur site, implémentation IA (agents, automatisations), coaching 1-to-1, et plateformes web/SaaS IA sur mesure.",
     },
     {
-      q: "Comment se passe une mission depuis Poitiers ou Niort ?",
-      a: "Nos consultants viennent de Niort (15 min) ou Poitiers (50 min via N11/A10). Pour les multi-jours, hébergement local possible.",
+      q: "Comment se déroule une mission Axion-IA.com à La Crèche ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

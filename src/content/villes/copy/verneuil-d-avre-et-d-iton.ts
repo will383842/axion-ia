@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VERNEUIL_D_AVRE_ET_D_ITON_COPY: VilleCopy = {
   pitchFr:
-    "Verneuil d'Avre et d'Iton (27), commune nouvelle de l'Eure aux confins du Perche et du Pays d'Ouche, riche patrimoine médiéval (tour de la Madeleine, maisons à pans de bois). Tissu TPE artisans, PME agriculture et élevage, commerces, services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Verneuil d'Avre et d'Iton (27), commune nouvelle de l'Eure aux confins du Perche et du Pays d'Ouche, riche patrimoine médiéval (tour de la Madeleine, maisons à pans de bois). Tissu TPE artisans, PME agriculture et élevage, commerces, services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Verneuil d'Avre et d'Iton (27), commune nouvelle de l'Eure aux confins du Perche et du Pays d'Ouche, riche patrimoine médiéval (tour de la Madeleine, maisons à pans de bois). Tissu TPE artisans, PME agriculture et élevage, commerces, services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Verneuil d'Avre et d'Iton (27), commune nouvelle de l'Eure aux confins du Perche et du Pays d'Ouche, riche patrimoine médiéval (tour de la Madeleine, maisons à pans de bois). Tissu TPE artisans, PME agriculture et élevage, commerces, services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verneuil d'Avre et d'Iton (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et élevage Perche-Ouche, commerces centre médiéval, professions libérales, indépendants et services aux entreprises du sud de l'Eure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verneuil d'Avre et d'Iton (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et élevage Perche-Ouche, commerces centre médiéval, professions libérales, indépendants et services aux entreprises du sud de l'Eure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verneuil d'Avre et d'Iton (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et élevage Perche-Ouche, commerces centre médiéval, professions libérales, indépendants et services aux entreprises du sud de l'Eure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Verneuil d'Avre et d'Iton (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et élevage Perche-Ouche, commerces centre médiéval, professions libérales, indépendants et services aux entreprises du sud de l'Eure.",
   seoHook: "TPE & PME Eure",
   ecosystemFr:
     "Verneuil d'Avre et d'Iton est une commune nouvelle de l'Eure issue de la fusion de Verneuil-sur-Avre et communes voisines, aux confins du Perche et du Pays d'Ouche. Riche patrimoine médiéval (tour de la Madeleine, église Notre-Dame, maisons à colombages). Économie portée par l'agriculture, l'élevage, l'artisanat, les commerces et les services.",
@@ -48,8 +48,8 @@ export const VERNEUIL_D_AVRE_ET_D_ITON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Verneuil d'Avre et d'Iton et dans le sud de l'Eure ?",
-      a: "Oui, Axion-IA intervient à Verneuil d'Avre et d'Iton et dans tout le sud de l'Eure (L'Aigle, Breteuil, Rugles, Conches-en-Ouche). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Verneuil d'Avre et d'Iton et dans le sud de l'Eure ?",
+      a: "Oui, Axion-IA.com intervient à Verneuil d'Avre et d'Iton et dans tout le sud de l'Eure (L'Aigle, Breteuil, Rugles, Conches-en-Ouche). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les exploitants agricoles et éleveurs du Perche ?",
@@ -65,7 +65,7 @@ export const VERNEUIL_D_AVRE_ET_D_ITON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Verneuil d'Avre et d'Iton ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Verneuil d'Avre et d'Iton, comme partout en France, ou à distance.",
     },
   ],
 };

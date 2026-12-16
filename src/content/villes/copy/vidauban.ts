@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VIDAUBAN_COPY: VilleCopy = {
   pitchFr:
-    "Vidauban (83), commune du centre-Var au cœur du vignoble Côtes de Provence, compte plus de 12 600 habitants. Viticulture historique de grands crus, agriculture, zones d'activités, tissu de TPE artisanales, PME viticoles et agroalimentaires, commerces et services. Axion-IA couvre les activités professionnelles du bassin.",
+    "Vidauban (83), commune du centre-Var au cœur du vignoble Côtes de Provence, compte plus de 12 600 habitants. Viticulture historique de grands crus, agriculture, zones d'activités, tissu de TPE artisanales, PME viticoles et agroalimentaires, commerces et services. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Vidauban (83), commune du centre-Var au cœur du vignoble Côtes de Provence, compte plus de 12 600 habitants. Viticulture historique de grands crus, agriculture, zones d'activités, tissu de TPE artisanales, PME viticoles et agroalimentaires, commerces et services. Axion-IA couvre les activités professionnelles du bassin.",
+    "Vidauban (83), commune du centre-Var au cœur du vignoble Côtes de Provence, compte plus de 12 600 habitants. Viticulture historique de grands crus, agriculture, zones d'activités, tissu de TPE artisanales, PME viticoles et agroalimentaires, commerces et services. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vidauban (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME viticoles Côtes de Provence et grands crus, agroalimentaires, professions libérales et services du centre-Var.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vidauban (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME viticoles Côtes de Provence et grands crus, agroalimentaires, professions libérales et services du centre-Var.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vidauban (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME viticoles Côtes de Provence et grands crus, agroalimentaires, professions libérales et services du centre-Var.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vidauban (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME viticoles Côtes de Provence et grands crus, agroalimentaires, professions libérales et services du centre-Var.",
   seoHook: "viticulture côtes & agriculture coopératives",
   ecosystemFr:
     "Vidauban est un pôle viticole majeur du centre-Var, terroir reconnu de grands crus Côtes de Provence. Tissu de TPE artisanales, PME viticoles et agroalimentaires, commerces de proximité. Le Luc à 10 min, Brignoles à 25 min, Draguignan à 25 min, A8 directe.",
@@ -48,8 +48,8 @@ export const VIDAUBAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vidauban et dans le centre-Var viticole ?",
-      a: "Oui, Axion-IA intervient à Vidauban et dans tout le centre-Var viticole (Le Luc, Le Cannet-des-Maures, Les Arcs, Lorgues, Draguignan). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vidauban et dans le centre-Var viticole ?",
+      a: "Oui, Axion-IA.com intervient à Vidauban et dans tout le centre-Var viticole (Le Luc, Le Cannet-des-Maures, Les Arcs, Lorgues, Draguignan). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les domaines viticoles grands crus de Vidauban ?",
@@ -65,7 +65,7 @@ export const VIDAUBAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Vidauban ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, cave, atelier ou commerce. A8 directe.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans vos locaux professionnels, domaine viticole, cave, atelier ou commerce.",
     },
   ],
 };

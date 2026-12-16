@@ -19,10 +19,10 @@ import { EditeurTexte } from "../fiche/ApercuEmail";
 type Reponse = "bien_recu" | "deja_connue" | "pas_disponible" | "hors_champ";
 
 const LIBELLE: Record<Reponse, string> = {
-  bien_recu: "✅ Bien reçu",
-  deja_connue: "🔁 Déjà connue",
-  pas_disponible: "⛔ Pas disponible",
-  hors_champ: "🚫 Hors champ",
+  bien_recu: "Bien reçu",
+  deja_connue: "Déjà connue",
+  pas_disponible: "Pas disponible",
+  hors_champ: "Hors champ",
 };
 
 const CHOIX =
@@ -174,7 +174,7 @@ export function ReponsePresentation({
               key={e.destinataire + e.sujet}
               className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
             >
-              <LecteurEmail apercu={e.apercu} titre={`Aperçu : ${e.sujet}`} liensInertes />
+              <LecteurEmail apercu={e.apercu} titre={`Aperçu : ${e.sujet}`} liensOuvrables />
               {e.gabarit && e.texteDefaut !== undefined ? (
                 <EditeurTexte
                   key={e.gabarit}

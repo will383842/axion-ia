@@ -268,7 +268,7 @@ describe("aucun délai déclaré n'est plus long que son budget", () => {
       fautes,
       "`describe.configure` ne s'applique qu'aux TESTS : un crochet garde le budget " +
         "par défaut de la configuration. Poser `test.setTimeout()` EN PREMIÈRE " +
-        "instruction du crochet, comme `console-editoriale.spec.ts`",
+        "instruction du crochet, comme `a11y-admin.spec.ts`",
     ).toEqual([]);
   });
 

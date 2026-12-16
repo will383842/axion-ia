@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAUNEUF_SUR_LOIRE_COPY: VilleCopy = {
   pitchFr:
-    "Chateauneuf-sur-Loire (45), commune historique en bords de Loire a l'est d'Orleans, est reputee pour son chateau, son parc aux rhododendrons et son patrimoine ligérien. Tissu TPE/PME tourisme, commerce, artisanat, services, agriculture. Axion-IA y intervient pour tous types d'activites.",
+    "Chateauneuf-sur-Loire (45), commune historique en bords de Loire a l'est d'Orleans, est reputee pour son chateau, son parc aux rhododendrons et son patrimoine ligérien. Tissu TPE/PME tourisme, commerce, artisanat, services, agriculture. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Chateauneuf-sur-Loire (45), commune historique en bords de Loire a l'est d'Orleans, est reputee pour son chateau, son parc aux rhododendrons et son patrimoine ligérien. Tissu TPE/PME tourisme, commerce, artisanat, services, agriculture. Axion-IA y intervient pour tous types d'activites.",
+    "Chateauneuf-sur-Loire (45), commune historique en bords de Loire a l'est d'Orleans, est reputee pour son chateau, son parc aux rhododendrons et son patrimoine ligérien. Tissu TPE/PME tourisme, commerce, artisanat, services, agriculture. Axion-IA.com y intervient pour tous types d'activites.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Chateauneuf-sur-Loire (45). Nous accompagnons TPE et PME : acteurs du tourisme patrimonial, commercants, artisans, prestataires de services et exploitants agricoles du Val de Loire. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Chateauneuf-sur-Loire (45). Nous accompagnons TPE et PME : acteurs du tourisme patrimonial, commercants, artisans, prestataires de services et exploitants agricoles du Val de Loire. Audit sur place des {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Chateauneuf-sur-Loire (45). Nous accompagnons TPE et PME : acteurs du tourisme patrimonial, commercants, artisans, prestataires de services et exploitants agricoles du Val de Loire. Audit sur place des {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Chateauneuf-sur-Loire (45). Nous accompagnons TPE et PME : acteurs du tourisme patrimonial, commercants, artisans, prestataires de services et exploitants agricoles du Val de Loire. Audit sur place des {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Chateauneuf-sur-Loire est une commune ligerienne historique a l'est d'Orleans, inscrite dans le Val de Loire UNESCO. L'economie locale s'appuie sur le tourisme patrimonial (chateau, parc aux rhododendrons, musee de la Marine de Loire), le commerce, l'artisanat, les services et l'agriculture en plaine de Beauce et Val de Loire.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const CHATEAUNEUF_SUR_LOIRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Chateauneuf-sur-Loire et dans le Val de Loire orleanais ?",
-      a: "Oui, Axion-IA intervient a Chateauneuf-sur-Loire et dans tout le Val de Loire orleanais (Jargeau, Sully-sur-Loire, Checy, Saint-Denis-de-l'Hotel). Orleans centre a 20 min, Paris a 1h30.",
+      q: "Axion-IA.com intervient-il a Chateauneuf-sur-Loire et dans le Val de Loire orleanais ?",
+      a: "Oui, Axion-IA.com intervient a Chateauneuf-sur-Loire et dans tout le Val de Loire orleanais (Jargeau, Sully-sur-Loire, Checy, Saint-Denis-de-l'Hotel), sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Chateauneuf-sur-Loire ?",

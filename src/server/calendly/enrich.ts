@@ -39,17 +39,23 @@
 // passée depuis N heures ⇒ honoré ») affirmerait au CRM un fait commercial que
 // personne n'a constaté — et un rendez-vous passé n'a pas forcément eu lieu.
 
-import * as Sentry from "@sentry/nextjs";
+import {
+  erreurRapprochement,
+  proposerPourRendezVous,
+} from "@/features/apporteurs-reseau/rapprochement-rendez-vous";
+import { capturerException } from "@/lib/observability/sentry-capture";
 import { prisma } from "@/lib/prisma";
 import { notifierSelonMode, type OptionsNotifier } from "@/server/notifications/mode-envoi";
 import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
 import { syncCalendlyEventToCrm } from "@/server/crm-sync";
 import { fetchCalendlyInvitee, isCalendlyApiConfigured } from "./api";
-import { rattacherEchangeApporteur } from "./rattachement-apporteur";
+import { assurerFicheApporteur } from "./assurer-fiche-apporteur";
+import { annulerRendezVous } from "./annulation";
+import { dateDeReservation, reservationBloquee } from "./emails-bloques";
+import { rattacherVisioDemandePage } from "./rattachement-demande-page";
 import { rattacherEchangeFormateur } from "./rattachement-formateur";
 import { estEchangeFormateur } from "./echange-formateur";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
-import { creerFicheDepuisRendezVous } from "./fiche-rendez-vous-apporteur";
 import { attributionDeLaFiche, estFicheVideo, recopieAttribution } from "./attribution-origine";
 import { estRendezVousApporteur } from "./appel-apporteur";
 import { emettreEvenementPlausible } from "@/lib/analytics/plausible-serveur";
@@ -93,6 +99,9 @@ const SELECT_LIGNE = {
   // rattache qu'une ligne qui ne l'est à rien (cf. rattachement-apporteur).
   linkedSubmissionId: true,
   linkedJobApplicationId: true,
+  // Fenêtre de recherche de la demande écrite à laquelle rattacher la visio (E8b).
+  capturedAt: true,
+  notes: true,
 } as const;
 
 /**
@@ -100,7 +109,12 @@ const SELECT_LIGNE = {
  * PART : pendant la fenêtre app/worker, elles n'existent pas encore en base, et
  * leur absence ne doit pas empêcher l'enrichissement du reste.
  */
-const SELECT_TYPE_RDV = { typeRendezVous: true, eventTypeUri: true, utmContent: true } as const;
+const SELECT_TYPE_RDV = {
+  typeRendezVous: true,
+  eventTypeUri: true,
+  utmContent: true,
+  utmTerm: true,
+} as const;
 
 export type EnrichOutcome =
   | {
@@ -112,6 +126,12 @@ export type EnrichOutcome =
        * notification de création uniquement.
        */
       answersText: string | null;
+      /**
+       * Vrai quand la réservation est BLOQUÉE (adresse interdite ET réservation postérieure
+       * à l'interdiction), que l'annulation ait réussi ou non. L'appelant n'émet alors ni
+       * CRM « booked » ni alerte de réservation.
+       */
+      bloque?: true;
     }
   | { ok: false; reason: string };
 
@@ -132,6 +152,11 @@ function mapCalendlyStatus(
   return null;
 }
 
+interface OptionsEnrich extends OptionsNotifier {
+  /** L'annulation vient d'être faite par la page `/appel/annuler` (lien de la personne). */
+  readonly annuleDepuisLeSite?: boolean;
+}
+
 /**
  * Enrichit une ligne `calendly_events` à partir de ses URI stockées.
  *
@@ -141,7 +166,7 @@ function mapCalendlyStatus(
  */
 export async function enrichCalendlyEvent(
   eventId: string,
-  options: OptionsNotifier = {},
+  options: OptionsEnrich = {},
 ): Promise<EnrichOutcome> {
   if (!isCalendlyApiConfigured()) return { ok: false, reason: "not_configured" };
 
@@ -166,11 +191,14 @@ export async function enrichCalendlyEvent(
     utmCampaign: string | null;
     linkedSubmissionId: string | null;
     linkedJobApplicationId: string | null;
+    capturedAt: Date;
+    notes: string | null;
     // La colonne admet `formateur` (schéma n° 1 formateurs freelance), que le
     // classement ne produit pas encore : seule la comparaison ci-dessous la lit.
     typeRendezVous: TypeRendezVous | "formateur" | null;
     eventTypeUri: string | null;
     utmContent: string | null;
+    utmTerm: string | null;
   } | null;
   // Vrai pendant la fenêtre app/worker : la migration du lot « Types de
   // rendez-vous » n'est pas passée, on n'écrit donc pas ses colonnes.
@@ -189,11 +217,11 @@ export async function enrichCalendlyEvent(
         select: SELECT_LIGNE,
       });
       row = sansType
-        ? { ...sansType, typeRendezVous: null, eventTypeUri: null, utmContent: null }
+        ? { ...sansType, typeRendezVous: null, eventTypeUri: null, utmContent: null, utmTerm: null }
         : null;
     }
   } catch (e) {
-    Sentry.captureException(e);
+    capturerException(e);
     return { ok: false, reason: "db_read_failed" };
   }
   // Distinct de `not_found` (qui signifie « Calendly ne connaît plus l'event ») :
@@ -269,6 +297,62 @@ export async function enrichCalendlyEvent(
     updatedFields.push("status");
   }
 
+  // ── Adresse interdite de réservation : annulation automatique ─────────────
+  //
+  // Une personne interdite peut réserver DIRECTEMENT sur calendly.com, sans passer par
+  // le formulaire du site. Seule l'adresse CONFIRMÉE par l'API décide (jamais la colonne,
+  // que la route publique peut avoir remplie), et seulement pour une réservation faite
+  // APRÈS la date d'interdiction (`invitee.created_at`, à défaut la capture).
+  //
+  // `bloque` (adresse interdite ET réservation postérieure) est distinct de `annule`
+  // (l'annulation a réussi) : une réservation bloquée ne sort JAMAIS vers le CRM, les
+  // rattachements, Meta ni Plausible, que l'annulation ait réussi ou non. Échec ou silence
+  // de l'annulation : la ligne reste « scheduled », la passe suivante (refresh.ts) réessaie.
+  // Aucun motif : l'API le refuse par ce chemin. Aucun e-mail n'est envoyé.
+  const reserveLe = dateDeReservation(d.raw?.invitee?.["created_at"], row.capturedAt);
+  const bloque = await reservationBloquee({ email: d.inviteeEmail, reserveLe });
+  let annule = false;
+  if (
+    bloque &&
+    row.status === "scheduled" &&
+    d.calendlyStatus === "active" &&
+    !d.noShow &&
+    row.eventUri
+  ) {
+    try {
+      const annulation = await annulerRendezVous(row.eventUri);
+      if (annulation.ok) {
+        annule = true;
+        data["status"] = "canceled";
+        if (!updatedFields.includes("status")) updatedFields.push("status");
+        const mention = "Annulé automatiquement : adresse interdite de réservation";
+        data["notes"] = row.notes ? `${row.notes}\n${mention}` : mention;
+        updatedFields.push("notes");
+      } else {
+        // Alerte dédupliquée par ligne, SANS l'adresse.
+        try {
+          await notifierSelonMode(
+            {
+              category: "MONITORING_ALERT",
+              payload: {
+                kind: "calendly_annulation_interdite_echec",
+                details: { eventId, raison: annulation.raison },
+              },
+              dedupKey: `cal-interdit-echec-${eventId}`,
+              dedupTtlSec: 86_400,
+            },
+            options.notifier,
+            "calendly-enrich",
+          );
+        } catch (e) {
+          capturerException(e);
+        }
+      }
+    } catch (e) {
+      capturerException(e, { tags: { service: "calendly-annulation-interdite" } });
+    }
+  }
+
   // ── La charge brute, remontee a chaque passage ───────────────────────────
   //
   // 🔴 ELLE N'ETAIT ECRITE QU'A LA CAPTURE. Le statut, les horaires et le
@@ -323,6 +407,7 @@ export async function enrichCalendlyEvent(
     }
     if (typeRendezVous !== row.typeRendezVous) data["typeRendezVous"] = typeRendezVous;
     if (row.utmContent == null && utm.utmContent) data["utmContent"] = utm.utmContent;
+    if (row.utmTerm == null && utm.utmTerm) data["utmTerm"] = utm.utmTerm;
   }
   // Les UTM de l'iframe priment : on ne complète que ce qui est vide.
   if (row.utmSource == null && utm.utmSource) data["utmSource"] = utm.utmSource;
@@ -349,6 +434,7 @@ export async function enrichCalendlyEvent(
     // `Call Booked` la couvre (sans cela Plausible compterait deux fois).
     // Émis APRÈS l'écriture réussie : un échec d'écriture ne marque rien.
     const echangeApporteurActif =
+      !bloque &&
       d.calendlyStatus === "active" &&
       !d.noShow &&
       estRendezVousApporteur({
@@ -402,8 +488,56 @@ export async function enrichCalendlyEvent(
       });
     }
   } catch (e) {
-    Sentry.captureException(e);
+    capturerException(e);
     return { ok: false, reason: "db_write_failed" };
+  }
+
+  // Réservation bloquée (adresse interdite, réservation postérieure) : sortie anticipée
+  // TOUJOURS — ni rapprochement, rattachement, fiche apporteur, relances, Meta, Plausible,
+  // ni CRM. Seule l'alerte d'annulation part (sans adresse ni téléphone), quand la
+  // réservation vient d'être annulée, par nous ou chez Calendly.
+  if (bloque) {
+    if (annule || canceled) {
+      try {
+        const rdv = {
+          typeRendezVous,
+          eventTypeName: (data["eventTypeName"] as string | undefined) ?? row.eventTypeName,
+        };
+        await notifierSelonMode(
+          {
+            category: categorieAlerteCalendly("annulation", rdv),
+            payload: {
+              eventUri: eventId,
+              inviteeEmail: "",
+              annuleCarInterdit: true,
+              ...(d.inviteeName ? { inviteeName: d.inviteeName } : {}),
+              eventName: rdv.eventTypeName,
+              typeRendezVous,
+              ...(row.startTime ? { eventStartTime: row.startTime.toISOString() } : {}),
+            },
+            dedupKey: `cal-cancel-${eventId}`,
+            dedupTtlSec: 86_400,
+          },
+          options.notifier,
+          "calendly-enrich",
+        );
+      } catch (e) {
+        capturerException(e);
+      }
+    }
+    return { ok: true, updatedFields, answersText: d.answersText, bloque: true };
+  }
+
+  // ── Proposition de rapprochement avec une entreprise présentée (lot 5, 2026-11-25) ──
+  // APRÈS l'écriture réussie (`enrichedAt` posé). L'outil PROPOSE, le dirigeant valide : rien
+  // n'est validé ni envoyé ici. Interrupteur éteint : la fonction rend 0 sans lire la base.
+  // Best-effort strict : un échec du rapprochement ne casse jamais l'enrichissement.
+  try {
+    await proposerPourRendezVous({ calendlyEventId: eventId, invitee: brutFrais?.invitee });
+  } catch (e) {
+    capturerException(erreurRapprochement(e), {
+      tags: { service: "apporteurs-rapprochement-rdv" },
+    });
   }
 
   // 🔴 SEULE L'ADRESSE QUE CALENDLY CONFIRME DECIDE D'UN RATTACHEMENT, et ce
@@ -438,45 +572,52 @@ export async function enrichCalendlyEvent(
   // sélecteur de la console reste là), il ne fait pas échouer l'enrichissement.
   let ficheRattachee: string | null = row.linkedSubmissionId ?? null;
   try {
-    const issueRattachement = await rattacherEchangeApporteur({
-      id: eventId,
-      eventTypeName: (data["eventTypeName"] as string | undefined) ?? row.eventTypeName,
-      typeRendezVous,
-      inviteeEmail,
-      inviteeName: d.inviteeName ?? null,
-      linkedSubmissionId: row.linkedSubmissionId,
-      linkedJobApplicationId: row.linkedJobApplicationId,
-    });
-    // Aucune fiche apporteur, ni à l'adresse ni au nom (réservation sans formulaire) :
-    // on la crée, sans e-mail, pour que « Retenu » puisse ouvrir le dossier (07/10).
-    if (!issueRattachement.rattache && issueRattachement.motif === "aucun_dossier_apporteur") {
-      try {
-        await creerFicheDepuisRendezVous({
-          eventId,
+    // Une seule règle pour rattacher OU créer (`assurer-fiche-apporteur.ts`, 2026-12-07) : fiche à
+    // l'adresse (la plus récente), sinon au nom, sinon création sans e-mail — même pour un nom en un
+    // mot. Sans adresse confirmée par l'API : on n'appelle pas.
+    if (inviteeEmail) {
+      const issue = await assurerFicheApporteur(eventId, {
+        source: "enrichissement",
+        reserveLe,
+        confirme: {
           email: inviteeEmail,
           nom: d.inviteeName ?? null,
           telephone: d.inviteePhone ?? row.inviteePhone ?? null,
           reponses: d.answersText ?? null,
-        });
-      } catch (e) {
-        Sentry.captureException(e, { tags: { service: "calendly-fiche-rendez-vous" } });
+        },
+      });
+      if (issue.etat === "rattache" || issue.etat === "cree" || issue.etat === "deja_rattache") {
+        ficheRattachee = issue.submissionId;
       }
-    }
-    if (issueRattachement.rattache) {
-      ficheRattachee = issueRattachement.submissionId;
-      // Fiche née de la page vidéo : le message de la console dit la suite.
-      // Sans bloc `vsl`, la requête ne touche rien (autres parcours inchangés).
-      try {
-        await majMessageVsl(
-          issueRattachement.submissionId,
-          "Échange réservé (inscription depuis la page vidéo /apporteur-affaires/video) — téléphone et réponse donnés.",
-        );
-      } catch (e) {
-        Sentry.captureException(e, { tags: { service: "calendly-message-vsl" } });
+      if (issue.etat === "rattache") {
+        // Fiche née de la page vidéo : le message de la console dit la suite.
+        // Sans bloc `vsl`, la requête ne touche rien (autres parcours inchangés).
+        try {
+          await majMessageVsl(
+            issue.submissionId,
+            "Échange réservé (inscription depuis la page vidéo /apporteur-affaires/video) — téléphone et réponse donnés.",
+          );
+        } catch (e) {
+          capturerException(e, { tags: { service: "calendly-message-vsl" } });
+        }
       }
     }
   } catch (e) {
-    Sentry.captureException(e, { tags: { service: "calendly-rattachement-apporteur" } });
+    capturerException(e, { tags: { service: "calendly-rattachement-apporteur" } });
+  }
+  // ── Visio réservée après une demande écrite depuis la page d'un collaborateur (E8b) ──
+  // Même adresse CONFIRMÉE que ci-dessus. Best-effort : un échec ne casse jamais l'enrichissement.
+  try {
+    await rattacherVisioDemandePage({
+      eventId,
+      inviteeEmail,
+      utmTerm: row.utmTerm,
+      utmContent: row.utmContent,
+      startTime: row.startTime,
+      capturedAt: row.capturedAt,
+    });
+  } catch (e) {
+    capturerException(e, { tags: { service: "calendly-rattachement-demande-page" } });
   }
   // ── Rattachement d'un échange FORMATEUR à sa candidature (lot F-CAL-2) ──────
   //
@@ -505,7 +646,7 @@ export async function enrichCalendlyEvent(
         );
       }
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-rattachement-formateur" } });
+      capturerException(e, { tags: { service: "calendly-rattachement-formateur" } });
     }
   }
   // ── La fiche rattachée, lue UNE fois (2026-10-10) ───────────────────────────
@@ -543,7 +684,7 @@ export async function enrichCalendlyEvent(
         }
       }
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-attribution-origine" } });
+      capturerException(e, { tags: { service: "calendly-attribution-origine" } });
     }
   }
 
@@ -560,7 +701,7 @@ export async function enrichCalendlyEvent(
         telephone: d.inviteePhone ?? row.inviteePhone,
       });
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-schedule-meta" } });
+      capturerException(e, { tags: { service: "calendly-schedule-meta" } });
     }
   }
 
@@ -587,7 +728,7 @@ export async function enrichCalendlyEvent(
         },
       });
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-call-booked-serveur" } });
+      capturerException(e, { tags: { service: "calendly-call-booked-serveur" } });
     }
   }
 
@@ -611,7 +752,7 @@ export async function enrichCalendlyEvent(
         "Envoi annulé : un échange apporteur a été réservé.",
       );
     } catch (e) {
-      Sentry.captureException(e, { tags: { service: "calendly-annuler-relances-apporteur" } });
+      capturerException(e, { tags: { service: "calendly-annuler-relances-apporteur" } });
     }
   }
   // Le nom et le type de RDV viennent de la ligne, complétés par ce que
@@ -658,7 +799,7 @@ export async function enrichCalendlyEvent(
         },
       });
     } catch (e) {
-      Sentry.captureException(e);
+      capturerException(e);
     }
   }
 
@@ -687,6 +828,7 @@ export async function enrichCalendlyEvent(
               ...(annulation?.reason ? { reason: annulation.reason } : {}),
               ...(annulation?.canceledBy ? { canceledBy: annulation.canceledBy } : {}),
               ...(annulation?.cancelerType ? { cancelerType: annulation.cancelerType } : {}),
+              ...(options.annuleDepuisLeSite ? { annuleDepuisLeSite: true } : {}),
               ...(inviteeName ? { inviteeName } : {}),
               ...(eventName ? { eventName } : {}),
               ...(telephone ? { inviteePhone: telephone } : {}),
@@ -727,7 +869,7 @@ export async function enrichCalendlyEvent(
         );
       }
     } catch (e) {
-      Sentry.captureException(e);
+      capturerException(e);
     }
   }
 

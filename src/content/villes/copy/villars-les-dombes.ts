@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLARS_LES_DOMBES_COPY: VilleCopy = {
   pitchFr:
-    "Villars-les-Dombes (01), commune au cœur de la Dombes dans l'Ain, abrite le Parc des Oiseaux (parc ornithologique majeur, l'un des plus grands d'Europe). Tissu tourisme nature, agriculture Dombes (pisciculture étangs séculaire), TPE artisans BTP, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Villars-les-Dombes (01), commune au cœur de la Dombes dans l'Ain, abrite le Parc des Oiseaux (parc ornithologique majeur, l'un des plus grands d'Europe). Tissu tourisme nature, agriculture Dombes (pisciculture étangs séculaire), TPE artisans BTP, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Villars-les-Dombes (01), commune au cœur de la Dombes dans l'Ain, abrite le Parc des Oiseaux (parc ornithologique majeur, l'un des plus grands d'Europe). Tissu tourisme nature, agriculture Dombes (pisciculture étangs séculaire), TPE artisans BTP, commerces. Axion-IA y intervient pour tous types d'activités.",
+    "Villars-les-Dombes (01), commune au cœur de la Dombes dans l'Ain, abrite le Parc des Oiseaux (parc ornithologique majeur, l'un des plus grands d'Europe). Tissu tourisme nature, agriculture Dombes (pisciculture étangs séculaire), TPE artisans BTP, commerces. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villars-les-Dombes (01). Nous accompagnons tous types d'activités : acteurs tourisme Parc des Oiseaux, agriculteurs/pisciculteurs Dombes, TPE artisans BTP, commerçants et services aux entreprises de la Dombes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villars-les-Dombes (01). Nous accompagnons tous types d'activités : acteurs tourisme Parc des Oiseaux, agriculteurs/pisciculteurs Dombes, TPE artisans BTP, commerçants et services aux entreprises de la Dombes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villars-les-Dombes (01). Nous accompagnons tous types d'activités : acteurs tourisme Parc des Oiseaux, agriculteurs/pisciculteurs Dombes, TPE artisans BTP, commerçants et services aux entreprises de la Dombes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villars-les-Dombes (01). Nous accompagnons tous types d'activités : acteurs tourisme Parc des Oiseaux, agriculteurs/pisciculteurs Dombes, TPE artisans BTP, commerçants et services aux entreprises de la Dombes.",
   seoHook: "tourisme nature & pisciculture étangs",
   ecosystemFr:
     "Villars-les-Dombes est au cœur de la Dombes, connue pour le Parc des Oiseaux (parc ornithologique majeur européen, ~400 000 visiteurs/an). Agriculture Dombes : pisciculture en étangs (tradition séculaire), volaille Bresse AOC proche. TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const VILLARS_LES_DOMBES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villars-les-Dombes et Dombes ?",
-      a: "Oui, Axion-IA intervient à Villars-les-Dombes et toute la Dombes (Châtillon-sur-Chalaronne à 15 min, Marlieux, Saint-André-de-Corcy). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villars-les-Dombes et Dombes ?",
+      a: "Oui. Axion-IA.com intervient à Villars-les-Dombes et dans toute la Dombes : Châtillon-sur-Chalaronne, Marlieux, Saint-André-de-Corcy. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du Parc des Oiseaux ?",
@@ -65,7 +65,7 @@ export const VILLARS_LES_DOMBES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villars-les-Dombes ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villars-les-Dombes, comme partout en France, ou à distance.",
     },
   ],
 };

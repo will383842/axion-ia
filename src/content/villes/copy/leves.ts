@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LEVES_COPY: VilleCopy = {
   pitchFr:
-    "Lèves (28), commune résidentielle de l'agglomération de Chartres nord en Eure-et-Loir, accueille TPE artisans, PME de services, commerçants, professions libérales et indépendants tournés vers le bassin chartrain. Sa proximité immédiate avec Chartres en fait un pôle de vie complémentaire, entre tissu pavillonnaire et zones d'activités. Axion-IA opère pour toutes les structures économiques de la commune de l'agglomération chartraine.",
+    "Lèves (28), commune résidentielle de l'agglomération de Chartres nord en Eure-et-Loir, accueille TPE artisans, PME de services, commerçants, professions libérales et indépendants tournés vers le bassin chartrain. Sa proximité immédiate avec Chartres en fait un pôle de vie complémentaire, entre tissu pavillonnaire et zones d'activités. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglomération chartraine.",
   pitchEn:
-    "Lèves (28), commune résidentielle de l'agglomération de Chartres nord en Eure-et-Loir, accueille TPE artisans, PME de services, commerçants, professions libérales et indépendants tournés vers le bassin chartrain. Sa proximité immédiate avec Chartres en fait un pôle de vie complémentaire, entre tissu pavillonnaire et zones d'activités. Axion-IA opère pour toutes les structures économiques de la commune de l'agglomération chartraine.",
+    "Lèves (28), commune résidentielle de l'agglomération de Chartres nord en Eure-et-Loir, accueille TPE artisans, PME de services, commerçants, professions libérales et indépendants tournés vers le bassin chartrain. Sa proximité immédiate avec Chartres en fait un pôle de vie complémentaire, entre tissu pavillonnaire et zones d'activités. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglomération chartraine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lèves (28), dans l'agglomération de Chartres nord. Nous accompagnons tous types d'activités : TPE artisans, PME de services et négoce, commerçants, professions libérales, indépendants et entreprises du bassin chartrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lèves (28), dans l'agglomération de Chartres nord. Nous accompagnons tous types d'activités : TPE artisans, PME de services et négoce, commerçants, professions libérales, indépendants et entreprises du bassin chartrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lèves (28), dans l'agglomération de Chartres nord. Nous accompagnons tous types d'activités : TPE artisans, PME de services et négoce, commerçants, professions libérales, indépendants et entreprises du bassin chartrain.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lèves (28), dans l'agglomération de Chartres nord. Nous accompagnons tous types d'activités : TPE artisans, PME de services et négoce, commerçants, professions libérales, indépendants et entreprises du bassin chartrain.",
   seoHook: "services aux & artisanat rénovation",
   ecosystemFr:
     "Lèves est une commune résidentielle au nord immédiat de Chartres, intégrée à Chartres Métropole. L'économie locale repose sur le commerce de proximité, les services aux entreprises et aux particuliers, l'artisanat BTP, les professions libérales et les zones d'activités partagées avec Chartres. La commune bénéficie du dynamisme économique du bassin chartrain (cosmétique, agroalimentaire, logistique).",
@@ -48,8 +48,8 @@ export const LEVES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lèves et dans l'agglomération de Chartres ?",
-      a: "Oui, Axion-IA intervient à Lèves et dans toute l'agglomération de Chartres Métropole (Chartres, Mainvilliers, Lucé, Luisant, Champhol). Couverture également Dreux à 35 min, Paris à 1h20 et Orléans à 1h15.",
+      q: "Axion-IA.com intervient-il à Lèves et dans l'agglomération de Chartres ?",
+      a: "Oui, Axion-IA.com intervient à Lèves et dans toute l'agglomération de Chartres Métropole (Chartres, Mainvilliers, Lucé, Luisant, Champhol).",
     },
     {
       q: "Travaillez-vous avec les PME de services et négoce du bassin chartrain ?",
@@ -65,7 +65,7 @@ export const LEVES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Lèves ?",
-      a: "Nos consultants se déplacent via la gare de Chartres (Intercités Paris-Montparnasse 1h) ou par l'A11 depuis Paris (1h20). Lèves est à 5 minutes de Chartres.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

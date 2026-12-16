@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JUVIGNAC_COPY: VilleCopy = {
   pitchFr:
-    "Juvignac (34), commune de 14 055 habitants dans l'agglomération de Montpellier ouest. Son économie repose sur un tissu de TPE et PME du commerce (zone Ode à la Mer), des services aux entreprises, de la restauration, de la santé, du sport et de l'immobilier résidentiel en forte croissance. Axion-IA accompagne tout le tissu professionnel local.",
+    "Juvignac (34), commune de 14 055 habitants dans l'agglomération de Montpellier ouest. Son économie repose sur un tissu de TPE et PME du commerce (zone Ode à la Mer), des services aux entreprises, de la restauration, de la santé, du sport et de l'immobilier résidentiel en forte croissance. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Juvignac (34), commune de 14 055 habitants dans l'agglomération de Montpellier ouest. Son économie repose sur un tissu de TPE et PME du commerce (zone Ode à la Mer), des services aux entreprises, de la restauration, de la santé, du sport et de l'immobilier résidentiel en forte croissance. Axion-IA accompagne tout le tissu professionnel local.",
+    "Juvignac (34), commune de 14 055 habitants dans l'agglomération de Montpellier ouest. Son économie repose sur un tissu de TPE et PME du commerce (zone Ode à la Mer), des services aux entreprises, de la restauration, de la santé, du sport et de l'immobilier résidentiel en forte croissance. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Juvignac (34). Nous accompagnons TPE et PME de l'agglo Montpellier ouest : enseignes commerciales, prestataires de services, professions libérales, restaurateurs et entreprises du tertiaire. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Juvignac (34). Nous accompagnons TPE et PME de l'agglo Montpellier ouest : enseignes commerciales, prestataires de services, professions libérales, restaurateurs et entreprises du tertiaire. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Juvignac (34). Nous accompagnons TPE et PME de l'agglo Montpellier ouest : enseignes commerciales, prestataires de services, professions libérales, restaurateurs et entreprises du tertiaire. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Juvignac (34). Nous accompagnons TPE et PME de l'agglo Montpellier ouest : enseignes commerciales, prestataires de services, professions libérales, restaurateurs et entreprises du tertiaire. Audit sur place sur mesure.",
   ecosystemFr:
     "Juvignac est une commune en forte croissance de la première couronne ouest de Montpellier. Son économie s'appuie sur la zone commerciale Ode à la Mer (grande distribution, enseignes nationales), les services aux entreprises, la restauration, les professions libérales (santé, conseil), l'immobilier et le secteur sportif (golf). Tramway T3 vers Montpellier centre.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const JUVIGNAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Juvignac près de Montpellier ?",
-      a: "Oui, Axion-IA intervient à Juvignac et dans toute l'agglomération de Montpellier ouest. Consultants accessibles via le tramway T3 (10 min Montpellier centre), la gare TGV Montpellier-Saint-Roch (15 min) et l'aéroport Montpellier-Méditerranée (20 min).",
+      q: "Axion-IA.com intervient-il à Juvignac près de Montpellier ?",
+      a: "Oui, Axion-IA.com intervient à Juvignac et dans toute l'agglomération de Montpellier ouest.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Juvignac  ?",
@@ -65,7 +65,7 @@ export const JUVIGNAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Juvignac ?",
-      a: "Nos consultants interviennent sur site à Juvignac et dans l'agglo Montpellier ouest. Déplacement direct dans votre entreprise. Tramway T3 direct, gare TGV Montpellier à 15 min, aéroport à 20 min.",
+      a: "Nos consultants interviennent sur site à Juvignac et dans l'agglo Montpellier ouest. Déplacement direct dans votre entreprise.",
     },
   ],
 };

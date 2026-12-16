@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHAUMES_EN_RETZ_COPY: VilleCopy = {
   pitchFr:
-    "Chaumes-en-Retz (44), commune nouvelle du Pays de Retz en Loire-Atlantique, aux portes de la Côte de Jade. Tissu TPE artisans et commerçants, PME tourisme littoral, exploitations agricoles, services de proximité, professions libérales. Axion-IA répond aux besoins de toutes les entreprises du Pays de Retz.",
+    "Chaumes-en-Retz (44), commune nouvelle du Pays de Retz en Loire-Atlantique, aux portes de la Côte de Jade. Tissu TPE artisans et commerçants, PME tourisme littoral, exploitations agricoles, services de proximité, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises du Pays de Retz.",
   pitchEn:
-    "Chaumes-en-Retz (44), commune nouvelle du Pays de Retz en Loire-Atlantique, aux portes de la Côte de Jade. Tissu TPE artisans et commerçants, PME tourisme littoral, exploitations agricoles, services de proximité, professions libérales. Axion-IA répond aux besoins de toutes les entreprises du Pays de Retz.",
+    "Chaumes-en-Retz (44), commune nouvelle du Pays de Retz en Loire-Atlantique, aux portes de la Côte de Jade. Tissu TPE artisans et commerçants, PME tourisme littoral, exploitations agricoles, services de proximité, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises du Pays de Retz.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaumes-en-Retz (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme littoral Côte de Jade, exploitations agricoles, services de proximité, professions libérales et entreprises du Pays de Retz.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaumes-en-Retz (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme littoral Côte de Jade, exploitations agricoles, services de proximité, professions libérales et entreprises du Pays de Retz.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaumes-en-Retz (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme littoral Côte de Jade, exploitations agricoles, services de proximité, professions libérales et entreprises du Pays de Retz.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chaumes-en-Retz (44). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME tourisme littoral Côte de Jade, exploitations agricoles, services de proximité, professions libérales et entreprises du Pays de Retz.",
   seoHook: "pays de retz",
   ecosystemFr:
     "Chaumes-en-Retz est une commune nouvelle du Pays de Retz, née de la fusion d'Arthon-en-Retz et Chéméré. Proximité Côte de Jade et Pornic. Tissu TPE artisans, exploitations agricoles, commerces de proximité, PME tourisme littoral, services et professions libérales.",
@@ -48,8 +48,8 @@ export const CHAUMES_EN_RETZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chaumes-en-Retz et Pays de Retz ?",
-      a: "Oui, Axion-IA intervient à Chaumes-en-Retz et tout le Pays de Retz (Pornic, Sainte-Pazanne, Machecoul-Saint-Même). Nous intervenons partout en France, sur place ou à distance. Couverture complète du sud-ouest Loire-Atlantique.",
+      q: "Axion-IA.com intervient-il à Chaumes-en-Retz et Pays de Retz ?",
+      a: "Oui, Axion-IA.com intervient à Chaumes-en-Retz et tout le Pays de Retz (Pornic, Sainte-Pazanne, Machecoul-Saint-Même). Nous intervenons partout en France, sur place ou à distance. Couverture complète du sud-ouest Loire-Atlantique.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles de Chaumes-en-Retz ?",

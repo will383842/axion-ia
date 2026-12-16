@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const GRAND_COURONNE_COPY: VilleCopy = {
   pitchFr:
-    "Grand-Couronne (76), commune de la boucle de Seine en Seine-Maritime, reunit pres de 9 770 habitants. Ville industrielle et portuaire, elle accueille des TPE sous-traitantes, des PME industrielles et logistiques, des commerces et des artisans. Axion-IA y intervient pour tous types d'activites.",
+    "Grand-Couronne (76), commune de la boucle de Seine en Seine-Maritime, reunit pres de 9 770 habitants. Ville industrielle et portuaire, elle accueille des TPE sous-traitantes, des PME industrielles et logistiques, des commerces et des artisans. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Grand-Couronne (76), commune de la boucle de Seine en Seine-Maritime, reunit pres de 9 770 habitants. Ville industrielle et portuaire, elle accueille des TPE sous-traitantes, des PME industrielles et logistiques, des commerces et des artisans. Axion-IA y intervient pour tous types d'activites.",
+    "Grand-Couronne (76), commune de la boucle de Seine en Seine-Maritime, reunit pres de 9 770 habitants. Ville industrielle et portuaire, elle accueille des TPE sous-traitantes, des PME industrielles et logistiques, des commerces et des artisans. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "industrie, logistique & boucle Seine",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Grand-Couronne (76). Nous accompagnons les TPE, PME et sous-traitants de la zone industrialo-portuaire : maintenance, logistique, services, artisans et commercants. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Grand-Couronne (76). Nous accompagnons les TPE, PME et sous-traitants de la zone industrialo-portuaire : maintenance, logistique, services, artisans et commercants. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Grand-Couronne (76). Nous accompagnons les TPE, PME et sous-traitants de la zone industrialo-portuaire : maintenance, logistique, services, artisans et commercants. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Grand-Couronne (76). Nous accompagnons les TPE, PME et sous-traitants de la zone industrialo-portuaire : maintenance, logistique, services, artisans et commercants. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Grand-Couronne est situee dans la boucle de la Seine, en rive gauche au sud de Rouen. Zone industrialo-portuaire (raffinerie, logistique, chimie) et tissu de TPE sous-traitantes, PME de maintenance, commerces et services. Partie de la Metropole Rouen Normandie. Acces A13.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const GRAND_COURONNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Grand-Couronne et dans la boucle de Seine ?",
-      a: "Oui, Axion-IA intervient a Grand-Couronne et dans toute la boucle de Seine (Petit-Couronne, Rouen sud, Elbeuf). Consultants depuis Rouen (15 min) ou Paris (1h30).",
+      q: "Axion-IA.com intervient-il a Grand-Couronne et dans la boucle de Seine ?",
+      a: "Oui, Axion-IA.com intervient a Grand-Couronne et dans toute la boucle de Seine (Petit-Couronne, Rouen sud, Elbeuf). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les sous-traitants industriels de Grand-Couronne ?",

@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
   pitchFr:
-    "Locmaria-Plouzané (29), commune littorale de l'agglomération brestoise, accueille le technopôle Brest-Iroise et l'ENSTA Bretagne, pôle majeur de recherche marine et défense. TPE et PME tech, sous-traitants défense, commerces, artisans et professions libérales composent son économie. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'ouest brestois.",
+    "Locmaria-Plouzané (29), commune littorale de l'agglomération brestoise, accueille le technopôle Brest-Iroise et l'ENSTA Bretagne, pôle majeur de recherche marine et défense. TPE et PME tech, sous-traitants défense, commerces, artisans et professions libérales composent son économie. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'ouest brestois.",
   pitchEn:
-    "Locmaria-Plouzané (29), commune littorale de l'agglomération brestoise, accueille le technopôle Brest-Iroise et l'ENSTA Bretagne, pôle majeur de recherche marine et défense. TPE et PME tech, sous-traitants défense, commerces, artisans et professions libérales composent son économie. Axion-IA opère sur l'ensemble des activités professionnelles locales de l'ouest brestois.",
+    "Locmaria-Plouzané (29), commune littorale de l'agglomération brestoise, accueille le technopôle Brest-Iroise et l'ENSTA Bretagne, pôle majeur de recherche marine et défense. TPE et PME tech, sous-traitants défense, commerces, artisans et professions libérales composent son économie. Axion-IA.com opère sur l'ensemble des activités professionnelles locales de l'ouest brestois.",
   seoHook: "défense, recherche marine & tech",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage sous 5 jours.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Locmaria-Plouzané (29). Nous accompagnons tous types d'activités : TPE et PME tech du technopôle Brest-Iroise, sous-traitants défense, artisans, commerçants et professions libérales de l'agglomération brestoise. Audit sur place sur mesure, démarrage sous 5 jours.",
   ecosystemFr:
     "Locmaria-Plouzané est une commune littorale à l'ouest de Brest, hébergeant le technopôle Brest-Iroise, l'ENSTA Bretagne et plusieurs laboratoires de recherche marine (Ifremer, SHOM). L'économie locale mêle PME tech, sous-traitance défense navale, services aux entreprises, artisanat et commerce résidentiel. La proximité de l'École navale et du pôle océanographique en fait un territoire d'innovation.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Locmaria-Plouzané et dans l'agglomération brestoise ?",
-      a: "Oui, Axion-IA intervient à Locmaria-Plouzané, au technopôle Brest-Iroise et dans toute l'agglomération brestoise (Plouzané, Le Conquet, Saint-Renan, Guipavas). Nos consultants couvrent l'ensemble du pays de Brest.",
+      q: "Axion-IA.com intervient-il à Locmaria-Plouzané et dans l'agglomération brestoise ?",
+      a: "Oui, Axion-IA.com intervient à Locmaria-Plouzané, au technopôle Brest-Iroise et dans toute l'agglomération brestoise (Plouzané, Le Conquet, Saint-Renan, Guipavas). Nos consultants couvrent l'ensemble du pays de Brest.",
     },
     {
       q: "Accompagnez-vous les PME tech et sous-traitants défense du technopôle ?",
@@ -57,15 +57,15 @@ export const LOCMARIA_PLOUZANE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Locmaria-Plouzané  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME du secteur, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME du secteur, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
     },
     {
       q: "Quels services IA pour les artisans et commerçants de Locmaria-Plouzané ?",
       a: "Pour les artisans et commerçants, nous proposons : Audit sur place {{price:audit-flash|flat}}, intervention formation 1 journée, coaching 1-to-1. Cas typiques : agents IA prise de rendez-vous, automatisation devis, gestion planning et fidélisation client augmentée.",
     },
     {
-      q: "Comment se déroule une mission Axion-IA à Locmaria-Plouzané ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Locmaria-Plouzané ou en visio. Chaque mission inclut un livrable actionnable, un plan IA chiffré et un suivi post-mission de 30 jours.",
+      q: "Comment se déroule une mission Axion-IA.com à Locmaria-Plouzané ?",
+      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Locmaria-Plouzané ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

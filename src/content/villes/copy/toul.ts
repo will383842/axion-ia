@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const TOUL_COPY: VilleCopy = {
   pitchFr:
-    "Toul (54), commune de Meurthe-et-Moselle, est une cité épiscopale historique avec sa cathédrale gothique Saint-Étienne et le vignoble des Côtes de Toul AOC. Tissu TPE viticulteurs, PME agroalimentaires, artisans BTP, commerces et services. Axion-IA accompagne tout le tissu professionnel local du Toulois.",
+    "Toul (54), commune de Meurthe-et-Moselle, est une cité épiscopale historique avec sa cathédrale gothique Saint-Étienne et le vignoble des Côtes de Toul AOC. Tissu TPE viticulteurs, PME agroalimentaires, artisans BTP, commerces et services. Axion-IA.com accompagne tout le tissu professionnel local du Toulois.",
   pitchEn:
-    "Toul (54), commune de Meurthe-et-Moselle, est une cité épiscopale historique avec sa cathédrale gothique Saint-Étienne et le vignoble des Côtes de Toul AOC. Tissu TPE viticulteurs, PME agroalimentaires, artisans BTP, commerces et services. Axion-IA accompagne tout le tissu professionnel local du Toulois.",
+    "Toul (54), commune de Meurthe-et-Moselle, est une cité épiscopale historique avec sa cathédrale gothique Saint-Étienne et le vignoble des Côtes de Toul AOC. Tissu TPE viticulteurs, PME agroalimentaires, artisans BTP, commerces et services. Axion-IA.com accompagne tout le tissu professionnel local du Toulois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Toul (54). Nous accompagnons tous types d'activités : TPE viticulteurs Côtes de Toul, PME agroalimentaires, artisans BTP, commerçants centre historique, professions libérales et acteurs du tourisme patrimonial.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Toul (54). Nous accompagnons tous types d'activités : TPE viticulteurs Côtes de Toul, PME agroalimentaires, artisans BTP, commerçants centre historique, professions libérales et acteurs du tourisme patrimonial.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Toul (54). Nous accompagnons tous types d'activités : TPE viticulteurs Côtes de Toul, PME agroalimentaires, artisans BTP, commerçants centre historique, professions libérales et acteurs du tourisme patrimonial.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Toul (54). Nous accompagnons tous types d'activités : TPE viticulteurs Côtes de Toul, PME agroalimentaires, artisans BTP, commerçants centre historique, professions libérales et acteurs du tourisme patrimonial.",
   seoHook: "viticulture côtes & agroalimentaires",
   ecosystemFr:
     "Toul est une cité épiscopale historique en Meurthe-et-Moselle, connue pour sa cathédrale gothique Saint-Étienne et le vignoble Côtes de Toul AOC. Tissu TPE viticulteurs, PME agroalimentaires, artisans BTP, commerces de proximité et tourisme.",
@@ -48,8 +48,8 @@ export const TOUL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Toul et dans le Toulois ?",
-      a: "Oui, Axion-IA intervient à Toul et tout le Toulois (Domgermain, Foug, Écrouves, Gondreville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Toul et dans le Toulois ?",
+      a: "Oui, Axion-IA.com intervient à Toul et tout le Toulois (Domgermain, Foug, Écrouves, Gondreville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les viticulteurs Côtes de Toul ?",
@@ -65,7 +65,7 @@ export const TOUL_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Toul ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Toul, comme partout en France, ou à distance.",
     },
   ],
 };

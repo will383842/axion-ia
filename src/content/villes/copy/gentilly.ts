@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GENTILLY_COPY: VilleCopy = {
   pitchFr:
-    "Gentilly (94), commune limitrophe sud de Paris en Val-de-Marne, adossée à la Cité internationale universitaire et au campus de Gentilly. Tissu TPE prestataires tertiaires, PME conseil et services numériques, commerçants, professions libérales et startups. Axion-IA accompagne tout le tissu professionnel local du sud parisien.",
+    "Gentilly (94), commune limitrophe sud de Paris en Val-de-Marne, adossée à la Cité internationale universitaire et au campus de Gentilly. Tissu TPE prestataires tertiaires, PME conseil et services numériques, commerçants, professions libérales et startups. Axion-IA.com accompagne tout le tissu professionnel local du sud parisien.",
   pitchEn:
-    "Gentilly (94), commune limitrophe sud de Paris en Val-de-Marne, adossée à la Cité internationale universitaire et au campus de Gentilly. Tissu TPE prestataires tertiaires, PME conseil et services numériques, commerçants, professions libérales et startups. Axion-IA accompagne tout le tissu professionnel local du sud parisien.",
+    "Gentilly (94), commune limitrophe sud de Paris en Val-de-Marne, adossée à la Cité internationale universitaire et au campus de Gentilly. Tissu TPE prestataires tertiaires, PME conseil et services numériques, commerçants, professions libérales et startups. Axion-IA.com accompagne tout le tissu professionnel local du sud parisien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gentilly (94). Nous accompagnons tous types d'activités : TPE prestataires tertiaires, PME de conseil et services numériques, commerçants, professions libérales, startups et indépendants du sud de Paris. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gentilly (94). Nous accompagnons tous types d'activités : TPE prestataires tertiaires, PME de conseil et services numériques, commerçants, professions libérales, startups et indépendants du sud de Paris. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gentilly (94). Nous accompagnons tous types d'activités : TPE prestataires tertiaires, PME de conseil et services numériques, commerçants, professions libérales, startups et indépendants du sud de Paris. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gentilly (94). Nous accompagnons tous types d'activités : TPE prestataires tertiaires, PME de conseil et services numériques, commerçants, professions libérales, startups et indépendants du sud de Paris. Audit sur place sur mesure.",
   seoHook: "conseil services & prestataires tertiaires",
   ecosystemFr:
     "Gentilly est une commune dynamique limitrophe du 13e et 14e arrondissements de Paris, adossée à la Cité internationale universitaire. Son tissu économique mêle TPE prestataires tertiaires, PME de conseil et services numériques, commerces de proximité et professions libérales. Proximité directe avec Arcueil, Le Kremlin-Bicêtre et Montrouge.",
@@ -48,8 +48,8 @@ export const GENTILLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gentilly dans le Val-de-Marne ?",
-      a: "Oui, Axion-IA intervient à Gentilly et dans tout le sud parisien (Arcueil, Le Kremlin-Bicêtre, Montrouge, Cachan, Villejuif). Nos consultants se déplacent sur site ou en visio, RER B direct.",
+      q: "Axion-IA.com intervient-il à Gentilly dans le Val-de-Marne ?",
+      a: "Oui, Axion-IA.com intervient à Gentilly et dans tout le sud parisien (Arcueil, Le Kremlin-Bicêtre, Montrouge, Cachan, Villejuif). Nos consultants interviennent sur site ou en visio.",
     },
     {
       q: "Quel est le prix d'un audit IA à Gentilly ?",

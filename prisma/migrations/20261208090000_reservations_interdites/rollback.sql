@@ -1,0 +1,3 @@
+-- Rollback volontairement sans instruction : la table est additive.
+-- Pour la mettre de côté sans rien supprimer, une personne habilitée la renomme à la main
+-- (reservations_interdites -> reservations_interdites_archive). Aucun DROP, aucun DELETE.

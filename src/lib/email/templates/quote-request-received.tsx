@@ -29,24 +29,24 @@ interface Payload {
 const COPY = {
   fr: {
     title: "Demande de devis reçue",
-    preview: "Nous revenons vers vous pour un appel de cadrage.",
+    preview: "Nous revenons vers vous pour échanger sur votre besoin.",
     // 🔴 L'entreprise est FACULTATIVE dans le formulaire. Sans ce repli, la
     // phrase devenait « votre demande de devis pour undefined ».
     body: (company: string | undefined) =>
       company
-        ? `Nous avons bien reçu votre demande de devis pour ${company}. Nous revenons vers vous pour un appel de cadrage.`
-        : `Nous avons bien reçu votre demande de devis. Nous revenons vers vous pour un appel de cadrage.`,
+        ? `Nous avons bien reçu votre demande de devis pour ${company}. Nous revenons vers vous pour échanger sur votre besoin.`
+        : `Nous avons bien reçu votre demande de devis. Nous revenons vers vous pour échanger sur votre besoin.`,
     next: "Pendant ce temps, vous pouvez consulter nos formats standards ou nos cas concrets pour préciser votre besoin.",
     cta: "Voir les formats",
     refRow: (id: string) => `Référence : ${id}`,
   },
   en: {
     title: "Quote request received",
-    preview: "We will get back to you for a scoping call.",
+    preview: "We will get back to you to discuss your need.",
     body: (company: string | undefined) =>
       company
-        ? `We received your quote request for ${company}. We will get back to you for a scoping call.`
-        : `We received your quote request. We will get back to you for a scoping call.`,
+        ? `We received your quote request for ${company}. We will get back to you to discuss your need.`
+        : `We received your quote request. We will get back to you to discuss your need.`,
     next: "In the meantime, you can browse our standard formats or case studies to refine your needs.",
     cta: "See formats",
     refRow: (id: string) => `Reference: ${id}`,

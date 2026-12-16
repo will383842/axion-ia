@@ -19,7 +19,7 @@ const syncCrmMock = vi.fn();
 vi.mock("@/server/crm-sync", () => ({
   syncCalendlyEventToCrm: (...a: unknown[]) => syncCrmMock(...a),
 }));
-vi.mock("../rattachement-apporteur", () => ({ rattacherEchangeApporteur: vi.fn() }));
+vi.mock("../assurer-fiche-apporteur", () => ({ assurerFicheApporteur: vi.fn() }));
 
 const URI_DIAG = "https://api.calendly.com/event_types/DIAG";
 vi.mock("@/server/calendly/availability", async (importOriginal) => ({

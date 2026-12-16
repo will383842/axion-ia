@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const EPINAY_SUR_ORGE_COPY: VilleCopy = {
   pitchFr:
-    "Épinay-sur-Orge (91), commune résidentielle de l'Essonne dans la vallée de l'Orge, est desservie par le RER C (gare d'Épinay-sur-Orge). Proximité Massy, Longjumeau, Sainte-Geneviève-des-Bois. Tissu TPE services, professions libérales, PME conseil, commerces de proximité, artisans. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Épinay-sur-Orge (91), commune résidentielle de l'Essonne dans la vallée de l'Orge, est desservie par le RER C (gare d'Épinay-sur-Orge). Proximité Massy, Longjumeau, Sainte-Geneviève-des-Bois. Tissu TPE services, professions libérales, PME conseil, commerces de proximité, artisans. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Épinay-sur-Orge (91), commune résidentielle de l'Essonne dans la vallée de l'Orge, est desservie par le RER C (gare d'Épinay-sur-Orge). Proximité Massy, Longjumeau, Sainte-Geneviève-des-Bois. Tissu TPE services, professions libérales, PME conseil, commerces de proximité, artisans. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Épinay-sur-Orge (91), commune résidentielle de l'Essonne dans la vallée de l'Orge, est desservie par le RER C (gare d'Épinay-sur-Orge). Proximité Massy, Longjumeau, Sainte-Geneviève-des-Bois. Tissu TPE services, professions libérales, PME conseil, commerces de proximité, artisans. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épinay-sur-Orge (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, commerces vallée de l'Orge, artisans BTP, services à la personne et entreprises du bassin Massy-Longjumeau. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épinay-sur-Orge (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, commerces vallée de l'Orge, artisans BTP, services à la personne et entreprises du bassin Massy-Longjumeau. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épinay-sur-Orge (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, commerces vallée de l'Orge, artisans BTP, services à la personne et entreprises du bassin Massy-Longjumeau. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épinay-sur-Orge (91). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, commerces vallée de l'Orge, artisans BTP, services à la personne et entreprises du bassin Massy-Longjumeau. Audit sur place sur mesure.",
   seoHook: "professions libérales & conseil services",
   ecosystemFr:
     "Épinay-sur-Orge est une commune résidentielle de la vallée de l'Orge, desservie par le RER C. Située entre Massy (TGV) et Longjumeau, elle bénéficie du bassin d'emploi sud-francilien. Tissu TPE services, professions libérales, commerces de proximité, artisans BTP, santé.",
@@ -48,8 +48,8 @@ export const EPINAY_SUR_ORGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Épinay-sur-Orge et dans la vallée de l'Orge ?",
-      a: "Oui, Axion-IA intervient à Épinay-sur-Orge et toute la vallée de l'Orge (Savigny-sur-Orge, Sainte-Geneviève-des-Bois, Longjumeau, Massy). Gare RER C directe.",
+      q: "Axion-IA.com intervient-il à Épinay-sur-Orge et dans la vallée de l'Orge ?",
+      a: "Oui, Axion-IA.com intervient à Épinay-sur-Orge et toute la vallée de l'Orge (Savigny-sur-Orge, Sainte-Geneviève-des-Bois, Longjumeau, Massy).",
     },
     {
       q: "Travaillez-vous avec les professions libérales et professionnels de santé ?",
@@ -65,7 +65,7 @@ export const EPINAY_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Épinay-sur-Orge ?",
-      a: "Nos consultants interviennent via RER C (35 min Paris centre, gare Épinay-sur-Orge directe). Massy TGV à 10 min. Aéroport Orly à 20 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Épinay-sur-Orge, comme partout en France, ou à distance.",
     },
   ],
 };

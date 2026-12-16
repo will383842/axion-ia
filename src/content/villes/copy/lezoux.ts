@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LEZOUX_COPY: VilleCopy = {
   pitchFr:
-    "Lezoux (63), bourg de la plaine de la Limagne en Puy-de-Dôme, est célèbre pour ses poteries gallo-romaines (plus grand centre de production de céramique sigillée de l'Empire romain en Gaule). Musée départemental de la Céramique. Artisanat d'art, agriculture Limagne, TPE artisans, commerces ruraux, tourisme patrimoine. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Lezoux (63), bourg de la plaine de la Limagne en Puy-de-Dôme, est célèbre pour ses poteries gallo-romaines (plus grand centre de production de céramique sigillée de l'Empire romain en Gaule). Musée départemental de la Céramique. Artisanat d'art, agriculture Limagne, TPE artisans, commerces ruraux, tourisme patrimoine. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Lezoux (63), bourg de la plaine de la Limagne en Puy-de-Dôme, est célèbre pour ses poteries gallo-romaines (plus grand centre de production de céramique sigillée de l'Empire romain en Gaule). Musée départemental de la Céramique. Artisanat d'art, agriculture Limagne, TPE artisans, commerces ruraux, tourisme patrimoine. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Lezoux (63), bourg de la plaine de la Limagne en Puy-de-Dôme, est célèbre pour ses poteries gallo-romaines (plus grand centre de production de céramique sigillée de l'Empire romain en Gaule). Musée départemental de la Céramique. Artisanat d'art, agriculture Limagne, TPE artisans, commerces ruraux, tourisme patrimoine. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lezoux (63). Nous accompagnons TPE et PME : artisans d'art céramique, exploitants agricoles Limagne, commerçants ruraux, acteurs tourisme patrimoine (Musée de la Céramique) et professions libérales du bassin Thiers-Lezoux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lezoux (63). Nous accompagnons TPE et PME : artisans d'art céramique, exploitants agricoles Limagne, commerçants ruraux, acteurs tourisme patrimoine (Musée de la Céramique) et professions libérales du bassin Thiers-Lezoux.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lezoux (63). Nous accompagnons TPE et PME : artisans d'art céramique, exploitants agricoles Limagne, commerçants ruraux, acteurs tourisme patrimoine (Musée de la Céramique) et professions libérales du bassin Thiers-Lezoux.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lezoux (63). Nous accompagnons TPE et PME : artisans d'art céramique, exploitants agricoles Limagne, commerçants ruraux, acteurs tourisme patrimoine (Musée de la Céramique) et professions libérales du bassin Thiers-Lezoux.",
   seoHook: "céramique artisanat & agriculture limagne",
   ecosystemFr:
     "Lezoux est un bourg historique de la plaine de la Limagne, célèbre pour ses poteries gallo-romaines (plus grand centre de céramique sigillée de Gaule romaine). Le Musée départemental de la Céramique retrace cette histoire exceptionnelle. Économie locale artisanat d'art (céramistes, potiers), agriculture fertile de la Limagne (grandes cultures céréalières), TPE artisans, commerces ruraux, tourisme patrimoine. Bassin d'emploi partagé avec Thiers.",
@@ -48,8 +48,8 @@ export const LEZOUX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lezoux et en Limagne ?",
-      a: "Oui, Axion-IA intervient à Lezoux et toute la plaine de la Limagne est (Billom, Vertaizon, Pont-du-Château). Couverture étendue bassin Thiers-Lezoux et accès Clermont-Ferrand en 30 min.",
+      q: "Axion-IA.com intervient-il à Lezoux et en Limagne ?",
+      a: "Oui, Axion-IA.com intervient à Lezoux et toute la plaine de la Limagne est (Billom, Vertaizon, Pont-du-Château).",
     },
     {
       q: "Accompagnez-vous les artisans d'art céramistes à Lezoux ?",
@@ -64,8 +64,8 @@ export const LEZOUX_COPY: VilleCopy = {
       a: "Pour les TPE artisans et commerçants ruraux à Lezoux, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, gestion stocks, visibilité en ligne.",
     },
     {
-      q: "Comment se passe une mission depuis Clermont-Ferrand ?",
-      a: "Nos consultants interviennent depuis Clermont-Ferrand (30 min voiture via A89/Thiers). Pour les missions multi-jours en Limagne, hébergement local possible. Coûts de déplacement à part, tarification transparente.",
+      q: "Comment se déroule une mission Axion-IA.com à Lezoux ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

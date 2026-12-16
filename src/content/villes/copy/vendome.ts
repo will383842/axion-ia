@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VENDOME_COPY: VilleCopy = {
   pitchFr:
-    "Vendôme (41), sous-préfecture du Loir-et-Cher en bords du Loir, bénéficie d'une desserte TGV exceptionnelle (Paris 42 min, gare TGV Vendôme-Villiers). Abbaye de la Trinité, patrimoine médiéval, tissu TPE/PME diversifié. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Vendôme (41), sous-préfecture du Loir-et-Cher en bords du Loir, bénéficie d'une desserte TGV exceptionnelle (Paris 42 min, gare TGV Vendôme-Villiers). Abbaye de la Trinité, patrimoine médiéval, tissu TPE/PME diversifié. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Vendôme (41), sous-préfecture du Loir-et-Cher en bords du Loir, bénéficie d'une desserte TGV exceptionnelle (Paris 42 min, gare TGV Vendôme-Villiers). Abbaye de la Trinité, patrimoine médiéval, tissu TPE/PME diversifié. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Vendôme (41), sous-préfecture du Loir-et-Cher en bords du Loir, bénéficie d'une desserte TGV exceptionnelle (Paris 42 min, gare TGV Vendôme-Villiers). Abbaye de la Trinité, patrimoine médiéval, tissu TPE/PME diversifié. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendôme (41). Nous accompagnons tous types d'activités : PME industrielles du Vendômois, TPE artisans BTP, commerçants centre-ville, acteurs du tourisme patrimonial (abbaye de la Trinité), professions libérales, indépendants et services aux entreprises. TGV Paris 42 min.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendôme (41). Nous accompagnons tous types d'activités : PME industrielles du Vendômois, TPE artisans BTP, commerçants centre-ville, acteurs du tourisme patrimonial (abbaye de la Trinité), professions libérales, indépendants et services aux entreprises. TGV Paris 42 min.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendôme (41). Nous accompagnons tous types d'activités : PME industrielles du Vendômois, TPE artisans BTP, commerçants centre-ville, acteurs du tourisme patrimonial (abbaye de la Trinité), professions libérales, indépendants et services aux entreprises. TGV Paris 42 min.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vendôme (41). Nous accompagnons tous types d'activités : PME industrielles du Vendômois, TPE artisans BTP, commerçants centre-ville, acteurs du tourisme patrimonial (abbaye de la Trinité), professions libérales, indépendants et services aux entreprises. TGV Paris 42 min.",
   seoHook: "vallée du",
   ecosystemFr:
     "Vendôme est la sous-préfecture du Loir-et-Cher (15 758 habitants), traversée par le Loir. La gare TGV Vendôme-Villiers (LGV Atlantique) place Paris à 42 min, atout majeur pour l'attractivité économique. Abbaye de la Trinité (XIe siècle), patrimoine médiéval remarquable. Tissu PME industrielles (agroalimentaire, équipementiers), TPE artisans BTP, commerces centre-ville, tourisme patrimonial, professions libérales, services.",
@@ -48,12 +48,12 @@ export const VENDOME_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Vendôme et dans le Vendômois ?",
-      a: "Oui, Axion-IA intervient à Vendôme et tout le Vendômois (Naveil, Saint-Ouen, Thoré-la-Rochette, Montoire-sur-le-Loir), sous-préfecture et bassin complet. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Vendôme et dans le Vendômois ?",
+      a: "Oui, Axion-IA.com intervient à Vendôme et tout le Vendômois (Naveil, Saint-Ouen, Thoré-la-Rochette, Montoire-sur-le-Loir), sous-préfecture et bassin complet. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Comment se passe une intervention à Vendôme ?",
-      a: "Nous intervenons partout en France, sur place ou à distance, en journée sur site ou en visio selon vos besoins. Vendôme est desservie par la gare TGV Vendôme-Villiers.",
+      a: "Nous intervenons partout en France, sur place ou à distance, en journée sur site ou en visio selon vos besoins.",
     },
     {
       q: "Accompagnez-vous les PME industrielles du Vendômois ?",
@@ -65,7 +65,7 @@ export const VENDOME_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Vendôme ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local bords du Loir.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Vendôme, comme partout en France, ou à distance.",
     },
   ],
 };

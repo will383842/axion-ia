@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINTE_SOULLE_COPY: VilleCopy = {
   pitchFr:
-    "Sainte-Soulle (17), commune périurbaine de l'agglomération de La Rochelle en Charente-Maritime, cadre de vie rural aux portes de la ville. Tissu de TPE artisans, PME tertiaires, commerces de proximité, exploitants agricoles et services. Axion-IA collabore avec toutes les structures locales de l'agglomération rochelaise.",
+    "Sainte-Soulle (17), commune périurbaine de l'agglomération de La Rochelle en Charente-Maritime, cadre de vie rural aux portes de la ville. Tissu de TPE artisans, PME tertiaires, commerces de proximité, exploitants agricoles et services. Axion-IA.com collabore avec toutes les structures locales de l'agglomération rochelaise.",
   pitchEn:
-    "Sainte-Soulle (17), commune périurbaine de l'agglomération de La Rochelle en Charente-Maritime, cadre de vie rural aux portes de la ville. Tissu de TPE artisans, PME tertiaires, commerces de proximité, exploitants agricoles et services. Axion-IA collabore avec toutes les structures locales de l'agglomération rochelaise.",
+    "Sainte-Soulle (17), commune périurbaine de l'agglomération de La Rochelle en Charente-Maritime, cadre de vie rural aux portes de la ville. Tissu de TPE artisans, PME tertiaires, commerces de proximité, exploitants agricoles et services. Axion-IA.com collabore avec toutes les structures locales de l'agglomération rochelaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Soulle (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, exploitants agricoles, commerçants et indépendants de cette commune périurbaine de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Soulle (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, exploitants agricoles, commerçants et indépendants de cette commune périurbaine de l'agglomération de La Rochelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Soulle (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, exploitants agricoles, commerçants et indépendants de cette commune périurbaine de l'agglomération de La Rochelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sainte-Soulle (17). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, exploitants agricoles, commerçants et indépendants de cette commune périurbaine de l'agglomération de La Rochelle.",
   seoHook: "agriculture élevage & services aux",
   ecosystemFr:
     "Sainte-Soulle est une commune périurbaine de l'agglomération de La Rochelle, à caractère rural préservé. Agriculture (céréales, élevage), TPE artisans BTP, PME tertiaires, commerces de proximité, services à la personne. Croissance démographique, cadre de vie attractif entre La Rochelle et l'Aunis.",
@@ -48,8 +48,8 @@ export const SAINTE_SOULLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sainte-Soulle ?",
-      a: "Oui, Axion-IA intervient à Sainte-Soulle et toute l'agglomération de La Rochelle. La gare TGV de La Rochelle est à 15 min, et la N11 dessert la commune.",
+      q: "Axion-IA.com intervient-il à Sainte-Soulle ?",
+      a: "Oui, Axion-IA.com intervient à Sainte-Soulle et toute l'agglomération de La Rochelle.",
     },
     {
       q: "Quels services IA pour les exploitants agricoles à Sainte-Soulle ?",
@@ -65,7 +65,7 @@ export const SAINTE_SOULLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Sainte-Soulle ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, exploitation ou commerce à Sainte-Soulle, commune à 15 min de la gare TGV de La Rochelle par la N11.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos locaux, exploitation ou commerce à Sainte-Soulle.",
     },
   ],
 };

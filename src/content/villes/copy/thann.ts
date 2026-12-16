@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const THANN_COPY: VilleCopy = {
   pitchFr:
-    "Thann (68), sous-préfecture du Haut-Rhin, est connue pour sa collégiale Saint-Thiébaut et son vignoble grand cru Rangen, le plus méridional d'Alsace. Tissu de TPE/PME en industrie chimique et mécanique, viticulture, tourisme patrimonial, artisanat et services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Thann (68), sous-préfecture du Haut-Rhin, est connue pour sa collégiale Saint-Thiébaut et son vignoble grand cru Rangen, le plus méridional d'Alsace. Tissu de TPE/PME en industrie chimique et mécanique, viticulture, tourisme patrimonial, artisanat et services. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Thann (68), sous-préfecture du Haut-Rhin, est connue pour sa collégiale Saint-Thiébaut et son vignoble grand cru Rangen, le plus méridional d'Alsace. Tissu de TPE/PME en industrie chimique et mécanique, viticulture, tourisme patrimonial, artisanat et services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Thann (68), sous-préfecture du Haut-Rhin, est connue pour sa collégiale Saint-Thiébaut et son vignoble grand cru Rangen, le plus méridional d'Alsace. Tissu de TPE/PME en industrie chimique et mécanique, viticulture, tourisme patrimonial, artisanat et services. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thann (68). Nous accompagnons TPE et PME : industriels (chimie, mécanique), domaines viticoles AOC, hôtels-restaurants, artisans, commerçants et prestataires de services de la vallée de la Thur et du sud du vignoble alsacien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thann (68). Nous accompagnons TPE et PME : industriels (chimie, mécanique), domaines viticoles AOC, hôtels-restaurants, artisans, commerçants et prestataires de services de la vallée de la Thur et du sud du vignoble alsacien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thann (68). Nous accompagnons TPE et PME : industriels (chimie, mécanique), domaines viticoles AOC, hôtels-restaurants, artisans, commerçants et prestataires de services de la vallée de la Thur et du sud du vignoble alsacien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Thann (68). Nous accompagnons TPE et PME : industriels (chimie, mécanique), domaines viticoles AOC, hôtels-restaurants, artisans, commerçants et prestataires de services de la vallée de la Thur et du sud du vignoble alsacien. Audit sur place sur mesure.",
   seoHook: "industrie chimique & viticulture domaines",
   ecosystemFr:
     "Thann, sous-préfecture du Haut-Rhin, est située à l'entrée de la vallée de la Thur, au pied des Vosges. La ville accueille des sites industriels historiques (Cristel pour la cuisine, ex-DuPont/Thann Chemicals pour la chimie du dioxyde de titane), un patrimoine viticole remarquable avec le grand cru Rangen, et un tourisme patrimonial autour de la collégiale Saint-Thiébaut. Tissu complet TPE/PME : industrie, viticulture, artisanat BTP, commerce et services.",
@@ -48,8 +48,8 @@ export const THANN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Thann et dans la vallée de la Thur ?",
-      a: "Oui, Axion-IA intervient à Thann et sur toute la Communauté de communes Thann-Cernay et la vallée de la Thur (Cernay, Vieux-Thann, Wattwiller, Saint-Amarin). Nous intervenons partout en France, sur place ou à distance. Thann est desservie par la N66/A36, à 30 min de Mulhouse.",
+      q: "Axion-IA.com intervient-il à Thann et dans la vallée de la Thur ?",
+      a: "Oui, Axion-IA.com intervient à Thann et sur toute la Communauté de communes Thann-Cernay et la vallée de la Thur (Cernay, Vieux-Thann, Wattwiller, Saint-Amarin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Thann  ?",

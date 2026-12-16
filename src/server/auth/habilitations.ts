@@ -123,7 +123,61 @@ export type ActeEngageant =
    * et `reader` passent `requireAdminWrite` ou moins, et ne doivent pas pouvoir
    * écrire au nom de l'organisme. À contrôler CÔTÉ SERVEUR dans chaque action.
    */
-  | "ecrire_email_manuel";
+  | "ecrire_email_manuel"
+  /**
+   * Valider ou refuser le changement d'IBAN d'un apporteur après sa signature (plan
+   * `docs/plans/apporteurs-changement-iban-2026-11-25.md`, §2.2 point 6).
+   *
+   * 🔴 RÈGLE DU DIRIGEANT (2026-11-25) : le rôle le plus élevé, `super_admin` SEUL. C'est le premier
+   * acte de la matrice qui exclut `admin` : changer le compte sur lequel l'argent part est le geste
+   * que la fraude vise, et la validation est l'acte d'une seule personne. Un `admin` voit la demande
+   * et ne peut ni la valider ni la refuser. Sans appelant avant le lot 4 du chantier.
+   */
+  | "valider_changement_iban"
+  /**
+   * Valider une prime de challenge d'apporteur (lot J, fiche 2464) : transformer la prime constatée
+   * (`ChallengePrime`) en une commission `prime_challenge` qui part vers l'apporteur.
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL, comme `valider_changement_iban`.
+   * La validation est le geste qui fait SORTIR l'argent, après une relecture au clic (registre, seuil,
+   * litige) que la fraude vise : l'acte d'une seule personne. Un `admin` voit la prime et ne peut ni
+   * la valider ni la refuser.
+   */
+  | "valider_prime"
+  /**
+   * Décider l'envoi de l'annonce par e-mail d'un challenge DÉJÀ publié avant la fonction (fiche A6).
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL. Le geste écrit la décision ;
+   * l'e-mail part ensuite du worker, une seule fois par apporteur. Un message à tout le réseau ne se
+   * décide pas à plusieurs niveaux de rôle : `admin` ne peut pas le poser.
+   */
+  | "decider_annonce"
+  /**
+   * Ajouter à l'affiche d'un challenge DÉJÀ publié ses cartes « propres » (fiche B6). Le geste ne
+   * touche ni le règlement ni son empreinte SHA-256 ; il se pose une seule fois.
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL, comme `decider_annonce` : ce
+   * que voient les apporteurs d'un challenge publié ne se corrige pas à plusieurs niveaux de rôle.
+   */
+  | "ajouter_cartes_affiche"
+  /**
+   * Affectation forcée (fiche E10b) : attribuer une entreprise à un collaborateur, motif écrit. Le
+   * geste crée une attribution confirmée, donc une commission possible : de l'argent.
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL. `admin` ne voit ni le
+   * formulaire ni le bouton « Attribuer ».
+   */
+  | "affecter_de_force"
+  /**
+   * Publier un challenge d'apporteurs, ou l'archiver (fiche R-06). Publier fige le règlement et
+   * ouvre un droit à prime : de l'argent ; archiver clôt ce droit.
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL. Écrire ou modifier un
+   * brouillon reste sous `facturer` (admin y compris) : un brouillon n'engage rien.
+   */
+  | "publier_challenge"
+  /** A0-01 : retirer la photo d'un apporteur de la page publique (console). */
+  | "retirer_photo_apporteur";
 
 /**
  * Les rôles du produit, du plus au moins étendu.
@@ -298,6 +352,15 @@ export const HABILITATIONS: Readonly<Record<ActeEngageant, ReadonlyArray<RoleAdm
   rouvrir_dossier: ["super_admin", "admin"],
   piloter_interrupteurs: ["super_admin", "admin"],
   ecrire_email_manuel: ["super_admin", "admin"],
+  // Règle du dirigeant : rôle le plus élevé. `admin` n'y figure PAS, volontairement.
+  valider_changement_iban: ["super_admin"],
+  valider_prime: ["super_admin"],
+  decider_annonce: ["super_admin"],
+  ajouter_cartes_affiche: ["super_admin"],
+  affecter_de_force: ["super_admin"],
+  publier_challenge: ["super_admin"],
+  // A0-01 : retirer la photo d'un apporteur de la page publique. Réservé à la direction (matrice 21 § 3.2).
+  retirer_photo_apporteur: ["super_admin", "admin"],
 };
 
 /**
@@ -336,6 +399,27 @@ export const MOTIF_REFUS: Readonly<Record<ActeEngageant, string>> = {
     "acte réservé à la direction (administrateur). Demandez-lui de faire la bascule.",
   ecrire_email_manuel:
     "Écrire un e-mail à la main le fait partir au nom du fondateur et engage l'organisme : " +
+    "acte réservé à la direction (administrateur).",
+  valider_changement_iban:
+    "Changer le compte bancaire sur lequel un apporteur est payé engage l'organisme : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  valider_prime:
+    "Valider une prime de challenge fait sortir de l'argent vers un apporteur : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  decider_annonce:
+    "Annoncer un challenge par e-mail à tout le réseau d'apporteurs ne se décide qu'une fois : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  ajouter_cartes_affiche:
+    "Ajouter des cartes à l'affiche d'un challenge déjà publié change ce que voient les apporteurs : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  affecter_de_force:
+    "Attribuer une entreprise à un collaborateur ouvre droit à une commission : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  publier_challenge:
+    "Publier ou archiver un challenge fige son règlement et engage une prime : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  retirer_photo_apporteur:
+    "Retirer la photo d'un apporteur change sa page publique et ce que le réseau voit de lui : " +
     "acte réservé à la direction (administrateur).",
 };
 
@@ -434,6 +518,49 @@ export function peutOuvrirDossierApporteur(
   role: string | null | undefined,
 ): role is (typeof ROLES_DOSSIER_CANDIDAT)[number] {
   return peutOuvrirDossierCandidat(role);
+}
+
+/**
+ * LECTURE SEULE du contrat signé et des pièces justificatives d'un apporteur (décision de
+ * Williams, 04/12/2026) : administrateurs, responsable qualité et secrétariat. Aucun droit
+ * d'écriture, de suppression, de contresignature ni de validation n'en découle : ceux-là restent
+ * sur `peutEngager(role, "contresigner")`. La photo garde son droit propre (`peutVoirPhotoApporteur`).
+ * Refus par défaut sur un rôle inconnu ou absent.
+ */
+export function peutLireContratEtPiecesApporteur(role: string | null | undefined): boolean {
+  return peutOuvrirDossierApporteur(role);
+}
+
+/**
+ * Droit de « Voir son espace » : ouvrir l'espace d'un apporteur COMME LUI (« voir en tant que »,
+ * session d'emprunt, vrais écrans et liens actifs — demande de Will du 2026-12-11).
+ *
+ * Administrateurs seulement (`super_admin`, `admin`) : « aucun accès pour un rôle non
+ * administrateur ». Cela REMPLACE la décision du plan ACCES-ESPACE-APPORTEUR (§ 2.3), qui ouvrait
+ * l'ancienne vue en lecture seule à `responsable_qualite` et `secretaire` : ces deux rôles gardent
+ * la fiche (contrat, pièces, connexions), plus l'espace. Refus par défaut.
+ */
+export function peutVoirEspaceApporteur(role: string | null | undefined): boolean {
+  return role === "super_admin" || role === "admin";
+}
+
+/**
+ * Droit de lire l'historique des connexions d'un apporteur (plan ACCES-ESPACE, § 2.3).
+ * Mêmes rôles que `peutVoirEspaceApporteur`, mais fonction distincte.
+ */
+export function peutVoirConnexionsApporteur(role: string | null | undefined): boolean {
+  return peutOuvrirDossierApporteur(role);
+}
+
+/**
+ * Droit de voir et d'ouvrir la PHOTO d'un apporteur (console seulement).
+ *
+ * Règle unique, partagée par la fiche (`apporteurs/[id]/page.tsx`, qui donne ou non le lien)
+ * et par la route `pieces/[pieceId]` (qui sert ou non le fichier) : qui voit les données
+ * personnelles de la fiche ET peut contresigner.
+ */
+export function peutVoirPhotoApporteur(role: string | null | undefined): boolean {
+  return peutOuvrirDossierApporteur(role) && peutEngager(role, "contresigner");
 }
 
 /**

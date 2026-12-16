@@ -1,0 +1,166 @@
+// La page d'acceptation de l'avenant 2.8 : même garde de jeton que l'espace, réservée aux
+// apporteurs signés avec un avenant « propose » ; elle montre l'avenant personnalisé, le
+// tableau des changements, le texte 2.8 complet et les 2 cases de l'article 7.
+import { renderToStaticMarkup } from "react-dom/server";
+import { createHash } from "node:crypto";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  dossier: null as Record<string, unknown> | null,
+  avenant: null as Record<string, unknown> | null,
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+  useParams: () => ({}),
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    apporteurAvenant: {
+      findFirst: vi.fn(async () => h.avenant),
+    },
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  etatLienDossier: vi.fn(async () => "invalide"),
+  lireDossierParLien: vi.fn(async () => h.dossier),
+}));
+vi.mock("@/features/apporteurs-reseau/contrat-pdf", async () => {
+  const { createHash } = await import("node:crypto");
+  return {
+    empreinte: (t: string) => createHash("sha256").update(t, "utf8").digest("hex"),
+    texteDuContrat: () => "CONTRAT-2.8-COMPLET",
+  };
+});
+vi.mock("./AcceptationAvenant", () => ({
+  AcceptationAvenant: ({ empreinteLue }: { empreinteLue: string }) => (
+    <div data-testid="acceptation" data-empreinte={empreinteLue} />
+  ),
+}));
+
+import Page, { metadata } from "./page";
+
+const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
+const TEXTE_AVENANT = "| Article | Avant | Après |\n| --- | --- | --- |\n| 7.2 | … | … |";
+const SHA = createHash("sha256").update(TEXTE_AVENANT, "utf8").digest("hex");
+const PROPOSE_AT = new Date("2026-11-28T12:00:00.000Z");
+
+const params = () => ({ params: Promise.resolve({ id: ID, jeton: "jeton-valide" }) });
+
+const dossierSigne = (extra: Record<string, unknown> = {}) => ({
+  id: ID,
+  statut: "signe",
+  prenom: "Camille",
+  nom: "Test",
+  siren: "123456789",
+  siret: null,
+  statutJuridique: "micro_entrepreneur",
+  adresse: "1 rue fictive, 38000 Grenoble",
+  denomination: null,
+  ...extra,
+});
+
+const avenantPropose = (extra: Record<string, unknown> = {}) => ({
+  id: "avenant-1",
+  apporteurId: ID,
+  statut: "propose",
+  numero: 1,
+  versionDepart: "2.6",
+  versionCible: "2.8",
+  texteAvenant: TEXTE_AVENANT,
+  texteAvenantSha256: SHA,
+  proposeAt: PROPOSE_AT,
+  enregistreAt: null,
+  ...extra,
+});
+
+const texte = (x: string) => x.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+beforeEach(() => {
+  h.dossier = dossierSigne();
+  h.avenant = avenantPropose();
+});
+
+describe("la page d'acceptation de l'avenant", () => {
+  it("noindex, nofollow", () => {
+    expect(metadata.robots).toMatchObject({ index: false, follow: false });
+  });
+
+  it.each([
+    ["lien invalide", () => void (h.dossier = null), () => avenantPropose()],
+    [
+      "dossier retiré (restreint)",
+      () => void (h.dossier = dossierSigne({ restreint: true })),
+      () => avenantPropose(),
+    ],
+    [
+      "dossier non signé",
+      () => void (h.dossier = dossierSigne({ statut: "dossier_en_cours" })),
+      () => avenantPropose(),
+    ],
+    ["aucun avenant", () => void (h.dossier = dossierSigne()), () => void (h.avenant = null)],
+    [
+      "avenant retiré",
+      () => void (h.dossier = dossierSigne()),
+      () => void (h.avenant = avenantPropose({ statut: "retire" })),
+    ],
+  ])("%s : page neutre (404)", async (_cas, preparerDossier, preparerAvenant) => {
+    preparerDossier();
+    preparerAvenant();
+    await expect(Page(params())).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("avenant proposé : version signée, date, empreinte, changements, texte 2.8, cases", async () => {
+    const html = renderToStaticMarkup(await Page(params()));
+    const t = texte(html);
+    expect(t).toContain("Une mise à jour de votre contrat vous est proposée");
+    expect(t).toContain("2.6"); // version signée
+    expect(t).toContain("28 novembre 2026"); // date de proposition (Europe/Paris)
+    expect(t).toContain(SHA); // empreinte SHA-256 du texte
+    expect(t).toContain("Les changements");
+    expect(t).toContain("Le contrat version 2.8");
+    expect(t).toContain("CONTRAT-2.8-COMPLET");
+    // L'empreinte affichée est transmise au formulaire d'acceptation.
+    expect(html).toContain(`data-empreinte="${SHA}"`);
+  });
+
+  it("déjà décliné : l'état « vous gardez votre version », sans formulaire", async () => {
+    h.avenant = avenantPropose({ statut: "decline" });
+    const html = renderToStaticMarkup(await Page(params()));
+    const t = texte(html);
+    expect(t).toContain("Vous gardez votre version actuelle");
+    expect(t).toContain("aucune conséquence");
+    // Article 8.4 : un refus n'est pas une impasse, on peut revenir sur son choix.
+    expect(t).toContain("nous vous proposerons à nouveau la mise à jour");
+    expect(html).not.toContain('data-testid="acceptation"');
+  });
+
+  it("déjà accepté mais pas enregistré : « acceptation bien reçue », sans formulaire", async () => {
+    h.avenant = avenantPropose({ statut: "accepte", enregistreAt: null });
+    const html = renderToStaticMarkup(await Page(params()));
+    const t = texte(html);
+    // L'acceptation est reçue, pas encore enregistrée : la date d'effet n'est pas acquise.
+    expect(t).toContain("Votre acceptation est bien reçue");
+    expect(t).not.toContain("Votre acceptation est enregistrée");
+    expect(t).toContain("vous indiquera par e-mail");
+    expect(t).not.toContain("Elle prend effet le");
+    expect(html).not.toContain('data-testid="acceptation"');
+  });
+
+  it("enregistré : « acceptation enregistrée » et date d'effet, sans formulaire", async () => {
+    h.avenant = avenantPropose({
+      statut: "enregistre",
+      enregistreAt: new Date("2026-12-01T12:00:00.000Z"),
+    });
+    const html = renderToStaticMarkup(await Page(params()));
+    const t = texte(html);
+    expect(t).toContain("Votre acceptation est enregistrée");
+    // Date d'effet fixée : seule celle-ci est annoncée, sans renvoi contradictoire à un e-mail.
+    expect(t).toContain("Elle prend effet le 1 décembre 2026");
+    expect(t).not.toContain("vous indiquera par e-mail");
+    expect(html).not.toContain('data-testid="acceptation"');
+  });
+});

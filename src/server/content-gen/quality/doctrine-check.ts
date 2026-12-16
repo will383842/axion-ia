@@ -43,13 +43,16 @@ export interface DoctrineViolation {
 }
 
 const SIREN_REGEX = /\b\d{9}\b|\b\d{14}\b|RCS\s+[A-Z]/i;
-const NAMING_INCORRECT_REGEX = /\b(AxionIA|Axion\s+IA)\b/g; // doit être Axion-IA
+const NAMING_INCORRECT_REGEX = /\b(AxionIA|Axion\s+IA)\b/g; // doit être Axion-IA.com
 
 // Les motifs « stat fabriquée », financement, CPF, partenariat, etc. vivent
 // désormais dans `@/lib/contenu/interdits-publication` (module pur, texte
 // normalisé, bornes de mot explicites). Ici on ne garde que les NOMS de motif
 // historiques, utilisés par les journaux et les tests.
 const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
+  "mention-ia": "mention-ia",
+  "depuis-2023": "depuis-2023",
+  "siren-espace": "SIREN/SIRET/RCS",
   qualiopi: "financement-interdit",
   cpf: "financement-interdit",
   "financement-100": "financement-interdit",
@@ -68,6 +71,12 @@ const PATTERN_PAR_CODE: Readonly<Record<CodeInterdit, string>> = {
   "reservation-paiement": "reservation-paiement",
   "tva-non-facturee": "tva-non-facturee",
   "texte-admin": "texte-admin",
+  "frais-deplacement": "frais-deplacement",
+  "prix-barre": "prix-barre",
+  "frais-venue": "frais-venue",
+  "multiple-garantie": "multiple-garantie",
+  "seuil-garantie-euros": "seuil-garantie-euros",
+  "preuve-sociale-vague": "preuve-sociale-vague",
 };
 
 const AXIONIA_KEYWORDS = [
@@ -117,7 +126,7 @@ export function financementPublicAutoriseAujourdhui(): boolean {
  */
 export async function checkDoctrine(
   text: string,
-  options: Partial<OptionsInterdits> = {},
+  options: Partial<OptionsInterdits> & { readonly sanctionsLegalesTolerees?: boolean } = {},
 ): Promise<DoctrineCheckResult> {
   const optsInterdits: OptionsInterdits = {
     actualite: options.actualite ?? false,
@@ -145,7 +154,7 @@ export async function checkDoctrine(
     blocking.push({
       pattern: "AxionIA / Axion IA",
       severity: "block",
-      reason: "Naming brand : utiliser 'Axion-IA' exactement (avec tiret)",
+      reason: "Naming brand : utiliser 'Axion-IA.com' exactement (avec tiret et « .com »)",
       occurrences: namingMatches.length,
     });
   }
@@ -270,11 +279,13 @@ export async function checkDoctrine(
   // 3bis. Price-gate SSOT — bloque tout montant € absent de pricing.ts (les
   // tokens {{price:…}} n'ont pas de « € » littéral → jamais flaggés). Force le
   // contenu généré à n'utiliser que des tarifs SSOT ou des tokens.
-  for (const pv of findNonSsotPrices(text)) {
+  for (const pv of findNonSsotPrices(text, {
+    sanctionsLegalesTolerees: options.sanctionsLegalesTolerees === true,
+  })) {
     blocking.push({
       pattern: `prix-non-SSOT:${pv.amount}`,
       severity: "block",
-      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « sur devis, parlons-en lors du rendez-vous gratuit de 45 minutes ».`,
+      reason: `Montant « ${pv.amount} » non affichable au public (seule la Journée IA l'est). Écrire « sur devis, parlons-en lors d'un premier échange gratuit et sans engagement ».`,
       occurrences: 1,
     });
   }

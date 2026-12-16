@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PONTAULT_COMBAULT_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Pontault-Combault : commerces et négoces des zones d'activités, prestataires logistiques de l'est francilien, artisans du bâtiment. On livre des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Pontault-Combault : commerces et négoces des zones d'activités, prestataires logistiques de l'est francilien, artisans du bâtiment. On livre des automatisations concrètes, pas des promesses de plateforme.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Pontault-Combault : commerces et négoces des zones d'activités, prestataires logistiques de l'est francilien, artisans du bâtiment. On livre des automatisations concrètes, pas des promesses de plateforme.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME de Pontault-Combault : commerces et négoces des zones d'activités, prestataires logistiques de l'est francilien, artisans du bâtiment. On livre des automatisations concrètes, pas des promesses de plateforme.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Pontault-Combault, en Seine-et-Marne, pour les TPE et PME de la banlieue est de Paris : enseignes et négoces des zones commerciales locales, prestataires logistiques et de transport profitant de l'axe A4, artisans du bâtiment et PME de services. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, planning, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Pontault-Combault, en Seine-et-Marne, pour les TPE et PME de la banlieue est de Paris : enseignes et négoces des zones commerciales locales, prestataires logistiques et de transport profitant de l'axe A4, artisans du bâtiment et PME de services. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, planning, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Pontault-Combault, en Seine-et-Marne, pour les TPE et PME de la banlieue est de Paris : enseignes et négoces des zones commerciales locales, prestataires logistiques et de transport profitant de l'axe A4, artisans du bâtiment et PME de services. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, planning, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Pontault-Combault, en Seine-et-Marne, pour les TPE et PME de la banlieue est de Paris : enseignes et négoces des zones commerciales locales, prestataires logistiques et de transport profitant de l'axe A4, artisans du bâtiment et PME de services. Notre périmètre couvre l'audit des processus, l'automatisation des tâches administratives répétitives (devis, relances, planning, facturation), l'implémentation d'outils IA sur mesure et l'accompagnement un-à-un des dirigeants. Tarifs publics affichés, sans devis opaque ; les PME en priorité après les TPE, les ETI en complément.",
   seoHook: "commerce & logistique de l'est francilien",
   ecosystemFr:
     "Pontault-Combault, l'une des communes les plus peuplées de Seine-et-Marne, ancre son économie dans le commerce et la logistique de l'est francilien. Ses zones d'activités concentrent enseignes de la grande distribution, négoces, plateformes logistiques et entrepôts qui profitent de la proximité de l'A4 et de Paris. Autour gravite un tissu dense de TPE artisanales, de garages et de PME de services. Ce profil de petites structures à forte composante administrative et logistique offre un terrain idéal pour des automatisations IA à effet rapide et mesurable.",
@@ -53,7 +53,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Pontault-Combault, l'économie ne tourne pas autour des bureaux mais des rayons et des entrepôts : la commune accueille le 2e entrepôt français de Costco (ouvert fin 2021 dans la ZAC des 4 Chênes), un Carrefour hypermarché, un Castorama et le déstockeur Stokomani, à côté d'un cluster de négoces de carrelage importé (showrooms Grespania France, Ceramica Fusaro, Giacomini dans la ZAC du Pontillault) et du pôle logistique des Arpents. Axion-IA conçoit pour ces commerces, négoces et logisticiens des sites web et plateformes SaaS augmentés par l'IA : e-commerce multi-CMS, configurateurs et catalogues produits, click-and-collect, chatbots de devis et recherche sémantique — code sur mesure, UX/UI et mobile soignés, hébergement UE conforme RGPD.",
+        hero: "À Pontault-Combault, l'économie ne tourne pas autour des bureaux mais des rayons et des entrepôts : la commune accueille le 2e entrepôt français de Costco (ouvert fin 2021 dans la ZAC des 4 Chênes), un Carrefour hypermarché, un Castorama et le déstockeur Stokomani, à côté d'un cluster de négoces de carrelage importé (showrooms Grespania France, Ceramica Fusaro, Giacomini dans la ZAC du Pontillault) et du pôle logistique des Arpents. Axion-IA.com conçoit pour ces commerces, négoces et logisticiens des sites web et plateformes SaaS augmentés par l'IA : e-commerce multi-CMS, configurateurs et catalogues produits, click-and-collect, chatbots de devis et recherche sémantique — code sur mesure, UX/UI et mobile soignés, hébergement UE conforme RGPD.",
         whyHere: [
           "Pôle retail de l'est francilien : avec Costco (2e entrepôt France, ~10 000 m², ZAC des 4 Chênes), Carrefour Hypermarché, Castorama et Stokomani, Pontault-Combault concentre une demande forte de sites e-commerce, drive, click-and-collect et fidélisation que nous outillons par l'IA.",
           "Cluster négoce de carrelage importé unique : les showrooms de la ZAC du Pontillault (Grespania France et ses 650 m², Ceramica Fusaro, A. Giacomini) vendent du grès cérame venu d'Espagne — un cas d'usage e-commerce B2B précis (catalogues, nuanciers, configurateurs de pose, devis) sur lequel nous avons un vrai apport.",
@@ -82,9 +82,9 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
               "Ajout d'un chatbot de devis et de conseil produit, d'une recherche sémantique sur le catalogue, de fiches et descriptions générées par IA et de relances panier — calibrés sur vos références (carrelage, déstockage, grande conso).",
           },
           {
-            step: "Mise en ligne, formation et suivi",
+            step: "Mise en ligne et formation",
             detail:
-              "Recette dans vos locaux à Pontault-Combault, formation de votre équipe à la gestion du contenu et des commandes, puis suivi des performances (vitesse, conversion, recherche locale). Vous gardez la main, code et données transférables.",
+              "Recette dans vos locaux à Pontault-Combault, formation de votre équipe à la gestion du contenu et des commandes. Vous gardez la main, code et données transférables.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
           },
           {
             q: "Quel délai et quelles garanties pour un site à Pontault-Combault ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du périmètre. Hébergement en Union européenne et conformité RGPD intégrés dès la conception. Vous restez propriétaire du code, des données et du contenu, transférables à tout prestataire — aucun verrou éditeur. La desserte par le RER E et l'A4 nous permet d'intervenir sur site dans tout l'est francilien.",
+            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du périmètre. Hébergement en Union européenne et conformité RGPD intégrés dès la conception. Vous restez propriétaire du code, des données et du contenu, transférables à tout prestataire — aucun verrou éditeur.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, sans engagement opaque. Sites et plateformes conçus mobile-first avec budget de performance strict (vitesse, stabilité visuelle, recherche locale). Hébergement en Union européenne et conformité RGPD par défaut. Vous restez intégralement propriétaire du code, des données produit et du contenu : tout est transférable à un autre prestataire ou repris en interne, sans verrou éditeur ni dépendance à Axion-IA. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — pas un assemblage de modèles génériques recyclés.",
+          "Devis remis à partir de 24 à 48 h selon la complexité, sans engagement opaque. Sites et plateformes conçus mobile-first avec budget de performance strict (vitesse, stabilité visuelle, recherche locale). Hébergement en Union européenne et conformité RGPD par défaut. Vous restez intégralement propriétaire du code, des données produit et du contenu : tout est transférable à un autre prestataire ou repris en interne, sans verrou éditeur ni dépendance à Axion-IA.com. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA appliquée — pas un assemblage de modèles génériques recyclés.",
       },
       en: {
-        hero: "In Pontault-Combault, the economy revolves around shelves and warehouses rather than offices: the town hosts Costco's 2nd French warehouse (opened late 2021 in the ZAC des 4 Chênes), a Carrefour hypermarket, a Castorama and the off-price retailer Stokomani, alongside a cluster of imported-tile distributors (Grespania France, Ceramica Fusaro and Giacomini showrooms in the ZAC du Pontillault) and the Arpents logistics hub. Axion-IA designs AI-augmented websites and SaaS platforms for these retailers, distributors and logistics firms: multi-CMS e-commerce, product configurators and catalogues, click-and-collect, quote chatbots and semantic search — custom code, polished UX/UI and mobile, EU hosting compliant with GDPR.",
+        hero: "In Pontault-Combault, the economy revolves around shelves and warehouses rather than offices: the town hosts Costco's 2nd French warehouse (opened late 2021 in the ZAC des 4 Chênes), a Carrefour hypermarket, a Castorama and the off-price retailer Stokomani, alongside a cluster of imported-tile distributors (Grespania France, Ceramica Fusaro and Giacomini showrooms in the ZAC du Pontillault) and the Arpents logistics hub. Axion-IA.com designs AI-augmented websites and SaaS platforms for these retailers, distributors and logistics firms: multi-CMS e-commerce, product configurators and catalogues, click-and-collect, quote chatbots and semantic search — custom code, polished UX/UI and mobile, EU hosting compliant with GDPR.",
         whyHere: [
           "Eastern Île-de-France retail hub: with Costco (2nd French warehouse, ~10,000 sqm, ZAC des 4 Chênes), a Carrefour hypermarket, Castorama and Stokomani, Pontault-Combault concentrates strong demand for e-commerce, drive, click-and-collect and loyalty, all of which we power with AI.",
           "A unique imported-tile distribution cluster: the ZAC du Pontillault showrooms (Grespania France and its 650 sqm space, Ceramica Fusaro, A. Giacomini) sell stoneware shipped from Spain — a precise B2B e-commerce use case (catalogues, colour ranges, layout configurators, quotes) where we add real value.",
@@ -168,9 +168,9 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
               "Adding a quote and product-advice chatbot, semantic catalogue search, AI-generated product copy and cart recovery — calibrated on your references (tiles, off-price, fast-moving goods).",
           },
           {
-            step: "Go-live, training and follow-up",
+            step: "Go-live and training",
             detail:
-              "Acceptance at your Pontault-Combault premises, training your team on content and order management, then performance monitoring (speed, conversion, local search). You stay in control, code and data transferable.",
+              "Acceptance at your Pontault-Combault premises, training your team on content and order management. You stay in control, code and data transferable.",
           },
         ],
         pricing: [
@@ -218,18 +218,18 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
           },
           {
             q: "What lead time and guarantees for a site in Pontault-Combault?",
-            a: "The quote is issued from 24 to 48 hours depending on scope complexity. EU hosting and GDPR compliance built in from design. You remain owner of the code, data and content, transferable to any provider — no vendor lock-in. RER E and A4 access let us work on site across eastern Île-de-France.",
+            a: "The quote is issued from 24 to 48 hours depending on scope complexity. EU hosting and GDPR compliance built in from design. You remain owner of the code, data and content, transferable to any provider — no vendor lock-in. We work on site at Pontault-Combault, like everywhere in France.",
           },
         ],
         guarantees:
-          "Quote issued from 24 to 48 hours depending on complexity, with no opaque commitment. Sites and platforms designed mobile-first with a strict performance budget (speed, visual stability, local search). EU hosting and GDPR compliance by default. You remain full owner of the code, product data and content: everything is transferable to another provider or brought in-house, with no vendor lock-in or dependency on Axion-IA. We claim UX/UI, mobile, multi-CMS e-commerce and applied AI — not a recycled assembly of generic models.",
+          "Quote issued from 24 to 48 hours depending on complexity, with no opaque commitment. Sites and platforms designed mobile-first with a strict performance budget (speed, visual stability, local search). EU hosting and GDPR compliance by default. You remain full owner of the code, product data and content: everything is transferable to another provider or brought in-house, with no vendor lock-in or dependency on Axion-IA.com. We claim UX/UI, mobile, multi-CMS e-commerce and applied AI — not a recycled assembly of generic models.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il sur site à Pontault-Combault ?",
+      q: "Intervenez-vous à Pontault-Combault ?",
       a: "Oui. Nos experts IA interviennent dans vos locaux à Pontault-Combault, des zones commerciales aux entrepôts logistiques en passant par les ateliers d'artisans. L'audit terrain reste le meilleur moyen de cibler des automatisations utiles.",
     },
     {
@@ -242,7 +242,7 @@ export const PONTAULT_COMBAULT_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une première intervention à Pontault-Combault ?",
-      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités. La desserte par le RER E et l'A4 nous permet d'être réactifs sur tout l'est francilien.",
+      a: "Nous visons un démarrage sous cinq jours ouvrés après validation, selon nos disponibilités.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Pontault-Combault ?",

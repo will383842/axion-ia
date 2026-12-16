@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CARNOUX_EN_PROVENCE_COPY: VilleCopy = {
   pitchFr:
-    "Carnoux-en-Provence (13), petite commune résidentielle à l'est de Marseille entre Cassis et Aubagne, offre un cadre de vie privilégié aux familles et cadres du bassin marseillais. Tissu de TPE indépendants, professions libérales, commerçants et artisans. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Carnoux-en-Provence (13), petite commune résidentielle à l'est de Marseille entre Cassis et Aubagne, offre un cadre de vie privilégié aux familles et cadres du bassin marseillais. Tissu de TPE indépendants, professions libérales, commerçants et artisans. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Carnoux-en-Provence (13), petite commune résidentielle à l'est de Marseille entre Cassis et Aubagne, offre un cadre de vie privilégié aux familles et cadres du bassin marseillais. Tissu de TPE indépendants, professions libérales, commerçants et artisans. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Carnoux-en-Provence (13), petite commune résidentielle à l'est de Marseille entre Cassis et Aubagne, offre un cadre de vie privilégié aux familles et cadres du bassin marseillais. Tissu de TPE indépendants, professions libérales, commerçants et artisans. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carnoux-en-Provence (13). Nous accompagnons TPE indépendants, professions libérales, commerçants, artisans et PME tertiaires de l'est marseillais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carnoux-en-Provence (13). Nous accompagnons TPE indépendants, professions libérales, commerçants, artisans et PME tertiaires de l'est marseillais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carnoux-en-Provence (13). Nous accompagnons TPE indépendants, professions libérales, commerçants, artisans et PME tertiaires de l'est marseillais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Carnoux-en-Provence (13). Nous accompagnons TPE indépendants, professions libérales, commerçants, artisans et PME tertiaires de l'est marseillais. Audit sur place sur mesure.",
   seoHook: "bassin marseillais",
   ecosystemFr:
     "Carnoux-en-Provence est une commune résidentielle créée dans les années 1950 (rapatriés d'Afrique du Nord), nichée entre les collines de Cassis et Aubagne. Population aisée, professions libérales et cadres. Centre commercial de proximité, TPE artisans et indépendants. Proximité immédiate d'Aubagne et de la technopôle de Gémenos.",
@@ -48,8 +48,8 @@ export const CARNOUX_EN_PROVENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Carnoux-en-Provence ?",
-      a: "Oui, Axion-IA intervient à Carnoux-en-Provence et dans tout l'est marseillais (Cassis, Aubagne, Gémenos, Roquefort-la-Bédoule, La Ciotat).",
+      q: "Axion-IA.com intervient-il à Carnoux-en-Provence ?",
+      a: "Oui, Axion-IA.com intervient à Carnoux-en-Provence et dans tout l'est marseillais (Cassis, Aubagne, Gémenos, Roquefort-la-Bédoule, La Ciotat).",
     },
     {
       q: "Combien coûte un audit IA à Carnoux-en-Provence  ?",
@@ -64,8 +64,8 @@ export const CARNOUX_EN_PROVENCE_COPY: VilleCopy = {
       a: "Oui, nos interventions et coaching 1-to-1 sont disponibles en présentiel (vos locaux à Carnoux) ou en visio. Format flexible adapté aux indépendants et freelances en télétravail.",
     },
     {
-      q: "Comment se déplace Axion-IA à Carnoux-en-Provence ?",
-      a: "Carnoux est à 25 min de Marseille par A50 et 10 min d'Aubagne. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à Carnoux-en-Provence ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Carnoux-en-Provence, comme partout en France, ou à distance.",
     },
   ],
 };

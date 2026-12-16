@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GRABELS_COPY: VilleCopy = {
   pitchFr:
-    "Grabels (34), 9 092 habitants, commune résidentielle de l'Hérault située à 8 km au nord-ouest de Montpellier, entre garrigue méditerranéenne et vignoble. Forte croissance démographique depuis 1962, densité 560 hab/km². Tissu TPE professions libérales (santé, conseil), PME services, artisans BTP, commerces de proximité. Proximité du campus universitaire de Montpellier et des zones d'activités métropolitaines. Axion-IA y conduit ses missions auprès des entreprises locales du nord-ouest montpelliérain.",
+    "Grabels (34), 9 092 habitants, commune résidentielle de l'Hérault située à 8 km au nord-ouest de Montpellier, entre garrigue méditerranéenne et vignoble. Forte croissance démographique depuis 1962, densité 560 hab/km². Tissu TPE professions libérales (santé, conseil), PME services, artisans BTP, commerces de proximité. Proximité du campus universitaire de Montpellier et des zones d'activités métropolitaines. Axion-IA.com y conduit ses missions auprès des entreprises locales du nord-ouest montpelliérain.",
   pitchEn:
-    "Grabels (34), 9 092 habitants, commune résidentielle de l'Hérault située à 8 km au nord-ouest de Montpellier, entre garrigue méditerranéenne et vignoble. Forte croissance démographique depuis 1962, densité 560 hab/km². Tissu TPE professions libérales (santé, conseil), PME services, artisans BTP, commerces de proximité. Proximité du campus universitaire de Montpellier et des zones d'activités métropolitaines. Axion-IA y conduit ses missions auprès des entreprises locales du nord-ouest montpelliérain.",
+    "Grabels (34), 9 092 habitants, commune résidentielle de l'Hérault située à 8 km au nord-ouest de Montpellier, entre garrigue méditerranéenne et vignoble. Forte croissance démographique depuis 1962, densité 560 hab/km². Tissu TPE professions libérales (santé, conseil), PME services, artisans BTP, commerces de proximité. Proximité du campus universitaire de Montpellier et des zones d'activités métropolitaines. Axion-IA.com y conduit ses missions auprès des entreprises locales du nord-ouest montpelliérain.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Grabels (Hérault, Montpellier Méditerranée Métropole) auprès des TPE, PME de services, professions libérales, artisans BTP et commerces du nord-ouest montpelliérain. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Grabels (Hérault, Montpellier Méditerranée Métropole) auprès des TPE, PME de services, professions libérales, artisans BTP et commerces du nord-ouest montpelliérain. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Code custom, pas de no-code, conformité RGPD intégrée.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Grabels (Hérault, Montpellier Méditerranée Métropole) auprès des TPE, PME de services, professions libérales, artisans BTP et commerces du nord-ouest montpelliérain. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Code custom, pas de no-code, conformité RGPD intégrée.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, intervient à Grabels (Hérault, Montpellier Méditerranée Métropole) auprès des TPE, PME de services, professions libérales, artisans BTP et commerces du nord-ouest montpelliérain. Audit sur place {{price:audit-flash|flat}}, interventions sur site, implémentation IA code custom et coaching 1-to-1 dirigeants. Code custom, pas de no-code, conformité RGPD intégrée.",
   ecosystemFr:
     "Grabels est intégrée à Montpellier Méditerranée Métropole. Commune résidentielle en forte croissance depuis 1962, située entre garrigue et vignoble, traversée par la rivière Mosson et le GR 653 (Via Tolosana). Tissu économique : TPE professions libérales (santé, conseil, juridique), PME services, artisans BTP et étanchéité (ex. EB Étanchéité, IdSolutions), commerces de proximité. Proximité immédiate du campus universitaire de Montpellier structure un bassin d'emploi cadres et familles.",
   ecosystemEn:
@@ -49,8 +49,8 @@ export const GRABELS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Grabels ?",
-      a: "Oui, Axion-IA intervient à Grabels et dans tout le nord-ouest Montpellier. Nos consultants se déplacent depuis Montpellier en 10 min via tramway T5 ou voiture.",
+      q: "Axion-IA.com intervient-il à Grabels ?",
+      a: "Oui, Axion-IA.com intervient à Grabels et dans tout le nord-ouest Montpellier. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quelles communes proches couvrez-vous autour de Grabels ?",

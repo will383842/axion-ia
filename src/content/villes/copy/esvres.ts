@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ESVRES_COPY: VilleCopy = {
   pitchFr:
-    "Esvres (37), commune résidentielle de la vallée de l'Indre au sud-est de Tours, bénéficie d'un cadre de vie entre campagne tourangelle et agglomération. Tissu TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, exploitations agricoles et entreprises de services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Esvres (37), commune résidentielle de la vallée de l'Indre au sud-est de Tours, bénéficie d'un cadre de vie entre campagne tourangelle et agglomération. Tissu TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, exploitations agricoles et entreprises de services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Esvres (37), commune résidentielle de la vallée de l'Indre au sud-est de Tours, bénéficie d'un cadre de vie entre campagne tourangelle et agglomération. Tissu TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, exploitations agricoles et entreprises de services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Esvres (37), commune résidentielle de la vallée de l'Indre au sud-est de Tours, bénéficie d'un cadre de vie entre campagne tourangelle et agglomération. Tissu TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, exploitations agricoles et entreprises de services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Esvres (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, exploitants agricoles, prestataires de services et entreprises de la vallée de l'Indre sud-tourangelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Esvres (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, exploitants agricoles, prestataires de services et entreprises de la vallée de l'Indre sud-tourangelle.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Esvres (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, exploitants agricoles, prestataires de services et entreprises de la vallée de l'Indre sud-tourangelle.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Esvres (37). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, exploitants agricoles, prestataires de services et entreprises de la vallée de l'Indre sud-tourangelle.",
   seoHook: "artisanat second & tertiaires services",
   ecosystemFr:
     "Esvres est une commune périurbaine attractive de la vallée de l'Indre, entre Tours et Loches. Position résidentielle prisée avec accès rapide à l'agglomération tourangelle. Tissu TPE artisans BTP, commerçants de proximité, PME tertiaires, professions libérales, exploitations agricoles (céréales, polyculture) et entreprises de services. Proximité directe du Val de Loire et des châteaux tourangeaux.",
@@ -48,8 +48,8 @@ export const ESVRES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Esvres et sud-est Tours ?",
-      a: "Oui, Axion-IA intervient à Esvres et dans tout le sud-est de l'agglomération tourangelle (Veigné, Truyes, Cormery, Saint-Branchs). Couverture Tours Métropole.",
+      q: "Axion-IA.com intervient-il à Esvres et sud-est Tours ?",
+      a: "Oui, Axion-IA.com intervient à Esvres et dans tout le sud-est de l'agglomération tourangelle (Veigné, Truyes, Cormery, Saint-Branchs). Couverture Tours Métropole.",
     },
     {
       q: "Quels services pour les TPE et artisans esvriens ?",
@@ -64,8 +64,8 @@ export const ESVRES_COPY: VilleCopy = {
       a: "L'audit sur place est tarifé selon vos enjeux. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible sous 5 jours ouvrés après validation.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Esvres ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement local possible (Cormery, Montbazon).",
+      q: "Comment se passe une mission Axion-IA.com à Esvres ?",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

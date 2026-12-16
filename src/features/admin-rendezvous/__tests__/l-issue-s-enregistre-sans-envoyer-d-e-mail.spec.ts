@@ -22,13 +22,19 @@ const preparer = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: { findUnique: vi.fn(async () => db.evenement) },
+    submission: { findUnique: vi.fn(async () => ({ details: {} })) },
     rendezVousSuivi: { upsert: (...a: unknown[]) => upsert(...a) },
     activityLog: { create: (...a: unknown[]) => activityCreate(...a) },
   },
 }));
 vi.mock("../issue-apporteur-envoi", () => ({
+  trouverFicheDuRendezVous: vi.fn(async () => null),
   preparerIssueApporteur: (...a: unknown[]) => preparer(...a),
   envoyerIssue: vi.fn(),
+}));
+// Aucun dossier d'apporteur ouvert : « Non retenu » n'est pas refusé (changement d'avis, 2026-12-07).
+vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  ouvrirDossierDepuisCandidature: vi.fn(async () => ({ ok: false, message: "Aucun dossier." })),
 }));
 const enqueueEmail = vi.fn();
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: (...a: unknown[]) => enqueueEmail(...a) }));
@@ -41,6 +47,9 @@ vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
   annulerRelancesLeadApporteur: (...a: unknown[]) => annulerRelances(...a),
 }));
 vi.mock("@/lib/email/templates", () => ({ renderEmailTemplate: vi.fn() }));
+vi.mock("@/server/calendly/assurer-fiche-apporteur", () => ({
+  assurerFicheApporteur: vi.fn(async () => ({ etat: "ignore", motif: "adresse_non_confirmee" })),
+}));
 
 import { enregistrerIssueApporteurAction } from "../issue-apporteur-actions";
 

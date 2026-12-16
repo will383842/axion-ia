@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_FERTE_MACE_COPY: VilleCopy = {
   pitchFr:
-    "La Ferté-Macé (61), commune du bocage normand dans l'Orne, est labellisée Station Verte et connue pour sa tradition de tripes ferthoises. Tissu TPE artisans, PME agroalimentaires, commerces, professions libérales, acteurs touristiques du bocage. Axion-IA y conduit ses missions auprès des entreprises locales du bocage ornais.",
+    "La Ferté-Macé (61), commune du bocage normand dans l'Orne, est labellisée Station Verte et connue pour sa tradition de tripes ferthoises. Tissu TPE artisans, PME agroalimentaires, commerces, professions libérales, acteurs touristiques du bocage. Axion-IA.com y conduit ses missions auprès des entreprises locales du bocage ornais.",
   pitchEn:
-    "La Ferté-Macé (61), commune du bocage normand dans l'Orne, est labellisée Station Verte et connue pour sa tradition de tripes ferthoises. Tissu TPE artisans, PME agroalimentaires, commerces, professions libérales, acteurs touristiques du bocage. Axion-IA y conduit ses missions auprès des entreprises locales du bocage ornais.",
+    "La Ferté-Macé (61), commune du bocage normand dans l'Orne, est labellisée Station Verte et connue pour sa tradition de tripes ferthoises. Tissu TPE artisans, PME agroalimentaires, commerces, professions libérales, acteurs touristiques du bocage. Axion-IA.com y conduit ses missions auprès des entreprises locales du bocage ornais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-Macé (61). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires, acteurs touristiques Station Verte, professions libérales, services aux entreprises du bocage normand ornais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-Macé (61). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires, acteurs touristiques Station Verte, professions libérales, services aux entreprises du bocage normand ornais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-Macé (61). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires, acteurs touristiques Station Verte, professions libérales, services aux entreprises du bocage normand ornais. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Ferté-Macé (61). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires, acteurs touristiques Station Verte, professions libérales, services aux entreprises du bocage normand ornais. Audit sur place sur mesure.",
   seoHook: "bocage normand, tourisme & agroalimentaire",
   ecosystemFr:
     "La Ferté-Macé est au coeur du bocage normand ornais, labellisée Station Verte. Tradition gastronomique (tripes ferthoises), tissu PME agroalimentaires, acteurs tourisme vert, TPE artisans BTP, commerces de proximité et professions libérales.",
@@ -48,8 +48,8 @@ export const LA_FERTE_MACE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Ferté-Macé et bocage ornais ?",
-      a: "Oui, Axion-IA intervient à La Ferté-Macé et tout le bocage ornais (Flers à 20 km, Bagnoles-de-l'Orne à 8 km, Domfront, Argentan à 35 km). Nos consultants se déplacent depuis Caen ou Paris.",
+      q: "Axion-IA.com intervient-il à La Ferté-Macé et bocage ornais ?",
+      a: "Oui, Axion-IA.com intervient à La Ferté-Macé et dans tout le bocage ornais (Flers, Bagnoles-de-l'Orne, Domfront, Argentan).",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme vert ferthois ?",
@@ -60,8 +60,8 @@ export const LA_FERTE_MACE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans BTP et commerçants de La Ferté-Macé sur des cas IA pratiques : automatisation devis, agents IA prise de RDV, gestion administrative simplifiée. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Comment se passe une mission depuis Caen ou Paris ?",
-      a: "Nos consultants viennent de Caen (1h15 voiture via Flers) ou Paris (TGV Caen 2h + voiture).",
+      q: "Comment se déroule une mission Axion-IA.com à La Ferté-Macé ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
     {
       q: "Quel budget prévoir pour un audit IA à La Ferté-Macé ?",

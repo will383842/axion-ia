@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HOUPLINES_COPY: VilleCopy = {
   pitchFr:
-    "Houplines (59), commune de l'agglomération d'Armentières sur les bords de la Lys et à la frontière belge, est intégrée à la Métropole Européenne de Lille. Tissu économique : PME textile et industrie héritières du bassin armentiérois, services de proximité, commerce, artisanat, prestataires B2B transfrontaliers franco-belges. Axion-IA opère pour toutes les structures économiques de la commune du bassin armentiérois.",
+    "Houplines (59), commune de l'agglomération d'Armentières sur les bords de la Lys et à la frontière belge, est intégrée à la Métropole Européenne de Lille. Tissu économique : PME textile et industrie héritières du bassin armentiérois, services de proximité, commerce, artisanat, prestataires B2B transfrontaliers franco-belges. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin armentiérois.",
   pitchEn:
-    "Houplines (59), commune de l'agglomération d'Armentières sur les bords de la Lys et à la frontière belge, est intégrée à la Métropole Européenne de Lille. Tissu économique : PME textile et industrie héritières du bassin armentiérois, services de proximité, commerce, artisanat, prestataires B2B transfrontaliers franco-belges. Axion-IA opère pour toutes les structures économiques de la commune du bassin armentiérois.",
+    "Houplines (59), commune de l'agglomération d'Armentières sur les bords de la Lys et à la frontière belge, est intégrée à la Métropole Européenne de Lille. Tissu économique : PME textile et industrie héritières du bassin armentiérois, services de proximité, commerce, artisanat, prestataires B2B transfrontaliers franco-belges. Axion-IA.com opère pour toutes les structures économiques de la commune du bassin armentiérois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Houplines (59). Nous accompagnons TPE et PME : PME textile et industrie du bassin armentiérois, prestataires B2B transfrontaliers franco-belges (Lys), commerçants, artisans et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Houplines (59). Nous accompagnons TPE et PME : PME textile et industrie du bassin armentiérois, prestataires B2B transfrontaliers franco-belges (Lys), commerçants, artisans et professions libérales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Houplines (59). Nous accompagnons TPE et PME : PME textile et industrie du bassin armentiérois, prestataires B2B transfrontaliers franco-belges (Lys), commerçants, artisans et professions libérales.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Houplines (59). Nous accompagnons TPE et PME : PME textile et industrie du bassin armentiérois, prestataires B2B transfrontaliers franco-belges (Lys), commerçants, artisans et professions libérales.",
   seoHook: "bassin armentiérois",
   ecosystemFr:
     "Houplines est une commune périurbaine de l'agglomération d'Armentières (intégrée à la MEL), située sur les bords de la Lys à la frontière belge. L'économie locale combine PME textile et industrie héritières du bassin armentiérois (longue tradition manufacturière du tissu lillois), services aux entreprises transfrontaliers franco-belges (proximité Comines-Belgique et Ploegsteert), commerces de proximité et artisanat. Tissu PME diffus typique des Flandres françaises.",
@@ -48,8 +48,8 @@ export const HOUPLINES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Houplines et dans le bassin armentiérois ?",
-      a: "Oui, Axion-IA intervient à Houplines et dans toute l'agglomération d'Armentières (Armentières, Erquinghem-Lys, Bois-Grenier, Frelinghien) ainsi que la frontière belge des bords de Lys (Comines, Ploegsteert). Nos consultants viennent de Lille (25 min) et couvrent l'ensemble du bassin armentiérois et flandre franco-belge.",
+      q: "Axion-IA.com intervient-il à Houplines et dans le bassin armentiérois ?",
+      a: "Oui, Axion-IA.com intervient à Houplines et dans toute l'agglomération d'Armentières (Armentières, Erquinghem-Lys, Bois-Grenier, Frelinghien) ainsi que la frontière belge des bords de Lys (Comines, Ploegsteert). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME textile-industrie armentiéroises ?",
@@ -57,7 +57,7 @@ export const HOUPLINES_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Houplines  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin armentiérois et transfrontalières, il identifie les cas d'usage IA à fort ROI pour votre activité (textile-industrie, B2B transfrontalier, commerce, artisanat). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin armentiérois et transfrontalières, il identifie les cas d'usage IA à fort ROI pour votre activité (textile-industrie, B2B transfrontalier, commerce, artisanat). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services pour les prestataires B2B transfrontaliers de la Lys ?",
@@ -65,7 +65,7 @@ export const HOUPLINES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Houplines ?",
-      a: "Nos consultants interviennent à Houplines depuis Lille (25 min) ou Armentières (5 min). Intervention sur site dans votre atelier textile, usine, commerce, bureau ou en visio. Pour missions multi-jours, hébergement à Lille ou Armentières.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre atelier textile, usine, commerce, bureau ou en visio.",
     },
   ],
 };

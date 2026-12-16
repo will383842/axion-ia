@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHINON_COPY: VilleCopy = {
   pitchFr:
-    "Chinon (37), cité médiévale sur les bords de la Vienne en Touraine, est mondialement connue pour son AOC Chinon (vins rouges cabernet franc) et sa forteresse royale où Jeanne d'Arc rencontra le dauphin Charles VII. Tissu viticole dense, tourisme patrimonial, TPE artisans, commerçants, PME agroalimentaires et restaurateurs. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Chinon (37), cité médiévale sur les bords de la Vienne en Touraine, est mondialement connue pour son AOC Chinon (vins rouges cabernet franc) et sa forteresse royale où Jeanne d'Arc rencontra le dauphin Charles VII. Tissu viticole dense, tourisme patrimonial, TPE artisans, commerçants, PME agroalimentaires et restaurateurs. Axion-IA.com répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Chinon (37), cité médiévale sur les bords de la Vienne en Touraine, est mondialement connue pour son AOC Chinon (vins rouges cabernet franc) et sa forteresse royale où Jeanne d'Arc rencontra le dauphin Charles VII. Tissu viticole dense, tourisme patrimonial, TPE artisans, commerçants, PME agroalimentaires et restaurateurs. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Chinon (37), cité médiévale sur les bords de la Vienne en Touraine, est mondialement connue pour son AOC Chinon (vins rouges cabernet franc) et sa forteresse royale où Jeanne d'Arc rencontra le dauphin Charles VII. Tissu viticole dense, tourisme patrimonial, TPE artisans, commerçants, PME agroalimentaires et restaurateurs. Axion-IA.com répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chinon (37). Nous accompagnons tous types d'activités : vignerons AOC Chinon, acteurs du tourisme patrimonial (forteresse royale, cité médiévale), TPE artisans, commerçants, restaurateurs, PME agroalimentaires, professions libérales et hôteliers du Chinonais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chinon (37). Nous accompagnons tous types d'activités : vignerons AOC Chinon, acteurs du tourisme patrimonial (forteresse royale, cité médiévale), TPE artisans, commerçants, restaurateurs, PME agroalimentaires, professions libérales et hôteliers du Chinonais.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chinon (37). Nous accompagnons tous types d'activités : vignerons AOC Chinon, acteurs du tourisme patrimonial (forteresse royale, cité médiévale), TPE artisans, commerçants, restaurateurs, PME agroalimentaires, professions libérales et hôteliers du Chinonais.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chinon (37). Nous accompagnons tous types d'activités : vignerons AOC Chinon, acteurs du tourisme patrimonial (forteresse royale, cité médiévale), TPE artisans, commerçants, restaurateurs, PME agroalimentaires, professions libérales et hôteliers du Chinonais.",
   seoHook: "viticulture chinon & tourisme patrimonial",
   ecosystemFr:
     "Chinon est une cité médiévale surplombée par la forteresse royale des Plantagenêts, où Jeanne d'Arc rencontra Charles VII en 1429. L'appellation AOC Chinon produit des vins rouges de cabernet franc réputés internationalement. Tissu viticole dense (plus de 2 300 ha en AOC), tourisme patrimonial (forteresse, vieux Chinon, caves troglodytiques), TPE artisans, commerçants, restaurateurs, PME agroalimentaires et hôteliers.",
@@ -48,8 +48,8 @@ export const CHINON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Chinon et dans le Chinonais ?",
-      a: "Oui, Axion-IA intervient à Chinon et dans tout le Chinonais (Rivière, Cravant-les-Coteaux, Beaumont-en-Véron, Ligré). Couverture Touraine ouest.",
+      q: "Axion-IA.com intervient-il à Chinon et dans le Chinonais ?",
+      a: "Oui, Axion-IA.com intervient à Chinon et dans tout le Chinonais (Rivière, Cravant-les-Coteaux, Beaumont-en-Véron, Ligré). Couverture Touraine ouest.",
     },
     {
       q: "Travaillez-vous avec les vignerons AOC Chinon ?",
@@ -64,8 +64,8 @@ export const CHINON_COPY: VilleCopy = {
       a: "Pour les TPE et commerçants à Chinon, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation pratique, coaching 1-to-1. Cas typiques : automatisation devis, agents IA prise de RDV, gestion stocks, classification photos produits. Adapté aux petites structures.",
     },
     {
-      q: "Comment se passe une mission Axion-IA à Chinon ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions multi-jours, hébergement local possible (hôtels Chinon ou bords de Vienne).",
+      q: "Comment se passe une mission Axion-IA.com à Chinon ?",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

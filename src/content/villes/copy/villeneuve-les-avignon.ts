@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_LES_AVIGNON_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-lès-Avignon (30), cité résidentielle face à Avignon sur la rive droite du Rhône, dotée d'un patrimoine remarquable (chartreuse, fort Saint-André). Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat et tourisme culturel. Axion-IA y intervient pour tous types d'activités du Grand Avignon gardois.",
+    "Villeneuve-lès-Avignon (30), cité résidentielle face à Avignon sur la rive droite du Rhône, dotée d'un patrimoine remarquable (chartreuse, fort Saint-André). Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat et tourisme culturel. Axion-IA.com y intervient pour tous types d'activités du Grand Avignon gardois.",
   pitchEn:
-    "Villeneuve-lès-Avignon (30), cité résidentielle face à Avignon sur la rive droite du Rhône, dotée d'un patrimoine remarquable (chartreuse, fort Saint-André). Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat et tourisme culturel. Axion-IA y intervient pour tous types d'activités du Grand Avignon gardois.",
+    "Villeneuve-lès-Avignon (30), cité résidentielle face à Avignon sur la rive droite du Rhône, dotée d'un patrimoine remarquable (chartreuse, fort Saint-André). Tissu TPE/PME services aux entreprises, professions libérales, commerces, artisanat et tourisme culturel. Axion-IA.com y intervient pour tous types d'activités du Grand Avignon gardois.",
   directAnswerFr:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Villeneuve-lès-Avignon (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans, acteurs culturels et touristiques du Grand Avignon rive droite. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Villeneuve-lès-Avignon (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans, acteurs culturels et touristiques du Grand Avignon rive droite. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Villeneuve-lès-Avignon (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans, acteurs culturels et touristiques du Grand Avignon rive droite. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet de conseil en intelligence artificielle qui intervient à Villeneuve-lès-Avignon (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants, artisans, acteurs culturels et touristiques du Grand Avignon rive droite. Audit sur place sur mesure.",
   seoHook: "professions libérales & tourisme culturel",
   ecosystemFr:
     "Villeneuve-lès-Avignon (~13 100 hab) est une commune résidentielle premium face au palais des Papes d'Avignon. Services aux entreprises, professions libérales (santé, droit, conseil), commerces, artisanat, tourisme culturel (chartreuse, fort Saint-André, festival d'Avignon). Proximité immédiate du bassin d'emploi Grand Avignon.",
@@ -48,8 +48,8 @@ export const VILLENEUVE_LES_AVIGNON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villeneuve-lès-Avignon ?",
-      a: "Oui, Axion-IA intervient à Villeneuve-lès-Avignon et dans tout le Grand Avignon (Les Angles, Rochefort-du-Gard, Saze). Villeneuve-lès-Avignon est à 5 min d'Avignon centre et 15 min de la gare TGV. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villeneuve-lès-Avignon ?",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-lès-Avignon et dans tout le Grand Avignon (Les Angles, Rochefort-du-Gard, Saze). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Villeneuve-lès-Avignon  ?",

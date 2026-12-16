@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HARNES_COPY: VilleCopy = {
   pitchFr:
-    "Harnes (62), commune du Pas-de-Calais dans l'agglomération Lens-Liévin (région Hauts-de-France), est ancrée dans le bassin minier reconverti inscrit UNESCO. Tissu TPE artisanat BTP et services, PME logistique et industrie reconvertie, commerces de proximité, prestataires du tertiaire péri-urbain. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Harnes (62), commune du Pas-de-Calais dans l'agglomération Lens-Liévin (région Hauts-de-France), est ancrée dans le bassin minier reconverti inscrit UNESCO. Tissu TPE artisanat BTP et services, PME logistique et industrie reconvertie, commerces de proximité, prestataires du tertiaire péri-urbain. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Harnes (62), commune du Pas-de-Calais dans l'agglomération Lens-Liévin (région Hauts-de-France), est ancrée dans le bassin minier reconverti inscrit UNESCO. Tissu TPE artisanat BTP et services, PME logistique et industrie reconvertie, commerces de proximité, prestataires du tertiaire péri-urbain. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Harnes (62), commune du Pas-de-Calais dans l'agglomération Lens-Liévin (région Hauts-de-France), est ancrée dans le bassin minier reconverti inscrit UNESCO. Tissu TPE artisanat BTP et services, PME logistique et industrie reconvertie, commerces de proximité, prestataires du tertiaire péri-urbain. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Harnes (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME logistique et industrie, commerçants de proximité, prestataires tertiaires de l'agglomération Lens-Liévin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Harnes (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME logistique et industrie, commerçants de proximité, prestataires tertiaires de l'agglomération Lens-Liévin.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Harnes (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME logistique et industrie, commerçants de proximité, prestataires tertiaires de l'agglomération Lens-Liévin.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Harnes (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME logistique et industrie, commerçants de proximité, prestataires tertiaires de l'agglomération Lens-Liévin.",
   seoHook: "artisanat & logistique transport",
   ecosystemFr:
     "Harnes est intégrée à l'agglomération Lens-Liévin, au cœur du bassin minier reconverti inscrit au patrimoine mondial UNESCO. Tissu économique mixte : TPE artisanat BTP, PME logistique et industrie reconvertie, commerces de proximité, services tertiaires. Proximité immédiate de Lens et du Louvre-Lens. Accès A21 vers Lille (25 min) et Douai (15 min).",
@@ -48,8 +48,8 @@ export const HARNES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Harnes et dans l'agglo Lens-Liévin ?",
-      a: "Oui, Axion-IA intervient à Harnes et dans toute l'agglomération Lens-Liévin (Lens, Liévin, Sallaumines, Avion, Noyelles-sous-Lens). Nos consultants viennent de Lille (25 min A21) ou Douai (15 min).",
+      q: "Axion-IA.com intervient-il à Harnes et dans l'agglo Lens-Liévin ?",
+      a: "Oui, Axion-IA.com intervient à Harnes et dans toute l'agglomération Lens-Liévin (Lens, Liévin, Sallaumines, Avion, Noyelles-sous-Lens). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE artisans BTP du bassin minier ?",
@@ -64,8 +64,8 @@ export const HARNES_COPY: VilleCopy = {
       a: "Pour les commerçants et prestataires tertiaires à Harnes, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : agents IA conversationnels, automatisation marketing local, CRM augmenté.",
     },
     {
-      q: "Comment se passe une mission à Harnes depuis Lille ?",
-      a: "Nos consultants viennent de Lille (25 min A21/A1) ou Douai (15 min). Lens est à 5 min.",
+      q: "Comment se déroule une mission à Harnes ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Harnes, comme partout en France, ou à distance.",
     },
   ],
 };

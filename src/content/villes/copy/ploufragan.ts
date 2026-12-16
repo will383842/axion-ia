@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PLOUFRAGAN_COPY: VilleCopy = {
   pitchFr:
-    "Ploufragan (22), commune de l'agglomération de Saint-Brieuc abritant le Zoopôle, pôle d'excellence agroalimentaire et vétérinaire des Côtes-d'Armor. Tissu de TPE et PME agroalimentaires, laboratoires, entreprises de services, artisans et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune de l'agglo briochine.",
+    "Ploufragan (22), commune de l'agglomération de Saint-Brieuc abritant le Zoopôle, pôle d'excellence agroalimentaire et vétérinaire des Côtes-d'Armor. Tissu de TPE et PME agroalimentaires, laboratoires, entreprises de services, artisans et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglo briochine.",
   pitchEn:
-    "Ploufragan (22), commune de l'agglomération de Saint-Brieuc abritant le Zoopôle, pôle d'excellence agroalimentaire et vétérinaire des Côtes-d'Armor. Tissu de TPE et PME agroalimentaires, laboratoires, entreprises de services, artisans et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune de l'agglo briochine.",
+    "Ploufragan (22), commune de l'agglomération de Saint-Brieuc abritant le Zoopôle, pôle d'excellence agroalimentaire et vétérinaire des Côtes-d'Armor. Tissu de TPE et PME agroalimentaires, laboratoires, entreprises de services, artisans et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune de l'agglo briochine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploufragan (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, laboratoires du Zoopôle, artisans, PME de services et professions libérales de l'agglomération de Saint-Brieuc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploufragan (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, laboratoires du Zoopôle, artisans, PME de services et professions libérales de l'agglomération de Saint-Brieuc. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploufragan (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, laboratoires du Zoopôle, artisans, PME de services et professions libérales de l'agglomération de Saint-Brieuc. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ploufragan (22). Nous accompagnons TPE et PME : entreprises agroalimentaires, laboratoires du Zoopôle, artisans, PME de services et professions libérales de l'agglomération de Saint-Brieuc. Audit sur place sur mesure.",
   seoHook: "TPE & PME Côtes-d'Armor",
   ecosystemFr:
     "Ploufragan est une commune de l'agglomération de Saint-Brieuc, siège du Zoopôle, pôle d'excellence agroalimentaire, vétérinaire et environnemental. Zones d'activités économiques structurantes. Tissu économique : PME agroalimentaires, laboratoires, TPE artisans, services aux entreprises, professions libérales. Communes voisines : Saint-Brieuc, Trégueux, Langueux, Plérin, Saint-Julien.",
@@ -48,8 +48,8 @@ export const PLOUFRAGAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ploufragan ?",
-      a: "Oui, Axion-IA intervient à Ploufragan et dans toute l'agglomération de Saint-Brieuc (Saint-Brieuc, Trégueux, Langueux, Plérin, Saint-Julien). Nos consultants se déplacent sur site ou en visio.",
+      q: "Axion-IA.com intervient-il à Ploufragan ?",
+      a: "Oui, Axion-IA.com intervient à Ploufragan et dans toute l'agglomération de Saint-Brieuc (Saint-Brieuc, Trégueux, Langueux, Plérin, Saint-Julien). Nos consultants se déplacent sur site ou en visio.",
     },
     {
       q: "Combien coûte un audit IA à Ploufragan  ?",
@@ -65,7 +65,7 @@ export const PLOUFRAGAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ploufragan ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Ploufragan est à 10 min de la gare de Saint-Brieuc (TGV) et desservie par la RN12.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

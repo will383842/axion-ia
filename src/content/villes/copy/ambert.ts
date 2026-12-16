@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AMBERT_COPY: VilleCopy = {
   pitchFr:
-    "Ambert (63), sous-préfecture du Puy-de-Dôme, est la capitale de la Fourme d'Ambert AOP (fromage emblématique du Livradois-Forez, mairie ronde médiévale). Tissu agroalimentaire fromager, agriculture Livradois, TPE artisanat, administration sous-préfecture, tourisme vert Livradois-Forez. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Ambert (63), sous-préfecture du Puy-de-Dôme, est la capitale de la Fourme d'Ambert AOP (fromage emblématique du Livradois-Forez, mairie ronde médiévale). Tissu agroalimentaire fromager, agriculture Livradois, TPE artisanat, administration sous-préfecture, tourisme vert Livradois-Forez. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Ambert (63), sous-préfecture du Puy-de-Dôme, est la capitale de la Fourme d'Ambert AOP (fromage emblématique du Livradois-Forez, mairie ronde médiévale). Tissu agroalimentaire fromager, agriculture Livradois, TPE artisanat, administration sous-préfecture, tourisme vert Livradois-Forez. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Ambert (63), sous-préfecture du Puy-de-Dôme, est la capitale de la Fourme d'Ambert AOP (fromage emblématique du Livradois-Forez, mairie ronde médiévale). Tissu agroalimentaire fromager, agriculture Livradois, TPE artisanat, administration sous-préfecture, tourisme vert Livradois-Forez. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambert (63). Nous accompagnons TPE et PME : fromageries AOP Fourme, exploitants agricoles Livradois, artisans et commerçants, administration sous-préfecture, acteurs tourisme vert Livradois-Forez. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambert (63). Nous accompagnons TPE et PME : fromageries AOP Fourme, exploitants agricoles Livradois, artisans et commerçants, administration sous-préfecture, acteurs tourisme vert Livradois-Forez. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambert (63). Nous accompagnons TPE et PME : fromageries AOP Fourme, exploitants agricoles Livradois, artisans et commerçants, administration sous-préfecture, acteurs tourisme vert Livradois-Forez. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ambert (63). Nous accompagnons TPE et PME : fromageries AOP Fourme, exploitants agricoles Livradois, artisans et commerçants, administration sous-préfecture, acteurs tourisme vert Livradois-Forez. Audit sur place sur mesure.",
   seoHook: "TPE & PME Puy-de-Dôme",
   ecosystemFr:
     "Ambert est la sous-préfecture du Puy-de-Dôme et la capitale de la Fourme d'Ambert AOP. Tissu agroalimentaire fromager, agriculture de montagne Livradois, TPE artisanat, administration, tourisme vert Parc Livradois-Forez.",
@@ -48,8 +48,8 @@ export const AMBERT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Ambert et dans le Livradois-Forez ?",
-      a: "Oui, Axion-IA intervient à Ambert et dans tout le Livradois-Forez (Thiers à 40 min, Clermont-Ferrand à 1h15). Aéroport Clermont à 1h20.",
+      q: "Axion-IA.com intervient-il à Ambert et dans le Livradois-Forez ?",
+      a: "Oui. Axion-IA.com intervient à Ambert et dans tout le Livradois-Forez, de Thiers à Clermont-Ferrand.",
     },
     {
       q: "Travaillez-vous avec les fromageries AOP Fourme d'Ambert ?",
@@ -65,7 +65,7 @@ export const AMBERT_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Ambert ?",
-      a: "Clermont-Ferrand (1h15). Aéroport Clermont à 1h20.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Ambert, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BASTIA_COPY: VilleCopy = {
   pitchFr:
-    "Bastia (2B), préfecture de Haute-Corse avec 46 867 habitants, premier port de Méditerranée pour le trafic passagers. Tissu TPE commerce et restauration de centre-ville et de la marina, PME maritimes, transport, logistique portuaire, artisans et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune et de la plaine orientale.",
+    "Bastia (2B), préfecture de Haute-Corse avec 46 867 habitants, premier port de Méditerranée pour le trafic passagers. Tissu TPE commerce et restauration de centre-ville et de la marina, PME maritimes, transport, logistique portuaire, artisans et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune et de la plaine orientale.",
   pitchEn:
-    "Bastia (2B), préfecture de Haute-Corse avec 46 867 habitants, premier port de Méditerranée pour le trafic passagers. Tissu TPE commerce et restauration de centre-ville et de la marina, PME maritimes, transport, logistique portuaire, artisans et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune et de la plaine orientale.",
+    "Bastia (2B), préfecture de Haute-Corse avec 46 867 habitants, premier port de Méditerranée pour le trafic passagers. Tissu TPE commerce et restauration de centre-ville et de la marina, PME maritimes, transport, logistique portuaire, artisans et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune et de la plaine orientale.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bastia (2B). Nous accompagnons TPE commerçantes et restaurateurs, PME maritimes et logistiques, artisans et professions libérales bastiais. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bastia (2B). Nous accompagnons TPE commerçantes et restaurateurs, PME maritimes et logistiques, artisans et professions libérales bastiais. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bastia (2B). Nous accompagnons TPE commerçantes et restaurateurs, PME maritimes et logistiques, artisans et professions libérales bastiais. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bastia (2B). Nous accompagnons TPE commerçantes et restaurateurs, PME maritimes et logistiques, artisans et professions libérales bastiais. Audit sur place sur mesure dès {{price:audit-flash|flat}}.",
   seoHook: "commerce détail restauration & logistique portuaire",
   ecosystemFr:
     "Bastia (46 867 hab) est la préfecture de Haute-Corse et le premier port méditerranéen pour le trafic passagers (Corsica Ferries, liaisons continent et Italie). Économie structurée autour du commerce de détail, de la restauration, du tourisme, du transport maritime et de la logistique. Zone industrielle au sud de l'agglomération, secteur Toga reconverti en mixte. Tissu TPE commerces et restaurants, PME maritimes, artisans, professions libérales.",
@@ -65,7 +65,7 @@ export const BASTIA_COPY: VilleCopy = {
           {
             step: "Kick-off sur site à Bastia",
             detail:
-              "Nous venons dans vos locaux à Bastia, Furiani, Ville-di-Pietrabugno ou sur la plaine orientale (accès via l'aéroport Bastia-Poretta) pour observer vos outils réels, vos parcours clients et vos contraintes de saisonnalité.",
+              "Nous intervenons dans vos locaux à Bastia, Furiani, Ville-di-Pietrabugno ou sur la plaine orientale pour observer vos outils réels, vos parcours clients et vos contraintes de saisonnalité.",
           },
           {
             step: "Conception UX/UI et architecture",
@@ -80,7 +80,7 @@ export const BASTIA_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Recette, déploiement et formation de vos équipes bastiaises. Vous repartez avec la pleine maîtrise de la stack (code, contenus, prompts, intégrations) — aucun verrou éditeur, aucune dépendance contractuelle Axion-IA.",
+              "Recette, déploiement et formation de vos équipes bastiaises. Vous repartez avec la pleine maîtrise de la stack (code, contenus, prompts, intégrations) — aucun verrou éditeur, aucune dépendance contractuelle Axion-IA.com.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const BASTIA_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis, et où intervenez-vous autour de Bastia ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. Nous intervenons à Bastia et dans les communes voisines (Furiani, Ville-di-Pietrabugno, Barbaggio, Patrimonio) ainsi que sur la plaine orientale, avec déplacements sur site organisés via l'aéroport Bastia-Poretta.",
+            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. Nous intervenons à Bastia et dans les communes voisines (Furiani, Ville-di-Pietrabugno, Barbaggio, Patrimonio) ainsi que sur la plaine orientale.",
           },
           {
             q: "Où sont hébergées les données et suis-je dépendant de vous ensuite ?",
@@ -132,7 +132,7 @@ export const BASTIA_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Code custom et propriété pleine de votre stack — aucun verrou éditeur ni dépendance contractuelle Axion-IA. UX/UI et mobile-first, e-commerce multi-CMS et intégration IA (chatbot RAG, recherche sémantique, génération et traduction de contenus). Hébergement dans l'Union européenne, conformité RGPD stricte. Intervention sur site à Bastia, dans les communes voisines et sur la plaine orientale. Aucun chiffre ni référence client inventés : nos exemples renvoient à des acteurs et secteurs réels de l'économie bastiaise.",
+          "Devis remis à partir de 24-48 h selon la complexité. Code custom et propriété pleine de votre stack — aucun verrou éditeur ni dépendance contractuelle Axion-IA.com. UX/UI et mobile-first, e-commerce multi-CMS et intégration IA (chatbot RAG, recherche sémantique, génération et traduction de contenus). Hébergement dans l'Union européenne, conformité RGPD stricte. Intervention sur site à Bastia, dans les communes voisines et sur la plaine orientale. Aucun chiffre ni référence client inventés : nos exemples renvoient à des acteurs et secteurs réels de l'économie bastiaise.",
       },
       en: {
         hero: "AI-augmented websites and SaaS platforms in Bastia (2B): we build custom tools for the real economy of Haute-Corse's préfecture — seasonal booking and checkout flows tuned to the peaks of the Port of Bastia (2.07M passengers in 2023, Corsica's leading freight port, CCI-managed since 1920), online stores for local retail (La Rocade Furiani, Port Toga) and AOP regional grocers (Patrimonio wines, coppa, brocciu, Corsican honey, like U Paese or A Campagna), business portals for maritime and logistics operators such as Corsica Linea and Corsica Ferries, and applications for the tertiary firms of the Erbajolo Technology Park. Custom code, mobile-first UX/UI, multi-CMS e-commerce, EU/GDPR hosting, zero vendor lock-in.",
@@ -151,7 +151,7 @@ export const BASTIA_COPY: VilleCopy = {
           {
             step: "Kick-off on site in Bastia",
             detail:
-              "We come to your premises in Bastia, Furiani, Ville-di-Pietrabugno or across the eastern plain (via Bastia-Poretta airport) to observe your real tools, customer journeys and seasonality constraints.",
+              "We come to your premises in Bastia, Furiani, Ville-di-Pietrabugno or across the eastern plain to observe your real tools, customer journeys and seasonality constraints.",
           },
           {
             step: "UX/UI design and architecture",
@@ -166,7 +166,7 @@ export const BASTIA_COPY: VilleCopy = {
           {
             step: "Go-live and handover",
             detail:
-              "Acceptance testing, deployment and training for your Bastia teams. You leave with full control of the stack (code, content, prompts, integrations) — no vendor lock-in, no Axion-IA contractual dependency.",
+              "Acceptance testing, deployment and training for your Bastia teams. You leave with full control of the stack (code, content, prompts, integrations) — no vendor lock-in, no Axion-IA.com contractual dependency.",
           },
         ],
         pricing: [
@@ -210,7 +210,7 @@ export const BASTIA_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote, and where do you operate around Bastia?",
-            a: "Quotes are issued from 24-48 h depending on project complexity. We operate in Bastia and neighbouring communes (Furiani, Ville-di-Pietrabugno, Barbaggio, Patrimonio) as well as across the eastern plain, with on-site visits arranged via Bastia-Poretta airport.",
+            a: "Quotes are issued from 24-48 h depending on project complexity. We operate in Bastia and neighbouring communes (Furiani, Ville-di-Pietrabugno, Barbaggio, Patrimonio) as well as across the eastern plain. Axion-IA.com works anywhere in France, on site or remotely.",
           },
           {
             q: "Where is data hosted, and am I dependent on you afterwards?",
@@ -218,15 +218,15 @@ export const BASTIA_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quotes issued from 24-48 h depending on complexity. Custom code and full ownership of your stack — no vendor lock-in or Axion-IA contractual dependency. Mobile-first UX/UI, multi-CMS e-commerce and AI integration (RAG chatbot, semantic search, content generation and translation). Hosting within the European Union, strict GDPR compliance. On-site work in Bastia, neighbouring communes and the eastern plain. No invented figures or client references: our examples point to real players and sectors of the Bastia economy.",
+          "Quotes issued from 24-48 h depending on complexity. Custom code and full ownership of your stack — no vendor lock-in or Axion-IA.com contractual dependency. Mobile-first UX/UI, multi-CMS e-commerce and AI integration (RAG chatbot, semantic search, content generation and translation). Hosting within the European Union, strict GDPR compliance. On-site work in Bastia, neighbouring communes and the eastern plain. No invented figures or client references: our examples point to real players and sectors of the Bastia economy.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bastia et en Haute-Corse ?",
-      a: "Oui, Axion-IA intervient à Bastia et dans les communes voisines (Furiani, Ville-di-Pietrabugno, Barbaggio, Patrimonio) ainsi que sur la plaine orientale. Déplacement sur site organisé via l'aéroport Bastia-Poretta.",
+      q: "Axion-IA.com intervient-il à Bastia et en Haute-Corse ?",
+      a: "Oui, Axion-IA.com intervient à Bastia et dans les communes voisines (Furiani, Ville-di-Pietrabugno, Barbaggio, Patrimonio) ainsi que sur la plaine orientale.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Bastia ?",
@@ -241,7 +241,7 @@ export const BASTIA_COPY: VilleCopy = {
       a: "Oui, nous accompagnons PME maritimes, transitaires et acteurs de la logistique portuaire : suivi expéditions, automatisation facturation, CRM clients, optimisation planning et conformité documentaire.",
     },
     {
-      q: "Comment Axion-IA garantit-elle la conformité RGPD à Bastia ?",
+      q: "Comment Axion-IA.com garantit-elle la conformité RGPD à Bastia ?",
       a: "Nos interventions à Bastia respectent strictement le RGPD : hébergement UE, minimisation des données, registre des traitements et clauses contractuelles types adaptées aux TPE et PME locales.",
     },
   ],

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HENIN_BEAUMONT_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME d'Hénin-Beaumont, dans le Pas-de-Calais — logistique et e-commerce nés de la reconversion de l'ancien bassin minier, commerce, artisanat et services. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME d'Hénin-Beaumont, dans le Pas-de-Calais — logistique et e-commerce nés de la reconversion de l'ancien bassin minier, commerce, artisanat et services. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME d'Hénin-Beaumont, dans le Pas-de-Calais — logistique et e-commerce nés de la reconversion de l'ancien bassin minier, commerce, artisanat et services. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA.com accompagne les TPE et PME d'Hénin-Beaumont, dans le Pas-de-Calais — logistique et e-commerce nés de la reconversion de l'ancien bassin minier, commerce, artisanat et services. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Hénin-Beaumont, ville du Pas-de-Calais issue de l'ancien bassin minier et aujourd'hui tournée vers la logistique, l'e-commerce et le commerce. Au cœur de l'agglomération Hénin-Carvin et de ses zones d'activité, nous nous déplaçons sur site auprès des entreprises de transport, de distribution, de l'artisanat et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Hénin-Beaumont, ville du Pas-de-Calais issue de l'ancien bassin minier et aujourd'hui tournée vers la logistique, l'e-commerce et le commerce. Au cœur de l'agglomération Hénin-Carvin et de ses zones d'activité, nous nous déplaçons sur site auprès des entreprises de transport, de distribution, de l'artisanat et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Hénin-Beaumont, ville du Pas-de-Calais issue de l'ancien bassin minier et aujourd'hui tournée vers la logistique, l'e-commerce et le commerce. Au cœur de l'agglomération Hénin-Carvin et de ses zones d'activité, nous nous déplaçons sur site auprès des entreprises de transport, de distribution, de l'artisanat et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME d'Hénin-Beaumont, ville du Pas-de-Calais issue de l'ancien bassin minier et aujourd'hui tournée vers la logistique, l'e-commerce et le commerce. Au cœur de l'agglomération Hénin-Carvin et de ses zones d'activité, nous nous déplaçons sur site auprès des entreprises de transport, de distribution, de l'artisanat et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
   seoHook: "logistique & commerce du bassin",
   ecosystemFr:
     "Hénin-Beaumont a réussi la reconversion de son passé minier en s'appuyant sur sa position centrale dans la région Hauts-de-France, au carrefour des grands axes du nord. La ville et l'agglomération Hénin-Carvin accueillent des plateformes logistiques, des acteurs de l'e-commerce, de vastes zones commerciales et un tissu actif d'artisanat et de services. Pour ces TPE et PME, l'IA opérationnelle fiabilise la gestion des commandes, le suivi des flux et la relation client sans surdimensionner des outils ni alourdir des équipes resserrées.",
@@ -53,7 +53,7 @@ export const HENIN_BEAUMONT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Hénin-Beaumont des sites web, boutiques e-commerce, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, catalogue et suivi de commandes enrichis, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville née de la reconversion du bassin minier, désormais tournée vers la logistique, l'e-commerce et le commerce, autour du parc d'activités de la Peupleraie, des plateformes Parcolog et du grand entrepôt national Boulanger, au cœur de l'agglomération Hénin-Carvin et sur l'axe A1 entre Lille et Paris. Nous adressons aussi bien les commerçants et artisans du centre-ville que les opérateurs e-commerce et logistiques implantés près des sorties A1, avec une priorité aux TPE et PME. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE et conformité RGPD et AI Act, code et données à vous, sans verrou. Kick-off en présentiel à Hénin-Beaumont, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Hénin-Beaumont des sites web, boutiques e-commerce, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, catalogue et suivi de commandes enrichis, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville née de la reconversion du bassin minier, désormais tournée vers la logistique, l'e-commerce et le commerce, autour du parc d'activités de la Peupleraie, des plateformes Parcolog et du grand entrepôt national Boulanger, au cœur de l'agglomération Hénin-Carvin et sur l'axe A1 entre Lille et Paris. Nous adressons aussi bien les commerçants et artisans du centre-ville que les opérateurs e-commerce et logistiques implantés près des sorties A1, avec une priorité aux TPE et PME. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE et conformité RGPD et AI Act, code et données à vous, sans verrou. Kick-off en présentiel à Hénin-Beaumont, itérations à distance.",
         whyHere: [
           "Terre de logistique et d'entreposage héritée de l'ex-bassin minier, avec les 77 000 m² d'entrepôts Parcolog occupés par des opérateurs comme Geodis ou Brossette : nous greffons sur vos sites et portails des moteurs de suivi de commandes, des tableaux de bord de flux et des agents de relance, branchés sur vos WMS et logiciels de gestion existants.",
           "Pôle e-commerce et grandes zones commerciales de l'agglomération Hénin-Carvin, où des acteurs comme Orium opèrent la logistique de boutiques en ligne : on construit des e-shops sur mesure (WooCommerce, Shopify, PrestaShop, Magento ou code dédié) avec recherche sémantique de catalogue, recommandations intelligentes et tunnel de commande mobile-first optimisé.",
@@ -110,7 +110,7 @@ export const HENIN_BEAUMONT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs logistiques et e-commerce des Hauts-de-France, à l'image de l'entrepôt national Boulanger : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs logistiques et e-commerce des Hauts-de-France, à l'image de l'entrepôt national Boulanger : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const HENIN_BEAUMONT_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pic de commandes ou de rush logistique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Tout est documenté et transférable à un prestataire des Hauts-de-France ou repris en interne par vos équipes à Hénin-Beaumont.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Hénin-Beaumont des sites web, boutiques e-commerce, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, catalogue et suivi de commandes enrichis, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville née de la reconversion du bassin minier, désormais tournée vers la logistique, l'e-commerce et le commerce, autour du parc d'activités de la Peupleraie, des plateformes Parcolog et du grand entrepôt national Boulanger, au cœur de l'agglomération Hénin-Carvin et sur l'axe A1 entre Lille et Paris. Nous adressons aussi bien les commerçants et artisans du centre-ville que les opérateurs e-commerce et logistiques implantés près des sorties A1, avec une priorité aux TPE et PME. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE et conformité RGPD et AI Act, code et données à vous, sans verrou. Kick-off en présentiel à Hénin-Beaumont, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Hénin-Beaumont des sites web, boutiques e-commerce, applications et plateformes SaaS dopées à l'IA : UX/UI sur mesure et mobile-first, catalogue et suivi de commandes enrichis, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville née de la reconversion du bassin minier, désormais tournée vers la logistique, l'e-commerce et le commerce, autour du parc d'activités de la Peupleraie, des plateformes Parcolog et du grand entrepôt national Boulanger, au cœur de l'agglomération Hénin-Carvin et sur l'axe A1 entre Lille et Paris. Nous adressons aussi bien les commerçants et artisans du centre-ville que les opérateurs e-commerce et logistiques implantés près des sorties A1, avec une priorité aux TPE et PME. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure. Devis à partir de 24-48 h selon la complexité, hébergement UE et conformité RGPD et AI Act, code et données à vous, sans verrou. Kick-off en présentiel à Hénin-Beaumont, itérations à distance.",
         whyHere: [
           "Terre de logistique et d'entreposage héritée de l'ex-bassin minier, avec les 77 000 m² d'entrepôts Parcolog occupés par des opérateurs comme Geodis ou Brossette : nous greffons sur vos sites et portails des moteurs de suivi de commandes, des tableaux de bord de flux et des agents de relance, branchés sur vos WMS et logiciels de gestion existants.",
           "Pôle e-commerce et grandes zones commerciales de l'agglomération Hénin-Carvin, où des acteurs comme Orium opèrent la logistique de boutiques en ligne : on construit des e-shops sur mesure (WooCommerce, Shopify, PrestaShop, Magento ou code dédié) avec recherche sémantique de catalogue, recommandations intelligentes et tunnel de commande mobile-first optimisé.",
@@ -196,7 +196,7 @@ export const HENIN_BEAUMONT_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs logistiques et e-commerce des Hauts-de-France, à l'image de l'entrepôt national Boulanger : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs logistiques et e-commerce des Hauts-de-France, à l'image de l'entrepôt national Boulanger : refonte de plateformes, design system, recherche sémantique à l'échelle, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -229,8 +229,8 @@ export const HENIN_BEAUMONT_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA se déplace-t-il sur site à Hénin-Beaumont ?",
-      a: "Oui. Nos experts IA seniors interviennent directement dans vos locaux à Hénin-Beaumont et dans toute l'agglomération Hénin-Carvin, pour observer vos processus réels avant toute recommandation.",
+      q: "Intervenez-vous à Hénin-Beaumont ?",
+      a: "Oui. Nous intervenons sur place à Hénin-Beaumont, comme partout en France, ou à distance.",
     },
     {
       q: "Une entreprise de logistique ou d'e-commerce peut-elle profiter de l'IA à Hénin-Beaumont ?",
@@ -242,7 +242,7 @@ export const HENIN_BEAUMONT_COPY: VilleCopy = {
     },
     {
       q: "Connaît-on les tarifs avant de s'engager ?",
-      a: "Oui. Axion-IA affiche une grille tarifaire publique et claire. Vous savez exactement ce que coûte un audit ou une intervention à Hénin-Beaumont avant de décider.",
+      a: "Oui. Axion-IA.com affiche une grille tarifaire publique et claire. Vous savez exactement ce que coûte un audit ou une intervention à Hénin-Beaumont avant de décider.",
     },
     {
       q: "Vos solutions respectent-elles le RGPD ?",

@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const LESTREM_COPY: VilleCopy = {
   pitchFr:
-    "Lestrem (62), commune de la Flandre artesienne dans le Pas-de-Calais, reunit environ 5 010 habitants. Situee entre Bethune et Armentieres dans la plaine de la Lys, son economie associe TPE artisanales, PME industrielles (agroalimentaire, chimie), agriculture et commerces. Axion-IA y intervient pour tous types d'activites.",
+    "Lestrem (62), commune de la Flandre artesienne dans le Pas-de-Calais, reunit environ 5 010 habitants. Situee entre Bethune et Armentieres dans la plaine de la Lys, son economie associe TPE artisanales, PME industrielles (agroalimentaire, chimie), agriculture et commerces. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Lestrem (62), commune de la Flandre artesienne dans le Pas-de-Calais, reunit environ 5 010 habitants. Situee entre Bethune et Armentieres dans la plaine de la Lys, son economie associe TPE artisanales, PME industrielles (agroalimentaire, chimie), agriculture et commerces. Axion-IA y intervient pour tous types d'activites.",
+    "Lestrem (62), commune de la Flandre artesienne dans le Pas-de-Calais, reunit environ 5 010 habitants. Situee entre Bethune et Armentieres dans la plaine de la Lys, son economie associe TPE artisanales, PME industrielles (agroalimentaire, chimie), agriculture et commerces. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "agroalimentaire, chimie & agriculture",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Lestrem (62). Nous accompagnons les TPE, PME et ETI de la Flandre artesienne : industriels de l'agroalimentaire et de la chimie, exploitants agricoles, artisans et commercants du bassin de la Lys. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Lestrem (62). Nous accompagnons les TPE, PME et ETI de la Flandre artesienne : industriels de l'agroalimentaire et de la chimie, exploitants agricoles, artisans et commercants du bassin de la Lys. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Lestrem (62). Nous accompagnons les TPE, PME et ETI de la Flandre artesienne : industriels de l'agroalimentaire et de la chimie, exploitants agricoles, artisans et commercants du bassin de la Lys. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Lestrem (62). Nous accompagnons les TPE, PME et ETI de la Flandre artesienne : industriels de l'agroalimentaire et de la chimie, exploitants agricoles, artisans et commercants du bassin de la Lys. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Lestrem est situee dans la plaine de la Lys, entre Bethune (15 km) et Armentieres (20 km). Tissu economique mixte : PME agroalimentaires (Roquette Freres historiquement implantee), chimie fine, TPE artisanat BTP, exploitations agricoles (grandes cultures, betteraves), commerces de bourg et services.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const LESTREM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Lestrem et dans le bassin de la Lys ?",
-      a: "Oui, Axion-IA intervient a Lestrem et dans tout le bassin de la Lys (Bethune, Armentieres, La Bassee, Estaires). Consultants depuis Lille (45 min TER) ou Paris (TGV 1h + 45 min).",
+      q: "Axion-IA.com intervient-il a Lestrem et dans le bassin de la Lys ?",
+      a: "Oui, Axion-IA.com intervient a Lestrem et dans tout le bassin de la Lys (Bethune, Armentieres, La Bassee, Estaires). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA a Lestrem ?",

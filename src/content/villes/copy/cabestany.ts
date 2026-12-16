@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CABESTANY_COPY: VilleCopy = {
   pitchFr:
-    "Cabestany (66), commune résidentielle et commerciale en périphérie est de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones commerciales, commerces, professions libérales. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération perpignanaise.",
+    "Cabestany (66), commune résidentielle et commerciale en périphérie est de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones commerciales, commerces, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglomération perpignanaise.",
   pitchEn:
-    "Cabestany (66), commune résidentielle et commerciale en périphérie est de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones commerciales, commerces, professions libérales. Axion-IA répond aux besoins de toutes les entreprises de l'agglomération perpignanaise.",
+    "Cabestany (66), commune résidentielle et commerciale en périphérie est de Perpignan, fait partie de Perpignan Méditerranée Métropole. Tissu TPE artisans, PME zones commerciales, commerces, professions libérales. Axion-IA.com répond aux besoins de toutes les entreprises de l'agglomération perpignanaise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cabestany (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones commerciales, commerçants, professions libérales, indépendants et services aux entreprises de l'agglo Perpignan est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cabestany (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones commerciales, commerçants, professions libérales, indépendants et services aux entreprises de l'agglo Perpignan est.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cabestany (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones commerciales, commerçants, professions libérales, indépendants et services aux entreprises de l'agglo Perpignan est.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cabestany (66). Nous accompagnons tous types d'activités : TPE artisans, PME zones commerciales, commerçants, professions libérales, indépendants et services aux entreprises de l'agglo Perpignan est.",
   seoHook: "commerce zones & tertiaires périurbaines",
   ecosystemFr:
     "Cabestany est une commune dynamique à l'est de Perpignan, intégrée à Perpignan Méditerranée Métropole. Importantes zones commerciales (Porte d'Espagne), PME tertiaires, TPE artisanat, commerces, professions libérales santé. Proximité directe Perpignan et accès littoral.",
@@ -48,8 +48,8 @@ export const CABESTANY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Cabestany et dans l'agglo Perpignan ?",
-      a: "Oui, Axion-IA intervient à Cabestany et toute Perpignan Méditerranée Métropole (Perpignan à 7 min, Saleilles, Canet-en-Roussillon, Toulouges). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Cabestany et dans l'agglo Perpignan ?",
+      a: "Oui, Axion-IA.com intervient à Cabestany et dans toute Perpignan Méditerranée Métropole (Perpignan, Saleilles, Canet-en-Roussillon, Toulouges). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les commerces des zones commerciales ?",
@@ -65,7 +65,7 @@ export const CABESTANY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Cabestany ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre commerce, bureau ou cabinet. Visio possible. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans votre commerce, bureau ou cabinet. Visio possible. Tarifs transparents.",
     },
   ],
 };

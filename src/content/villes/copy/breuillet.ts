@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BREUILLET_COPY: VilleCopy = {
   pitchFr:
-    "Breuillet (91), commune résidentielle rurale du sud de l'Essonne dans la vallée de la Renarde, accueille un tissu de TPE artisans, commerces de proximité, professions libérales, exploitants agricoles et PME de services. Axion-IA opère sur l'ensemble des activités professionnelles locales du sud-essonnien.",
+    "Breuillet (91), commune résidentielle rurale du sud de l'Essonne dans la vallée de la Renarde, accueille un tissu de TPE artisans, commerces de proximité, professions libérales, exploitants agricoles et PME de services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du sud-essonnien.",
   pitchEn:
-    "Breuillet (91), commune résidentielle rurale du sud de l'Essonne dans la vallée de la Renarde, accueille un tissu de TPE artisans, commerces de proximité, professions libérales, exploitants agricoles et PME de services. Axion-IA opère sur l'ensemble des activités professionnelles locales du sud-essonnien.",
+    "Breuillet (91), commune résidentielle rurale du sud de l'Essonne dans la vallée de la Renarde, accueille un tissu de TPE artisans, commerces de proximité, professions libérales, exploitants agricoles et PME de services. Axion-IA.com opère sur l'ensemble des activités professionnelles locales du sud-essonnien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Breuillet (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales, exploitants agricoles de la vallée de la Renarde, indépendants et PME de services du sud Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Breuillet (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales, exploitants agricoles de la vallée de la Renarde, indépendants et PME de services du sud Essonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Breuillet (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales, exploitants agricoles de la vallée de la Renarde, indépendants et PME de services du sud Essonne. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Breuillet (91). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales, exploitants agricoles de la vallée de la Renarde, indépendants et PME de services du sud Essonne. Audit sur place sur mesure.",
   seoHook: "commerce proximité & professions libérales",
   ecosystemFr:
-    "Breuillet est une commune résidentielle rurale du sud de l'Essonne, dans la vallée de la Renarde (affluent de l'Orge). Tissu économique mixte rural-péri-urbain : TPE artisans BTP, commerces de centre-bourg, professions libérales, exploitants agricoles (grandes cultures, maraîchage), PME tertiaires et services. Proximité de Dourdan et de la gare RER C d'Arpajon.",
+    "Breuillet est une commune résidentielle rurale du sud de l'Essonne, dans la vallée de la Renarde (affluent de l'Orge). Tissu économique mixte rural-péri-urbain : TPE artisans BTP, commerces de centre-bourg, professions libérales, exploitants agricoles (grandes cultures, maraîchage), PME tertiaires et services. Bassin économique de Dourdan et d'Arpajon.",
   ecosystemEn:
-    "Breuillet est une commune résidentielle rurale du sud de l'Essonne, dans la vallée de la Renarde (affluent de l'Orge). Tissu économique mixte rural-péri-urbain : TPE artisans BTP, commerces de centre-bourg, professions libérales, exploitants agricoles (grandes cultures, maraîchage), PME tertiaires et services. Proximité de Dourdan et de la gare RER C d'Arpajon.",
+    "Breuillet est une commune résidentielle rurale du sud de l'Essonne, dans la vallée de la Renarde (affluent de l'Orge). Tissu économique mixte rural-péri-urbain : TPE artisans BTP, commerces de centre-bourg, professions libérales, exploitants agricoles (grandes cultures, maraîchage), PME tertiaires et services. Bassin économique de Dourdan et d'Arpajon.",
   distancesFr:
     "Gare de Breuillet - Bruyères-le-Châtel (RER C) à 5 min. Paris Austerlitz à 50 min RER C. Aéroport Paris-Orly à 30 min voiture. Dourdan à 10 min. Arpajon à 15 min. Axe N20 vers Étampes et Orléans.",
   distancesEn:
@@ -48,8 +48,8 @@ export const BREUILLET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Breuillet et dans le sud de l'Essonne ?",
-      a: "Oui, Axion-IA intervient à Breuillet et tout le sud de l'Essonne (Dourdan, Arpajon, Saint-Chéron, Bruyères-le-Châtel, Ollainville). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Breuillet et dans le sud de l'Essonne ?",
+      a: "Oui, Axion-IA.com intervient à Breuillet et tout le sud de l'Essonne (Dourdan, Arpajon, Saint-Chéron, Bruyères-le-Châtel, Ollainville). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Breuillet ?",
@@ -65,7 +65,7 @@ export const BREUILLET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Breuillet ?",
-      a: "Breuillet est desservie par le RER C (gare de Breuillet - Bruyères-le-Châtel). Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Breuillet, comme partout en France, ou à distance.",
     },
   ],
 };

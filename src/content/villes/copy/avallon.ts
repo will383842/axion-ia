@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AVALLON_COPY: VilleCopy = {
   pitchFr:
-    "Avallon (89), sous-préfecture de l'Yonne et porte nord du parc naturel régional du Morvan, est une cité médiévale animée par le tourisme vert. TPE artisanat et hôtellerie-restauration, commerces de centre-bourg historique, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Avallon (89), sous-préfecture de l'Yonne et porte nord du parc naturel régional du Morvan, est une cité médiévale animée par le tourisme vert. TPE artisanat et hôtellerie-restauration, commerces de centre-bourg historique, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Avallon (89), sous-préfecture de l'Yonne et porte nord du parc naturel régional du Morvan, est une cité médiévale animée par le tourisme vert. TPE artisanat et hôtellerie-restauration, commerces de centre-bourg historique, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Avallon (89), sous-préfecture de l'Yonne et porte nord du parc naturel régional du Morvan, est une cité médiévale animée par le tourisme vert. TPE artisanat et hôtellerie-restauration, commerces de centre-bourg historique, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avallon (89). Nous accompagnons TPE et PME : hôteliers et restaurateurs du Morvan, artisans et commerçants du centre-bourg médiéval, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avallon (89). Nous accompagnons TPE et PME : hôteliers et restaurateurs du Morvan, artisans et commerçants du centre-bourg médiéval, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avallon (89). Nous accompagnons TPE et PME : hôteliers et restaurateurs du Morvan, artisans et commerçants du centre-bourg médiéval, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avallon (89). Nous accompagnons TPE et PME : hôteliers et restaurateurs du Morvan, artisans et commerçants du centre-bourg médiéval, PME agroalimentaires et viticoles, professions libérales, prestataires touristiques. Audit sur place sur mesure.",
   seoHook: "TPE & PME Yonne",
   ecosystemFr:
     "Avallon est sous-préfecture de l'Yonne, cité médiévale perchée sur un éperon rocheux à la porte nord du parc naturel régional du Morvan. Tissu TPE hôtellerie-restauration, artisanat et commerce de centre-bourg, PME agroalimentaires et viticoles (Chablisien tout proche), professions libérales, prestataires tourisme vert.",
@@ -48,8 +48,8 @@ export const AVALLON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Avallon et dans le Morvan ?",
-      a: "Oui, Axion-IA intervient à Avallon et tout le bassin nord-Morvan (Auxerre à 50 min, Dijon à 1h15, Paris-Bercy à 2h en train, A6 sortie 22 à 5 min).",
+      q: "Axion-IA.com intervient-il à Avallon et dans le Morvan ?",
+      a: "Oui. Nous intervenons sur place à Avallon et dans tout le bassin nord-Morvan, comme partout en France, ou à distance.",
     },
     {
       q: "Travaillez-vous avec les hôteliers et restaurateurs du Morvan ?",
@@ -65,7 +65,7 @@ export const AVALLON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Avallon ?",
-      a: "Paris-Bercy à 2h en train (gare Avallon). Dijon à 1h15 par A6. Auxerre à 50 min.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Avallon, comme partout en France, ou à distance.",
     },
   ],
 };

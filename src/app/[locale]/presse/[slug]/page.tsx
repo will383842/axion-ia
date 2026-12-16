@@ -15,10 +15,10 @@
  *   - `generateStaticParams` pour tous les slugs PRESS_RELEASES (3 au 2026-05-18)
  *   - Metadata bilingue FR canonique + EN miroir via routing.pathnames
  *   - JSON-LD `NewsArticle` (headline, datePublished, articleBody, author,
- *     publisher Axion-IA, image OG dynamique, mainEntityOfPage)
+ *     publisher Axion-IA.com, image OG dynamique, mainEntityOfPage)
  *   - JSON-LD `BreadcrumbList` via `<Breadcrumbs>` (Home → Espace presse → Titre)
  *   - JSON-LD `WebPage` + `Speakable` cssSelector `[data-aeo="press-release-tldr"]`
- *   - Anti-doorway HCU 2024 : `robots: noindex` si body < 250 mots
+ *   - Anti-doorway HCU 2024 : `robots: noindex` si body < 60 mots et pas de PDF
  *   - Réutilisation `<Container>`, `<Breadcrumbs>`, `<JsonLd>`, `<AnswerCard>`,
  *     `<PressImageBank>`
  *   - Pas d'AiContentDisclaimer (les communiqués sont éditoriaux humains, pas IA)
@@ -49,6 +49,7 @@ import {
   getPublishedPressReleases,
 } from "@/server/press/queries";
 import { formatPressReleaseBody } from "@/server/press/format-body";
+import { communiqueIndexable, countWords, MIN_BODY_WORDS } from "@/server/press/indexabilite";
 import { fmtDate } from "@/lib/intl";
 
 interface Props {
@@ -70,22 +71,6 @@ export const revalidate = 3600;
  * `getPressReleaseBySlug() === null` → `notFound()` (vrai 404).
  */
 export const dynamicParams = true;
-
-/**
- * Seuil HCU 2024 anti-doorway : un communiqué de presse digne d'indexation
- * Google News + AI Overviews fait ≥ 60 mots cumulés (body). En dessous, on
- * noindex pour ne pas être pénalisé "thin content".
- *
- * 60 mots = baseline V1 calibrée sur les fixtures `press.ts` (les communiqués
- * Axion-IA V1 font 77-200 mots — minimum éditorial cohérent avec dek = 25-40
- * mots + body ≥ 60 mots). Les communiqués Phase 2+ visent 150-300 mots pour
- * profiter pleinement de Google Discover / Top Stories (signal Authority).
- */
-const MIN_BODY_WORDS = 60;
-
-function countWords(text: string): number {
-  return text.trim().split(/\s+/).filter(Boolean).length;
-}
 
 const TAG_LABEL_FR: Record<PressReleaseTag, string> = {
   launch: "Lancement",
@@ -121,22 +106,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Communiqué déjà résolu dans la locale (plat) — plus de release.fr/.en.
   const copy = release;
 
-  // Description ≤ 160 chars (cap SERP Google).
-  const desc = copy.dek.length > 160 ? `${copy.dek.slice(0, 157).trim()}…` : copy.dek;
+  // Description ≤ 155 caractères : au-delà, coupée à la dernière fin de phrase ≤ 155, sinon au
+  // dernier mot entier, sans « … » (règle V5b/V6a).
+  const desc = (() => {
+    const dek = copy.dek;
+    if (dek.length <= 155) return dek;
+    const fenetre = dek.slice(0, 155);
+    const finPhrase = Math.max(
+      fenetre.lastIndexOf(". "),
+      fenetre.lastIndexOf("! "),
+      fenetre.lastIndexOf("? "),
+      fenetre.endsWith(".") ? fenetre.length - 1 : -1,
+    );
+    if (finPhrase > 0) return fenetre.slice(0, finPhrase + 1).trim();
+    const dernierEspace = fenetre.lastIndexOf(" ");
+    return fenetre.slice(0, dernierEspace > 0 ? dernierEspace : 155).trim();
+  })();
 
   const meta = await buildProductMetadata({
     locale: loc,
     path: `/presse/${slug}`,
     title: isFr
-      ? `${copy.title} · Communiqué · Axion-IA`
-      : `${copy.title} · Press release · Axion-IA`,
+      ? `${copy.title} · Communiqué · Axion-IA.com`
+      : `${copy.title} · Press release · Axion-IA.com`,
     description: desc,
     alternates: { fr: `/presse/${slug}`, en: `/press/${slug}` },
   });
 
   // Anti-doorway HCU 2024 : noindex si body < seuil. Les communiqués PDF (body
   // vide, contenu = le PDF embarqué) sont indexables → on saute le check.
-  if (!release.pdfUrl && countWords(copy.body) < MIN_BODY_WORDS) {
+  if (!communiqueIndexable(release)) {
     return {
       ...meta,
       robots: {
@@ -184,7 +183,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
   const isThin = !release.pdfUrl && wordCount < MIN_BODY_WORDS;
 
   // NewsArticle JSON-LD — signal Google News + Top Stories + AI Overviews
-  // citation. Publisher = Axion-IA (cohérence avec /presse/page.tsx +
+  // citation. Publisher = Axion-IA.com (cohérence avec /presse/page.tsx +
   // buildOrganizationJsonLd layout). Pas de `author Person` car les
   // communiqués sont émis par l'organisation, pas un journaliste individuel
   // (doctrine PR : `author = publisher` quand la corp parle d'elle-même).
@@ -199,7 +198,7 @@ export default async function PressReleaseDetailPage({ params }: Props) {
     dateModified: release.publishedAt,
     inLanguage: loc,
     wordCount,
-    keywords: [tagLabel, isFr ? "Communiqué de presse" : "Press release", "Axion-IA"],
+    keywords: [tagLabel, isFr ? "Communiqué de presse" : "Press release", "Axion-IA.com"],
     author: {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
@@ -358,16 +357,16 @@ export default async function PressReleaseDetailPage({ params }: Props) {
         titleTail="."
         description={
           isFr
-            ? "Visuels libres de droits pour illustrer cet article (attribution Axion-IA appréciée)."
-            : "Royalty-free visuals to illustrate this article (Axion-IA attribution appreciated)."
+            ? "Visuels libres de droits pour illustrer cet article (attribution Axion-IA.com appréciée)."
+            : "Royalty-free visuals to illustrate this article (Axion-IA.com attribution appreciated)."
         }
       >
         <PressImageBank
           labels={{
             primaryCta: isFr ? "Voir la banque d'images" : "View the image bank",
             licenseNote: isFr
-              ? "Licence CC BY 4.0 — usage libre avec attribution. Mention recommandée : « © Axion-IA — axion-ia.com »."
-              : "CC BY 4.0 licence — free use with attribution. Recommended credit: « © Axion-IA — axion-ia.com ».",
+              ? "Licence CC BY 4.0 — usage libre avec attribution. Mention recommandée : « © Axion-IA.com — axion-ia.com »."
+              : "CC BY 4.0 licence — free use with attribution. Recommended credit: « © Axion-IA.com — axion-ia.com ».",
             categories: [
               {
                 id: "ia-operationnelle",

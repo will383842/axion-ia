@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PEYROLLES_EN_PROVENCE_COPY: VilleCopy = {
   pitchFr:
-    "Peyrolles-en-Provence (13), commune de la vallée de la Durance au nord-est d'Aix-en-Provence, conjugue cadre historique (château Renaissance, vieux village) et tissu de TPE artisans, PME services, agriculture provençale et commerces de proximité. Bassin d'emploi tourné vers Aix, Manosque et Pertuis. Axion-IA y travaille avec les organisations du territoire.",
+    "Peyrolles-en-Provence (13), commune de la vallée de la Durance au nord-est d'Aix-en-Provence, conjugue cadre historique (château Renaissance, vieux village) et tissu de TPE artisans, PME services, agriculture provençale et commerces de proximité. Bassin d'emploi tourné vers Aix, Manosque et Pertuis. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Peyrolles-en-Provence (13), commune de la vallée de la Durance au nord-est d'Aix-en-Provence, conjugue cadre historique (château Renaissance, vieux village) et tissu de TPE artisans, PME services, agriculture provençale et commerces de proximité. Bassin d'emploi tourné vers Aix, Manosque et Pertuis. Axion-IA y travaille avec les organisations du territoire.",
+    "Peyrolles-en-Provence (13), commune de la vallée de la Durance au nord-est d'Aix-en-Provence, conjugue cadre historique (château Renaissance, vieux village) et tissu de TPE artisans, PME services, agriculture provençale et commerces de proximité. Bassin d'emploi tourné vers Aix, Manosque et Pertuis. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Peyrolles-en-Provence (13). Nous accompagnons TPE artisans, PME services, agriculteurs, professions libérales et commerces de proximité de la vallée de la Durance. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Peyrolles-en-Provence (13). Nous accompagnons TPE artisans, PME services, agriculteurs, professions libérales et commerces de proximité de la vallée de la Durance. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Peyrolles-en-Provence (13). Nous accompagnons TPE artisans, PME services, agriculteurs, professions libérales et commerces de proximité de la vallée de la Durance. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Peyrolles-en-Provence (13). Nous accompagnons TPE artisans, PME services, agriculteurs, professions libérales et commerces de proximité de la vallée de la Durance. Audit sur place sur mesure.",
   seoHook: "artisanat & agriculture provençale",
   ecosystemFr:
     "Peyrolles-en-Provence est positionnée dans la vallée de la Durance, au nord-est d'Aix-en-Provence, dotée d'un château Renaissance et d'un vieux village provençal. Tissu économique de TPE artisans (BTP, services à la personne, paysagistes), PME tertiaires, agriculture provençale (viticulture, oléiculture, maraîchage), commerces de proximité, professions libérales et tourisme patrimonial. Bassin d'emploi rattaché à Aix-en-Provence, Pertuis et Manosque.",
@@ -48,8 +48,8 @@ export const PEYROLLES_EN_PROVENCE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Peyrolles-en-Provence et dans la vallée de la Durance ?",
-      a: "Oui, Axion-IA intervient à Peyrolles-en-Provence et dans toute la vallée de la Durance (Pertuis, Meyrargues, Jouques, Saint-Paul-lès-Durance, Le Puy-Sainte-Réparade). Accès A51 vers Aix et Manosque.",
+      q: "Axion-IA.com intervient-il à Peyrolles-en-Provence et dans la vallée de la Durance ?",
+      a: "Oui, Axion-IA.com intervient à Peyrolles-en-Provence et dans toute la vallée de la Durance (Pertuis, Meyrargues, Jouques, Saint-Paul-lès-Durance, Le Puy-Sainte-Réparade).",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Peyrolles-en-Provence  ?",
@@ -65,7 +65,7 @@ export const PEYROLLES_EN_PROVENCE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une intervention à Peyrolles-en-Provence ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Peyrolles-en-Provence est à 25 min d'Aix-en-Provence et 50 min de Marseille via A51.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

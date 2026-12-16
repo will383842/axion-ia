@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FAREBERSVILLER_COPY: VilleCopy = {
   pitchFr:
-    "Farébersviller (57), commune mosellane du Bassin houiller lorrain, à proximité de Freyming-Merlebach et Saint-Avold, dans un tissu économique de reconversion post-minière. TPE/PME commerce, services, BTP, artisanat et logistique. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Farébersviller (57), commune mosellane du Bassin houiller lorrain, à proximité de Freyming-Merlebach et Saint-Avold, dans un tissu économique de reconversion post-minière. TPE/PME commerce, services, BTP, artisanat et logistique. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Farébersviller (57), commune mosellane du Bassin houiller lorrain, à proximité de Freyming-Merlebach et Saint-Avold, dans un tissu économique de reconversion post-minière. TPE/PME commerce, services, BTP, artisanat et logistique. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Farébersviller (57), commune mosellane du Bassin houiller lorrain, à proximité de Freyming-Merlebach et Saint-Avold, dans un tissu économique de reconversion post-minière. TPE/PME commerce, services, BTP, artisanat et logistique. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Farébersviller (57). Nous accompagnons tous types d'activités : TPE/PME commerce et services, artisans BTP, professions libérales et entrepreneurs du Bassin houiller mosellan en reconversion.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Farébersviller (57). Nous accompagnons tous types d'activités : TPE/PME commerce et services, artisans BTP, professions libérales et entrepreneurs du Bassin houiller mosellan en reconversion.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Farébersviller (57). Nous accompagnons tous types d'activités : TPE/PME commerce et services, artisans BTP, professions libérales et entrepreneurs du Bassin houiller mosellan en reconversion.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Farébersviller (57). Nous accompagnons tous types d'activités : TPE/PME commerce et services, artisans BTP, professions libérales et entrepreneurs du Bassin houiller mosellan en reconversion.",
   ecosystemFr:
     "Farébersviller est une commune mosellane du Bassin houiller, en reconversion post-minière active. Tissu TPE/PME commerce, services, BTP, artisanat, logistique. Proximité de Freyming-Merlebach, Saint-Avold et de la zone commerciale régionale.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FAREBERSVILLER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Farébersviller ?",
-      a: "Oui, Axion-IA intervient à Farébersviller et dans tout le Bassin houiller mosellan (Freyming-Merlebach, Hombourg-Haut, Saint-Avold, Forbach). Consultants via autoroute A4 ou gare SNCF Freyming-Merlebach.",
+      q: "Axion-IA.com intervient-il à Farébersviller ?",
+      a: "Oui, Axion-IA.com intervient à Farébersviller et dans tout le Bassin houiller mosellan (Freyming-Merlebach, Hombourg-Haut, Saint-Avold, Forbach).",
     },
     {
       q: "Accompagnez-vous les commerces et la grande distribution ?",
@@ -65,7 +65,7 @@ export const FAREBERSVILLER_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Farébersviller ?",
-      a: "Nos consultants se déplacent via autoroute A4 ou gare SNCF Freyming-Merlebach (à 5 min). Saint-Avold à 10 min, Metz à 50 min.",
+      a: "Axion IA intervient partout en France, sur site ou à distance, y compris à Farébersviller et dans tout le secteur de Saint-Avold.",
     },
   ],
 };

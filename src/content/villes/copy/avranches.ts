@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AVRANCHES_COPY: VilleCopy = {
   pitchFr:
-    "Avranches (50), sous-préfecture de la Manche en Normandie, offre une vue emblématique sur le Mont-Saint-Michel depuis son jardin des plantes. Tissu TPE commerces et artisanat, PME agroalimentaires du bocage, tourisme lié au Mont-Saint-Michel, services publics de sous-préfecture. Axion-IA couvre les activités professionnelles du bassin.",
+    "Avranches (50), sous-préfecture de la Manche en Normandie, offre une vue emblématique sur le Mont-Saint-Michel depuis son jardin des plantes. Tissu TPE commerces et artisanat, PME agroalimentaires du bocage, tourisme lié au Mont-Saint-Michel, services publics de sous-préfecture. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Avranches (50), sous-préfecture de la Manche en Normandie, offre une vue emblématique sur le Mont-Saint-Michel depuis son jardin des plantes. Tissu TPE commerces et artisanat, PME agroalimentaires du bocage, tourisme lié au Mont-Saint-Michel, services publics de sous-préfecture. Axion-IA couvre les activités professionnelles du bassin.",
+    "Avranches (50), sous-préfecture de la Manche en Normandie, offre une vue emblématique sur le Mont-Saint-Michel depuis son jardin des plantes. Tissu TPE commerces et artisanat, PME agroalimentaires du bocage, tourisme lié au Mont-Saint-Michel, services publics de sous-préfecture. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avranches (50). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre-ville, PME agroalimentaires du bocage avranchin, prestataires tourisme Mont-Saint-Michel, professions libérales, services publics et associations.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avranches (50). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre-ville, PME agroalimentaires du bocage avranchin, prestataires tourisme Mont-Saint-Michel, professions libérales, services publics et associations.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avranches (50). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre-ville, PME agroalimentaires du bocage avranchin, prestataires tourisme Mont-Saint-Michel, professions libérales, services publics et associations.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avranches (50). Nous accompagnons tous types d'activités : TPE commerçants et artisans du centre-ville, PME agroalimentaires du bocage avranchin, prestataires tourisme Mont-Saint-Michel, professions libérales, services publics et associations.",
   seoHook: "TPE & PME Manche",
   ecosystemFr:
     "Avranches est la sous-préfecture sud de la Manche, porte d'entrée du Mont-Saint-Michel et centre du bocage avranchin. L'économie repose sur les services publics (sous-préfecture, hôpital, tribunal), l'agroalimentaire (élevage bovin, cidre, produits laitiers), le tourisme (flux Mont-Saint-Michel, manuscrits médiévaux Scriptorial), le commerce de centre-ville et l'artisanat. Accès A84 vers Rennes (55 min) et Caen (1 h 20).",
@@ -48,8 +48,8 @@ export const AVRANCHES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Avranches et autour du Mont-Saint-Michel ?",
-      a: "Oui, Axion-IA intervient à Avranches et dans tout le bocage avranchin (Granville, Villedieu-les-Poêles, Pontorson, Mont-Saint-Michel). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Avranches et autour du Mont-Saint-Michel ?",
+      a: "Oui, Axion-IA.com intervient à Avranches et dans tout le bocage avranchin (Granville, Villedieu-les-Poêles, Pontorson, Mont-Saint-Michel). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et PME agroalimentaires du bocage ?",
@@ -65,7 +65,7 @@ export const AVRANCHES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Avranches ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare d'Avranches (TER Caen-Granville). Multi-jours : hébergement local. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
     },
   ],
 };

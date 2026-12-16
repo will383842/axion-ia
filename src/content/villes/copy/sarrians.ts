@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SARRIANS_COPY: VilleCopy = {
   pitchFr:
-    "Sarrians (84), commune de la plaine du Comtat Venaissin proche de Beaumes-de-Venise, compte près de 5 792 habitants. Vignoble AOC Beaumes-de-Venise et Ventoux, agriculture, maraîchage, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires et commerces de proximité. Axion-IA accompagne entreprises et indépendants.",
+    "Sarrians (84), commune de la plaine du Comtat Venaissin proche de Beaumes-de-Venise, compte près de 5 792 habitants. Vignoble AOC Beaumes-de-Venise et Ventoux, agriculture, maraîchage, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires et commerces de proximité. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Sarrians (84), commune de la plaine du Comtat Venaissin proche de Beaumes-de-Venise, compte près de 5 792 habitants. Vignoble AOC Beaumes-de-Venise et Ventoux, agriculture, maraîchage, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires et commerces de proximité. Axion-IA accompagne entreprises et indépendants.",
+    "Sarrians (84), commune de la plaine du Comtat Venaissin proche de Beaumes-de-Venise, compte près de 5 792 habitants. Vignoble AOC Beaumes-de-Venise et Ventoux, agriculture, maraîchage, tissu de TPE artisanales, domaines viticoles, PME agroalimentaires et commerces de proximité. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarrians (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Beaumes-de-Venise et Ventoux, PME agroalimentaires, commerces et services du Comtat. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarrians (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Beaumes-de-Venise et Ventoux, PME agroalimentaires, commerces et services du Comtat. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarrians (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Beaumes-de-Venise et Ventoux, PME agroalimentaires, commerces et services du Comtat. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sarrians (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Beaumes-de-Venise et Ventoux, PME agroalimentaires, commerces et services du Comtat. Audit sur place sur mesure.",
   seoHook: "aoc beaumes-de-",
   ecosystemFr:
     "Sarrians est un pôle agricole et viticole de la plaine du Comtat Venaissin, à proximité immédiate de Beaumes-de-Venise. Vignoble AOC Beaumes-de-Venise (muscat) et Ventoux, vergers, maraîchage. Tissu de TPE artisans, domaines viticoles, PME agroalimentaires et commerces. Carpentras à 10 min, Orange à 20 min, Avignon à 30 min.",
@@ -48,8 +48,8 @@ export const SARRIANS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sarrians et dans le Comtat Venaissin ?",
-      a: "Oui, Axion-IA intervient à Sarrians et dans tout le Comtat Venaissin (Beaumes-de-Venise, Carpentras, Aubignan, Vacqueyras, Gigondas). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sarrians et dans le Comtat Venaissin ?",
+      a: "Oui, Axion-IA.com intervient à Sarrians et dans tout le Comtat Venaissin (Beaumes-de-Venise, Carpentras, Aubignan, Vacqueyras, Gigondas). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les domaines viticoles AOC Beaumes-de-Venise ?",
@@ -65,7 +65,7 @@ export const SARRIANS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sarrians ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation ou commerce. Comtat Venaissin bien desservi via A7 et D950.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation ou commerce.",
     },
   ],
 };

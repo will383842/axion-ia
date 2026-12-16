@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COMMENTRY_COPY: VilleCopy = {
   pitchFr:
-    "Commentry (03), commune du bassin de Montluçon dans l'Allier, porte un fort héritage minier et industriel (ancien bassin houiller, chimie et métallurgie historiques). Son tissu mêle PME industrielles diversifiées, TPE artisans du BTP, commerces et services aux entreprises du Bourbonnais. Axion-IA accompagne en priorité les TPE puis les PME commentryennes.",
+    "Commentry (03), commune du bassin de Montluçon dans l'Allier, porte un fort héritage minier et industriel (ancien bassin houiller, chimie et métallurgie historiques). Son tissu mêle PME industrielles diversifiées, TPE artisans du BTP, commerces et services aux entreprises du Bourbonnais. Axion-IA.com accompagne en priorité les TPE puis les PME commentryennes.",
   pitchEn:
-    "Commentry (03), commune du bassin de Montluçon dans l'Allier, porte un fort héritage minier et industriel (ancien bassin houiller, chimie et métallurgie historiques). Son tissu mêle PME industrielles diversifiées, TPE artisans du BTP, commerces et services aux entreprises du Bourbonnais. Axion-IA accompagne en priorité les TPE puis les PME commentryennes.",
+    "Commentry (03), commune du bassin de Montluçon dans l'Allier, porte un fort héritage minier et industriel (ancien bassin houiller, chimie et métallurgie historiques). Son tissu mêle PME industrielles diversifiées, TPE artisans du BTP, commerces et services aux entreprises du Bourbonnais. Axion-IA.com accompagne en priorité les TPE puis les PME commentryennes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Commentry (03) auprès des TPE en priorité, puis des PME : industries diversifiées issues de l'héritage chimie-métallurgie, artisans du BTP, commerces de proximité et services aux entreprises du bassin de Montluçon. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Commentry (03) auprès des TPE en priorité, puis des PME : industries diversifiées issues de l'héritage chimie-métallurgie, artisans du BTP, commerces de proximité et services aux entreprises du bassin de Montluçon. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Commentry (03) auprès des TPE en priorité, puis des PME : industries diversifiées issues de l'héritage chimie-métallurgie, artisans du BTP, commerces de proximité et services aux entreprises du bassin de Montluçon. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Commentry (03) auprès des TPE en priorité, puis des PME : industries diversifiées issues de l'héritage chimie-métallurgie, artisans du BTP, commerces de proximité et services aux entreprises du bassin de Montluçon. Nous diagnostiquons les tâches automatisables, déployons des solutions concrètes sur site et transférons les compétences, avec un ROI mesurable et un respect strict du RGPD. Les ETI restent un cas marginal de notre activité.",
   seoHook: "industrie & artisanat bourbonnais",
   ecosystemFr:
     "Commentry s'inscrit dans le bassin industriel de Montluçon, marqué par un héritage minier houiller et une tradition de chimie et de métallurgie. Le tissu local mêle PME industrielles diversifiées, sous-traitance mécanique, TPE artisanales du bâtiment, commerces de centre-bourg et services aux entreprises. Bassin du Bourbonnais à forte culture industrielle et savoir-faire technique.",
@@ -52,8 +52,8 @@ export const COMMENTRY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Commentry et dans le bassin de Montluçon ?",
-      a: "Oui, Axion-IA intervient à Commentry et tout le bassin montluçonnais (Montluçon à 15 min, Domérat, Désertines, Néris-les-Bains). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Commentry et dans le bassin de Montluçon ?",
+      a: "Oui. Nous intervenons à Commentry et dans tout le bassin montluçonnais (Montluçon, Domérat, Désertines, Néris-les-Bains), sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles ?",
@@ -69,7 +69,7 @@ export const COMMENTRY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Commentry ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Commentry, comme partout en France, ou à distance.",
     },
     {
       q: "Vos interventions sont-elles conformes au RGPD ?",

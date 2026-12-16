@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const WERVICQ_SUD_COPY: VilleCopy = {
   pitchFr:
-    "Wervicq-Sud (59), commune frontalière de la Belgique dans le Nord, est située sur les bords de la Lys face à Wervik (Belgique). Héritage textile reconverti, tissu TPE artisans, PME services et logistique transfrontalière, commerces, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Wervicq-Sud (59), commune frontalière de la Belgique dans le Nord, est située sur les bords de la Lys face à Wervik (Belgique). Héritage textile reconverti, tissu TPE artisans, PME services et logistique transfrontalière, commerces, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Wervicq-Sud (59), commune frontalière de la Belgique dans le Nord, est située sur les bords de la Lys face à Wervik (Belgique). Héritage textile reconverti, tissu TPE artisans, PME services et logistique transfrontalière, commerces, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Wervicq-Sud (59), commune frontalière de la Belgique dans le Nord, est située sur les bords de la Lys face à Wervik (Belgique). Héritage textile reconverti, tissu TPE artisans, PME services et logistique transfrontalière, commerces, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wervicq-Sud (59). Nous accompagnons TPE artisans, PME services et logistique transfrontalière, commerçants, indépendants et professions libérales de cette commune frontalière belge des bords de la Lys. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wervicq-Sud (59). Nous accompagnons TPE artisans, PME services et logistique transfrontalière, commerçants, indépendants et professions libérales de cette commune frontalière belge des bords de la Lys. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wervicq-Sud (59). Nous accompagnons TPE artisans, PME services et logistique transfrontalière, commerçants, indépendants et professions libérales de cette commune frontalière belge des bords de la Lys. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Wervicq-Sud (59). Nous accompagnons TPE artisans, PME services et logistique transfrontalière, commerçants, indépendants et professions libérales de cette commune frontalière belge des bords de la Lys. Audit sur place sur mesure.",
   ecosystemFr:
     "Wervicq-Sud est une commune frontalière des bords de la Lys, face à Wervik en Belgique (Flandre occidentale). Héritage textile (industrie du lin et du tabac) reconverti vers les services, la logistique transfrontalière et l'artisanat. Position stratégique sur l'axe Lille-Comines-Ypres. Tissu TPE artisans, PME services, commerces et professions libérales.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const WERVICQ_SUD_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Wervicq-Sud et dans la vallée de la Lys ?",
-      a: "Oui, Axion-IA intervient à Wervicq-Sud et dans toute la vallée de la Lys (Comines, Halluin, Bousbecque, Linselles). Couverture transfrontalière Wervik/Ypres/Courtrai incluse.",
+      q: "Axion-IA.com intervient-il à Wervicq-Sud et dans la vallée de la Lys ?",
+      a: "Oui, Axion-IA.com intervient à Wervicq-Sud et dans toute la vallée de la Lys (Comines, Halluin, Bousbecque, Linselles). Couverture transfrontalière Wervik/Ypres/Courtrai incluse.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Wervicq-Sud  ?",
@@ -61,7 +61,7 @@ export const WERVICQ_SUD_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Wervicq-Sud ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Aéroport Lille-Lesquin à 35 min. Pour les missions multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Wervicq-Sud, comme partout en France, ou à distance.",
     },
     {
       q: "Quels secteurs accompagnez-vous à Wervicq-Sud ?",

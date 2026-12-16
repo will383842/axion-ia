@@ -197,12 +197,3 @@ export async function triggerManualVerification(): Promise<{ jobId: string } | {
   );
   return { jobId: job.id ?? "unknown" };
 }
-
-/**
- * Reset usage stats (admin only). Utile pour repartir de zéro après campagne test.
- */
-export async function resetUsageStats(): Promise<{ deletedCount: number }> {
-  await requireAdmin();
-  const result = await prisma.externalLinkUsage.deleteMany({});
-  return { deletedCount: result.count };
-}

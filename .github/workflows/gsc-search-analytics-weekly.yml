@@ -27,7 +27,12 @@ name: GSC Search Analytics weekly export
 #
 # Si secrets absents → script fail-soft → workflow vert avec warning visible.
 #
-# Output : ARTEFACT de run (90 jours) + résumé lisible dans l'onglet Actions.
+# Output : ARTEFACT CHIFFRÉ (1 jour) + résumé sans aucune ligne du CSV.
+# 🔐 Dépôt PUBLIC : artefacts, résumés et journaux sont lisibles par tous. Le CSV
+# ne sort que chiffré (même clé que `gsc-export-requetes.yml`). Déchiffrer :
+#   openssl pkeyutl -decrypt -inkey <clé privée> -pkeyopt rsa_padding_mode:oaep \
+#     -pkeyopt rsa_oaep_md:sha256 -in k.bin.enc -out k.txt
+#   openssl enc -d -aes-256-cbc -pbkdf2 -in search-analytics.csv.gz.enc -pass file:k.txt | gunzip
 #
 # 🔴 CE WORKFLOW A ÉCHOUÉ EN SILENCE PENDANT TROIS SEMAINES (2026-08-27).
 # Il commitait le CSV puis faisait `git push` sur `main`. Or `main` est en
@@ -73,8 +78,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          persist-credentials: true
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -89,6 +93,8 @@ jobs:
           GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
         run: |
           set -euo pipefail
+          # Les anciens CSV versionnés ne doivent pas être pris pour celui du jour.
+          rm -f _AUDIT/search-analytics-*.csv
           if [ -z "${GSC_OAUTH_REFRESH_TOKEN:-}" ]; then
             echo "::warning::GSC_OAUTH_* secrets absent — skipping export"
             exit 0
@@ -98,40 +104,81 @@ jobs:
           fi
           node scripts/perf/export-gsc-search-analytics.mjs
 
-      # Le CSV part en ARTEFACT, pas dans le dépôt. Il reste téléchargeable
-      # 90 jours depuis l'onglet Actions, sans toucher à `main` ni encombrer la
-      # file de fusion.
-      - name: Publier le CSV en artefact
+      # Suivi galerie (G6) : totaux seulement (le depot est public, les journaux
+      # aussi) — ni requete de recherche ni URL. Lecture seule, fail-soft.
+      - name: Suivi galerie (totaux)
+        env:
+          GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+          GSC_PROPERTY_URL: ${{ vars.GSC_PROPERTY_URL }}
+        run: |
+          set -uo pipefail
+          node scripts/perf/suivi-gsc-galerie.mjs | tee galerie-gsc-resume.md
+          if [ "${{ inputs.dry_run }}" != "true" ]; then
+            cat galerie-gsc-resume.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Aucun artefact pour le suivi galerie : ses totaux sont déjà dans le résumé.
+
+      - name: Chiffrer (dépôt public, rien ne sort en clair)
+        if: ${{ inputs.dry_run != 'true' }}
+        run: |
+          set -euo pipefail
+          # Jamais de `set -x` : il afficherait des chemins et des données.
+          test -s scripts/perf/gsc-export-public-key.pem
+          fichier=$(ls -1 _AUDIT/search-analytics-*.csv 2>/dev/null | tail -1 || true)
+          if [ -z "$fichier" ]; then
+            echo "Aucun export à chiffrer."
+            exit 0
+          fi
+          mkdir -p work upload
+          # Clé hexadécimale : `-pass file:` coupe au premier octet 0x00 ou 0x0A.
+          openssl rand -hex 32 > work/k.txt
+          gzip -c "$fichier" > work/search-analytics.csv.gz
+          openssl enc -aes-256-cbc -pbkdf2 -salt \
+            -in work/search-analytics.csv.gz -out upload/search-analytics.csv.gz.enc \
+            -pass file:work/k.txt
+          shred -u work/search-analytics.csv.gz
+          openssl pkeyutl -encrypt -pubin -inkey scripts/perf/gsc-export-public-key.pem \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+            -in work/k.txt -out upload/k.bin.enc
+          shred -u work/k.txt
+
+      - name: Garde — rien de non chiffré dans le dossier d'upload
+        if: ${{ inputs.dry_run != 'true' }}
+        run: |
+          set -euo pipefail
+          [ -d upload ] || exit 0
+          # Tout ce qui n'est pas un fichier ordinaire .enc (dont lien symbolique, sous-dossier) fait échouer.
+          intrus=$(find upload -mindepth 1 \( ! -type f -o ! -name '*.enc' \) | wc -l)
+          if [ "$intrus" -ne 0 ]; then
+            echo "::error::$intrus fichier(s) non chiffré(s) dans upload/ — publication refusée"
+            exit 1
+          fi
+
+      - name: Publier l'artefact chiffré
         if: ${{ inputs.dry_run != 'true' }}
         uses: actions/upload-artifact@v7
         with:
-          name: gsc-search-analytics
-          path: _AUDIT/search-analytics-*.csv
-          retention-days: 90
+          name: gsc-search-analytics-chiffre
+          path: upload/
+          retention-days: 1
           if-no-files-found: warn
 
-      # 🔑 ET SURTOUT : les chiffres s'affichent DIRECTEMENT dans le résumé du
-      # run. Un artefact qu'il faut télécharger pour lire n'est pas un rapport,
-      # c'est une archive — et personne n'ouvre une archive chaque lundi. Le
-      # résumé, lui, se lit d'un coup d'œil depuis la notification.
+      # Le résumé dit seulement si l'export a réussi et combien de lignes : jamais
+      # une ligne du CSV (dépôt public).
       - name: Résumé lisible
         if: ${{ always() && inputs.dry_run != 'true' }}
         run: |
           set -uo pipefail
           fichier=$(ls -1 _AUDIT/search-analytics-*.csv 2>/dev/null | tail -1 || true)
-          if [ -z "$fichier" ]; then
+          # Sans fichier chiffré (étape en échec), ne jamais annoncer un succès.
+          if [ -z "$fichier" ] || [ ! -s upload/search-analytics.csv.gz.enc ]; then
             echo "### GSC — aucun export produit cette semaine" >> "$GITHUB_STEP_SUMMARY"
             echo "" >> "$GITHUB_STEP_SUMMARY"
             echo "Les secrets \`GSC_OAUTH_*\` sont-ils toujours posés ?" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           lignes=$(( $(wc -l < "$fichier") - 1 ))
-          echo "### GSC — performances de recherche" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Fichier \`$(basename "$fichier")\` — $lignes lignes." >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Vingt premières lignes :" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo '```csv' >> "$GITHUB_STEP_SUMMARY"
-          head -21 "$fichier" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "### GSC — export OK, $lignes lignes (artefact chiffré, 1 jour)" >> "$GITHUB_STEP_SUMMARY"

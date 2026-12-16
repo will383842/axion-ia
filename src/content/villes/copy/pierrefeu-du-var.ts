@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const PIERREFEU_DU_VAR_COPY: VilleCopy = {
   pitchFr:
-    "Pierrefeu-du-Var (83), commune du centre-Var au cœur du vignoble Côtes-de-Provence, est reconnue pour ses domaines viticoles et son patrimoine rural provençal. Tissu de TPE viticulteurs, oléiculteurs, artisans, commerçants et PME services et BTP du bassin hyérois. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Pierrefeu-du-Var (83), commune du centre-Var au cœur du vignoble Côtes-de-Provence, est reconnue pour ses domaines viticoles et son patrimoine rural provençal. Tissu de TPE viticulteurs, oléiculteurs, artisans, commerçants et PME services et BTP du bassin hyérois. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Pierrefeu-du-Var (83), commune du centre-Var au cœur du vignoble Côtes-de-Provence, est reconnue pour ses domaines viticoles et son patrimoine rural provençal. Tissu de TPE viticulteurs, oléiculteurs, artisans, commerçants et PME services et BTP du bassin hyérois. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Pierrefeu-du-Var (83), commune du centre-Var au cœur du vignoble Côtes-de-Provence, est reconnue pour ses domaines viticoles et son patrimoine rural provençal. Tissu de TPE viticulteurs, oléiculteurs, artisans, commerçants et PME services et BTP du bassin hyérois. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pierrefeu-du-Var (83). Nous accompagnons TPE viticulteurs Côtes-de-Provence, oléiculteurs, artisans et PME des services, du commerce et du BTP du centre-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pierrefeu-du-Var (83). Nous accompagnons TPE viticulteurs Côtes-de-Provence, oléiculteurs, artisans et PME des services, du commerce et du BTP du centre-Var. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pierrefeu-du-Var (83). Nous accompagnons TPE viticulteurs Côtes-de-Provence, oléiculteurs, artisans et PME des services, du commerce et du BTP du centre-Var. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pierrefeu-du-Var (83). Nous accompagnons TPE viticulteurs Côtes-de-Provence, oléiculteurs, artisans et PME des services, du commerce et du BTP du centre-Var. Audit sur place sur mesure.",
   seoHook: "bassin hyérois",
   ecosystemFr:
     "Pierrefeu-du-Var est ancrée dans le centre-Var, en pleine zone AOC Côtes-de-Provence. Économie agricole forte : viticulture, oléiculture, maraîchage. Bassin résidentiel à proximité d'Hyères et du Luc, avec un tissu de TPE artisans, commerces de proximité et PME services et BTP de l'arrière-pays varois.",
@@ -48,8 +48,8 @@ export const PIERREFEU_DU_VAR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Pierrefeu-du-Var et dans le centre-Var ?",
-      a: "Oui, Axion-IA intervient à Pierrefeu-du-Var et dans tout le centre-Var (Cuers, La Crau, Collobrières, La Londe-les-Maures, Carnoules, Puget-Ville). Proximité du bassin hyérois et toulonnais.",
+      q: "Axion-IA.com intervient-il à Pierrefeu-du-Var et dans le centre-Var ?",
+      a: "Oui, Axion-IA.com intervient à Pierrefeu-du-Var et dans tout le centre-Var (Cuers, La Crau, Collobrières, La Londe-les-Maures, Carnoules, Puget-Ville). Proximité du bassin hyérois et toulonnais.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un domaine viticole Côtes-de-Provence ?",

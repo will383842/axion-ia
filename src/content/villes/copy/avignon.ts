@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AVIGNON_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Avignon, cité des Papes et capitale mondiale du théâtre avec son Festival et le Off. Tourisme culturel, hôtellerie, spectacle vivant, agroalimentaire provençal et commerce : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Avignon, cité des Papes et capitale mondiale du théâtre avec son Festival et le Off. Tourisme culturel, hôtellerie, spectacle vivant, agroalimentaire provençal et commerce : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Avignon, cité des Papes et capitale mondiale du théâtre avec son Festival et le Off. Tourisme culturel, hôtellerie, spectacle vivant, agroalimentaire provençal et commerce : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Avignon, cité des Papes et capitale mondiale du théâtre avec son Festival et le Off. Tourisme culturel, hôtellerie, spectacle vivant, agroalimentaire provençal et commerce : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avignon auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme culturel (Palais des Papes, Festival d'Avignon et le Off), l'hôtellerie, le spectacle vivant, l'agroalimentaire provençal et le commerce. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avignon auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme culturel (Palais des Papes, Festival d'Avignon et le Off), l'hôtellerie, le spectacle vivant, l'agroalimentaire provençal et le commerce. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avignon auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme culturel (Palais des Papes, Festival d'Avignon et le Off), l'hôtellerie, le spectacle vivant, l'agroalimentaire provençal et le commerce. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Avignon auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme culturel (Palais des Papes, Festival d'Avignon et le Off), l'hôtellerie, le spectacle vivant, l'agroalimentaire provençal et le commerce. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   seoHook: "festival & agro provençal",
   ecosystemFr:
     "Avignon, cité des Papes classée UNESCO, vit au rythme du tourisme patrimonial autour du Palais des Papes et du Pont d'Avignon, et de son Festival mondialement connu doublé du Off, qui font exploser l'activité chaque été. Le tissu de TPE et PME couvre l'hôtellerie, la restauration, le spectacle vivant, l'agroalimentaire provençal (technopole Agroparc) et le commerce.",
@@ -53,14 +53,14 @@ export const AVIGNON_COPY: VilleCopy = {
   services: {
     interventions: {
       fr: {
-        hero: "Les formations IA en entreprise d'Axion-IA à Avignon se déroulent sur site, dans vos locaux, du format de quatre heures aux deux journées. Vos collaborateurs ne repartent pas avec un jeu de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — réservation d'hôtel, billetterie de compagnie du Off, traçabilité agroalimentaire ou gestion de commerce. Nous calibrons chaque session sur les contraintes locales d'Avignon, à commencer par le pic d'été du Festival In et du Off, et par les exigences de la filière agroalimentaire d'Agroparc. La Formation 4 heures démarre à {{price:intervention-4h|flat}} ; la formation d'une journée, la formation de deux jours, la Conférence et le format Dirigeant complètent la gamme selon la taille de vos équipes et votre objectif.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Avignon se déroulent sur site, dans vos locaux, du format de quatre heures aux deux journées. Vos collaborateurs ne repartent pas avec un jeu de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — réservation d'hôtel, billetterie de compagnie du Off, traçabilité agroalimentaire ou gestion de commerce. Nous calibrons chaque session sur les contraintes locales d'Avignon, à commencer par le pic d'été du Festival In et du Off, et par les exigences de la filière agroalimentaire d'Agroparc. La Formation 4 heures démarre à {{price:intervention-4h|flat}} ; la formation d'une journée, la formation de deux jours, la Conférence et le format Dirigeant complètent la gamme selon la taille de vos équipes et votre objectif.",
         whyHere: [
           "Avignon, cité des Papes classée UNESCO, concentre un tissu de TPE et PME du tourisme patrimonial (Palais des Papes, Pont Saint-Bénézet), de l'hôtellerie, de la restauration et du commerce : autant de métiers où l'IA s'apprend mieux sur des cas concrets que sur des exemples génériques.",
           "Le Festival d'Avignon impose une saisonnalité forte : le In réunit environ 130 000 spectateurs et le Off environ 1 780 spectacles répartis sur 248 lieux (chiffres 60e édition). Nous formons vos équipes aux usages utiles pendant ce pic de juillet — réponses multilingues, gestion des réservations et de la billetterie, suivi des demandes.",
           "La filière agroalimentaire provençale d'Agroparc, première zone d'activité du Vaucluse (~600 établissements, ~6 500 emplois) avec INRAE, Givaudan France Naturals et McCormick France, demande un vocabulaire précis : traçabilité, contrôle qualité, recherche documentaire. Nos sessions ajustent les exemples à ce contexte.",
           "Le format collectif d'une journée convient aux structures avignonnaises de quelques personnes à plusieurs dizaines de collaborateurs, par groupes de 2 à 15 personnes : hôtels, compagnies, cabinets, commerces et PME de terroir.",
           "Le format Conférence s'adresse aux plénières d'entreprise et aux événements professionnels ; le format Dirigeant permet un cadrage en huis-clos pour les directions de TPE, PME et ETI du Vaucluse.",
-          "Avignon est accessible et facile à desservir en présentiel : la gare TGV est à environ 5 km du centre (Paris en 2h40, Marseille en 35 min), avec l'aéroport d'Avignon-Provence et les axes A7 / A9.",
+          "Nous intervenons en présentiel à Avignon et dans tout le Vaucluse.",
         ],
         methodology: [
           {
@@ -86,7 +86,7 @@ export const AVIGNON_COPY: VilleCopy = {
           {
             step: "Outils installés et debrief",
             detail:
-              "Chaque participant repart avec ses outils IA installés et configurés pour son cas d'usage. L'objectif est qu'ils soient utilisables dès le lendemain matin, sans dépendance à Axion-IA, avec un temps de débrief pour répondre aux dernières questions.",
+              "Chaque participant repart avec ses outils IA installés et configurés pour son cas d'usage. L'objectif est qu'ils soient utilisables dès le lendemain matin, sans dépendance à Axion-IA.com, avec un temps de débrief pour répondre aux dernières questions.",
           },
         ],
         pricing: [
@@ -117,7 +117,7 @@ export const AVIGNON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une formation IA Axion-IA à Avignon ?",
+            q: "Combien de temps dure une formation IA Axion-IA.com à Avignon ?",
             a: "Cela dépend du format. La Formation 4 heures tient sur une demi-journée. Les formations générale, par métier ou par secteur se déroulent sur une ou deux journées, et le format Dirigeant sur une journée. La Conférence est calée selon votre événement. Le rythme exact est défini ensemble lors du cadrage.",
           },
           {
@@ -126,7 +126,7 @@ export const AVIGNON_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la formation ?",
-            a: "Oui. Ce sont des comptes individuels, gratuits ou avec abonnement employé, sur des outils comme ChatGPT, Claude, Mistral, Notion AI, Gamma ou Perplexity selon le profil. Vous gardez la main : aucun verrou technologique ni dépendance à Axion-IA après la session.",
+            a: "Oui. Ce sont des comptes individuels, gratuits ou avec abonnement employé, sur des outils comme ChatGPT, Claude, Mistral, Notion AI, Gamma ou Perplexity selon le profil. Vous gardez la main : aucun verrou technologique ni dépendance à Axion-IA.com après la session.",
           },
           {
             q: "Adaptez-vous le contenu au tourisme, au spectacle ou à l'agroalimentaire ?",
@@ -138,21 +138,21 @@ export const AVIGNON_COPY: VilleCopy = {
           },
           {
             q: "Comment l'IA aide-t-elle pendant le Festival d'Avignon et le Off ?",
-            a: "Pendant le pic de juillet, l'IA aide à gérer l'afflux de demandes : réponses multilingues, suivi des réservations et de la billetterie, tri des emails et préparation des contenus. Nous formons vos équipes à ces usages concrets pour absorber la saison sans surcharge.",
+            a: "Pendant le pic de juillet, l'IA aide à gérer l'afflux de demandes : réponses multilingues, suivi des réservations et de la billetterie, tri des emails et préparation des contenus. Nous formons vos équipes à ces usages concrets pour absorber la saison sereinement.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de votre réservation. En cas de problème technique de notre fait, la session est reportée avec compensation. Nous visons des outils opérationnels le soir même : si vos collaborateurs ne sont pas autonomes le lendemain matin sur les outils installés, une séance de remédiation est prévue. Le vocabulaire et les exemples sont ajustés à votre métier à Avignon — tourisme, hôtellerie, spectacle, agroalimentaire ou commerce — sans session générique recyclée. Tarifs publics annoncés à l'avance, sans devis opaque.",
       },
       en: {
-        hero: "Les formations IA en entreprise d'Axion-IA à Avignon se déroulent sur site, dans vos locaux, du format de quatre heures aux deux journées. Vos collaborateurs ne repartent pas avec un jeu de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — réservation d'hôtel, billetterie de compagnie du Off, traçabilité agroalimentaire ou gestion de commerce. Nous calibrons chaque session sur les contraintes locales d'Avignon, à commencer par le pic d'été du Festival In et du Off, et par les exigences de la filière agroalimentaire d'Agroparc. La Formation 4 heures démarre à {{price:intervention-4h|flat}} ; la formation d'une journée, la formation de deux jours, la Conférence et le format Dirigeant complètent la gamme selon la taille de vos équipes et votre objectif.",
+        hero: "Les formations IA en entreprise d'Axion-IA.com à Avignon se déroulent sur site, dans vos locaux, du format de quatre heures aux deux journées. Vos collaborateurs ne repartent pas avec un jeu de slides : ils repartent avec des outils IA installés sur leur poste et configurés pour leur travail réel — réservation d'hôtel, billetterie de compagnie du Off, traçabilité agroalimentaire ou gestion de commerce. Nous calibrons chaque session sur les contraintes locales d'Avignon, à commencer par le pic d'été du Festival In et du Off, et par les exigences de la filière agroalimentaire d'Agroparc. La Formation 4 heures démarre à {{price:intervention-4h|flat}} ; la formation d'une journée, la formation de deux jours, la Conférence et le format Dirigeant complètent la gamme selon la taille de vos équipes et votre objectif.",
         whyHere: [
           "Avignon, cité des Papes classée UNESCO, concentre un tissu de TPE et PME du tourisme patrimonial (Palais des Papes, Pont Saint-Bénézet), de l'hôtellerie, de la restauration et du commerce : autant de métiers où l'IA s'apprend mieux sur des cas concrets que sur des exemples génériques.",
           "Le Festival d'Avignon impose une saisonnalité forte : le In réunit environ 130 000 spectateurs et le Off environ 1 780 spectacles répartis sur 248 lieux (chiffres 60e édition). Nous formons vos équipes aux usages utiles pendant ce pic de juillet — réponses multilingues, gestion des réservations et de la billetterie, suivi des demandes.",
           "La filière agroalimentaire provençale d'Agroparc, première zone d'activité du Vaucluse (~600 établissements, ~6 500 emplois) avec INRAE, Givaudan France Naturals et McCormick France, demande un vocabulaire précis : traçabilité, contrôle qualité, recherche documentaire. Nos sessions ajustent les exemples à ce contexte.",
           "Le format collectif d'une journée convient aux structures avignonnaises de quelques personnes à plusieurs dizaines de collaborateurs, par groupes de 2 à 15 personnes : hôtels, compagnies, cabinets, commerces et PME de terroir.",
           "Le format Conférence s'adresse aux plénières d'entreprise et aux événements professionnels ; le format Dirigeant permet un cadrage en huis-clos pour les directions de TPE, PME et ETI du Vaucluse.",
-          "Avignon est accessible et facile à desservir en présentiel : la gare TGV est à environ 5 km du centre (Paris en 2h40, Marseille en 35 min), avec l'aéroport d'Avignon-Provence et les axes A7 / A9.",
+          "Nous intervenons en présentiel à Avignon et dans tout le Vaucluse.",
         ],
         methodology: [
           {
@@ -178,7 +178,7 @@ export const AVIGNON_COPY: VilleCopy = {
           {
             step: "Outils installés et debrief",
             detail:
-              "Chaque participant repart avec ses outils IA installés et configurés pour son cas d'usage. L'objectif est qu'ils soient utilisables dès le lendemain matin, sans dépendance à Axion-IA, avec un temps de débrief pour répondre aux dernières questions.",
+              "Chaque participant repart avec ses outils IA installés et configurés pour son cas d'usage. L'objectif est qu'ils soient utilisables dès le lendemain matin, sans dépendance à Axion-IA.com, avec un temps de débrief pour répondre aux dernières questions.",
           },
         ],
         pricing: [
@@ -209,7 +209,7 @@ export const AVIGNON_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une formation IA Axion-IA à Avignon ?",
+            q: "Combien de temps dure une formation IA Axion-IA.com à Avignon ?",
             a: "Cela dépend du format. La Formation 4 heures tient sur une demi-journée. Les formations générale, par métier ou par secteur se déroulent sur une ou deux journées, et le format Dirigeant sur une journée. La Conférence est calée selon votre événement. Le rythme exact est défini ensemble lors du cadrage.",
           },
           {
@@ -218,7 +218,7 @@ export const AVIGNON_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la formation ?",
-            a: "Oui. Ce sont des comptes individuels, gratuits ou avec abonnement employé, sur des outils comme ChatGPT, Claude, Mistral, Notion AI, Gamma ou Perplexity selon le profil. Vous gardez la main : aucun verrou technologique ni dépendance à Axion-IA après la session.",
+            a: "Oui. Ce sont des comptes individuels, gratuits ou avec abonnement employé, sur des outils comme ChatGPT, Claude, Mistral, Notion AI, Gamma ou Perplexity selon le profil. Vous gardez la main : aucun verrou technologique ni dépendance à Axion-IA.com après la session.",
           },
           {
             q: "Adaptez-vous le contenu au tourisme, au spectacle ou à l'agroalimentaire ?",
@@ -230,7 +230,7 @@ export const AVIGNON_COPY: VilleCopy = {
           },
           {
             q: "Comment l'IA aide-t-elle pendant le Festival d'Avignon et le Off ?",
-            a: "Pendant le pic de juillet, l'IA aide à gérer l'afflux de demandes : réponses multilingues, suivi des réservations et de la billetterie, tri des emails et préparation des contenus. Nous formons vos équipes à ces usages concrets pour absorber la saison sans surcharge.",
+            a: "Pendant le pic de juillet, l'IA aide à gérer l'afflux de demandes : réponses multilingues, suivi des réservations et de la billetterie, tri des emails et préparation des contenus. Nous formons vos équipes à ces usages concrets pour absorber la saison sereinement.",
           },
         ],
         guarantees:
@@ -239,7 +239,7 @@ export const AVIGNON_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Avignon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Deux réalités locales dictent le cahier des charges — le pic d'été du Festival (In et Off) et la filière agroalimentaire/ingrédients naturels d'Agroparc. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Avignon, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Avignon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Deux réalités locales dictent le cahier des charges — le pic d'été du Festival (In et Off) et la filière agroalimentaire/ingrédients naturels d'Agroparc. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Avignon, itérations à distance.",
         whyHere: [
           "Projets web & SaaS adaptés au tissu d'Avignon : hôtels et acteurs du tourisme patrimonial (Palais des Papes, Pont Saint-Bénézet), compagnies et lieux du Festival Off (réservation type Ticket'Off, AF&C), e-commerce de terroir et viticulture.",
           "Filière agroalimentaire et ingrédients naturels d'Agroparc (INRAE, Givaudan France Naturals ex-Naturex, McCormick France) : portails B2B, configurateurs produits, traçabilité et recherche documentaire augmentée — pas seulement une vitrine.",
@@ -296,7 +296,7 @@ export const AVIGNON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour acteurs structurants (type INRAE, Givaudan France Naturals, McCormick France) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour acteurs structurants (type INRAE, Givaudan France Naturals, McCormick France) : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -322,10 +322,10 @@ export const AVIGNON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de surcoût « saison Festival ». Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et test de charge contrôlés à la livraison, en particulier pour absorber le pic de juillet. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Vaucluse ou repris en interne.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Axion IA intervient partout en France, sur site ou à distance. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals, accessibilité et test de charge contrôlés à la livraison, en particulier pour absorber le pic de juillet. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, transférable à tout prestataire du Vaucluse ou repris en interne.",
       },
       en: {
-        hero: "In Avignon, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Two local realities drive the spec — the summer peak of the Festival (In and Off) and the food/natural-ingredients cluster of Agroparc. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Avignon kick-off, remote iterations.",
+        hero: "In Avignon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Two local realities drive the spec — the summer peak of the Festival (In and Off) and the food/natural-ingredients cluster of Agroparc. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Avignon kick-off, remote iterations.",
         whyHere: [
           "Web & SaaS projects tuned to Avignon's fabric: hotels and heritage-tourism players (Palais des Papes, Pont Saint-Bénézet), companies and venues of the Festival Off (Ticket'Off-style booking, AF&C), local-produce e-commerce and Côtes du Rhône wine.",
           "Agroparc food and natural-ingredients cluster (INRAE, Givaudan France Naturals ex-Naturex, McCormick France): B2B portals, product configurators, traceability and AI-augmented document search — not just a showcase site.",
@@ -382,13 +382,13 @@ export const AVIGNON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes for structuring players (such as INRAE, Givaudan France Naturals, McCormick France): platform rebuilds, enterprise design system, dedicated Axion-IA team in product mode.",
+              "Multi-year programmes for structuring players (such as INRAE, Givaudan France Naturals, McCormick France): platform rebuilds, enterprise design system, dedicated Axion-IA.com team in product mode.",
           },
         ],
         faq: [
           {
             q: "How do you handle the summer peak of the Avignon Festival and the Off?",
-            a: "We size and load-test sites and platforms for July: the In gathers ~130,000 spectators and the Off ~1,780 shows across 248 venues (60th-edition figures). Concretely: multilingual booking/ticketing journeys, queueing and caching to absorb peaks, then back to normal load the rest of the year. No hidden season-related surcharge.",
+            a: "We size and load-test sites and platforms for July: the In gathers ~130,000 spectators and the Off ~1,780 shows across 248 venues (60th-edition figures). Concretely: multilingual booking/ticketing journeys, queueing and caching to absorb peaks, then back to normal load the rest of the year.",
           },
           {
             q: "Do you work with Agroparc's food and natural-ingredients industry?",
@@ -408,15 +408,15 @@ export const AVIGNON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift, no 'Festival season' surcharge. Release with no downtime when augmenting the existing site. Web Vitals, accessibility and load testing checked at delivery, in particular to absorb the July peak. Source code, databases and models delivered into your infrastructure (EU hosting available), GDPR- and AI-Act-compliant: full ownership, no imposed subscription, transferable to any Vaucluse provider or brought in-house.",
+          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Release with no downtime when augmenting the existing site. Web Vitals, accessibility and load testing checked at delivery, in particular to absorb the July peak. Source code, databases and models delivered into your infrastructure (EU hosting available), GDPR- and AI-Act-compliant: full ownership, no imposed subscription, transferable to any Vaucluse provider or brought in-house.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Avignon et dans le Vaucluse ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Avignon et de l'agglomération vauclusienne. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      q: "Axion-IA.com intervient-il à Avignon et dans le Vaucluse ?",
+      a: "Oui, Axion-IA.com accompagne les TPE et PME d'Avignon et de l'agglomération vauclusienne. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Comment l'IA aide pendant le Festival d'Avignon et le Off ?",

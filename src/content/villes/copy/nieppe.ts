@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NIEPPE_COPY: VilleCopy = {
   pitchFr:
-    "Nieppe (59), commune de 7 764 habitants dans le Nord, située en Flandre française sur les bords de la Lys aux portes d'Armentières, s'appuie sur un tissu agricole, agroalimentaire et de PME industrielles structuré par la proximité immédiate de la métropole lilloise et de la Belgique. Tissu TPE/PME agriculture, agroalimentaire, industrie, artisanat, commerces, restauration, services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Nieppe (59), commune de 7 764 habitants dans le Nord, située en Flandre française sur les bords de la Lys aux portes d'Armentières, s'appuie sur un tissu agricole, agroalimentaire et de PME industrielles structuré par la proximité immédiate de la métropole lilloise et de la Belgique. Tissu TPE/PME agriculture, agroalimentaire, industrie, artisanat, commerces, restauration, services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   pitchEn:
-    "Nieppe (59), commune de 7 764 habitants dans le Nord, située en Flandre française sur les bords de la Lys aux portes d'Armentières, s'appuie sur un tissu agricole, agroalimentaire et de PME industrielles structuré par la proximité immédiate de la métropole lilloise et de la Belgique. Tissu TPE/PME agriculture, agroalimentaire, industrie, artisanat, commerces, restauration, services. Axion-IA y mène ses missions auprès des organisations locales.",
+    "Nieppe (59), commune de 7 764 habitants dans le Nord, située en Flandre française sur les bords de la Lys aux portes d'Armentières, s'appuie sur un tissu agricole, agroalimentaire et de PME industrielles structuré par la proximité immédiate de la métropole lilloise et de la Belgique. Tissu TPE/PME agriculture, agroalimentaire, industrie, artisanat, commerces, restauration, services. Axion-IA.com y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nieppe (59). Nous accompagnons tous types d'activités : TPE/PME agriculture, agroalimentaire et industrie nieppoises, artisans, commerçants, restaurateurs, professions de services et acteurs économiques de la Flandre française.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nieppe (59). Nous accompagnons tous types d'activités : TPE/PME agriculture, agroalimentaire et industrie nieppoises, artisans, commerçants, restaurateurs, professions de services et acteurs économiques de la Flandre française.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nieppe (59). Nous accompagnons tous types d'activités : TPE/PME agriculture, agroalimentaire et industrie nieppoises, artisans, commerçants, restaurateurs, professions de services et acteurs économiques de la Flandre française.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nieppe (59). Nous accompagnons tous types d'activités : TPE/PME agriculture, agroalimentaire et industrie nieppoises, artisans, commerçants, restaurateurs, professions de services et acteurs économiques de la Flandre française.",
   ecosystemFr:
     "Nieppe est une commune de Flandre française située sur les bords de la Lys, aux portes d'Armentières, marquée par un tissu agricole, agroalimentaire et de PME industrielles, ancré dans la proximité immédiate de la métropole lilloise et de la frontière belge. Tissu TPE/PME agriculture, agroalimentaire, industrie, artisanat, commerces de proximité, restauration et services.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const NIEPPE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Nieppe ?",
-      a: "Oui, Axion-IA intervient à Nieppe et dans la Flandre française (Armentières, Bailleul, Hazebrouck, Estaires). Consultants via A25 ou gare SNCF d'Armentières. Bassin agricole, agroalimentaire et PME industrielles, proximité immédiate de Lille et de la Belgique.",
+      q: "Axion-IA.com intervient-il à Nieppe ?",
+      a: "Oui, Axion-IA.com intervient à Nieppe et dans la Flandre française (Armentières, Bailleul, Hazebrouck, Estaires). Bassin agricole, agroalimentaire et PME industrielles, proximité immédiate de Lille et de la Belgique.",
     },
     {
       q: "Travaillez-vous avec les TPE/PME agriculture et agroalimentaire ?",
@@ -65,7 +65,7 @@ export const NIEPPE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Nieppe ?",
-      a: "Nos consultants se déplacent via autoroute A25 (10 min) ou gare SNCF d'Armentières (7 min). Bassin de Flandre française sur les bords de la Lys, proximité immédiate de Lille (25 min) et de la frontière belge.",
+      a: "Axion IA intervient partout en France, sur site ou à distance.",
     },
   ],
 };

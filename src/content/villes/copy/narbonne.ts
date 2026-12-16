@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const NARBONNE_COPY: VilleCopy = {
   pitchFr:
-    "Narbonne (11), sous-préfecture de l'Aude (55 000 habitants, agglo 130 000), ancienne capitale de la Narbonnaise romaine et carrefour autoroutier A9/A61, concentre un tissu unique : viticulture AOC (1er département viticole de France — Corbières, Minervois, La Clape, Languedoc), négoce de vins, logistique fret Espagne, tourisme antique (cathédrale Saint-Just, Palais des Archevêques, Horreum, NARBO VIA) et balnéaire (Narbonne-Plage, Gruissan), commerce centre historique et BTP rénovation patrimoine. Axion-IA y intervient pour tous types d'activités.",
+    "Narbonne (11), sous-préfecture de l'Aude (55 000 habitants, agglo 130 000), ancienne capitale de la Narbonnaise romaine et carrefour autoroutier A9/A61, concentre un tissu unique : viticulture AOC (1er département viticole de France — Corbières, Minervois, La Clape, Languedoc), négoce de vins, logistique fret Espagne, tourisme antique (cathédrale Saint-Just, Palais des Archevêques, Horreum, NARBO VIA) et balnéaire (Narbonne-Plage, Gruissan), commerce centre historique et BTP rénovation patrimoine. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Narbonne (11), sous-préfecture de l'Aude (55 000 habitants, agglo 130 000), ancienne capitale de la Narbonnaise romaine et carrefour autoroutier A9/A61, concentre un tissu unique : viticulture AOC (1er département viticole de France — Corbières, Minervois, La Clape, Languedoc), négoce de vins, logistique fret Espagne, tourisme antique (cathédrale Saint-Just, Palais des Archevêques, Horreum, NARBO VIA) et balnéaire (Narbonne-Plage, Gruissan), commerce centre historique et BTP rénovation patrimoine. Axion-IA y intervient pour tous types d'activités.",
+    "Narbonne (11), sous-préfecture de l'Aude (55 000 habitants, agglo 130 000), ancienne capitale de la Narbonnaise romaine et carrefour autoroutier A9/A61, concentre un tissu unique : viticulture AOC (1er département viticole de France — Corbières, Minervois, La Clape, Languedoc), négoce de vins, logistique fret Espagne, tourisme antique (cathédrale Saint-Just, Palais des Archevêques, Horreum, NARBO VIA) et balnéaire (Narbonne-Plage, Gruissan), commerce centre historique et BTP rénovation patrimoine. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Narbonne (11). Nous accompagnons en priorité les TPE et PME du Narbonnais : domaines viticoles et négociants en vins AOC (Corbières, Minervois, La Clape), prestataires logistiques fret Espagne via A9, hôteliers-restaurateurs du centre historique et du littoral (Narbonne-Plage, Gruissan), artisans du BTP rénovation patrimoine et résidentiel littoral, commerces du cœur de ville et acteurs du tourisme antique (NARBO VIA, Canal du Midi). Interventions ETI possibles en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Narbonne (11). Nous accompagnons en priorité les TPE et PME du Narbonnais : domaines viticoles et négociants en vins AOC (Corbières, Minervois, La Clape), prestataires logistiques fret Espagne via A9, hôteliers-restaurateurs du centre historique et du littoral (Narbonne-Plage, Gruissan), artisans du BTP rénovation patrimoine et résidentiel littoral, commerces du cœur de ville et acteurs du tourisme antique (NARBO VIA, Canal du Midi). Interventions ETI possibles en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Narbonne (11). Nous accompagnons en priorité les TPE et PME du Narbonnais : domaines viticoles et négociants en vins AOC (Corbières, Minervois, La Clape), prestataires logistiques fret Espagne via A9, hôteliers-restaurateurs du centre historique et du littoral (Narbonne-Plage, Gruissan), artisans du BTP rénovation patrimoine et résidentiel littoral, commerces du cœur de ville et acteurs du tourisme antique (NARBO VIA, Canal du Midi). Interventions ETI possibles en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Narbonne (11). Nous accompagnons en priorité les TPE et PME du Narbonnais : domaines viticoles et négociants en vins AOC (Corbières, Minervois, La Clape), prestataires logistiques fret Espagne via A9, hôteliers-restaurateurs du centre historique et du littoral (Narbonne-Plage, Gruissan), artisans du BTP rénovation patrimoine et résidentiel littoral, commerces du cœur de ville et acteurs du tourisme antique (NARBO VIA, Canal du Midi). Interventions ETI possibles en complément.",
   seoHook: "viticulture AOC, logistique & tourisme antique",
   ecosystemFr:
     "Narbonne structure le Bas-Languedoc côtier autour de son cœur historique (cathédrale Saint-Just-et-Saint-Pasteur, Palais des Archevêques, Horreum gallo-romain) et du Canal du Midi (UNESCO) qui traverse la ville. Tissu économique : viticulture AOC (Corbières, Minervois, La Clape, Languedoc — 1er département France en volume), négoce et logistique vins, fret routier et ferroviaire vers l'Espagne (A9 + axe Perpignan), tourisme patrimoine antique (NARBO VIA, ouvert 2021, architecture Foster + Partners) et balnéaire (Narbonne-Plage, Gruissan, étangs), commerce centre-ville, BTP rénovation patrimoine et résidentiel littoral.",
@@ -49,7 +49,7 @@ export const NARBONNE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et des plateformes SaaS augmentés par l'IA à Narbonne (11), pour un tissu où le e-commerce et la donnée pèsent déjà lourd : le Groupe Narbonne (ex-Narbonne Accessoires), né dans la ville en 1971, vend en ligne depuis 2002 et anime 69 magasins depuis sa plateforme logistique de 30 000 m² à Lézignan-Corbières. Nous bâtissons des plateformes IA-native — chatbot RAG sur catalogue, recherche sémantique, configurateurs, agents conversationnels multilingues œnotourisme — pour les domaines et caves AOC du Narbonnais (Corbières, Minervois, La Clape, Fitou, réseau Val d'Orbieu), les acteurs de la transition énergétique de Port-La-Nouvelle (éolien flottant, hydrogène Croix-Sud) et les commerces et hôteliers du cœur antique. Code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
+        hero: "Axion-IA.com conçoit des sites web et des plateformes SaaS augmentés par l'IA à Narbonne (11), pour un tissu où le e-commerce et la donnée pèsent déjà lourd : le Groupe Narbonne (ex-Narbonne Accessoires), né dans la ville en 1971, vend en ligne depuis 2002 et anime 69 magasins depuis sa plateforme logistique de 30 000 m² à Lézignan-Corbières. Nous bâtissons des plateformes IA-native — chatbot RAG sur catalogue, recherche sémantique, configurateurs, agents conversationnels multilingues œnotourisme — pour les domaines et caves AOC du Narbonnais (Corbières, Minervois, La Clape, Fitou, réseau Val d'Orbieu), les acteurs de la transition énergétique de Port-La-Nouvelle (éolien flottant, hydrogène Croix-Sud) et les commerces et hôteliers du cœur antique. Code sur mesure, hébergement UE/RGPD, zéro lock-in éditeur.",
         whyHere: [
           "Berceau du e-commerce d'accessoires de loisirs avec le Groupe Narbonne (vente en ligne dès 2002, ~14 M€ de CA web, 69 magasins) : la ville a une culture vente-à-distance rare, terrain idéal pour des boutiques headless, des configurateurs produits et des moteurs de recherche IA sur gros catalogues.",
           "Premier vignoble de France en volume autour de Narbonne (Corbières, Minervois, La Clape, Fitou ; groupe coopératif Val d'Orbieu) : nous construisons des sites de vente directe, des portails B2B négoce/export multilingues et des agents conversationnels d'œnotourisme connectés aux stocks par appellation.",
@@ -80,7 +80,7 @@ export const NARBONNE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests sur volumes réels, recette à Narbonne, mise en production sur hébergement UE/RGPD, formation de vos équipes et remise de la documentation. Vous gardez la main complète sur le code et les modèles — pas de dépendance Axion-IA.",
+              "Tests sur volumes réels, recette à Narbonne, mise en production sur hébergement UE/RGPD, formation de vos équipes et remise de la documentation. Vous gardez la main complète sur le code et les modèles — pas de dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -128,14 +128,14 @@ export const NARBONNE_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et restons-nous propriétaires du code ?",
-            a: "Hébergement en Union européenne, conforme RGPD, DPO sur demande. Vous restez intégralement propriétaire du code, des modèles et de la documentation : la plateforme est reprenable par vos équipes ou tout intégrateur d'Occitanie, sans lock-in éditeur ni dépendance contractuelle à Axion-IA.",
+            a: "Hébergement en Union européenne, conforme RGPD, DPO sur demande. Vous restez intégralement propriétaire du code, des modèles et de la documentation : la plateforme est reprenable par vos équipes ou tout intégrateur d'Occitanie, sans lock-in éditeur ni dépendance contractuelle à Axion-IA.com.",
           },
         ],
         guarantees:
           "Devis à partir de 24-48 h selon la complexité. Code sur mesure livré dans les délais convenus à la signature, hébergement en Union européenne conforme RGPD, DPO sur demande. Vous restez propriétaire du code, des modèles et de la documentation : votre site ou plateforme SaaS est portable, reprenable par vos équipes ou tout intégrateur d'Occitanie — aucun lock-in éditeur. Nous revendiquons l'UX/UI, le responsive mobile, l'e-commerce multi-CMS et l'IA, sans dépendance contractuelle continue obligatoire.",
       },
       en: {
-        hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Narbonne (11), for an economy where e-commerce and data already weigh heavily: Groupe Narbonne (formerly Narbonne Accessoires), founded in the city in 1971, has sold online since 2002 and runs 69 stores from its 30,000 m² logistics platform in Lézignan-Corbières. We build AI-native platforms — RAG chatbot over your catalogue, semantic search, configurators, multilingual wine-tourism conversational agents — for the Narbonne area's AOC estates and cooperatives (Corbières, Minervois, La Clape, Fitou, the Val d'Orbieu network), the energy-transition players of Port-La-Nouvelle (floating offshore wind, Croix-Sud hydrogen) and the shops and hoteliers of the antique town centre. Custom code, EU/GDPR hosting, zero vendor lock-in.",
+        hero: "Axion-IA.com designs AI-augmented websites and SaaS platforms in Narbonne (11), for an economy where e-commerce and data already weigh heavily: Groupe Narbonne (formerly Narbonne Accessoires), founded in the city in 1971, has sold online since 2002 and runs 69 stores from its 30,000 m² logistics platform in Lézignan-Corbières. We build AI-native platforms — RAG chatbot over your catalogue, semantic search, configurators, multilingual wine-tourism conversational agents — for the Narbonne area's AOC estates and cooperatives (Corbières, Minervois, La Clape, Fitou, the Val d'Orbieu network), the energy-transition players of Port-La-Nouvelle (floating offshore wind, Croix-Sud hydrogen) and the shops and hoteliers of the antique town centre. Custom code, EU/GDPR hosting, zero vendor lock-in.",
         whyHere: [
           "Cradle of leisure-accessory e-commerce with Groupe Narbonne (online sales since 2002, ~€14M web revenue, 69 stores): the city has a rare distance-selling culture, an ideal ground for headless shops, product configurators and AI search engines over large catalogues.",
           "France's largest vineyard by volume around Narbonne (Corbières, Minervois, La Clape, Fitou; Val d'Orbieu cooperative group): we build direct-sales sites, multilingual B2B trade/export portals and wine-tourism conversational agents connected to stock by appellation.",
@@ -166,7 +166,7 @@ export const NARBONNE_COPY: VilleCopy = {
           {
             step: "Acceptance, go-live and handover",
             detail:
-              "Real-volume testing, acceptance in Narbonne, production launch on EU/GDPR hosting, team training and documentation handover. You keep full control of the code and models — no Axion-IA dependency.",
+              "Real-volume testing, acceptance in Narbonne, production launch on EU/GDPR hosting, team training and documentation handover. You keep full control of the code and models — no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const NARBONNE_COPY: VilleCopy = {
           },
           {
             q: "Where is the data hosted and do we own the code?",
-            a: "Hosting in the European Union, GDPR-compliant, DPO on request. You fully own the code, models and documentation: the platform can be taken over by your teams or any Occitanie integrator, with no vendor lock-in or contractual dependency on Axion-IA.",
+            a: "Hosting in the European Union, GDPR-compliant, DPO on request. You fully own the code, models and documentation: the platform can be taken over by your teams or any Occitanie integrator, with no vendor lock-in or contractual dependency on Axion-IA.com.",
           },
         ],
         guarantees:
@@ -225,8 +225,8 @@ export const NARBONNE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Narbonne et dans l'Aude ?",
-      a: "Oui, Axion-IA intervient à Narbonne et dans tout le Bas-Languedoc (Béziers, Carcassonne, Perpignan, Lézignan-Corbières, Sigean) ainsi qu'au littoral (Narbonne-Plage, Gruissan). Consultants depuis Montpellier ou Toulouse via A9/A61, ou en visio. Carrefour autoroutier idéal pour combiner plusieurs sites en une journée.",
+      q: "Axion-IA.com intervient-il à Narbonne et dans l'Aude ?",
+      a: "Oui, Axion-IA.com intervient à Narbonne et dans tout le Bas-Languedoc (Béziers, Carcassonne, Perpignan, Lézignan-Corbières, Sigean) ainsi qu'au littoral (Narbonne-Plage, Gruissan). Nous intervenons partout en France, sur place ou à distance. Carrefour autoroutier idéal pour combiner plusieurs sites en une journée.",
     },
     {
       q: "Accompagnez-vous les domaines viticoles et négociants en vins AOC du Narbonnais ?",
@@ -245,8 +245,8 @@ export const NARBONNE_COPY: VilleCopy = {
       a: "Audit sur place, intervention 1 journée formation, coaching 1-to-1 dirigeants. Cas d'usage : automatisation devis chantiers rénovation patrimoine (centre antique) et résidentiel littoral, OCR factures fournisseurs, suivi planning équipes, génération comptes-rendus de chantier, photos avant/après IA.",
     },
     {
-      q: "Comment se déroule une mission depuis Montpellier, Toulouse ou Perpignan ?",
-      a: "Montpellier 95 km via A9, Toulouse 150 km via A61, Perpignan 60 km via A9. Possibilité de combiner Narbonne + Béziers + Carcassonne ou Narbonne + Perpignan en une journée.",
+      q: "Comment se déroule une mission Axion-IA.com à Narbonne ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

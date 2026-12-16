@@ -27,9 +27,9 @@ import type { VilleCopy } from "./types";
 
 export const LILLE_COPY: VilleCopy = {
   pitchFr:
-    "Lille regroupe 28 800 établissements actifs, les sièges de Decathlon, Auchan, La Redoute et OVHcloud, le 1er incubateur numérique de France (EuraTechnologies) et le hub ferroviaire le mieux connecté d'Europe du Nord. Axion-IA y intervient sur site auprès des TPE du Vieux-Lille aux directions IA des ETI d'Euralille.",
+    "Lille regroupe 28 800 établissements actifs, les sièges de Decathlon, Auchan, La Redoute et OVHcloud, le 1er incubateur numérique de France (EuraTechnologies) et le hub ferroviaire le mieux connecté d'Europe du Nord. Axion-IA.com y intervient sur site auprès des TPE du Vieux-Lille aux directions IA des ETI d'Euralille.",
   pitchEn:
-    "Lille hosts 28,800 active businesses, the French HQs of Decathlon, Auchan, La Redoute and OVHcloud, France's leading digital incubator (EuraTechnologies) and Northern Europe's best-connected rail hub. Axion-IA delivers on site, from Vieux-Lille micro-businesses to Euralille mid-cap AI leadership.",
+    "Lille hosts 28,800 active businesses, the French HQs of Decathlon, Auchan, La Redoute and OVHcloud, France's leading digital incubator (EuraTechnologies) and Northern Europe's best-connected rail hub. Axion-IA.com delivers on site, from Vieux-Lille micro-businesses to Euralille mid-cap AI leadership.",
 
   servicesContext: {
     audit: {
@@ -41,23 +41,23 @@ export const LILLE_COPY: VilleCopy = {
       en: "AI sessions in Lille: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools configured for their real work.",
     },
     implementation: {
-      fr: "Implémentation IA à Lille : on déploie l'IA dans vos outils existants (CRM, ERP, mails, e-commerce) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.",
-      en: "AI implementation in Lille: we deploy AI into your existing tools (CRM, ERP, email, e-commerce) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA à Lille : on déploie l'IA dans vos outils existants (CRM, ERP, mails, e-commerce) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.com.",
+      en: "AI implementation in Lille: we deploy AI into your existing tools (CRM, ERP, email, e-commerce) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
       fr: "Coaching IA individuel à Lille — à partir de {{price:intervention-dirigeants|flat}}. Un consultant senior dédié à votre cas, dans vos locaux lillois ou de la métropole : directeur retail, responsable supply chain, fondateur EuraTechnologies ou manager d'un siège grand groupe qui veut progresser seul, sur ses propres données et enjeux.",
       en: "Individual AI coaching in Lille — from {{price:intervention-dirigeants|compact}} excl. VAT. A senior consultant dedicated to your case, at your Lille or metropolitan premises: retail director, supply chain manager, EuraTechnologies founder or large-group HQ manager who wants to progress alone, on their own data and challenges.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI lilloise — site vitrine premium pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Lille SMEs and mid-caps — premium showcase site for retail, e-commerce and logistics, interactive customer space, business dashboard connected to your CRM/ERP/WMS. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour TPE, PME et ETI lilloise — site vitrine premium pour retail, e-commerce et logistique, espace client interactif, dashboard métier connecté à votre CRM/ERP/WMS. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Lille SMEs and mid-caps — premium showcase site for retail, e-commerce and logistics, interactive customer space, business dashboard connected to your CRM/ERP/WMS. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lille (59350) sur site dans la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing et communes limitrophes. Nous accompagnons les TPE, PME, ETI et grandes entreprises lilloise — des startups d'EuraTechnologies aux sièges retail de la métropole (Decathlon, Auchan, La Redoute) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lille (59350) sur site dans la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing et communes limitrophes. Nous accompagnons les TPE, PME, ETI et grandes entreprises lilloise — des startups d'EuraTechnologies aux sièges retail de la métropole (Decathlon, Auchan, La Redoute) — sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that delivers on site in Lille (59350) across the metropolitan area: Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing and surrounding communes. We support Lille micro-businesses, SMEs, mid-caps and large enterprises — from EuraTechnologies startups to major retail HQs (Decathlon, Auchan, La Redoute) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that delivers on site in Lille (59350) across the metropolitan area: Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing and surrounding communes. We support Lille micro-businesses, SMEs, mid-caps and large enterprises — from EuraTechnologies startups to major retail HQs (Decathlon, Auchan, La Redoute) — on their operational AI use cases: costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "distribution, retail tech & transfrontalier",
 
@@ -85,9 +85,9 @@ export const LILLE_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre entreprise lilloise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du Vieux-Lille aux directions IA des sièges retail d'Euralille. Restitution toujours en présentiel dans vos locaux, livrable PDF chiffré remis en main propre.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre entreprise lilloise et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du Vieux-Lille aux directions IA des sièges retail d'Euralille. Restitution toujours en présentiel dans vos locaux, livrable PDF chiffré remis en main propre.",
         whyHere: [
-          "Lille est une place prioritaire pour Axion-IA : tissu retail/e-commerce le plus dense de France hors Île-de-France, sièges de groupes internationaux (Decathlon, Auchan, La Redoute) et 466 startups issues d'EuraTechnologies.",
+          "Lille est une place prioritaire pour Axion-IA.com : tissu retail/e-commerce le plus dense de France hors Île-de-France, sièges de groupes internationaux (Decathlon, Auchan, La Redoute) et 466 startups issues d'EuraTechnologies.",
           "Secteurs B2B lillois surreprésentés dans nos mandats : retail omnicanal, logistique supply chain, IT/SaaS EuraTechnologies, banque/assurance Euralille, industrie agroalimentaire (Bonduelle, Euralimentaire).",
           "Nos consultants se déplacent sur l'ensemble de la métropole lilloise : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul et communes limitrophes.",
           "Restitutions toujours en présentiel : atelier d'idéation dans vos locaux, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
@@ -149,11 +149,11 @@ export const LILLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Lille ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Lille ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons avec vous le rythme dès le brief de cadrage initial.",
           },
           {
-            q: "Axion-IA connaît-il les spécificités du retail et de la logistique lilloise ?",
+            q: "Axion-IA.com connaît-il les spécificités du retail et de la logistique lilloise ?",
             a: "Oui. Le tissu retail/e-commerce lillois (Decathlon, Auchan, La Redoute, Boulanger, pôle Picom) est l'un de nos secteurs prioritaires en France. Nos démos et livrables intègrent les réalités de la supply chain, du WMS, du CRM omnicanal et des flux EDI propres à ce secteur.",
           },
           {
@@ -177,11 +177,11 @@ export const LILLE_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Lille company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Vieux-Lille micro-businesses to Euralille large-enterprise HQs. Read-out always in person at your premises, costed PDF deliverable handed over face to face.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Lille company and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Vieux-Lille micro-businesses to Euralille large-enterprise HQs. Read-out always in person at your premises, costed PDF deliverable handed over face to face.",
         whyHere: [
-          "Lille is a priority location for Axion-IA: densest retail/e-commerce fabric in France outside Île-de-France, international group HQs (Decathlon, Auchan, La Redoute) and 466 EuraTechnologies start-ups.",
+          "Lille is a priority location for Axion-IA.com: densest retail/e-commerce fabric in France outside Île-de-France, international group HQs (Decathlon, Auchan, La Redoute) and 466 EuraTechnologies start-ups.",
           "Lille B2B sectors over-represented in our mandates: omnichannel retail, logistics supply chain, IT/SaaS EuraTechnologies, banking/insurance Euralille, agri-food industry (Bonduelle, Euralimentaire).",
-          "Our consultants travel across the full Lille metropolitan area: Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul and surrounding communes.",
+          "Axion-IA.com works anywhere in France, on site or remotely, including across the full Lille metropolitan area: Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul and surrounding communes.",
           "Read-outs always in person: ideation workshop at your offices, deliverable walk-through with your leadership, action plan handed over face to face.",
           "Public pricing displayed: you know exactly what you pay before signing, no opaque quote to negotiate.",
           "No lock-in: your action plan is executable with any vendor or in-house after our audit.",
@@ -241,11 +241,11 @@ export const LILLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Lille?",
+            q: "How long does an Axion-IA.com AI audit take in Lille?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on the cadence at the initial framing brief.",
           },
           {
-            q: "Does Axion-IA know the Lille retail and logistics sector?",
+            q: "Does Axion-IA.com know the Lille retail and logistics sector?",
             a: "Yes. The Lille retail/e-commerce fabric (Decathlon, Auchan, La Redoute, Boulanger, Picom cluster) is one of our priority sectors in France. Our demos and deliverables incorporate the realities of supply chain, WMS, omnichannel CRM and EDI flows specific to this sector.",
           },
           {
@@ -272,7 +272,7 @@ export const LILLE_COPY: VilleCopy = {
 
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Lille se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — que vous soyez une équipe retail, logistique, IT ou finance.",
+        hero: "Les interventions IA Axion-IA.com à Lille se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — que vous soyez une équipe retail, logistique, IT ou finance.",
         whyHere: [
           "Lille est l'une de nos places prioritaires d'intervention : tissu PME/ETI retail et e-commerce, startups EuraTechnologies, sièges de grands groupes (Decathlon, Auchan, La Redoute, OVHcloud) — toutes tailles, tous secteurs.",
           "Toute la métropole lilloise couverte en présentiel : Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul, Lesquin et communes limitrophes.",
@@ -336,7 +336,7 @@ export const LILLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Lille ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Lille ?",
             a: "Cela dépend du format : le format d'une journée se déroule sur une journée, le format approfondi sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -349,7 +349,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vos équipes gardent la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vos équipes gardent la main.",
           },
           {
             q: "Vos interventions sont-elles éligibles aux fonds de formation ?",
@@ -357,14 +357,14 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire ajusté à votre secteur lillois (retail, e-commerce, logistique, IT, agroalimentaire), aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Lille come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — whether you're a retail, logistics, IT or finance team.",
+        hero: "Axion-IA.com's AI sessions in Lille come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — whether you're a retail, logistics, IT or finance team.",
         whyHere: [
           "Lille is one of our priority session locations: retail and e-commerce SME/mid-cap fabric, EuraTechnologies startups, large-group HQs (Decathlon, Auchan, La Redoute, OVHcloud) — all sizes, all sectors.",
           "Full Lille metropolitan area covered in person: Euralille, Vieux-Lille, Villeneuve-d'Ascq, Roubaix, Tourcoing, Marcq-en-Barœul, Lesquin and surrounding communes.",
@@ -428,7 +428,7 @@ export const LILLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Lille take?",
+            q: "How long does an Axion-IA.com session in Lille take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives format fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -441,7 +441,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, your teams keep control.",
+            a: "Yes, they are individual accounts (free or with subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, your teams keep control.",
           },
           {
             q: "Are your sessions eligible for training funds?",
@@ -449,7 +449,7 @@ export const LILLE_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -459,7 +459,7 @@ export const LILLE_COPY: VilleCopy = {
 
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Lille met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux lillois. Cas typiques : automatisation e-commerce (fiches produits, emails clients), supply chain (prévision stocks, tri anomalies), IT (agents support, qualification incidents).",
+        hero: "L'implémentation IA Axion-IA.com à Lille met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux lillois. Cas typiques : automatisation e-commerce (fiches produits, emails clients), supply chain (prévision stocks, tri anomalies), IT (agents support, qualification incidents).",
         whyHere: [
           "Lille concentre nos missions d'implémentation les plus structurantes hors Île-de-France : retail omnicanal, e-commerce, logistique, cloud — secteurs où l'IA délivre des ROI mesurables en quelques mois.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux lillois : alignement des équipes, accès aux données, validation des intégrations ERP/WMS/CRM/e-commerce.",
@@ -489,11 +489,6 @@ export const LILLE_COPY: VilleCopy = {
             detail:
               "Sur site Lille : tests d'acceptation utilisateurs, formation des ambassadeurs internes, livraison du runbook documentation, plan de monitoring de quelques semaines.",
           },
-          {
-            step: "Suivi post-go-live",
-            detail:
-              "À distance : surveillance des métriques de production, ajustements fins, mesure du ROI réel par rapport à la prédiction du SOW. Rapport final remis à clôture, mission close.",
-          },
         ],
         pricing: [
           {
@@ -518,16 +513,16 @@ export const LILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes lillois (Decathlon, Auchan, La Redoute, OVHcloud) : cas d'usage cascadés à l'échelle groupe, gouvernance IA centralisée, équipe Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes lillois (Decathlon, Auchan, La Redoute, OVHcloud) : cas d'usage cascadés à l'échelle groupe, gouvernance IA centralisée, équipe Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Lille ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Lille ?",
             a: "Cela dépend de l'ampleur. Un POC TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
-            q: "Axion-IA peut-il s'intégrer à notre plateforme e-commerce ou notre WMS ?",
+            q: "Axion-IA.com peut-il s'intégrer à notre plateforme e-commerce ou notre WMS ?",
             a: "Oui. Nos déploiements lillois intègrent régulièrement des plateformes e-commerce (Salesforce Commerce, PrestaShop, Shopify B2B, SAP Commerce), des WMS (Generix, Hardis, Manhattan) et des ERP retail (SAP, Cegid). Le cadrage technique en début de mission identifie les points d'intégration et les contraintes API.",
           },
           {
@@ -539,7 +534,7 @@ export const LILLE_COPY: VilleCopy = {
             a: "Vos ambassadeurs internes, formés pendant la mission. Documentation runbook complète remise. Si maintenance externalisée souhaitée, contrat de support optionnel. Aucun lock-in : vous pouvez aussi externaliser ailleurs.",
           },
           {
-            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA ?",
+            q: "Mes données restent-elles chez moi ou partent-elles chez Axion-IA.com ?",
             a: "Toujours chez vous. Modèles IA déployés sur votre infra (cloud privé, on-premise, serveur OVHcloud dédié) ou sur infra dédiée si vous préférez (souveraineté UE). Confidentialité assurée dès le cadrage, RGPD strict, DPO sur demande.",
           },
           {
@@ -551,7 +546,7 @@ export const LILLE_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Lille brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Lille premises. Typical cases: e-commerce automation (product sheets, customer emails), supply chain (stock forecasting, anomaly sorting), IT (support agents, incident classification).",
+        hero: "Axion-IA.com's AI implementation in Lille brings your AI cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Lille premises. Typical cases: e-commerce automation (product sheets, customer emails), supply chain (stock forecasting, anomaly sorting), IT (support agents, incident classification).",
         whyHere: [
           "Lille hosts our most structuring implementation missions outside Île-de-France: omnichannel retail, e-commerce, logistics, cloud — sectors where AI delivers measurable ROI within months.",
           "Kick-off always happens in person at your Lille offices: team alignment, data access, ERP/WMS/CRM/e-commerce integration validation.",
@@ -581,11 +576,6 @@ export const LILLE_COPY: VilleCopy = {
             detail:
               "On site Lille: user acceptance tests, training of internal ambassadors, runbook documentation delivery, multi-week monitoring plan.",
           },
-          {
-            step: "Post-go-live follow-up",
-            detail:
-              "Remote: production metrics monitoring, fine adjustments, real ROI vs SOW prediction measurement. Final report delivered at closure, mission closed.",
-          },
         ],
         pricing: [
           {
@@ -610,16 +600,16 @@ export const LILLE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Lille large accounts (Decathlon, Auchan, La Redoute, OVHcloud): group-wide cascaded use cases, centralized AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Lille large accounts (Decathlon, Auchan, La Redoute, OVHcloud): group-wide cascaded use cases, centralized AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Lille take?",
+            q: "How long does an Axion-IA.com implementation in Lille take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
-            q: "Can Axion-IA integrate with our e-commerce platform or WMS?",
+            q: "Can Axion-IA.com integrate with our e-commerce platform or WMS?",
             a: "Yes. Our Lille deployments regularly integrate e-commerce platforms (Salesforce Commerce, PrestaShop, Shopify B2B, SAP Commerce), WMS (Generix, Hardis, Manhattan) and retail ERP (SAP, Cegid). The technical framing at mission start identifies integration points and API constraints.",
           },
           {
@@ -631,7 +621,7 @@ export const LILLE_COPY: VilleCopy = {
             a: "Your internal ambassadors, trained during the mission. Complete runbook documentation handed over. If outsourced maintenance desired, optional support contract. No lock-in: you can also outsource elsewhere.",
           },
           {
-            q: "Does my data stay with me or move to Axion-IA?",
+            q: "Does my data stay with me or move to Axion-IA.com?",
             a: "Always with you. AI models deployed on your infra (private cloud, on-premise, dedicated OVHcloud server) or on dedicated infra if you prefer (EU sovereignty). Strict confidentiality at framing, strict GDPR, DPO on request.",
           },
           {
@@ -646,7 +636,7 @@ export const LILLE_COPY: VilleCopy = {
 
     unAUn: {
       fr: {
-        hero: "Le coaching IA individuel Axion-IA à Lille s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres données et enjeux métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux lillois — Euralille, EuraTechnologies, Roubaix, Villeneuve-d'Ascq ou siège d'un grand groupe de la métropole.",
+        hero: "Le coaching IA individuel Axion-IA.com à Lille s'adresse au dirigeant, manager ou expert qui veut progresser sur l'IA à son rythme, sur ses propres données et enjeux métier, sans partager sa session avec un groupe. À partir de {{price:intervention-dirigeants|flat}}, un consultant senior est entièrement dédié à vous dans vos locaux lillois — Euralille, EuraTechnologies, Roubaix, Villeneuve-d'Ascq ou siège d'un grand groupe de la métropole.",
         whyHere: [
           "Lille concentre des dirigeants et directeurs de grands groupes retail (Decathlon, Auchan, La Redoute, Boulanger) dont les données stratégiques (catalogues, pricing, supply chain) sont trop sensibles pour un cadre collectif — le coaching individuel est la seule option viable.",
           "Les fondateurs et directeurs de startups EuraTechnologies ont des besoins IA très spécifiques (intégration produit, stack technique) et un emploi du temps incompatible avec un programme de groupe.",
@@ -710,7 +700,7 @@ export const LILLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Qu'est-ce que le coaching IA individuel Axion-IA à Lille ?",
+            q: "Qu'est-ce que le coaching IA individuel Axion-IA.com à Lille ?",
             a: "C'est une session IA sur-mesure dédiée à une seule personne — dirigeant, manager ou expert — dans vos locaux lillois. Un consultant senior vous accompagne sur vos propres cas métier (retail, e-commerce, logistique, IT) pendant une journée entière. À partir de {{price:intervention-dirigeants|flat}}.",
           },
           {
@@ -731,10 +721,10 @@ export const LILLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Confidentialité stricte : vos données commerciales et stratégiques ne quittent pas vos locaux lillois. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA après la session.",
+          "Confidentialité stricte : vos données commerciales et stratégiques ne quittent pas vos locaux lillois. Aucun lock-in : les outils installés sont vos comptes personnels, aucune dépendance Axion-IA.com après la session.",
       },
       en: {
-        hero: "Axion-IA's individual AI coaching in Lille is for the executive, manager or expert who wants to progress on AI at their own pace, on their own data and business challenges, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Lille premises — Euralille, EuraTechnologies, Roubaix, Villeneuve-d'Ascq or a metropolitan large-group HQ.",
+        hero: "Axion-IA.com's individual AI coaching in Lille is for the executive, manager or expert who wants to progress on AI at their own pace, on their own data and business challenges, without sharing the session with a group. From {{price:intervention-dirigeants|compact}} excl. VAT, a senior consultant is entirely dedicated to you at your Lille premises — Euralille, EuraTechnologies, Roubaix, Villeneuve-d'Ascq or a metropolitan large-group HQ.",
         whyHere: [
           "Lille hosts directors and executives at major retail groups (Decathlon, Auchan, La Redoute, Boulanger) whose strategic data (catalogues, pricing, supply chain) is too sensitive for a group setting — individual coaching is the only viable option.",
           "EuraTechnologies founders and directors have very specific AI needs (product integration, technical stack) and schedules incompatible with a group programme.",
@@ -798,7 +788,7 @@ export const LILLE_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "What is Axion-IA's individual AI coaching in Lille?",
+            q: "What is Axion-IA.com's individual AI coaching in Lille?",
             a: "It is a bespoke AI session dedicated to one person — executive, manager or expert — at your Lille premises. A senior consultant accompanies you on your own business cases (retail, e-commerce, logistics, IT) for a full day. From {{price:intervention-dirigeants|compact}} excl. VAT.",
           },
           {
@@ -814,21 +804,17 @@ export const LILLE_COPY: VilleCopy = {
             a: "No. Coaching adapts to your level — beginner or advanced practitioner wishing to go further. The initial framing brief allows adjusting the programme before the session.",
           },
           {
-            q: "Are travel costs included?",
-            a: "No. These costs are communicated on a prior quote before confirmation.",
-          },
-          {
             q: "Can we organise several individual coachings for different managers at the same Lille group?",
             a: "Yes. Some Lille HQs organise several individual sessions for their directors or BU managers rather than a group training. Volume discount possible — to be specified at framing.",
           },
         ],
         guarantees:
-          "Strict confidentiality: your commercial and strategic data does not leave your Lille premises. No lock-in: installed tools are your personal accounts, no Axion-IA dependency after the session.",
+          "Strict confidentiality: your commercial and strategic data does not leave your Lille premises. No lock-in: installed tools are your personal accounts, no Axion-IA.com dependency after the session.",
       },
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Lille des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lille, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Lille des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Lille, itérations à distance.",
         whyHere: [
           "Projets web & SaaS lillois : retail & e-commerce à grande échelle (sièges Decathlon, Auchan, La Redoute), cloud souverain (OVHcloud), scale-ups EuraTechnologies, cluster retail Picom, tertiaire Euralille.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -885,7 +871,7 @@ export const LILLE_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -914,7 +900,7 @@ export const LILLE_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région lilloise ou repris en interne.",
       },
       en: {
-        hero: "In Lille, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Lille kick-off, remote iterations.",
+        hero: "In Lille, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Lille kick-off, remote iterations.",
         whyHere: [
           "Lille web & SaaS projects: large-scale retail & e-commerce (Decathlon, Auchan, La Redoute HQs), sovereign cloud (OVHcloud), EuraTechnologies scale-ups, Picom retail cluster, Euralille business district.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -971,7 +957,7 @@ export const LILLE_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -1005,10 +991,10 @@ export const LILLE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Lille ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique à Lille et partout en France.",
+      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
     },
     {
-      q: "Axion-IA intervient-il à EuraTechnologies et dans toute la métropole lilloise ?",
+      q: "Axion-IA.com intervient-il à EuraTechnologies et dans toute la métropole lilloise ?",
       a: "Oui. Nous couvrons l'ensemble de la métropole lilloise en présentiel : Euralille, Vieux-Lille, EuraTechnologies (Le Blan-Lafont), Villeneuve-d'Ascq (Parc Haute-Borne), Roubaix, Tourcoing, Marcq-en-Barœul et communes limitrophes. Aucun périmètre exclu.",
     },
     {
@@ -1022,10 +1008,6 @@ export const LILLE_COPY: VilleCopy = {
     {
       q: "Avez-vous des références dans le retail et l'e-commerce lillois ?",
       a: "Oui. Plusieurs de nos références lilloise concernent le retail omnicanal, l'e-commerce et la logistique. Les cas clients récents sont consultables dans la rubrique Cas concrets, filtrables par secteur et par taille d'entreprise.",
-    },
-    {
-      q: "Lille est-elle bien desservie pour accueillir des consultants Axion-IA ?",
-      a: "Excellemment. Lille-Europe est la seule gare française directement connectée à Londres (Eurostar 82 min), Bruxelles (Thalys 38 min) et Paris (TGV 62 min). Le métro Ilévia permet de rejoindre Villeneuve-d'Ascq et Roubaix en moins de 20 minutes. Aucun surcoût de déplacement dans la métropole.",
     },
   ],
 };

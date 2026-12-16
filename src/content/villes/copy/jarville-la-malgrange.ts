@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const JARVILLE_LA_MALGRANGE_COPY: VilleCopy = {
   pitchFr:
-    "Jarville-la-Malgrange (54), commune du sud de l'agglomération nancéienne en Meurthe-et-Moselle, abrite le musée de l'Histoire du fer et des zones d'activités dynamiques. Tissu TPE/PME commerce, services aux entreprises, artisans BTP, professions libérales, restauration. Axion-IA couvre les activités professionnelles du bassin.",
+    "Jarville-la-Malgrange (54), commune du sud de l'agglomération nancéienne en Meurthe-et-Moselle, abrite le musée de l'Histoire du fer et des zones d'activités dynamiques. Tissu TPE/PME commerce, services aux entreprises, artisans BTP, professions libérales, restauration. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Jarville-la-Malgrange (54), commune du sud de l'agglomération nancéienne en Meurthe-et-Moselle, abrite le musée de l'Histoire du fer et des zones d'activités dynamiques. Tissu TPE/PME commerce, services aux entreprises, artisans BTP, professions libérales, restauration. Axion-IA couvre les activités professionnelles du bassin.",
+    "Jarville-la-Malgrange (54), commune du sud de l'agglomération nancéienne en Meurthe-et-Moselle, abrite le musée de l'Histoire du fer et des zones d'activités dynamiques. Tissu TPE/PME commerce, services aux entreprises, artisans BTP, professions libérales, restauration. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jarville-la-Malgrange (54). Nous accompagnons tous types d'activités : TPE/PME commerçantes, artisans BTP, professions libérales, prestataires de services et restaurateurs de l'agglomération sud de Nancy.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jarville-la-Malgrange (54). Nous accompagnons tous types d'activités : TPE/PME commerçantes, artisans BTP, professions libérales, prestataires de services et restaurateurs de l'agglomération sud de Nancy.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jarville-la-Malgrange (54). Nous accompagnons tous types d'activités : TPE/PME commerçantes, artisans BTP, professions libérales, prestataires de services et restaurateurs de l'agglomération sud de Nancy.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Jarville-la-Malgrange (54). Nous accompagnons tous types d'activités : TPE/PME commerçantes, artisans BTP, professions libérales, prestataires de services et restaurateurs de l'agglomération sud de Nancy.",
   ecosystemFr:
     "Jarville-la-Malgrange est une commune du sud de la Métropole du Grand Nancy, connue pour son musée de l'Histoire du fer. Son tissu économique repose sur le commerce, les services aux entreprises, l'artisanat BTP, les professions libérales et la restauration. Accès direct au centre de Nancy et aux zones d'activités du sud nancéien.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const JARVILLE_LA_MALGRANGE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Jarville-la-Malgrange et sud Nancy ?",
-      a: "Oui, Axion-IA intervient à Jarville-la-Malgrange et tout le sud de la Métropole du Grand Nancy (Vandœuvre-lès-Nancy, Laneuveville, Heillecourt, Houdemont). Consultants depuis Nancy centre (10 min).",
+      q: "Axion-IA.com intervient-il à Jarville-la-Malgrange et sud Nancy ?",
+      a: "Oui, Axion-IA.com intervient à Jarville-la-Malgrange et tout le sud de la Métropole du Grand Nancy (Vandœuvre-lès-Nancy, Laneuveville, Heillecourt, Houdemont). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les commerçants et PME de services de Jarville ?",
@@ -65,7 +65,7 @@ export const JARVILLE_LA_MALGRANGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Jarville-la-Malgrange ?",
-      a: "Nos consultants interviennent depuis Nancy centre (10 min). Missions sur site dans vos locaux commerciaux, cabinet ou bureau.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans vos locaux commerciaux, cabinet ou bureau.",
     },
   ],
 };

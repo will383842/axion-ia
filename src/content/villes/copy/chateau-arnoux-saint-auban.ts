@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CHATEAU_ARNOUX_SAINT_AUBAN_COPY: VilleCopy = {
   pitchFr:
-    "Château-Arnoux-Saint-Auban (04), commune de la Moyenne Durance en Alpes-de-Haute-Provence, possède un héritage industriel chimique (plateforme Arkema ex-Atochem). Tissu TPE artisans, PME industrielles chimie/plasturgie, commerçants, services et agriculture périphérique. Axion-IA accompagne tout le tissu professionnel local de la vallée de la Durance.",
+    "Château-Arnoux-Saint-Auban (04), commune de la Moyenne Durance en Alpes-de-Haute-Provence, possède un héritage industriel chimique (plateforme Arkema ex-Atochem). Tissu TPE artisans, PME industrielles chimie/plasturgie, commerçants, services et agriculture périphérique. Axion-IA.com accompagne tout le tissu professionnel local de la vallée de la Durance.",
   pitchEn:
-    "Château-Arnoux-Saint-Auban (04), commune de la Moyenne Durance en Alpes-de-Haute-Provence, possède un héritage industriel chimique (plateforme Arkema ex-Atochem). Tissu TPE artisans, PME industrielles chimie/plasturgie, commerçants, services et agriculture périphérique. Axion-IA accompagne tout le tissu professionnel local de la vallée de la Durance.",
+    "Château-Arnoux-Saint-Auban (04), commune de la Moyenne Durance en Alpes-de-Haute-Provence, possède un héritage industriel chimique (plateforme Arkema ex-Atochem). Tissu TPE artisans, PME industrielles chimie/plasturgie, commerçants, services et agriculture périphérique. Axion-IA.com accompagne tout le tissu professionnel local de la vallée de la Durance.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Château-Arnoux-Saint-Auban (04). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles (chimie, plasturgie, maintenance plateforme), commerçants, agriculteurs, indépendants et services aux entreprises de la Moyenne Durance.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Château-Arnoux-Saint-Auban (04). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles (chimie, plasturgie, maintenance plateforme), commerçants, agriculteurs, indépendants et services aux entreprises de la Moyenne Durance.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Château-Arnoux-Saint-Auban (04). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles (chimie, plasturgie, maintenance plateforme), commerçants, agriculteurs, indépendants et services aux entreprises de la Moyenne Durance.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Château-Arnoux-Saint-Auban (04). Nous accompagnons tous types d'activités : TPE artisans, PME industrielles (chimie, plasturgie, maintenance plateforme), commerçants, agriculteurs, indépendants et services aux entreprises de la Moyenne Durance.",
   seoHook: "industrie chimique & maintenance industrielle",
   ecosystemFr:
     "Château-Arnoux-Saint-Auban est commune de la Moyenne Durance (~5 100 hab), marquée par la plateforme chimique historique de Saint-Auban (reconversion industrielle en cours). PME industrielles chimie/plasturgie, sous-traitants maintenance, TPE artisans BTP, commerces et services. Restaurant gastronomique La Bonne Étape (étoilé Michelin).",
@@ -48,8 +48,8 @@ export const CHATEAU_ARNOUX_SAINT_AUBAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Château-Arnoux-Saint-Auban ?",
-      a: "Oui, Axion-IA intervient à Château-Arnoux-Saint-Auban et toute la Moyenne Durance (Sisteron, Oraison, Les Mées, Volonne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Château-Arnoux-Saint-Auban ?",
+      a: "Oui, Axion-IA.com intervient à Château-Arnoux-Saint-Auban et toute la Moyenne Durance (Sisteron, Oraison, Les Mées, Volonne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles de la plateforme chimique ?",
@@ -61,11 +61,11 @@ export const CHATEAU_ARNOUX_SAINT_AUBAN_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Château-Arnoux-Saint-Auban  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE, PME industrielles et commerçants de la Moyenne Durance. Tarifs publics transparents, sans frais cachés.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE, PME industrielles et commerçants de la Moyenne Durance. Tarifs publics transparents, sans frais cachés.",
     },
     {
       q: "Comment se passe une mission à Château-Arnoux-Saint-Auban ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

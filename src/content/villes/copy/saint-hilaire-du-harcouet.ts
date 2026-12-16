@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_HILAIRE_DU_HARCOUET_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Hilaire-du-Harcouët (50), bourg-centre du bocage normand dans la Manche (Normandie), est historiquement un important marché aux bestiaux. Tissu TPE agriculteurs et éleveurs, PME agroalimentaires (lait, viande), artisans BTP, commerces de bourg et services de proximité. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Saint-Hilaire-du-Harcouët (50), bourg-centre du bocage normand dans la Manche (Normandie), est historiquement un important marché aux bestiaux. Tissu TPE agriculteurs et éleveurs, PME agroalimentaires (lait, viande), artisans BTP, commerces de bourg et services de proximité. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Saint-Hilaire-du-Harcouët (50), bourg-centre du bocage normand dans la Manche (Normandie), est historiquement un important marché aux bestiaux. Tissu TPE agriculteurs et éleveurs, PME agroalimentaires (lait, viande), artisans BTP, commerces de bourg et services de proximité. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Saint-Hilaire-du-Harcouët (50), bourg-centre du bocage normand dans la Manche (Normandie), est historiquement un important marché aux bestiaux. Tissu TPE agriculteurs et éleveurs, PME agroalimentaires (lait, viande), artisans BTP, commerces de bourg et services de proximité. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Hilaire-du-Harcouët (50). Nous accompagnons tous types d'activités : TPE éleveurs et agriculteurs du bocage, PME agroalimentaires laitières et viande, artisans BTP, commerçants de bourg, professions libérales et services du sud Manche.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Hilaire-du-Harcouët (50). Nous accompagnons tous types d'activités : TPE éleveurs et agriculteurs du bocage, PME agroalimentaires laitières et viande, artisans BTP, commerçants de bourg, professions libérales et services du sud Manche.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Hilaire-du-Harcouët (50). Nous accompagnons tous types d'activités : TPE éleveurs et agriculteurs du bocage, PME agroalimentaires laitières et viande, artisans BTP, commerçants de bourg, professions libérales et services du sud Manche.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Hilaire-du-Harcouët (50). Nous accompagnons tous types d'activités : TPE éleveurs et agriculteurs du bocage, PME agroalimentaires laitières et viande, artisans BTP, commerçants de bourg, professions libérales et services du sud Manche.",
   seoHook: "élevage bovin & agroalimentaire",
   ecosystemFr:
     "Saint-Hilaire-du-Harcouët est un bourg-centre du bocage sud-manchois, historiquement connu pour son marché aux bestiaux parmi les plus importants de Normandie. L'économie repose sur l'élevage bovin (laitier et allaitant), l'agroalimentaire (laiteries coopératives, transformation viande), l'artisanat BTP, les commerces de proximité et les services ruraux. Carrefour vers Avranches (25 min), Fougères (25 min) et Mortain (15 min).",
@@ -48,8 +48,8 @@ export const SAINT_HILAIRE_DU_HARCOUET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Hilaire-du-Harcouët ?",
-      a: "Oui, Axion-IA intervient à Saint-Hilaire-du-Harcouët et dans le bocage sud-manchois (Mortain, Avranches, Fougères, Barenton). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Hilaire-du-Harcouët ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Hilaire-du-Harcouët et dans le bocage sud-manchois (Mortain, Avranches, Fougères, Barenton). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les éleveurs bovins du bocage manchois ?",
@@ -65,7 +65,7 @@ export const SAINT_HILAIRE_DU_HARCOUET_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Saint-Hilaire-du-Harcouët ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare d'Avranches ou Fougères (TER). Multi-jours : hébergement local. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Tarifs transparents.",
     },
   ],
 };

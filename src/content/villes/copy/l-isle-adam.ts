@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const L_ISLE_ADAM_COPY: VilleCopy = {
   pitchFr:
-    "L'Isle-Adam (95), commune résidentielle verdoyante du Val-d'Oise en bords de l'Oise, est connue pour sa plage fluviale et son cadre de vie prisé. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et prestataires de services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "L'Isle-Adam (95), commune résidentielle verdoyante du Val-d'Oise en bords de l'Oise, est connue pour sa plage fluviale et son cadre de vie prisé. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et prestataires de services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "L'Isle-Adam (95), commune résidentielle verdoyante du Val-d'Oise en bords de l'Oise, est connue pour sa plage fluviale et son cadre de vie prisé. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et prestataires de services. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "L'Isle-Adam (95), commune résidentielle verdoyante du Val-d'Oise en bords de l'Oise, est connue pour sa plage fluviale et son cadre de vie prisé. Tissu TPE artisans, commerçants, PME tertiaires, professions libérales et prestataires de services. Axion-IA.com répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Isle-Adam (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants du centre historique, PME tertiaires et de services, professions libérales, indépendants et entreprises du nord Val-d'Oise bords de l'Oise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Isle-Adam (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants du centre historique, PME tertiaires et de services, professions libérales, indépendants et entreprises du nord Val-d'Oise bords de l'Oise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Isle-Adam (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants du centre historique, PME tertiaires et de services, professions libérales, indépendants et entreprises du nord Val-d'Oise bords de l'Oise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à L'Isle-Adam (95). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants du centre historique, PME tertiaires et de services, professions libérales, indépendants et entreprises du nord Val-d'Oise bords de l'Oise.",
   seoHook: "artisanat services & commerce centre",
   ecosystemFr:
     "L'Isle-Adam est une commune résidentielle prisée en bords de l'Oise (nord Val-d'Oise), connue pour sa plage fluviale (la plus grande d'Île-de-France). Tissu TPE artisans, commerces de centre historique, PME tertiaires et de services, professions libérales. Cadre verdoyant attirant entrepreneurs et indépendants qualifiés.",
@@ -48,8 +48,8 @@ export const L_ISLE_ADAM_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à L'Isle-Adam et nord Val-d'Oise ?",
-      a: "Oui, Axion-IA intervient à L'Isle-Adam et tout le nord Val-d'Oise bords de l'Oise (Parmain, Auvers-sur-Oise, Persan-Beaumont, Méry-sur-Oise). Consultants depuis Paris Gare du Nord (45 min Transilien H).",
+      q: "Axion-IA.com intervient-il à L'Isle-Adam et nord Val-d'Oise ?",
+      a: "Oui, Axion-IA.com intervient à L'Isle-Adam et tout le nord Val-d'Oise bords de l'Oise (Parmain, Auvers-sur-Oise, Persan-Beaumont, Méry-sur-Oise). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les TPE et commerçants de L'Isle-Adam ?",
@@ -64,8 +64,8 @@ export const L_ISLE_ADAM_COPY: VilleCopy = {
       a: "Pour les PME tertiaires installées à L'Isle-Adam et bords de l'Oise, audit Stratégique, intervention formation équipes, implémentation IA complète (agents, automatisation, classification). ROI chiffré contractuel.",
     },
     {
-      q: "Comment se passe une mission depuis Paris ?",
-      a: "Nos consultants viennent de Paris (45 min Transilien H Gare du Nord → L'Isle-Adam — Parmain ou voiture A115/N1).",
+      q: "Comment se déroule une mission Axion-IA.com à L'Isle-Adam ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

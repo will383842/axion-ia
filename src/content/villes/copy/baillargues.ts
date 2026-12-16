@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BAILLARGUES_COPY: VilleCopy = {
   pitchFr:
-    "Baillargues (34), commune résidentielle de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France. Zones d'activités, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans, professions libérales. Axion-IA accompagne entreprises et indépendants.",
+    "Baillargues (34), commune résidentielle de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France. Zones d'activités, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans, professions libérales. Axion-IA.com accompagne entreprises et indépendants.",
   pitchEn:
-    "Baillargues (34), commune résidentielle de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France. Zones d'activités, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans, professions libérales. Axion-IA accompagne entreprises et indépendants.",
+    "Baillargues (34), commune résidentielle de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France. Zones d'activités, commerces, services. Tissu TPE commerçants, PME services et tertiaire, artisans, professions libérales. Axion-IA.com accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baillargues (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans, professions libérales et entreprises de l'est montpelliérain proche gare TGV.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baillargues (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans, professions libérales et entreprises de l'est montpelliérain proche gare TGV.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baillargues (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans, professions libérales et entreprises de l'est montpelliérain proche gare TGV.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Baillargues (34). Nous accompagnons TPE commerçants, PME de services et tertiaire, artisans, professions libérales et entreprises de l'est montpelliérain proche gare TGV.",
   ecosystemFr:
     "Baillargues est une commune résidentielle dynamique de l'est de Montpellier, à proximité immédiate de la gare TGV Montpellier Sud de France (Paris en 3h20). Zones d'activités tertiaires et commerciales, tissu TPE commerçants, PME services, artisans BTP, professions libérales. Accès direct A9/A709.",
   ecosystemEn:
@@ -48,12 +48,8 @@ export const BAILLARGUES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Baillargues ?",
-      a: "Oui, Axion-IA intervient à Baillargues et dans toutes les communes est Montpellier (Le Crès, Castries, Vendargues, Mudaison). Nous intervenons partout en France, sur place ou à distance.",
-    },
-    {
-      q: "La proximité de la gare TGV facilite-t-elle les missions ?",
-      a: "Oui, la gare TGV Montpellier Sud de France est à 5 min de Baillargues. Nous intervenons partout en France, sur place ou à distance. Missions multi-jours possibles aussi.",
+      q: "Axion-IA.com intervient-il à Baillargues ?",
+      a: "Oui, Axion-IA.com intervient à Baillargues et dans toutes les communes est Montpellier (Le Crès, Castries, Vendargues, Mudaison). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les PME de services tertiaires ?",
@@ -66,6 +62,10 @@ export const BAILLARGUES_COPY: VilleCopy = {
     {
       q: "Quel est le tarif d'entrée pour une mission IA à Baillargues ?",
       a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Les interventions sur site et le coaching 1-to-1 sont sur devis selon la durée et le périmètre. Tarifs publics, pas de devis opaque.",
+    },
+    {
+      q: "Quel délai pour recevoir un devis à Baillargues ?",
+      a: "Devis et calendrier fournis en 48 h, après un premier échange de cadrage.",
     },
   ],
 };

@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const NEUVILLE_DE_POITOU_COPY: VilleCopy = {
   pitchFr:
-    "Neuville-de-Poitou (86), bourg-centre du nord de la Vienne au sein de Grand Poitiers, est un pôle de services et de commerces pour tout le nord Poitou. Tissu TPE artisans, PME tertiaires, agriculture, commerces et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales du Grand Poitiers nord.",
+    "Neuville-de-Poitou (86), bourg-centre du nord de la Vienne au sein de Grand Poitiers, est un pôle de services et de commerces pour tout le nord Poitou. Tissu TPE artisans, PME tertiaires, agriculture, commerces et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales du Grand Poitiers nord.",
   pitchEn:
-    "Neuville-de-Poitou (86), bourg-centre du nord de la Vienne au sein de Grand Poitiers, est un pôle de services et de commerces pour tout le nord Poitou. Tissu TPE artisans, PME tertiaires, agriculture, commerces et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales du Grand Poitiers nord.",
+    "Neuville-de-Poitou (86), bourg-centre du nord de la Vienne au sein de Grand Poitiers, est un pôle de services et de commerces pour tout le nord Poitou. Tissu TPE artisans, PME tertiaires, agriculture, commerces et professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales du Grand Poitiers nord.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-de-Poitou (86). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, exploitants agricoles, commerçants, professions libérales et services aux entreprises du nord de Grand Poitiers, à proximité du Futuroscope.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-de-Poitou (86). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, exploitants agricoles, commerçants, professions libérales et services aux entreprises du nord de Grand Poitiers, à proximité du Futuroscope.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-de-Poitou (86). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, exploitants agricoles, commerçants, professions libérales et services aux entreprises du nord de Grand Poitiers, à proximité du Futuroscope.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Neuville-de-Poitou (86). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, exploitants agricoles, commerçants, professions libérales et services aux entreprises du nord de Grand Poitiers, à proximité du Futuroscope.",
   seoHook: "commerce proximité & artisanat services",
   ecosystemFr:
-    "Neuville-de-Poitou (5 513 hab) est le bourg-centre historique du nord de la Vienne, intégré à Grand Poitiers. Pôle de commerces et services pour les communes rurales environnantes. Proximité Futuroscope (10 min), axe A10. Tissu TPE artisans, PME tertiaires, agriculture céréalière, professions libérales et commerces de proximité.",
+    "Neuville-de-Poitou (5 513 hab) est le bourg-centre historique du nord de la Vienne, intégré à Grand Poitiers. Pôle de commerces et services pour les communes rurales environnantes. Tissu TPE artisans, PME tertiaires, agriculture céréalière, professions libérales et commerces de proximité.",
   ecosystemEn:
-    "Neuville-de-Poitou (5 513 hab) est le bourg-centre historique du nord de la Vienne, intégré à Grand Poitiers. Pôle de commerces et services pour les communes rurales environnantes. Proximité Futuroscope (10 min), axe A10. Tissu TPE artisans, PME tertiaires, agriculture céréalière, professions libérales et commerces de proximité.",
+    "Neuville-de-Poitou (5 513 hab) est le bourg-centre historique du nord de la Vienne, intégré à Grand Poitiers. Pôle de commerces et services pour les communes rurales environnantes. Tissu TPE artisans, PME tertiaires, agriculture céréalière, professions libérales et commerces de proximité.",
   distancesFr:
     "Poitiers centre à 15 min. Futuroscope à 10 min. Gare TGV Futuroscope à 10 min (TGV Paris 1h30). Aéroport Poitiers-Biard à 20 min. Châtellerault à 30 min. Axe A10 Paris-Bordeaux à 10 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const NEUVILLE_DE_POITOU_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Neuville-de-Poitou et nord Poitou ?",
-      a: "Oui, Axion-IA intervient à Neuville-de-Poitou et tout le nord Poitou (Mirebeau, Vouillé, Jaunay-Marigny, Saint-Martin-la-Pallu). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Neuville-de-Poitou et nord Poitou ?",
+      a: "Oui, Axion-IA.com intervient à Neuville-de-Poitou et tout le nord Poitou (Mirebeau, Vouillé, Jaunay-Marigny, Saint-Martin-la-Pallu). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Neuville-de-Poitou ?",
@@ -65,7 +65,7 @@ export const NEUVILLE_DE_POITOU_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les entreprises proches du Futuroscope ?",
-      a: "Oui, Neuville-de-Poitou est à 10 min du Futuroscope. Nous accompagnons PME tech, prestataires tourisme, sous-traitants du parc et entreprises de la zone Futuroscope sur leurs projets d'intelligence artificielle.",
+      a: "Nous accompagnons PME tech, prestataires tourisme, sous-traitants du parc et entreprises de la zone Futuroscope sur leurs projets d'intelligence artificielle.",
     },
   ],
 };

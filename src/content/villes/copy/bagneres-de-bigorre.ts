@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BAGNERES_DE_BIGORRE_COPY: VilleCopy = {
   pitchFr:
-    "Bagnères-de-Bigorre (65), station thermale des Hautes-Pyrénées au pied du col du Tourmalet et du Pic du Midi de Bigorre. Thermalisme, cyclisme, tourisme montagne. Tissu TPE artisans, PME thermalisme et tourisme, commerces de proximité, hôtellerie, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Bagnères-de-Bigorre (65), station thermale des Hautes-Pyrénées au pied du col du Tourmalet et du Pic du Midi de Bigorre. Thermalisme, cyclisme, tourisme montagne. Tissu TPE artisans, PME thermalisme et tourisme, commerces de proximité, hôtellerie, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Bagnères-de-Bigorre (65), station thermale des Hautes-Pyrénées au pied du col du Tourmalet et du Pic du Midi de Bigorre. Thermalisme, cyclisme, tourisme montagne. Tissu TPE artisans, PME thermalisme et tourisme, commerces de proximité, hôtellerie, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Bagnères-de-Bigorre (65), station thermale des Hautes-Pyrénées au pied du col du Tourmalet et du Pic du Midi de Bigorre. Thermalisme, cyclisme, tourisme montagne. Tissu TPE artisans, PME thermalisme et tourisme, commerces de proximité, hôtellerie, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagnères-de-Bigorre (65). Nous accompagnons tous types d'activités : établissements thermaux, PME hôtelières, TPE artisans, commerçants, restaurateurs, indépendants, professions libérales et acteurs du tourisme montagne pyrénéen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagnères-de-Bigorre (65). Nous accompagnons tous types d'activités : établissements thermaux, PME hôtelières, TPE artisans, commerçants, restaurateurs, indépendants, professions libérales et acteurs du tourisme montagne pyrénéen.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagnères-de-Bigorre (65). Nous accompagnons tous types d'activités : établissements thermaux, PME hôtelières, TPE artisans, commerçants, restaurateurs, indépendants, professions libérales et acteurs du tourisme montagne pyrénéen.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bagnères-de-Bigorre (65). Nous accompagnons tous types d'activités : établissements thermaux, PME hôtelières, TPE artisans, commerçants, restaurateurs, indépendants, professions libérales et acteurs du tourisme montagne pyrénéen.",
   seoHook: "station thermale",
   ecosystemFr:
     "Bagnères-de-Bigorre est une station thermale historique des Hautes-Pyrénées, au pied du col du Tourmalet et du Pic du Midi de Bigorre (observatoire astronomique). Thermalisme (Aquensis), cyclisme (étape Tour de France), tourisme montagne été/hiver. Tissu TPE artisans, PME thermalisme et hôtellerie, commerces, restauration, professions libérales.",
@@ -48,8 +48,8 @@ export const BAGNERES_DE_BIGORRE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bagnères-de-Bigorre et vallée de Campan ?",
-      a: "Oui, Axion-IA intervient à Bagnères-de-Bigorre et toute la vallée de Campan (La Mongie, Sainte-Marie-de-Campan, Campan). Couverture étendue aux stations Tourmalet, Pic du Midi et Payolle.",
+      q: "Axion-IA.com intervient-il à Bagnères-de-Bigorre et vallée de Campan ?",
+      a: "Oui, Axion-IA.com intervient à Bagnères-de-Bigorre et toute la vallée de Campan (La Mongie, Sainte-Marie-de-Campan, Campan). Couverture étendue aux stations Tourmalet, Pic du Midi et Payolle.",
     },
     {
       q: "Travaillez-vous avec les établissements thermaux ?",
@@ -65,7 +65,7 @@ export const BAGNERES_DE_BIGORRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Bagnères-de-Bigorre ?",
-      a: "Bagnères est à 25 min de Tarbes (D935), 30 min de l'aéroport Tarbes-Lourdes. Nos consultants interviennent sur site. Pour missions multi-jours, hébergement local.",
+      a: "Nos consultants interviennent sur site.",
     },
   ],
 };

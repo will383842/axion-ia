@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GARGENVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Gargenville (78), commune des bords de Seine dans les Yvelines à 45 km ouest de Paris, rassemble un tissu de TPE artisanales, PME de services, professions libérales et commerces de proximité dans un cadre résidentiel entre Mantes et Poissy. Axion-IA opère pour entreprises et indépendants du secteur du Mantois.",
+    "Gargenville (78), commune des bords de Seine dans les Yvelines à 45 km ouest de Paris, rassemble un tissu de TPE artisanales, PME de services, professions libérales et commerces de proximité dans un cadre résidentiel entre Mantes et Poissy. Axion-IA.com opère pour entreprises et indépendants du secteur du Mantois.",
   pitchEn:
-    "Gargenville (78), commune des bords de Seine dans les Yvelines à 45 km ouest de Paris, rassemble un tissu de TPE artisanales, PME de services, professions libérales et commerces de proximité dans un cadre résidentiel entre Mantes et Poissy. Axion-IA opère pour entreprises et indépendants du secteur du Mantois.",
+    "Gargenville (78), commune des bords de Seine dans les Yvelines à 45 km ouest de Paris, rassemble un tissu de TPE artisanales, PME de services, professions libérales et commerces de proximité dans un cadre résidentiel entre Mantes et Poissy. Axion-IA.com opère pour entreprises et indépendants du secteur du Mantois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gargenville (78). Nous accompagnons TPE et PME : artisans, PME de services, professions libérales, commerçants et entreprises du bassin Mantois entre Seine et campagne yvelinoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gargenville (78). Nous accompagnons TPE et PME : artisans, PME de services, professions libérales, commerçants et entreprises du bassin Mantois entre Seine et campagne yvelinoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gargenville (78). Nous accompagnons TPE et PME : artisans, PME de services, professions libérales, commerçants et entreprises du bassin Mantois entre Seine et campagne yvelinoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gargenville (78). Nous accompagnons TPE et PME : artisans, PME de services, professions libérales, commerçants et entreprises du bassin Mantois entre Seine et campagne yvelinoise.",
   seoHook: "artisanat bâtiment & services aux",
   ecosystemFr:
     "Gargenville est une commune résidentielle des bords de Seine dans le Mantois, entre Mantes-la-Jolie et Poissy. Tissu économique diversifié : TPE artisanales (bâtiment, services), PME de services aux entreprises, professions libérales, commerces de proximité. Présence d'activités logistiques liées à la Seine. Cadre semi-rural attractif pour télétravailleurs et indépendants.",
@@ -48,8 +48,8 @@ export const GARGENVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gargenville et dans le Mantois ?",
-      a: "Oui, Axion-IA intervient à Gargenville et dans tout le bassin Mantois (Mantes-la-Jolie à 10 min, Issou, Limay, Porcheville, Poissy à 20 min). Couverture ouest Yvelines et accès direct Paris Saint-Lazare via Transilien J (50 min).",
+      q: "Axion-IA.com intervient-il à Gargenville et dans le Mantois ?",
+      a: "Oui, Axion-IA.com intervient à Gargenville et dans tout le bassin Mantois (Mantes-la-Jolie, Issou, Limay, Porcheville, Poissy), avec une couverture de l'ouest des Yvelines.",
     },
     {
       q: "Accompagnez-vous les artisans et TPE à Gargenville ?",
@@ -57,7 +57,7 @@ export const GARGENVILLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Gargenville  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Mantois, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, services, professions libérales). Tarifs publics.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du Mantois, il identifie les cas d'usage IA à fort ROI pour votre activité (artisanat, services, professions libérales). Tarifs publics.",
     },
     {
       q: "Intervenez-vous en présentiel à Gargenville ?",

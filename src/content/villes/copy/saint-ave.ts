@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_AVE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Avé (56), commune résidentielle dynamique de l'agglomération de Vannes (12 470 hab), conjugue cadre de vie et tissu économique tertiaire en plein développement. TPE et PME services, santé (centre hospitalier spécialisé), commerces de proximité, artisanat, BTP, écoles, professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Saint-Avé (56), commune résidentielle dynamique de l'agglomération de Vannes (12 470 hab), conjugue cadre de vie et tissu économique tertiaire en plein développement. TPE et PME services, santé (centre hospitalier spécialisé), commerces de proximité, artisanat, BTP, écoles, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Saint-Avé (56), commune résidentielle dynamique de l'agglomération de Vannes (12 470 hab), conjugue cadre de vie et tissu économique tertiaire en plein développement. TPE et PME services, santé (centre hospitalier spécialisé), commerces de proximité, artisanat, BTP, écoles, professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Saint-Avé (56), commune résidentielle dynamique de l'agglomération de Vannes (12 470 hab), conjugue cadre de vie et tissu économique tertiaire en plein développement. TPE et PME services, santé (centre hospitalier spécialisé), commerces de proximité, artisanat, BTP, écoles, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Avé (56). Nous accompagnons TPE et PME : services et tertiaire de l'agglomération de Vannes, professionnels de santé du centre hospitalier, commerces de proximité, artisans, BTP, professions libérales, écoles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Avé (56). Nous accompagnons TPE et PME : services et tertiaire de l'agglomération de Vannes, professionnels de santé du centre hospitalier, commerces de proximité, artisans, BTP, professions libérales, écoles. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Avé (56). Nous accompagnons TPE et PME : services et tertiaire de l'agglomération de Vannes, professionnels de santé du centre hospitalier, commerces de proximité, artisans, BTP, professions libérales, écoles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Avé (56). Nous accompagnons TPE et PME : services et tertiaire de l'agglomération de Vannes, professionnels de santé du centre hospitalier, commerces de proximité, artisans, BTP, professions libérales, écoles. Audit sur place sur mesure.",
   seoHook: "services tertiaires & santé secteur",
   ecosystemFr:
     "Saint-Avé est une commune morbihannaise de la première couronne de Vannes, à la croissance résidentielle soutenue. Tissu TPE/PME tertiaire diversifié : services, santé (centre hospitalier spécialisé), commerce de proximité, artisanat, BTP, professions libérales, secteur éducatif.",
@@ -48,8 +48,8 @@ export const SAINT_AVE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Avé et sur l'agglomération de Vannes ?",
-      a: "Oui, Axion-IA intervient à Saint-Avé et dans toute l'agglomération de Vannes. Vannes centre à 10 min, gare TGV à 15 min, voie express RN 165 à 5 min.",
+      q: "Axion-IA.com intervient-il à Saint-Avé et sur l'agglomération de Vannes ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Avé et dans toute l'agglomération de Vannes.",
     },
     {
       q: "Tarifs audit IA à Saint-Avé  : quel budget prévoir ?",
@@ -64,8 +64,8 @@ export const SAINT_AVE_COPY: VilleCopy = {
       a: "Oui, gestion clientèle, facturation, agenda, marketing local, fidélisation, automatisation administrative pour libéraux et commerces de proximité de Saint-Avé.",
     },
     {
-      q: "Comment accéder à Saint-Avé ?",
-      a: "Gare TGV de Vannes à 15 min (Paris-Montparnasse à 2 h 30 en TGV direct). Nantes à 1 h 30 via RN 165. Aéroport Lorient à 50 min.",
+      q: "Comment se déroule une mission à Saint-Avé ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Avé, comme partout en France, ou à distance.",
     },
   ],
 };

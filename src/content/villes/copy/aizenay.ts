@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AIZENAY_COPY: VilleCopy = {
   pitchFr:
-    "Aizenay (85), commune du bocage vendéen, compte plus de 10 300 habitants. Carrefour routier entre La Roche-sur-Yon et Challans, avec des zones d'activités dynamiques, un tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Aizenay (85), commune du bocage vendéen, compte plus de 10 300 habitants. Carrefour routier entre La Roche-sur-Yon et Challans, avec des zones d'activités dynamiques, un tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Aizenay (85), commune du bocage vendéen, compte plus de 10 300 habitants. Carrefour routier entre La Roche-sur-Yon et Challans, avec des zones d'activités dynamiques, un tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Aizenay (85), commune du bocage vendéen, compte plus de 10 300 habitants. Carrefour routier entre La Roche-sur-Yon et Challans, avec des zones d'activités dynamiques, un tissu de TPE artisanales, PME industrielles, commerces et services. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aizenay (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles bocage vendéen, professions libérales, exploitations agricoles et services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aizenay (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles bocage vendéen, professions libérales, exploitations agricoles et services de proximité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aizenay (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles bocage vendéen, professions libérales, exploitations agricoles et services de proximité.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aizenay (85). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME industrielles bocage vendéen, professions libérales, exploitations agricoles et services de proximité.",
   seoHook: "artisanat construction & agriculture élevage",
   ecosystemFr:
     "Aizenay est un bourg dynamique du bocage vendéen, au croisement des axes La Roche-sur-Yon / Challans et Nantes / littoral. Zones d'activités industrielles et commerciales. Agriculture, artisanat du bâtiment, services. La Roche-sur-Yon à 20 min, Challans à 20 min, Nantes à 50 min.",
@@ -48,8 +48,8 @@ export const AIZENAY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aizenay et dans le bocage vendéen ?",
-      a: "Oui, Axion-IA intervient à Aizenay et dans tout le bocage vendéen (La Roche-sur-Yon, Challans, littoral). Consultants sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Aizenay et dans le bocage vendéen ?",
+      a: "Oui, Axion-IA.com intervient à Aizenay et dans tout le bocage vendéen (La Roche-sur-Yon, Challans, littoral). Consultants sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les artisans BTP d'Aizenay ?",
@@ -65,7 +65,7 @@ export const AIZENAY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Aizenay ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, atelier ou exploitation. Carrefour vendéen bien desservi.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Nous travaillons dans vos locaux professionnels, atelier ou exploitation, à Aizenay comme dans le reste de la Vendée.",
     },
   ],
 };

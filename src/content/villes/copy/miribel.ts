@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MIRIBEL_COPY: VilleCopy = {
   pitchFr:
-    "Miribel (01), commune de la Côtière dans l'Ain, est positionnée en banlieue nord-est immédiate de Lyon. Connue pour le Grand Parc Miribel Jonage (espace naturel majeur de l'agglomération lyonnaise). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA accompagne tout le tissu professionnel local.",
+    "Miribel (01), commune de la Côtière dans l'Ain, est positionnée en banlieue nord-est immédiate de Lyon. Connue pour le Grand Parc Miribel Jonage (espace naturel majeur de l'agglomération lyonnaise). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Miribel (01), commune de la Côtière dans l'Ain, est positionnée en banlieue nord-est immédiate de Lyon. Connue pour le Grand Parc Miribel Jonage (espace naturel majeur de l'agglomération lyonnaise). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA accompagne tout le tissu professionnel local.",
+    "Miribel (01), commune de la Côtière dans l'Ain, est positionnée en banlieue nord-est immédiate de Lyon. Connue pour le Grand Parc Miribel Jonage (espace naturel majeur de l'agglomération lyonnaise). Tissu PME tertiaires et industrielles, TPE artisans BTP, commerces. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Miribel (01). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Côtière Ain, acteurs loisirs Grand Parc Miribel Jonage, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Miribel (01). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Côtière Ain, acteurs loisirs Grand Parc Miribel Jonage, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Miribel (01). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Côtière Ain, acteurs loisirs Grand Parc Miribel Jonage, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Miribel (01). Nous accompagnons tous types d'activités : PME tertiaires et industrielles Côtière Ain, acteurs loisirs Grand Parc Miribel Jonage, TPE artisans BTP, commerçants, indépendants et services aux entreprises.",
   seoHook: "tertiaires côtière & loisirs grand",
   ecosystemFr:
     "Miribel est positionnée sur la Côtière de l'Ain, en banlieue NE immédiate de Lyon. Grand Parc Miribel Jonage (2 200 ha, espace naturel / loisirs majeur de l'agglomération lyonnaise). Tissu PME tertiaires et industrielles, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const MIRIBEL_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Miribel et Côtière Ain ?",
-      a: "Oui, Axion-IA intervient à Miribel et toute la Côtière (Beynost, Neyron, Montluel, Meximieux). Consultants depuis Lyon (20 min).",
+      q: "Axion-IA.com intervient-il à Miribel et Côtière Ain ?",
+      a: "Oui, Axion-IA.com intervient à Miribel et toute la Côtière (Beynost, Neyron, Montluel, Meximieux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME tertiaires et industrielles ?",
@@ -64,8 +64,8 @@ export const MIRIBEL_COPY: VilleCopy = {
       a: "Audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (20 min).",
+      q: "Comment se déroule une mission Axion-IA.com à Miribel ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

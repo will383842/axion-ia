@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const YFFINIAC_COPY: VilleCopy = {
   pitchFr:
-    "Yffiniac (22), commune de l'agglomération de Saint-Brieuc au fond de la baie de Saint-Brieuc dans les Côtes-d'Armor, est bordée par la réserve naturelle de la baie. TPE artisans, PME de services, commerces de proximité, professions libérales, exploitants agricoles et acteurs du tourisme nature composent son économie. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération briochine.",
+    "Yffiniac (22), commune de l'agglomération de Saint-Brieuc au fond de la baie de Saint-Brieuc dans les Côtes-d'Armor, est bordée par la réserve naturelle de la baie. TPE artisans, PME de services, commerces de proximité, professions libérales, exploitants agricoles et acteurs du tourisme nature composent son économie. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération briochine.",
   pitchEn:
-    "Yffiniac (22), commune de l'agglomération de Saint-Brieuc au fond de la baie de Saint-Brieuc dans les Côtes-d'Armor, est bordée par la réserve naturelle de la baie. TPE artisans, PME de services, commerces de proximité, professions libérales, exploitants agricoles et acteurs du tourisme nature composent son économie. Axion-IA répond aux besoins des activités professionnelles présentes de l'agglomération briochine.",
+    "Yffiniac (22), commune de l'agglomération de Saint-Brieuc au fond de la baie de Saint-Brieuc dans les Côtes-d'Armor, est bordée par la réserve naturelle de la baie. TPE artisans, PME de services, commerces de proximité, professions libérales, exploitants agricoles et acteurs du tourisme nature composent son économie. Axion-IA.com répond aux besoins des activités professionnelles présentes de l'agglomération briochine.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yffiniac (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services de l'agglomération briochine, commerces de proximité, professions libérales, exploitants agricoles, indépendants et prestataires du tourisme nature de la baie de Saint-Brieuc.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yffiniac (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services de l'agglomération briochine, commerces de proximité, professions libérales, exploitants agricoles, indépendants et prestataires du tourisme nature de la baie de Saint-Brieuc.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yffiniac (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services de l'agglomération briochine, commerces de proximité, professions libérales, exploitants agricoles, indépendants et prestataires du tourisme nature de la baie de Saint-Brieuc.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Yffiniac (22). Nous accompagnons tous types d'activités : TPE artisans, PME de services de l'agglomération briochine, commerces de proximité, professions libérales, exploitants agricoles, indépendants et prestataires du tourisme nature de la baie de Saint-Brieuc.",
   seoHook: "services aux & artisanat bâtiment",
   ecosystemFr:
     "Yffiniac est une commune de l'agglomération de Saint-Brieuc, au fond de la baie de Saint-Brieuc. La réserve naturelle nationale de la baie, site ornithologique majeur, attire un tourisme nature. L'économie locale repose sur les services, l'artisanat BTP, le commerce, les professions libérales, l'agriculture et les zones d'activités de l'agglo briochine accessibles en 10 minutes.",
@@ -48,8 +48,8 @@ export const YFFINIAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Yffiniac et dans l'agglomération de Saint-Brieuc ?",
-      a: "Oui, Axion-IA intervient à Yffiniac et dans toute l'agglomération de Saint-Brieuc (Ploufragan, Trégueux, Plérin, Langueux, Plédran, Hillion). Saint-Brieuc centre à 10 min, Lamballe à 15 min, Rennes à 1h.",
+      q: "Axion-IA.com intervient-il à Yffiniac et dans l'agglomération de Saint-Brieuc ?",
+      a: "Oui, Axion-IA.com intervient à Yffiniac et dans toute l'agglomération de Saint-Brieuc (Ploufragan, Trégueux, Plérin, Langueux, Plédran, Hillion).",
     },
     {
       q: "Travaillez-vous avec les PME de services de l'agglomération briochine ?",
@@ -65,7 +65,7 @@ export const YFFINIAC_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Yffiniac ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Accès direct par la N12. Gare TGV de Saint-Brieuc sur la ligne Paris-Brest.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

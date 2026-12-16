@@ -41,6 +41,7 @@ const CODES_ATTENDUS: string[] = [
   "cloture_trace_presence_incomplete",
   "email_rebond_dur",
   "email_plainte_spam",
+  "webhook_zeptomail_non_reconnu",
   "report_accord_financement_a_refaire",
   // Ajoutés 2026-08-19 (audit E2E, `D5-4-01`). Ces quatre codes étaient ÉMIS par
   // le balayage depuis leur écriture et ABSENTS de ce catalogue — donc sans
@@ -203,6 +204,7 @@ const CODES_ATTENDUS: string[] = [
   // Lot 3 (audit e-mails 2026-09-02) : le balayage horaire des e-mails restés
   // « approuvés » sans être partis.
   "emails_approuves_abandonnes",
+  "emails_envoi_incertain",
   // Cycle de vie du formateur sur une session (2026-09-03).
   "formateur_mission_refusee",
   "formateur_mission_sans_reponse",
@@ -270,6 +272,12 @@ const CODES_ATTENDUS: string[] = [
   // absence de `codesAutoResolution` (ouvertes pour toujours). Tous levés hors
   // du balayage, donc tous `resolutionAuto: false` — garde `routage.spec.ts`.
   "email_corbeille_indisponible",
+  "apporteur_email_argent_non_parti",
+  "apporteur_email_argent_renvoi_abandonne",
+  "apporteur_changement_iban_confirme",
+  "apporteur_contrat_demande",
+  "apporteur_changement_iban_oppose",
+  "email_envois_retardes_limite",
   "positionnement_hors_delai",
   "email_retenu_rebond_dur",
   "email_retenu_desabonne",

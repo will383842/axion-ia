@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MALLEMORT_COPY: VilleCopy = {
   pitchFr:
-    "Mallemort (13), commune de la vallée de la Durance au nord des Alpilles, se situe entre Salon-de-Provence et Cavaillon. Tissu de TPE artisans, exploitants agricoles (vergers, maraîchage Durance), commerçants et PME services. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Mallemort (13), commune de la vallée de la Durance au nord des Alpilles, se situe entre Salon-de-Provence et Cavaillon. Tissu de TPE artisans, exploitants agricoles (vergers, maraîchage Durance), commerçants et PME services. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Mallemort (13), commune de la vallée de la Durance au nord des Alpilles, se situe entre Salon-de-Provence et Cavaillon. Tissu de TPE artisans, exploitants agricoles (vergers, maraîchage Durance), commerçants et PME services. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Mallemort (13), commune de la vallée de la Durance au nord des Alpilles, se situe entre Salon-de-Provence et Cavaillon. Tissu de TPE artisans, exploitants agricoles (vergers, maraîchage Durance), commerçants et PME services. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mallemort (13). Nous accompagnons TPE artisans, exploitants agricoles, commerçants, PME de services et entreprises de la vallée de la Durance nord-Alpilles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mallemort (13). Nous accompagnons TPE artisans, exploitants agricoles, commerçants, PME de services et entreprises de la vallée de la Durance nord-Alpilles. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mallemort (13). Nous accompagnons TPE artisans, exploitants agricoles, commerçants, PME de services et entreprises de la vallée de la Durance nord-Alpilles. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mallemort (13). Nous accompagnons TPE artisans, exploitants agricoles, commerçants, PME de services et entreprises de la vallée de la Durance nord-Alpilles. Audit sur place sur mesure.",
   seoHook: "agriculture maraîchage & arboriculture",
   ecosystemFr:
     "Mallemort est une commune durancienne entre Salon-de-Provence et Cavaillon, au nord du massif des Alpilles. Agriculture irriguée (vergers pommes/poires, maraîchage, cultures sous serres), canal EDF de la Durance. Artisanat BTP, commerces de proximité et résidentiel en croissance (navetteurs Salon/Aix).",
@@ -48,8 +48,8 @@ export const MALLEMORT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mallemort et vallée de la Durance ?",
-      a: "Oui, Axion-IA intervient à Mallemort et dans toute la vallée de la Durance (Sénas, Charleval, La Roque-d'Anthéron, Alleins, Ménerbes). Accès rapide via A7 depuis Salon ou Aix.",
+      q: "Axion-IA.com intervient-il à Mallemort et vallée de la Durance ?",
+      a: "Oui, Axion-IA.com intervient à Mallemort et dans toute la vallée de la Durance (Sénas, Charleval, La Roque-d'Anthéron, Alleins, Ménerbes).",
     },
     {
       q: "Quel est le tarif d'un audit IA pour un exploitant agricole ?",
@@ -64,8 +64,8 @@ export const MALLEMORT_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les artisans BTP : automatisation devis et facturation, gestion planning chantiers, photos avant/après, suivi heures et matériaux, agents IA prise de RDV clients.",
     },
     {
-      q: "Comment se déplace Axion-IA à Mallemort ?",
-      a: "Mallemort est à 15 min de Salon et 35 min d'Aix via A7. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission à Mallemort ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Mallemort, comme partout en France, ou à distance.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BORDERES_SUR_L_ECHEZ_COPY: VilleCopy = {
   pitchFr:
-    "Bordères-sur-l'Échez (65), commune résidentielle et industrielle de l'agglomération de Tarbes dans les Hautes-Pyrénées. Zones d'activités, proximité Pyrénées. Tissu PME industrielles, TPE artisans, commerces, professions libérales, services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Bordères-sur-l'Échez (65), commune résidentielle et industrielle de l'agglomération de Tarbes dans les Hautes-Pyrénées. Zones d'activités, proximité Pyrénées. Tissu PME industrielles, TPE artisans, commerces, professions libérales, services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Bordères-sur-l'Échez (65), commune résidentielle et industrielle de l'agglomération de Tarbes dans les Hautes-Pyrénées. Zones d'activités, proximité Pyrénées. Tissu PME industrielles, TPE artisans, commerces, professions libérales, services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Bordères-sur-l'Échez (65), commune résidentielle et industrielle de l'agglomération de Tarbes dans les Hautes-Pyrénées. Zones d'activités, proximité Pyrénées. Tissu PME industrielles, TPE artisans, commerces, professions libérales, services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bordères-sur-l'Échez (65). Nous accompagnons tous types d'activités : PME industrielles et artisanales, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de l'agglomération tarbaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bordères-sur-l'Échez (65). Nous accompagnons tous types d'activités : PME industrielles et artisanales, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de l'agglomération tarbaise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bordères-sur-l'Échez (65). Nous accompagnons tous types d'activités : PME industrielles et artisanales, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de l'agglomération tarbaise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bordères-sur-l'Échez (65). Nous accompagnons tous types d'activités : PME industrielles et artisanales, TPE artisans BTP, commerçants, indépendants, professions libérales et services aux entreprises de l'agglomération tarbaise.",
   seoHook: "industrie métallurgique & artisanat second",
   ecosystemFr:
     "Bordères-sur-l'Échez est une commune résidentielle et industrielle de l'agglomération de Tarbes, traversée par l'Échez. Zones d'activités dynamiques attirant PME industrielles (métallurgie, mécanique) et artisanales. Tissu TPE artisans BTP, commerces de proximité, professions libérales, services aux entreprises. Accès rapide Pyrénées et stations.",
@@ -48,8 +48,8 @@ export const BORDERES_SUR_L_ECHEZ_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Bordères-sur-l'Échez et agglo Tarbes ?",
-      a: "Oui, Axion-IA intervient à Bordères-sur-l'Échez et toute l'agglomération de Tarbes (Séméac, Aureilhan, Laloubère, Ibos, Odos). Couverture étendue au bassin tarbais et piémont pyrénéen.",
+      q: "Axion-IA.com intervient-il à Bordères-sur-l'Échez et agglo Tarbes ?",
+      a: "Oui, Axion-IA.com intervient à Bordères-sur-l'Échez et toute l'agglomération de Tarbes (Séméac, Aureilhan, Laloubère, Ibos, Odos). Couverture étendue au bassin tarbais et piémont pyrénéen.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles des zones d'activités ?",
@@ -65,7 +65,7 @@ export const BORDERES_SUR_L_ECHEZ_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Bordères-sur-l'Échez ?",
-      a: "Bordères est à 5 min de Tarbes centre et 20 min de l'aéroport Tarbes-Lourdes. Gare SNCF Tarbes à 8 min. Nos consultants interviennent sur site.",
+      a: "Nos consultants interviennent sur site.",
     },
   ],
 };

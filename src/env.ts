@@ -40,6 +40,10 @@ export const env = createEnv({
     // ⚠️ Si tu poses `ADMIN_URL_PREFIX=admin-dev-x7k2n9` (valeur publique du repo),
     // l'URL de login est connue de tous → repose uniquement sur le mot de passe.
     ADMIN_URL_PREFIX: z.string().min(1).optional(),
+    // Kit réseaux : liens de la fiche Google OFFICIELLE d'Axion-IA.com. Vides par défaut : tant que
+    // `equipe.kit_google_fiche_officielle` est éteint OU le lien de la fiche vide, l'apporteur ne voit rien de Google.
+    GOOGLE_FICHE_OFFICIELLE_URL: z.string().optional(),
+    GOOGLE_FICHE_AVIS_URL: z.string().optional(),
     ADMIN_EMAIL: z.string().email().optional(),
 
     SMTP_HOST: z.string().default("localhost"),
@@ -76,6 +80,11 @@ export const env = createEnv({
     // comporte EXACTEMENT comme avant le lot. Rollback = repasser à "false".
     // Optionnelles toutes les quatre : un site sans CRM doit démarrer.
     CRM_SYNC_ENABLED: z.enum(["true", "false"]).optional(),
+    // ── Gabarits d'articles de blog (chantier gabarits-articles, PR S1) ─────
+    // Éteint par défaut : SEULE la valeur exacte "true" allume les nouveaux
+    // gabarits (lue par `gabaritsV2Actifs()`, côté serveur, à chaque rendu).
+    // Toute autre valeur = pages actuelles, balisage identique.
+    BLOG_GABARITS_V2: z.enum(["true", "false"]).optional(),
     // ── Chantier visio (PR 4, 2026-09-29) — balayage du dossier client ──────
     // Lu par le WORKER seulement. Le worker et son entrée répétable tournent
     // TOUJOURS (ils portent l'enregistreur : clôture d'office, purges, témoin de
@@ -94,6 +103,9 @@ export const env = createEnv({
     // étendue, cas d'usage), gelés par défaut : aucune page ne lit leurs tables.
     // Actif SEULEMENT si "true" (villes/generateurs-annexes-geles.ts).
     VILLES_GENERATEURS_ANNEXES_ACTIFS: z.enum(["true", "false"]).optional(),
+    // Porte qualité des contenus EN OBSERVATION (Q7) : le worker note chaque contenu généré et écrit
+    // son verdict, sans rien bloquer. Actif SEULEMENT si "true" ; absent = éteint. Lu par le WORKER.
+    CONTENT_PORTE_OBSERVATION: z.enum(["true", "false"]).optional(),
     // Fiche prospect créée toute seule à la réservation d'un rendez-vous Calendly
     // de la liste blanche (décision de Will, 24/10/2026). Lu par le WORKER (balayage).
     // Actif SEULEMENT si "true" (comme DOSSIER_BALAYAGE_ENABLED) ; "essai" = à blanc
@@ -142,6 +154,46 @@ export const env = createEnv({
     // (décision de Will). Texte libre : une valeur mal saisie ne fait jamais planter l'application.
     // Le salon se règle par `TELEGRAM_CHAT_ID_TOUR` (lu par `process.env`, comme les autres salons).
     TOUR_TELEGRAM_ENABLED: z.string().optional(),
+    // Réseau d'apporteurs : validation d'une entreprise par rendez-vous (future règle du contrat
+    // 2.8). Lu par le SITE et le WORKER (`apporteurs-reseau/interrupteur-rendez-vous.ts`). ABSENT =
+    // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter
+    // l'application. Lot 2 (2026-11-25) : rien ne le lit encore.
+    APPORTEURS_VALIDATION_RDV: z.string().optional(),
+    // Lien de réservation personnel d'une déclaration (`/rdv/<code>`). ABSENT = ÉTEINT ; seule « true » allume.
+    // Lu par le SITE et le WORKER (`apporteurs-reseau/interrupteur-lien-reservation.ts`).
+    APPORTEURS_LIEN_RESERVATION_ENABLED: z.string().optional(),
+    // Espace apporteur : page « Mes commissions » (lecture seule) et route de téléchargement des
+    // factures. Lu par le SITE (`apporteurs-reseau/interrupteur-mes-commissions.ts`). ABSENT =
+    // ÉTEINT ; seule « true » allume. Texte libre : une valeur mal saisie ne fait jamais planter.
+    APPORTEUR_MES_COMMISSIONS_ENABLED: z.string().optional(),
+    // Challenges d'apporteurs (invitation libre) : absents = éteints, valeur exacte "true".
+    APPORTEUR_CHALLENGES_CONSOLE_ENABLED: z.string().optional(),
+    APPORTEUR_CHALLENGES_ESPACE_ENABLED: z.string().optional(),
+    // Constat des primes de challenge (worker, étape « challenges-constat ») : absent = éteint, valeur exacte "true".
+    APPORTEUR_CHALLENGES_PRIMES_ENABLED: z.string().optional(),
+    // Annonce d'un challenge par e-mail (worker, étape « annonce-challenge ») : absent = éteint, valeur exacte "true".
+    APPORTEUR_CHALLENGES_ANNONCE_ENABLED: z.string().optional(),
+    // E-mails de réservation à l'apporteur (accusé de déclaration, rappel des 10 jours, fin de réservation) : absent = éteint, valeur exacte "true". À poser sur le site ET le worker.
+    APPORTEURS_DECLARATION_EMAILS_ENABLED: z.string().optional(),
+    // Déclarés pour être documentés (#2464, point 26) ; leur COMPORTEMENT n'est pas changé : ils
+    // restent lus par `process.env`, absents = éteints, seule « true » allume. Texte libre.
+    // APPORTEURS_EMAIL_REFUS : site (à allumer APRÈS le worker, cf. `refus-annonce.ts`).
+    APPORTEURS_EMAIL_REFUS: z.string().optional(),
+    // APPORTEURS_CONTACT_AUTO : site ET worker, éteinte par défaut, seule la valeur exacte « true »
+    // allume l'envoi automatique « m'a parlé de vous » (`apporteurs-reseau/contact-auto.ts`).
+    APPORTEURS_CONTACT_AUTO: z.string().optional(),
+    // APPORTEURS_PURGE_RGPD : worker (`apporteurs-reseau/purge-rgpd.ts`).
+    // décision de Will du 03/12/2026 : ne jamais poser APPORTEURS_PURGE_RGPD, ni "essai" ni "appliquer" (aucun effacement automatique des pièces ; une demande d'effacement alerte Will, qui décide).
+    APPORTEURS_PURGE_RGPD: z.string().optional(),
+    // APPORTEUR_CHANGEMENT_IBAN_ENABLED : site (cf. `interrupteur-changement-iban.ts`).
+    APPORTEUR_CHANGEMENT_IBAN_ENABLED: z.string().optional(),
+    // APPORTEUR_CARTE_VISITE_ENABLED et APPORTEUR_SUPPORTS_FICHES_ENABLED : site, éteints par défaut.
+    APPORTEUR_CARTE_VISITE_ENABLED: z.string().optional(),
+    APPORTEUR_SUPPORTS_FICHES_ENABLED: z.string().optional(),
+    // APPORTEUR_KIT_RESEAUX_ENABLED : site, éteint par défaut (4e famille « Mon kit réseaux » de « Mes supports »).
+    APPORTEUR_KIT_RESEAUX_ENABLED: z.string().optional(),
+    // RESERVATION_DIRECTE_ACTIVE : site.
+    RESERVATION_DIRECTE_ACTIVE: z.string().optional(),
     // Boîte d'Axion IA qui reçoit les essais de la console (jamais le prospect). Lue par le WORKER.
     // Texte libre (une faute de frappe ne doit jamais empêcher le démarrage) : `adresseEssai()`
     // la vérifie et l'essai échoue, visible au journal, si elle est invalide.
@@ -172,6 +224,14 @@ export const env = createEnv({
     CRM_INBOUND_DOSSIER_ENABLED: z.enum(["true", "false"]).optional(),
     // Base unique du chatbot (V3-3) : ÉTEINT par défaut, seule la valeur exacte "true" l'allume.
     CHATBOT_KB_UNIFIED: z.enum(["true", "false"]).optional(),
+    // Couche « Méthode » (ADR 0076) : ÉTEINTE par défaut, seule la valeur exacte "true"
+    // l'allume. Éteinte, `obtenirContexteMethode` rend un contexte vide sans lire la base.
+    METHODE_ACTIVE: z.enum(["true", "false"]).optional(),
+    // Porte du Studio vers la couche Méthode (lot suivant, ADR 0076) : ÉTEINTE par défaut,
+    // seule la valeur exacte "true" l'ouvre. Déclarée ici, aucune route ne la lit encore.
+    METHODE_STUDIO_OUVERT: z.enum(["true", "false"]).optional(),
+    // Secret partagé de cette porte (en-tête dédié, jamais le secret MCP). Absent = porte close.
+    METHODE_STUDIO_SECRET: z.string().min(32).optional(),
     // Exclusions PERSISTANTES du flux lettre et guide (lot L4-S, décision D4) :
     // empreintes SHA-256 de l'adresse normalisée (trim + minuscules), séparées
     // par des virgules. Jamais une adresse en clair. Voir `crm-sync/exclusions.ts`.
@@ -203,7 +263,7 @@ export const env = createEnv({
     // (`TELEGRAM_CHAT_ID_RDV`) — jamais dans le salon Calendly, où ce bot-là
     // n'est pas membre. Cf. `resolveTelegramTarget()` dans notifications/routing.ts.
     //
-    // Les 9 `TELEGRAM_CHAT_ID_<GROUPE>` ne sont volontairement PAS déclarés ici :
+    // Les `TELEGRAM_CHAT_ID_<GROUPE>` (dont `TELEGRAM_CHAT_ID_APPORTEURS`, 2026-11-27, et `TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS`, 2026-12-09, salon « Message apporteur » ; à poser sur l'app ET le worker) ne sont volontairement PAS déclarés ici :
     // ils sont lus par `process.env` direct dans `routing.ts`, comme les 3
     // existants depuis 2026-07-09. Les déclarer ici obligerait à toucher deux
     // fichiers pour ajouter un groupe.
@@ -308,6 +368,10 @@ export const env = createEnv({
     ZOHO_MAIL_ACCOUNT_ID: z.string().optional(),
     // Centre de données : `eu` (défaut) → accounts.zoho.eu / mail.zoho.eu.
     ZOHO_MAIL_DC: z.string().optional(),
+    // 2026-12 — relevé du dossier « Envoyés » de Zoho Mail : les e-mails écrits à la main
+    // à une personne connue apparaissent dans l'historique de sa fiche. Lue par `process.env`
+    // dans le WORKER seulement. Éteinte par défaut : « true » pour allumer.
+    ZOHO_ENVOYES_SYNC: z.enum(["true", "false"]).optional(),
 
     // ── Tunnel Facebook — API Conversions Meta (2026-09-03) ────────────────
     // Jeton « système » généré dans le Gestionnaire d'événements Meta (Pixel →
@@ -593,11 +657,27 @@ export const env = createEnv({
     // Cf. _AUDIT/PROMPT-CONTENT-GENERATOR-MASTER-2026.md § 24.1 + Annexe A.
     OPENAI_API_KEY: z.string().optional(),
     ANTHROPIC_API_KEY: z.string().optional(),
+    ANTHROPIC_API_KEY_2: z.string().optional(),
+    ANTHROPIC_API_KEY_3: z.string().optional(),
+    ANTHROPIC_KEY_ORDER_CONTENT_GEN: z.string().optional(),
+    // Types de contenu autorisés via Claude (interrupteur général : CONTENT_GEN_BLOG_CLAUDE).
+    // Absent/vide/`blog` = les 4 types blog ; `tous` ; ou liste de types séparés par des
+    // virgules (type inconnu ignoré + avertissement). Cf. providers/types-claude.ts.
+    CONTENT_GEN_CLAUDE_TYPES: z.string().optional(),
+    // Fact-check par Claude avec recherche web (PR 5). Éteint par défaut : seule la valeur
+    // exacte `true` allume (et seulement si CONTENT_GEN_BLOG_CLAUDE=true et type autorisé).
+    CONTENT_GEN_FACTCHECK_CLAUDE: z.string().optional(),
+    // Contrôle de fidélité du contenu généré : ÉTEINT par défaut. Contrôle par Claude (K5) :
+    // SEULE la valeur exacte "true" l'allume. Lu dans process.env par fact-check/fidelite-*.ts.
+    CONTENT_FIDELITY_CHECK: z.string().optional(),
     PERPLEXITY_API_KEY: z.string().optional(),
     UNSPLASH_ACCESS_KEY: z.string().optional(),
     /// Voyage AI key pour embeddings KB V4 (`voyage-3-lite` dim 1024).
     /// Sans clé → fallback stub déterministe SHA-256 (cf. src/lib/knowledge/embeddings.ts).
     VOYAGE_API_KEY: z.string().optional(),
+    /// Plafond quotidien de tokens des embeddings Voyage à la publication des articles
+    /// (défaut 1 000 000 si absent). Cf. src/server/content-gen/dedup/voyage-embedder.ts.
+    VOYAGE_EMBEDDINGS_MAX_TOKENS_PER_DAY: z.string().optional(),
     /// HMAC secret factory ingest API (cf. src/lib/knowledge/hmac.ts).
     /// Min 32 chars enforcé runtime par `getKbIngestSecret()` quand utilisé.
     KB_INGEST_SECRET: z.string().min(32).optional(),
@@ -669,6 +749,38 @@ export const env = createEnv({
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: "PII_ENCRYPTION_KEY is required in production (Submission PII at-rest)",
+          });
+        }
+      }),
+
+    /// Clés de DÉCHIFFREMENT SEUL pendant une rotation de PII_ENCRYPTION_KEY
+    /// (#2464 PR O) : 64 caractères hexadécimaux, séparées par des virgules.
+    /// À poser identique sur l'app ET le worker. Jamais utilisées pour chiffrer.
+    PII_ENCRYPTION_KEYS_LECTURE: z
+      .string()
+      .regex(
+        /^\s*[0-9a-fA-F]{64}\s*(,\s*[0-9a-fA-F]{64}\s*)*$/,
+        "PII_ENCRYPTION_KEYS_LECTURE must be a comma-separated list of 64-hex-char keys",
+      )
+      .optional(),
+
+    /// Secret des empreintes HMAC dérivées de données personnelles (e-mail RGPD, Tour de France,
+    /// guides réseau, audit terrain), découplé de PII_ENCRYPTION_KEY pour que la rotation de la clé
+    /// de chiffrement ne change pas les empreintes (runbook R30, PR-1). Optionnel : absent, on
+    /// retombe sur PII_ENCRYPTION_KEY (mêmes empreintes qu'avant). À poser avec la VALEUR ACTUELLE
+    /// de PII_ENCRYPTION_KEY, sur l'app ET le worker, AVANT toute rotation. 64 caractères hexadécimaux.
+    /// OBLIGATOIRE dès que PII_ENCRYPTION_KEYS_LECTURE est remplie (sinon échec au démarrage).
+    PII_EMPREINTE_SECRET: z
+      .string()
+      .regex(/^[0-9a-fA-F]{64}$/, "PII_EMPREINTE_SECRET must be 64 hex chars (32 bytes)")
+      .optional()
+      .superRefine((val, ctx) => {
+        // Garde-fou rotation : clés de lecture posées sans secret d'empreinte = empreintes recalculées en silence.
+        if (!val && process.env.PII_ENCRYPTION_KEYS_LECTURE?.trim()) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message:
+              "PII_EMPREINTE_SECRET is required when PII_ENCRYPTION_KEYS_LECTURE is set (R30)",
           });
         }
       }),
@@ -763,6 +875,8 @@ export const env = createEnv({
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_URL: process.env.AUTH_URL,
     ADMIN_URL_PREFIX: process.env.ADMIN_URL_PREFIX,
+    GOOGLE_FICHE_OFFICIELLE_URL: process.env.GOOGLE_FICHE_OFFICIELLE_URL,
+    GOOGLE_FICHE_AVIS_URL: process.env.GOOGLE_FICHE_AVIS_URL,
     ADMIN_EMAIL: process.env.ADMIN_EMAIL,
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,
@@ -776,11 +890,16 @@ export const env = createEnv({
     MAILWIZZ_API_URL: process.env.MAILWIZZ_API_URL,
     MAILWIZZ_API_KEY: process.env.MAILWIZZ_API_KEY,
     CRM_SYNC_ENABLED: process.env.CRM_SYNC_ENABLED,
+    BLOG_GABARITS_V2: process.env.BLOG_GABARITS_V2,
     DOSSIER_BALAYAGE_ENABLED: process.env.DOSSIER_BALAYAGE_ENABLED,
+    CONTENT_PORTE_OBSERVATION: process.env.CONTENT_PORTE_OBSERVATION,
     EMAIL_MANUEL_ACTIF: process.env.EMAIL_MANUEL_ACTIF,
     EMAIL_MANUEL_NOM_EXPEDITEUR: process.env.EMAIL_MANUEL_NOM_EXPEDITEUR,
     EMAIL_MANUEL_SIGNATURE: process.env.EMAIL_MANUEL_SIGNATURE,
     CHATBOT_KB_UNIFIED: process.env.CHATBOT_KB_UNIFIED,
+    METHODE_ACTIVE: process.env.METHODE_ACTIVE,
+    METHODE_STUDIO_OUVERT: process.env.METHODE_STUDIO_OUVERT,
+    METHODE_STUDIO_SECRET: process.env.METHODE_STUDIO_SECRET,
     VILLES_GENERATEURS_ANNEXES_ACTIFS: process.env.VILLES_GENERATEURS_ANNEXES_ACTIFS,
     DOSSIER_FICHE_AUTO: process.env.DOSSIER_FICHE_AUTO,
     DOSSIER_FICHE_AUTO_DEPUIS: process.env.DOSSIER_FICHE_AUTO_DEPUIS,
@@ -797,6 +916,22 @@ export const env = createEnv({
     QUESTIONNAIRE_SUIVI_NOTICE_VISIBLE: process.env.QUESTIONNAIRE_SUIVI_NOTICE_VISIBLE,
     QUESTIONNAIRE_EXPORT_COMPLET_ENABLED: process.env.QUESTIONNAIRE_EXPORT_COMPLET_ENABLED,
     TOUR_TELEGRAM_ENABLED: process.env.TOUR_TELEGRAM_ENABLED,
+    APPORTEURS_VALIDATION_RDV: process.env.APPORTEURS_VALIDATION_RDV,
+    APPORTEURS_LIEN_RESERVATION_ENABLED: process.env.APPORTEURS_LIEN_RESERVATION_ENABLED,
+    APPORTEUR_MES_COMMISSIONS_ENABLED: process.env.APPORTEUR_MES_COMMISSIONS_ENABLED,
+    APPORTEUR_CHALLENGES_CONSOLE_ENABLED: process.env.APPORTEUR_CHALLENGES_CONSOLE_ENABLED,
+    APPORTEUR_CHALLENGES_ESPACE_ENABLED: process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED,
+    APPORTEUR_CHALLENGES_PRIMES_ENABLED: process.env.APPORTEUR_CHALLENGES_PRIMES_ENABLED,
+    APPORTEUR_CHALLENGES_ANNONCE_ENABLED: process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED,
+    APPORTEURS_DECLARATION_EMAILS_ENABLED: process.env.APPORTEURS_DECLARATION_EMAILS_ENABLED,
+    APPORTEURS_EMAIL_REFUS: process.env.APPORTEURS_EMAIL_REFUS,
+    APPORTEURS_CONTACT_AUTO: process.env.APPORTEURS_CONTACT_AUTO,
+    APPORTEURS_PURGE_RGPD: process.env.APPORTEURS_PURGE_RGPD,
+    APPORTEUR_CHANGEMENT_IBAN_ENABLED: process.env.APPORTEUR_CHANGEMENT_IBAN_ENABLED,
+    APPORTEUR_CARTE_VISITE_ENABLED: process.env.APPORTEUR_CARTE_VISITE_ENABLED,
+    APPORTEUR_SUPPORTS_FICHES_ENABLED: process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED,
+    APPORTEUR_KIT_RESEAUX_ENABLED: process.env.APPORTEUR_KIT_RESEAUX_ENABLED,
+    RESERVATION_DIRECTE_ACTIVE: process.env.RESERVATION_DIRECTE_ACTIVE,
     QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI: process.env.QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI,
     IDCC_OPCO_IMPORT_ENABLED: process.env.IDCC_OPCO_IMPORT_ENABLED,
     VISIO_ADRESSES_DE_TEST: process.env.VISIO_ADRESSES_DE_TEST,
@@ -825,6 +960,7 @@ export const env = createEnv({
     ZOHO_MAIL_REFRESH_TOKEN: process.env.ZOHO_MAIL_REFRESH_TOKEN,
     ZOHO_MAIL_ACCOUNT_ID: process.env.ZOHO_MAIL_ACCOUNT_ID,
     ZOHO_MAIL_DC: process.env.ZOHO_MAIL_DC,
+    ZOHO_ENVOYES_SYNC: process.env.ZOHO_ENVOYES_SYNC,
     META_CAPI_ACCESS_TOKEN: process.env.META_CAPI_ACCESS_TOKEN,
     META_CAPI_TEST_EVENT_CODE: process.env.META_CAPI_TEST_EVENT_CODE,
     GOOGLE_CALENDAR_CLIENT_EMAIL: process.env.GOOGLE_CALENDAR_CLIENT_EMAIL,
@@ -884,9 +1020,16 @@ export const env = createEnv({
     // Content Generator V1 (Sprint 1 Day 1 AGT-B)
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    ANTHROPIC_API_KEY_2: process.env.ANTHROPIC_API_KEY_2,
+    ANTHROPIC_API_KEY_3: process.env.ANTHROPIC_API_KEY_3,
+    ANTHROPIC_KEY_ORDER_CONTENT_GEN: process.env.ANTHROPIC_KEY_ORDER_CONTENT_GEN,
+    CONTENT_GEN_CLAUDE_TYPES: process.env.CONTENT_GEN_CLAUDE_TYPES,
+    CONTENT_GEN_FACTCHECK_CLAUDE: process.env.CONTENT_GEN_FACTCHECK_CLAUDE,
+    CONTENT_FIDELITY_CHECK: process.env.CONTENT_FIDELITY_CHECK,
     PERPLEXITY_API_KEY: process.env.PERPLEXITY_API_KEY,
     UNSPLASH_ACCESS_KEY: process.env.UNSPLASH_ACCESS_KEY,
     VOYAGE_API_KEY: process.env.VOYAGE_API_KEY,
+    VOYAGE_EMBEDDINGS_MAX_TOKENS_PER_DAY: process.env.VOYAGE_EMBEDDINGS_MAX_TOKENS_PER_DAY,
     KB_INGEST_SECRET: process.env.KB_INGEST_SECRET,
     BACKUP_INGEST_SECRET: process.env.BACKUP_INGEST_SECRET,
     KB_AUTO_PUBLISH: process.env.KB_AUTO_PUBLISH,
@@ -896,6 +1039,8 @@ export const env = createEnv({
     IMAGE_AUTO_PUBLISH_SCORE: process.env.IMAGE_AUTO_PUBLISH_SCORE,
     // PII at-rest (Méta-cert 2026-05-15 AGENT 12 P0)
     PII_ENCRYPTION_KEY: process.env.PII_ENCRYPTION_KEY,
+    PII_ENCRYPTION_KEYS_LECTURE: process.env.PII_ENCRYPTION_KEYS_LECTURE,
+    PII_EMPREINTE_SECRET: process.env.PII_EMPREINTE_SECRET,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
     NEXT_PUBLIC_DEFAULT_LOCALE: process.env.NEXT_PUBLIC_DEFAULT_LOCALE,

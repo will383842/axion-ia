@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBIGNY_SUR_NERE_COPY: VilleCopy = {
   pitchFr:
-    "Aubigny-sur-Nère (18), commune du Cher aux portes de la Sologne, est surnommée la Cité des Stuart pour son patrimoine Renaissance franco-écossais remarquable. Tissu TPE artisanat, commerces tourisme patrimonial, PME agroalimentaires Sologne, services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Aubigny-sur-Nère (18), commune du Cher aux portes de la Sologne, est surnommée la Cité des Stuart pour son patrimoine Renaissance franco-écossais remarquable. Tissu TPE artisanat, commerces tourisme patrimonial, PME agroalimentaires Sologne, services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Aubigny-sur-Nère (18), commune du Cher aux portes de la Sologne, est surnommée la Cité des Stuart pour son patrimoine Renaissance franco-écossais remarquable. Tissu TPE artisanat, commerces tourisme patrimonial, PME agroalimentaires Sologne, services aux entreprises. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Aubigny-sur-Nère (18), commune du Cher aux portes de la Sologne, est surnommée la Cité des Stuart pour son patrimoine Renaissance franco-écossais remarquable. Tissu TPE artisanat, commerces tourisme patrimonial, PME agroalimentaires Sologne, services aux entreprises. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubigny-sur-Nère (18). Nous accompagnons tous types d'activités : TPE artisans, commerçants tourisme Cité Stuart, PME agroalimentaires Sologne, exploitants forestiers, services aux entreprises du bassin albinien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubigny-sur-Nère (18). Nous accompagnons tous types d'activités : TPE artisans, commerçants tourisme Cité Stuart, PME agroalimentaires Sologne, exploitants forestiers, services aux entreprises du bassin albinien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubigny-sur-Nère (18). Nous accompagnons tous types d'activités : TPE artisans, commerçants tourisme Cité Stuart, PME agroalimentaires Sologne, exploitants forestiers, services aux entreprises du bassin albinien.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubigny-sur-Nère (18). Nous accompagnons tous types d'activités : TPE artisans, commerçants tourisme Cité Stuart, PME agroalimentaires Sologne, exploitants forestiers, services aux entreprises du bassin albinien.",
   seoHook: "tourisme patrimonial & artisanat commerces",
   ecosystemFr:
     "Aubigny-sur-Nère est la Cité des Stuart, aux portes de la Sologne (Cher). Patrimoine Renaissance franco-écossais (château, maisons à colombages). Tissu TPE artisanat, commerces tourisme patrimonial, PME agroalimentaires Sologne, filière bois/forêt, services tertiaires.",
@@ -48,8 +48,8 @@ export const AUBIGNY_SUR_NERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aubigny-sur-Nère et en Sologne ?",
-      a: "Oui, Axion-IA intervient à Aubigny-sur-Nère et toute la Sologne berrichonne (Argent-sur-Sauldre, La Chapelle-d'Angillon). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Aubigny-sur-Nère et en Sologne ?",
+      a: "Oui, Axion-IA.com intervient à Aubigny-sur-Nère et toute la Sologne berrichonne (Argent-sur-Sauldre, La Chapelle-d'Angillon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs tourisme Cité Stuart ?",
@@ -65,7 +65,7 @@ export const AUBIGNY_SUR_NERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Aubigny-sur-Nère ?",
-      a: "Bourges (45 min) ou Orléans (1h15).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Aubigny-sur-Nère, comme partout en France, ou à distance.",
     },
   ],
 };

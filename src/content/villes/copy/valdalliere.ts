@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VALDALLIERE_COPY: VilleCopy = {
   pitchFr:
-    "Valdallière (14), commune nouvelle du Calvados dans le bocage normand sud-ouest, regroupe plusieurs communes rurales autour de la vallée de l'Allière. Territoire agricole et artisanal, tissu TPE artisans BTP, exploitations agricoles, PME agroalimentaires, commerces de proximité, professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Valdallière (14), commune nouvelle du Calvados dans le bocage normand sud-ouest, regroupe plusieurs communes rurales autour de la vallée de l'Allière. Territoire agricole et artisanal, tissu TPE artisans BTP, exploitations agricoles, PME agroalimentaires, commerces de proximité, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Valdallière (14), commune nouvelle du Calvados dans le bocage normand sud-ouest, regroupe plusieurs communes rurales autour de la vallée de l'Allière. Territoire agricole et artisanal, tissu TPE artisans BTP, exploitations agricoles, PME agroalimentaires, commerces de proximité, professions libérales. Axion-IA accompagne tout le tissu professionnel local.",
+    "Valdallière (14), commune nouvelle du Calvados dans le bocage normand sud-ouest, regroupe plusieurs communes rurales autour de la vallée de l'Allière. Territoire agricole et artisanal, tissu TPE artisans BTP, exploitations agricoles, PME agroalimentaires, commerces de proximité, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valdallière (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants du bocage, exploitations agricoles, PME agroalimentaires, professions libérales, indépendants et services aux entreprises rurales du sud-ouest Calvados.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valdallière (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants du bocage, exploitations agricoles, PME agroalimentaires, professions libérales, indépendants et services aux entreprises rurales du sud-ouest Calvados.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valdallière (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants du bocage, exploitations agricoles, PME agroalimentaires, professions libérales, indépendants et services aux entreprises rurales du sud-ouest Calvados.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Valdallière (14). Nous accompagnons tous types d'activités : TPE artisans BTP et commerçants du bocage, exploitations agricoles, PME agroalimentaires, professions libérales, indépendants et services aux entreprises rurales du sud-ouest Calvados.",
   seoHook: "agriculture élevage & agroalimentaire",
   ecosystemFr:
     "Valdallière est une commune nouvelle du bocage normand sud-ouest (Calvados), regroupant plusieurs communes rurales depuis 2016. Territoire agricole (élevage bovin, production laitière) et artisanal. Tissu TPE artisans BTP, exploitations agricoles, PME agroalimentaires, commerces de proximité.",
@@ -48,8 +48,8 @@ export const VALDALLIERE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Valdallière et dans le bocage sud-ouest ?",
-      a: "Oui, Axion-IA intervient à Valdallière et tout le bocage sud-ouest Calvados (Vire Normandie, Souleuvre-en-Bocage, Condé-en-Normandie). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Valdallière et dans le bocage sud-ouest ?",
+      a: "Oui, Axion-IA.com intervient à Valdallière et tout le bocage sud-ouest Calvados (Vire Normandie, Souleuvre-en-Bocage, Condé-en-Normandie). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les éleveurs et exploitations laitières du bocage ?",
@@ -65,7 +65,7 @@ export const VALDALLIERE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA en zone rurale bocage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (exploitation, laiterie, atelier, commerce). Pour les multi-jours, hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site (exploitation, laiterie, atelier, commerce).",
     },
   ],
 };

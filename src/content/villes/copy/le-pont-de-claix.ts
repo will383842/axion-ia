@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_PONT_DE_CLAIX_COPY: VilleCopy = {
   pitchFr:
-    "Le Pont-de-Claix (38), au sud immédiat de l'agglomération grenobloise, est ancré dans le bassin industriel historique de la vallée du Drac. Tissu industriel manufacturier, TPE artisans BTP, commerces, PME services aux industriels et professions libérales. Axion-IA y intervient pour tous types d'activités pontoises et du sud grenoblois.",
+    "Le Pont-de-Claix (38), au sud immédiat de l'agglomération grenobloise, est ancré dans le bassin industriel historique de la vallée du Drac. Tissu industriel manufacturier, TPE artisans BTP, commerces, PME services aux industriels et professions libérales. Axion-IA.com y intervient pour tous types d'activités pontoises et du sud grenoblois.",
   pitchEn:
-    "Le Pont-de-Claix (38), au sud immédiat de l'agglomération grenobloise, est ancré dans le bassin industriel historique de la vallée du Drac. Tissu industriel manufacturier, TPE artisans BTP, commerces, PME services aux industriels et professions libérales. Axion-IA y intervient pour tous types d'activités pontoises et du sud grenoblois.",
+    "Le Pont-de-Claix (38), au sud immédiat de l'agglomération grenobloise, est ancré dans le bassin industriel historique de la vallée du Drac. Tissu industriel manufacturier, TPE artisans BTP, commerces, PME services aux industriels et professions libérales. Axion-IA.com y intervient pour tous types d'activités pontoises et du sud grenoblois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pont-de-Claix (38). Nous accompagnons tous types d'activités : industriels et sous-traitants de la grande plateforme industrielle historique pontoise, TPE artisans BTP, commerçants, PME services aux entreprises, professions libérales et structures du sud de la métropole grenobloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pont-de-Claix (38). Nous accompagnons tous types d'activités : industriels et sous-traitants de la grande plateforme industrielle historique pontoise, TPE artisans BTP, commerçants, PME services aux entreprises, professions libérales et structures du sud de la métropole grenobloise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pont-de-Claix (38). Nous accompagnons tous types d'activités : industriels et sous-traitants de la grande plateforme industrielle historique pontoise, TPE artisans BTP, commerçants, PME services aux entreprises, professions libérales et structures du sud de la métropole grenobloise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Pont-de-Claix (38). Nous accompagnons tous types d'activités : industriels et sous-traitants de la grande plateforme industrielle historique pontoise, TPE artisans BTP, commerçants, PME services aux entreprises, professions libérales et structures du sud de la métropole grenobloise.",
   seoHook: "industrie & sous-traitance industrielle",
   ecosystemFr:
     "Le Pont-de-Claix est un des principaux pôles industriels de la métropole grenobloise : plateforme industrielle historique de la vallée du Drac (sites industriels successifs depuis le XXe siècle), tissu dense de sous-traitants techniques, PME services aux industriels, TPE artisanat BTP, commerces de proximité. Position stratégique au sud du Y grenoblois, sur l'axe vers Vizille et la vallée de la Romanche.",
@@ -46,8 +46,8 @@ export const LE_PONT_DE_CLAIX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Pont-de-Claix et sud grenoblois ?",
-      a: "Oui, Axion-IA intervient au Pont-de-Claix et tout le sud-Y grenoblois (Échirolles, Vizille, Jarrie, Champ-sur-Drac). Couverture de la métropole grenobloise et accès via tramway A ou A480 vers Lyon (1h15).",
+      q: "Axion-IA.com intervient-il au Pont-de-Claix et sud grenoblois ?",
+      a: "Oui, Axion-IA.com intervient au Pont-de-Claix et tout le sud-Y grenoblois (Échirolles, Vizille, Jarrie, Champ-sur-Drac).",
     },
     {
       q: "Travaillez-vous avec les industriels de la plateforme pontoise ?",

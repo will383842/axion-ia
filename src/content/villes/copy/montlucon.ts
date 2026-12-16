@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MONTLUCON_COPY: VilleCopy = {
   pitchFr:
-    "Montluçon, dans l'Allier, est la principale ville du bassin du même nom, forgée par une longue tradition de métallurgie et de pneumatique, avec la présence historique de Dunlop. Aujourd'hui en reconversion, son économie s'appuie sur la sous-traitance industrielle, la mécanique, le commerce et les services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs tâches répétitives et gagner en compétitivité, avec un ROI mesurable.",
+    "Montluçon, dans l'Allier, est la principale ville du bassin du même nom, forgée par une longue tradition de métallurgie et de pneumatique, avec la présence historique de Dunlop. Aujourd'hui en reconversion, son économie s'appuie sur la sous-traitance industrielle, la mécanique, le commerce et les services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs tâches répétitives et gagner en compétitivité, avec un ROI mesurable.",
   pitchEn:
-    "Montluçon, dans l'Allier, est la principale ville du bassin du même nom, forgée par une longue tradition de métallurgie et de pneumatique, avec la présence historique de Dunlop. Aujourd'hui en reconversion, son économie s'appuie sur la sous-traitance industrielle, la mécanique, le commerce et les services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs tâches répétitives et gagner en compétitivité, avec un ROI mesurable.",
+    "Montluçon, dans l'Allier, est la principale ville du bassin du même nom, forgée par une longue tradition de métallurgie et de pneumatique, avec la présence historique de Dunlop. Aujourd'hui en reconversion, son économie s'appuie sur la sous-traitance industrielle, la mécanique, le commerce et les services. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs tâches répétitives et gagner en compétitivité, avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montluçon (03, Allier). Nous accompagnons en priorité les TPE puis les PME du bassin montluçonnais : sous-traitants métallurgie et mécanique héritiers de la tradition Dunlop, ateliers, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montluçon (03, Allier). Nous accompagnons en priorité les TPE puis les PME du bassin montluçonnais : sous-traitants métallurgie et mécanique héritiers de la tradition Dunlop, ateliers, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montluçon (03, Allier). Nous accompagnons en priorité les TPE puis les PME du bassin montluçonnais : sous-traitants métallurgie et mécanique héritiers de la tradition Dunlop, ateliers, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montluçon (03, Allier). Nous accompagnons en priorité les TPE puis les PME du bassin montluçonnais : sous-traitants métallurgie et mécanique héritiers de la tradition Dunlop, ateliers, commerces et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "métallurgie & reconversion industrielle",
   ecosystemFr:
     "Montluçon porte l'empreinte d'un passé industriel marqué par la métallurgie et le pneumatique, avec l'usine Dunlop comme symbole de son âge d'or ouvrier. Le territoire a engagé une reconversion vers une industrie diversifiée : mécanique de précision, fabrication de produits métalliques et de machines, sous-traitance, complétée par le commerce et les services. Ce tissu de TPE et PME, souvent ancrées dans des process manuels hérités, dispose d'un fort potentiel de gains via l'automatisation IA des tâches administratives et de production.",
@@ -53,7 +53,7 @@ export const MONTLUCON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Montluçon, Axion-IA conçoit et augmente avec l'IA des sites web, applications et plateformes SaaS pour le tissu industriel du bassin : sous-traitants de mécanique de précision et d'électronique gravitant autour de Safran Electronics & Defense, ateliers héritiers de Dunlop et de la tradition métallurgique du « petit Manchester français », commerces et services. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montluçon, itérations à distance.",
+        hero: "À Montluçon, Axion-IA.com conçoit et augmente avec l'IA des sites web, applications et plateformes SaaS pour le tissu industriel du bassin : sous-traitants de mécanique de précision et d'électronique gravitant autour de Safran Electronics & Defense, ateliers héritiers de Dunlop et de la tradition métallurgique du « petit Manchester français », commerces et services. UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montluçon, itérations à distance.",
         whyHere: [
           "Tissu industriel réel : sous-traitants mécanique et électronique de l'écosystème Safran Electronics & Defense (1 600+ salariés, systèmes inertiels, avionique, drones), ateliers de forge et métallurgie des poudres, héritiers de Dunlop et de Goodyear France.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA : un portail donneurs d'ordres ou un site B2B à votre marque, conçu de bout en bout.",
@@ -110,7 +110,7 @@ export const MONTLUCON_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit pour donneurs d'ordres industriels.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit pour donneurs d'ordres industriels.",
           },
         ],
         faq: [
@@ -139,7 +139,7 @@ export const MONTLUCON_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire du bassin de Montluçon et de l'Allier ou repris en interne.",
       },
       en: {
-        hero: 'In Montluçon, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI for the area\'s industrial fabric: precision-mechanics and electronics subcontractors orbiting Safran Electronics & Defense, workshops descended from Dunlop and the metalworking tradition of the "little French Manchester", local retailers and services. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Montluçon kick-off, remote iterations.',
+        hero: 'In Montluçon, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI for the area\'s industrial fabric: precision-mechanics and electronics subcontractors orbiting Safran Electronics & Defense, workshops descended from Dunlop and the metalworking tradition of the "little French Manchester", local retailers and services. Bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on complexity, EU hosting, code and data yours. On-site Montluçon kick-off, remote iterations.',
         whyHere: [
           "A real industrial fabric: mechanics and electronics subcontractors in the Safran Electronics & Defense ecosystem (1,600+ employees, inertial systems, avionics, drones), forging and powder-metallurgy workshops, heirs of Dunlop and Goodyear France.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick: a supplier portal or a B2B site in your brand, designed end to end.",
@@ -196,7 +196,7 @@ export const MONTLUCON_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, a dedicated Axion-IA product team for industrial prime contractors.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, a dedicated Axion-IA.com product team for industrial prime contractors.",
           },
         ],
         faq: [
@@ -229,7 +229,7 @@ export const MONTLUCON_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il sur site à Montluçon ?",
+      q: "Axion-IA.com intervient-il sur site à Montluçon ?",
       a: "Oui. Nos experts IA se déplacent à Montluçon et dans tout le bassin pour réaliser audits, interventions et implémentations dans vos locaux, généralement sous cinq jours ouvrés après validation, malgré l'éloignement des grandes métropoles.",
     },
     {
@@ -237,7 +237,7 @@ export const MONTLUCON_COPY: VilleCopy = {
       a: "Oui. La mécanique et la fabrication de produits métalliques, héritières du passé industriel et de Dunlop, sont un public clé. Nous automatisons devis, bons de commande, relances et flux documentaires avec vos donneurs d'ordres.",
     },
     {
-      q: "Axion-IA intervient-il dans les communes autour de Montluçon ?",
+      q: "Axion-IA.com intervient-il dans les communes autour de Montluçon ?",
       a: "Oui. Nous couvrons tout le bassin de Montluçon, y compris les communes voisines comme Domérat et Désertines, ainsi que les territoires limitrophes de la Creuse et du Cher.",
     },
     {
@@ -245,8 +245,8 @@ export const MONTLUCON_COPY: VilleCopy = {
       a: "Oui. Les TPE puis les PME sont notre public prioritaire à Montluçon. Nous adaptons les formats aux ateliers et commerces. Les ETI restent un public marginal de notre activité.",
     },
     {
-      q: "Comment se passe une mission depuis Clermont-Ferrand ou Moulins ?",
-      a: "Montluçon est à environ 100 km de Clermont-Ferrand et à 80 km de la gare TGV de Moulins. Nous intervenons sur tout le territoire.",
+      q: "Comment se déroule une mission Axion-IA.com à Montluçon ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

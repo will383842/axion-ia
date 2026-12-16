@@ -32,8 +32,8 @@ export const FAQ_CATEGORY_RESOURCES: Record<string, ReadonlyArray<FaqResourceLin
   general: [
     {
       href: "/a-propos",
-      labelFr: "À propos d'Axion-IA",
-      labelEn: "About Axion-IA",
+      labelFr: "À propos d'Axion-IA.com",
+      labelEn: "About Axion-IA.com",
       descFr: "Mission, approche et périmètre d'intervention.",
       descEn: "Mission, approach and scope of work.",
     },
@@ -131,8 +131,8 @@ export const FAQ_CATEGORY_RESOURCES: Record<string, ReadonlyArray<FaqResourceLin
       href: "/methodologie",
       labelFr: "Méthodologie",
       labelEn: "Methodology",
-      descFr: "Réservation, déroulé et support après-vente.",
-      descEn: "Booking, process and after-sales support.",
+      descFr: "Réservation et déroulé.",
+      descEn: "Booking and process.",
     },
     {
       href: "/rgpd",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ANZIN_COPY: VilleCopy = {
   pitchFr:
-    "Anzin (59), commune de l'agglomération de Valenciennes au cœur du bassin minier du Nord, inscrit au Patrimoine mondial UNESCO. Tissu économique : TPE et PME de la construction et du BTP, commerce, services à la personne, sous-traitance industrielle automobile (filière valenciannoise), artisanat, économie sociale et solidaire. Axion-IA y déploie son expertise pour toutes les organisations du bassin minier valenciennois.",
+    "Anzin (59), commune de l'agglomération de Valenciennes au cœur du bassin minier du Nord, inscrit au Patrimoine mondial UNESCO. Tissu économique : TPE et PME de la construction et du BTP, commerce, services à la personne, sous-traitance industrielle automobile (filière valenciannoise), artisanat, économie sociale et solidaire. Axion-IA.com y déploie son expertise pour toutes les organisations du bassin minier valenciennois.",
   pitchEn:
-    "Anzin (59), commune de l'agglomération de Valenciennes au cœur du bassin minier du Nord, inscrit au Patrimoine mondial UNESCO. Tissu économique : TPE et PME de la construction et du BTP, commerce, services à la personne, sous-traitance industrielle automobile (filière valenciannoise), artisanat, économie sociale et solidaire. Axion-IA y déploie son expertise pour toutes les organisations du bassin minier valenciennois.",
+    "Anzin (59), commune de l'agglomération de Valenciennes au cœur du bassin minier du Nord, inscrit au Patrimoine mondial UNESCO. Tissu économique : TPE et PME de la construction et du BTP, commerce, services à la personne, sous-traitance industrielle automobile (filière valenciannoise), artisanat, économie sociale et solidaire. Axion-IA.com y déploie son expertise pour toutes les organisations du bassin minier valenciennois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anzin (59). Nous accompagnons TPE et PME : entreprises BTP et construction, sous-traitants de la filière automobile valenciannoise, commerçants, artisans, prestataires de services à la personne et structures de l'économie sociale et solidaire du bassin minier.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anzin (59). Nous accompagnons TPE et PME : entreprises BTP et construction, sous-traitants de la filière automobile valenciannoise, commerçants, artisans, prestataires de services à la personne et structures de l'économie sociale et solidaire du bassin minier.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anzin (59). Nous accompagnons TPE et PME : entreprises BTP et construction, sous-traitants de la filière automobile valenciannoise, commerçants, artisans, prestataires de services à la personne et structures de l'économie sociale et solidaire du bassin minier.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anzin (59). Nous accompagnons TPE et PME : entreprises BTP et construction, sous-traitants de la filière automobile valenciannoise, commerçants, artisans, prestataires de services à la personne et structures de l'économie sociale et solidaire du bassin minier.",
   seoHook: "construction & sous-traitance industrielle",
   ecosystemFr:
     "Anzin est une commune de l'agglomération de Valenciennes, au cœur du bassin minier du Nord-Pas-de-Calais inscrit au Patrimoine mondial UNESCO. Historiquement berceau de l'exploitation houillère (Compagnie des mines d'Anzin), la ville a engagé sa reconversion vers la construction et le BTP, la sous-traitance industrielle automobile (filière Toyota-Valenciennes), le commerce, les services à la personne et l'économie sociale et solidaire. TPE et PME constituent l'essentiel du tissu économique local, avec une dynamique de revitalisation soutenue par les programmes de renouvellement urbain.",
@@ -48,8 +48,8 @@ export const ANZIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Anzin et dans le bassin minier valenciennois ?",
-      a: "Oui, Axion-IA intervient à Anzin et dans toute l'agglomération de Valenciennes (Valenciennes, Bruay-sur-l'Escaut, Petite-Forêt, Beuvrages, Raismes, Saint-Amand-les-Eaux) ainsi que le bassin minier Nord-Pas-de-Calais UNESCO. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Anzin et dans le bassin minier valenciennois ?",
+      a: "Oui, Axion-IA.com intervient à Anzin et dans toute l'agglomération de Valenciennes (Valenciennes, Bruay-sur-l'Escaut, Petite-Forêt, Beuvrages, Raismes, Saint-Amand-les-Eaux) ainsi que le bassin minier Nord-Pas-de-Calais UNESCO. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les entreprises BTP à Anzin ?",
@@ -57,7 +57,7 @@ export const ANZIN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Anzin  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin minier valenciennois, il identifie les cas d'usage IA à fort ROI pour votre activité (BTP, sous-traitance auto, commerce, services à la personne, ESS). Tarifs publics, sans engagement.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du bassin minier valenciennois, il identifie les cas d'usage IA à fort ROI pour votre activité (BTP, sous-traitance auto, commerce, services à la personne, ESS). Tarifs publics, sans engagement.",
     },
     {
       q: "Quels services IA pour les sous-traitants automobile du Valenciennois ?",
@@ -65,7 +65,7 @@ export const ANZIN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Anzin ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre entreprise BTP, atelier industriel, commerce, bureau ou en visio. Pour missions multi-jours, hébergement à Valenciennes. Tarifs publics et transparents.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Intervention sur site dans votre entreprise BTP, atelier industriel, commerce, bureau ou en visio. Tarifs publics et transparents.",
     },
   ],
 };

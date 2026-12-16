@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LESNEVEN_COPY: VilleCopy = {
   pitchFr:
-    "Lesneven (29), bourg-centre du Pays de Léon dans le nord Finistère, est un pôle de services et de commerces pour tout le bassin lesnevien. Tissu TPE artisans, PME agroalimentaires, commerces de proximité, professions libérales et services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Lesneven (29), bourg-centre du Pays de Léon dans le nord Finistère, est un pôle de services et de commerces pour tout le bassin lesnevien. Tissu TPE artisans, PME agroalimentaires, commerces de proximité, professions libérales et services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   pitchEn:
-    "Lesneven (29), bourg-centre du Pays de Léon dans le nord Finistère, est un pôle de services et de commerces pour tout le bassin lesnevien. Tissu TPE artisans, PME agroalimentaires, commerces de proximité, professions libérales et services aux entreprises. Axion-IA couvre les activités professionnelles du bassin.",
+    "Lesneven (29), bourg-centre du Pays de Léon dans le nord Finistère, est un pôle de services et de commerces pour tout le bassin lesnevien. Tissu TPE artisans, PME agroalimentaires, commerces de proximité, professions libérales et services aux entreprises. Axion-IA.com couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lesneven (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires Pays de Léon, commerçants centre bourg, professions libérales, agriculteurs, services aux entreprises du nord Finistère. Audit sur place à",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lesneven (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires Pays de Léon, commerçants centre bourg, professions libérales, agriculteurs, services aux entreprises du nord Finistère. Audit sur place à",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lesneven (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires Pays de Léon, commerçants centre bourg, professions libérales, agriculteurs, services aux entreprises du nord Finistère. Audit sur place à",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lesneven (29). Nous accompagnons tous types d'activités: TPE artisans, PME agroalimentaires Pays de Léon, commerçants centre bourg, professions libérales, agriculteurs, services aux entreprises du nord Finistère. Audit sur place à",
   seoHook: "agroalimentaire filière & agriculture élevage",
   ecosystemFr:
     "Lesneven est le bourg-centre historique du Pays de Léon, dans le nord Finistère. La commune joue un rôle de pôle de services, de commerces et d'équipements pour les communes environnantes (Ploudaniel, Le Folgoët, Plouider). Tissu économique diversifié: TPE artisans BTP, PME agroalimentaires (filière légumière bretonne), commerces, professions libérales et agriculture.",
@@ -48,8 +48,8 @@ export const LESNEVEN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lesneven et nord Finistère ?",
-      a: "Oui, Axion-IA intervient à Lesneven et tout le Pays de Léon (Ploudaniel, Le Folgoët, Plouider, Plabennec, côte des Abers). Nos consultants se déplacent depuis Brest (30 min).",
+      q: "Axion-IA.com intervient-il à Lesneven et nord Finistère ?",
+      a: "Oui, Axion-IA.com intervient à Lesneven et tout le Pays de Léon (Ploudaniel, Le Folgoët, Plouider, Plabennec, côte des Abers). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services pour les PME agroalimentaires du Pays de Léon ?",
@@ -65,7 +65,7 @@ export const LESNEVEN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Lesneven ?",
-      a: "Nos consultants viennent de Brest (30 min D788). Pour les multi-jours, hébergement local possible (hôtels Lesneven ou côte des Abers).",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Lesneven, comme partout en France, ou à distance.",
     },
   ],
 };

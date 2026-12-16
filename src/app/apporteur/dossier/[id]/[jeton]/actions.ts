@@ -21,10 +21,10 @@ import * as Sentry from "@sentry/nextjs";
 import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { checkRateLimit, type RateLimitConfig } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
+import { MESSAGES_DEPOT, TAILLE_MAX_PIECE_MOBILE } from "@/server/pieces/depot-controle";
 import { lireRegistre } from "@/features/apporteurs-reseau/annuaire";
 import { checkSiretFormat, sirenDuSiret } from "@/lib/siret";
 import {
-  TAILLE_MAX_PIECE,
   deposerPiece,
   enregistrerActivite,
   enregistrerCoordonnees,
@@ -46,10 +46,15 @@ import {
 import {
   etatDeLaPage,
   nomAjoutable,
+  piecesDemandees,
+  registreIndisponibleMarque,
   piecesDeposables,
   signerContrat,
 } from "@/features/apporteurs-reseau/signature";
 
+import { depotAutorise, MESSAGE_DOSSIER_FERME } from "@/features/apporteurs-reseau/dossier-ferme";
+import { SIREN_SOCIETE } from "@/features/apporteurs-reseau/dossier-essai";
+import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 import { TEXTES } from "./textes";
 
 export type Resultat = { ok: true } | { ok: false; message: string };
@@ -164,13 +169,15 @@ export async function enregistrerCoordonneesAction(fd: FormData): Promise<Result
   const dossier = await dossierModifiableParLien(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return NEUTRE;
   const telephone = champ(fd, "telephone", 30);
-  if (telephone && !/^[0-9+().\s-]{6,30}$/.test(telephone)) {
+  // Obligatoire : un dossier sans téléphone ne doit jamais être enregistré (lecture en console, relance).
+  if (!telephone) return { ok: false, message: "Indiquez votre numéro de téléphone." };
+  if (!/^[0-9+().\s-]{6,30}$/.test(telephone)) {
     return { ok: false, message: "Ce numéro de téléphone n'est pas valide." };
   }
   const nom = nomAjoutable(dossier.nom, champ(fd, "nom", 80));
   if (!dossier.nom.trim() && !nom) return { ok: false, message: "Indiquez votre nom." };
   return enregistrerCoordonnees(dossier.id, {
-    telephone: telephone || null,
+    telephone,
     ...(nom ? { nom } : {}),
   });
 }
@@ -179,6 +186,18 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
   if (!(await debitAutorise("activite"))) return TROP;
   const dossier = await dossierModifiableParLien(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return NEUTRE;
+
+  // « Voir en tant que » sur un apporteur RÉEL : l'IBAN (argent) n'est jamais saisi par l'administrateur,
+  // ni le SIREN de la Société (un dossier réel qui le porterait passerait pour un essai). Rien n'est écrit.
+  const jetonLu = lien(fd.get("jeton"));
+  if (champ(fd, "iban", 50) !== "") {
+    const refus = await refusActeEnEmprunt(dossier.id, jetonLu, "iban_saisie");
+    if (refus) return { ok: false, message: refus };
+  }
+  if (champ(fd, "siren", 20).replace(/\s+/g, "").startsWith(SIREN_SOCIETE)) {
+    const refus = await refusActeEnEmprunt(dossier.id, jetonLu, "siren_societe");
+    if (refus) return { ok: false, message: refus };
+  }
 
   // Un SIREN (9 chiffres) OU le SIRET de l'établissement (14 chiffres) : plusieurs activités =
   // un SIREN, plusieurs SIRET (2026-10-08). Le SIREN se déduit du SIRET. Sans SIRET, rien ne change.
@@ -204,6 +223,7 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
   // Registre muet (panne, 429 persistant, entreprise introuvable) : on garde la saisie
   // manuelle, mais le dossier est MARQUÉ « à contrôler » dans la console (jamais en silence).
   let registreIndisponible = false;
+  let registreRaison: "indisponible" | "introuvable" = "indisponible";
   // Avec un SIRET : l'ÉTABLISSEMENT doit être actif, et son adresse et son NAF sont retenus.
   const registre = await lireRegistre(siret ?? siren);
   if (registre.ok) {
@@ -216,6 +236,7 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
     return { ok: false, message: TEXTES.sirenInvalide };
   } else {
     registreIndisponible = true;
+    registreRaison = registre.raison === "introuvable" ? "introuvable" : "indisponible";
   }
   if (!denomination || !adresse)
     return { ok: false, message: "Indiquez le nom et l'adresse de votre entreprise." };
@@ -232,7 +253,9 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
   if (iban && !ibanValide(iban)) return { ok: false, message: TEXTES.ibanInvalide };
 
   const telephone = champ(fd, "telephone", 30);
-  if (telephone && !/^[0-9+().\s-]{6,30}$/.test(telephone)) {
+  // Obligatoire : un dossier sans téléphone ne doit jamais être enregistré (lecture en console, relance).
+  if (!telephone) return { ok: false, message: "Indiquez votre numéro de téléphone." };
+  if (!/^[0-9+().\s-]{6,30}$/.test(telephone)) {
     return { ok: false, message: "Ce numéro de téléphone n'est pas valide." };
   }
 
@@ -240,9 +263,10 @@ export async function enregistrerActiviteAction(fd: FormData): Promise<Resultat>
   const nom = nomAjoutable(dossier.nom, champ(fd, "nom", 80));
 
   return enregistrerActivite(dossier.id, {
-    telephone: telephone || null,
+    telephone,
     ...(nom ? { nom } : {}),
     registreIndisponible,
+    registreRaison,
     siren,
     siret,
     denomination,
@@ -269,17 +293,25 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   const dossier = await lireDossierParLien(lien(fd.get("id")), lien(fd.get("jeton")));
   if (!dossier) return NEUTRE;
   const type = champ(fd, "type", 30) as TypePiece;
-  // Mode restreint (retiré du réseau, argent en jeu) : SEULES les attestations de vigilance.
+  // Mode restreint (retiré du réseau ou contrat résilié, argent en jeu) : SEULES les
+  // attestations de vigilance.
+  // À l'état « à vérifier », seules les pièces DEMANDÉES par la console se redéposent : la liste
+  // est recalculée ICI, côté serveur, jamais lue dans le formulaire.
   const deposables = dossier.restreint
     ? PIECES_VIGILANCE
-    : piecesDeposables(etatDeLaPage(dossier.statut));
+    : piecesDeposables(etatDeLaPage(dossier.statut), {
+        kbisExige: registreIndisponibleMarque(dossier.declarations),
+        demandees: piecesDemandees(dossier),
+      });
   if (!(deposables as readonly string[]).includes(type)) return NEUTRE;
+  // Même règle que la console et que `deposerPiece` (qui fait foi, dans la transaction).
+  if (!depotAutorise(dossier.statut, type)) return { ok: false, message: MESSAGE_DOSSIER_FERME };
 
   const fichier = fd.get("fichier");
   if (!(fichier instanceof File) || fichier.size === 0)
     return { ok: false, message: "Choisissez un fichier." };
-  if (fichier.size > TAILLE_MAX_PIECE)
-    return { ok: false, message: "Le fichier doit faire moins de 10 Mo." };
+  if (fichier.size > TAILLE_MAX_PIECE_MOBILE)
+    return { ok: false, message: MESSAGES_DEPOT.tailleMobile };
 
   let expireAt: Date | null = null;
   if (type === "vigilance") {
@@ -301,7 +333,12 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
   try {
     return await deposerPiece(dossier.id, type, fichier.name || "piece", octets, expireAt);
   } catch (err) {
-    Sentry.captureException(err, { tags: { service: "apporteur-dossier", etape: "depot-piece" } });
+    // Contexte MINIMAL (comme la signature) : l'erreur brute peut citer une clé de stockage, le
+    // jeton ou le nom du fichier. Seul le nom de l'erreur part à Sentry.
+    const nom = err instanceof Error ? err.name : "inconnue";
+    Sentry.captureException(new Error(`apporteur-dossier : dépôt de pièce échoué (${nom})`), {
+      tags: { service: "apporteur-dossier", etape: "depot-piece" },
+    });
     return {
       ok: false,
       message:
@@ -311,6 +348,11 @@ export async function deposerPieceAction(fd: FormData): Promise<Resultat> {
 }
 
 // ── Étape 4 : signature ──────────────────────────────────────────────────
+
+/** L'empreinte du texte affiché : 64 caractères hexadécimaux au plus, sinon chaîne vide. */
+function empreinteLueDe(v: FormDataEntryValue | null): string {
+  return typeof v === "string" && /^[0-9a-f]{1,64}$/i.test(v) ? v.toLowerCase() : "";
+}
 
 export async function signerAction(fd: FormData): Promise<Resultat> {
   if (!(await debitAutorise("signature"))) return TROP;
@@ -328,6 +370,7 @@ export async function signerAction(fd: FormData): Promise<Resultat> {
       acceptations: cases("acceptations"),
       ipHash: await ipHachee(),
       userAgent: await getClientUserAgent(),
+      empreinteLue: empreinteLueDe(fd.get("empreinteLue")),
     });
     return r.ok ? { ok: true } : { ok: false, message: r.message };
   } catch (e) {

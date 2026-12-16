@@ -18,9 +18,11 @@
 
 import { DEPARTEMENTS } from "@/lib/commercial-application/model";
 import { VILLES_CORE } from "./core";
+import { SURCHARGES_META } from "./surcharges-meta";
 import {
   CHEMIN_JOURNEE_IA,
   CONDITION_GARANTIE,
+  DELAI_RAPPORT_JOURS_OUVRES,
   GARANTIE_PHRASE,
   lienDiagnostic,
   RAPPORT_COMPLET,
@@ -38,7 +40,7 @@ export { CHEMIN_JOURNEE_IA };
 /** Date de la refonte « Journée IA » des pages implantations (`WebPage.dateModified`). */
 export const DATE_MAJ_IMPLANTATIONS = "2026-11-11";
 
-const MARQUE = " · Axion-IA";
+const MARQUE = " · Axion-IA.com";
 
 /** Les champs d'une ville dont ce module a besoin. */
 export interface VilleLocale {
@@ -122,19 +124,23 @@ export const NOMS_HOMONYMES: ReadonlySet<string> = (() => {
 
 /**
  * Title d'une page ville, TEL QUE SERVI (marque incluse : `buildProductMetadata` le sert en
- * `absolute`, sans le gabarit « %s · Axion-IA » du layout).
+ * `absolute`, sans le gabarit « %s · Axion-IA.com » du layout).
  *
  * `homonyme` : vrai quand une autre ville porte le même nom (Valence, Saint-Gilles…) —
  * le code du département est alors ajouté pour garder des titles uniques.
+ * Trois villes à fiche ont un titre écrit à la main (`surcharges-meta.ts`).
  */
 export function titreVille(v: VilleLocale, homonyme = NOMS_HOMONYMES.has(v.nameFr)): string {
+  const texteMain = SURCHARGES_META[v.slug];
+  if (texteMain) return texteMain.titre;
   const nom = homonyme ? `${v.nameFr} (${codeDepartement(v)})` : v.nameFr;
   const a = aVille(nom);
   return premierQuiTient(
     [
-      `Journée IA ${a} : audit et formation IA${MARQUE}`,
-      `Journée IA ${a} : audit et formation${MARQUE}`,
-      `La Journée IA ${a}${MARQUE}`,
+      `Formation IA ${a} : gains chiffrés, chez vous${MARQUE}`,
+      `Formation IA ${a} : gains chiffrés${MARQUE}`,
+      `Formation IA ${a}, chez vous${MARQUE}`,
+      `Formation IA ${a}${MARQUE}`,
       `Journée IA ${a}${MARQUE}`,
       `Journée IA ${a}`,
     ],
@@ -144,17 +150,34 @@ export function titreVille(v: VilleLocale, homonyme = NOMS_HOMONYMES.has(v.nameF
 
 /** Meta description d'une page ville (≤ 155, le prix vient du jeton). */
 export function descriptionVille(v: VilleLocale): string {
+  const texteMain = SURCHARGES_META[v.slug];
+  if (texteMain) return remplacerJetons(texteMain.description);
   const a = aVille(v.nameFr);
   const dep = nomDepartement(v);
   const code = codeDepartement(v);
+  const suite = `une journée dans vos locaux, comme partout en France. Gains chiffrés sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`;
   return premierQuiTient(
     [
-      `La Journée IA ${a} (${dep}) : audit dans vos locaux, vos équipes formées l’après-midi, rapport chiffré sous 3 jours ouvrés. {{PRIX}}.`,
-      `La Journée IA ${a} (${code}) : audit dans vos locaux, vos équipes formées l’après-midi, rapport chiffré sous 3 jours ouvrés. {{PRIX}}.`,
-      `Journée IA ${a} (${code}) : audit dans vos locaux, formation de vos équipes, rapport sous 3 jours ouvrés. {{PRIX}}.`,
+      `Formation IA en entreprise ${a} (${dep}) : ${suite}`,
+      `Formation IA en entreprise ${a} (${code}) : ${suite}`,
+      `Formation IA ${a} (${code}) : ${suite}`,
+      `Formation IA en entreprise ${a} : ${suite}`,
     ].map(remplacerJetons),
     DESCRIPTION_MAX,
   );
+}
+
+/** Faits d'une région tirés des données : communes de plus de 5 000 habitants, départements. */
+export function faitsRegion(r: RegionLocale): { communes: number; departements: number } {
+  const villes = VILLES_CORE.filter((v) => v.region === r.slug);
+  return {
+    communes: villes.length,
+    departements: new Set(villes.map((v) => codeDepartement(v))).size,
+  };
+}
+
+function nombreFr(n: number): string {
+  return new Intl.NumberFormat("fr-FR").format(n).replace(/[\u202f\u00a0]/g, " ");
 }
 
 /** Title d'une page région, tel que servi. */
@@ -162,10 +185,11 @@ export function titreRegion(r: RegionLocale): string {
   const en = enRegion(r);
   return premierQuiTient(
     [
-      `La Journée IA ${en} : audit et formation IA${MARQUE}`,
-      `Journée IA ${en} : audit et formation IA${MARQUE}`,
-      `Journée IA ${en} : audit et formation${MARQUE}`,
-      `La Journée IA ${en}${MARQUE}`,
+      `Formation IA ${en} : gains chiffrés, chez vous${MARQUE}`,
+      `Formation IA ${en} : gains chiffrés${MARQUE}`,
+      `Formation IA ${en}, chez vous${MARQUE}`,
+      `Formation IA ${en}${MARQUE}`,
+      `Journée IA ${en}${MARQUE}`,
       `Journée IA ${en}`,
     ],
     TITRE_MAX,
@@ -175,36 +199,70 @@ export function titreRegion(r: RegionLocale): string {
 /** Meta description d'une page région. */
 export function descriptionRegion(r: RegionLocale): string {
   const en = enRegion(r);
+  const { communes, departements } = faitsRegion(r);
+  const rapport = `Rapport chiffré sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`;
+  if (communes === 0) {
+    return premierQuiTient(
+      [
+        `Formation IA en entreprise ${en} : une journée dans vos locaux, où que vous soyez. Gains chiffrés sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`,
+      ].map(remplacerJetons),
+      DESCRIPTION_MAX,
+    );
+  }
+  const n = nombreFr(communes);
   return premierQuiTient(
     [
-      `La Journée IA ${en}, dans vos locaux : audit, vos équipes formées l’après-midi, rapport chiffré sous 3 jours ouvrés. {{PRIX}}. Trouvez votre ville.`,
-      `La Journée IA ${en}, dans vos locaux : audit, formation de vos équipes, rapport sous 3 jours ouvrés. {{PRIX}}.`,
-      `Journée IA ${en} : audit et formation IA dans vos locaux, rapport sous 3 jours ouvrés. {{PRIX}}.`,
+      `${r.nameFr} : ${n} communes de plus de 5 000 habitants, ${departements} départements, une même journée dans vos locaux. ${rapport}`,
+      `${r.nameFr} : ${n} communes de plus de 5 000 habitants, une même journée dans vos locaux. ${rapport}`,
     ].map(remplacerJetons),
     DESCRIPTION_MAX,
   );
 }
 
 /** Title du hub `/fr/implantations`, tel que servi. */
-export const TITRE_HUB = `La Journée IA partout en France${MARQUE}`;
+export const TITRE_HUB = `La Journée IA partout en France, chez vous${MARQUE}`;
 
 /** Meta description du hub. */
 export function descriptionHub(): string {
   return remplacerJetons(
-    "La Journée IA se tient dans vos locaux, partout en France : audit, vos équipes formées l’après-midi, rapport sous 3 jours ouvrés. {{PRIX}}.",
+    `La Journée IA se tient dans vos locaux, partout en France : audit, vos équipes formées l’après-midi, rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. {{PRIX}}.`,
   );
 }
 
 // ─── Textes visibles ────────────────────────────────────────────────────────
 
 /** Le h1 d'une page ville. */
-export function h1Ville(v: Pick<VilleLocale, "nameFr">): string {
-  return `La Journée IA ${aVille(v.nameFr)} : audit et formation IA dans vos locaux`;
+export function h1Ville(v: Pick<VilleLocale, "nameFr"> & { readonly slug?: string }): string {
+  const texteMain = v.slug ? SURCHARGES_META[v.slug] : undefined;
+  if (texteMain) return texteMain.h1;
+  return `Formation IA en entreprise ${aVille(v.nameFr)} : une journée dans vos locaux`;
 }
 
 /** Le h1 d'une page région. */
 export function h1Region(r: RegionLocale): string {
-  return `La Journée IA ${enRegion(r)} : audit et formation IA dans vos locaux`;
+  return `Formation IA en entreprise ${enRegion(r)} : une journée dans vos locaux`;
+}
+
+/** Premier paragraphe visible d'une page ville (sous le H1). */
+export function paragrapheHeroVille(
+  v: Pick<VilleLocale, "nameFr"> & { readonly slug?: string },
+): string {
+  const texteMain = v.slug ? SURCHARGES_META[v.slug] : undefined;
+  if (texteMain) return texteMain.paragrapheHero;
+  return `La Journée IA se tient dans vos locaux ${aVille(v.nameFr)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
+}
+
+/** Premier paragraphe visible d'une page région (aucune ville n'y est nommée). */
+export function paragrapheHeroRegion(r: RegionLocale): string {
+  const { communes, departements } = faitsRegion(r);
+  const fin = `Le matin, nous repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
+  if (communes === 0) {
+    // Texte validé (F-V2b §1.3 : E n° 1) : la même suite que le gabarit ville.
+    return `La Journée IA se tient dans vos locaux ${enRegion(r)}, avec vos équipes, comme partout en France. Le matin, nous regardons comment votre entreprise travaille vraiment et repérons vos plus gros gains ; l’après-midi, nous formons vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`;
+  }
+  const en = enRegion(r);
+  const En = en.charAt(0).toUpperCase() + en.slice(1);
+  return `${En}, ${nombreFr(communes)} communes ont plus de 5 000 habitants, sur ${departements} départements : la Journée IA se tient dans vos locaux. ${fin}`;
 }
 
 /**
@@ -261,7 +319,7 @@ export function enBrefVille(
     `Nous n’avons pas de bureau ${a} : nous venons dans votre entreprise, à la date fixée avec vous.`,
   );
   return [
-    `La Journée IA est une journée d’audit et de formation à l’IA que nous menons dans les locaux de votre entreprise ${a}, comme partout en France. Le matin, l’audit cartographie votre entreprise et chiffre vos plus gros gains, en heures et en euros. L’après-midi, vos équipes sont formées 4 heures sur leurs propres dossiers, avec une attestation par participant.`,
+    `La Journée IA est une journée d’audit et de formation à l’IA que nous menons dans les locaux de votre entreprise ${a}, comme partout en France. Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, les chiffre en heures et en euros. L’après-midi, vos équipes sont formées 4 heures sur leurs propres dossiers, avec une attestation par participant.`,
     local.join(" "),
     remplacerJetons(`${RAPPORT_COMPLET} Prix : {{PRIX}}. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`),
   ];
@@ -273,7 +331,7 @@ export function faqVille(v: VilleLocale): ReadonlyArray<{ q: string; a: string }
   return [
     {
       q: `La Journée IA peut-elle se tenir dans nos locaux ${a} ?`,
-      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. Nous n’avons pas de bureau sur place : la journée se déroule chez vous, avec vos équipes et vos dossiers, à la date fixée avec vous pendant le diagnostic gratuit de 45 minutes.`,
+      a: `Oui. Nous venons dans votre entreprise ${a}, comme partout en France. Nous n’avons pas de bureau sur place : la journée se déroule chez vous, avec vos équipes et vos dossiers, à la date fixée avec vous pendant le Diagnostic IA gratuit de 45 minutes.`,
     },
     {
       q: `Combien coûte la Journée IA ${a} ?`,
@@ -281,7 +339,7 @@ export function faqVille(v: VilleLocale): ReadonlyArray<{ q: string; a: string }
     },
     {
       q: "Comment se déroule la journée ?",
-      a: "Le matin, l’audit cartographie votre entreprise et chiffre vos plus gros gains, en heures et en euros. L’après-midi, vos équipes sont formées 4 heures sur leurs propres dossiers, avec une attestation par participant.",
+      a: `Le matin, l’audit cartographie votre entreprise et repère vos plus gros gains, classés par priorité ; le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, les chiffre en heures et en euros. L’après-midi, vos équipes sont formées 4 heures sur leurs propres dossiers, avec une attestation par participant.`,
     },
     {
       q: "Quand recevons-nous le rapport ?",
@@ -313,7 +371,7 @@ export function faqRegion(
     {
       id: "journee-ia-region-lieu",
       question: `La Journée IA est-elle possible ${en} ?`,
-      answer: `Oui. Nous menons la Journée IA ${en} comme partout en France, dans les locaux de votre entreprise. La date est fixée avec vous pendant le diagnostic gratuit de 45 minutes.`,
+      answer: `Oui. Nous menons la Journée IA ${en} comme partout en France, dans les locaux de votre entreprise. La date est fixée avec vous pendant le Diagnostic IA gratuit de 45 minutes.`,
     },
     {
       id: "journee-ia-region-prix",

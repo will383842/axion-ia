@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SANARY_SUR_MER_COPY: VilleCopy = {
   pitchFr:
-    "Sanary-sur-Mer (83), station balnéaire de la côte varoise, compte plus de 18 500 habitants. Port de pêche actif, marché provençal réputé, tourisme balnéaire, tissu de TPE artisanales, PME hôtellerie-restauration, commerces et services. Axion-IA y travaille avec les organisations du territoire.",
+    "Sanary-sur-Mer (83), station balnéaire de la côte varoise, compte plus de 18 500 habitants. Port de pêche actif, marché provençal réputé, tourisme balnéaire, tissu de TPE artisanales, PME hôtellerie-restauration, commerces et services. Axion-IA.com y travaille avec les organisations du territoire.",
   pitchEn:
-    "Sanary-sur-Mer (83), station balnéaire de la côte varoise, compte plus de 18 500 habitants. Port de pêche actif, marché provençal réputé, tourisme balnéaire, tissu de TPE artisanales, PME hôtellerie-restauration, commerces et services. Axion-IA y travaille avec les organisations du territoire.",
+    "Sanary-sur-Mer (83), station balnéaire de la côte varoise, compte plus de 18 500 habitants. Port de pêche actif, marché provençal réputé, tourisme balnéaire, tissu de TPE artisanales, PME hôtellerie-restauration, commerces et services. Axion-IA.com y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sanary-sur-Mer (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration, professionnels du tourisme balnéaire, pêcheurs et services côte varoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sanary-sur-Mer (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration, professionnels du tourisme balnéaire, pêcheurs et services côte varoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sanary-sur-Mer (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration, professionnels du tourisme balnéaire, pêcheurs et services côte varoise.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sanary-sur-Mer (83). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME hôtellerie-restauration, professionnels du tourisme balnéaire, pêcheurs et services côte varoise.",
   seoHook: "station balnéaire",
   ecosystemFr:
     "Sanary-sur-Mer est une station balnéaire dynamique du Var ouest, mêlant port de pêche actif, marché provençal réputé et économie touristique. Tissu de TPE artisanales, PME hôtellerie-restauration, commerces de bord de mer. Toulon à 25 min, Bandol à 5 min, A50 directe.",
@@ -48,8 +48,8 @@ export const SANARY_SUR_MER_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Sanary-sur-Mer et sur la côte varoise ouest ?",
-      a: "Oui, Axion-IA intervient à Sanary-sur-Mer et sur toute la côte varoise ouest (Bandol, Six-Fours, Saint-Cyr, Ollioules). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Sanary-sur-Mer et sur la côte varoise ouest ?",
+      a: "Oui, Axion-IA.com intervient à Sanary-sur-Mer et sur toute la côte varoise ouest (Bandol, Six-Fours, Saint-Cyr, Ollioules). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les hôtels et restaurants de Sanary-sur-Mer ?",
@@ -65,7 +65,7 @@ export const SANARY_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Sanary-sur-Mer ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, hôtel, restaurant, commerce ou port. A50 directe, côte varoise bien desservie.",
+      a: "Axion IA intervient partout en France, sur site ou à distance, dans votre hôtel, restaurant, commerce ou sur le port.",
     },
   ],
 };

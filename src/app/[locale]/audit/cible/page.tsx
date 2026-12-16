@@ -12,6 +12,8 @@ import {
   buildPrimaryImageOfPage,
   buildWebPageJsonLd,
 } from "@/lib/seo";
+import { TermesGlossaireLies } from "@/components/marketing/TermesGlossaireLies";
+import { termesPourOffre } from "@/content/maillage-glossaire";
 
 // Sprint 14.10.8 (Will 2026-05-12) — wrapper Audit Ciblé via template SSOT.
 // Remplace /audit/process (renommé selon doctrine pricing.ts AUDIT_TIERS).
@@ -35,9 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? "/audit/cible" : "/audit/targeted",
     title: isFr
-      ? `Audit IA Ciblé · 1 département · sur devis · Axion-IA`
-      : `Targeted AI audit · 1 department · on request · Axion-IA`,
-    description: isFr ? c.promiseFr : c.promiseEn,
+      ? `Audit IA d’un service : plan chiffré en main · Axion-IA.com`
+      : `Targeted AI audit · 1 department · on request · Axion-IA.com`,
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     alternates: { fr: "/audit/cible", en: "/audit/targeted" },
   });
 }
@@ -60,9 +62,9 @@ export default async function AuditCiblePage({ params }: Props) {
     locale: loc,
     path,
     name: isFr
-      ? "Audit IA Ciblé · 1 département · Axion-IA"
-      : "Targeted AI audit · 1 department · Axion-IA",
-    description: isFr ? c.promiseFr : c.promiseEn,
+      ? "Audit IA d’un service : un plan chiffré en main"
+      : "Targeted AI audit · 1 department · Axion-IA.com",
+    description: isFr ? (c.metaDescriptionFr ?? c.promiseFr) : c.promiseEn,
     speakable: true,
     ...(buildPrimaryImageOfPage("/audit/cible")
       ? { extra: { primaryImageOfPage: buildPrimaryImageOfPage("/audit/cible") } }
@@ -72,6 +74,7 @@ export default async function AuditCiblePage({ params }: Props) {
   return (
     <>
       <AuditDetailPage tier={TIER} locale={loc} />
+      <TermesGlossaireLies locale={locale} termes={termesPourOffre("audit", "cible")} />
       <JsonLd data={webPageJsonLd} />
       {imagesJsonLd ? <JsonLd data={imagesJsonLd} /> : null}
     </>

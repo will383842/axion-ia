@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CLAIX_COPY: VilleCopy = {
   pitchFr:
-    "Claix (38), commune du sud-ouest grenoblois sur les balcons du Vercors, est intégrée à la métropole grenobloise. Tissu résidentiel péri-urbain, TPE artisans, commerces, professions libérales et activités locales. Axion-IA y intervient pour tous types d'activités sud-ouest grenobloises.",
+    "Claix (38), commune du sud-ouest grenoblois sur les balcons du Vercors, est intégrée à la métropole grenobloise. Tissu résidentiel péri-urbain, TPE artisans, commerces, professions libérales et activités locales. Axion-IA.com y intervient pour tous types d'activités sud-ouest grenobloises.",
   pitchEn:
-    "Claix (38), commune du sud-ouest grenoblois sur les balcons du Vercors, est intégrée à la métropole grenobloise. Tissu résidentiel péri-urbain, TPE artisans, commerces, professions libérales et activités locales. Axion-IA y intervient pour tous types d'activités sud-ouest grenobloises.",
+    "Claix (38), commune du sud-ouest grenoblois sur les balcons du Vercors, est intégrée à la métropole grenobloise. Tissu résidentiel péri-urbain, TPE artisans, commerces, professions libérales et activités locales. Axion-IA.com y intervient pour tous types d'activités sud-ouest grenobloises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Claix (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales (médecins, avocats), PME tertiaires claixoises, indépendants, agriculteurs/éleveurs sur les contreforts du Vercors et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Claix (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales (médecins, avocats), PME tertiaires claixoises, indépendants, agriculteurs/éleveurs sur les contreforts du Vercors et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Claix (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales (médecins, avocats), PME tertiaires claixoises, indépendants, agriculteurs/éleveurs sur les contreforts du Vercors et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Claix (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, professions libérales (médecins, avocats), PME tertiaires claixoises, indépendants, agriculteurs/éleveurs sur les contreforts du Vercors et services aux entreprises.",
   seoHook: "artisanat & professions libérales",
   ecosystemFr:
     "Claix est positionnée sur les balcons sud du massif du Vercors, en position résidentielle haut de gamme de la métropole grenobloise. Tissu péri-urbain mixte : TPE artisanat BTP (BTP haut de gamme, second œuvre), commerces de proximité, professions libérales installées, PME services, activité agricole résiduelle (élevage, pâtures). Position vers stations Vercors (Lans-en-Vercors, Villard-de-Lans).",
@@ -48,8 +48,8 @@ export const CLAIX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Claix et sud-ouest grenoblois ?",
-      a: "Oui, Axion-IA intervient à Claix et tout le sud-ouest de la métropole grenobloise (Pont-de-Claix, Seyssins, Saint-Paul-de-Varces, Veurey-Voroize). Couverture également Vercors périphérique (Lans-en-Vercors, Villard-de-Lans 40 min N532).",
+      q: "Axion-IA.com intervient-il à Claix et sud-ouest grenoblois ?",
+      a: "Oui, Axion-IA.com intervient à Claix et tout le sud-ouest de la métropole grenobloise (Pont-de-Claix, Seyssins, Saint-Paul-de-Varces, Veurey-Voroize). Couverture également Vercors périphérique.",
     },
     {
       q: "Accompagnez-vous les professions libérales claixoises ?",
@@ -65,7 +65,7 @@ export const CLAIX_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une intervention ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les missions de plusieurs jours, un hébergement local est possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

@@ -1,0 +1,62 @@
+import { RESERVATION_PROVISOIRE_JOURS } from "../../regle-attribution";
+import { PROTECTION_MOIS } from "../../regles";
+import type { AideMemoireTextes } from "../types";
+
+/**
+ * S11 : l'aide-mémoire de l'apporteur (vocabulaire apporteur permis : jamais remis à un client). Le parcours
+ * décrit ce que fait le CODE (déclaration d'entreprise, règle d'attribution par rendez-vous) ; la durée de la
+ * réservation et celle de la protection viennent de `RESERVATION_PROVISOIRE_JOURS` et `PROTECTION_MOIS`.
+ * Les intitulés « Déclarer une entreprise » et « Vos déclarations » sont ceux de l'espace (`textes-declaration`).
+ */
+export function ficheAideMemoire(dateFiche: string): AideMemoireTextes {
+  const jours = RESERVATION_PROVISOIRE_JOURS;
+  return {
+    cle: "aide-memoire",
+    titreDocument: "Mon aide-mémoire · Axion-IA.com",
+    alerte: "Pour vous seul · à ne jamais remettre à un client",
+    titre: { avant: "Mon ", accent: "aide-mémoire" },
+    chapo:
+      "De la première phrase au rendez-vous avec nous : ce que vous faites, ce que nous faisons.",
+    disques: ["Vous en parlez", "Vous déclarez l’entreprise", "Rendez-vous avec nous"],
+    phrase: {
+      titre: "La phrase qui ",
+      accent: "suffit",
+      texte:
+        "« Je connais une équipe qui, en une journée dans votre entreprise, repère ce que l’IA peut vous faire gagner et forme vos équipes. Je vous mets en contact ? »",
+    },
+    nePasDire: {
+      titre: "Ce que vous ne dites pas",
+      liste: ["Le prix", "Le remboursement", "Les détails de la mission"],
+      note: "Axion-IA.com les présente au dirigeant. Vous n’avez rien à chiffrer ni à négocier.",
+    },
+    motJuste: {
+      titre: "Le mot juste",
+      intro: "Vous vous présentez ainsi :",
+      mot: "collaborateur Axion-IA.com",
+      note: "Au féminin : collaboratrice. Ce mot, et aucun autre.",
+    },
+    parcours: {
+      titre: "Le parcours, ",
+      accent: "pas à pas",
+      pas: [
+        {
+          titre: "Dans votre espace, « Déclarer une entreprise ».",
+          texte:
+            "Saisissez le **numéro SIRET** de l’établissement visité (14 chiffres) : le nom de l’entreprise se remplit tout seul. Ajoutez la personne rencontrée (nom, fonction, e-mail, téléphone) et la date du contact.",
+        },
+        {
+          titre: `L’entreprise vous est gardée ${jours} jours.`,
+          texte: "Nous la contactons de votre part et lui disons que vous nous l’avez signalée.",
+        },
+        {
+          titre: "Un rendez-vous avec nous.",
+          texte: `Il doit être **pris dans ces ${jours} jours** (il peut avoir lieu après). Dès qu’il a eu lieu, l’entreprise est validée à votre nom, pour ${PROTECTION_MOIS} mois.`,
+        },
+      ],
+      astuces: [
+        "Vous voyez l’avancement de chaque déclaration dans votre espace, rubrique « Vos déclarations ».",
+      ],
+    },
+    pied: { gauche: "Axion-IA.com · AXION IA SAS", droite: `Aide-mémoire du ${dateFiche}` },
+  };
+}

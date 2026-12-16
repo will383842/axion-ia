@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MALZEVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Malzéville (54), commune résidentielle du nord de l'agglomération nancéienne en Meurthe-et-Moselle, est adossée au plateau de Haye et offre un cadre périurbain prisé. Tissu TPE/PME services, commerce de proximité, artisans BTP, professions libérales, restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Malzéville (54), commune résidentielle du nord de l'agglomération nancéienne en Meurthe-et-Moselle, est adossée au plateau de Haye et offre un cadre périurbain prisé. Tissu TPE/PME services, commerce de proximité, artisans BTP, professions libérales, restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Malzéville (54), commune résidentielle du nord de l'agglomération nancéienne en Meurthe-et-Moselle, est adossée au plateau de Haye et offre un cadre périurbain prisé. Tissu TPE/PME services, commerce de proximité, artisans BTP, professions libérales, restauration. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Malzéville (54), commune résidentielle du nord de l'agglomération nancéienne en Meurthe-et-Moselle, est adossée au plateau de Haye et offre un cadre périurbain prisé. Tissu TPE/PME services, commerce de proximité, artisans BTP, professions libérales, restauration. Axion-IA.com opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Malzéville (54). Nous accompagnons tous types d'activités : TPE/PME de services, commerçants, artisans BTP, professions libérales et restaurateurs du nord de l'agglomération nancéienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Malzéville (54). Nous accompagnons tous types d'activités : TPE/PME de services, commerçants, artisans BTP, professions libérales et restaurateurs du nord de l'agglomération nancéienne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Malzéville (54). Nous accompagnons tous types d'activités : TPE/PME de services, commerçants, artisans BTP, professions libérales et restaurateurs du nord de l'agglomération nancéienne.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Malzéville (54). Nous accompagnons tous types d'activités : TPE/PME de services, commerçants, artisans BTP, professions libérales et restaurateurs du nord de l'agglomération nancéienne.",
   ecosystemFr:
     "Malzéville est une commune résidentielle du nord de la Métropole du Grand Nancy, adossée au plateau de Haye et bordée par la Meurthe. Son tissu économique repose sur les services aux entreprises, le commerce de proximité, l'artisanat BTP, les professions libérales et la restauration. Cadre périurbain prisé, accès direct au centre de Nancy.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const MALZEVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Malzéville et au nord de Nancy ?",
-      a: "Oui, Axion-IA intervient à Malzéville et tout le nord de la Métropole du Grand Nancy (Saint-Max, Dommartemont, Maxéville, Eulmont, Lay-Saint-Christophe). Consultants depuis Nancy centre (10 min).",
+      q: "Axion-IA.com intervient-il à Malzéville et au nord de Nancy ?",
+      a: "Oui, Axion-IA.com intervient à Malzéville et tout le nord de la Métropole du Grand Nancy (Saint-Max, Dommartemont, Maxéville, Eulmont, Lay-Saint-Christophe). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME de services et commerçants de Malzéville ?",
@@ -65,7 +65,7 @@ export const MALZEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Malzéville ?",
-      a: "Nos consultants interviennent depuis Nancy centre (10 min). Missions sur site dans vos bureaux, commerces ou cabinets libéraux.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Missions sur site dans vos bureaux, commerces ou cabinets libéraux.",
     },
   ],
 };

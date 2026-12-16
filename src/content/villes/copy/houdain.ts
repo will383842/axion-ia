@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const HOUDAIN_COPY: VilleCopy = {
   pitchFr:
-    "Houdain (62), commune du bassin minier du Pas-de-Calais, reunit pres de 6 950 habitants. Situee entre Bethune et Bruay-la-Buissiere, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les professions de sante. Axion-IA y intervient pour tous types d'activites.",
+    "Houdain (62), commune du bassin minier du Pas-de-Calais, reunit pres de 6 950 habitants. Situee entre Bethune et Bruay-la-Buissiere, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les professions de sante. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Houdain (62), commune du bassin minier du Pas-de-Calais, reunit pres de 6 950 habitants. Situee entre Bethune et Bruay-la-Buissiere, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les professions de sante. Axion-IA y intervient pour tous types d'activites.",
+    "Houdain (62), commune du bassin minier du Pas-de-Calais, reunit pres de 6 950 habitants. Situee entre Bethune et Bruay-la-Buissiere, son economie repose sur les TPE artisanales, les PME de services, le commerce de proximite et les professions de sante. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "bassin minier, artisanat & services",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Houdain (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et professionnels de sante. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Houdain (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et professionnels de sante. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Houdain (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et professionnels de sante. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Houdain (62). Nous accompagnons les TPE, PME et ETI du bassin minier bethunois : artisans, commercants, prestataires de services et professionnels de sante. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Houdain est situee dans le bassin minier entre Bethune (8 km) et Bruay-la-Buissiere (5 km). Tissu economique compose de TPE artisanales BTP, PME de services, commerces de centre-ville, professions de sante et petites industries. Proximite du pole hospitalier bethunois.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const HOUDAIN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Houdain et dans le bassin minier bethunois ?",
-      a: "Oui, Axion-IA intervient a Houdain et dans tout le bassin minier (Bethune, Bruay-la-Buissiere, Divion, Barlin). Consultants depuis Lille (1h TER) ou Paris (TGV via Lens 1h50).",
+      q: "Axion-IA.com intervient-il a Houdain et dans le bassin minier bethunois ?",
+      a: "Oui, Axion-IA.com intervient a Houdain et dans tout le bassin minier (Bethune, Bruay-la-Buissiere, Divion, Barlin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les TPE artisanales de Houdain ?",

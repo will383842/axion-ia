@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CRAPONNE_COPY: VilleCopy = {
   pitchFr:
-    "Craponne (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'ouest lyonnais.",
+    "Craponne (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'ouest lyonnais.",
   pitchEn:
-    "Craponne (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales de l'ouest lyonnais.",
+    "Craponne (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y conduit ses missions auprès des entreprises locales de l'ouest lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Craponne (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Craponne (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Craponne (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Craponne (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires ouest & professions libérales",
   ecosystemFr:
     "Craponne est intégrée à la Métropole de Lyon, en banlieue ouest (entre Francheville et Tassin-la-Demi-Lune). Tissu péri-urbain résidentiel : PME tertiaires, TPE artisanat BTP, commerces, professions libérales installées, agriculture résiduelle.",
@@ -48,8 +48,8 @@ export const CRAPONNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Craponne et ouest lyonnais ?",
-      a: "Oui, Axion-IA intervient à Craponne et tout l'ouest lyonnais (Francheville limitrophe, Tassin-la-Demi-Lune, Brignais, Écully). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Craponne et ouest lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Craponne et tout l'ouest lyonnais (Francheville limitrophe, Tassin-la-Demi-Lune, Brignais, Écully). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales craponnois ?",
@@ -65,7 +65,7 @@ export const CRAPONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Craponne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Craponne, comme partout en France, ou à distance.",
     },
   ],
 };

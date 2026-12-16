@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Aubignan (84), commune du Comtat Venaissin au pied du Mont Ventoux, compte près de 5 981 habitants. Vignoble AOC Ventoux, agriculture, maraîchage, tissu de TPE artisanales, domaines viticoles familiaux, PME agroalimentaires et commerces de proximité. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Aubignan (84), commune du Comtat Venaissin au pied du Mont Ventoux, compte près de 5 981 habitants. Vignoble AOC Ventoux, agriculture, maraîchage, tissu de TPE artisanales, domaines viticoles familiaux, PME agroalimentaires et commerces de proximité. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Aubignan (84), commune du Comtat Venaissin au pied du Mont Ventoux, compte près de 5 981 habitants. Vignoble AOC Ventoux, agriculture, maraîchage, tissu de TPE artisanales, domaines viticoles familiaux, PME agroalimentaires et commerces de proximité. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Aubignan (84), commune du Comtat Venaissin au pied du Mont Ventoux, compte près de 5 981 habitants. Vignoble AOC Ventoux, agriculture, maraîchage, tissu de TPE artisanales, domaines viticoles familiaux, PME agroalimentaires et commerces de proximité. Axion-IA.com y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubignan (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Ventoux, PME agroalimentaires, commerces et services du Comtat Venaissin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubignan (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Ventoux, PME agroalimentaires, commerces et services du Comtat Venaissin. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubignan (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Ventoux, PME agroalimentaires, commerces et services du Comtat Venaissin. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubignan (84). Nous accompagnons tous types d'activités : TPE artisans et exploitations agricoles, domaines viticoles AOC Ventoux, PME agroalimentaires, commerces et services du Comtat Venaissin. Audit sur place sur mesure.",
   seoHook: "viticulture ventoux & agriculture maraîchage",
   ecosystemFr:
     "Aubignan est un pôle agricole et viticole du Comtat Venaissin, en bordure ouest du Mont Ventoux. Vignoble AOC Ventoux, vergers et maraîchage, coopératives agricoles. Tissu de TPE artisans, domaines viticoles, PME agroalimentaires et commerces. Carpentras à 8 min, Avignon à 30 min.",
@@ -48,8 +48,8 @@ export const AUBIGNAN_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aubignan et dans le Comtat Venaissin ?",
-      a: "Oui, Axion-IA intervient à Aubignan et dans tout le Comtat Venaissin (Carpentras, Caromb, Beaumes-de-Venise, Sarrians). Consultants sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Aubignan et dans le Comtat Venaissin ?",
+      a: "Oui, Axion-IA.com intervient à Aubignan et dans tout le Comtat Venaissin (Carpentras, Caromb, Beaumes-de-Venise, Sarrians). Consultants sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les domaines viticoles AOC Ventoux ?",
@@ -65,7 +65,7 @@ export const AUBIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Aubignan ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation agricole ou commerce. Comtat Venaissin bien desservi via A7 et D942.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Déplacement sur site dans vos locaux professionnels, domaine viticole, exploitation agricole ou commerce.",
     },
   ],
 };

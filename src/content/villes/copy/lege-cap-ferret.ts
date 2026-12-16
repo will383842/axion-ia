@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LEGE_CAP_FERRET_COPY: VilleCopy = {
   pitchFr:
-    "Lège-Cap-Ferret (33), commune de la presqu'île du Cap-Ferret entre océan Atlantique et Bassin d'Arcachon, incarne un tourisme prestige avec ostréiculture, hôtellerie haut de gamme, artisanat et commerces saisonniers. Axion-IA y conduit ses missions auprès des entreprises locales de la presqu'île et du nord du Bassin.",
+    "Lège-Cap-Ferret (33), commune de la presqu'île du Cap-Ferret entre océan Atlantique et Bassin d'Arcachon, incarne un tourisme prestige avec ostréiculture, hôtellerie haut de gamme, artisanat et commerces saisonniers. Axion-IA.com y conduit ses missions auprès des entreprises locales de la presqu'île et du nord du Bassin.",
   pitchEn:
-    "Lège-Cap-Ferret (33), commune de la presqu'île du Cap-Ferret entre océan Atlantique et Bassin d'Arcachon, incarne un tourisme prestige avec ostréiculture, hôtellerie haut de gamme, artisanat et commerces saisonniers. Axion-IA y conduit ses missions auprès des entreprises locales de la presqu'île et du nord du Bassin.",
+    "Lège-Cap-Ferret (33), commune de la presqu'île du Cap-Ferret entre océan Atlantique et Bassin d'Arcachon, incarne un tourisme prestige avec ostréiculture, hôtellerie haut de gamme, artisanat et commerces saisonniers. Axion-IA.com y conduit ses missions auprès des entreprises locales de la presqu'île et du nord du Bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lège-Cap-Ferret (33). Nous accompagnons TPE et PME de la presqu'île : ostréiculteurs, hébergeurs prestige, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lège-Cap-Ferret (33). Nous accompagnons TPE et PME de la presqu'île : ostréiculteurs, hébergeurs prestige, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lège-Cap-Ferret (33). Nous accompagnons TPE et PME de la presqu'île : ostréiculteurs, hébergeurs prestige, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lège-Cap-Ferret (33). Nous accompagnons TPE et PME de la presqu'île : ostréiculteurs, hébergeurs prestige, restaurateurs, commerçants saisonniers, artisans BTP et professions libérales. Audit sur place sur mesure.",
   seoHook: "ostréiculture prestige & hôtellerie locations",
   ecosystemFr:
     "Lège-Cap-Ferret s'étend sur la presqu'île entre océan et Bassin d'Arcachon. Économie prestige : ostréiculture (villages ostréicoles emblématiques), hôtellerie et locations haut de gamme, restauration gastronomique, artisanat BTP (rénovation, construction bois) et commerces saisonniers. Marché immobilier parmi les plus prisés de France.",
@@ -48,8 +48,8 @@ export const LEGE_CAP_FERRET_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Lège-Cap-Ferret ?",
-      a: "Oui, Axion-IA intervient sur toute la presqu'île de Lège-Cap-Ferret et le nord du Bassin d'Arcachon (Arès, Andernos, Lanton). Nos consultants se déplacent depuis Bordeaux (1h) ou Paris (TGV 2h + 1h).",
+      q: "Axion-IA.com intervient-il à Lège-Cap-Ferret ?",
+      a: "Oui, Axion-IA.com intervient sur toute la presqu'île de Lège-Cap-Ferret et le nord du Bassin d'Arcachon (Arès, Andernos, Lanton). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Lège-Cap-Ferret  ?",
@@ -65,7 +65,7 @@ export const LEGE_CAP_FERRET_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Lège-Cap-Ferret ?",
-      a: "Nos consultants interviennent dans vos locaux sur la presqu'île ou en visio. Depuis Bordeaux (1h). Missions adaptées aux saisonnalités du Bassin.",
+      a: "Nos consultants interviennent dans vos locaux sur la presqu'île ou en visio. Missions adaptées aux saisonnalités du Bassin.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARCOUSSIS_COPY: VilleCopy = {
   pitchFr:
-    "Marcoussis (91), commune du Hurepoix en Essonne connue pour le centre national du rugby (FFR), accueille un tissu de TPE artisans, commerces, professions libérales, PME de services et activités liées au sport. Axion-IA y intervient pour tous types d'activités du Hurepoix essonnien.",
+    "Marcoussis (91), commune du Hurepoix en Essonne connue pour le centre national du rugby (FFR), accueille un tissu de TPE artisans, commerces, professions libérales, PME de services et activités liées au sport. Axion-IA.com y intervient pour tous types d'activités du Hurepoix essonnien.",
   pitchEn:
-    "Marcoussis (91), commune du Hurepoix en Essonne connue pour le centre national du rugby (FFR), accueille un tissu de TPE artisans, commerces, professions libérales, PME de services et activités liées au sport. Axion-IA y intervient pour tous types d'activités du Hurepoix essonnien.",
+    "Marcoussis (91), commune du Hurepoix en Essonne connue pour le centre national du rugby (FFR), accueille un tissu de TPE artisans, commerces, professions libérales, PME de services et activités liées au sport. Axion-IA.com y intervient pour tous types d'activités du Hurepoix essonnien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marcoussis (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, PME de services, indépendants et structures du Hurepoix essonnien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marcoussis (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, PME de services, indépendants et structures du Hurepoix essonnien. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marcoussis (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, PME de services, indépendants et structures du Hurepoix essonnien. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marcoussis (91). Nous accompagnons tous types d'activités : TPE artisans, commerçants de proximité, professions libérales, PME de services, indépendants et structures du Hurepoix essonnien. Audit sur place sur mesure.",
   seoHook: "professions libérales & services bureaux",
   ecosystemFr:
     "Marcoussis est une commune du Hurepoix en Essonne, mondialement connue pour le centre national du rugby (FFR). Tissu économique diversifié : TPE artisans BTP, commerces de centre-bourg, professions libérales, PME tertiaires et bureaux d'études, activités sportives et de loisirs. Proximité du plateau de Courtabœuf (Les Ulis) et de la zone Paris-Saclay.",
@@ -48,8 +48,8 @@ export const MARCOUSSIS_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Marcoussis et dans le Hurepoix ?",
-      a: "Oui, Axion-IA intervient à Marcoussis et tout le Hurepoix (Linas, Montlhéry, Nozay, Les Ulis, Arpajon). Nos consultants accèdent facilement depuis Paris (30 min A10) ou Massy-Palaiseau (15 min).",
+      q: "Axion-IA.com intervient-il à Marcoussis et dans le Hurepoix ?",
+      a: "Oui, Axion-IA.com intervient à Marcoussis et tout le Hurepoix (Linas, Montlhéry, Nozay, Les Ulis, Arpajon). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans de Marcoussis ?",
@@ -61,11 +61,11 @@ export const MARCOUSSIS_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les PME du plateau de Courtabœuf ?",
-      a: "Oui, nous accompagnons les PME et bureaux d'études du plateau de Courtabœuf (Les Ulis) à 10 min de Marcoussis : automatisation documentaire, agents conversationnels internes, veille sectorielle augmentée, CRM IA. Audit sur place {{price:audit-flash|flat}}.",
+      a: "Oui, nous accompagnons les PME et bureaux d'études du plateau de Courtabœuf (Les Ulis) : automatisation documentaire, agents conversationnels internes, veille sectorielle augmentée, CRM IA. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Comment se passe une mission à Marcoussis depuis Paris ?",
-      a: "Nos consultants accèdent à Marcoussis en 30 min depuis Paris (A10/N20). Gare RER B Massy-Palaiseau à 15 min, gare RER C Arpajon à 10 min. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      q: "Comment se déroule une mission à Marcoussis ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Marcoussis, comme partout en France, ou à distance.",
     },
   ],
 };

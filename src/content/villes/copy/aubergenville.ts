@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const AUBERGENVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Aubergenville (78), commune des Yvelines en bord de Seine, dotée de zones industrielles et d'activités économiques variées, allie tissu productif et résidentiel. Tissu TPE commerces et artisanat, PME industrie et logistique, services aux entreprises, professions libérales, restauration. Axion-IA y intervient pour tous types d'activités.",
+    "Aubergenville (78), commune des Yvelines en bord de Seine, dotée de zones industrielles et d'activités économiques variées, allie tissu productif et résidentiel. Tissu TPE commerces et artisanat, PME industrie et logistique, services aux entreprises, professions libérales, restauration. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Aubergenville (78), commune des Yvelines en bord de Seine, dotée de zones industrielles et d'activités économiques variées, allie tissu productif et résidentiel. Tissu TPE commerces et artisanat, PME industrie et logistique, services aux entreprises, professions libérales, restauration. Axion-IA y intervient pour tous types d'activités.",
+    "Aubergenville (78), commune des Yvelines en bord de Seine, dotée de zones industrielles et d'activités économiques variées, allie tissu productif et résidentiel. Tissu TPE commerces et artisanat, PME industrie et logistique, services aux entreprises, professions libérales, restauration. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubergenville (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME industrie et logistique zones d'activités, services aux entreprises, professions libérales, restaurateurs vallée de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubergenville (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME industrie et logistique zones d'activités, services aux entreprises, professions libérales, restaurateurs vallée de Seine. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubergenville (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME industrie et logistique zones d'activités, services aux entreprises, professions libérales, restaurateurs vallée de Seine. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Aubergenville (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME industrie et logistique zones d'activités, services aux entreprises, professions libérales, restaurateurs vallée de Seine. Audit sur place sur mesure.",
   seoHook: "commerce détail & industrie logistique",
   ecosystemFr:
     "Aubergenville est une commune des Yvelines en bord de Seine, dotée de plusieurs zones industrielles et d'activités (ZI des Closeaux, ZA des Graviers), à proximité de Mantes-la-Jolie et Poissy. Tissu TPE commerces et artisanat, PME industrie et logistique, services aux entreprises, professions libérales.",
@@ -48,8 +48,8 @@ export const AUBERGENVILLE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Aubergenville et dans la vallée de Seine ?",
-      a: "Oui, Axion-IA intervient à Aubergenville et toute la vallée de Seine yvelinoise (Mantes-la-Jolie à 10 min, Poissy à 15 min, Paris Saint-Lazare à 45 min transilien J, A13 accès direct).",
+      q: "Axion-IA.com intervient-il à Aubergenville et dans la vallée de Seine ?",
+      a: "Oui. Axion-IA.com intervient à Aubergenville et dans toute la vallée de Seine yvelinoise : Mantes-la-Jolie et Poissy.",
     },
     {
       q: "Travaillez-vous avec les PME industrie et logistique d'Aubergenville ?",
@@ -65,7 +65,7 @@ export const AUBERGENVILLE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Aubergenville ?",
-      a: "Mantes-la-Jolie (10 min). Poissy (15 min). Paris Saint-Lazare (45 min transilien J). A13 accès direct.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Aubergenville, comme partout en France, ou à distance.",
     },
   ],
 };

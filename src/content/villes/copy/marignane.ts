@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MARIGNANE_COPY: VilleCopy = {
   pitchFr:
-    "Marignane, dans les Bouches-du-Rhône, abrite l'aéroport Marseille-Provence et le siège mondial d'Airbus Helicopters, premier hélicoptériste de la planète. Autour de ce pôle aéronautique et logistique de l'étang de Berre gravitent des centaines de TPE et PME : sous-traitants mécaniques, ateliers d'usinage, transitaires, commerces et services aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces dirigeants pour transformer une corvée administrative en automatisation fiable et mesurable.",
+    "Marignane, dans les Bouches-du-Rhône, abrite l'aéroport Marseille-Provence et le siège mondial d'Airbus Helicopters, premier hélicoptériste de la planète. Autour de ce pôle aéronautique et logistique de l'étang de Berre gravitent des centaines de TPE et PME : sous-traitants mécaniques, ateliers d'usinage, transitaires, commerces et services aux entreprises. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ces dirigeants pour transformer une corvée administrative en automatisation fiable et mesurable.",
   pitchEn:
-    "Marignane, dans les Bouches-du-Rhône, abrite l'aéroport Marseille-Provence et le siège mondial d'Airbus Helicopters, premier hélicoptériste de la planète. Autour de ce pôle aéronautique et logistique de l'étang de Berre gravitent des centaines de TPE et PME : sous-traitants mécaniques, ateliers d'usinage, transitaires, commerces et services aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces dirigeants pour transformer une corvée administrative en automatisation fiable et mesurable.",
+    "Marignane, dans les Bouches-du-Rhône, abrite l'aéroport Marseille-Provence et le siège mondial d'Airbus Helicopters, premier hélicoptériste de la planète. Autour de ce pôle aéronautique et logistique de l'étang de Berre gravitent des centaines de TPE et PME : sous-traitants mécaniques, ateliers d'usinage, transitaires, commerces et services aux entreprises. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne ces dirigeants pour transformer une corvée administrative en automatisation fiable et mesurable.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants d'Airbus Helicopters, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants d'Airbus Helicopters, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants d'Airbus Helicopters, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants d'Airbus Helicopters, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "aéronautique & logistique aéroportuaire",
   ecosystemFr:
     "Marignane structure son économie autour de l'aéroport Marseille-Provence et du siège mondial d'Airbus Helicopters, qui irrigue une dense filière de sous-traitants mécaniques et électroniques. La ZAC des Florides et les zones logistiques de l'étang de Berre concentrent transitaires, ateliers d'usinage et entreprises de maintenance aéronautique. Ce tissu de TPE et PME industrielles et de services, souvent en flux tendu, offre un terrain idéal pour l'automatisation des tâches répétitives par l'IA opérationnelle.",
@@ -53,7 +53,7 @@ export const MARIGNANE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Marignane n'est pas une ville comme les autres pour qui construit du logiciel : elle abrite le siège mondial d'Airbus Helicopters (~12 500 salariés, premier employeur privé de PACA), une chaîne de ~250 sous-traitants régionaux en mécanique de précision, le Technoparc des Florides du cluster Henri Fabre, et l'aéroport Marseille-Provence dont la plateforme regroupe 139 entreprises et 4 680 emplois directs. Axion-IA conçoit pour ce tissu des sites web et des plateformes SaaS augmentés par l'IA : portails fournisseurs pour donneurs d'ordres aéronautiques, espaces de suivi de commandes pour ateliers d'usinage, outils de tracking fret pour transitaires de la zone cargo. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
+        hero: "Marignane n'est pas une ville comme les autres pour qui construit du logiciel : elle abrite le siège mondial d'Airbus Helicopters (~12 500 salariés, premier employeur privé de PACA), une chaîne de ~250 sous-traitants régionaux en mécanique de précision, le Technoparc des Florides du cluster Henri Fabre, et l'aéroport Marseille-Provence dont la plateforme regroupe 139 entreprises et 4 680 emplois directs. Axion-IA.com conçoit pour ce tissu des sites web et des plateformes SaaS augmentés par l'IA : portails fournisseurs pour donneurs d'ordres aéronautiques, espaces de suivi de commandes pour ateliers d'usinage, outils de tracking fret pour transitaires de la zone cargo. Code sur mesure, hébergement UE conforme RGPD, zéro dépendance éditeur.",
         whyHere: [
           "Le siège mondial d'Airbus Helicopters et ses ~250 sous-traitants régionaux structurent toute l'économie locale : nous bâtissons des portails fournisseurs, des espaces de qualification d'appels d'offres et des extranets de suivi de pièces qui parlent le langage des donneurs d'ordres aéronautiques.",
           "Le Technoparc des Florides et le cluster Henri Fabre (site Eurocopter-Daher, ~850 emplois, pôle Pégase) concentrent ateliers d'usinage et mécanique de précision : pour eux, sites vitrines techniques, configurateurs de devis et SaaS de gestion de production avec assistance IA.",
@@ -84,7 +84,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Déploiement sur hébergement UE conforme RGPD, formation de vos équipes à la mise à jour du contenu et des modules IA, remise de la documentation. Vous gardez la main : code et accès vous appartiennent, sans verrou Axion-IA.",
+              "Déploiement sur hébergement UE conforme RGPD, formation de vos équipes à la mise à jour du contenu et des modules IA, remise de la documentation. Vous gardez la main : code et accès vous appartiennent, sans verrou Axion-IA.com.",
           },
         ],
         pricing: [
@@ -128,18 +128,18 @@ export const MARIGNANE_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour obtenir un devis et où sont hébergées les données ?",
-            a: "Devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Tous les sites et plateformes que nous livrons sont hébergés dans l'Union européenne et conformes RGPD par défaut. Le code et les accès vous appartiennent intégralement, sans verrou Axion-IA ni dépendance contractuelle imposée.",
+            a: "Devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Tous les sites et plateformes que nous livrons sont hébergés dans l'Union européenne et conformes RGPD par défaut. Le code et les accès vous appartiennent intégralement, sans verrou Axion-IA.com ni dépendance contractuelle imposée.",
           },
           {
             q: "Intervenez-vous au-delà de Marignane, sur le bassin de l'étang de Berre ?",
-            a: "Oui. Nous couvrons tout le bassin est de l'étang de Berre et le cluster Henri Fabre — Marignane (Florides), Saint-Victoret (Empallières), Vitrolles (Cap Horizon) — ainsi que Marseille (25 km) et Aix-en-Provence (30 km). Le kick-off se fait sur site ; les itérations se poursuivent à distance avec des points réguliers.",
+            a: "Oui. Nous couvrons tout le bassin est de l'étang de Berre et le cluster Henri Fabre — Marignane (Florides), Saint-Victoret (Empallières), Vitrolles (Cap Horizon) — ainsi que Marseille et Aix-en-Provence. Le kick-off se fait sur site ; les itérations se poursuivent à distance avec des points réguliers.",
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, périmètre et prix fixés avant développement. Sites et plateformes hébergés dans l'Union européenne, conformes RGPD par défaut, DPO sur demande. Le code source, les accès et la documentation vous appartiennent : votre site ou votre SaaS est repris par n'importe quel prestataire de la filière aéronautique régionale ou maintenu en interne, sans verrou éditeur ni dépendance Axion-IA. UX/UI, responsive mobile, e-commerce multi-CMS et briques IA livrés au même niveau d'exigence.",
+          "Devis à partir de 24-48 h selon la complexité, périmètre et prix fixés avant développement. Sites et plateformes hébergés dans l'Union européenne, conformes RGPD par défaut, DPO sur demande. Le code source, les accès et la documentation vous appartiennent : votre site ou votre SaaS est repris par n'importe quel prestataire de la filière aéronautique régionale ou maintenu en interne, sans verrou éditeur ni dépendance Axion-IA.com. UX/UI, responsive mobile, e-commerce multi-CMS et briques IA livrés au même niveau d'exigence.",
       },
       en: {
-        hero: "Marignane is no ordinary city for anyone building software: it is home to the global headquarters of Airbus Helicopters (~12,500 staff, PACA's largest private employer), a chain of ~250 regional precision-machining subcontractors, the Technoparc des Florides within the Henri Fabre cluster, and Marseille-Provence Airport, whose platform brings together 139 companies and 4,680 direct jobs. Axion-IA designs AI-augmented websites and SaaS platforms for this fabric: supplier portals for aerospace prime contractors, order-tracking spaces for machining workshops, freight-tracking tools for forwarders in the cargo zone. Custom code, EU hosting compliant with GDPR, zero vendor lock-in.",
+        hero: "Marignane is no ordinary city for anyone building software: it is home to the global headquarters of Airbus Helicopters (~12,500 staff, PACA's largest private employer), a chain of ~250 regional precision-machining subcontractors, the Technoparc des Florides within the Henri Fabre cluster, and Marseille-Provence Airport, whose platform brings together 139 companies and 4,680 direct jobs. Axion-IA.com designs AI-augmented websites and SaaS platforms for this fabric: supplier portals for aerospace prime contractors, order-tracking spaces for machining workshops, freight-tracking tools for forwarders in the cargo zone. Custom code, EU hosting compliant with GDPR, zero vendor lock-in.",
         whyHere: [
           "The global headquarters of Airbus Helicopters and its ~250 regional subcontractors shape the entire local economy: we build supplier portals, tender-qualification spaces and parts-tracking extranets that speak the language of aerospace prime contractors.",
           "The Technoparc des Florides and the Henri Fabre cluster (Eurocopter-Daher site, ~850 jobs, Pégase cluster) concentrate machining workshops and precision mechanics: for them, technical showcase sites, quote configurators and production-management SaaS with AI assistance.",
@@ -170,7 +170,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           {
             step: "Go-live & autonomy",
             detail:
-              "Deployment on EU hosting compliant with GDPR, training of your teams to update content and AI modules, documentation handed over. You stay in control: code and access belong to you, no Axion-IA lock-in.",
+              "Deployment on EU hosting compliant with GDPR, training of your teams to update content and AI modules, documentation handed over. You stay in control: code and access belong to you, no Axion-IA.com lock-in.",
           },
         ],
         pricing: [
@@ -214,7 +214,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote and where is the data hosted?",
-            a: "Quote from 24-48h depending on complexity, after a framing exchange. Every site and platform we deliver is hosted in the European Union and GDPR-compliant by default. The code and access belong entirely to you, with no Axion-IA lock-in or imposed contractual dependency.",
+            a: "Quote from 24-48h depending on complexity, after a framing exchange. Every site and platform we deliver is hosted in the European Union and GDPR-compliant by default. The code and access belong entirely to you, with no Axion-IA.com lock-in or imposed contractual dependency.",
           },
           {
             q: "Do you work beyond Marignane, across the Étang de Berre basin?",
@@ -222,14 +222,14 @@ export const MARIGNANE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48h depending on complexity, scope and price fixed before development. Sites and platforms hosted in the European Union, GDPR-compliant by default, DPO on request. The source code, access and documentation belong to you: your site or SaaS can be taken over by any provider in the regional aerospace supply chain or maintained in-house, with no vendor lock-in or Axion-IA dependency. UX/UI, mobile responsive, multi-CMS e-commerce and AI building blocks delivered to the same standard of quality.",
+          "Quote from 24-48h depending on complexity, scope and price fixed before development. Sites and platforms hosted in the European Union, GDPR-compliant by default, DPO on request. The source code, access and documentation belong to you: your site or SaaS can be taken over by any provider in the regional aerospace supply chain or maintained in-house, with no vendor lock-in or Axion-IA.com dependency. UX/UI, mobile responsive, multi-CMS e-commerce and AI building blocks delivered to the same standard of quality.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il sur site à Marignane ?",
+      q: "Axion-IA.com intervient-il sur site à Marignane ?",
       a: "Oui. Nos experts IA se déplacent à Marignane et dans tout le bassin de l'étang de Berre pour réaliser audits, interventions et implémentations directement dans vos locaux, généralement sous cinq jours ouvrés après validation.",
     },
     {
@@ -245,8 +245,8 @@ export const MARIGNANE_COPY: VilleCopy = {
       a: "Audit sur place pour cartographier les automatisations utiles, intervention d'une journée pour déployer un premier cas d'usage, puis coaching 1-to-1 du dirigeant. Agents conversationnels et classification documentaire pour la logistique.",
     },
     {
-      q: "Comment se passe une mission depuis Marseille ou Aix-en-Provence ?",
-      a: "Marseille centre est à 25 km et Aix-en-Provence à 30 km de Marignane. Nous intervenons sur tout le secteur.",
+      q: "Comment se déroule une mission Axion-IA.com à Marignane ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

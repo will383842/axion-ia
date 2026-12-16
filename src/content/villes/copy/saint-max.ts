@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_MAX_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Max (54), commune résidentielle de Meurthe-et-Moselle à l'est de Nancy, est intégrée à la Métropole du Grand Nancy avec un tissu commercial et tertiaire de proximité. TPE et PME tertiaires, commerces de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Saint-Max (54), commune résidentielle de Meurthe-et-Moselle à l'est de Nancy, est intégrée à la Métropole du Grand Nancy avec un tissu commercial et tertiaire de proximité. TPE et PME tertiaires, commerces de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Saint-Max (54), commune résidentielle de Meurthe-et-Moselle à l'est de Nancy, est intégrée à la Métropole du Grand Nancy avec un tissu commercial et tertiaire de proximité. TPE et PME tertiaires, commerces de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Saint-Max (54), commune résidentielle de Meurthe-et-Moselle à l'est de Nancy, est intégrée à la Métropole du Grand Nancy avec un tissu commercial et tertiaire de proximité. TPE et PME tertiaires, commerces de proximité, services aux entreprises, artisanat BTP, professions libérales. Axion-IA.com opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Max (54). Nous accompagnons TPE et PME : sociétés tertiaires de l'est nancéien, commerçants de proximité, artisans BTP, services aux entreprises, professions libérales de la Métropole Grand Nancy. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Max (54). Nous accompagnons TPE et PME : sociétés tertiaires de l'est nancéien, commerçants de proximité, artisans BTP, services aux entreprises, professions libérales de la Métropole Grand Nancy. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Max (54). Nous accompagnons TPE et PME : sociétés tertiaires de l'est nancéien, commerçants de proximité, artisans BTP, services aux entreprises, professions libérales de la Métropole Grand Nancy. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Max (54). Nous accompagnons TPE et PME : sociétés tertiaires de l'est nancéien, commerçants de proximité, artisans BTP, services aux entreprises, professions libérales de la Métropole Grand Nancy. Audit sur place sur mesure.",
   seoHook: "tertiaires & artisanat",
   ecosystemFr:
     "Saint-Max est une commune résidentielle de l'est de la Métropole du Grand Nancy (Meurthe-et-Moselle). Tissu TPE/PME tertiaires, commerces de proximité, services aux entreprises, artisanat BTP, professions libérales adossés au bassin économique nancéien.",
@@ -48,8 +48,8 @@ export const SAINT_MAX_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Max et Métropole Grand Nancy ?",
-      a: "Oui, Axion-IA intervient à Saint-Max et toute la Métropole du Grand Nancy. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Max et Métropole Grand Nancy ?",
+      a: "Oui, Axion-IA.com intervient à Saint-Max et toute la Métropole du Grand Nancy. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Combien coûte un audit IA à Saint-Max  ?",
@@ -64,8 +64,8 @@ export const SAINT_MAX_COPY: VilleCopy = {
       a: "Oui, devis intelligents, planning chantiers, automatisation administrative, gestion documentaire cabinets, facturation augmentée pour artisans et professionnels libéraux.",
     },
     {
-      q: "Comment accéder à Saint-Max ?",
-      a: "Paris-Est à 1 h 30 (TGV via Nancy + 10 min). Autoroute A33 accessible en 10 min. Nancy centre à 10 min.",
+      q: "Comment se déroule une mission à Saint-Max ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Max, comme partout en France, ou à distance.",
     },
   ],
 };

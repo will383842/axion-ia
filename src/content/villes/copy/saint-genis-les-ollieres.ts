@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_GENIS_LES_OLLIERES_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Genis-les-Ollières (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y mène ses missions auprès des organisations locales de l'ouest lyonnais.",
+    "Saint-Genis-les-Ollières (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales de l'ouest lyonnais.",
   pitchEn:
-    "Saint-Genis-les-Ollières (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA y mène ses missions auprès des organisations locales de l'ouest lyonnais.",
+    "Saint-Genis-les-Ollières (69), commune en banlieue ouest de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com y mène ses missions auprès des organisations locales de l'ouest lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Genis-les-Ollières (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Genis-les-Ollières (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Genis-les-Ollières (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Genis-les-Ollières (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires ouest",
   ecosystemFr:
     "Saint-Genis-les-Ollières est intégrée à la Métropole de Lyon, en banlieue ouest. Tissu péri-urbain résidentiel : PME tertiaires, professions libérales, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const SAINT_GENIS_LES_OLLIERES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Genis-les-Ollières et ouest lyonnais ?",
-      a: "Oui, Axion-IA intervient à Saint-Genis-les-Ollières et tout l'ouest lyonnais (Craponne à 5 min, Grézieu-la-Varenne, Tassin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Saint-Genis-les-Ollières et ouest lyonnais ?",
+      a: "Oui. Nous intervenons à Saint-Genis-les-Ollières et dans tout l'ouest lyonnais (Craponne, Grézieu-la-Varenne, Tassin), sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les professions libérales ?",
@@ -65,7 +65,7 @@ export const SAINT_GENIS_LES_OLLIERES_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Saint-Genis-les-Ollières ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Coûts de déplacement séparés du forfait, tarifs transparents.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Saint-Genis-les-Ollières, comme partout en France, ou à distance.",
     },
   ],
 };

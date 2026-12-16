@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const FRESNES_SUR_ESCAUT_COPY: VilleCopy = {
   pitchFr:
-    "Fresnes-sur-Escaut (59), commune de la vallee de l'Escaut dans le bassin minier du Nord, reunit pres de 7 350 habitants. Ancienne cite miniere reconvertie, son tissu economique associe TPE artisans, PME industrielles, commerces de proximite et services. Axion-IA y intervient pour tous types d'activites.",
+    "Fresnes-sur-Escaut (59), commune de la vallee de l'Escaut dans le bassin minier du Nord, reunit pres de 7 350 habitants. Ancienne cite miniere reconvertie, son tissu economique associe TPE artisans, PME industrielles, commerces de proximite et services. Axion-IA.com y intervient pour tous types d'activites.",
   pitchEn:
-    "Fresnes-sur-Escaut (59), commune de la vallee de l'Escaut dans le bassin minier du Nord, reunit pres de 7 350 habitants. Ancienne cite miniere reconvertie, son tissu economique associe TPE artisans, PME industrielles, commerces de proximite et services. Axion-IA y intervient pour tous types d'activites.",
+    "Fresnes-sur-Escaut (59), commune de la vallee de l'Escaut dans le bassin minier du Nord, reunit pres de 7 350 habitants. Ancienne cite miniere reconvertie, son tissu economique associe TPE artisans, PME industrielles, commerces de proximite et services. Axion-IA.com y intervient pour tous types d'activites.",
   seoHook: "bassin minier, industrie & vallee Escaut",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Fresnes-sur-Escaut (59). Nous accompagnons les TPE, PME et ETI de la vallee de l'Escaut et du bassin minier : industriels, artisans, commercants, professions liberales et services aux entreprises. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Fresnes-sur-Escaut (59). Nous accompagnons les TPE, PME et ETI de la vallee de l'Escaut et du bassin minier : industriels, artisans, commercants, professions liberales et services aux entreprises. Audit sur place a partir de {{price:audit-flash|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Fresnes-sur-Escaut (59). Nous accompagnons les TPE, PME et ETI de la vallee de l'Escaut et du bassin minier : industriels, artisans, commercants, professions liberales et services aux entreprises. Audit sur place a partir de {{price:audit-flash|flat}}.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient a Fresnes-sur-Escaut (59). Nous accompagnons les TPE, PME et ETI de la vallee de l'Escaut et du bassin minier : industriels, artisans, commercants, professions liberales et services aux entreprises. Audit sur place a partir de {{price:audit-flash|flat}}.",
   ecosystemFr:
     "Fresnes-sur-Escaut est situee dans la vallee de l'Escaut, en plein bassin minier du Nord (inscrit UNESCO). Reconversion industrielle post-charbon vers PME industrielles diversifiees, TPE artisanat BTP, commerces et services. Proximite de Valenciennes (10 km) et du parc naturel Scarpe-Escaut.",
   ecosystemEn:
@@ -48,8 +48,8 @@ export const FRESNES_SUR_ESCAUT_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il a Fresnes-sur-Escaut et dans le Valenciennois ?",
-      a: "Oui, Axion-IA intervient a Fresnes-sur-Escaut et dans tout le Valenciennois (Valenciennes, Conde-sur-l'Escaut, Vieux-Conde, Anzin). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il a Fresnes-sur-Escaut et dans le Valenciennois ?",
+      a: "Oui, Axion-IA.com intervient a Fresnes-sur-Escaut et dans tout le Valenciennois (Valenciennes, Conde-sur-l'Escaut, Vieux-Conde, Anzin). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quels services IA pour les PME industrielles du bassin minier ?",

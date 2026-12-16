@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LA_TRINITE_COPY: VilleCopy = {
   pitchFr:
-    "La Trinité (06), dans la vallée du Paillon à l'est de Nice, est une commune résidentielle dynamique de la Métropole Nice Côte d'Azur. Tissu TPE/PME commerces, artisanat BTP, services aux entreprises, professions libérales et zone d'activités des Music. Axion-IA accompagne tout le tissu professionnel local.",
+    "La Trinité (06), dans la vallée du Paillon à l'est de Nice, est une commune résidentielle dynamique de la Métropole Nice Côte d'Azur. Tissu TPE/PME commerces, artisanat BTP, services aux entreprises, professions libérales et zone d'activités des Music. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "La Trinité (06), dans la vallée du Paillon à l'est de Nice, est une commune résidentielle dynamique de la Métropole Nice Côte d'Azur. Tissu TPE/PME commerces, artisanat BTP, services aux entreprises, professions libérales et zone d'activités des Music. Axion-IA accompagne tout le tissu professionnel local.",
+    "La Trinité (06), dans la vallée du Paillon à l'est de Nice, est une commune résidentielle dynamique de la Métropole Nice Côte d'Azur. Tissu TPE/PME commerces, artisanat BTP, services aux entreprises, professions libérales et zone d'activités des Music. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Trinité (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME de la zone d'activités des Music et entreprises de services de la vallée du Paillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Trinité (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME de la zone d'activités des Music et entreprises de services de la vallée du Paillon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Trinité (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME de la zone d'activités des Music et entreprises de services de la vallée du Paillon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Trinité (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME de la zone d'activités des Music et entreprises de services de la vallée du Paillon.",
   seoHook: "commerce proximité & immobilier gestion",
   ecosystemFr:
     "La Trinité est une commune résidentielle et commerciale de la vallée du Paillon, aux portes est de Nice. La zone d'activités des Music regroupe des PME commerciales et de services. Tissu dense d'artisans BTP, commerces de proximité et professions libérales. Membre de la Métropole Nice Côte d'Azur, la commune bénéficie du dynamisme économique niçois tout en conservant un caractère résidentiel accessible.",
@@ -48,8 +48,8 @@ export const LA_TRINITE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à La Trinité et vallée du Paillon ?",
-      a: "Oui, Axion-IA intervient à La Trinité et dans toute la vallée du Paillon (Drap, Contes, L'Escarène, Peillon). Couverture Métropole Nice Côte d'Azur complète et accès rapide depuis Nice centre (10 min).",
+      q: "Axion-IA.com intervient-il à La Trinité et vallée du Paillon ?",
+      a: "Oui, Axion-IA.com intervient à La Trinité et dans toute la vallée du Paillon (Drap, Contes, L'Escarène, Peillon).",
     },
     {
       q: "Travaillez-vous avec les TPE et artisans BTP de La Trinité ?",
@@ -64,8 +64,8 @@ export const LA_TRINITE_COPY: VilleCopy = {
       a: "Pour les professions libérales de La Trinité (avocats, médecins, comptables, architectes), nous proposons : automatisation secrétariat, transcription consultations, classification dossiers, agents IA prise de RDV. Coaching 1-to-1 personnalisé.",
     },
     {
-      q: "Comment se déroule une mission depuis Nice ?",
-      a: "Nos consultants interviennent depuis Nice centre (10 min voiture ou tramway prolongé). Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
+      q: "Comment se déroule une mission Axion-IA.com à La Trinité ?",
+      a: "Nous intervenons partout en France, sur place ou à distance. Formats flexibles : demi-journée audit, journée intervention, mission implémentation multi-semaines.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GREZIEU_LA_VARENNE_COPY: VilleCopy = {
   pitchFr:
-    "Grézieu-la-Varenne (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA accompagne tout le tissu professionnel local de l'ouest lyonnais.",
+    "Grézieu-la-Varenne (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local de l'ouest lyonnais.",
   pitchEn:
-    "Grézieu-la-Varenne (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA accompagne tout le tissu professionnel local de l'ouest lyonnais.",
+    "Grézieu-la-Varenne (69), commune en banlieue ouest de Lyon dans le Rhône, est positionnée aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, TPE artisans BTP, commerces, professions libérales. Axion-IA.com accompagne tout le tissu professionnel local de l'ouest lyonnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grézieu-la-Varenne (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grézieu-la-Varenne (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grézieu-la-Varenne (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Grézieu-la-Varenne (69). Nous accompagnons tous types d'activités : PME tertiaires ouest lyonnais, TPE artisans BTP, commerçants, professions libérales, indépendants et services aux entreprises.",
   seoHook: "tertiaires ouest",
   ecosystemFr:
     "Grézieu-la-Varenne est positionnée en banlieue ouest de Lyon, aux portes des monts du Lyonnais. Tissu péri-urbain résidentiel : PME tertiaires, professions libérales, TPE artisanat BTP, commerces de proximité.",
@@ -48,8 +48,8 @@ export const GREZIEU_LA_VARENNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Grézieu-la-Varenne et ouest lyonnais ?",
-      a: "Oui, Axion-IA intervient à Grézieu-la-Varenne et tout l'ouest lyonnais (Craponne à 5 min, Vaugneray, Francheville, Brindas). Consultants depuis Lyon (20 min).",
+      q: "Axion-IA.com intervient-il à Grézieu-la-Varenne et ouest lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Grézieu-la-Varenne et dans tout l'ouest lyonnais (Craponne, Vaugneray, Francheville, Brindas).",
     },
     {
       q: "Accompagnez-vous les professions libérales grézillons ?",
@@ -64,8 +64,8 @@ export const GREZIEU_LA_VARENNE_COPY: VilleCopy = {
       a: "Pour les TPE artisans BTP et commerçants à Grézieu-la-Varenne, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1.",
     },
     {
-      q: "Comment se passe une mission depuis Lyon ?",
-      a: "Nos consultants viennent de Lyon (20 min).",
+      q: "Comment se déroule une mission Axion-IA.com à Grézieu-la-Varenne ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };

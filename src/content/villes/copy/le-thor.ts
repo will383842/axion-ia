@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_THOR_COPY: VilleCopy = {
   pitchFr:
-    "Le Thor (84), commune de la vallée de la Sorgue dans l'agglomération avignonnaise, conjugue agriculture maraîchère (raisin de table, melon), tissu artisanal et fonction résidentielle. TPE artisans et maraîchers, PME agroalimentaires et négoces, commerces de proximité, professions libérales et tourisme rural. Axion-IA y intervient pour tous types d'activités.",
+    "Le Thor (84), commune de la vallée de la Sorgue dans l'agglomération avignonnaise, conjugue agriculture maraîchère (raisin de table, melon), tissu artisanal et fonction résidentielle. TPE artisans et maraîchers, PME agroalimentaires et négoces, commerces de proximité, professions libérales et tourisme rural. Axion-IA.com y intervient pour tous types d'activités.",
   pitchEn:
-    "Le Thor (84), commune de la vallée de la Sorgue dans l'agglomération avignonnaise, conjugue agriculture maraîchère (raisin de table, melon), tissu artisanal et fonction résidentielle. TPE artisans et maraîchers, PME agroalimentaires et négoces, commerces de proximité, professions libérales et tourisme rural. Axion-IA y intervient pour tous types d'activités.",
+    "Le Thor (84), commune de la vallée de la Sorgue dans l'agglomération avignonnaise, conjugue agriculture maraîchère (raisin de table, melon), tissu artisanal et fonction résidentielle. TPE artisans et maraîchers, PME agroalimentaires et négoces, commerces de proximité, professions libérales et tourisme rural. Axion-IA.com y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Thor (84). Nous accompagnons TPE artisans, maraîchers, PME agroalimentaires, négoces, commerces et professions libérales de la vallée de la Sorgue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Thor (84). Nous accompagnons TPE artisans, maraîchers, PME agroalimentaires, négoces, commerces et professions libérales de la vallée de la Sorgue. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Thor (84). Nous accompagnons TPE artisans, maraîchers, PME agroalimentaires, négoces, commerces et professions libérales de la vallée de la Sorgue. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Thor (84). Nous accompagnons TPE artisans, maraîchers, PME agroalimentaires, négoces, commerces et professions libérales de la vallée de la Sorgue. Audit sur place sur mesure.",
   seoHook: "agriculture maraîchère & artisanat",
   ecosystemFr:
     "Le Thor est positionnée en vallée de la Sorgue, entre Avignon et L'Isle-sur-la-Sorgue, dans l'agglomération du Grand Avignon. Son économie repose sur l'agriculture maraîchère (raisin de table, melon, fraise), les TPE artisans (BTP, services), les PME agroalimentaires et négoces, le tourisme rural (Thouzon), les professions libérales et commerces de proximité.",
@@ -48,8 +48,8 @@ export const LE_THOR_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il au Thor et dans la vallée de la Sorgue ?",
-      a: "Oui, Axion-IA intervient au Thor et dans toute la vallée de la Sorgue (L'Isle-sur-la-Sorgue, Châteauneuf-de-Gadagne, Avignon, Cavaillon). Proximité d'Avignon TGV via N100.",
+      q: "Axion-IA.com intervient-il au Thor et dans la vallée de la Sorgue ?",
+      a: "Oui, Axion-IA.com intervient au Thor et dans toute la vallée de la Sorgue (L'Isle-sur-la-Sorgue, Châteauneuf-de-Gadagne, Avignon, Cavaillon). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA au Thor ?",
@@ -64,8 +64,8 @@ export const LE_THOR_COPY: VilleCopy = {
       a: "Oui, nous intervenons en négoce agroalimentaire sur optimisation logistique, gestion stocks frais, prévision demande, content marketing export multilingue et automatisation des certifications qualité.",
     },
     {
-      q: "Comment se déplace Axion-IA au Thor ?",
-      a: "Le Thor est à 20 min d'Avignon et 10 min de L'Isle-sur-la-Sorgue via N100. Nos consultants se déplacent dans vos locaux.",
+      q: "Comment se déroule une mission au Thor ?",
+      a: "Après un premier échange de cadrage, nous intervenons sur place au Thor, comme partout en France, ou à distance.",
     },
   ],
 };

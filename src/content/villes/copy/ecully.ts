@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ECULLY_COPY: VilleCopy = {
   pitchFr:
-    "Écully (69), commune en banlieue ouest immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position résidentielle prestigieuse, accueille de grandes écoles supérieures (notamment commerce) et des sièges sociaux. Tissu PME tertiaires haut de gamme, TPE artisans BTP, commerces. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Écully (69), commune en banlieue ouest immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position résidentielle prestigieuse, accueille de grandes écoles supérieures (notamment commerce) et des sièges sociaux. Tissu PME tertiaires haut de gamme, TPE artisans BTP, commerces. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Écully (69), commune en banlieue ouest immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position résidentielle prestigieuse, accueille de grandes écoles supérieures (notamment commerce) et des sièges sociaux. Tissu PME tertiaires haut de gamme, TPE artisans BTP, commerces. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Écully (69), commune en banlieue ouest immédiate de Lyon dans le Rhône, est intégrée à la Métropole de Lyon. Position résidentielle prestigieuse, accueille de grandes écoles supérieures (notamment commerce) et des sièges sociaux. Tissu PME tertiaires haut de gamme, TPE artisans BTP, commerces. Axion-IA.com y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Écully (69). Nous accompagnons tous types d'activités : PME tertiaires haut de gamme et sièges sociaux ouest lyonnais, écoles supérieures, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Écully (69). Nous accompagnons tous types d'activités : PME tertiaires haut de gamme et sièges sociaux ouest lyonnais, écoles supérieures, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Écully (69). Nous accompagnons tous types d'activités : PME tertiaires haut de gamme et sièges sociaux ouest lyonnais, écoles supérieures, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la Métropole de Lyon.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Écully (69). Nous accompagnons tous types d'activités : PME tertiaires haut de gamme et sièges sociaux ouest lyonnais, écoles supérieures, TPE artisans BTP, commerçants, professions libérales et services aux entreprises de la Métropole de Lyon.",
   seoHook: "tertiaires haut & écoles supérieures",
   ecosystemFr:
     "Écully est intégrée à la Métropole de Lyon (~1,4 M hab), en banlieue ouest immédiate de Lyon. Position résidentielle prestigieuse : accueille de grandes écoles supérieures (notamment de commerce et de management) et plusieurs sièges sociaux de groupes. Tissu PME tertiaires haut de gamme, professions libérales, TPE artisanat BTP, commerces.",
@@ -48,8 +48,8 @@ export const ECULLY_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Écully et ouest lyonnais ?",
-      a: "Oui, Axion-IA intervient à Écully et tout l'ouest lyonnais (Tassin-la-Demi-Lune limitrophe, Charbonnières-les-Bains, La Tour-de-Salvagny, Lyon 5e). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Écully et ouest lyonnais ?",
+      a: "Oui, Axion-IA.com intervient à Écully et tout l'ouest lyonnais (Tassin-la-Demi-Lune limitrophe, Charbonnières-les-Bains, La Tour-de-Salvagny, Lyon 5e). Couverture Métropole de Lyon. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les sièges sociaux et écoles supérieures ?",
@@ -65,7 +65,7 @@ export const ECULLY_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Écully ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Pour les multi-jours, hébergement local possible.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Écully, comme partout en France, ou à distance.",
     },
   ],
 };

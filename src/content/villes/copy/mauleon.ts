@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAULEON_COPY: VilleCopy = {
   pitchFr:
-    "Mauléon (79), commune des Deux-Sèvres en bocage bressuirais, 8 573 habitants. Capitale historique de l'espadrille, tissu de TPE artisans textile/chaussure, PME industrielles, agriculture bocagère et commerces. Axion-IA y intervient pour tous types d'activités du bocage deux-sévrien.",
+    "Mauléon (79), commune des Deux-Sèvres en bocage bressuirais, 8 573 habitants. Capitale historique de l'espadrille, tissu de TPE artisans textile/chaussure, PME industrielles, agriculture bocagère et commerces. Axion-IA.com y intervient pour tous types d'activités du bocage deux-sévrien.",
   pitchEn:
-    "Mauléon (79), commune des Deux-Sèvres en bocage bressuirais, 8 573 habitants. Capitale historique de l'espadrille, tissu de TPE artisans textile/chaussure, PME industrielles, agriculture bocagère et commerces. Axion-IA y intervient pour tous types d'activités du bocage deux-sévrien.",
+    "Mauléon (79), commune des Deux-Sèvres en bocage bressuirais, 8 573 habitants. Capitale historique de l'espadrille, tissu de TPE artisans textile/chaussure, PME industrielles, agriculture bocagère et commerces. Axion-IA.com y intervient pour tous types d'activités du bocage deux-sévrien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mauléon (79). Nous accompagnons TPE, PME et artisans du bocage bressuirais : textile/espadrille, agriculture, industrie, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mauléon (79). Nous accompagnons TPE, PME et artisans du bocage bressuirais : textile/espadrille, agriculture, industrie, commerces. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mauléon (79). Nous accompagnons TPE, PME et artisans du bocage bressuirais : textile/espadrille, agriculture, industrie, commerces. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mauléon (79). Nous accompagnons TPE, PME et artisans du bocage bressuirais : textile/espadrille, agriculture, industrie, commerces. Audit sur place sur mesure.",
   seoHook: "textile espadrille & agriculture bocagère",
   ecosystemFr:
     "Mauléon est une commune de 8 573 habitants dans le bocage bressuirais, capitale historique de l'espadrille (production artisanale encore active). Tissu de TPE artisans textile/chaussure, PME industrielles, TPE agricoles (élevage bovin, polyculture), commerces de bourg et services de proximité.",
@@ -48,8 +48,8 @@ export const MAULEON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Mauléon et dans le bocage bressuirais ?",
-      a: "Oui, Axion-IA intervient à Mauléon et dans tout le bocage bressuirais (Bressuire, Cerizay, Nueil-les-Aubiers, Moncoutant). Nos consultants accèdent par la route (Bressuire 20 min, Cholet 25 min).",
+      q: "Axion-IA.com intervient-il à Mauléon et dans le bocage bressuirais ?",
+      a: "Oui, Axion-IA.com intervient à Mauléon et dans tout le bocage bressuirais (Bressuire, Cerizay, Nueil-les-Aubiers, Moncoutant).",
     },
     {
       q: "Quels services IA pour les artisans espadrillers de Mauléon ?",
@@ -65,7 +65,7 @@ export const MAULEON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA sur site à Mauléon ?",
-      a: "Nos consultants accèdent à Mauléon par la route (Bressuire 20 min, Cholet 25 min, N249). Mission sur site dans vos ateliers textile, exploitations ou commerces.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission sur site dans vos ateliers textile, exploitations ou commerces.",
     },
   ],
 };

@@ -5,6 +5,8 @@
 // Les deux formes inline (toggle/suppression) par ligne → rowAction
 // (server actions préservées verbatim). Pas de badge (sévérité = texte brut).
 
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { FormulaireAction } from "@/components/admin/content-gen/FormulaireAction";
 import {
   AdminPageShell,
   AdminPageHeader,
@@ -50,7 +52,7 @@ export function BannedPhrasesV2({ rows }: Props): React.ReactElement {
 
   async function remove(formData: FormData) {
     "use server";
-    await deleteBannedPhrase(String(formData.get("id")));
+    return deleteBannedPhrase(String(formData.get("id")));
   }
 
   const columns: ReadonlyArray<AdminTableColumn<PhraseRow>> = [
@@ -137,12 +139,15 @@ export function BannedPhrasesV2({ rows }: Props): React.ReactElement {
                   {r.isActive ? "Désactiver" : "Activer"}
                 </button>
               </form>{" "}
-              <form action={remove} className="inline">
+              <FormulaireAction action={remove} className="inline">
                 <input type="hidden" name="id" value={r.id} />
-                <button type="submit" className="admin-button-ghost">
+                <ConfirmSubmitButton
+                  className="admin-button-ghost"
+                  confirmMessage={`Supprimer l'expression « ${r.pattern} » ? Cette action est irréversible.`}
+                >
                   Supprimer
-                </button>
-              </form>
+                </ConfirmSubmitButton>
+              </FormulaireAction>
             </>
           )}
         />

@@ -23,9 +23,9 @@ import type { VilleCopy } from "./types";
 
 export const NANCY_COPY: VilleCopy = {
   pitchFr:
-    "Nancy rassemble 4 334 établissements actifs, le premier pôle universitaire du Grand Est (Université de Lorraine, Mines Nancy, ICN, Sciences Po Campus Européen, ~52 000 étudiants), le Technopôle Henri Poincaré Brabois (santé, IA, robotique chirurgicale), le CHRU et des groupes industriels majeurs (Saint-Gobain PAM). Axion-IA y intervient sur site, des TPE nancéiennes aux ETI industrielles du bassin lorrain.",
+    "Nancy rassemble 4 334 établissements actifs, le premier pôle universitaire du Grand Est (Université de Lorraine, Mines Nancy, ICN, Sciences Po Campus Européen, ~52 000 étudiants), le Technopôle Henri Poincaré Brabois (santé, IA, robotique chirurgicale), le CHRU et des groupes industriels majeurs (Saint-Gobain PAM). Axion-IA.com y intervient sur site, des TPE nancéiennes aux ETI industrielles du bassin lorrain.",
   pitchEn:
-    "Nancy brings together 4,334 active businesses, the Grand Est's leading university cluster (Université de Lorraine, Mines Nancy, ICN, Sciences Po European Campus, ~52,000 students), the Henri Poincaré Brabois Technopole (health, AI, surgical robotics), the CHRU and major industrial groups (Saint-Gobain PAM). Axion-IA delivers on site, from Nancy micro-businesses to industrial mid-caps across the Lorraine basin.",
+    "Nancy brings together 4,334 active businesses, the Grand Est's leading university cluster (Université de Lorraine, Mines Nancy, ICN, Sciences Po European Campus, ~52,000 students), the Henri Poincaré Brabois Technopole (health, AI, surgical robotics), the CHRU and major industrial groups (Saint-Gobain PAM). Axion-IA.com delivers on site, from Nancy micro-businesses to industrial mid-caps across the Lorraine basin.",
 
   servicesContext: {
     audit: {
@@ -37,23 +37,23 @@ export const NANCY_COPY: VilleCopy = {
       en: "AI sessions in Nancy: on-site formats from one to several days depending on your teams. Your staff leave autonomous with AI tools installed on their workstations, adapted to their context — industry, health, research, services.",
     },
     implementation: {
-      fr: "Implémentation IA à Nancy : on déploie l'IA dans vos outils existants (CRM, ERP, mails, systèmes de production ou cliniques) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.",
-      en: "AI implementation in Nancy: we deploy AI into your existing tools (CRM, ERP, email, production or clinical systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA dependency.",
+      fr: "Implémentation IA à Nancy : on déploie l'IA dans vos outils existants (CRM, ERP, mails, systèmes de production ou cliniques) avec ROI chiffré contractuel. Vos équipes gardent la main, pas de dépendance Axion-IA.com.",
+      en: "AI implementation in Nancy: we deploy AI into your existing tools (CRM, ERP, email, production or clinical systems) with contractually-costed ROI. Your teams stay in control, no Axion-IA.com dependency.",
     },
     unAUn: {
       fr: "Accompagnement individuel IA à Nancy : coaching sur-mesure pour dirigeants, cadres et chercheurs du bassin nancéien. Format 1-to-1 intensif, ancré dans vos cas réels (Technopôle Brabois, campus Artem, industrie). Aucun lock-in, vos acquis restent vôtres.",
       en: "Individual AI coaching in Nancy: bespoke coaching for executives, managers and researchers in the Nancy basin. Intensive 1-to-1 format grounded in your real cases (Brabois Technopole, Artem campus, industry). No lock-in, your learnings stay yours.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS IA sur mesure pour PME, ETI et organisations nancéiennes — site vitrine premium pour industrie, santé et recherche, portail métier pour Technopôle Brabois et campus Artem, dashboard connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA, hébergement européen.",
-      en: "Custom web platforms and SaaS AI for Nancy SMEs, mid-caps and organisations — premium showcase site for industry, health and research, business portal for Brabois Technopole and Artem campus, dashboard connected to your CRM/ERP. Senior experts, Axion-IA design system, European hosting.",
+      fr: "Plateformes web et SaaS IA sur mesure pour PME, ETI et organisations nancéiennes — site vitrine premium pour industrie, santé et recherche, portail métier pour Technopôle Brabois et campus Artem, dashboard connecté à votre CRM/ERP. Architectes seniors, design system Axion-IA.com, hébergement européen.",
+      en: "Custom web platforms and SaaS AI for Nancy SMEs, mid-caps and organisations — premium showcase site for industry, health and research, business portal for Brabois Technopole and Artem campus, dashboard connected to your CRM/ERP. Senior experts, Axion-IA.com design system, European hosting.",
     },
   },
 
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nancy (54) sur site — centre-ville, Technopôle Henri Poincaré Brabois (Vandœuvre-lès-Nancy), campus Artem et communes du Grand Nancy. Nous accompagnons les TPE, PME, ETI et grandes entreprises nancéiennes (industrie, santé, recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nancy (54) sur site — centre-ville, Technopôle Henri Poincaré Brabois (Vandœuvre-lès-Nancy), campus Artem et communes du Grand Nancy. Nous accompagnons les TPE, PME, ETI et grandes entreprises nancéiennes (industrie, santé, recherche, services) sur leurs cas IA opérationnels : diagnostic chiffré, démos sur vos vraies données, plan d'action concret. Aucun lock-in technologique, vos équipes gardent la main.",
   directAnswerEn:
-    "Axion-IA is a senior AI experts consultancy that intervenes in Nancy (54) on site — city centre, Henri Poincaré Brabois Technopole (Vandœuvre-lès-Nancy), Artem campus and Grand Nancy communes. We support Nancy micro-businesses, SMEs, mid-caps and large enterprises (industry, health, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
+    "Axion-IA.com is a senior AI experts consultancy that intervenes in Nancy (54) on site — city centre, Henri Poincaré Brabois Technopole (Vandœuvre-lès-Nancy), Artem campus and Grand Nancy communes. We support Nancy micro-businesses, SMEs, mid-caps and large enterprises (industry, health, research, services) on their operational AI use cases — costed diagnosis, demos on your real data, concrete action plan. No tech lock-in, your teams stay in control.",
 
   seoHook: "santé, chru & industrie matériaux",
   topSectorsNaf: [
@@ -80,14 +80,14 @@ export const NANCY_COPY: VilleCopy = {
   services: {
     audit: {
       fr: {
-        hero: "L'audit IA Axion-IA cartographie ce qui peut être automatisé dans votre organisation nancéienne et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI industrielles du bassin lorrain et aux directions des organisations de santé du Technopôle Brabois.",
+        hero: "L'audit IA Axion-IA.com cartographie ce qui peut être automatisé dans votre organisation nancéienne et chiffre le retour sur investissement à 12-24 mois. Quatre niveaux du Sur place au Stratégique ETI couvrent toutes les tailles, des TPE du centre-ville aux ETI industrielles du bassin lorrain et aux directions des organisations de santé du Technopôle Brabois.",
         whyHere: [
           "Nancy est un carrefour B2B singulier : tissu académique et de recherche dense (Université de Lorraine, Mines Nancy, Inria, CHRU) coexistant avec une industrie lorraine robuste (Saint-Gobain PAM, Materalia) — chaque type d'organisation a ses cas IA propres que nous maîtrisons.",
           "Pôle santé-recherche Brabois de rang national : CHRU, robotique chirurgicale, Inria Nancy Grand Est, CNRS Centre-Est, INRAE Grand Est-Nancy — secteur R&D intense où l'IA accélère la gestion documentaire, l'analyse de données cliniques et la veille réglementaire.",
           "Tissu industriel dense dans le bassin lorrain : Saint-Gobain PAM (Pont-à-Mousson), Pôle Materalia (matériaux, énergie, aéronautique, médical), EDF direction régionale — avec des besoins IA précis sur la maintenance prédictive, la gestion de production et la relation client.",
           "Nos consultants se déplacent sur l'ensemble du Grand Nancy : centre-ville, Vandœuvre-lès-Nancy (Brabois), Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max et les communes proches.",
           "Restitutions toujours en présentiel : ateliers d'idéation dans vos locaux nancéiens, lecture du livrable avec votre comité de direction, plan d'action remis en main propre.",
-          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.",
+          "Vous gardez le contrôle : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit — aucun lock-in Axion-IA.com.",
         ],
         methodology: [
           {
@@ -144,7 +144,7 @@ export const NANCY_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure un audit IA Axion-IA à Nancy ?",
+            q: "Combien de temps dure un audit IA Axion-IA.com à Nancy ?",
             a: "La durée varie selon le niveau retenu : un Audit sur place se déroule sur une journée, un Audit Stratégique ETI s'étale sur plusieurs semaines. Nous calons le rythme avec vous dès le brief de cadrage initial.",
           },
           {
@@ -161,7 +161,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Intervenez-vous aussi dans les communes du Grand Nancy ?",
-            a: "Oui. Le Grand Nancy est notre terrain d'intervention complet : Vandœuvre-lès-Nancy (Brabois), Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max. Aucun supplément de zone.",
+            a: "Oui. Le Grand Nancy est notre terrain d'intervention complet : Vandœuvre-lès-Nancy (Brabois), Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max.",
           },
           {
             q: "Faut-il être avancé sur l'IA pour solliciter un audit ?",
@@ -172,14 +172,14 @@ export const NANCY_COPY: VilleCopy = {
           "Engagement contractuel : livrable remis dans les délais convenus à la signature. Conformité RGPD, hébergement données en UE par défaut, DPO sur demande. Aucun lock-in technologique : votre plan d'action est exécutable avec n'importe quel prestataire ou en interne.",
       },
       en: {
-        hero: "Axion-IA's AI audit maps what can be automated at your Nancy organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Nancy micro-businesses to Lorraine basin industrial mid-caps and Brabois Technopole health organisations.",
+        hero: "Axion-IA.com's AI audit maps what can be automated at your Nancy organisation and quantifies the 12-24 month return on investment. Four tiers from Sur place to Mid-cap Strategic cover every size, from Nancy micro-businesses to Lorraine basin industrial mid-caps and Brabois Technopole health organisations.",
         whyHere: [
           "Nancy is a distinctive B2B junction: dense academic and research fabric (Université de Lorraine, Mines Nancy, Inria, CHRU) coexisting with robust Lorraine industry (Saint-Gobain PAM, Materalia) — each type of organisation has its own AI use cases we master.",
           "National-level Brabois health-research hub: CHRU, surgical robotics, Inria Nancy Grand Est, CNRS Centre-Est, INRAE Grand Est-Nancy — R&D-intensive sector where AI accelerates document management, clinical data analysis and regulatory monitoring.",
           "Dense industrial fabric across the Lorraine basin: Saint-Gobain PAM (Pont-à-Mousson), Materalia cluster (materials, energy, aeronautics, medical), EDF regional division — with specific AI needs in predictive maintenance, production management and customer relations.",
           "Our consultants travel across the full Grand Nancy: city centre, Vandœuvre-lès-Nancy (Brabois), Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max and surrounding communes.",
           "Read-outs always in person: ideation workshops at your Nancy offices, deliverable walk-through with your leadership, action plan handed over face to face.",
-          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA lock-in.",
+          "You keep control: your action plan is executable with any vendor or in-house after our audit — no Axion-IA.com lock-in.",
         ],
         methodology: [
           {
@@ -236,7 +236,7 @@ export const NANCY_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA AI audit take in Nancy?",
+            q: "How long does an Axion-IA.com AI audit take in Nancy?",
             a: "Duration varies by tier: a Sur place audit runs over a day, a Mid-cap Strategic audit spans several weeks. We agree on cadence at the framing brief.",
           },
           {
@@ -253,7 +253,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Do you cover Grand Nancy communes?",
-            a: "Yes. The Grand Nancy is our full territory: Vandœuvre-lès-Nancy (Brabois), Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max. No zone surcharge.",
+            a: "Yes. The Grand Nancy is our full territory: Vandœuvre-lès-Nancy (Brabois), Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max.",
           },
           {
             q: "Do I need AI maturity to engage you?",
@@ -266,7 +266,7 @@ export const NANCY_COPY: VilleCopy = {
     },
     interventions: {
       fr: {
-        hero: "Les interventions IA Axion-IA à Nancy se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en industrie, en laboratoire, en milieu clinique ou en bureau.",
+        hero: "Les interventions IA Axion-IA.com à Nancy se déclinent en formats sur site d'une à plusieurs journées selon vos équipes. Vos collaborateurs ne repartent pas avec des slides : ils repartent avec des outils IA installés sur leur poste, configurés pour leur travail réel — en industrie, en laboratoire, en milieu clinique ou en bureau.",
         whyHere: [
           "Nancy est un terrain d'intervention multi-sectoriel : organisations de santé et de recherche (CHRU, Inria, CNRS), industrie lorraine (Saint-Gobain PAM, Materalia), enseignement supérieur (Mines Nancy, ICN, Polytech Nancy) et services tertiaires centre-ville.",
           "Tous les quartiers et communes du Grand Nancy couverts en présentiel : centre-ville, Brabois (Vandœuvre-lès-Nancy), campus Artem, Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max.",
@@ -330,7 +330,7 @@ export const NANCY_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "Combien de temps dure une intervention Axion-IA à Nancy ?",
+            q: "Combien de temps dure une intervention Axion-IA.com à Nancy ?",
             a: "Cela dépend du format choisi. Le format collectif (1 journée) se déroule sur une journée, le format approfondi (2 jours) sur deux journées consécutives. La Conférence et le format Dirigeants tiennent sur une journée. Pour un programme multi-formats, le rythme est défini ensemble en cadrage.",
           },
           {
@@ -339,7 +339,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Les outils installés restent-ils utilisables après la session ?",
-            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA, vous gardez la main.",
+            a: "Oui, ce sont des comptes individuels (gratuits ou avec abonnement employé) sur ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity selon le profil. Aucun lock-in Axion-IA.com, vous gardez la main.",
           },
           {
             q: "Pouvez-vous adapter le contenu au secteur santé ou industrie matériaux nancéien ?",
@@ -351,14 +351,14 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Que se passe-t-il en cas d'annulation ?",
-            a: "Plus l'annulation est anticipée, plus elle est neutre. Très anticipée : remboursement intégral. Quelques jours avant : participation partielle aux frais consultant déjà bloqué. Très tardive : la session est reportable une fois sans frais sur les mois suivants.",
+            a: "L'acompte prévu au devis, dès qu'il est versé, reste acquis en cas d'annulation, quel que soit le délai (hors rétractation légale, manquement ou report à notre initiative et force majeure). Au-delà de l'acompte, rien n'est dû à plus de 15 jours ouvrés avant la date ; entre 8 et 15 jours ouvrés, 50 % du prix HT restent dus, et 100 % à moins de 8 jours ouvrés (jamais moins que l'acompte). La session est reportable une fois sans frais, dans les 3 mois.",
           },
         ],
         guarantees:
           "Créneau garanti dès la confirmation de réservation. En cas de problème technique de notre fait, session reportée et compensation. Outils opérationnels le soir même. Vocabulaire et démos ajustés à votre secteur nancéien — industrie, santé, recherche, services — aucune session générique recyclée.",
       },
       en: {
-        hero: "Axion-IA's AI sessions in Nancy come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in industry, in the lab, in clinical settings or at the office.",
+        hero: "Axion-IA.com's AI sessions in Nancy come in on-site formats from one to several days depending on your teams. Your staff don't leave with slides: they leave with AI tools installed on their workstations, configured for their real work — in industry, in the lab, in clinical settings or at the office.",
         whyHere: [
           "Nancy is a multi-sector engagement ground: health and research organisations (CHRU, Inria, CNRS), Lorraine industry (Saint-Gobain PAM, Materalia), higher education (Mines Nancy, ICN, Polytech Nancy) and city-centre services.",
           "All Grand Nancy districts and communes covered in person: city centre, Brabois (Vandœuvre-lès-Nancy), Artem campus, Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max.",
@@ -422,7 +422,7 @@ export const NANCY_COPY: VilleCopy = {
         ],
         faq: [
           {
-            q: "How long does an Axion-IA session in Nancy take?",
+            q: "How long does an Axion-IA.com session in Nancy take?",
             a: "It depends on the chosen format. The one-day format runs over a day, the two-day format over two consecutive days. The Talk and Executives formats fit in a day. For a multi-format program, the rhythm is defined together at framing.",
           },
           {
@@ -431,7 +431,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Do the tools installed on workstations remain usable after the session?",
-            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA lock-in, you keep control.",
+            a: "Yes, they are individual accounts (free or with employee subscription) on ChatGPT, Claude, Mistral, Notion AI, Gamma, Perplexity per profile. No Axion-IA.com lock-in, you keep control.",
           },
           {
             q: "Can you adapt content to the Nancy health or materials industry sector?",
@@ -443,7 +443,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "What happens with a cancellation?",
-            a: "The earlier the cancellation, the more neutral it is. Very early: full refund. A few days before: partial participation to consultant slot already blocked. Very late: the session is rebookable once free of charge in the following months.",
+            a: "The deposit set in the quote, once paid, is kept in the event of cancellation, whatever the notice (except statutory withdrawal and cancellation on our side). Beyond the deposit, nothing more is due more than 15 working days before the date; between 8 and 15 working days, 50% of the price excl. VAT is due, and 100% under 8 working days (never less than the deposit). The session can be rescheduled once free of charge, within 3 months.",
           },
         ],
         guarantees:
@@ -452,7 +452,7 @@ export const NANCY_COPY: VilleCopy = {
     },
     implementation: {
       fr: {
-        hero: "L'implémentation IA Axion-IA à Nancy met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux nancéiens — centre-ville, Brabois, campus Artem ou commune du Grand Nancy.",
+        hero: "L'implémentation IA Axion-IA.com à Nancy met vos cas IA en production avec un retour sur investissement chiffré contractuellement, formation de vos équipes incluse. Le mode est hybride sur site / distance, avec un kick-off obligatoire dans vos locaux nancéiens — centre-ville, Brabois, campus Artem ou commune du Grand Nancy.",
         whyHere: [
           "Nancy concentre des profils d'implémentation variés : organisations de santé et de recherche (CHRU, Inria, CNRS, INRAE) à fort besoin documentaire et réglementaire, ETI industrielles (Saint-Gobain PAM, Materalia) à fort besoin de production, PME de services et startups deeptech issues du Grand Nancy Innovation.",
           "Le kick-off se passe systématiquement en présentiel dans vos locaux nancéiens : alignement des équipes, accès aux données de production, cliniques ou de recherche, validation des intégrations CRM/ERP/LIMS.",
@@ -482,11 +482,6 @@ export const NANCY_COPY: VilleCopy = {
             detail:
               "Sur site Nancy : tests d'acceptation utilisateurs, formation des ambassadeurs internes, livraison du runbook documentation, plan de monitoring de plusieurs semaines.",
           },
-          {
-            step: "Suivi post-go-live",
-            detail:
-              "À distance : surveillance des métriques de production, ajustements fins, mesure du ROI réel par rapport à la prédiction du SOW. Rapport final remis à clôture de mission.",
-          },
         ],
         pricing: [
           {
@@ -511,12 +506,12 @@ export const NANCY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Grand programme multi-déploiement",
             detail:
-              "Programmes annuels pour grands comptes Nancy : Saint-Gobain PAM, EDF direction régionale, CHRU — cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA en mode régie.",
+              "Programmes annuels pour grands comptes Nancy : Saint-Gobain PAM, EDF direction régionale, CHRU — cas d'usage cascadés multi-sites, gouvernance IA centralisée, équipe dédiée Axion-IA.com en mode régie.",
           },
         ],
         faq: [
           {
-            q: "Combien de temps dure une implémentation Axion-IA à Nancy ?",
+            q: "Combien de temps dure une implémentation Axion-IA.com à Nancy ?",
             a: "Cela dépend de l'ampleur. Un POC pour TPE peut tenir en quelques semaines, une mission PME standard sur quelques mois, une mission ETI transverse sur plusieurs mois, un grand programme multi-déploiement sur une année. Le SOW signé en cadrage fixe le calendrier précis.",
           },
           {
@@ -544,7 +539,7 @@ export const NANCY_COPY: VilleCopy = {
           "Forfait fixe sur SOW : pas de dérive horaire cachée. Livraison dans les délais convenus à la signature, avec compensation contractuelle en cas de retard de notre fait. Aucun lock-in technologique : vos modèles, vos données, votre runbook. Vos ambassadeurs internes formés sont autonomes après go-live.",
       },
       en: {
-        hero: "Axion-IA's AI implementation in Nancy brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Nancy offices — city centre, Brabois, Artem campus or a Grand Nancy commune.",
+        hero: "Axion-IA.com's AI implementation in Nancy brings your AI use cases to production with contractually-costed ROI, team training included. Mode is hybrid on-site / remote, with a mandatory kick-off at your Nancy offices — city centre, Brabois, Artem campus or a Grand Nancy commune.",
         whyHere: [
           "Nancy brings together varied implementation profiles: health and research organisations (CHRU, Inria, CNRS, INRAE) with heavy documentary and regulatory needs, industrial mid-caps (Saint-Gobain PAM, Materalia) with production needs, and service SMEs and deeptech startups from Grand Nancy Innovation.",
           "Kick-off always happens in person at your Nancy offices: team alignment, access to production, clinical or research data, CRM/ERP/LIMS integration validation.",
@@ -574,11 +569,6 @@ export const NANCY_COPY: VilleCopy = {
             detail:
               "On site Nancy: user acceptance tests, training of internal ambassadors, runbook documentation delivery, multi-week monitoring plan.",
           },
-          {
-            step: "Post-go-live follow-up",
-            detail:
-              "Remote: production metrics monitoring, fine adjustments, real ROI vs SOW prediction measurement. Final report delivered at mission closure.",
-          },
         ],
         pricing: [
           {
@@ -603,12 +593,12 @@ export const NANCY_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Multi-deployment large program",
             detail:
-              "Annual programs for Nancy large accounts: Saint-Gobain PAM, EDF regional division, CHRU — cascaded multi-site use cases, centralised AI governance, dedicated Axion-IA team in retainer mode.",
+              "Annual programs for Nancy large accounts: Saint-Gobain PAM, EDF regional division, CHRU — cascaded multi-site use cases, centralised AI governance, dedicated Axion-IA.com team in retainer mode.",
           },
         ],
         faq: [
           {
-            q: "How long does an Axion-IA implementation in Nancy take?",
+            q: "How long does an Axion-IA.com implementation in Nancy take?",
             a: "It depends on scope. A micro-business POC fits in a few weeks, a standard SME mission spans a few months, a transverse mid-cap mission spans several months, a multi-deployment large program spans a year. The SOW signed at framing fixes the precise schedule.",
           },
           {
@@ -638,7 +628,7 @@ export const NANCY_COPY: VilleCopy = {
     },
     unAUn: {
       fr: {
-        hero: "L'accompagnement individuel IA Axion-IA à Nancy est un coaching 1-to-1 intensif pour dirigeants, cadres et chercheurs du bassin nancéien qui veulent passer de la découverte de l'IA à une maîtrise opérationnelle réelle. Chaque séance est ancrée dans vos cas concrets — Technopôle Brabois, campus Artem, industrie lorraine, services tertiaires. Aucun lock-in, vos acquis restent vôtres.",
+        hero: "L'accompagnement individuel IA Axion-IA.com à Nancy est un coaching 1-to-1 intensif pour dirigeants, cadres et chercheurs du bassin nancéien qui veulent passer de la découverte de l'IA à une maîtrise opérationnelle réelle. Chaque séance est ancrée dans vos cas concrets — Technopôle Brabois, campus Artem, industrie lorraine, services tertiaires. Aucun lock-in, vos acquis restent vôtres.",
         whyHere: [
           "Nancy est un terrain fertile pour le coaching individuel IA : dirigeants de PME industrielles, médecins-chercheurs du CHRU, ingénieurs Mines Nancy et chercheurs Inria cherchent un accompagnement ancré dans leur réalité sectorielle précise, pas une formation générique.",
           "Format ultra-personnalisé : le programme est construit autour de VOS cas d'usage, VOS outils, VOS contraintes réglementaires (santé, industrie, recherche publique) — aucun module préfabriqué.",
@@ -671,7 +661,7 @@ export const NANCY_COPY: VilleCopy = {
           {
             step: "Bilan de clôture",
             detail:
-              "Session finale pour mesurer les acquis, consolider le kit de prompts et workflows personnels, et définir votre feuille de route IA autonome — sans Axion-IA.",
+              "Session finale pour mesurer les acquis, consolider le kit de prompts et workflows personnels, et définir votre feuille de route IA autonome — sans Axion-IA.com.",
           },
         ],
         pricing: [
@@ -719,7 +709,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Puis-je continuer à utiliser les outils après la fin du coaching ?",
-            a: "Oui. Vous repartez avec vos propres comptes sur les outils (ChatGPT, Claude, Mistral, etc.), vos prompts calibrés et vos workflows documentés. Aucun abonnement Axion-IA requis après la fin du programme.",
+            a: "Oui. Vous repartez avec vos propres comptes sur les outils (ChatGPT, Claude, Mistral, etc.), vos prompts calibrés et vos workflows documentés. Aucun abonnement Axion-IA.com requis après la fin du programme.",
           },
           {
             q: "Ce coaching est-il adapté si je n'ai aucune base en IA ?",
@@ -730,7 +720,7 @@ export const NANCY_COPY: VilleCopy = {
           "Programme construit sur mesure dès le bilan d'entrée : aucun module générique. Confidentialité totale. Chaque séance produit un livrable utilisable immédiatement. Aucun lock-in : vos acquis, vos prompts, vos workflows vous appartiennent entièrement.",
       },
       en: {
-        hero: "Axion-IA's individual AI coaching in Nancy is an intensive 1-to-1 for executives, managers and researchers in the Nancy basin who want to move from AI discovery to real operational mastery. Each session is grounded in your concrete cases — Brabois Technopole, Artem campus, Lorraine industry, business services. No lock-in, your learnings stay yours.",
+        hero: "Axion-IA.com's individual AI coaching in Nancy is an intensive 1-to-1 for executives, managers and researchers in the Nancy basin who want to move from AI discovery to real operational mastery. Each session is grounded in your concrete cases — Brabois Technopole, Artem campus, Lorraine industry, business services. No lock-in, your learnings stay yours.",
         whyHere: [
           "Nancy is fertile ground for individual AI coaching: industrial SME executives, CHRU clinician-researchers, Mines Nancy engineers and Inria researchers seek coaching rooted in their precise sector reality, not a generic training programme.",
           "Ultra-personalised format: the programme is built around YOUR use cases, YOUR tools, YOUR regulatory constraints (health, industry, public research) — no prefabricated modules.",
@@ -763,7 +753,7 @@ export const NANCY_COPY: VilleCopy = {
           {
             step: "Closing review",
             detail:
-              "Final session to measure achievements, consolidate your personal prompts and workflows kit, and define your autonomous AI roadmap — without Axion-IA.",
+              "Final session to measure achievements, consolidate your personal prompts and workflows kit, and define your autonomous AI roadmap — without Axion-IA.com.",
           },
         ],
         pricing: [
@@ -811,7 +801,7 @@ export const NANCY_COPY: VilleCopy = {
           },
           {
             q: "Can I keep using the tools after coaching ends?",
-            a: "Yes. You leave with your own accounts on the tools (ChatGPT, Claude, Mistral, etc.), your calibrated prompts and your documented workflows. No Axion-IA subscription required after the programme ends.",
+            a: "Yes. You leave with your own accounts on the tools (ChatGPT, Claude, Mistral, etc.), your calibrated prompts and your documented workflows. No Axion-IA.com subscription required after the programme ends.",
           },
           {
             q: "Is this coaching suited if I have no AI background?",
@@ -824,7 +814,7 @@ export const NANCY_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Nancy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nancy, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente à Nancy des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Nancy, itérations à distance.",
         whyHere: [
           "Projets web & SaaS nancéiens : santé & robotique chirurgicale (Technopôle Brabois, CHRU), recherche & université (~52 000 étudiants, IA), industrie (Saint-Gobain PAM), PME et ETI lorraines.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -881,7 +871,7 @@ export const NANCY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels : refonte de plateformes, design system d'entreprise, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -910,7 +900,7 @@ export const NANCY_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région nancéienne ou repris en interne.",
       },
       en: {
-        hero: "In Nancy, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Nancy kick-off, remote iterations.",
+        hero: "In Nancy, Axion-IA.com designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Nancy kick-off, remote iterations.",
         whyHere: [
           "Nancy web & SaaS projects: health & surgical robotics (Brabois technopole, university hospital), research & university (~52,000 students, AI), industry (Saint-Gobain PAM), Lorraine SMEs and mid-caps.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -967,7 +957,7 @@ export const NANCY_COPY: VilleCopy = {
             sizeLabel: "Large enterprise",
             price: "Product programme",
             detail:
-              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA product team.",
+              "Multi-year programmes: platform rebuilds, enterprise design system, dedicated Axion-IA.com product team.",
           },
         ],
         faq: [
@@ -1001,7 +991,7 @@ export const NANCY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Combien coûte un audit IA opérationnel à Nancy ?",
-      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre. Aucun supplément géographique : le tarif est identique à Nancy et partout en France.",
+      a: "Le tarif dépend du niveau retenu — Audit sur place, Ciblé, Stratégique PME ou Stratégique ETI. Tarifs publics affichés sur la page Audit, choix calibré selon votre taille (TPE, PME, ETI, grande entreprise) et votre périmètre.",
     },
     {
       q: "Avez-vous des cas clients dans le Grand Nancy ?",
@@ -1013,7 +1003,7 @@ export const NANCY_COPY: VilleCopy = {
     },
     {
       q: "Pouvez-vous intervenir dans les communes du Grand Nancy ?",
-      a: "Oui. Le Grand Nancy est notre zone d'intervention complète : Vandœuvre-lès-Nancy (Brabois), Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max. Aucun supplément de zone.",
+      a: "Oui. Le Grand Nancy est notre zone d'intervention complète : Vandœuvre-lès-Nancy (Brabois), Laxou, Villers-lès-Nancy, Maxéville, Tomblaine, Jarville-la-Malgrange, Saint-Max.",
     },
     {
       q: "En combien de temps pouvez-vous démarrer une mission à Nancy ?",

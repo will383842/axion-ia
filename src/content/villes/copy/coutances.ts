@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COUTANCES_COPY: VilleCopy = {
   pitchFr:
-    "Coutances (50), sous-préfecture de la Manche en Normandie, est célèbre pour sa cathédrale gothique et son festival Jazz sous les Pommiers. Tissu TPE artisanales et commerçants, PME agroalimentaires du bocage coutançais, services publics, tourisme patrimonial et culturel. Axion-IA accompagne tout le tissu professionnel local.",
+    "Coutances (50), sous-préfecture de la Manche en Normandie, est célèbre pour sa cathédrale gothique et son festival Jazz sous les Pommiers. Tissu TPE artisanales et commerçants, PME agroalimentaires du bocage coutançais, services publics, tourisme patrimonial et culturel. Axion-IA.com accompagne tout le tissu professionnel local.",
   pitchEn:
-    "Coutances (50), sous-préfecture de la Manche en Normandie, est célèbre pour sa cathédrale gothique et son festival Jazz sous les Pommiers. Tissu TPE artisanales et commerçants, PME agroalimentaires du bocage coutançais, services publics, tourisme patrimonial et culturel. Axion-IA accompagne tout le tissu professionnel local.",
+    "Coutances (50), sous-préfecture de la Manche en Normandie, est célèbre pour sa cathédrale gothique et son festival Jazz sous les Pommiers. Tissu TPE artisanales et commerçants, PME agroalimentaires du bocage coutançais, services publics, tourisme patrimonial et culturel. Axion-IA.com accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coutances (50). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires du bocage coutançais, prestataires tourisme et culture (Jazz sous les Pommiers, cathédrale), professions libérales et services publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coutances (50). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires du bocage coutançais, prestataires tourisme et culture (Jazz sous les Pommiers, cathédrale), professions libérales et services publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coutances (50). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires du bocage coutançais, prestataires tourisme et culture (Jazz sous les Pommiers, cathédrale), professions libérales et services publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Coutances (50). Nous accompagnons tous types d'activités : TPE artisans et commerçants, PME agroalimentaires du bocage coutançais, prestataires tourisme et culture (Jazz sous les Pommiers, cathédrale), professions libérales et services publics.",
   seoHook: "agroalimentaire & commerce centre-ville",
   ecosystemFr:
     "Coutances est une sous-préfecture de la Manche, perchée sur une colline et dominée par sa cathédrale gothique. L'économie s'appuie sur l'agroalimentaire (produits laitiers, viande bovine, cidre AOP), le commerce de centre-ville, l'artisanat, les services publics (tribunal, hôpital), le tourisme patrimonial et le festival Jazz sous les Pommiers (rayonnement national). Accès vers Saint-Lô (30 min) et Granville (25 min).",
@@ -48,8 +48,8 @@ export const COUTANCES_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Coutances et dans le bocage coutançais ?",
-      a: "Oui, Axion-IA intervient à Coutances et dans tout le bocage coutançais (Granville, Agon-Coutainville, Périers, Gavray). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Coutances et dans le bocage coutançais ?",
+      a: "Oui, Axion-IA.com intervient à Coutances et dans tout le bocage coutançais (Granville, Agon-Coutainville, Périers, Gavray). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les PME agroalimentaires du bocage ?",
@@ -65,7 +65,7 @@ export const COUTANCES_COPY: VilleCopy = {
     },
     {
       q: "Comment se passe une mission à Coutances ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Gare de Coutances (TER Caen). Multi-jours : hébergement local.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

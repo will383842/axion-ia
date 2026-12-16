@@ -1,0 +1,65 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
+import { Exploration } from "../_v2/Exploration";
+
+const VUE: VueInventaire = {
+  total: 12100,
+  suivies: 4522,
+  parFamille: [
+    { famille: "en", total: 5000, parEtatAttendu: { redirection: 5000 }, ecarts: 12 },
+    { famille: "faq_track_b", total: 3000, parEtatAttendu: { noindex_voulu: 3000 }, ecarts: 0 },
+    { famille: "mystere", total: 40, parEtatAttendu: { a_classer: 40 }, ecarts: null },
+  ],
+  horsListeInspectees: null,
+  aClasser: 40,
+  controlees: 100,
+  ecartsIndexables: 3,
+  majLe: "2026-12-08",
+};
+const rendre = (inventaire: VueInventaire | null | undefined) =>
+  renderToStaticMarkup(<Exploration inventaire={inventaire} adminPrefix="admin" />);
+
+describe("Exploration (rendu)", () => {
+  it("phrase-titre « Google connaît N adresses, le robot en suit M », date de mise à jour", () => {
+    const h = rendre(VUE);
+    expect(h.replace(/&nbsp;| | /g, " ")).toContain(
+      "Google connaît 12 100 adresses d&#x27;Axion-IA.com, le robot en suit 4 522.",
+    );
+    expect(h).toContain("Mis à jour le 08/12/2026");
+  });
+
+  it("tableau par famille : total, voulues, écarts ; famille inconnue gardée telle quelle", () => {
+    const h = rendre(VUE);
+    expect(h).toContain("Pages en anglais (redirigées)");
+    expect(h).toContain("mystere");
+    expect(h).toContain(">12<");
+  });
+
+  it("donnée absente : « indisponible », jamais 0 (hors liste jamais contrôlée, famille jamais inspectée)", () => {
+    const h = rendre(VUE);
+    expect(h).toContain("indisponible");
+    expect(h).toContain("Hors de nos pages, déjà contrôlées");
+  });
+
+  it("« à classer » renvoie vers l'explorateur du site", () => {
+    expect(rendre(VUE)).toContain('href="/fr/admin/site-explorer"');
+  });
+
+  it("inventaire illisible, vide ou non chargé : état vide « indisponible », aucun chiffre", () => {
+    for (const v of [null, undefined]) {
+      const h = rendre(v);
+      expect(h).toContain("Inventaire indisponible");
+      expect(h).not.toMatch(/Google connaît/);
+    }
+  });
+
+  it("aucun JavaScript client : pas de « use client »", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(
+      "src/app/[locale]/(admin)/[adminPrefix]/content-gen/pilotage/_v2/Exploration.tsx",
+      "utf8",
+    );
+    expect(src).not.toMatch(/["']use client["']/);
+  });
+});

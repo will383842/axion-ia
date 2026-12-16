@@ -12,6 +12,8 @@
  */
 
 import type { AuthorProfile } from "../../prisma/generated/client";
+import { LIBELLE_PLUME_IA } from "@/lib/seo/plume-ia";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { buildPersonManonSameAs } from "@/lib/seo/wikidata-sameas";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 
@@ -47,17 +49,19 @@ export function buildPersonManonJsonLd(
       `buildPersonManonJsonLd called with non-manon slug '${profile.slug}' — guard v2.1`,
     );
   }
-  const caption = profile.photoAlt ?? `${profile.displayName} — portrait éditorial Axion-IA`;
+  const caption = profile.photoAlt ?? `${profile.displayName} — portrait éditorial Axion-IA.com`;
   const description =
     profile.personaDisclaimer ??
-    `${profile.displayName} est la plume éditoriale d'Axion-IA. Persona éditoriale transparente — portrait IA disclosed.`;
+    `${profile.displayName} est la plume éditoriale d'Axion-IA.com. Personnage éditorial fictif.`;
   return {
     "@context": "https://schema.org",
-    "@type": "Person",
+    // V1-18 : auteur IA = Organization, jamais Person. L'@id garde son ancre `#person`
+    // (référencée par tous les `author`/`creator` déjà émis, ISR compris).
+    "@type": "Organization",
     "@id": `${SITE_URL}/fr/equipe/manon#person`,
-    name: profile.displayName,
-    givenName: profile.displayName,
-    jobTitle: profile.jobTitle,
+    name: LIBELLE_PLUME_IA,
+    alternateName: profile.displayName,
+    slogan: LIBELLE_PLUME_IA,
     url: `${SITE_URL}/fr/equipe/manon`,
     image: {
       "@type": "ImageObject",
@@ -71,16 +75,11 @@ export function buildPersonManonJsonLd(
     // `disambiguatingDescription` est lu par les crawlers AEO/GEO 2026 +
     // sert de bandeau Speakable potentiel.
     disambiguatingDescription:
-      "Persona éditoriale Axion-IA. Portrait généré par IA, contenus IA-assistés supervisés par l'équipe Axion-IA (AI Act EU art. 50).",
-    // City Domination 2026-05-18 P0-5 — flag machine-readable cohérent avec
-    // celui émis sur tous les Article créés par Manon. Forward-compat
-    // Schema.org draft 2026 (AIGeneratedContent).
-    aiGenerated: true,
-    additionalType: "https://schema.org/AIGeneratedContent",
+      "Personnage éditorial fictif d'Axion-IA.com ; contenus rédigés avec l'aide de l'IA.",
     knowsAbout: profile.knowsAbout,
     knowsLanguage: ["fr-FR"],
-    worksFor: { "@id": `${SITE_URL}/#organization` },
-    // GARDE-FOU v2.1 : pas de sameAs réseau social (Manon est une persona IA-générée).
+    parentOrganization: { "@id": `${SITE_URL}/#organization` },
+    // GARDE-FOU v2.1 : pas de sameAs réseau social (Manon est un personnage éditorial fictif).
     // Sprint v7 Phase 10 — Wikidata Q-number autorisé exclusivement (Knowledge Graph,
     // pas réseau social). Helper retourne array vide si WIKIDATA_QNUMBER_MANON
     // absent → key sameAs absente du JSON-LD émis (signal propre).
@@ -101,7 +100,21 @@ export interface ArticleJsonLdInput {
   readonly updatedAt: Date | string;
   readonly imageUrl?: string;
   readonly imageAlt?: string;
+  /** Dimensions réelles de la photo, quand elles sont connues (sinon non émises). */
+  readonly imageWidth?: number;
+  readonly imageHeight?: number;
+  /** Crédit photo (ex. « Photo : Jane Doe / Unsplash ») → `ImageObject.creditText`. */
+  readonly imageCreditText?: string;
+  /** Page de licence de la photo (ex. https://unsplash.com/license) → `ImageObject.license`. */
+  readonly imageLicenseUrl?: string;
   readonly authorIdRef?: string;
+  /**
+   * Auteur humain nommé (décision de Williams, 02/12/2026 : les articles du blog sont signés
+   * par lui, plus par la persona). Quand il est fourni, `author` est ce nœud Person complet
+   * (nom, URL, sameAs) au lieu d'un `@id` vers la persona, et `creator` n'est pas émis.
+   * Le drapeau machine-readable `aiGenerated` (AI Act art. 50) reste émis.
+   */
+  readonly auteur?: Record<string, unknown>;
   readonly section?: string;
   readonly tags?: ReadonlyArray<string>;
   readonly wordCount?: number;
@@ -131,16 +144,15 @@ export interface ArticleJsonLdInput {
  * NewsArticle) produits par le content generator. Permet aux crawlers de
  * machine-lire que le contenu est IA-assisté et supervisé.
  *
- * `Article.creator` pointe vers la persona Manon (`@id` Person) qui porte
- * elle-même `aiGenerated=true` (AuthorProfile.aiGenerated) et le disclaimer
- * humain visible côté UX (cf. `/equipe/manon`). `disambiguatingDescription`
- * = phrase courte AEO-friendly. `usageInfo` pointe vers la politique
- * confidentialité section IA générative pour traçabilité réglementaire.
+ * La divulgation machine-lisible est portée par `disambiguatingDescription`
+ * (phrase courte AEO-friendly) et `usageInfo` (→ /transparence, la politique
+ * qui consolide l'art. 50). `creator` désigne l'auteur signataire réel
+ * (Williams Jullin) : il double `author` et ne porte pas la divulgation.
  */
 const AI_DISCLAIMER_FR =
-  "Contenu éditorial rédigé avec assistance d'IA générative (OpenAI / Anthropic / Perplexity) et supervisé par l'équipe Axion-IA avant publication. Voir /equipe/manon pour la transparence IA complète (AI Act EU art. 50).";
+  "Contenu éditorial rédigé avec l'aide de l'IA puis contrôlé automatiquement avant publication. Voir /transparence.";
 const AI_DISCLAIMER_EN =
-  "Editorial content drafted with generative AI assistance (OpenAI / Anthropic / Perplexity) and supervised by the Axion-IA team prior to publication. See /equipe/manon for full AI transparency (EU AI Act art. 50).";
+  "Editorial content written with the help of AI, then automatically checked before publication. See /transparence.";
 
 /**
  * VIS-13 — Borne un `headline` à 110 caractères (recommandation Google Rich
@@ -161,7 +173,7 @@ function buildArticleBase(
   const segment = input.urlSegment ?? (type === "NewsArticle" ? "actualites" : "blog");
   const url = `${SITE_URL}/${input.locale}/${segment}/${input.slug}`;
   const aiDisclaimer = input.locale === "fr" ? AI_DISCLAIMER_FR : AI_DISCLAIMER_EN;
-  const transparencyUrl = `${SITE_URL}/${input.locale}/equipe/manon`;
+  const transparencyUrl = `${SITE_URL}/${input.locale}/transparence`;
   return {
     "@context": "https://schema.org",
     "@type": type,
@@ -175,38 +187,30 @@ function buildArticleBase(
     // P0 SEO 2026-06-16 — rattache l'article à son hub (Blog/actualités) : signal
     // de collection (Google AI Overviews + AEO citabilité). News → CollectionPage
     // « Actualités IA » relié à l'@id réel du hub (`#collection`, cf. hub JSON-LD),
-    // au lieu d'un nœud Blog générique nommé « Axion-IA » (audit SEO 2026-07-03).
+    // au lieu d'un nœud Blog générique nommé « Axion-IA.com » (audit SEO 2026-07-03).
     isPartOf:
       type === "NewsArticle"
         ? {
             "@type": "CollectionPage",
             "@id": `${SITE_URL}/${input.locale}/${segment}#collection`,
-            name: "Actualités IA — Axion-IA",
+            name: "Actualités IA — Axion-IA.com",
           }
         : {
             "@type": "Blog",
             "@id": `${SITE_URL}/${input.locale}/${segment}#blog`,
-            name: "Axion-IA",
+            name: "Axion-IA.com",
           },
     // P0 SEO 2026-06-16 — abstract = résumé concis (snippet Perplexity / Claude.ai).
     ...(input.description ? { abstract: input.description } : {}),
     inLanguage: input.locale === "fr" ? "fr-FR" : "en-US",
     datePublished: new Date(input.publishedAt).toISOString(),
     dateModified: new Date(input.updatedAt).toISOString(),
-    author: {
-      "@id": input.authorIdRef ?? `${SITE_URL}/fr/equipe/manon#person`,
+    author: input.auteur ?? {
+      "@id": input.authorIdRef ?? FOUNDER_PERSON_ID,
     },
     // Audit B5 P1-3 — AI Act art. 50 machine-readable disclosure.
-    creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
-    // City Domination 2026-05-18 P0-5 — AI Act art. 50 (applicable 2026-08-02) :
-    // ajout du flag machine-readable `aiGenerated: true` + `additionalType`
-    // forward-compat Schema.org draft 2026 (AIGeneratedContent), au-delà du
-    // `disambiguatingDescription` humain-readable déjà émis depuis Pass B P1-3.
-    // Google AI Overviews, Perplexity et Anthropic Claude consomment ce flag
-    // pour catégoriser le contenu IA-assisté (sans pénalité ranking — c'est
-    // un signal de transparence, pas un signal qualité).
-    aiGenerated: true,
-    additionalType: "https://schema.org/AIGeneratedContent",
+    ...(input.auteur ? {} : { creator: { "@id": FOUNDER_PERSON_ID } }),
+    // Décision du 04/12/2026 : aucun drapeau « généré par IA » dans le JSON-LD.
     disambiguatingDescription: aiDisclaimer,
     usageInfo: transparencyUrl,
     publisher: { "@id": `${SITE_URL}/#organization` },
@@ -215,12 +219,16 @@ function buildArticleBase(
           image: {
             "@type": "ImageObject",
             url: input.imageUrl,
-            // Rich Results 2026 exige width/height sur l'ImageObject (sinon warning
-            // « image dimensions missing »). Défaut OG standard 1200×630 — les héros
-            // sont des bannières larges ; suffit à valider le rich result.
-            width: 1200,
-            height: 630,
+            // Audit 2026-12 — `contentUrl` = le fichier lui-même (Google Images, GEO).
+            contentUrl: input.imageUrl,
+            // Audit B (2026-11-26) — vraies dimensions seulement : 1200×630 inventés
+            // sur une photo d'un autre format étaient faux. Inconnues → omises.
+            ...(input.imageWidth && input.imageHeight
+              ? { width: input.imageWidth, height: input.imageHeight }
+              : {}),
             ...(input.imageAlt ? { caption: input.imageAlt } : {}),
+            ...(input.imageCreditText ? { creditText: input.imageCreditText } : {}),
+            ...(input.imageLicenseUrl ? { license: input.imageLicenseUrl } : {}),
           },
         }
       : {}),
@@ -264,6 +272,74 @@ export function buildArticleJsonLd(input: ArticleJsonLdInput): Record<string, un
 
 export function buildBlogPostingJsonLd(input: ArticleJsonLdInput): Record<string, unknown> {
   return buildArticleBase("BlogPosting", input);
+}
+
+// ============================================================
+// 4 bis. BlogPosting « équipe éditoriale » (PR 9) — JSON-LD serveur, 0 octet de JS client
+// ============================================================
+
+export interface BlogPostingEquipeInput extends ArticleJsonLdInput {
+  /** Sources citées : émises en `isBasedOn` (chargées par `blog/loader.ts`). */
+  readonly isBasedOn?: ReadonlyArray<{ readonly url: string; readonly name: string }>;
+  /**
+   * Relecteur humain (facultatif, JAMAIS renseigné par défaut : décision du dirigeant en
+   * attente). Absent = l'affichage actuel (auteur Manon, plume IA) reste strictement identique.
+   */
+  readonly relecteur?: { readonly name: string; readonly url?: string };
+  /** Date « maintenant » injectable (tests). */
+  readonly maintenant?: Date;
+}
+
+/**
+ * `dateModified` honnête : jamais antérieure à la publication, bornée à « maintenant », et
+ * repliée sur la publication si la date de mise à jour est illisible.
+ */
+export function dateModifieeHonnete(
+  publishedAt: Date | string,
+  updatedAt: Date | string,
+  maintenant: Date = new Date(),
+): string {
+  const pub = new Date(publishedAt);
+  const maj = new Date(updatedAt);
+  if (Number.isNaN(maj.getTime()) || maj.getTime() < pub.getTime()) return pub.toISOString();
+  // Dans le futur : bornée à « maintenant » (jamais une date qui n'est pas encore arrivée).
+  return new Date(Math.min(maj.getTime(), maintenant.getTime())).toISOString();
+}
+
+/**
+ * BlogPosting de l'équipe éditoriale. Interrupteur `CONTENT_EQUIPE_EDITORIALE` éteint : renvoie
+ * EXACTEMENT `buildBlogPostingJsonLd(input)`. Allumé : ajoute `isBasedOn`, rend `dateModified`
+ * honnête et, si un relecteur est fourni, `reviewedBy`. L'auteur n'est jamais modifié.
+ * Le BreadcrumbList est émis par `<Breadcrumbs>` et l'Organization par le site (`#organization`).
+ */
+export function buildBlogPostingEquipeJsonLd(
+  input: BlogPostingEquipeInput,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): Record<string, unknown> {
+  const base = buildBlogPostingJsonLd(input);
+  if (env["CONTENT_EQUIPE_EDITORIALE"] !== "true") return base;
+  return {
+    ...base,
+    dateModified: dateModifieeHonnete(input.publishedAt, input.updatedAt, input.maintenant),
+    ...(input.isBasedOn && input.isBasedOn.length > 0
+      ? {
+          isBasedOn: input.isBasedOn.map((c) => ({
+            "@type": "CreativeWork",
+            url: c.url,
+            name: c.name,
+          })),
+        }
+      : {}),
+    ...(input.relecteur
+      ? {
+          reviewedBy: {
+            "@type": "Person",
+            name: input.relecteur.name,
+            ...(input.relecteur.url ? { url: input.relecteur.url } : {}),
+          },
+        }
+      : {}),
+  };
 }
 
 export function buildTechArticleJsonLd(input: ArticleJsonLdInput): Record<string, unknown> {
@@ -352,11 +428,11 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
   // ajouté seulement pour les Q/R générées (Track B). Aligné `buildArticleBase`.
   const aiActFields = input.aiGenerated
     ? {
-        aiGenerated: true,
-        additionalType: "https://schema.org/AIGeneratedContent",
         disambiguatingDescription: input.locale === "fr" ? AI_DISCLAIMER_FR : AI_DISCLAIMER_EN,
-        usageInfo: `${SITE_URL}/${input.locale}/equipe/manon`,
-        creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
+        usageInfo: `${SITE_URL}/${input.locale}/transparence`,
+        // `creator` double `author` (même personne réelle) : la divulgation machine-lisible
+        // est portée par `disambiguatingDescription` + `usageInfo` ci-dessus.
+        creator: { "@id": FOUNDER_PERSON_ID },
       }
     : {};
   return {
@@ -427,6 +503,8 @@ export interface HowToJsonLdInput {
   readonly tool?: ReadonlyArray<string>;
   readonly supply?: ReadonlyArray<string>;
   readonly steps: ReadonlyArray<HowToStepInput>;
+  /** Auteur humain nommé (Person complet) ; absent = `@id` de la persona (autres pages). */
+  readonly auteur?: Record<string, unknown>;
 }
 
 export function buildHowToJsonLd(input: HowToJsonLdInput): Record<string, unknown> {
@@ -441,7 +519,7 @@ export function buildHowToJsonLd(input: HowToJsonLdInput): Record<string, unknow
     inLanguage: input.locale === "fr" ? "fr-FR" : "en-US",
     datePublished: new Date(input.publishedAt).toISOString(),
     dateModified: new Date(input.updatedAt).toISOString(),
-    author: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
+    author: input.auteur ?? { "@id": `${SITE_URL}/fr/equipe/manon#person` },
     publisher: { "@id": `${SITE_URL}/#organization` },
     ...(input.totalTimeMinutes ? { totalTime: `PT${input.totalTimeMinutes}M` } : {}),
     ...(input.estimatedCostUsd

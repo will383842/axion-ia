@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const GAILLAC_COPY: VilleCopy = {
   pitchFr:
-    "Gaillac (81), capitale du vignoble le plus ancien de France avec plus de 16 000 habitants, au coeur du Tarn. Tissu TPE viticoles, PME agroalimentaires, commerces de centre-ville, artisans et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du Gaillacois et du vignoble tarnais.",
+    "Gaillac (81), capitale du vignoble le plus ancien de France avec plus de 16 000 habitants, au coeur du Tarn. Tissu TPE viticoles, PME agroalimentaires, commerces de centre-ville, artisans et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du Gaillacois et du vignoble tarnais.",
   pitchEn:
-    "Gaillac (81), capitale du vignoble le plus ancien de France avec plus de 16 000 habitants, au coeur du Tarn. Tissu TPE viticoles, PME agroalimentaires, commerces de centre-ville, artisans et professions libérales. Axion-IA opère pour toutes les structures économiques de la commune du Gaillacois et du vignoble tarnais.",
+    "Gaillac (81), capitale du vignoble le plus ancien de France avec plus de 16 000 habitants, au coeur du Tarn. Tissu TPE viticoles, PME agroalimentaires, commerces de centre-ville, artisans et professions libérales. Axion-IA.com opère pour toutes les structures économiques de la commune du Gaillacois et du vignoble tarnais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gaillac (81). Nous accompagnons TPE viticoles, PME agroalimentaires, commerçants, artisans et professions libérales du Gaillacois. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gaillac (81). Nous accompagnons TPE viticoles, PME agroalimentaires, commerçants, artisans et professions libérales du Gaillacois. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gaillac (81). Nous accompagnons TPE viticoles, PME agroalimentaires, commerçants, artisans et professions libérales du Gaillacois. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gaillac (81). Nous accompagnons TPE viticoles, PME agroalimentaires, commerçants, artisans et professions libérales du Gaillacois. Audit sur place dès {{price:audit-flash|flat}}, code custom souverain, jamais no-code.",
   seoHook: "viticulture oenologie & commerce détail",
   ecosystemFr:
-    "Gaillac (16 162 hab) est la capitale historique de l'AOC Gaillac, le plus ancien vignoble de France. Économie structurée autour de la viticulture, de l'agroalimentaire, du tourisme oenotouristique et des commerces de centre-ville. Proximité Albi (25 min) et Toulouse (50 min via A68). Tissu TPE vignerons et caves coopératives, PME négoce et transformation, artisans, professions libérales.",
+    "Gaillac (16 162 hab) est la capitale historique de l'AOC Gaillac, le plus ancien vignoble de France. Économie structurée autour de la viticulture, de l'agroalimentaire, du tourisme oenotouristique et des commerces de centre-ville. Tissu TPE vignerons et caves coopératives, PME négoce et transformation, artisans, professions libérales.",
   ecosystemEn:
-    "Gaillac (16 162 hab) est la capitale historique de l'AOC Gaillac, le plus ancien vignoble de France. Économie structurée autour de la viticulture, de l'agroalimentaire, du tourisme oenotouristique et des commerces de centre-ville. Proximité Albi (25 min) et Toulouse (50 min via A68). Tissu TPE vignerons et caves coopératives, PME négoce et transformation, artisans, professions libérales.",
+    "Gaillac (16 162 hab) est la capitale historique de l'AOC Gaillac, le plus ancien vignoble de France. Économie structurée autour de la viticulture, de l'agroalimentaire, du tourisme oenotouristique et des commerces de centre-ville. Tissu TPE vignerons et caves coopératives, PME négoce et transformation, artisans, professions libérales.",
   distancesFr:
     "Albi à 25 min. Toulouse centre à 50 min (A68). Gare SNCF Gaillac (TER Toulouse-Albi). Aéroport Toulouse-Blagnac à 55 min. Castres à 50 min. Montauban à 45 min.",
   distancesEn:
@@ -48,8 +48,8 @@ export const GAILLAC_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Gaillac et dans le vignoble tarnais ?",
-      a: "Oui, Axion-IA intervient à Gaillac et dans tout le Gaillacois (Lisle-sur-Tarn, Rabastens, Cordes-sur-Ciel, Cahuzac-sur-Vère). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Gaillac et dans le vignoble tarnais ?",
+      a: "Oui, Axion-IA.com intervient à Gaillac et dans tout le Gaillacois (Lisle-sur-Tarn, Rabastens, Cordes-sur-Ciel, Cahuzac-sur-Vère). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE viticole à Gaillac ?",
@@ -65,7 +65,7 @@ export const GAILLAC_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle aider la filière agroalimentaire gaillacoise ?",
-      a: "Oui, l'IA optimise traçabilité, gestion qualité, prévision récoltes, facturation négoce et logistique. Axion-IA adapte chaque solution au contexte viticole et agroalimentaire spécifique du Gaillacois.",
+      a: "Oui, l'IA optimise traçabilité, gestion qualité, prévision récoltes, facturation négoce et logistique. Axion-IA.com adapte chaque solution au contexte viticole et agroalimentaire spécifique du Gaillacois.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ORAISON_COPY: VilleCopy = {
   pitchFr:
-    "Oraison (04), commune de la Moyenne Durance en Alpes-de-Haute-Provence, se situe au cœur d'un bassin agricole (vergers, lavande, maraîchage). Tissu TPE artisans, PME agroalimentaires, agriculteurs, commerçants et services de proximité. Axion-IA y mène ses missions auprès des organisations locales de la vallée de la Durance.",
+    "Oraison (04), commune de la Moyenne Durance en Alpes-de-Haute-Provence, se situe au cœur d'un bassin agricole (vergers, lavande, maraîchage). Tissu TPE artisans, PME agroalimentaires, agriculteurs, commerçants et services de proximité. Axion-IA.com y mène ses missions auprès des organisations locales de la vallée de la Durance.",
   pitchEn:
-    "Oraison (04), commune de la Moyenne Durance en Alpes-de-Haute-Provence, se situe au cœur d'un bassin agricole (vergers, lavande, maraîchage). Tissu TPE artisans, PME agroalimentaires, agriculteurs, commerçants et services de proximité. Axion-IA y mène ses missions auprès des organisations locales de la vallée de la Durance.",
+    "Oraison (04), commune de la Moyenne Durance en Alpes-de-Haute-Provence, se situe au cœur d'un bassin agricole (vergers, lavande, maraîchage). Tissu TPE artisans, PME agroalimentaires, agriculteurs, commerçants et services de proximité. Axion-IA.com y mène ses missions auprès des organisations locales de la vallée de la Durance.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oraison (04). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, agriculteurs (vergers, lavande, maraîchage), commerçants, indépendants et services aux entreprises de la Moyenne Durance.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oraison (04). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, agriculteurs (vergers, lavande, maraîchage), commerçants, indépendants et services aux entreprises de la Moyenne Durance.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oraison (04). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, agriculteurs (vergers, lavande, maraîchage), commerçants, indépendants et services aux entreprises de la Moyenne Durance.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Oraison (04). Nous accompagnons tous types d'activités : TPE artisans, PME agroalimentaires, agriculteurs (vergers, lavande, maraîchage), commerçants, indépendants et services aux entreprises de la Moyenne Durance.",
   seoHook: "agriculture vergers & lavande plantes",
   ecosystemFr:
     "Oraison est commune de la Moyenne Durance (~6 150 hab), bassin agricole dynamique entre Manosque et Sisteron. Vergers (pommes, poires), lavande, maraîchage, PME agroalimentaires locales. TPE artisans BTP, commerces de proximité, services. Marché provençal mardi reconnu.",
@@ -48,8 +48,8 @@ export const ORAISON_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Oraison et Moyenne Durance ?",
-      a: "Oui, Axion-IA intervient à Oraison et dans toute la Moyenne Durance (Manosque, Volx, Les Mées, Château-Arnoux). Nos consultants viennent d'Aix-en-Provence (1h15 A51) ou Digne-les-Bains (30 min).",
+      q: "Axion-IA.com intervient-il à Oraison et Moyenne Durance ?",
+      a: "Oui, Axion-IA.com intervient à Oraison et dans toute la Moyenne Durance (Manosque, Volx, Les Mées, Château-Arnoux). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les agriculteurs de la vallée de la Durance ?",
@@ -61,11 +61,11 @@ export const ORAISON_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Oraison  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, agriculteurs et PME de la Moyenne Durance. Tarifs publics transparents, sans frais cachés.",
+      a: "L'audit sur place Axion-IA.com démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE artisans, agriculteurs et PME de la Moyenne Durance. Tarifs publics transparents, sans frais cachés.",
     },
     {
       q: "Comment se passe une mission à Oraison ?",
-      a: "Nos consultants se déplacent sur site à Oraison depuis Aix-en-Provence (1h15 A51) ou Digne-les-Bains (30 min). Hébergement local possible.",
+      a: "Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

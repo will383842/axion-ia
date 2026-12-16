@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Ouen-sur-Seine (93), commune de 53 615 habitants en bord de Seine, est limitrophe des 17e et 18e arrondissements de Paris. Très bien desservie par les métros 13 et 14 (prolongée en décembre 2020), le RER C et le tramway T3b. Tissu de TPE artisans, PME industrielles et tertiaires, sièges sociaux (Alstom) et marché aux puces historique. Axion-IA accompagne ces entreprises dans leur transition IA.",
+    "Saint-Ouen-sur-Seine (93), commune de 53 615 habitants en bord de Seine, est limitrophe des 17e et 18e arrondissements de Paris. Très bien desservie par les métros 13 et 14 (prolongée en décembre 2020), le RER C et le tramway T3b. Tissu de TPE artisans, PME industrielles et tertiaires, sièges sociaux (Alstom) et marché aux puces historique. Axion-IA.com accompagne ces entreprises dans leur transition IA.",
   pitchEn:
-    "Saint-Ouen-sur-Seine (93), commune de 53 615 habitants en bord de Seine, est limitrophe des 17e et 18e arrondissements de Paris. Très bien desservie par les métros 13 et 14 (prolongée en décembre 2020), le RER C et le tramway T3b. Tissu de TPE artisans, PME industrielles et tertiaires, sièges sociaux (Alstom) et marché aux puces historique. Axion-IA accompagne ces entreprises dans leur transition IA.",
+    "Saint-Ouen-sur-Seine (93), commune de 53 615 habitants en bord de Seine, est limitrophe des 17e et 18e arrondissements de Paris. Très bien desservie par les métros 13 et 14 (prolongée en décembre 2020), le RER C et le tramway T3b. Tissu de TPE artisans, PME industrielles et tertiaires, sièges sociaux (Alstom) et marché aux puces historique. Axion-IA.com accompagne ces entreprises dans leur transition IA.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Ouen-sur-Seine et dans tout le secteur nord de la Métropole du Grand Paris. Nos consultants se déplacent sur site pour accompagner TPE artisans et commerçants des Puces, PME industrielles, structures tertiaires installées aux Docks, ainsi que professions libérales. Audit sur place à partir de {{price:audit-flash|flat}}, sur tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Ouen-sur-Seine et dans tout le secteur nord de la Métropole du Grand Paris. Nos consultants se déplacent sur site pour accompagner TPE artisans et commerçants des Puces, PME industrielles, structures tertiaires installées aux Docks, ainsi que professions libérales. Audit sur place à partir de {{price:audit-flash|flat}}, sur tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Ouen-sur-Seine et dans tout le secteur nord de la Métropole du Grand Paris. Nos consultants se déplacent sur site pour accompagner TPE artisans et commerçants des Puces, PME industrielles, structures tertiaires installées aux Docks, ainsi que professions libérales. Audit sur place à partir de {{price:audit-flash|flat}}, sur tarifs publics.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Ouen-sur-Seine et dans tout le secteur nord de la Métropole du Grand Paris. Nos consultants se déplacent sur site pour accompagner TPE artisans et commerçants des Puces, PME industrielles, structures tertiaires installées aux Docks, ainsi que professions libérales. Audit sur place à partir de {{price:audit-flash|flat}}, sur tarifs publics.",
   seoHook: "TPE & PME nord Paris — Docks, Puces & Alstom",
   ecosystemFr:
     "Saint-Ouen-sur-Seine concentre plusieurs pôles économiques distincts. Le siège social d'Alstom y est implanté. La ZAC des Docks, ancien secteur industriel de 100 hectares, accueille un éco-quartier mixte avec un parc de 12 hectares et de nouveaux bureaux. Le Marché aux Puces (plus grand marché d'antiquités au monde) regroupe des centaines de commerçants TPE. Depuis 2018, le Conseil régional d'Île-de-France a installé son siège à Saint-Ouen. Les ateliers de maintenance de la ligne 4 du métro complètent ce tissu.",
@@ -51,7 +51,7 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Saint-Ouen-sur-Seine, du back-office corporate de la ZAC Victor-Hugo (L'Oréal, Danone) au siège mondial d'Alstom, en passant par les éditeurs et services de la ZAC des Docks et les antiquaires du Marché aux Puces. Conception UX/UI, mobile, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents conversationnels) : code custom, hébergement Union européenne conforme RGPD, zéro verrou éditeur. Devis à partir de 24-48 h selon la complexité.",
+        hero: "Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA pour les entreprises de Saint-Ouen-sur-Seine, du back-office corporate de la ZAC Victor-Hugo (L'Oréal, Danone) au siège mondial d'Alstom, en passant par les éditeurs et services de la ZAC des Docks et les antiquaires du Marché aux Puces. Conception UX/UI, mobile, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents conversationnels) : code custom, hébergement Union européenne conforme RGPD, zéro verrou éditeur. Devis à partir de 24-48 h selon la complexité.",
         whyHere: [
           "La ZAC Victor-Hugo concentre des fonctions corporate et marketing (L'Oréal, Danone, Citroën, Nokia Siemens Networks France) qui ont besoin de portails internes, de plateformes produit et d'e-commerce B2B/D2C avec une couche IA — search sémantique sur catalogues, génération de fiches, assistants documentaires.",
           "Le Marché aux Puces de Paris–Saint-Ouen (14 marchés, 1 500+ marchands autour de la rue des Rosiers) regroupe des antiquaires et galeries dont les boutiques en ligne réclament une vraie ingénierie : catalogage photo assisté par IA, recherche visuelle de pièces, traduction multilingue automatisée pour une clientèle internationale.",
@@ -82,7 +82,7 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & transfert",
             detail:
-              "Tests d'acceptation à Saint-Ouen, optimisation des performances (Web Vitals), mise en production sur hébergement UE conforme RGPD, puis passation : code source livré, documentation runbook, vos équipes restent autonomes sans dépendance Axion-IA.",
+              "Tests d'acceptation à Saint-Ouen, optimisation des performances (Web Vitals), mise en production sur hébergement UE conforme RGPD, puis passation : code source livré, documentation runbook, vos équipes restent autonomes sans dépendance Axion-IA.com.",
           },
         ],
         pricing: [
@@ -114,7 +114,7 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
         faq: [
           {
             q: "Intervenez-vous sur site à Saint-Ouen-sur-Seine pour un projet de site ou de SaaS ?",
-            a: "Oui. Le kick-off se tient dans vos locaux à Saint-Ouen — ZAC Victor-Hugo, plateaux des Docks, siège Alstom ou boutique des Puces — et nous nous déplaçons sur tout le nord du Grand Paris (Saint-Denis, Clichy, Asnières, 17e/18e). Saint-Ouen est desservie par le métro 14, le métro 13, le RER C et le tramway T3b.",
+            a: "Oui. Le kick-off se tient dans vos locaux à Saint-Ouen — ZAC Victor-Hugo, plateaux des Docks, siège Alstom ou boutique des Puces — et nous nous déplaçons sur tout le nord du Grand Paris (Saint-Denis, Clichy, Asnières, 17e/18e).",
           },
           {
             q: "Pouvez-vous créer une boutique en ligne pour un antiquaire ou un marchand des Puces de Saint-Ouen ?",
@@ -134,10 +134,10 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité. Code source intégralement livré, documentation runbook remise : vos équipes restent autonomes, sans dépendance Axion-IA ni verrou éditeur. Hébergement Union européenne conforme RGPD par défaut. Périmètre et budget fixés au cadrage à Saint-Ouen ; tout changement de scope fait l'objet d'un avenant explicite. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA dans un même projet — pas de sous-traitance opaque, pas de no-code imposé.",
+          "Devis à partir de 24-48 h selon la complexité. Code source intégralement livré, documentation runbook remise : vos équipes restent autonomes, sans dépendance Axion-IA.com ni verrou éditeur. Hébergement Union européenne conforme RGPD par défaut. Périmètre et budget fixés au cadrage à Saint-Ouen ; tout changement de scope fait l'objet d'un avenant explicite. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA dans un même projet — pas de sous-traitance opaque, pas de no-code imposé.",
       },
       en: {
-        hero: "Axion-IA builds AI-augmented websites and SaaS platforms for businesses in Saint-Ouen-sur-Seine, from the corporate back-office of the ZAC Victor-Hugo (L'Oréal, Danone) to Alstom's global headquarters, the software firms and services of the ZAC des Docks, and the antique dealers of the Flea Market. UX/UI design, mobile, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, conversational agents): custom code, EU hosting compliant with GDPR, zero vendor lock-in. Quote from 24-48 h depending on complexity.",
+        hero: "Axion-IA.com builds AI-augmented websites and SaaS platforms for businesses in Saint-Ouen-sur-Seine, from the corporate back-office of the ZAC Victor-Hugo (L'Oréal, Danone) to Alstom's global headquarters, the software firms and services of the ZAC des Docks, and the antique dealers of the Flea Market. UX/UI design, mobile, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, conversational agents): custom code, EU hosting compliant with GDPR, zero vendor lock-in. Quote from 24-48 h depending on complexity.",
         whyHere: [
           "The ZAC Victor-Hugo concentrates corporate and marketing functions (L'Oréal, Danone, Citroën, Nokia Siemens Networks France) that need internal portals, product platforms and B2B/D2C e-commerce with an AI layer — semantic catalogue search, content generation, document assistants.",
           "The Paris–Saint-Ouen Flea Market (14 markets, 1,500+ dealers around rue des Rosiers) gathers antique dealers and galleries whose online shops require real engineering: AI-assisted photo cataloguing, visual search of pieces, automated multilingual translation for an international clientele.",
@@ -168,7 +168,7 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Acceptance, launch & handover",
             detail:
-              "Acceptance testing in Saint-Ouen, performance optimization (Web Vitals), go-live on EU hosting compliant with GDPR, then handover: source code delivered, runbook documentation, your teams stay autonomous with no Axion-IA dependency.",
+              "Acceptance testing in Saint-Ouen, performance optimization (Web Vitals), go-live on EU hosting compliant with GDPR, then handover: source code delivered, runbook documentation, your teams stay autonomous with no Axion-IA.com dependency.",
           },
         ],
         pricing: [
@@ -200,7 +200,7 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you work on site in Saint-Ouen-sur-Seine for a website or SaaS project?",
-            a: "Yes. The kick-off takes place at your premises in Saint-Ouen — ZAC Victor-Hugo, Docks floors, Alstom HQ or a Flea Market shop — and we travel across the northern Grand Paris area (Saint-Denis, Clichy, Asnières, 17th/18th). Saint-Ouen is served by metro 14, metro 13, RER C and tram T3b.",
+            a: "Yes. The kick-off takes place at your premises in Saint-Ouen — ZAC Victor-Hugo, Docks floors, Alstom HQ or a Flea Market shop. Axion-IA.com works anywhere in France, on site or remotely, including in Saint-Ouen-sur-Seine.",
           },
           {
             q: "Can you build an online shop for a Saint-Ouen antique or flea-market dealer?",
@@ -220,18 +220,18 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity. Source code fully delivered, runbook documentation handed over: your teams stay autonomous, with no Axion-IA dependency and no vendor lock-in. EU hosting compliant with GDPR by default. Scope and budget fixed at the Saint-Ouen framing; any scope change is the subject of an explicit amendment. We claim UX/UI, mobile, multi-CMS e-commerce and AI integration within a single project — no opaque subcontracting, no imposed no-code.",
+          "Quote from 24-48 h depending on complexity. Source code fully delivered, runbook documentation handed over: your teams stay autonomous, with no Axion-IA.com dependency and no vendor lock-in. EU hosting compliant with GDPR by default. Scope and budget fixed at the Saint-Ouen framing; any scope change is the subject of an explicit amendment. We claim UX/UI, mobile, multi-CMS e-commerce and AI integration within a single project — no opaque subcontracting, no imposed no-code.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Saint-Ouen-sur-Seine ?",
+      q: "Axion-IA.com intervient-il à Saint-Ouen-sur-Seine ?",
       a: "Oui, nous intervenons à Saint-Ouen-sur-Seine et dans tout le nord parisien : Saint-Denis, L'Île-Saint-Denis, Clichy, Asnières-sur-Seine, ainsi que les 17e et 18e arrondissements de Paris limitrophes.",
     },
     {
-      q: "Quels sont les tarifs Axion-IA à Saint-Ouen-sur-Seine ?",
+      q: "Quels sont les tarifs Axion-IA.com à Saint-Ouen-sur-Seine ?",
       a: "Audit sur place à partir de {{price:audit-flash|flat}}, Formation 4 h à partir de {{price:intervention-4h|flat}}. Implémentation et coaching 1-to-1 sur devis selon périmètre. Tarifs publics affichés, sans devis opaque.",
     },
     {
@@ -243,7 +243,7 @@ export const SAINT_OUEN_SUR_SEINE_COPY: VilleCopy = {
       a: "Nos consultants se déplacent sur site sous 5 jours ouvrés après validation. Très proche des 17e et 18e arrondissements.",
     },
     {
-      q: "Comment Axion-IA assure la conformité RGPD à Saint-Ouen ?",
+      q: "Comment Axion-IA.com assure la conformité RGPD à Saint-Ouen ?",
       a: "Nous intégrons systématiquement les exigences RGPD et AI Act : hébergement UE, contrats de sous-traitance, DPIA si nécessaire. Aucune donnée client envoyée hors Europe sans clause explicite.",
     },
     {

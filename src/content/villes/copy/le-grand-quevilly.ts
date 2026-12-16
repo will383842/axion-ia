@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient au Grand-Quevilly, commune de 25 789 habitants en Seine-Maritime, dans la métropole rouennaise. Le tissu local mêle pétrochimie (site Borealis/GPN), grands équipements culturels (Zénith de Rouen, Théâtre Charles-Dullin, multiplexe Pathé, médiathèque François-Mitterrand) et zones commerciales. Le tramway Georges-Braque relie le centre de Rouen en 20 minutes, et la route nationale 338 (Sud III) connecte directement à l'A13. Nous accompagnons en priorité les TPE et PME locales — sous-traitants industriels, services aux entreprises, commerces — sur leurs cas d'usage IA opérationnels, avec un code custom auditable, sans solution no-code propriétaire.",
+    "Axion-IA.com intervient au Grand-Quevilly, commune de 25 789 habitants en Seine-Maritime, dans la métropole rouennaise. Le tissu local mêle pétrochimie (site Borealis/GPN), grands équipements culturels (Zénith de Rouen, Théâtre Charles-Dullin, multiplexe Pathé, médiathèque François-Mitterrand) et zones commerciales. Le tramway Georges-Braque relie le centre de Rouen en 20 minutes, et la route nationale 338 (Sud III) connecte directement à l'A13. Nous accompagnons en priorité les TPE et PME locales — sous-traitants industriels, services aux entreprises, commerces — sur leurs cas d'usage IA opérationnels, avec un code custom auditable, sans solution no-code propriétaire.",
   pitchEn:
-    "Axion-IA intervient au Grand-Quevilly, commune de 25 789 habitants en Seine-Maritime, dans la métropole rouennaise. Le tissu local mêle pétrochimie (site Borealis/GPN), grands équipements culturels (Zénith de Rouen, Théâtre Charles-Dullin, multiplexe Pathé, médiathèque François-Mitterrand) et zones commerciales. Le tramway Georges-Braque relie le centre de Rouen en 20 minutes, et la route nationale 338 (Sud III) connecte directement à l'A13. Nous accompagnons en priorité les TPE et PME locales — sous-traitants industriels, services aux entreprises, commerces — sur leurs cas d'usage IA opérationnels, avec un code custom auditable, sans solution no-code propriétaire.",
+    "Axion-IA.com intervient au Grand-Quevilly, commune de 25 789 habitants en Seine-Maritime, dans la métropole rouennaise. Le tissu local mêle pétrochimie (site Borealis/GPN), grands équipements culturels (Zénith de Rouen, Théâtre Charles-Dullin, multiplexe Pathé, médiathèque François-Mitterrand) et zones commerciales. Le tramway Georges-Braque relie le centre de Rouen en 20 minutes, et la route nationale 338 (Sud III) connecte directement à l'A13. Nous accompagnons en priorité les TPE et PME locales — sous-traitants industriels, services aux entreprises, commerces — sur leurs cas d'usage IA opérationnels, avec un code custom auditable, sans solution no-code propriétaire.",
   directAnswerFr:
-    "Axion-IA se déplace au Grand-Quevilly (Seine-Maritime, 25 789 habitants) pour accompagner en priorité les TPE puis les PME de la métropole rouennaise. Le tissu local — sous-traitance pétrochimique autour de Borealis/GPN, services aux entreprises, commerces — gagne en productivité sur les automatisations administratives (devis, facturation, planning, suivi qualité). Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom propre, hébergement UE, conformité RGPD documentée. Les ETI restent marginales : nous priorisons clairement TPE puis PME.",
+    "Axion-IA.com se déplace au Grand-Quevilly (Seine-Maritime, 25 789 habitants) pour accompagner en priorité les TPE puis les PME de la métropole rouennaise. Le tissu local — sous-traitance pétrochimique autour de Borealis/GPN, services aux entreprises, commerces — gagne en productivité sur les automatisations administratives (devis, facturation, planning, suivi qualité). Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom propre, hébergement UE, conformité RGPD documentée. Les ETI restent marginales : nous priorisons clairement TPE puis PME.",
   directAnswerEn:
-    "Axion-IA se déplace au Grand-Quevilly (Seine-Maritime, 25 789 habitants) pour accompagner en priorité les TPE puis les PME de la métropole rouennaise. Le tissu local — sous-traitance pétrochimique autour de Borealis/GPN, services aux entreprises, commerces — gagne en productivité sur les automatisations administratives (devis, facturation, planning, suivi qualité). Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom propre, hébergement UE, conformité RGPD documentée. Les ETI restent marginales : nous priorisons clairement TPE puis PME.",
+    "Axion-IA.com se déplace au Grand-Quevilly (Seine-Maritime, 25 789 habitants) pour accompagner en priorité les TPE puis les PME de la métropole rouennaise. Le tissu local — sous-traitance pétrochimique autour de Borealis/GPN, services aux entreprises, commerces — gagne en productivité sur les automatisations administratives (devis, facturation, planning, suivi qualité). Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, tarifs publics affichés sur axion-ia.com. Code custom propre, hébergement UE, conformité RGPD documentée. Les ETI restent marginales : nous priorisons clairement TPE puis PME.",
   seoHook: "pétrochimie & services aux entreprises",
   ecosystemFr:
     "Le Grand-Quevilly est marqué par un héritage industriel fort. Le site pétrochimique Borealis (anciennement GPN) reste un employeur structurant. La commune a abrité les Chantiers de Normandie (fermés en 1986) et une ancienne centrale électrique au charbon. Le tissu actuel mêle pétrochimie, sous-traitance industrielle, logistique fluviale (proximité de la Seine), zones commerciales (multiplexe Pathé du Bois Cany ouvert en 1999) et grands équipements culturels (Zénith de Rouen ouvert en 2001, Théâtre Charles-Dullin, médiathèque François-Mitterrand). La proximité immédiate de Rouen ouvre l'accès à un bassin d'emploi métropolitain.",
@@ -50,7 +50,7 @@ export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente au Grand-Quevilly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour une commune de 25 789 habitants de la métropole rouennaise, où la zone industrialo-portuaire de la rive gauche de la Seine — pétrochimie autour de Borealis/GPN (engrais, près de 360 salariés sur 100 hectares), stockage de produits liquides chez Rubis Terminal, valorisation des déchets à l'usine Vesta — côtoie la logistique HAROPA Port de Rouen, le commerce et les grands équipements culturels du Zénith de Rouen. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Grand-Quevilly, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Grand-Quevilly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour une commune de 25 789 habitants de la métropole rouennaise, où la zone industrialo-portuaire de la rive gauche de la Seine — pétrochimie autour de Borealis/GPN (engrais, près de 360 salariés sur 100 hectares), stockage de produits liquides chez Rubis Terminal, valorisation des déchets à l'usine Vesta — côtoie la logistique HAROPA Port de Rouen, le commerce et les grands équipements culturels du Zénith de Rouen. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Grand-Quevilly, itérations à distance.",
         whyHere: [
           "Tissu de sous-traitants pétrochimiques et industriels gravitant autour de Borealis/GPN (engrais, près de 360 salariés, 100 hectares) et de Rubis Terminal : on greffe sur leur site ou leur SI des portails de suivi qualité, de traçabilité ICPE/Seveso et de devis, ou une plateforme métier sur mesure en code propre, sans imposer de refonte coûteuse ni de no-code propriétaire.",
           "Logistique fluviale et terrestre de la zone industrialo-portuaire HAROPA Port de Rouen, adossée à la Seine et à la nationale 338 (Sud III) reliée à l'A13 : nos agents et automatisations fluidifient le suivi des flux multimodaux, la facturation et le planning des prestataires transport et du commerce de gros, avec recherche sémantique sur les documents de transport.",
@@ -71,7 +71,7 @@ export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native près des installations de la Seine : portail métier, e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations de devis, facturation et suivi qualité. Démos hebdomadaires en visio depuis Rouen.",
+              "Greffe IA sur l'existant ou build IA-native près des installations de la Seine : portail métier, e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations de devis, facturation et suivi qualité. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -107,7 +107,7 @@ export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux de la zone industrialo-portuaire et de la chimie : refonte de plateformes, design system, recherche sémantique documentaire et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux de la zone industrialo-portuaire et de la chimie : refonte de plateformes, design system, recherche sémantique documentaire et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -136,7 +136,7 @@ export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
           "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — sans interrompre la production de la zone industrialo-portuaire ni la billetterie culturelle. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, projet transférable à tout prestataire de la métropole rouennaise ou de Normandie, ou repris en interne par vos équipes.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente au Grand-Quevilly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour une commune de 25 789 habitants de la métropole rouennaise, où la zone industrialo-portuaire de la rive gauche de la Seine — pétrochimie autour de Borealis/GPN (engrais, près de 360 salariés sur 100 hectares), stockage de produits liquides chez Rubis Terminal, valorisation des déchets à l'usine Vesta — côtoie la logistique HAROPA Port de Rouen, le commerce et les grands équipements culturels du Zénith de Rouen. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Grand-Quevilly, itérations à distance.",
+        hero: "Axion-IA.com conçoit et augmente au Grand-Quevilly des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, boutiques e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour une commune de 25 789 habitants de la métropole rouennaise, où la zone industrialo-portuaire de la rive gauche de la Seine — pétrochimie autour de Borealis/GPN (engrais, près de 360 salariés sur 100 hectares), stockage de produits liquides chez Rubis Terminal, valorisation des déchets à l'usine Vesta — côtoie la logistique HAROPA Port de Rouen, le commerce et les grands équipements culturels du Zénith de Rouen. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel au Grand-Quevilly, itérations à distance.",
         whyHere: [
           "Tissu de sous-traitants pétrochimiques et industriels gravitant autour de Borealis/GPN (engrais, près de 360 salariés, 100 hectares) et de Rubis Terminal : on greffe sur leur site ou leur SI des portails de suivi qualité, de traçabilité ICPE/Seveso et de devis, ou une plateforme métier sur mesure en code propre, sans imposer de refonte coûteuse ni de no-code propriétaire.",
           "Logistique fluviale et terrestre de la zone industrialo-portuaire HAROPA Port de Rouen, adossée à la Seine et à la nationale 338 (Sud III) reliée à l'A13 : nos agents et automatisations fluidifient le suivi des flux multimodaux, la facturation et le planning des prestataires transport et du commerce de gros, avec recherche sémantique sur les documents de transport.",
@@ -157,7 +157,7 @@ export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
           {
             step: "Développement par sprints",
             detail:
-              "Greffe IA sur l'existant ou build IA-native près des installations de la Seine : portail métier, e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations de devis, facturation et suivi qualité. Démos hebdomadaires en visio depuis Rouen.",
+              "Greffe IA sur l'existant ou build IA-native près des installations de la Seine : portail métier, e-commerce multi-CMS, chatbot RAG multilingue, recherche sémantique, agents et automatisations de devis, facturation et suivi qualité. Démos hebdomadaires en visio.",
           },
           {
             step: "Recette + mise en ligne",
@@ -193,7 +193,7 @@ export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs régionaux de la zone industrialo-portuaire et de la chimie : refonte de plateformes, design system, recherche sémantique documentaire et équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs régionaux de la zone industrialo-portuaire et de la chimie : refonte de plateformes, design system, recherche sémantique documentaire et équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -226,12 +226,12 @@ export const LE_GRAND_QUEVILLY_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Quels sont les tarifs Axion-IA pour une intervention au Grand-Quevilly ?",
+      q: "Quels sont les tarifs Axion-IA.com pour une intervention au Grand-Quevilly ?",
       a: "Audit sur place dès {{price:audit-flash|flat}} (4 heures), intervention sur site dès {{price:intervention-4h|flat}}. Tarifs publics sur axion-ia.com — pas de devis opaque.",
     },
     {
-      q: "Comment Axion-IA se déplace-t-il au Grand-Quevilly ?",
-      a: "Nous venons sur site via la route nationale 338 (Sud III) reliée à l'A13, ou par le tramway Georges-Braque depuis le centre de Rouen (20 minutes). Lignes de bus T4, F6, F9, 27, 42 également disponibles.",
+      q: "Intervenez-vous au Grand-Quevilly ?",
+      a: "Oui. Nous intervenons sur place au Grand-Quevilly, comme partout en France, ou à distance.",
     },
     {
       q: "Quels délais pour démarrer une mission IA au Grand-Quevilly ?",

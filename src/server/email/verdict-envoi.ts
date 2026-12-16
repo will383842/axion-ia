@@ -34,6 +34,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { estAdresseDuDomaineDEnvoi } from "./domaine-d-envoi";
 
 export type MotifRetenue = "rebond_dur" | "desabonne" | "oppose" | "ecarte_effacement";
 
@@ -89,10 +90,17 @@ export const MODELES_REPONSE_A_UN_DROIT: ReadonlySet<string> = new Set(["gdpr-ex
  */
 export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = new Set([
   "lead-apporteur-relance",
+  // Pages des collaborateurs, E7a : relances J+2 / J+7 d'une entreprise qui a écrit depuis une page.
+  "entreprise-demande-page-relance",
   "apporteur-invitation-appel",
   // 2026-09-27 — les rappels J+3 / J+7 de l'invitation : une personne opposée
   // ne les reçoit pas, et l'opposition est relue au départ par le worker.
   "apporteur-invitation-relance",
+  // 2026-12-08 — « après notre échange » et ses rappels J+3 / J+5 : une personne opposée ne les
+  // reçoit pas (l'opposition est relue à l'enfilage et au départ du worker).
+  "apporteur-apres-echange",
+  // Invitation et rappels de la page : sollicitation facultative, l'opposition les retient à l'enfilage et au départ.
+  "apporteur-page-invitation",
   // 2026-09-28 — « on t'a attendu, on reprend un créneau ? » : une nouvelle
   // proposition, donc une sollicitation. Retenu / non retenu, eux, RÉPONDENT à
   // l'échange que la personne a elle-même réservé : ils n'y sont pas.
@@ -101,6 +109,27 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   // aussi. L'invitation (clic de Will) et la confirmation de réception restent des messages
   // de service, hors de cette liste.
   "questionnaire-avant-audit-relance",
+  // 2026-12-04 — le PREMIER message à l'entreprise présentée par un apporteur : c'est une
+  // sollicitation adressée à un tiers qui n'a rien demandé. L'opposition de la personne le retient
+  // à l'enfilage (retenue signalée par `signalerRetenue`) ET au départ du worker. Le gabarit
+  // lui-même est écrit ailleurs : l'inscrire ici avant son arrivée est sans effet, et le jour où il
+  // part, il ne peut pas partir sans cette garde.
+  "entreprise-information-coordonnees",
+  // 2026-12-05 (chantier « Avis », réserve 1 du verdict de #2996, M06) — les DEMANDES D'AVIS (et leur
+  // relance, même gabarit) sont des sollicitations facultatives : une personne opposée ne les
+  // reçoit ni à l'enfilage ni au départ du worker. Le gabarit client porte déjà le lien
+  // d'opposition (châssis famille B). Ajouter ICI tout nouveau gabarit de demande d'avis ;
+  // le test « tous les gabarits de sollicitation d'avis y figurent » le vérifie.
+  "avis-demande-client",
+  "apporteur-demande-avis",
+  // 2026-12-09 (R-03) — l'annonce d'un challenge à tout le réseau : un envoi de masse décidé par
+  // Will, sans démarche de la personne. Son pied de page porte déjà le lien d'opposition ; une
+  // personne opposée ne la reçoit ni à l'enfilage ni au départ du worker (issue « retenu »).
+  "apporteur-challenge-annonce",
+  // Lot 2 de la déclaration : information sur la réservation ; une personne opposée ne la reçoit pas.
+  "apporteur-declaration-accuse",
+  "apporteur-reservation-j10",
+  "apporteur-reservation-terminee",
 ]);
 
 /**
@@ -242,6 +271,25 @@ export async function dateDeMiseAEcart(adresse: string, template: string): Promi
   }
 }
 
+/**
+ * LA lecture du blocage « rebond dur » — une seule requête, partagée par l'enfilage
+ * (`verdictAvantEnvoi`) et le départ du worker (`rebondDurDepuis`), pour qu'elles retiennent
+ * exactement les mêmes lignes (une ligne « hard » sans date compte pour les deux).
+ *
+ * Jamais pour une adresse du domaine d'envoi. Une ligne levée à la main porte
+ * `bounceType = "hard_leve"` : elle n'est plus lue. Peut lever (l'appelant a son repli).
+ */
+export async function lireRebondDur(adresse: string): Promise<{ depuis: Date | null } | null> {
+  if (estAdresseDuDomaineDEnvoi(adresse)) return null;
+  // `recipient` est en citext : l'égalité est insensible à la casse.
+  const ligne = await prisma.emailLog.findFirst({
+    where: { recipient: adresse, status: "bounced", bounceType: "hard" },
+    orderBy: { bouncedAt: "desc" },
+    select: { bouncedAt: true },
+  });
+  return ligne === null ? null : { depuis: ligne.bouncedAt };
+}
+
 export async function verdictAvantEnvoi(
   destinataire: string,
   contexte: ContexteEnvoi,
@@ -276,14 +324,9 @@ export async function verdictAvantEnvoi(
   }
 
   try {
-    // `recipient` est en citext : l'égalité est insensible à la casse.
-    const rebond = await prisma.emailLog.findFirst({
-      where: { recipient: adresse, status: "bounced", bounceType: "hard" },
-      orderBy: { bouncedAt: "desc" },
-      select: { bouncedAt: true },
-    });
+    const rebond = await lireRebondDur(adresse);
     if (rebond !== null) {
-      return { retenu: true, motif: "rebond_dur", depuis: rebond.bouncedAt };
+      return { retenu: true, motif: "rebond_dur", depuis: rebond.depuis };
     }
   } catch (e) {
     console.error(

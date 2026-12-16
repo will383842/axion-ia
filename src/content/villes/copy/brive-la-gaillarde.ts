@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
   pitchFr:
-    "Brive-la-Gaillarde (19), capitale économique de la Corrèze, est réputée pour son agroalimentaire de terroir (foie gras, conserves, produits du Sud-Ouest), son marché immortalisé par Brassens, son club de rugby CABCL et sa position de carrefour logistique entre l'A20 et l'A89. Son tissu mêle TPE et PME agroalimentaires, commerciales et logistiques. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME briviste, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Brive-la-Gaillarde (19), capitale économique de la Corrèze, est réputée pour son agroalimentaire de terroir (foie gras, conserves, produits du Sud-Ouest), son marché immortalisé par Brassens, son club de rugby CABCL et sa position de carrefour logistique entre l'A20 et l'A89. Son tissu mêle TPE et PME agroalimentaires, commerciales et logistiques. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME briviste, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Brive-la-Gaillarde (19), capitale économique de la Corrèze, est réputée pour son agroalimentaire de terroir (foie gras, conserves, produits du Sud-Ouest), son marché immortalisé par Brassens, son club de rugby CABCL et sa position de carrefour logistique entre l'A20 et l'A89. Son tissu mêle TPE et PME agroalimentaires, commerciales et logistiques. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME briviste, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Brive-la-Gaillarde (19), capitale économique de la Corrèze, est réputée pour son agroalimentaire de terroir (foie gras, conserves, produits du Sud-Ouest), son marché immortalisé par Brassens, son club de rugby CABCL et sa position de carrefour logistique entre l'A20 et l'A89. Son tissu mêle TPE et PME agroalimentaires, commerciales et logistiques. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME briviste, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brive-la-Gaillarde (19) auprès des TPE et PME : agroalimentaire de terroir (foie gras, conserves), commerce, artisanat, logistique du Sud-Ouest et tourisme gastronomique. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brive-la-Gaillarde (19) auprès des TPE et PME : agroalimentaire de terroir (foie gras, conserves), commerce, artisanat, logistique du Sud-Ouest et tourisme gastronomique. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brive-la-Gaillarde (19) auprès des TPE et PME : agroalimentaire de terroir (foie gras, conserves), commerce, artisanat, logistique du Sud-Ouest et tourisme gastronomique. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brive-la-Gaillarde (19) auprès des TPE et PME : agroalimentaire de terroir (foie gras, conserves), commerce, artisanat, logistique du Sud-Ouest et tourisme gastronomique. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "agroalimentaire terroir & logistique",
   ecosystemFr:
     "Brive-la-Gaillarde, principal pôle économique de la Corrèze, doit sa renommée à un agroalimentaire de terroir puissant (foie gras, conserves, noix, produits fermiers) et à un marché historique chanté par Brassens. Carrefour logistique du Sud-Ouest entre l'A20 et l'A89, la ville accueille des TPE et PME de transformation alimentaire, de commerce, d'artisanat et de transport, ainsi qu'un tourisme gastronomique et le club de rugby CABCL comme marqueur identitaire. Ce tissu offre un terrain concret pour une IA appliquée à la traçabilité, à la vente et à la logistique.",
@@ -53,7 +53,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Brive-la-Gaillarde, premier pôle économique de la Corrèze, un site web n'est pas une vitrine décorative : c'est un outil de vente et d'export pour un tissu agroalimentaire de terroir qui exporte (Silab, près de 67 M€ de CA dont 60% à l'international depuis Saint-Viance), transforme et expédie en flux tendu (Bledina/Danone, Francep, Delvert, Fruinov, la filière viande Arcadie Sud-Ouest) depuis le carrefour A20/A89. Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA — e-boutique terroir, catalogue B2B multilingue, portail commande pour la grande distribution, vitrine producteur — avec UX/UI sur mesure, version mobile, e-commerce multi-CMS et IA intégrée (recommandation, devis, recherche sémantique). Code hébergé en UE, conforme RGPD, sans verrou éditeur.",
+        hero: "À Brive-la-Gaillarde, premier pôle économique de la Corrèze, un site web n'est pas une vitrine décorative : c'est un outil de vente et d'export pour un tissu agroalimentaire de terroir qui exporte (Silab, près de 67 M€ de CA dont 60% à l'international depuis Saint-Viance), transforme et expédie en flux tendu (Bledina/Danone, Francep, Delvert, Fruinov, la filière viande Arcadie Sud-Ouest) depuis le carrefour A20/A89. Axion-IA.com conçoit des sites web et plateformes SaaS augmentés par l'IA — e-boutique terroir, catalogue B2B multilingue, portail commande pour la grande distribution, vitrine producteur — avec UX/UI sur mesure, version mobile, e-commerce multi-CMS et IA intégrée (recommandation, devis, recherche sémantique). Code hébergé en UE, conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "L'agroalimentaire brivois exporte et vend en B2B : un industriel des actifs cosmétiques comme Silab (60% du CA à l'export), un confiturier comme Delvert ou un préparateur de fruits comme Fruinov ont besoin d'un catalogue produit multilingue, d'une fiche technique structurée et d'un portail commande revendeur — pas d'une simple page d'accueil.",
           "La filière viande et conserve (Arcadie Sud-Ouest, Francep, les ateliers de la Zone de La Nau à Saint-Viance) impose traçabilité, fiches lots et gestion d'allergènes : nous intégrons ces contraintes directement dans le back-office du site, avec génération assistée par IA des fiches produit et des mentions réglementaires.",
@@ -84,7 +84,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           {
             step: "Recette, formation et passation",
             detail:
-              "Tests sur vos vraies données, formation de votre équipe à l'administration du site et des outils IA, documentation remise. Vous gardez la main complète : pas de dépendance Axion-IA, code et accès à votre nom.",
+              "Tests sur vos vraies données, formation de votre équipe à l'administration du site et des outils IA, documentation remise. Vous gardez la main complète : pas de dépendance Axion-IA.com, code et accès à votre nom.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           },
           {
             q: "Le site et le code restent-ils notre propriété ?",
-            a: "Oui, intégralement. Code, accès, hébergement (en UE, conforme RGPD) et comptes IA sont à votre nom. Nous formons votre équipe à l'administration du site et vous remettons la documentation : aucun verrou éditeur, aucune dépendance technique à Axion-IA après la mission.",
+            a: "Oui, intégralement. Code, accès, hébergement (en UE, conforme RGPD) et comptes IA sont à votre nom. Nous formons votre équipe à l'administration du site et vous remettons la documentation : aucun verrou éditeur, aucune dépendance technique à Axion-IA.com après la mission.",
           },
         ],
         guarantees:
           "Devis remis à partir de 24 à 48 h selon la complexité, avec grille tarifaire claire et scope défini avant signature. Sites et plateformes hébergés en UE, conformes RGPD. UX/UI sur mesure, version mobile, e-commerce multi-CMS et IA intégrée — jamais de thème recyclé. Vous conservez la propriété pleine du code et des accès, votre équipe est formée à l'administration, sans verrou éditeur ni dépendance technique.",
       },
       en: {
-        hero: "In Brive-la-Gaillarde, Corrèze's leading economic hub, a website is not a decorative front: it is a sales and export tool for a regional food-processing fabric that exports (Silab, nearly €67M revenue with 60% international, from Saint-Viance), transforms and ships just-in-time (Bledina/Danone, Francep, Delvert, Fruinov, the Arcadie Sud-Ouest meat sector) from the A20/A89 crossroads. Axion-IA builds AI-augmented websites and SaaS platforms — regional e-shop, multilingual B2B catalogue, retail ordering portal, producer showcase — with bespoke UX/UI, mobile version, multi-CMS e-commerce and embedded AI (recommendation, quoting, semantic search). Code hosted in the EU, GDPR-compliant, no vendor lock-in.",
+        hero: "In Brive-la-Gaillarde, Corrèze's leading economic hub, a website is not a decorative front: it is a sales and export tool for a regional food-processing fabric that exports (Silab, nearly €67M revenue with 60% international, from Saint-Viance), transforms and ships just-in-time (Bledina/Danone, Francep, Delvert, Fruinov, the Arcadie Sud-Ouest meat sector) from the A20/A89 crossroads. Axion-IA.com builds AI-augmented websites and SaaS platforms — regional e-shop, multilingual B2B catalogue, retail ordering portal, producer showcase — with bespoke UX/UI, mobile version, multi-CMS e-commerce and embedded AI (recommendation, quoting, semantic search). Code hosted in the EU, GDPR-compliant, no vendor lock-in.",
         whyHere: [
           "Brive food processing exports and sells B2B: a cosmetic active-ingredients maker like Silab (60% of revenue from exports), a jam producer like Delvert or a fruit preparer like Fruinov need a multilingual product catalogue, structured technical sheets and a reseller ordering portal — not just a homepage.",
           "The meat and canning sector (Arcadie Sud-Ouest, Francep, the workshops of the La Nau zone in Saint-Viance) requires traceability, batch sheets and allergen management: we build these constraints directly into the site back-office, with AI-assisted generation of product sheets and regulatory notices.",
@@ -170,7 +170,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           {
             step: "Acceptance, training and handover",
             detail:
-              "Testing on your real data, training your team to administer the site and AI tools, documentation handed over. You keep full control: no Axion-IA dependency, code and access in your name.",
+              "Testing on your real data, training your team to administer the site and AI tools, documentation handed over. You keep full control: no Axion-IA.com dependency, code and access in your name.",
           },
         ],
         pricing: [
@@ -218,7 +218,7 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
           },
           {
             q: "Do the site and code remain our property?",
-            a: "Yes, entirely. Code, access, hosting (in the EU, GDPR-compliant) and AI accounts are in your name. We train your team to administer the site and hand over the documentation: no vendor lock-in, no technical dependency on Axion-IA after the mission.",
+            a: "Yes, entirely. Code, access, hosting (in the EU, GDPR-compliant) and AI accounts are in your name. We train your team to administer the site and hand over the documentation: no vendor lock-in, no technical dependency on Axion-IA.com after the mission.",
           },
         ],
         guarantees:
@@ -229,8 +229,8 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Brive-la-Gaillarde ?",
-      a: "Oui, Axion-IA intervient à Brive-la-Gaillarde et en Corrèze (Tulle, Malemort, Objat, Terrasson). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
+      q: "Axion-IA.com intervient-il à Brive-la-Gaillarde ?",
+      a: "Oui, Axion-IA.com intervient à Brive-la-Gaillarde et en Corrèze (Tulle, Malemort, Objat, Terrasson). Nos experts IA seniors se déplacent sur site ou travaillent en visio.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Brive-la-Gaillarde ?",
@@ -245,12 +245,12 @@ export const BRIVE_LA_GAILLARDE_COPY: VilleCopy = {
       a: "Pour la logistique et le commerce : optimisation des tournées, gestion des stocks, automatisation des devis et relation client assistée, calibrés selon votre taille et votre budget.",
     },
     {
-      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA ?",
+      q: "Faut-il être une grande entreprise pour travailler avec Axion-IA.com ?",
       a: "Non. Nous priorisons les TPE puis les PME de Brive-la-Gaillarde ; les ETI sont accompagnées en complément. Chaque mission est calibrée selon votre taille, votre budget et vos cas d'usage réels.",
     },
     {
       q: "Comment se déroule une mission à Brive-la-Gaillarde ?",
-      a: "Nous démarrons par un audit, puis intervenons sur site ou en visio, au carrefour A20/A89. Livrables documentés, équipes formées, aucune dépendance technique imposée.",
+      a: "Nous démarrons par un audit, puis intervenons sur site ou en visio. Livrables documentés, équipes formées, aucune dépendance technique imposée.",
     },
   ],
 };

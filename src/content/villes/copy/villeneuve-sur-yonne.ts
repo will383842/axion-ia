@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_SUR_YONNE_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-sur-Yonne (89), commune de l'Yonne sur les bords de l'Yonne, est une ancienne cité royale médiévale (fondée par Louis VII) au patrimoine remarquable (portes fortifiées, donjon, église). Tissu TPE artisans, commerces, tourisme patrimonial, PME services, agriculture périurbaine. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Villeneuve-sur-Yonne (89), commune de l'Yonne sur les bords de l'Yonne, est une ancienne cité royale médiévale (fondée par Louis VII) au patrimoine remarquable (portes fortifiées, donjon, église). Tissu TPE artisans, commerces, tourisme patrimonial, PME services, agriculture périurbaine. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   pitchEn:
-    "Villeneuve-sur-Yonne (89), commune de l'Yonne sur les bords de l'Yonne, est une ancienne cité royale médiévale (fondée par Louis VII) au patrimoine remarquable (portes fortifiées, donjon, église). Tissu TPE artisans, commerces, tourisme patrimonial, PME services, agriculture périurbaine. Axion-IA opère pour entreprises et indépendants du secteur.",
+    "Villeneuve-sur-Yonne (89), commune de l'Yonne sur les bords de l'Yonne, est une ancienne cité royale médiévale (fondée par Louis VII) au patrimoine remarquable (portes fortifiées, donjon, église). Tissu TPE artisans, commerces, tourisme patrimonial, PME services, agriculture périurbaine. Axion-IA.com opère pour entreprises et indépendants du secteur.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-sur-Yonne (89). Nous accompagnons TPE et PME : TPE artisans, commerçants villeneuviens, acteurs tourisme patrimonial cité royale, PME services et agriculteurs périurbains. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-sur-Yonne (89). Nous accompagnons TPE et PME : TPE artisans, commerçants villeneuviens, acteurs tourisme patrimonial cité royale, PME services et agriculteurs périurbains. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-sur-Yonne (89). Nous accompagnons TPE et PME : TPE artisans, commerçants villeneuviens, acteurs tourisme patrimonial cité royale, PME services et agriculteurs périurbains. Audit sur place sur mesure.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeneuve-sur-Yonne (89). Nous accompagnons TPE et PME : TPE artisans, commerçants villeneuviens, acteurs tourisme patrimonial cité royale, PME services et agriculteurs périurbains. Audit sur place sur mesure.",
   seoHook: "tourisme patrimonial & services",
   ecosystemFr:
     "Villeneuve-sur-Yonne est positionnée sur les bords de l'Yonne au nord du département, ancienne cité royale fondée par Louis VII (1163). Patrimoine médiéval : portes de Joigny et de Sens, donjon, église Notre-Dame. Économie : TPE artisanat, commerce de proximité, tourisme patrimonial, PME services, agriculture céréalière.",
@@ -48,8 +48,8 @@ export const VILLENEUVE_SUR_YONNE_COPY: VilleCopy = {
   },
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il à Villeneuve-sur-Yonne et nord Yonne ?",
-      a: "Oui, Axion-IA intervient à Villeneuve-sur-Yonne et tout le nord de l'Yonne (Sens, Joigny, Pont-sur-Yonne). Nous intervenons partout en France, sur place ou à distance.",
+      q: "Axion-IA.com intervient-il à Villeneuve-sur-Yonne et nord Yonne ?",
+      a: "Oui, Axion-IA.com intervient à Villeneuve-sur-Yonne et tout le nord de l'Yonne (Sens, Joigny, Pont-sur-Yonne). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du tourisme patrimonial ?",
@@ -65,7 +65,7 @@ export const VILLENEUVE_SUR_YONNE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission à Villeneuve-sur-Yonne ?",
-      a: "Nous intervenons partout en France, sur place ou à distance.",
+      a: "Après un premier échange de cadrage, nous intervenons sur place à Villeneuve-sur-Yonne, comme partout en France, ou à distance.",
     },
   ],
 };

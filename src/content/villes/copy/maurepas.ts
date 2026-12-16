@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const MAUREPAS_COPY: VilleCopy = {
   pitchFr:
-    "Maurepas, dans les Yvelines, fait partie de l'agglomération de Saint-Quentin-en-Yvelines, l'un des grands pôles industriels et tertiaires de l'ouest francilien. La zone d'activités Pariwest concentre commerces, sous-traitants de la filière automobile et entreprises de services, dans un bassin marqué par la présence historique des constructeurs. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs tâches répétitives avec un ROI mesurable.",
+    "Maurepas, dans les Yvelines, fait partie de l'agglomération de Saint-Quentin-en-Yvelines, l'un des grands pôles industriels et tertiaires de l'ouest francilien. La zone d'activités Pariwest concentre commerces, sous-traitants de la filière automobile et entreprises de services, dans un bassin marqué par la présence historique des constructeurs. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs tâches répétitives avec un ROI mesurable.",
   pitchEn:
-    "Maurepas, dans les Yvelines, fait partie de l'agglomération de Saint-Quentin-en-Yvelines, l'un des grands pôles industriels et tertiaires de l'ouest francilien. La zone d'activités Pariwest concentre commerces, sous-traitants de la filière automobile et entreprises de services, dans un bassin marqué par la présence historique des constructeurs. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs tâches répétitives avec un ROI mesurable.",
+    "Maurepas, dans les Yvelines, fait partie de l'agglomération de Saint-Quentin-en-Yvelines, l'un des grands pôles industriels et tertiaires de l'ouest francilien. La zone d'activités Pariwest concentre commerces, sous-traitants de la filière automobile et entreprises de services, dans un bassin marqué par la présence historique des constructeurs. Axion-IA.com, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de ce territoire pour automatiser leurs tâches répétitives avec un ROI mesurable.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maurepas (78, Yvelines). Nous accompagnons en priorité les TPE puis les PME de l'agglomération Saint-Quentin-en-Yvelines : sous-traitants de la filière automobile, ateliers, entreprises de services et commerces de la ZA Pariwest. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maurepas (78, Yvelines). Nous accompagnons en priorité les TPE puis les PME de l'agglomération Saint-Quentin-en-Yvelines : sous-traitants de la filière automobile, ateliers, entreprises de services et commerces de la ZA Pariwest. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maurepas (78, Yvelines). Nous accompagnons en priorité les TPE puis les PME de l'agglomération Saint-Quentin-en-Yvelines : sous-traitants de la filière automobile, ateliers, entreprises de services et commerces de la ZA Pariwest. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
+    "Axion-IA.com est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Maurepas (78, Yvelines). Nous accompagnons en priorité les TPE puis les PME de l'agglomération Saint-Quentin-en-Yvelines : sous-traitants de la filière automobile, ateliers, entreprises de services et commerces de la ZA Pariwest. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "sous-traitance auto & tertiaire SQY",
   ecosystemFr:
     "Maurepas s'inscrit dans l'agglomération de Saint-Quentin-en-Yvelines, bassin industriel structuré autour de la filière automobile et de ses nombreux sous-traitants. La zone d'activités Pariwest, l'une des plus vastes de l'ouest parisien, mêle commerces, ateliers, logistique et entreprises de services. Ce maillage de TPE et PME, souvent dépendantes de donneurs d'ordres exigeants en délais et en traçabilité, trouve dans l'automatisation IA un levier direct de productivité et de fiabilité administrative.",
@@ -53,7 +53,7 @@ export const MAUREPAS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Maurepas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin de Saint-Quentin-en-Yvelines structuré autour de la sous-traitance automobile, du travail des métaux et d'un tertiaire dense, avec la zone d'activités Pariwest — près de 114 hectares partagés avec Coignières et plus de 480 entreprises — comme cœur économique. On y travaille aussi bien avec un atelier mécanique qu'avec un acteur de la logistique ou de l'édition implanté sur le parc. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Maurepas, itérations à distance par sprints.",
+        hero: "Axion-IA.com conçoit et augmente à Maurepas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin de Saint-Quentin-en-Yvelines structuré autour de la sous-traitance automobile, du travail des métaux et d'un tertiaire dense, avec la zone d'activités Pariwest — près de 114 hectares partagés avec Coignières et plus de 480 entreprises — comme cœur économique. On y travaille aussi bien avec un atelier mécanique qu'avec un acteur de la logistique ou de l'édition implanté sur le parc. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Maurepas, itérations à distance par sprints.",
         whyHere: [
           "Filière automobile et travail des métaux : les ateliers, équipementiers et mécaniciens du bassin SQY travaillent pour des donneurs d'ordres exigeants en délais et en traçabilité. On construit des portails B2B, des configurateurs de devis et des espaces clients qui automatisent bons de commande, ordres de fabrication et suivis, et on greffe la recherche sémantique sur vos catalogues de pièces et nomenclatures techniques.",
           "Zone d'activités Pariwest, près de 114 hectares à cheval sur Maurepas et Coignières et plus de 480 entreprises gérées via l'association AZACOMA : commerces, logistique et services y cohabitent. On greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) ou on livre une vitrine e-commerce mobile-first sans refonte lourde pour les TPE du parc qui veulent capter et convertir en ligne.",
@@ -110,7 +110,7 @@ export const MAUREPAS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de l'ouest francilien implantés sur Pariwest — édition-distribution, négoce de matériaux, services techniques : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de l'ouest francilien implantés sur Pariwest — édition-distribution, négoce de matériaux, services techniques : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -124,7 +124,7 @@ export const MAUREPAS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Maurepas, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, et la grille de frais de mission sur l'ouest des Yvelines reste publique.",
+            a: "Oui. Après le cadrage sur site à Maurepas, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Pouvez-vous automatiser nos échanges de sous-traitance auto ?",
@@ -136,10 +136,10 @@ export const MAUREPAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant, avec contrôle des Web Vitals et de l'accessibilité à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé. L'ensemble est documenté et transférable à tout prestataire local de l'ouest francilien ou repris en interne par vos équipes de Maurepas, sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant, avec contrôle des Web Vitals et de l'accessibilité à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé. L'ensemble est documenté et transférable à tout prestataire local de l'ouest francilien ou repris en interne par vos équipes de Maurepas, sans dépendance à Axion-IA.com.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Maurepas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin de Saint-Quentin-en-Yvelines structuré autour de la sous-traitance automobile, du travail des métaux et d'un tertiaire dense, avec la zone d'activités Pariwest — près de 114 hectares partagés avec Coignières et plus de 480 entreprises — comme cœur économique. On y travaille aussi bien avec un atelier mécanique qu'avec un acteur de la logistique ou de l'édition implanté sur le parc. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Maurepas, itérations à distance par sprints.",
+        hero: "Axion-IA.com conçoit et augmente à Maurepas des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin de Saint-Quentin-en-Yvelines structuré autour de la sous-traitance automobile, du travail des métaux et d'un tertiaire dense, avec la zone d'activités Pariwest — près de 114 hectares partagés avec Coignières et plus de 480 entreprises — comme cœur économique. On y travaille aussi bien avec un atelier mécanique qu'avec un acteur de la logistique ou de l'édition implanté sur le parc. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Maurepas, itérations à distance par sprints.",
         whyHere: [
           "Filière automobile et travail des métaux : les ateliers, équipementiers et mécaniciens du bassin SQY travaillent pour des donneurs d'ordres exigeants en délais et en traçabilité. On construit des portails B2B, des configurateurs de devis et des espaces clients qui automatisent bons de commande, ordres de fabrication et suivis, et on greffe la recherche sémantique sur vos catalogues de pièces et nomenclatures techniques.",
           "Zone d'activités Pariwest, près de 114 hectares à cheval sur Maurepas et Coignières et plus de 480 entreprises gérées via l'association AZACOMA : commerces, logistique et services y cohabitent. On greffe l'IA sur l'existant (widget, API, plugin WordPress ou PrestaShop) ou on livre une vitrine e-commerce mobile-first sans refonte lourde pour les TPE du parc qui veulent capter et convertir en ligne.",
@@ -196,7 +196,7 @@ export const MAUREPAS_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit",
             detail:
-              "Programmes pluriannuels pour les grands employeurs de l'ouest francilien implantés sur Pariwest — édition-distribution, négoce de matériaux, services techniques : refonte de plateformes, design system, équipe dédiée Axion-IA en mode produit.",
+              "Programmes pluriannuels pour les grands employeurs de l'ouest francilien implantés sur Pariwest — édition-distribution, négoce de matériaux, services techniques : refonte de plateformes, design system, équipe dédiée Axion-IA.com en mode produit.",
           },
         ],
         faq: [
@@ -210,7 +210,7 @@ export const MAUREPAS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Maurepas, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, et la grille de frais de mission sur l'ouest des Yvelines reste publique.",
+            a: "Oui. Après le cadrage sur site à Maurepas, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Pouvez-vous automatiser nos échanges de sous-traitance auto ?",
@@ -222,14 +222,14 @@ export const MAUREPAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant, avec contrôle des Web Vitals et de l'accessibilité à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé. L'ensemble est documenté et transférable à tout prestataire local de l'ouest francilien ou repris en interne par vos équipes de Maurepas, sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant, avec contrôle des Web Vitals et de l'accessibilité à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé. L'ensemble est documenté et transférable à tout prestataire local de l'ouest francilien ou repris en interne par vos équipes de Maurepas, sans dépendance à Axion-IA.com.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA intervient-il sur site à Maurepas ?",
+      q: "Axion-IA.com intervient-il sur site à Maurepas ?",
       a: "Oui. Nos experts IA se déplacent à Maurepas et dans toute l'agglomération de Saint-Quentin-en-Yvelines pour réaliser audits, interventions et implémentations dans vos locaux, généralement sous cinq jours ouvrés après validation.",
     },
     {
@@ -245,8 +245,8 @@ export const MAUREPAS_COPY: VilleCopy = {
       a: "Audit sur place pour cartographier les automatisations utiles, intervention d'une journée pour déployer un premier cas d'usage, puis coaching 1-to-1 du dirigeant. Agents conversationnels pour la relation client et fournisseurs.",
     },
     {
-      q: "Comment se passe une mission depuis Versailles ou Paris ?",
-      a: "Maurepas est à 20 km de Versailles et à une quarantaine de minutes de Paris. Nous couvrons tout l'ouest des Yvelines.",
+      q: "Comment se déroule une mission Axion-IA.com à Maurepas ?",
+      a: "Nous intervenons partout en France, sur place dans vos locaux ou à distance en visio. Après le cadrage de votre besoin, nous planifions l'intervention et livrons un résultat actionnable.",
     },
   ],
 };
