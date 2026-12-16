@@ -319,7 +319,7 @@ describe("verifier-cles.sh : comptes autorisés (comportement réel)", () => {
     await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
     const port = (srv.address() as AddressInfo).port;
     const sortie = path.join(dossier, "out");
-    const env: Record<string, string | undefined> = {
+    const env: NodeJS.ProcessEnv = {
       ...process.env,
       ANTHROPIC_API_KEY_COMPTE_A: "",
       ANTHROPIC_API_KEY_COMPTE_B: "",
