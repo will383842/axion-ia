@@ -306,3 +306,43 @@ export function alertesDesindexation(
   }
   return sortie;
 }
+
+/** Constat de la sentinelle anti-piratage (R11), déjà lu dans le relevé des sondes. */
+export interface ConstatSentinelleLu {
+  readonly chemin: string;
+  readonly code: string;
+  readonly detail: string;
+}
+
+const LIBELLES_SENTINELLE: Readonly<Record<string, string>> = {
+  lien_hors_liste: "lien sortant vers un domaine hors liste blanche",
+  script_hors_liste: "script chargé depuis un domaine hors liste blanche",
+  spam: "mot de spam dans la page",
+  cloaking: "page différente pour Googlebot et pour un navigateur",
+  retour_detourne: "bouton « Retour » détourné (historique empilé sans action de l'utilisateur)",
+};
+
+/**
+ * Sentinelle anti-piratage (R11) : une alerte GRAVE par constat. Jamais de correction automatique :
+ * l'action demandée est une vérification humaine. `null` ou liste vide : on se tait.
+ */
+export function alertesSentinelle(constats: ReadonlyArray<ConstatSentinelleLu> | null): Alerte[] {
+  if (!constats || constats.length === 0) return [];
+  const vus = new Set<string>();
+  const sortie: Alerte[] = [];
+  for (const c of constats) {
+    const libelle = LIBELLES_SENTINELLE[c.code];
+    if (!libelle) continue;
+    const cle = `sentinelle:${c.code}:${c.chemin}:${c.detail}`;
+    if (vus.has(cle)) continue;
+    vus.add(cle);
+    sortie.push({
+      cle,
+      titre: `GRAVE : signe de piratage possible sur ${c.chemin}`,
+      quoi: `${c.chemin} : ${libelle} (${c.detail}).`,
+      action:
+        "Ouvrir la page, comparer au dernier déploiement et regarder les accès récents au serveur ; rien n'a été corrigé automatiquement.",
+    });
+  }
+  return sortie;
+}

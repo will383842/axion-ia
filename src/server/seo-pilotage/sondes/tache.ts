@@ -17,6 +17,7 @@ import { sondeExploration, type DefautConfirme } from "./exploration";
 import { HOTE_PAR_DEFAUT, requeteBornee, texteBorne, type Fetcher } from "./http";
 import { sondeHttps, type LireCertificat } from "./https";
 import { sondePrives } from "./prives";
+import { sondeSentinelle } from "./sentinelle";
 import { sondeSafeBrowsing } from "./safe-browsing";
 import { sondeVideo } from "./video";
 
@@ -271,6 +272,16 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     sondePrives({ fetcher, hote, env, maintenant: () => maintenant }),
   );
 
+  // R11 : mêmes chemins que l'exploration, aucune URL de plus. Lecture seule, jamais de correction.
+  const sentinelle = await sans(() =>
+    sondeSentinelle({
+      fetcher,
+      hote,
+      chemins: cheminsExplores(plans, maintenant, hote),
+      ...(deps.pause ? { pause: deps.pause } : {}),
+    }),
+  );
+
   const valeur = {
     releveLe: maintenant.toISOString(),
     crux,
@@ -279,6 +290,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
     video,
     exploration,
     prives,
+    sentinelle,
   };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
@@ -299,6 +311,7 @@ export async function tacheSondes(deps: DepsSondes): Promise<IssueSondes> {
       video: video.statut,
       exploration: exploration.statut,
       prives: prives.statut,
+      sentinelle: sentinelle.statut,
     },
   };
 }

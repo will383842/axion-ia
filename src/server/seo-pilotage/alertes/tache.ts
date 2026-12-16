@@ -17,6 +17,7 @@ import { enDate, enJour } from "../ingestion/dates";
 import { buildStub, pilotageSeoActif } from "../interrupteur";
 import { collecterSectionPilotage } from "../rapport-donnees";
 import { HOTE_PAR_DEFAUT, requeteBornee, type Fetcher } from "../sondes/http";
+import { CLE_CONFIG_SONDES } from "../sondes/tache";
 import { construireCourrielAlertes } from "./courriel";
 import {
   alertesChute,
@@ -25,6 +26,8 @@ import {
   alertesDesindexation,
   alertesExploration,
   alertesSondeurRobots,
+  alertesSentinelle,
+  type ConstatSentinelleLu,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
   type StatsExplorationLues,
@@ -252,6 +255,23 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const constatsSentinelle = await sans<ConstatSentinelleLu[] | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: CLE_CONFIG_SONDES },
+      select: { value: true },
+    });
+    const v = ligne?.value as { sentinelle?: { constats?: unknown } } | null;
+    const c = v?.sentinelle?.constats;
+    if (!Array.isArray(c)) return null;
+    return c.filter(
+      (x): x is ConstatSentinelleLu =>
+        !!x &&
+        typeof x.chemin === "string" &&
+        typeof x.code === "string" &&
+        typeof x.detail === "string",
+    );
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -265,6 +285,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
+    ...alertesSentinelle(constatsSentinelle),
   ];
 }
 
