@@ -268,6 +268,7 @@ export default async function RegionPage({ params }: Props) {
         </Container>
       </section>
 
+      {/* H7b lot 2 : le style des liens est porté une fois par le <ul> (pas répété sur chaque commune). */}
       {/* ── Toutes les villes, par département : chaque ville reste atteignable ── */}
       {villes.length > 0 ? (
         <Section
@@ -303,13 +304,10 @@ export default async function RegionPage({ params }: Props) {
                     ▾
                   </span>
                 </summary>
-                <ul className="border-border/40 grid grid-cols-2 gap-x-3 gap-y-1 border-t px-5 py-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                <ul className="border-border/40 [&_a]:text-fg [&_a:hover]:text-terracotta grid grid-cols-2 gap-x-3 gap-y-1 border-t px-5 py-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 [&_a]:block [&_a]:truncate [&_a]:rounded-md [&_a]:px-2 [&_a]:py-1.5 [&_a]:text-[13px] [&_a]:font-semibold [&_a]:tracking-tight [&_a]:transition">
                   {liste.map((v) => (
                     <li key={v.slug}>
-                      <Link
-                        href={`/implantations/${region.slug}/${v.slug}` as never}
-                        className="text-fg hover:text-terracotta block truncate rounded-md px-2 py-1.5 text-[13px] font-semibold tracking-tight transition"
-                      >
+                      <Link href={`/implantations/${region.slug}/${v.slug}` as never}>
                         {v.nameFr}
                       </Link>
                     </li>
