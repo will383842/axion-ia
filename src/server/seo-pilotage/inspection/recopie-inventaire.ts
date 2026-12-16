@@ -8,11 +8,14 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { estTableAbsente } from "../interrupteur";
-import { codeMotif } from "../motifs/codes";
+import { motifDepuisInspection } from "../motifs/codes";
 
 export interface ResultatARecopier {
   readonly couverture: string | null;
   readonly verdict: string | null;
+  readonly pageFetchState?: string | null;
+  readonly indexingState?: string | null;
+  readonly robotsTxtState?: string | null;
 }
 
 type PrismaInventaire = Pick<PrismaClient, "seoUrlConnue">;
@@ -32,7 +35,15 @@ export async function recopierStatut(
     const ligne = await table.findUnique({ where: { adresse }, select: { dernierCode: true } });
     if (!ligne) return "inconnue";
     // Google n'a rien dit de la couverture : on ne remplace pas un motif connu par du vide.
-    const code = r.couverture ? codeMotif(r.couverture) : null;
+    const code =
+      r.couverture || r.pageFetchState
+        ? motifDepuisInspection({
+            coverageState: r.couverture,
+            pageFetchState: r.pageFetchState,
+            indexingState: r.indexingState,
+            robotsTxtState: r.robotsTxtState,
+          })
+        : null;
     const change = code !== null && ligne.dernierCode !== null && code !== ligne.dernierCode;
     await table.update({
       where: { adresse },

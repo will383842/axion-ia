@@ -229,7 +229,13 @@ export function accesLignes(
         await recopierDansInventaire(
           prisma,
           norm.adresse,
-          { couverture: l.couverture, verdict: l.verdict },
+          {
+            couverture: l.couverture,
+            verdict: l.verdict,
+            pageFetchState: l.pageFetchState,
+            indexingState: l.indexingState,
+            robotsTxtState: l.robotsTxtState,
+          },
           new Date(),
         );
       }

@@ -26,6 +26,10 @@ export const CODES_MOTIF = [
   "acces_interdit_403",
   "non_autorisee_401",
   "inconnue_google",
+  "indexe_bloque_robots",
+  "erreur_redirection",
+  "indexe_sans_contenu",
+  "bloque_outil_suppression",
 ] as const;
 export type CodeMotif = (typeof CODES_MOTIF)[number];
 
@@ -50,6 +54,10 @@ export const LIBELLES_MOTIF: Readonly<Record<CodeMotif, string>> = {
   acces_interdit_403: "Bloquée en raison d'une interdiction d'accès (403)",
   non_autorisee_401: "Bloquée en raison d'une requête non autorisée (401)",
   inconnue_google: "L'URL est inconnue de Google",
+  indexe_bloque_robots: "Indexée malgré le blocage par le fichier robots.txt",
+  erreur_redirection: "Erreur de redirection",
+  indexe_sans_contenu: "Indexée sans contenu",
+  bloque_outil_suppression: "Bloquée par l'outil de suppression de pages",
 };
 
 /** Forme comparable : sans accent, minuscules, ponctuation et guillemets en espaces. */
@@ -110,11 +118,25 @@ const TABLE: ReadonlyArray<readonly [CodeMotif, readonly string[]]> = [
   ["redirection", ["page with redirect", "page avec redirection", "pages avec redirection"]],
   [
     "robots_txt",
+    ["blocked by robots txt", "bloquee par le fichier robots txt", "bloquee par robots txt"],
+  ],
+  [
+    "indexe_bloque_robots",
     [
-      "blocked by robots txt",
-      "bloquee par le fichier robots txt",
-      "bloquee par robots txt",
       "indexed though blocked by robots txt",
+      "indexee bien que bloquee par le fichier robots txt",
+      "indexee malgre le blocage par le fichier robots txt",
+      "indexee mais bloquee par le fichier robots txt",
+    ],
+  ],
+  ["erreur_redirection", ["redirect error", "erreur de redirection"]],
+  ["indexe_sans_contenu", ["indexed without content", "indexee sans contenu"]],
+  [
+    "bloque_outil_suppression",
+    [
+      "blocked by page removal tool",
+      "bloquee par l outil de suppression de pages",
+      "bloquee par l outil de suppression d url",
     ],
   ],
   [
@@ -193,4 +215,45 @@ export const estCodeConnu = (code: string): code is CodeMotif =>
 export function libelleMotif(code: string): string {
   if (estCodeConnu(code)) return LIBELLES_MOTIF[code];
   return code.startsWith(PREFIXE_AUTRE) ? code.slice(PREFIXE_AUTRE.length) : code;
+}
+
+export interface EtatsInspection {
+  readonly coverageState?: string | null;
+  readonly pageFetchState?: string | null;
+  readonly indexingState?: string | null;
+  readonly robotsTxtState?: string | null;
+}
+
+/** Correspondance `pageFetchState` (API d'inspection) → code canonique. */
+const CODE_DEPUIS_FETCH: Readonly<Record<string, CodeMotif>> = {
+  SOFT_404: "soft_404",
+  REDIRECT_ERROR: "erreur_redirection",
+  NOT_FOUND: "introuvable_404",
+  BLOCKED_4XX: "erreur_4xx",
+  ACCESS_DENIED: "non_autorisee_401",
+  ACCESS_FORBIDDEN: "acces_interdit_403",
+  SERVER_ERROR: "erreur_5xx",
+  BLOCKED_ROBOTS_TXT: "robots_txt",
+};
+
+/**
+ * Code canonique d'une inspection. PUR. `pageFetchState` (énumération stable de l'API) prime sur le
+ * texte libre `coverageState` ; une URL indexée dont le blocage robots.txt est signalé reste
+ * `indexe_bloque_robots` (le texte de couverture, lui, le dit déjà). Inconnu → `autre:<brut>`.
+ */
+export function motifDepuisInspection(e: EtatsInspection): string {
+  const fetch = (e.pageFetchState ?? "").trim().toUpperCase();
+  const code = CODE_DEPUIS_FETCH[fetch];
+  const couverture = e.coverageState?.trim() ?? "";
+  if (couverture) {
+    const depuisTexte = codeMotif(couverture);
+    // Le texte de couverture reconnu est plus précis que « BLOCKED_ROBOTS_TXT » (indexée malgré le blocage).
+    if (!depuisTexte.startsWith(PREFIXE_AUTRE) && (code === undefined || code === "robots_txt")) {
+      return depuisTexte;
+    }
+  }
+  if (code) return code;
+  if (couverture) return codeMotif(couverture);
+  const brut = fetch || (e.indexingState ?? "").trim() || (e.robotsTxtState ?? "").trim();
+  return codeMotif(brut);
 }

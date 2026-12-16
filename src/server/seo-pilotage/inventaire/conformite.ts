@@ -9,7 +9,7 @@ import type { EtatAttendu } from "./familles";
 
 /** Codes de motif de Google qui confirment chaque état attendu. */
 export const CODES_CONFORMES: Readonly<Record<EtatAttendu, readonly string[]>> = {
-  indexable: ["indexe"],
+  indexable: ["indexe", "indexe_bloque_robots"],
   redirection: ["redirection"],
   noindex_voulu: ["noindex"],
   bloquee_voulue: ["robots_txt"],
