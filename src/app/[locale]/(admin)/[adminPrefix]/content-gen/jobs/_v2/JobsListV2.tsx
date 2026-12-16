@@ -234,7 +234,7 @@ export async function JobsListV2({
         title="Générations en cours"
         description={`${result.total} job${result.total > 1 ? "s" : ""} · page ${result.page}/${result.totalPages}`}
         actions={
-          <div className="flex flex-wrap gap-[var(--space-admin-2)]">
+          <div className="flex max-w-full min-w-0 flex-wrap gap-[var(--space-admin-2)]">
             <form action={retryAll}>
               <ConfirmSubmitButton
                 className="admin-button-ghost"
@@ -251,8 +251,8 @@ export async function JobsListV2({
                 l'admin doit retaper le nombre exact (revalidé côté serveur,
                 rôle super_admin requis). */}
             {deletableCount > 0 ? (
-              <details>
-                <summary className="admin-button-ghost admin-button-ghost-danger cursor-pointer list-none">
+              <details className="max-w-full min-w-0">
+                <summary className="admin-button-ghost admin-button-ghost-danger max-w-full cursor-pointer list-none whitespace-normal">
                   Supprimer définitivement {deletableCount} job{deletableCount > 1 ? "s" : ""} en
                   échec/quarantaine…
                 </summary>
