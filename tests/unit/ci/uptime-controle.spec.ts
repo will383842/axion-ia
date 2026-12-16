@@ -32,7 +32,7 @@ function toutVert() {
   poser("sitemap-index", 200, "<sitemapindex></sitemapindex>");
   poser("www", 301);
   writeFileSync(join(fix, "www.location"), "https://axion-ia.com/fr");
-  poser("www-cible", 200);
+  poser("www-2", 200);
 }
 function lancer() {
   return spawnSync("bash", [SCRIPT], {
@@ -70,7 +70,7 @@ describe("uptime externe (P-obs-10)", () => {
     poser("robots", 200, "User-agent: *\nDisallow:");
     lancer();
     expect(messages()).toEqual([]);
-    expect(lancer().status).toBe(1);
+    expect(lancer().status).toBe(0);
     expect(messages()).toEqual(["/robots.txt 200"]);
   });
 
@@ -78,7 +78,7 @@ describe("uptime externe (P-obs-10)", () => {
     poser("faq", 503);
     expect(lancer().status).toBe(0);
     expect(messages()).toEqual([]);
-    expect(lancer().status).toBe(1);
+    expect(lancer().status).toBe(0);
     expect(messages()).toEqual(["/fr/faq/agent-ia-definition 503"]);
     lancer(); // pas de répétition
     expect(messages()).toHaveLength(1);
@@ -109,10 +109,72 @@ describe("uptime externe (P-obs-10)", () => {
     expect(messages().sort()).toEqual(["/llms.txt 200", "/sitemap-index.xml 200"]);
   });
 
-  it("http://www qui redirige en deux sauts = échec", () => {
-    poser("www-cible", 301);
+  it("http://www en deux sauts vers la bonne destination = OK", () => {
+    poser("www", 301);
+    writeFileSync(join(fix, "www.location"), "https://www.axion-ia.com/fr");
+    poser("www-2", 301);
+    writeFileSync(join(fix, "www-2.location"), "https://axion-ia.com/fr");
+    poser("www-3", 200);
+    lancer();
+    expect(lancer().status).toBe(0);
+    expect(messages()).toEqual([]);
+  });
+
+  it("http://www en trois sauts, ou mauvaise destination = échec", () => {
+    poser("www-2", 301);
+    writeFileSync(join(fix, "www-2.location"), "https://axion-ia.com/fr");
+    poser("www-3", 301);
+    writeFileSync(join(fix, "www-3.location"), "https://axion-ia.com/fr");
     lancer();
     lancer();
     expect(messages()).toEqual(["http://www/fr 301"]);
+    rmSync(etat, { recursive: true, force: true });
+    toutVert();
+    writeFileSync(join(fix, "www.location"), "https://autre.example/fr");
+    lancer();
+    lancer();
+    expect(messages()).toEqual(["http://www/fr 301", "http://www/fr 200"]);
+  });
+
+  it("sortie 0 même en échec, avec une annotation ::error::", () => {
+    poser("faq", 503);
+    lancer();
+    const r = lancer();
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain("::error::/fr/faq/agent-ia-definition 503");
+  });
+
+  it("envoi en échec : pas d'indicateur, renvoi au passage suivant, puis plus de répétition", () => {
+    writeFileSync(
+      join(dir, "envoi.sh"),
+      `#!/usr/bin/env bash\necho "$1" >> "${journal}"\n[ -f "${dir}/panne" ] && exit 1\nexit 0\n`,
+    );
+    writeFileSync(join(dir, "panne"), "");
+    poser("faq", 503);
+    lancer();
+    lancer();
+    expect(existsSync(join(etat, "faq.alerte"))).toBe(false);
+    lancer(); // renvoi, encore en échec
+    expect(messages()).toHaveLength(2);
+    rmSync(join(dir, "panne"));
+    lancer(); // renvoi réussi
+    expect(messages()).toHaveLength(3);
+    expect(existsSync(join(etat, "faq.alerte"))).toBe(true);
+    lancer();
+    expect(messages()).toHaveLength(3);
+  });
+
+  it("rétablissement : « <chemin> OK » une seule fois, indicateur effacé", () => {
+    poser("faq", 503);
+    lancer();
+    lancer();
+    toutVert();
+    lancer();
+    lancer();
+    expect(messages()).toEqual([
+      "/fr/faq/agent-ia-definition 503",
+      "/fr/faq/agent-ia-definition OK",
+    ]);
+    expect(existsSync(join(etat, "faq.alerte"))).toBe(false);
   });
 });

@@ -18,15 +18,19 @@ name: Uptime externe (prod) → Telegram
 #   - certificat expiré, DNS cassé (curl échoue)
 #
 # ANTI-SPAM (état persisté entre runs via cache GitHub Actions) :
-#   - alerte DOWN uniquement à la BASCULE up→down, après N échecs consécutifs
-#     (anti-flap : un 5xx isolé ne réveille personne)
-#   - alerte RECOVERY uniquement à la bascule down→up
-#   - silence total tant que l'état ne change pas
+#   - alerte DOWN après 2 échecs DE SUITE sur la même URL (anti-flap : un 5xx
+#     isolé ne réveille personne) ; si l'envoi échoue, il est retenté à chaque
+#     passage tant que l'échec dure (indicateur posé seulement après envoi réussi)
+#   - message « <chemin> OK » au retour au vert, si une alerte était partie
+#   - silence total sinon
+#   - le script sort toujours 0 (workflow vert) : un échec est une annotation
+#     ::error::, l'alerte passe par Telegram
 #
 # SECRETS GITHUB REQUIS (déjà présents dans ce dépôt depuis 2026-06-03) :
 #   - TELEGRAM_BOT_TOKEN
 #   - TELEGRAM_CHAT_ID
 # Absents → le workflow reste vert mais n'envoie rien (fail-soft, jamais bloquant).
+# Les pages sondées sont listées dans scripts/uptime/controler.sh.
 #
 # COÛT : ~288 runs/jour × quelques secondes. Négligeable (quota Actions large).
 
@@ -73,8 +77,9 @@ jobs:
             uptime-state-
 
       # Liste fixe de pages et règles : scripts/uptime/controler.sh (testé).
-      # Alerte Telegram après 2 échecs DE SUITE sur la même URL ; le message
-      # ne contient que le chemin et le code.
+      # Alerte Telegram après 2 échecs DE SUITE sur la même URL (renvoyée tant
+      # que l'envoi échoue) ; le message ne contient que le chemin et le code.
+      # Le script sort 0 : le workflow reste vert.
       - name: Contrôler la liste fixe + alerter
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
