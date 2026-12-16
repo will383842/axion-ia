@@ -214,7 +214,7 @@ export async function CityEquityV2({ adminPrefix, campaignId, tier }: Props) {
               className="admin-table-wrapper"
               tabIndex={0}
               role="region"
-              aria-label="Villes du palier"
+              aria-label={`Villes du palier ${tierNum}`}
             >
               <table className="admin-table">
                 <thead>
