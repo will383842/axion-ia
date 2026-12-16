@@ -211,6 +211,7 @@ const CLASSEMENT: Readonly<Record<string, Rattachement>> = {
   },
   SENTRY_DSN: { tiers: "Sentry" },
   SENTRY_AUTH_TOKEN: { tiers: "Sentry" },
+  SENTRY_READ_TOKEN: { tiers: "Sentry" },
   OPENAI_API_KEY: { tiers: "OpenAI," },
   ANTHROPIC_API_KEY: { tiers: "Anthropic" },
   PERPLEXITY_API_KEY: { tiers: "Perplexity" },
