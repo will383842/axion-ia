@@ -9,6 +9,7 @@
 // la chrome admin (sidebar, header) via le layout parent.
 
 import { useEffect } from "react";
+import { useParams } from "next/navigation";
 import { capturerErreurDeFrontiere } from "@/lib/observability/sentry-client-lazy";
 import { AdminErrorState } from "@/components/admin/ui";
 
@@ -19,6 +20,9 @@ export default function AdminErrorBoundary({
   error: Error & { digest?: string };
   reset: () => void;
 }): React.ReactElement {
+  const params = useParams<{ adminPrefix?: string }>();
+  // Lien ABSOLU : « ../ » menait, selon l'URL, à une page intermédiaire sans contenu.
+  const retour = `/fr/${params?.adminPrefix ?? "admin"}`;
   useEffect(() => {
     // Audit deploy-unstuck 2026-05-18 — verbose console pour debug admin crash
     // post-deploy. À retirer quand la cause root sera identifiée.
@@ -55,7 +59,7 @@ export default function AdminErrorBoundary({
         </button>
       }
       backAction={
-        <a href="../" className="admin-button-ghost">
+        <a href={retour} className="admin-button-ghost">
           Retour
         </a>
       }

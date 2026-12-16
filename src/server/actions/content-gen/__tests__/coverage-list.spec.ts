@@ -226,6 +226,6 @@ describe("deleteCampaignPermanently", () => {
     expect(deleteMock).toHaveBeenCalledWith({ where: { id: "camp-9" } });
     // transaction atomique (detach + delete)
     expect(transactionMock).toHaveBeenCalledTimes(1);
-    expect(res.detachedJobs).toBe(3);
+    expect(res).toEqual({ ok: true, detachedJobs: 3 });
   });
 });

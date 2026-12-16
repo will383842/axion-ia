@@ -94,74 +94,78 @@ export function BenefitGateV2({ config }: Props): React.ReactElement {
         <h2 className="mb-2 text-sm font-semibold">
           Niveau d&apos;exigence appliqué à chaque type de contenu
         </h2>
-        <table className="w-full border-collapse text-xs">
-          <thead>
-            <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
-              <th className="py-1">Type de contenu</th>
-              <th className="py-1">Niveau d&apos;exigence</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(PROFILE_BY_CONTENT_TYPE)
-              .sort(([, a], [, b]) => a.localeCompare(b))
-              .map(([type, profile]) => (
-                <tr key={type} className="border-t border-[color:var(--color-admin-border)]">
-                  {/* 🔴 Les deux colonnes affichaient les valeurs brutes —
+        <div className="admin-table-wrapper">
+          <table className="admin-table">
+            <thead>
+              <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
+                <th className="py-1">Type de contenu</th>
+                <th className="py-1">Niveau d&apos;exigence</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.entries(PROFILE_BY_CONTENT_TYPE)
+                .sort(([, a], [, b]) => a.localeCompare(b))
+                .map(([type, profile]) => (
+                  <tr key={type} className="border-t border-[color:var(--color-admin-border)]">
+                    {/* 🔴 Les deux colonnes affichaient les valeurs brutes —
                       `pain_point_solution`, `informational_aeo` — en monospace,
                       alors qu'un commentaire de ce fichier affirmait le
                       contraire. Puis la clé brute avait survécu dans un `title` :
                       le visuel était traduit, le nom accessible (et l'infobulle)
                       restait `pain_point_solution`. Le libellé suffit. */}
-                  <td className="py-1">{contentTypeLabelFr(type)}</td>
-                  <td className="py-1">{PROFIL_LABELS[profile] ?? profile}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
+                    <td className="py-1">{contentTypeLabelFr(type)}</td>
+                    <td className="py-1">{PROFIL_LABELS[profile] ?? profile}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
       </AdminCard>
 
       <AdminCard>
         <h2 className="mb-2 text-sm font-semibold">Seuils appliqués par niveau d&apos;exigence</h2>
-        <table className="w-full border-collapse text-xs">
-          <thead>
-            <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
-              <th scope="col" className="py-1">
-                Niveau d&apos;exigence
-              </th>
-              <th scope="col" className="py-1">
-                Bénéfice minimal exigé
-              </th>
-              <th scope="col" className="py-1">
-                Mode de seuil qualité
-              </th>
-              <th scope="col" className="py-1">
-                Peut modifier la visibilité Google d&apos;une ville
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {QUALITY_PROFILES.map((p) => {
-              const g = QUALITY_PROFILE_GATES[p];
-              return (
-                <tr key={p} className="border-t border-[color:var(--color-admin-border)]">
-                  {/* Quatre en-têtes, quatre cellules — et plus une seule valeur
+        <div className="admin-table-wrapper">
+          <table className="admin-table">
+            <thead>
+              <tr className="text-left text-[color:var(--color-admin-fg-muted)]">
+                <th scope="col" className="py-1">
+                  Niveau d&apos;exigence
+                </th>
+                <th scope="col" className="py-1">
+                  Bénéfice minimal exigé
+                </th>
+                <th scope="col" className="py-1">
+                  Mode de seuil qualité
+                </th>
+                <th scope="col" className="py-1">
+                  Peut modifier la visibilité Google d&apos;une ville
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {QUALITY_PROFILES.map((p) => {
+                const g = QUALITY_PROFILE_GATES[p];
+                return (
+                  <tr key={p} className="border-t border-[color:var(--color-admin-border)]">
+                    {/* Quatre en-têtes, quatre cellules — et plus une seule valeur
                       brute : `informational_aeo`, `global`, `max` étaient les
                       noms du code, pas des libellés. */}
-                  <th scope="row" className="py-1 text-left font-normal">
-                    {PROFIL_LABELS[p] ?? p}
-                  </th>
-                  <td className="py-1">{g.benefitMin === null ? "—" : g.benefitMin}</td>
-                  <td className="py-1">
-                    {MODE_SEUIL_LABELS[g.qualityThresholdMode] ?? g.qualityThresholdMode}
-                  </td>
-                  <td className="py-1">
-                    {g.mayMutateVilleTier ? "oui" : "non (journalisé seulement)"}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <th scope="row" className="py-1 text-left font-normal">
+                      {PROFIL_LABELS[p] ?? p}
+                    </th>
+                    <td className="py-1">{g.benefitMin === null ? "—" : g.benefitMin}</td>
+                    <td className="py-1">
+                      {MODE_SEUIL_LABELS[g.qualityThresholdMode] ?? g.qualityThresholdMode}
+                    </td>
+                    <td className="py-1">
+                      {g.mayMutateVilleTier ? "oui" : "non (journalisé seulement)"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </AdminCard>
     </AdminPageShell>
   );

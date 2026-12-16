@@ -25,6 +25,7 @@ import {
 } from "@/server/content-gen/providers/blog-claude-plafonds";
 import type { ProviderKey, ProviderRole } from "../../../../prisma/generated/client";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { refusEditeur, type ResultatAction } from "./_roles";
 import { requireAdmin, requireAdminWriteRateLimited } from "./_auth";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
@@ -120,13 +121,15 @@ export interface UpdateProviderInput {
  *   2. `writeAuditLog` SOC2 (cf. content-gen/audit-log.ts P1-9) — diff
  *      oldValue → newValue tracé, best-effort fail-soft.
  */
-export async function updateProvider(input: UpdateProviderInput): Promise<void> {
+export async function updateProvider(input: UpdateProviderInput): Promise<ResultatAction> {
   // Sprint Final P1-3 — Zod runtime validation AVANT rate-limit (sinon un input
   // malveillant peut consommer le budget rate-limit avec des objets corrompus).
   UpdateProviderInputSchema.parse(input);
   // Rate-limit + auth admin (60 writes/min/admin/providerId — isolation par
   // provider pour permettre toggles parallèles sans bloquer l'admin).
   const session = await requireAdminWriteRateLimited(`updateProvider:${input.id}`);
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
 
   try {
     if (input.monthlyCapUsd < 0 || input.monthlyCapUsd > 100_000) {
@@ -185,8 +188,15 @@ export async function updateProvider(input: UpdateProviderInput): Promise<void> 
     }
 
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/providers`);
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updateProvider" } });
+    if (e instanceof Error && e.message === "monthly_cap_out_of_range") {
+      return { ok: false, message: "Le plafond mensuel doit être compris entre 0 et 100 000 $." };
+    }
+    if (e instanceof Error && e.message === "model_required") {
+      return { ok: false, message: "Le modèle est obligatoire (2 caractères au minimum)." };
+    }
     throw e;
   }
 }
@@ -198,7 +208,7 @@ export async function updateProvider(input: UpdateProviderInput): Promise<void> 
  * cost-cap qui gouverne les budgets LLM mensuels). Cap stricte 10/heure/admin
  * pour bloquer un reset accidentel ou abusif en boucle.
  */
-export async function resetProviderSpend(id: string): Promise<void> {
+export async function resetProviderSpend(id: string): Promise<ResultatAction> {
   // Sprint Final P1-3 — Zod runtime validation AVANT rate-limit.
   ProviderIdSchema.parse(id);
   // Rate-limit serré : 10/heure (window 3600s). Un reset doit rester une
@@ -207,6 +217,8 @@ export async function resetProviderSpend(id: string): Promise<void> {
     limit: 10,
     windowSec: 3600,
   });
+  const refus = refusEditeur(session.role);
+  if (refus) return refus;
   try {
     // Capture l'ancien spend pour audit log (montre combien a été "remis à
     // zéro" — important pour reconstituer les caps mensuels en cas d'enquête).
@@ -235,6 +247,7 @@ export async function resetProviderSpend(id: string): Promise<void> {
     }
 
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/providers`);
+    return { ok: true };
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "resetProviderSpend" } });
     throw e;

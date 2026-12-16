@@ -98,94 +98,96 @@ function Propositions({
     );
   }
   return (
-    <table className="admin-table">
-      <thead>
-        <tr>
-          <th>Semaine</th>
-          <th>Type</th>
-          <th>Rôle / gabarit</th>
-          <th>État</th>
-          <th>Constat</th>
-          <th>Changement exact</th>
-          <th>Décision</th>
-        </tr>
-      </thead>
-      <tbody>
-        {propositions.map((p) => {
-          const active = p.statut === "a_relire";
-          const annulable = p.statut === "appliquee" && p.type === "prompt" && !p.retourArriere;
-          return (
-            <tr key={p.id}>
-              <td>{p.semaine}</td>
-              <td>{p.type}</td>
-              <td>
-                {p.role ?? "—"}
-                {p.gabaritSlug ? ` · ${p.gabaritSlug}` : ""}
-              </td>
-              <td>{LIBELLE_STATUT[p.statut] ?? p.statut}</td>
-              <td>
-                <p>{p.constat}</p>
-                <p className="admin-meta-block">Hypothèse : {p.hypothese}</p>
-                {p.effetAttendu ? (
-                  <p className="admin-meta-block">Effet attendu : {p.effetAttendu}</p>
-                ) : null}
-                {p.risque ? <p className="admin-meta-block">Risque : {p.risque}</p> : null}
-                {p.critereEvaluation ? (
-                  <p className="admin-meta-block">Critère : {p.critereEvaluation}</p>
-                ) : null}
-              </td>
-              <td>
-                <details>
-                  <summary>Voir le changement</summary>
-                  <pre className="admin-meta-block">{p.changement}</pre>
-                </details>
-              </td>
-              <td>
-                <div className="admin-actions-row">
-                  {active ? (
-                    <>
+    <div className="admin-table-wrapper">
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>Semaine</th>
+            <th>Type</th>
+            <th>Rôle / gabarit</th>
+            <th>État</th>
+            <th>Constat</th>
+            <th>Changement exact</th>
+            <th>Décision</th>
+          </tr>
+        </thead>
+        <tbody>
+          {propositions.map((p) => {
+            const active = p.statut === "a_relire";
+            const annulable = p.statut === "appliquee" && p.type === "prompt" && !p.retourArriere;
+            return (
+              <tr key={p.id}>
+                <td>{p.semaine}</td>
+                <td>{p.type}</td>
+                <td>
+                  {p.role ?? "—"}
+                  {p.gabaritSlug ? ` · ${p.gabaritSlug}` : ""}
+                </td>
+                <td>{LIBELLE_STATUT[p.statut] ?? p.statut}</td>
+                <td>
+                  <p>{p.constat}</p>
+                  <p className="admin-meta-block">Hypothèse : {p.hypothese}</p>
+                  {p.effetAttendu ? (
+                    <p className="admin-meta-block">Effet attendu : {p.effetAttendu}</p>
+                  ) : null}
+                  {p.risque ? <p className="admin-meta-block">Risque : {p.risque}</p> : null}
+                  {p.critereEvaluation ? (
+                    <p className="admin-meta-block">Critère : {p.critereEvaluation}</p>
+                  ) : null}
+                </td>
+                <td>
+                  <details>
+                    <summary>Voir le changement</summary>
+                    <pre className="admin-meta-block">{p.changement}</pre>
+                  </details>
+                </td>
+                <td>
+                  <div className="admin-actions-row">
+                    {active ? (
+                      <>
+                        <BoutonDecision
+                          proposition={p}
+                          decision="appliquer"
+                          libelle="Appliquer"
+                          retour={retour}
+                          variante="admin-button"
+                        />
+                        <BoutonDecision
+                          proposition={p}
+                          decision="refuser"
+                          libelle="Refuser"
+                          retour={retour}
+                        />
+                        <BoutonDecision
+                          proposition={p}
+                          decision="reporter"
+                          libelle="Reporter"
+                          retour={retour}
+                        />
+                      </>
+                    ) : null}
+                    {annulable ? (
                       <BoutonDecision
                         proposition={p}
-                        decision="appliquer"
-                        libelle="Appliquer"
+                        decision="retour-arriere"
+                        libelle="Retour arrière"
                         retour={retour}
-                        variante="admin-button"
+                        variante="admin-button-secondary"
                       />
-                      <BoutonDecision
-                        proposition={p}
-                        decision="refuser"
-                        libelle="Refuser"
-                        retour={retour}
-                      />
-                      <BoutonDecision
-                        proposition={p}
-                        decision="reporter"
-                        libelle="Reporter"
-                        retour={retour}
-                      />
-                    </>
-                  ) : null}
-                  {annulable ? (
-                    <BoutonDecision
-                      proposition={p}
-                      decision="retour-arriere"
-                      libelle="Retour arrière"
-                      retour={retour}
-                      variante="admin-button-secondary"
-                    />
-                  ) : null}
-                  {!active && !annulable ? (
-                    <span className="admin-meta-block">
-                      {p.decidePar ? `Décidé par ${p.decidePar}` : "Aucune action"}
-                    </span>
-                  ) : null}
-                </div>
-              </td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+                    ) : null}
+                    {!active && !annulable ? (
+                      <span className="admin-meta-block">
+                        {p.decidePar ? `Décidé par ${p.decidePar}` : "Aucune action"}
+                      </span>
+                    ) : null}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -221,26 +223,28 @@ function EnCours({ suivi }: { suivi: SuiviChaine }): React.ReactElement {
       ) : s.valeur.length === 0 ? (
         <p className="admin-meta-block">Aucun contenu en cours dans la chaîne.</p>
       ) : (
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Contenu</th>
-              <th>Voie</th>
-              <th>État</th>
-              <th>Depuis (min)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {s.valeur.map((l) => (
-              <tr key={l.id}>
-                <td>{l.titre}</td>
-                <td>{l.voie === "depot" ? "dépôt" : "API"}</td>
-                <td>{l.etat}</td>
-                <td>{l.depuisMinutes}</td>
+        <div className="admin-table-wrapper">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Contenu</th>
+                <th>Voie</th>
+                <th>État</th>
+                <th>Depuis (min)</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {s.valeur.map((l) => (
+                <tr key={l.id}>
+                  <td>{l.titre}</td>
+                  <td>{l.voie === "depot" ? "dépôt" : "API"}</td>
+                  <td>{l.etat}</td>
+                  <td>{l.depuisMinutes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );
@@ -275,22 +279,24 @@ function Contenu({
         <p className="admin-meta-block">
           {r.total} refus sur les 8 dernières semaines (machine et humains confondus).
         </p>
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Code</th>
-              <th>Nombre</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.parCode.map((c) => (
-              <tr key={c.code}>
-                <td>{c.code}</td>
-                <td>{c.nombre}</td>
+        <div className="admin-table-wrapper">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Nombre</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {r.parCode.map((c) => (
+                <tr key={c.code}>
+                  <td>{c.code}</td>
+                  <td>{c.nombre}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <h3 className="admin-h3">Par rôle</h3>
         <ul className="admin-meta-block">
           {r.parRole.map((x) => (
@@ -340,22 +346,24 @@ function Contenu({
             (aucun second réglage ici).
           </li>
         </ul>
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Rôle</th>
-              <th>Dépense</th>
-            </tr>
-          </thead>
-          <tbody>
-            {c.parRole.map((x) => (
-              <tr key={x.role}>
-                <td>{x.role}</td>
-                <td>{usd(x.usd)}</td>
+        <div className="admin-table-wrapper">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Rôle</th>
+                <th>Dépense</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {c.parRole.map((x) => (
+                <tr key={x.role}>
+                  <td>{x.role}</td>
+                  <td>{usd(x.usd)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </>
     );
   }
@@ -386,24 +394,26 @@ function Contenu({
   const e = s.valeur;
   return (
     <>
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Étape</th>
-            <th>Nombre</th>
-            <th>Part de l’étape précédente</th>
-          </tr>
-        </thead>
-        <tbody>
-          {e.etapes.map((x) => (
-            <tr key={x.cle}>
-              <td>{x.libelle}</td>
-              <td>{x.nombre}</td>
-              <td>{pct(x.tauxEtapePrecedente)}</td>
+      <div className="admin-table-wrapper">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Étape</th>
+              <th>Nombre</th>
+              <th>Part de l’étape précédente</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {e.etapes.map((x) => (
+              <tr key={x.cle}>
+                <td>{x.libelle}</td>
+                <td>{x.nombre}</td>
+                <td>{pct(x.tauxEtapePrecedente)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="admin-meta-block">
         Abandonnés (briefs sans angle ou sans matière, jobs en échec ou annulés) :{" "}
         <strong>{e.abandonnes}</strong> · réussite globale (publiés / besoins) :{" "}
