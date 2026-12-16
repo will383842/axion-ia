@@ -58,9 +58,8 @@ describe("chemin « Publier » → indexation rapide", () => {
     articleFindMany.mockResolvedValue([
       {
         publishedAt: new Date("2026-11-18T08:00:00Z"),
-        updatedAt: MODIFIE,
         templateVariant: null,
-        translations: [{ slug: SLUG }],
+        translations: [{ slug: SLUG, updatedAt: MODIFIE }],
       },
     ]);
     const plan = await sitemap({ id: Promise.resolve("blog") });
