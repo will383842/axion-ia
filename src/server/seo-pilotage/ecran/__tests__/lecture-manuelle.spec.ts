@@ -53,10 +53,22 @@ describe("contenu fixe de la fiche", () => {
   it("une fiche ancienne (14 lignes) lit les deux nouvelles lignes « non lu », jamais « rien à signaler »", () => {
     const lignes: Record<string, unknown> = {};
     for (const cle of CLES_LIGNES.slice(0, 14)) lignes[cle] = { statut: "rien_a_signaler" };
-    const r = validerDepotFiche({ lueLe: "2026-12-01", lignes, copilot: [] }, { relecture: true });
-    const fiche = (r as { fiche?: { lignes: Record<string, { statut: string }> } }).fiche;
-    // le copilot absent invalide la relecture : on contrôle donc directement le refus du dépôt
-    expect(r.ok === true ? fiche?.lignes["valider_correction"]?.statut : "non_lue").toBe("non_lue");
+    const copilot = QUESTIONS_COPILOT.map((question) => ({ question, reponse: "réponse fictive" }));
+    const r = validerDepotFiche({ lueLe: "2026-12-01", lignes, copilot }, { relecture: true });
+    if (!r.ok) throw new Error(r.erreurs.join(" ; "));
+    expect(r.fiche.lignes["valider_correction"]).toEqual({ statut: "non_lue" });
+    expect(r.fiche.lignes["parametres_exploration"]).toEqual({ statut: "non_lue" });
+    const etat = etatLectureMensuelle(r.fiche, "2026-12-02");
+    expect(etat.lignes.find((l) => l.cle === "valider_correction")?.etat).toBe("non_lu");
+    expect(etat.lignes.find((l) => l.cle === "parametres_exploration")?.etat).toBe("non_lu");
+    expect(etat.global).toBe("non_lu");
+  });
+  it("le DÉPÔT d'une fiche à 14 lignes est refusé (les deux nouvelles lignes sont exigées)", () => {
+    const lignes: Record<string, unknown> = {};
+    for (const cle of CLES_LIGNES.slice(0, 14)) lignes[cle] = { statut: "rien_a_signaler" };
+    const copilot = QUESTIONS_COPILOT.map((question) => ({ question, reponse: "réponse fictive" }));
+    const r = validerDepotFiche({ lueLe: "2026-12-01", lignes, copilot });
+    expect(r.ok).toBe(false);
   });
 });
 

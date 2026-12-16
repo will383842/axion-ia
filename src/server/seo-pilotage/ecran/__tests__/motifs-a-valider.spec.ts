@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { motifsAValider } from "../motifs-a-valider";
+import { LIEN_RAPPORT_PAGES, motifsAValider } from "../motifs-a-valider";
 
 const serie = (apres: number) => ({
   motif: "motif-fictif",
@@ -13,7 +13,9 @@ const correction = [{ motif: "motif-fictif", appliqueeLe: "2030-01-01" }];
 describe("motifsAValider (P-gsc-11)", () => {
   it("baisse de 35 % après correction : listé", () => {
     const r = motifsAValider([serie(65)], correction);
-    expect(r).toEqual([{ motif: "motif-fictif", avant: 100, apres: 65, baissePct: 35 }]);
+    expect(r).toEqual([
+      { motif: "motif-fictif", avant: 100, apres: 65, baissePct: 35, lien: LIEN_RAPPORT_PAGES },
+    ]);
   });
   it("baisse de 20 % : non listé", () => {
     expect(motifsAValider([serie(80)], correction)).toEqual([]);

@@ -20,7 +20,13 @@ export interface MotifAValider {
   readonly avant: number;
   readonly apres: number;
   readonly baissePct: number;
+  /** Lien direct vers le rapport Pages (indexation) de la Search Console, où se trouve le bouton. */
+  readonly lien: string;
 }
+
+/** Rapport « Pages » de la Search Console (propriété de domaine) : « Valider la correction » s'y clique. */
+export const LIEN_RAPPORT_PAGES =
+  "https://search.google.com/search-console/index?resource_id=sc-domain%3Aaxion-ia.com";
 
 export const FENETRE_JOURS = 14;
 export const SEUIL_BAISSE = 0.3;
@@ -54,7 +60,13 @@ export function motifsAValider(
     if (avant === undefined || apres === undefined || avant <= 0) continue;
     const baisse = (avant - apres) / avant;
     if (baisse >= SEUIL_BAISSE) {
-      res.push({ motif: serie.motif, avant, apres, baissePct: Math.round(baisse * 100) });
+      res.push({
+        motif: serie.motif,
+        avant,
+        apres,
+        baissePct: Math.round(baisse * 100),
+        lien: LIEN_RAPPORT_PAGES,
+      });
     }
   }
   return res;
