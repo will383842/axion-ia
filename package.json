@@ -290,7 +290,7 @@
       "running": false
     },
     {
-      "name": "SOMME des page chunks PUBLICS (hors /appel, hors console admin) — cliquet anti-croissance, PAS un budget par route — 299 KB le 14/12/2026 : +1 KB, dérive de quelques octets (main à la limite), relèvement groupé (#3724 : +80 o)",
+      "name": "SOMME des page chunks PUBLICS (hors /appel, hors console admin) — cliquet anti-croissance, PAS un budget par route — 299 KB le 14/12/2026 : +1 KB, dérive de quelques octets (main à la limite), relèvement groupé (#3724 : +80 o) ; 301 KB le 16/12/2026 : page Écrire à un collaborateur (décision de Will du 14/12 sur les relèvements de 1 à 2 KB), mesuré 300,26 kB, formulaire déjà natif sans zod ni react-hook-form",
       "path": [
         ".next/static/chunks/app/**/page-*.js",
         "!.next/static/chunks/app/**/appel/**",
@@ -298,7 +298,7 @@
         "!.next/static/chunks/app/tour-france-ia/**",
         "!.next/static/chunks/app/**/[(]admin[)]/**"
       ],
-      "limit": "299 KB",
+      "limit": "301 KB",
       "running": false
     },
     {
