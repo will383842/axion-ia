@@ -656,15 +656,15 @@ function Recto({ m, fp }: { m: ModeleAffiche; fp: number }) {
           <View
             style={{
               width: mm(124),
-              marginTop: mm(6),
+              marginTop: mm(8),
               flexDirection: "row",
               alignItems: "flex-end",
             }}
           >
-            <View style={{ width: mm(64) }}>
+            <View style={{ width: mm(71) }}>
               <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
-                <View style={{ width: mm(29), marginRight: mm(6) }}>
-                  <Legende haut="Vous payez" grand={PROMESSE.prix} bas="une fois" />
+                <View style={{ width: mm(36), marginRight: mm(6) }}>
+                  <Legende haut="Vous payez" grand={PROMESSE.prix} bas={PROMESSE.prixBas} />
                   <View
                     style={{
                       height: mm(1.49),

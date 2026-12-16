@@ -112,3 +112,10 @@ describe("affiche Journée IA : jamais plus que les CGV et l'offre publique", ()
     expect(MARGE_QR_MODULES).toBe(4);
   });
 });
+
+describe("le prix du héros dit sa zone (relecture PR 3810, point B)", () => {
+  it("« Vous payez 1 490 € HT » porte « en métropole », lu dans PROMESSE", async () => {
+    const { PROMESSE } = await import("../affiche-journee-ia");
+    expect(PROMESSE.prixBas).toBe("une fois, en métropole");
+  });
+});

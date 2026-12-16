@@ -83,6 +83,8 @@ export const PROMESSE = {
   plancherGras: "Sinon, la journée est remboursée.",
   plancher: " Votre rapport chiffre les gains trouvés chez vous.",
   prix: `${PRIX_HT}`,
+  /** Sous le prix du héros : la zone y est dite, la CGV 47.5 donnant un autre prix hors métropole. */
+  prixBas: "une fois, en métropole",
   gain: `${SEUIL_EUR}`,
   /** Le nombre seul (« 10 000 »), le symbole € étant composé à part, en plus petit. */
   gainNombre: SEUIL_EUR.replace(/[\s\u00A0\u202f]*€$/, ""),
