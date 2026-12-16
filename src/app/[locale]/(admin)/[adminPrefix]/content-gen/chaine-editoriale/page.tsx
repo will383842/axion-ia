@@ -98,7 +98,12 @@ function Propositions({
     );
   }
   return (
-    <div className="admin-table-wrapper">
+    <div
+      className="admin-table-wrapper"
+      tabIndex={0}
+      role="region"
+      aria-label="Tableau de la chaîne éditoriale 1"
+    >
       <table className="admin-table">
         <thead>
           <tr>
@@ -223,7 +228,12 @@ function EnCours({ suivi }: { suivi: SuiviChaine }): React.ReactElement {
       ) : s.valeur.length === 0 ? (
         <p className="admin-meta-block">Aucun contenu en cours dans la chaîne.</p>
       ) : (
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau de la chaîne éditoriale 2"
+        >
           <table className="admin-table">
             <thead>
               <tr>
@@ -279,7 +289,12 @@ function Contenu({
         <p className="admin-meta-block">
           {r.total} refus sur les 8 dernières semaines (machine et humains confondus).
         </p>
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau de la chaîne éditoriale 3"
+        >
           <table className="admin-table">
             <thead>
               <tr>
@@ -346,7 +361,12 @@ function Contenu({
             (aucun second réglage ici).
           </li>
         </ul>
-        <div className="admin-table-wrapper">
+        <div
+          className="admin-table-wrapper"
+          tabIndex={0}
+          role="region"
+          aria-label="Tableau de la chaîne éditoriale 4"
+        >
           <table className="admin-table">
             <thead>
               <tr>
@@ -394,7 +414,12 @@ function Contenu({
   const e = s.valeur;
   return (
     <>
-      <div className="admin-table-wrapper">
+      <div
+        className="admin-table-wrapper"
+        tabIndex={0}
+        role="region"
+        aria-label="Tableau de la chaîne éditoriale 5"
+      >
         <table className="admin-table">
           <thead>
             <tr>
