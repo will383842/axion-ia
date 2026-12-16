@@ -343,4 +343,29 @@ describe("tâche inventaire-urls", () => {
     const urls = (f as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => String(c[0]));
     expect(urls.some((u) => u.includes("images-fr"))).toBe(false);
   });
+
+  it("registre des disparues : plan en panne = jamais « tout disparu »", async () => {
+    const { prisma, lignes } = fauxPrisma({ routes: [], chemins: [] });
+    let config: unknown = null;
+    const contentGenConfig = {
+      findUnique: vi.fn(async () => (config ? { value: config } : null)),
+      upsert: vi.fn(async (a: { update: { value: unknown } }) => {
+        config = a.update.value;
+        return {};
+      }),
+    };
+    const p = Object.assign(prisma, { contentGenConfig }) as never;
+    const base = { prisma: p, env: ENV, base: BASE, maintenant: () => MAINTENANT };
+    await tacheInventaireUrls({ ...base, fetchImpl: fauxReseau(PLAN) });
+    expect(lignes.size).toBe(2);
+    const r = await tacheInventaireUrls({
+      ...base,
+      fetchImpl: fauxReseau(PLAN, { pagesEnPanne: true }),
+    });
+    expect(r).toMatchObject({
+      issue: "fait",
+      registre: { issue: "saute", motif: "plan_illisible" },
+    });
+    expect(contentGenConfig.upsert).toHaveBeenCalledTimes(1);
+  });
 });
