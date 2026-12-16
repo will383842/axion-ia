@@ -1,0 +1,103 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const etat = vi.hoisted(() => ({
+  commissions: [] as Array<{ statut: string }>,
+  membres: [] as Array<{ status: string; photoEtat: string; erasureRequestedAt: Date | null }>,
+  demandes: 3,
+  dernier: null as Date | null,
+}));
+
+/** Évalue un `where` simple (égalités) sur une liste : sert de « liste filtrée ». */
+function filtrer<T extends Record<string, unknown>>(lignes: T[], where: Record<string, unknown>) {
+  return lignes.filter((l) => Object.entries(where).every(([k, v]) => l[k] === v));
+}
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    commissionApporteur: {
+      count: vi.fn(
+        async ({ where }: { where: Record<string, unknown> }) =>
+          filtrer(etat.commissions, where).length,
+      ),
+    },
+    teamMember: {
+      count: vi.fn(
+        async ({ where }: { where: Record<string, unknown> }) =>
+          filtrer(etat.membres, where).length,
+      ),
+    },
+  },
+}));
+vi.mock("@/server/equipe/demandes/console", () => ({
+  compterPastilleDemandes: vi.fn(async () => etat.demandes),
+}));
+vi.mock("@/features/apporteurs-reseau/surveillance-passages", async (orig) => ({
+  ...(await orig<typeof import("@/features/apporteurs-reseau/surveillance-passages")>()),
+  lireDernierPassage: vi.fn(async () => etat.dernier),
+}));
+
+import {
+  CLES_FILES_A_TRAITER,
+  WHERE_COMMISSIONS_A_QUALIFIER,
+  WHERE_COMMISSIONS_A_VERSER,
+  WHERE_PAGES_WEB_A_VALIDER,
+  WHERE_PHOTOS_A_VALIDER,
+  compteursATraiter,
+} from "../apporteurs-compteurs-a-traiter";
+
+const MAINTENANT = new Date("2026-12-16T12:00:00Z");
+
+beforeEach(() => {
+  vi.unstubAllEnvs();
+  etat.commissions = [
+    { statut: "a_qualifier" },
+    { statut: "a_qualifier" },
+    { statut: "due" },
+    { statut: "versee" },
+  ];
+  etat.membres = [
+    { status: "a_valider", photoEtat: "aucune", erasureRequestedAt: null },
+    { status: "a_valider", photoEtat: "a_valider", erasureRequestedAt: new Date() },
+    { status: "publie", photoEtat: "a_valider", erasureRequestedAt: null },
+  ];
+  etat.demandes = 3;
+  etat.dernier = new Date("2026-12-16T07:00:00Z");
+});
+
+describe("compteursATraiter : chaque compte égale sa liste filtrée", () => {
+  it("utilise la même clause where que la liste", async () => {
+    const c = await compteursATraiter(MAINTENANT);
+    expect(c["a-qualifier"].compte).toBe(
+      filtrer(etat.commissions, WHERE_COMMISSIONS_A_QUALIFIER).length,
+    );
+    expect(c["a-verser"].compte).toBe(filtrer(etat.commissions, WHERE_COMMISSIONS_A_VERSER).length);
+    expect(c["pages-web-a-valider"].compte).toBe(
+      filtrer(etat.membres, WHERE_PAGES_WEB_A_VALIDER).length,
+    );
+    expect(c["photos-a-valider"].compte).toBe(filtrer(etat.membres, WHERE_PHOTOS_A_VALIDER).length);
+    expect(c["a-qualifier"].compte).toBe(2);
+    expect(c["a-verser"].compte).toBe(1);
+    expect(c["pages-web-a-valider"].compte).toBe(1);
+    expect(c["photos-a-valider"].compte).toBe(1);
+    expect(c["demandes-non-rappelees"].compte).toBe(3);
+  });
+
+  it("rend le filtre d'adresse de chaque file", async () => {
+    const c = await compteursATraiter(MAINTENANT);
+    for (const cle of CLES_FILES_A_TRAITER) expect(c[cle].filtre).toBe(`?file=${cle}`);
+  });
+
+  it("passage quotidien : 0 s'il est récent, 1 s'il est en retard ou inconnu", async () => {
+    expect((await compteursATraiter(MAINTENANT))["passage-quotidien-en-erreur"].compte).toBe(0);
+    etat.dernier = new Date("2026-12-14T07:00:00Z");
+    expect((await compteursATraiter(MAINTENANT))["passage-quotidien-en-erreur"].compte).toBe(1);
+    etat.dernier = null;
+    expect((await compteursATraiter(MAINTENANT))["passage-quotidien-en-erreur"].compte).toBe(1);
+  });
+
+  it("le stub rend des zéros, sans interroger la base", async () => {
+    vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
+    const c = await compteursATraiter(MAINTENANT);
+    for (const cle of CLES_FILES_A_TRAITER) expect(c[cle].compte).toBe(0);
+  });
+});
