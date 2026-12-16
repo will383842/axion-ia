@@ -204,6 +204,49 @@ describe("tacheBingReleveJour (P-bing-5)", () => {
     expect(lu("exploration_erreurs")).toBeUndefined();
   });
 
+  it("Issues est un drapeau : un comptage de pages par drapeau, pas de somme", async () => {
+    process.env["BING_RELEVE_ENABLED"] = "true";
+    process.env["BING_WMT_API_KEY"] = "k";
+    const lire = lectures();
+    lire.erreursExploration = vi.fn(async () => [
+      { problemes: 4 },
+      { problemes: 4 | 8 },
+      { problemes: 1 },
+      { problemes: 16 },
+    ]);
+    const { deps, upsert } = base(lire, 3);
+    await tacheBingReleveJour(deps);
+    const lus = new Map(
+      upsert.mock.calls.map((c) => {
+        const x = (c[0] as { create: { motif: string; nombre: number } }).create;
+        return [x.motif, x.nombre] as const;
+      }),
+    );
+    expect(lus.get("pages_en_erreur")).toBe(4);
+    expect(lus.get("pages_issue_4xx")).toBe(2);
+    expect(lus.get("pages_issue_5xx")).toBe(1);
+    expect(lus.get("pages_issue_301")).toBe(1);
+    expect(lus.get("pages_issue_302")).toBe(0);
+    expect(lus.get("pages_issue_robots")).toBe(1);
+    expect(lus.has("problemes_exploration")).toBe(false);
+  });
+
+  it("GetUrlInfo : arrêt après 3 échecs consécutifs ; un succès remet le compte à zéro", async () => {
+    process.env["BING_RELEVE_ENABLED"] = "true";
+    process.env["BING_WMT_API_KEY"] = "k";
+    const lire = lectures();
+    lire.infoUrl = vi.fn(async () => null) as never;
+    await tacheBingReleveJour(base(lire, 50).deps);
+    expect(lire.infoUrl).toHaveBeenCalledTimes(3);
+
+    const suite = [null, null, { explored: true }, null, null, null, { explored: true }];
+    const lire2 = lectures();
+    let i = 0;
+    lire2.infoUrl = vi.fn(async () => suite[i++] ?? null) as never;
+    await tacheBingReleveJour(base(lire2, 50).deps);
+    expect(lire2.infoUrl).toHaveBeenCalledTimes(6);
+  });
+
   it("toutes lectures indisponibles : saute, aucune écriture", async () => {
     process.env["BING_RELEVE_ENABLED"] = "true";
     process.env["BING_WMT_API_KEY"] = "k";

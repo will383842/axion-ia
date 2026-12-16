@@ -160,6 +160,22 @@ describe("client Bing : GetUrlInfo, GetCrawlStats, quota (forme documentée)", (
     }
   });
 
+  it("GetUrlInfo : DateTime.MinValue de Bing = jamais exploré, pas une date", async () => {
+    fetchMock.mockResolvedValue(
+      reponse({ HttpStatus: 0, LastCrawledDate: "/Date(-62135568000000-0800)/" }),
+    );
+    const r = await bingWmtGetUrlInfo("https://axion-ia.com/a");
+    expect(r?.explored).toBe(false);
+    expect(r).not.toHaveProperty("lastCrawled");
+  });
+
+  it("quota en échec : statut HTTP journalisé, jamais la clé", async () => {
+    fetchMock.mockResolvedValue(reponse(null, 429));
+    expect(await bingWmtGetQuota()).toBeNull();
+    expect(sortie).toContain("429");
+    expect(sortie).not.toContain(CLE);
+  });
+
   it("GetUrlInfo : l'URL de la page n'est pas journalisée", async () => {
     fetchMock.mockResolvedValue(reponse(null, 500));
     await bingWmtGetUrlInfo("https://axion-ia.com/page-secrete");

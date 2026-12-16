@@ -70,7 +70,10 @@ const nombreOuNull = (v: unknown): number | null =>
 function dateOuNull(v: unknown): Date | null {
   const m = typeof v === "string" ? /^\/Date\((-?\d{1,15})(?:[+-]\d{4})?\)\/$/.exec(v) : null;
   if (!m?.[1]) return null;
-  const d = new Date(Number(m[1]));
+  const ms = Number(m[1]);
+  // Bing renvoie DateTime.MinValue (`/Date(-62135568000000-0800)/`) pour « jamais exploré ».
+  if (ms <= 0) return null;
+  const d = new Date(ms);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
@@ -175,7 +178,11 @@ export async function bingWmtGetQuota(): Promise<BingWmtQuota | null> {
 
   try {
     const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(DELAI_MS) });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      // Statut seulement : l'URL d'appel porte la clé.
+      console.error(`[bing-wmt-client] GetUrlSubmissionQuota ${res.status}`);
+      return null;
+    }
     const data = (await res.json()) as { d?: Record<string, unknown> };
     const d = data.d;
     if (typeof d !== "object" || d === null) return null;
@@ -218,7 +225,7 @@ async function lireStats(
   const siteUrl = process.env["NEXT_PUBLIC_SITE_URL"] ?? DEFAULT_SITE_URL;
   const url = `${BING_WMT_API}/${methode}?apikey=${encodeURIComponent(apiKey)}&siteUrl=${encodeURIComponent(siteUrl)}`;
   try {
-    const res = await fetch(url, { method: "GET" });
+    const res = await fetch(url, { method: "GET", signal: AbortSignal.timeout(DELAI_MS) });
     if (!res.ok) {
       console.error(`[bing-wmt-client] ${methode} ${res.status}`);
       return null;
@@ -314,6 +321,7 @@ export async function bingWmtGetLinkCounts(): Promise<ReadonlyArray<BingWmtLienE
 export interface BingWmtProblemeExploration {
   readonly url: string;
   readonly codeHttp: number;
+  /** Drapeau binaire `Issues` (1=301, 2=302, 4=4xx, 8=5xx, 16=robots.txt, 32=logiciel malveillant, 64=URL importante bloquée par robots.txt) : jamais à sommer. */
   readonly problemes: number;
   readonly liensEntrants: number;
 }
@@ -369,12 +377,7 @@ async function lireListeBing(
 
 const nombreBing = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 
-function dateBing(v: unknown): Date | null {
-  const m = typeof v === "string" ? /^\/Date\((-?\d{1,15})(?:[+-]\d{4})?\)\/$/.exec(v) : null;
-  if (!m?.[1]) return null;
-  const d = new Date(Number(m[1]));
-  return Number.isNaN(d.getTime()) ? null : d;
-}
+const dateBing = dateOuNull;
 
 /** Pages en erreur d'exploration (code HTTP, nombre de problèmes). `null` si clé absente ou API en échec. */
 export async function bingWmtGetCrawlIssues(): Promise<ReadonlyArray<BingWmtProblemeExploration> | null> {

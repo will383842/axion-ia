@@ -139,6 +139,26 @@ export async function tacheBingReleve(deps: DepsBingReleve): Promise<IssueBingRe
 // sont écrits en base. Même interrupteur que l'hebdomadaire : `BING_RELEVE_ENABLED`, lu AVANT la clé.
 // Chaque lecture indisponible (`null`) est simplement non écrite : jamais un zéro inventé.
 
+/**
+ * `Issues` de `GetCrawlIssues` est un DRAPEAU BINAIRE (énumération `CrawlIssues` de l'API Bing
+ * Webmaster) : 1 = 301, 2 = 302, 4 = 4xx, 8 = 5xx, 16 = bloquée par robots.txt, 32 = logiciel
+ * malveillant, 64 = URL importante bloquée par robots.txt. Une page peut cumuler plusieurs drapeaux ;
+ * on compte donc des PAGES par drapeau, jamais une somme de valeurs. (Valeurs non relues à la source
+ * ici : à confirmer au premier relevé réel.)
+ */
+export const DRAPEAUX_EXPLORATION: ReadonlyArray<{ readonly bit: number; readonly motif: string }> =
+  [
+    { bit: 1, motif: "pages_issue_301" },
+    { bit: 2, motif: "pages_issue_302" },
+    { bit: 4, motif: "pages_issue_4xx" },
+    { bit: 8, motif: "pages_issue_5xx" },
+    { bit: 16, motif: "pages_issue_robots" },
+    { bit: 32, motif: "pages_issue_malware" },
+    { bit: 64, motif: "pages_issue_robots_importante" },
+  ];
+/** Échecs de GetUrlInfo consécutifs au bout desquels l'échantillon s'arrête. */
+export const ECHECS_CONSECUTIFS_MAX = 3;
+
 export const SOURCE_RELEVE_JOUR = "bing_releve";
 export const ECHANTILLON_MAX = 50;
 
@@ -207,10 +227,9 @@ export async function tacheBingReleveJour(deps: DepsBingReleveJour): Promise<Iss
   const erreurs = await l.erreursExploration();
   if (erreurs) {
     poser("pages_en_erreur", erreurs.length);
-    poser(
-      "problemes_exploration",
-      erreurs.reduce((s, e) => s + e.problemes, 0),
-    );
+    for (const { bit, motif } of DRAPEAUX_EXPLORATION) {
+      poser(motif, erreurs.filter((e) => (Math.trunc(e.problemes) & bit) !== 0).length);
+    }
   }
   const plans = await l.plans();
   if (plans) {
@@ -247,9 +266,15 @@ export async function tacheBingReleveJour(deps: DepsBingReleveJour): Promise<Iss
     .slice(0, ECHANTILLON_MAX);
   let lues = 0;
   let explorees = 0;
+  let echecs = 0;
   for (const p of pages) {
     const info = await l.infoUrl(`${site}${p}`);
-    if (info === null) continue;
+    if (info === null) {
+      // API en panne ou quota épuisé : inutile d'insister sur les pages suivantes.
+      if (++echecs >= ECHECS_CONSECUTIFS_MAX) break;
+      continue;
+    }
+    echecs = 0;
     lues++;
     if (info.explored) explorees++;
   }
