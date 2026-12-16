@@ -7,6 +7,7 @@
 
 import { z } from "zod";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { compterOffresSansLieu } from "@/lib/seo/offres-sans-lieu";
 import { auth } from "@/auth";
 import { peutConsulter, peutGererLesOffres, estSuperAdmin } from "@/server/auth/habilitations";
 import { prisma } from "@/lib/prisma";
@@ -462,6 +463,7 @@ export async function upsertJobOfferAction(
     if (existing?.slug && existing.slug !== d.slug) {
       revalidatePath(`/fr/carrieres/${existing.slug}`);
     }
+    await compterOffresSansLieu().catch(() => null);
     if (d.status === "published") pingOfferIndexing(d.slug, "publish", offer);
     else if (d.status === "archived") pingOfferIndexing(d.slug, "delete");
     return { ok: true, id: offer.id, created };
@@ -512,6 +514,7 @@ export async function archiveJobOfferAction(
   revalidatePath(adminPath("fr", "offres-emploi"));
   revalidatePath("/fr/carrieres");
   revalidateTag("admin:job-offers-stale", "default");
+  await compterOffresSansLieu().catch(() => null);
   if (archived?.slug) {
     revalidatePath(`/fr/carrieres/${archived.slug}`);
     pingOfferIndexing(archived.slug, "delete");
@@ -550,6 +553,7 @@ export async function setJobOfferFilledAction(
   revalidatePath("/fr/carrieres");
   revalidatePath(`/fr/carrieres/${offer.slug}`);
   revalidateTag("admin:job-offers-stale", "default");
+  await compterOffresSansLieu().catch(() => null);
   pingOfferIndexing(offer.slug, "delete");
   return { ok: true };
 }
@@ -752,6 +756,9 @@ export async function deleteJobOfferAction(
   });
   revalidatePath(adminPath("fr", "offres-emploi"));
   revalidatePath("/fr/carrieres");
+  revalidatePath(`/fr/carrieres/${offer.slug}`);
+  revalidateTag("admin:job-offers-stale", "default");
+  await compterOffresSansLieu().catch(() => null);
   pingOfferIndexing(offer.slug, "delete");
   return { ok: true };
 }
