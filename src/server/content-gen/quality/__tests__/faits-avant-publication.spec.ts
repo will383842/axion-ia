@@ -126,3 +126,62 @@ describe("faits avant publication", () => {
     expect(retenus).toBe(2);
   });
 });
+
+describe("faits avant publication : HTML jamais cassé, champs hors corps contrôlés", () => {
+  const ouvertures = (h: string, b: string) => (h.match(new RegExp(`<${b}\\b`, "g")) ?? []).length;
+  const fermetures = (h: string, b: string) => (h.match(new RegExp(`</${b}>`, "g")) ?? []).length;
+
+  it("ne coupe pas une balise à cheval sur deux phrases : bloc intact, article retenu", () => {
+    const html = `<p><strong>Le marché croît de 42 %. Il faut agir.</strong> Fin du texte.</p>`;
+    expect(retirerPhrasesChiffreesSansSource(html)).toEqual({ bodyHtml: html, retirees: [] });
+    const d = decider(`${html}<p>${mots(300)}.</p>`);
+    expect(d).toMatchObject({ action: "retenir", code: "chiffre-sans-source-irreparable" });
+  });
+
+  it("ne vide pas une puce qui contient une sous-liste (balises orphelines)", () => {
+    const html = `<ul><li>Point A<ul><li>Sous-point de 42 %.</li></ul></li><li>Point B.</li></ul>`;
+    const r = retirerPhrasesChiffreesSansSource(html);
+    expect(r.bodyHtml).toBe(html);
+    for (const b of ["ul", "li"]) expect(ouvertures(r.bodyHtml, b)).toBe(fermetures(r.bodyHtml, b));
+    expect(decider(`${html}<p>${mots(300)}.</p>`).action).toBe("retenir");
+  });
+
+  it("ne laisse pas un lien interne ouvert quand la phrase chiffrée est dans l'ancre", () => {
+    const html = `<p>Voir <a href="/fr/appel">notre offre. Elle coûte 300 €</a> par mois. Autre.</p>`;
+    expect(retirerPhrasesChiffreesSansSource(html).bodyHtml).toBe(html);
+  });
+
+  it("retire encore une phrase équilibrée portant du gras", () => {
+    const r = retirerPhrasesChiffreesSansSource(
+      "<p>Texte calme. <strong>Hausse de 42 %</strong> sur un an. Fin calme.</p>",
+    );
+    expect(r.bodyHtml).toBe("<p>Texte calme. Fin calme.</p>");
+  });
+
+  it.each([
+    ["title", "Gagnez 40 % de temps avec l'IA"],
+    ["metaDescription", "Les PME gagnent 3 000 € par an grâce à l'IA."],
+    ["keyTakeaway", "80 % des PME adoptent l'IA."],
+    ["excerpt", "Un gain de 25 % en un mois."],
+  ])("retient un chiffre sans source dans le champ %s", (champ, valeur) => {
+    const d = decider(`<p>${mots(300)}.</p>`, { extra: { [champ]: valeur } });
+    expect(d).toMatchObject({ action: "retenir", code: "chiffre-sans-source-irreparable" });
+  });
+
+  it("retient un chiffre sans source dans l'avis d'expert", () => {
+    const d = decider(`<p>${mots(300)}.</p>`, {
+      extra: { expertQuote: { name: "X", text: "On gagne 30 % de temps." } },
+    });
+    expect(d).toMatchObject({ action: "retenir", code: "chiffre-sans-source-irreparable" });
+  });
+
+  it("compare l'actualité au texte nu d'un résumé RSS en HTML", () => {
+    const termes = Array.from({ length: 60 }, (_, i) => `terme${i}`);
+    const resumeHtml = termes.map((t) => `<span class="x">${t}</span>`).join(" ");
+    const d = decider(`<p>${termes.join(" ")}.</p><p>${mots(150)}.</p>`, {
+      type: "blog_from_rss",
+      payload: { rssContent: resumeHtml },
+    });
+    expect(d).toMatchObject({ action: "retenir", code: "reprise-source-rss" });
+  });
+});

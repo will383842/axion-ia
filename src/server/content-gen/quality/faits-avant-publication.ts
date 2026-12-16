@@ -12,7 +12,8 @@
  *  3. Affirmation chiffrée sans source : la PHRASE est SUPPRIMÉE. Jamais de chiffre neuf, jamais de
  *     « chiffre plausible ». Une phrase est sourcée si son paragraphe porte un lien externe du
  *     catalogue. Le bloc « Sources » posé par la plateforme n'est pas une affirmation.
- *  4. Chiffre qui subsiste hors d'un bloc sourcé (titre, tableau, réponse directe, FAQ) : RETENU,
+ *  4. Chiffre qui subsiste hors d'un bloc sourcé (intertitre, tableau, titre, méta, réponse directe,
+ *     point clé, avis d'expert, FAQ) : RETENU,
  *     car le texte n'est pas modifiable sans changer la forme de la sortie. Une réduction de plus
  *     de 20 % du texte par les suppressions retient aussi l'article (trop de contenu inventé).
  */
@@ -64,6 +65,13 @@ const texteNu = (html: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
+/** Même calcul que les générateurs (`blog-from-rss`, `barometer-insight`) pour `output.bodyText`. */
+export const texteNuDuCorps = (html: string): string =>
+  html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
 const compterMots = (html: string): number => {
   const t = texteNu(html);
   return t ? t.split(" ").length : 0;
@@ -78,7 +86,28 @@ function phrasesAvecHtml(contenu: string): string[] {
   return contenu.split(/(?<=[.!?])\s+(?=(?:<[^>]+>)*[A-ZÀÉÈÔÎÂÊÛ])/u);
 }
 
-/** Retire des paragraphes `<p>` / `<li>` non sourcés les phrases qui portent un chiffre. */
+const BALISES_VIDES = new Set(["br", "img", "wbr", "hr", "input", "source"]);
+const BLOC_IMBRIQUE = /<(?:p|li|ul|ol|table|div|blockquote|section|h[1-6])\b/i;
+
+/** Vrai si chaque balise ouverte dans le fragment y est refermée (et inversement). */
+function baliseEquilibree(fragment: string): boolean {
+  const pile: string[] = [];
+  for (const m of fragment.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(\/?)>/g)) {
+    const nom = (m[2] ?? "").toLowerCase();
+    if (BALISES_VIDES.has(nom) || m[3] === "/") continue;
+    if (m[1] === "/") {
+      if (pile.pop() !== nom) return false;
+    } else pile.push(nom);
+  }
+  return pile.length === 0;
+}
+
+/**
+ * Retire des paragraphes `<p>` / `<li>` non sourcés les phrases qui portent un chiffre.
+ * Échec fermé sur le HTML : un bloc qui contient un bloc imbriqué (liste dans une puce) ou une
+ * phrase à retirer qui coupe une balise (`<strong>`, `<a>` à cheval sur deux phrases) n'est PAS
+ * modifié ; son chiffre reste alors visible pour la règle 4, qui retient l'article.
+ */
 export function retirerPhrasesChiffreesSansSource(bodyHtml: string): {
   readonly bodyHtml: string;
   readonly retirees: string[];
@@ -88,12 +117,17 @@ export function retirerPhrasesChiffreesSansSource(bodyHtml: string): {
     /<(p|li)(\s[^>]*)?>([\s\S]*?)<\/\1>/g,
     (bloc, balise: string, attrs: string | undefined, contenu: string) => {
       if (aUnLienCatalogue(contenu)) return bloc;
+      if (BLOC_IMBRIQUE.test(contenu)) return bloc;
+      const phrases = phrasesAvecHtml(contenu);
       const gardees: string[] = [];
-      for (const phrase of phrasesAvecHtml(contenu)) {
-        if (aUneAffirmationChiffree(texteNu(phrase))) retirees.push(texteNu(phrase).slice(0, 280));
+      const aRetirer: string[] = [];
+      for (const phrase of phrases) {
+        if (aUneAffirmationChiffree(texteNu(phrase))) aRetirer.push(phrase);
         else gardees.push(phrase);
       }
-      if (gardees.length === phrasesAvecHtml(contenu).length) return bloc;
+      if (aRetirer.length === 0) return bloc;
+      if (!aRetirer.every(baliseEquilibree)) return bloc;
+      for (const phrase of aRetirer) retirees.push(texteNu(phrase).slice(0, 280));
       const reste = gardees.join(" ").trim();
       return texteNu(reste) === "" ? "" : `<${balise}${attrs ?? ""}>${reste}</${balise}>`;
     },
@@ -125,8 +159,10 @@ function textesSourceRss(inputPayload: unknown): string[] {
   if (typeof inputPayload !== "object" || inputPayload === null) return [];
   const p = inputPayload as Record<string, unknown>;
   const lire = (k: string): string => (typeof p[k] === "string" ? (p[k] as string) : "");
-  const titre = lire("rssTitle");
-  const resume = lire("rssContent") || lire("rssDescription");
+  // `rssContent` est souvent du HTML : ses balises gonfleraient les séquences de la source et
+  // feraient baisser la part reprise (échec ouvert). On compare du texte nu.
+  const titre = texteNu(lire("rssTitle"));
+  const resume = texteNu(lire("rssContent") || lire("rssDescription"));
   return [resume, [titre, resume].filter(Boolean).join(". ")].filter((t) => t.trim().length > 0);
 }
 
@@ -192,7 +228,20 @@ export function controlerFaitsAvantPublication(
   // 4. Chiffre hors bloc sourcé qu'on ne sait pas retirer sans changer la forme de la sortie.
   const restes: string[] = extractClaims(texteNonSource(bodyHtml)).map((c) => c.sentence);
   const blocsSources = texteSource(bodyHtml);
-  const champs: string[] = [entree.output["directAnswer"], entree.output["tldr"]]
+  // Champs affichés hors du corps : titre, méta, extrait, réponse directe, point clé, avis d'expert.
+  const expert = entree.output["expertQuote"];
+  const champs: string[] = [
+    entree.output["title"],
+    entree.output["metaTitle"],
+    entree.output["metaDescription"],
+    entree.output["excerpt"],
+    entree.output["directAnswer"],
+    entree.output["tldr"],
+    entree.output["keyTakeaway"],
+    typeof expert === "object" && expert !== null
+      ? (expert as Record<string, unknown>)["text"]
+      : undefined,
+  ]
     .filter((v): v is string => typeof v === "string")
     .map(texteNu);
   const faq = Array.isArray(entree.output["faq"]) ? (entree.output["faq"] as unknown[]) : [];

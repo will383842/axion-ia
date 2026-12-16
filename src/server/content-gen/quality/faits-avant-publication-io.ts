@@ -6,7 +6,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
-import { controlerFaitsAvantPublication } from "./faits-avant-publication";
+import { controlerFaitsAvantPublication, texteNuDuCorps } from "./faits-avant-publication";
 
 /**
  * Rend `true` si l'article est RETENU (le worker doit s'arrêter). Sinon remplace `output.bodyHtml`
@@ -29,6 +29,12 @@ export async function appliquerFaitsAvantPublication(args: {
   if (decision.action === "publier") {
     if (decision.phrasesRetirees.length > 0) {
       args.output["bodyHtml"] = decision.bodyHtml;
+      // `bodyText` (texte nu du corps, écrit par les générateurs d'actualités) est publié tel quel
+      // (version Markdown pour les robots, résumé de la page actualité) : sans resynchronisation,
+      // les phrases retirées du HTML resteraient en ligne par cette voie.
+      if (typeof args.output["bodyText"] === "string") {
+        args.output["bodyText"] = texteNuDuCorps(decision.bodyHtml);
+      }
       await logStep(
         args.cgJobId,
         "validation",
