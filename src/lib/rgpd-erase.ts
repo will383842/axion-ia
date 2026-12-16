@@ -121,6 +121,14 @@ export async function eraseSubmissionsForEmail(email: string): Promise<EraseSubm
       details: {},
     },
   });
+  // L'empreinte de l'e-mail de l'interlocuteur posée à l'affectation d'une demande de page est une donnée
+  // personnelle pseudonymisée : même empreinte, même sort que `contactEmailHash`.
+  if (lookupHash) {
+    await prisma.teamMemberDemande.updateMany({
+      where: { affectationEmpreinteEmail: lookupHash },
+      data: { affectationEmpreinteEmail: null },
+    });
+  }
   return { anonymized: result.count };
 }
 

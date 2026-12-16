@@ -90,6 +90,8 @@ describe("etatPublic", () => {
   });
   it("invisible sans mise en ligne, brouillon, retire, effacement, dossier non signé", () => {
     expect(etatPublic({ ...base, provisoireEnLigneAt: null }, ctx)).toBe("invisible");
+    expect(etatPublic(base, { ...ctx, accordRetireAt: ctx.maintenant })).toBe("invisible");
+    expect(etatPublic(base, { ...ctx, preavisOuvert: true })).toBe("invisible");
     expect(etatPublic({ ...base, status: "brouillon" }, ctx)).toBe("invisible");
     expect(etatPublic({ ...base, status: "retire" }, ctx)).toBe("invisible");
     expect(etatPublic({ ...base, erasureRequestedAt: MAINTENANT }, ctx)).toBe("invisible");
