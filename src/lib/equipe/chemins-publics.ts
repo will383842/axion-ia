@@ -33,6 +33,8 @@ export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> 
   const ordre = [
     `/fr/equipe/${slug}`,
     "/fr/equipe",
+    // Accueil : sa carte des collaborateurs liste les personnes publiées ; un retrait d'accord doit l'atteindre.
+    "/fr",
     // Image de partage (même URL qu'avant) : une photo, un prénom ou une ville changés doivent se voir dans les
     // aperçus sans attendre le `s-maxage`. Un seul chemin : le plafond de purge coupe la fin de la liste.
     `/api/og/equipe/${slug}`,

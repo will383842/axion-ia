@@ -15,6 +15,7 @@ import { revaliderFicheDepuisLeWorker } from "../revalider-distant";
 const SEPT = [
   "/fr/equipe/camille",
   "/fr/equipe",
+  "/fr",
   "/api/og/equipe/camille",
   "/fr/equipe/williams",
   "/sitemap/pages.xml",
@@ -48,7 +49,16 @@ describe("revaliderFicheDepuisLeWorker", () => {
     expect(url).toBe("https://exemple.test/api/internal/revalidate");
     expect(init.method).toBe("POST");
     expect(init.headers["X-Revalidate-Secret"]).toBe("secret-de-test");
-    expect(JSON.parse(init.body)).toEqual({ paths: SEPT });
+    expect(JSON.parse(init.body)).toEqual({ paths: SEPT, tags: ["carte-collaborateurs"] });
+  });
+
+  it("le retrait par le worker revalide l'accueil et expire l'étiquette de la carte", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
+    await revaliderFicheDepuisLeWorker("camille");
+    const corps = JSON.parse(fetchMock.mock.calls[0]![1].body);
+    expect(corps.paths).toContain("/fr");
+    expect(corps.paths.indexOf("/fr")).toBeLessThan(corps.paths.indexOf("/api/og/equipe/camille"));
+    expect(corps.tags).toEqual(["carte-collaborateurs"]);
   });
 
   it("le retrait par le worker met à jour la page de Williams, avant les extras", async () => {
