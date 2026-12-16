@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- script de routine en CommonJS, jamais lancé par la CI */
 /**
  * Contrôle de l'accueil v2027 en routine (JAMAIS en CI) : captures pleine page aux 9 largeurs, contrôle des images
  * (aucune déformée), débordement, texte < 16 px et cibles < 44 px au téléphone, erreurs console, sur les largeurs ET
