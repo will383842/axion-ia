@@ -44,6 +44,7 @@ vi.mock("@/lib/prisma", () => ({
     // Historique des connexions (lot 7) : aucun dans ces scénarios.
     apporteurConnexion: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     // Changements d'adresse e-mail (plan 2026-12-12) : aucun dans la plupart des scénarios.
+    teamMemberSuivi: { findMany: async () => [] },
     apporteurChangementEmail: {
       findMany: (...a: unknown[]) => h.changementFindMany(...a),
       findFirst: (...a: unknown[]) => h.changementFindFirst(...a),

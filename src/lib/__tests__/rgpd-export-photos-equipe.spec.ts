@@ -36,6 +36,7 @@ vi.mock("@/lib/prisma", () => ({
     challengePrime: { findMany: async () => [] },
     challengeAnnonce: { findMany: async () => [] },
     apporteurConnexion: { findMany: async () => [] },
+    teamMemberSuivi: { findMany: async () => [] },
     apporteurChangementEmail: {
       findMany: async () => [],
       findFirst: async () => null,
