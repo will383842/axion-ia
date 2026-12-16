@@ -27,6 +27,7 @@ describe("anciens visuels → cartes du système d'images", () => {
       const url = new URL(r.destination, "https://axion-ia.com");
       const [, , , cible, sous] = url.pathname.split("/");
       if (cible === "article") expect(RUBRIQUES as readonly string[]).toContain(sous);
+      else if (cible === "ville") expect(sous).toBe(":ville");
       else if (cible === "images") {
         expect(SLUGS_CARTES as readonly string[]).toContain(sous);
         expect(url.searchParams.get("v")).toBe(IMAGES_VERSION);
@@ -49,6 +50,18 @@ describe("anciens visuels → cartes du système d'images", () => {
     expect(existsSync(join(process.cwd(), "private/ancien-partage-tour/opengraph-image.jpg"))).toBe(
       true,
     );
+  });
+
+  it("anciennes images de route retirées (ville, Tour) : jamais en 404", () => {
+    const sources = regles.map((r) => r.source);
+    expect(sources).toContain("/:locale(fr|en)/implantations/:region/:ville/opengraph-image");
+    expect(sources).toContain("/tour-france-ia/opengraph-image.jpg");
+    expect(sources).toContain("/tour-france-ia/twitter-image.jpg");
+    expect(
+      existsSync(
+        join(process.cwd(), "src/app/[locale]/implantations/[region]/[ville]/opengraph-image.tsx"),
+      ),
+    ).toBe(false);
   });
 
   it("vocabulaire : jamais « réseau » ni « apporteur » dans une destination", () => {

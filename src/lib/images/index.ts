@@ -12,7 +12,7 @@
 import type { ReactElement } from "react";
 import { ImageResponse } from "next/og";
 
-import { borner } from "./borne";
+import { borner, type TypeMime } from "./borne";
 import { NOM_MARQUE } from "./charte";
 import { enTetesCache } from "./cache";
 import { geometrie, type Geometrie, type NomFormat } from "./formats";
@@ -67,6 +67,55 @@ export async function construireArbre(
   };
 }
 
+interface Rendu {
+  octets: Buffer;
+  typeMime: TypeMime;
+  /** Rôle réellement rendu (« marque » si les données ont été refusées). */
+  rendu: Role;
+}
+
+/**
+ * Mémoire des derniers rendus (même rôle, mêmes données, même format → mêmes octets). Les routes
+ * publiques ne servent qu'un ensemble fermé de cartes (rôle et titre résolus côté serveur) et
+ * Cloudflare ne garde pas ces réponses sans extension : sans cette mémoire, chaque aperçu demandé
+ * par un réseau social, et chaque paramètre de requête ajouté, relançait Satori puis sharp sur le
+ * VPS. Bornée à `RENDUS_MAX` entrées (≈ 130 Ko chacune) ; les rendus en vol sont partagés.
+ */
+const RENDUS_MAX = 64;
+const rendus = new Map<string, Promise<Rendu>>();
+
+function rendreMemorise(role: Role, donnees: unknown, format: NomFormat): Promise<Rendu> {
+  const cle = JSON.stringify([role, format, donnees ?? {}]);
+  const connu = rendus.get(cle);
+  if (connu) {
+    rendus.delete(cle);
+    rendus.set(cle, connu);
+    return connu;
+  }
+  const promesse = (async (): Promise<Rendu> => {
+    const [{ arbre, geo, role: rendu }, polices] = await Promise.all([
+      construireArbre(role, donnees, format),
+      chargerPolices(),
+    ]);
+    const brut = await new ImageResponse(arbre, {
+      width: geo.l,
+      height: geo.h,
+      fonts: polices.map((p) => ({ name: p.name, data: p.data, weight: p.weight, style: p.style })),
+    }).arrayBuffer();
+    const { octets, typeMime } = await borner(Buffer.from(brut));
+    return { octets, typeMime, rendu };
+  })();
+  promesse.catch(() => rendus.delete(cle));
+  rendus.set(cle, promesse);
+  const ancienne = rendus.size > RENDUS_MAX ? rendus.keys().next().value : undefined;
+  if (ancienne !== undefined) rendus.delete(ancienne);
+  return promesse;
+}
+
+/** Nombre de rendus gardés en mémoire (tests : la mémoire reste bornée). */
+export const tailleMemoireRendus = (): number => rendus.size;
+export { RENDUS_MAX };
+
 export interface OptionsRendu {
   /** URL versionnée (`v=` courant) : cache d'un an, immuable. */
   versionnee?: boolean | undefined;
@@ -87,16 +136,7 @@ export async function rendreImage<R extends Role>(
   format: NomFormat = "partage",
   options: OptionsRendu = {},
 ): Promise<Response> {
-  const [{ arbre, geo, role: rendu }, polices] = await Promise.all([
-    construireArbre(role, donnees, format),
-    chargerPolices(),
-  ]);
-  const brut = await new ImageResponse(arbre, {
-    width: geo.l,
-    height: geo.h,
-    fonts: polices.map((p) => ({ name: p.name, data: p.data, weight: p.weight, style: p.style })),
-  }).arrayBuffer();
-  const { octets, typeMime } = await borner(Buffer.from(brut));
+  const { octets, typeMime, rendu } = await rendreMemorise(role, donnees, format);
   const repli = (options.repli ?? false) || rendu !== role;
   return new Response(new Uint8Array(octets), {
     status: 200,

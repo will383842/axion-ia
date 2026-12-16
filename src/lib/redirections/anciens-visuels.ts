@@ -7,7 +7,11 @@
 //   - images du blog (`/og/blog/<slug>.webp`) → illustration de rubrique `/api/og/article/generale`
 //     (le blog n'a pas de titre dans le dépôt, il est en base : aucun titre n'est fabriqué depuis le
 //     slug) ;
-//   - pages d'offre (`/og/pages/…`) → les cartes à contenu fixe de `/api/og/images/<slug>`.
+//   - pages d'offre (`/og/pages/…`) → les cartes à contenu fixe de `/api/og/images/<slug>` ;
+//   - anciennes images de route Next retirées par le système d'images (sinon 404 sur des URL déjà
+//     émises en og:image et gardées par les réseaux et Google Images) : celle des pages ville
+//     (`opengraph-image` du segment, supprimé) → `/api/og/ville/<slug>`, et celles du Tour
+//     (`opengraph-image.jpg`, `twitter-image.jpg`, déplacées dans `private/`) → sa carte fixe.
 //
 // Vocabulaire : jamais « réseau » ni « apporteur » dans une image (gardé par le test).
 
@@ -27,6 +31,10 @@ const DESTINATION_BLOG = "/api/og/article/generale";
 const PAGES: ReadonlyArray<readonly [string, string]> = [
   ["/og/pages/appel-45-min-gratuit.png", `/api/og/images/diagnostic-ia?v=${VERSION}`],
   ["/og/pages/guide-ia-2026-gratuit.png", `/api/og/images/guide-ia?v=${VERSION}`],
+  ["/tour-france-ia/opengraph-image.jpg", `/api/og/images/tour-france-ia?v=${VERSION}`],
+  ["/tour-france-ia/twitter-image.jpg", `/api/og/images/tour-france-ia?v=${VERSION}`],
+  // Ancien `src/app/[locale]/implantations/[region]/[ville]/opengraph-image.tsx` (supprimé).
+  ["/:locale(fr|en)/implantations/:region/:ville/opengraph-image", "/api/og/ville/:ville"],
 ];
 
 export function redirectionsAnciensVisuels(): RedirectionVisuel[] {

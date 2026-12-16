@@ -1,6 +1,6 @@
 // S1 — garde : la configuration RÉELLE de `redirects()` ne contient aucune chaîne.
 // Une redirection dont la destination est elle-même une source = 2 sauts pour Google.
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import { mapEnToFr } from "../../../src/lib/i18n/en-to-fr-redirect";
@@ -28,7 +28,22 @@ describe("redirects() — un seul saut", () => {
     const r = await regles();
     const fautes = r.filter((x) => racines.includes(x.source.split("/")[1]!.split(":")[0]!));
     // `/tourdefrance-ia` et `/tour-france-ia` figés par ailleurs ne sont pas des racines recouvertes.
-    expect(fautes.map((x) => x.source).filter((s) => !s.startsWith("/tourdefrance"))).toEqual([]);
+    // Exception fermée : les deux anciennes images de partage du Tour, déplacées hors de
+    // `src/app/tour-france-ia/` (système d'images) — un fichier précis, plus aucune route ne le
+    // sert, donc rien n'est recouvert ; la redirection évite le 404 sur l'og:image déjà émise.
+    const imagesRetirees = [
+      "/tour-france-ia/opengraph-image.jpg",
+      "/tour-france-ia/twitter-image.jpg",
+    ];
+    for (const s of imagesRetirees) {
+      const fichier = s.replace("/tour-france-ia/", "src/app/tour-france-ia/");
+      expect(existsSync(fichier), fichier).toBe(false);
+    }
+    expect(
+      fautes
+        .map((x) => x.source)
+        .filter((s) => !s.startsWith("/tourdefrance") && !imagesRetirees.includes(s)),
+    ).toEqual([]);
   });
 
   it("les adresses /en/* anciennes vont droit au FR, et les dates figées restent", async () => {
