@@ -16,7 +16,9 @@ const SEPT = [
   "/fr/equipe/camille",
   "/fr/equipe",
   "/api/og/equipe/camille",
+  "/fr/equipe/williams",
   "/sitemap/pages.xml",
+  "/sitemaps/equipe.xml",
   "/sitemaps/images-equipe.xml",
   "/sitemap-index.xml",
   "/llms.txt",
@@ -39,7 +41,7 @@ afterEach(() => {
 });
 
 describe("revaliderFicheDepuisLeWorker", () => {
-  it("poste les huit chemins avec l'en-tête secret", async () => {
+  it("poste les dix chemins avec l'en-tête secret", async () => {
     fetchMock.mockResolvedValue({ ok: true });
     expect(await revaliderFicheDepuisLeWorker("camille")).toBe(true);
     const [url, init] = fetchMock.mock.calls[0]!;
@@ -47,6 +49,14 @@ describe("revaliderFicheDepuisLeWorker", () => {
     expect(init.method).toBe("POST");
     expect(init.headers["X-Revalidate-Secret"]).toBe("secret-de-test");
     expect(JSON.parse(init.body)).toEqual({ paths: SEPT });
+  });
+
+  it("le retrait par le worker met à jour la page de Williams, avant les extras", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
+    await revaliderFicheDepuisLeWorker("camille");
+    const { paths } = JSON.parse(fetchMock.mock.calls[0]![1].body);
+    expect(paths).toContain("/fr/equipe/williams");
+    expect(paths.indexOf("/fr/equipe/williams")).toBeLessThan(paths.indexOf("/sitemap/pages.xml"));
   });
 
   it("F2 : le hub du type de la fiche fait partie des chemins purgés par le worker", async () => {

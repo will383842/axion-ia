@@ -72,6 +72,13 @@ export function buildAreaServed(
   return zones;
 }
 
+/** Ce que le collaborateur fait connaître : les sujets d'un dirigeant, jamais un métier qu'il exercerait. */
+export const SUJETS_COLLABORATEUR: ReadonlyArray<string> = [
+  "IA en entreprise",
+  "formation à l'IA",
+  "automatisation",
+];
+
 /** Pages internes vers lesquelles la fiche de Williams pointe (toutes présentes dans le routage). */
 const LIENS_SIGNIFICATIFS = ["/journee-ia", "/implementation", "/formations", "/equipe"] as const;
 
@@ -209,7 +216,7 @@ function buildPersonV2(fiche: FichePublique, contenu: ContenuFiche, v2: ContenuV
           image: imagePortraitV2(fiche, fiche.photo, url, lieu),
         }
       : {}),
-    ...(secteurs.length > 0 ? { knowsAbout: secteurs } : {}),
+    knowsAbout: [...new Set([...SUJETS_COLLABORATEUR, ...secteurs])],
     ...(langues.length > 0 ? { knowsLanguage: langues } : {}),
     affiliation: ORGANISATION,
     // Rôle daté, invisible : la personne fait partie de l'équipe sans être employée (jamais `worksFor`,
@@ -274,7 +281,11 @@ export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: Co
         }
       : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
-    ...(competences.length > 0 ? { knowsAbout: competences } : {}),
+    ...(fiche.categorie === "apporteur"
+      ? { knowsAbout: [...new Set([...SUJETS_COLLABORATEUR, ...competences])] }
+      : competences.length > 0
+        ? { knowsAbout: competences }
+        : {}),
     // Un collaborateur indépendant est affilié au réseau ; il ne « travaille pas pour » Axion-IA (contrat art. 1 et 2, ADR A11). Seul Williams porte worksFor.
     affiliation: ORGANISATION,
     memberOf: ORGANISATION,
@@ -439,7 +450,9 @@ export function buildGrapheCollaborateur(
   const vues = new Set<string>();
   const faq = (
     contenu.v2
-      ? contenu.faq.filter((q) => q.origine === "personne" || q.origine === "locale")
+      ? contenu.faq.filter(
+          (q) => q.origine === "personne" || q.origine === "locale" || q.origine === "client",
+        )
       : contenu.faq
   ).filter((q) => {
     const cle = q.question.trim().toLowerCase();
@@ -448,11 +461,13 @@ export function buildGrapheCollaborateur(
     return true;
   });
   const seuilFaq = contenu.v2 ? 3 : 1;
+  // Les questions « client » (besoin + ville) suffisent à elles seules : elles sont toutes visibles telles quelles.
+  const clients = contenu.faq.filter((q) => q.origine === "client").length;
   return [
     buildPersonCollaborateurJsonLd(fiche, contenu),
     buildProfilePageCollaborateurJsonLd(fiche, contenu),
     buildBreadcrumbCollaborateurJsonLd(fiche, options?.hub),
-    ...(personnes.length >= seuilFaq
+    ...(personnes.length >= seuilFaq || clients >= 2
       ? [
           {
             ...(buildFaqJsonLd({

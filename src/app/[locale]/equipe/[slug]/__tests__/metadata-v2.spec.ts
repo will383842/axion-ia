@@ -17,6 +17,10 @@ vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
 vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"], pathnames: {} } }));
 vi.mock("@/components/equipe/ProfilCollaborateur", () => ({ ProfilCollaborateur: () => null }));
 vi.mock("@/components/equipe/TransparenceIaAuteur", () => ({ TransparenceIaAuteur: () => null }));
+vi.mock("@/components/equipe/SectionEquipeWilliams", () => ({
+  SectionEquipeWilliams: () => null,
+  chargerSectionEquipe: async () => [],
+}));
 vi.mock("@/components/marketing/JsonLd", () => ({ JsonLd: () => null }));
 vi.mock("@/components/marketing/JsonLdGraph", () => ({ JsonLdGraph: () => null }));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
@@ -27,7 +31,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { contientInterditV3, metaSeoV3 } from "@/lib/equipe/titre-meta-v3";
+import { contientInterditV3, metaBesoinVilleV3 } from "@/lib/equipe/titre-meta-v3";
 import { CAMILLE_V2 } from "@/lib/equipe/__fixtures__/camille-v2";
 import { generateMetadata } from "../page";
 
@@ -79,16 +83,16 @@ describe("generateMetadata fiche v2", () => {
   it("titre absolu d'un collaborateur : « Prénom, collaboratrice Axion-IA.com à Ville », sans intitulé, ≤ 60", async () => {
     const m = await meta();
     const t = (m.title as { absolute: string }).absolute;
-    expect(t).toMatch(/^Camille, collaboratrice Axion-IA\.com à Lyon/);
+    expect(t).toBe("Camille, votre contact IA à Lyon · Axion-IA.com");
     expect(t).not.toContain(CAMILLE_V2.jobTitle);
     expect(t.length).toBeLessThanOrEqual(60);
   });
 
-  it("méta V3 : 140 à 155, ville et région, sans interdit", async () => {
+  it("méta besoin + ville : 140 à 155, ville, sans interdit", async () => {
     const m = await meta();
     const d = m.description!;
     expect(d).toBe(
-      metaSeoV3({
+      metaBesoinVilleV3({
         slug: "camille",
         nom: "Camille",
         fonction: "",
@@ -99,17 +103,18 @@ describe("generateMetadata fiche v2", () => {
     expect(d).not.toContain(CAMILLE_V2.jobTitle);
     expect(d.length).toBeGreaterThanOrEqual(140);
     expect(d.length).toBeLessThanOrEqual(155);
-    expect(d).toContain("Lyon");
-    expect(d).toContain("Auvergne-Rhône-Alpes");
+    expect(d).toMatch(
+      /^À Lyon, Camille vous met en relation avec Axion-IA\.com pour former vos équipes à l'IA/,
+    );
     expect(contientInterditV3(d)).toBe(false);
   });
 
-  it("ville masquée : région seulement, jamais la ville ni « (69) »", async () => {
+  it("ville masquée : département seulement, jamais la ville ni « (69) »", async () => {
     const m = await meta(membre({ afficherVille: false }));
     const t = (m.title as { absolute: string }).absolute;
-    expect(t).toMatch(/^Camille, collaboratrice Axion-IA\.com dans le Rhône/);
+    expect(t).toMatch(/^Camille, votre contact IA dans le Rhône/);
     expect(t).not.toContain("Lyon");
-    expect(m.description).toContain("Auvergne-Rhône-Alpes");
+    expect(m.description).toMatch(/^Dans le Rhône, Camille/);
     expect(m.description).not.toContain("Lyon");
     expect(m.description).not.toContain("(69)");
   });

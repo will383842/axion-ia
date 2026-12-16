@@ -196,11 +196,11 @@ describe("sections propres — partenaire", () => {
 
 describe("FAQ modèle et direction", () => {
   it.each(["specialiste_ia", "developpeur", "apporteur", "autres"])(
-    "%s : 3 à 5 questions, prénom seul",
+    "%s : 3 à 5 questions (9 avec les 4 questions de client d'un collaborateur), prénom seul",
     (cat) => {
       const r = rendre(membre(cat));
       expect(r.contenu.faq.length).toBeGreaterThanOrEqual(3);
-      expect(r.contenu.faq.length).toBeLessThanOrEqual(5);
+      expect(r.contenu.faq.length).toBeLessThanOrEqual(cat === "apporteur" ? 9 : 5);
       expect(JSON.stringify(r.contenu.faq)).not.toContain("{prenom}");
     },
   );

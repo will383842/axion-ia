@@ -31,12 +31,12 @@ vi.mock("@/components/reviews/BlocAvis", () => ({ BlocAvis: () => null }));
 import Page from "../page";
 
 describe("a-propos — lien vers les apporteurs", () => {
-  it("le rendu contient le href du hub et l'ancre « Devenir apporteur d'affaires indépendant »", async () => {
+  it("le rendu contient le href du hub et l'ancre « Rejoindre l'équipe d'Axion-IA.com »", async () => {
     const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "fr" }) }));
     const lien = html.match(/<a[^>]*href="\/devenir-commercial-ia"[^>]*>([\s\S]*?)<\/a>/);
     expect(lien, "lien vers le hub absent").not.toBeNull();
     expect((lien?.[1] ?? "").replace(/&#x27;|&#39;/g, "'")).toBe(
-      "Devenir apporteur d'affaires indépendant",
+      "Rejoindre l'équipe d'Axion-IA.com",
     );
   });
 

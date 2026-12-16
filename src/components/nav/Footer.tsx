@@ -214,7 +214,7 @@ export async function Footer() {
               </li>
             ))}
             <li>
-              <a href="/sitemap.xml" className={lienTexteCn}>
+              <a href="/sitemap-index.xml" className={lienTexteCn}>
                 {t("footer.siteMap")}
               </a>
             </li>

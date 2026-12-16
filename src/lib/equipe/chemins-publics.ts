@@ -25,6 +25,9 @@ export function cheminsMediasFiche(
   return [`/api/og/equipe/${slug}`, ...photos];
 }
 
+/** Page du fondateur : porte la section « L'équipe d'Axion-IA.com », qui liste les personnes publiées. */
+export const CHEMIN_PAGE_WILLIAMS = "/fr/equipe/williams";
+
 // Liste UNIQUE des chemins publics d'une fiche. C3, LLMS-1, L-REG, D10, F3 et DUP-1a s'en servent ; aucune autre liste. Un chemin pas encore servi (plan des images avant C3) répond 404 : le purger est sans effet. extras = chemins de région/ville (L-REG) et adresses de photo (retrait).
 export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> = []): string[] {
   const ordre = [
@@ -33,8 +36,12 @@ export function cheminsPublicsFiche(slug: string, extras: ReadonlyArray<string> 
     // Image de partage (même URL qu'avant) : une photo, un prénom ou une ville changés doivent se voir dans les
     // aperçus sans attendre le `s-maxage`. Un seul chemin : le plafond de purge coupe la fin de la liste.
     `/api/og/equipe/${slug}`,
+    // Page de Williams : sa section liste les personnes publiées, donc un retrait (y compris par le worker) doit
+    // la mettre à jour tout de suite. Placée avant les extras : le plafond de purge coupe la fin de la liste.
+    CHEMIN_PAGE_WILLIAMS,
     ...extras,
     "/sitemap/pages.xml",
+    "/sitemaps/equipe.xml",
     "/sitemaps/images-equipe.xml",
     "/sitemap-index.xml",
     "/llms.txt",
