@@ -22,6 +22,10 @@ import {
 import { lienResolu } from "../../../../../tests/unit/refonte/outils/liens";
 
 vi.mock("@/lib/equipe/carte-source", () => ({ lireEquipeAccueil: async () => [] }));
+// composant serveur asynchrone (lecture des articles en base) : remplacé par un nœud synchrone pour le rendu statique
+vi.mock("@/components/home/DerniersArticlesBlog", () => ({
+  DerniersArticlesBlog: () => null,
+}));
 
 const RACINE = resolve(__dirname, "../../../../..");
 const lire = (rel: string) => readFileSync(resolve(RACINE, rel), "utf8");
@@ -175,6 +179,11 @@ describe("accueil v2027 : liens finaux", () => {
     // les liens externes : un seul (EUR-Lex), en nouvel onglet avec rel
     const externes = hrefs.filter((h) => /^https?:/.test(h));
     expect(externes).toEqual(["https://eur-lex.europa.eu/eli/reg/2026/1744/oj"]);
+  });
+
+  it("les derniers articles du blog restent liés depuis l'accueil (composant existant, Search Console 28/11)", () => {
+    const src = sansCommentaires(lire(`${DOSSIER}/Corps.tsx`));
+    expect(src).toContain("<DerniersArticlesBlog");
   });
 
   it("les liens vers les prestations de l'ItemList sont dans le corps", async () => {

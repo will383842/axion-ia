@@ -28,6 +28,12 @@ export const DESCRIPTION_META =
 export const OG_EYEBROW = "La Journ\u00e9e IA, dans vos locaux";
 export const OG_IMAGE_ALT = `${NOM_PAGE} \u00b7 ${OG_EYEBROW}`;
 
+/** Bloc « derniers articles » (liens internes vers le blog, depuis la page la plus visitée). */
+export const BLOG_ACCUEIL = {
+  titre: "Derniers articles du blog",
+  tous: "Tous les articles du blog",
+} as const;
+
 /** Les prestations de l'ItemList (JSON-LD). Le Bras droit IA n'y figure pas : c'est un outil, pas une prestation. */
 export const PRESTATIONS = [
   { nom: "La Journ\u00e9e IA", href: "/journee-ia" },

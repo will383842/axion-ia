@@ -548,6 +548,12 @@
 .p27 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .p27 .fr-grid.sans-carte{grid-template-columns:1fr}
 .p27 .carte-w{position:relative}
+.p27 .carte-w .text-sm,.p27 .carte-w [class*="text-[15px]"]{font-size:1rem}
+.p27 .b12-l nav{margin-top:var(--s-5)}
+.p27 .b12-l nav p{font-weight:700}
+.p27 .b12-l nav [class*="text-[15px]"]{font-size:1rem}
+.p27 .b12-l nav a{color:var(--color-terracotta-deep);text-decoration:underline;text-underline-offset:4px}
+.p27 .carte-w a.inline-block{min-width:44px;text-align:center}
 .p27 .r-tab{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .p27 #taches .panneau{display:none}
 .p27 .panneau>h3.sr-or{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

@@ -55,9 +55,11 @@ for k in ["title", "description", "canonique", "hreflang", "robots", "og:title",
     print("| %s | %s | %s | %s |" % (k, cel(a[k]), cel(n[k]), "oui" if a[k] == n[k] else "**non**"))
 print("| H2 (%d → %d) | %s | %s | %s |" % (len(a["h2"]), len(n["h2"]), cel(a["h2"]), cel(n["h2"]), "oui" if a["h2"] == n["h2"] else "**non**"))
 print("| FAQ (%d → %d questions) | %s | %s | %s |" % (len(a["faq"]), len(n["faq"]), cel(a["faq"]), cel(n["faq"]), "oui" if a["faq"] == n["faq"] else "**non**"))
-def norm(h): return re.sub(r"^/fr(?=/|$)", "", h) or "/"
+def norm(h): return re.sub(r"^/fr(?=/|$)", "", h.split("?")[0]) or "/"  # sans locale ni paramètres de suivi (?depuis=)
 la, ln = {norm(k): v for k, v in a["liens"].items()}, {norm(k): v for k, v in n["liens"].items()}
 print("\nLiens sortants de <main> : %d (ancien) → %d (nouveau)" % (len(la), len(ln)))
 perdus = sorted(set(la) - set(ln)); gagnes = sorted(set(ln) - set(la))
+unsplash = [x for x in perdus if "unsplash.com" in x]; perdus = [x for x in perdus if "unsplash.com" not in x]
+if unsplash: print("\n(Crédits photo Unsplash de l'ancienne page : %d liens, les photos ne sont plus dans la nouvelle version.)" % len(unsplash))
 print("\n**Perdus (%d)** :\n" % len(perdus)); [print("- `%s` (« %s »)" % (x, la[x])) for x in perdus]
 print("\n**Gagnés (%d)** :\n" % len(gagnes)); [print("- `%s` (« %s »)" % (x, ln[x])) for x in gagnes]

@@ -8,13 +8,15 @@
 /* eslint-disable @next/next/no-img-element -- images SVG statiques de dimensions fixes (CLS = 0), servies telles quelles */
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
+import { preload } from "react-dom";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { CarteFrance } from "@/components/equipe/CarteFrance";
 import { DATE_MISE_A_JOUR_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { lireEquipeAccueil } from "@/lib/equipe/carte-source";
 import { CHEMIN_APPEL, classeEvenementAppel } from "@/lib/appel/evenement-appel";
-import { FAQ, resoudre } from "./contenu-2027";
+import { DerniersArticlesBlog } from "@/components/home/DerniersArticlesBlog";
+import { BLOG_ACCUEIL, FAQ, resoudre } from "./contenu-2027";
 import { jsonLdAccueil2027 } from "./jsonld-2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { SpriteAccueil } from "./visuels/Sprite";
@@ -44,7 +46,13 @@ function avecLiens(r: string): ReactNode[] {
   });
 }
 
+const HERO_TELEPHONE = "/refonte/pages/accueil/visuels/dir-a/hero-m.svg";
+const HERO_ORDINATEUR = "/refonte/pages/accueil/visuels/dir-a/hero-d.svg";
+
 export async function CorpsAccueil2027() {
+  // Image du héros (LCP) : annoncée dans <head>, la bonne seulement selon la largeur (comme la maquette).
+  preload(HERO_TELEPHONE, { as: "image", fetchPriority: "high", media: "(max-width:767px)" });
+  preload(HERO_ORDINATEUR, { as: "image", fetchPriority: "high", media: "(min-width:768px)" });
   // Équipe publiée, même lecture que l'ancienne page (base absente ou stub : liste vide).
   const fiches = await lireEquipeAccueil();
   // Une seule carte : le composant existant, non modifié. Aucune fiche publiée (base absente ou vide) : pas de carte.
@@ -111,14 +119,9 @@ export async function CorpsAccueil2027() {
           </div>
           <div className="hero-vis">
             <picture>
-              <source
-                media="(max-width:767px)"
-                srcSet="/refonte/pages/accueil/visuels/dir-a/hero-m.svg"
-                width="390"
-                height="400"
-              />
+              <source media="(max-width:767px)" srcSet={HERO_TELEPHONE} width="390" height="400" />
               <img
-                src="/refonte/pages/accueil/visuels/dir-a/hero-d.svg"
+                src={HERO_ORDINATEUR}
                 alt=""
                 width="960"
                 height="640"
@@ -1934,6 +1937,12 @@ export async function CorpsAccueil2027() {
                 .
               </p>
             </details>
+            {/* Liens vers les derniers articles (Search Console 28/11) : composant existant, rien de rendu sans article */}
+            <DerniersArticlesBlog
+              titre={BLOG_ACCUEIL.titre}
+              lienBlog={BLOG_ACCUEIL.tous}
+              classeLien="lien-f"
+            />
           </div>
         </div>
       </section>
