@@ -8,6 +8,7 @@
 
 import { taillePourPrompt } from "@/server/content-gen/brand/positionnement";
 import { generate as routerGenerate } from "../providers/provider-router";
+import { maxTokensChemin } from "../providers/blog-claude-budgets";
 import { hashPrompt } from "../provenance/provenance-logger";
 import { retrieve as kbRetrieve } from "../kb-client";
 import { computeReadabilityFr } from "../quality/readability";
@@ -54,7 +55,7 @@ Produis une page FAQ complète en français optimisée AEO/SEO 2026. Règles abs
 - Quand c'est pertinent (1 à 2 max), utilise un encadré : <aside class="callout callout-warning"><p class="callout-label">Attention</p><p>…</p></aside>. Variantes de classe : callout-info, callout-note, callout-warning, callout-danger.
 - "metaTitle": "OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur). NE PAS dépasser 49."
 - "metaDescription": "OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS sous 140 caractères : développe jusqu'à la fourchette. NE PAS dépasser 160."
-- "directAnswer": "OBLIGATOIREMENT 40 à 80 mots (ni moins, ni plus), réponse directe autonome citable seule par une IA. NE JAMAIS sous 40 mots."
+- "directAnswer": "OBLIGATOIREMENT 40 à 60 mots (ni moins, ni plus), réponse directe autonome citable seule par une IA. NE JAMAIS sous 40 mots."
 - INTERDIT (marketing-hype, doctrine §21 — un seul de ces mots fait REJETER le contenu) : « unique », « meilleur », « la meilleure », « leader », « n°1 », « révolutionnaire », « exceptionnel », « incroyable », « incontournable », « garanti », « sans risque », « instantané ». Reste factuel et sobre.
 - "keyTakeaway": 1 à 2 phrases = LE point clé à retenir (synthèse autonome, citable telle quelle par une IA).
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
@@ -179,7 +180,7 @@ ${sectionChiffresVerifies()}
           blogClaudeRole: "court",
           systemPrompt: SYSTEM_PROMPT + getIntentPromptAddendum(input.targetSearchIntent),
           userPrompt,
-          maxTokens: 5000,
+          maxTokens: maxTokensChemin("faq_standalone", 5000, 12_500),
           temperature: 0.6,
         },
         { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },

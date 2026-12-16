@@ -54,11 +54,11 @@ describe("classerEchecEnvoi : nouvelles règles W1-S4", () => {
     expect(classerEchecEnvoi(err({ code: "ETLS" }, "Unexpected socket close"))).toBe("rien_parti");
   });
 
-  it("C8 : épingles sur nodemailer 9.0.5 et client.ts", () => {
-    expect(lire("node_modules/nodemailer/lib/smtp-connection/index.js")).toContain(
+  it("C8 : épingles sur nodemailer 10 (dist/cjs) et client.ts", () => {
+    expect(lire("node_modules/nodemailer/dist/cjs/smtp-connection/index.js")).toContain(
       "_isDestroyedMessage('send message')",
     );
-    expect(lire("node_modules/nodemailer/lib/smtp-pool/index.js")).toContain(
+    expect(lire("node_modules/nodemailer/dist/cjs/smtp-pool/index.js")).toContain(
       "this.options.maxRequeues",
     );
     expect(lire("src/lib/email/client.ts")).toContain("pool: true");

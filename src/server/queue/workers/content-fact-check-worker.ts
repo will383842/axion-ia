@@ -47,7 +47,7 @@ import {
 const QUEUE_NAME = "content-fact-check";
 
 const CORRECTION_SYSTEM_PROMPT = `Tu es un correcteur factuel. On te donne le corps HTML d'un article et une liste de phrases contenant des CHIFFRES vérifiés FAUX. Ta tâche :
-- Corrige UNIQUEMENT ces chiffres faux : remplace par une donnée exacte et plausible, OU reformule la phrase SANS le chiffre.
+- Corrige UNIQUEMENT ces chiffres faux : SUPPRIME la phrase ou reformule-la SANS aucun chiffre. N'écris JAMAIS un chiffre neuf, même plausible : seule une valeur présente dans une source citée peut apparaître.
 - Ne réintroduis AUCUNE des valeurs signalées comme fausses.
 - Ne change RIEN d'autre : conserve la structure HTML, les titres, les liens, le ton, le reste du texte à l'identique.
 - Réponds UNIQUEMENT avec le corps HTML complet corrigé, sans commentaire ni balise de code.`;

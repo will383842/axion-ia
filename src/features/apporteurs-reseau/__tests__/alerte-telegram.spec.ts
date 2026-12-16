@@ -20,6 +20,7 @@ vi.mock("@/server/notifications/dedup", () => ({
 import {
   alerterContresignature,
   alerterDemandeAide,
+  alerterDemandeNonRappelee,
   alerterEntreprisePresentee,
   alerterPageEquipeBloquee,
   alerterSignatureApporteur,
@@ -251,5 +252,30 @@ describe("alerte Telegram — page bloquée par l'équipe IA (lot 6)", () => {
     await alerterPageEquipeBloquee({ ...E, cause: "Prénom Nom <a@b.fr>" });
     const arg = sendTelegramRaw.mock.calls[0]![0] as { text: string };
     expect(arg.text).not.toMatch(/@|<|Nom/);
+  });
+});
+
+describe("alerte Telegram — demande de page non rappelée", () => {
+  const D = {
+    demandeId: "d1",
+    etape: "reprise" as const,
+    prenomPersonne: "Camille",
+    entreprise: "Boulangerie Martin",
+    lienConsole: "https://exemple.test/admin/collaborateurs/demandes/d1",
+  };
+  beforeEach(() => {
+    process.env["TELEGRAM_CHAT_ID_CLIENTS"] = "-100000000009";
+  });
+  const texte = () => (sendTelegramRaw.mock.calls[0]![0] as { text: string }).text;
+
+  it("échéance : « Les 4 heures ouvrées sont passées »", async () => {
+    await alerterDemandeNonRappelee({ ...D, motif: "echeance" });
+    expect(texte()).toContain("Les 4 heures ouvrées sont passées : Camille n'a pas rappelé");
+  });
+  it("e-mail non remis : on ne dit pas que les 4 heures sont passées", async () => {
+    await alerterDemandeNonRappelee({ ...D, motif: "email_non_remis" });
+    expect(texte()).toContain("L'e-mail à Camille n'a pas été remis");
+    expect(texte()).not.toMatch(/4 heures|n'a pas rappelé/);
+    expect(texte()).not.toMatch(/@|\+33/);
   });
 });

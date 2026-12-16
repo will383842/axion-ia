@@ -226,6 +226,7 @@ export const IMPRIMES: ReadonlyArray<Imprime> = [
       "Confirmer la certification Qualiopi : le flyer l’affiche à deux endroits.",
       "Vérifier les prix planchers — ils sont repris du catalogue, lui-même branché sur pricing.ts.",
       "Les deux QR réutilisent des slugs déjà vivants (cat-catalogue, formations) : leur destination se change sans réimprimer.",
+      "Fichier imprimeur : lettres vectorisées (aucune police à incorporer, refus Vistaprint « Incorporez toutes les polices » du 2026-12-16). Le fond perdu est de 3 mm (154 × 216 mm), comme dans la charte § 13.10. Après toute refabrication : python3 -I scripts/imprimes/vectoriser-polices-type3.py ENTREE.pdf SORTIE.pdf, puis pnpm vitest run tests/unit/imprimes.",
     ],
   },
   {

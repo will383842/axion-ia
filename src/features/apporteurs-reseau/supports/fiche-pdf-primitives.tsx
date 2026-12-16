@@ -3,7 +3,7 @@
 // seulement par la route `supports/fiche/[cle]/pdf` ; il ne lit ni la base ni le dossier : tout vient du
 // `ModeleFiche` (pur). Reproduit les maquettes S02 / S03 validées par Will.
 // Qualité d'impression : tout est VECTORIEL (polices incorporées, logo en chemins, QR en rectangles), UNE page.
-// Deux sorties (SPEC-IMPRESSION-VISTAPRINT) : « imprimeur » = A4 + fond perdu de 3 mm sur les quatre côtés
+// Deux sorties (SPEC-IMPRESSION-VISTAPRINT) : « imprimeur » = A4 + fond perdu de 1,5 mm sur les quatre côtés
 // (216 × 303 mm : fonds, bandes et halos vont jusqu'au bord de la page, le contenu reste à 8 mm du bord) ;
 // « bureau » = A4 exact, 210 × 297 mm, sans fond perdu. Palette « impression » (oranges plus mats) : ce PDF
 // seulement. Limite connue : react-pdf sort du RVB ; la conversion en CMJN est faite par l'imprimeur.
@@ -64,9 +64,9 @@ export const PT = 72 / 25.4;
 export const mm = (v: number): number => v * PT;
 
 /** Fond perdu (mm) de la sortie « imprimeur », sur les quatre côtés ; zone de sécurité (mm) en dedans. */
-export const FP = 3;
-export const SECU = 5;
-/** Le bord du contenu, depuis le bord de la PAGE de la sortie « imprimeur » : FP + SECU = 8 mm. */
+export const FP = 1.5;
+export const SECU = 4;
+/** Le bord du contenu, depuis le bord de la PAGE de la sortie « imprimeur » : FP + SECU = 5,5 mm. */
 export const BORD_IMPRIMEUR = FP + SECU;
 
 export type Sortie = "imprimeur" | "bureau";
@@ -76,13 +76,13 @@ export const SORTIES: readonly Sortie[] = ["imprimeur", "bureau"];
 export const TAILLE_FICHE: [number, number] = [595.28, 841.89];
 export const L = 210; // mm
 export const H = 297; // mm
-/** A4 + 3 mm de fond perdu de chaque côté : 216 × 303 mm (sortie « imprimeur »). */
+/** A4 + 1,5 mm de fond perdu de chaque côté : 213 × 300 mm (sortie « imprimeur »). */
 export const PAGE_A4_MM = { bureau: [L, H], imprimeur: [L + 2 * FP, H + 2 * FP] } as const;
 export const TAILLE_FICHE_IMPRIMEUR: [number, number] = [
   (PAGE_A4_MM.imprimeur[0] * 72) / 25.4,
   (PAGE_A4_MM.imprimeur[1] * 72) / 25.4,
 ];
-/** A5 fini 148 × 210 mm ; avec 3 mm de fond perdu : 154 × 216 mm (S10, « pack de départ » ×50). */
+/** A5 fini 148 × 210 mm ; avec 1,5 mm de fond perdu : 151 × 213 mm (S10, « pack de départ » ×50). */
 export const L5 = 148; // mm
 export const H5 = 210; // mm
 export const PAGE_A5_MM = { bureau: [L5, H5], imprimeur: [L5 + 2 * FP, H5 + 2 * FP] } as const;
@@ -93,7 +93,7 @@ export const TAILLE_FICHE_A5_IMPRIMEUR: [number, number] = [
 ];
 // Le fond perdu de la sortie en cours (0 pour « bureau ») est passé en PROP `fp` à chaque bloc qui va jusqu'au
 // bord : pas de contexte React, ce module serveur n'est pas un composant client.
-export const MARGE = 14; // mm, depuis le bord FINI (donc ≥ 8 mm du bord de la page dans les deux sorties)
+export const MARGE = 14; // mm, depuis le bord FINI (donc ≥ 12,5 mm du bord de la page)
 /** Palette d'impression de l'identité : le code du PDF, jamais celui de l'écran. */
 export const C = Object.fromEntries(
   Object.entries(IDENTITE_FICHE).map(([k, v]) => [k, versImpression(v)]),

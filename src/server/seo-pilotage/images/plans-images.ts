@@ -18,6 +18,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 
 import { HOTE_SITE } from "../citabilite/score";
+import { PLANS_IMAGES_SERVIS } from "./analyse";
 import { controleImagesActif } from "./tache";
 
 export const CLE_CONFIG_PLANS_IMAGES = "seo:images-plans";
@@ -37,6 +38,8 @@ export const DEFAUTS_PLANS_IMAGES = [
   "page_hors_plan_de_pages",
   "page_non_indexable",
   "page_inconnue_inventaire",
+  // P-images-3 : plan d'images servi (200) mais absent de sitemap-index.xml.
+  "plan_images_hors_index",
 ] as const;
 export type DefautPlanImages = (typeof DEFAUTS_PLANS_IMAGES)[number];
 
@@ -217,10 +220,26 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
   const plans = separerPlans(index);
   if (plans.images.length === 0) return { issue: "saute", motif: "aucun_plan_images" };
 
+  // 0. Plans d'images servis mais absents de l'index (lecture seule : on ne touche pas aux plans).
+  const dansIndex = new Set(plans.images.map((u) => cheminSite(u)).filter((c) => c !== null));
+  const horsIndex: string[] = [];
+  const plansASonder = [...PLANS_IMAGES_SERVIS];
+  for (const c of plansASonder) {
+    if (dansIndex.has(c)) continue;
+    const xml = await lire(`https://${HOTE_SITE}${c}`);
+    // Un plan vide (aucun image:loc, ex. images-en quand EN est désactivé) n'est pas signalé.
+    if (xml !== null && /<image:loc>/i.test(xml)) horsIndex.push(c);
+  }
+
   // 1. Plans d'images → couples page × image. Un plan illisible est ignoré (pas de zéro écrit si tous le sont).
   const couples: ImageDePlan[] = [];
   let imagesLues = 0;
-  for (const u of plans.images.slice(0, PLANS_MAX)) {
+  // Plans de l'index, puis plans servis hors index : tous alimentent le contrôle.
+  const aLire = [...plans.images, ...horsIndex.map((c) => `https://${HOTE_SITE}${c}`)].slice(
+    0,
+    PLANS_MAX,
+  );
+  for (const u of aLire) {
     const xml = await lire(u);
     if (xml === null) continue;
     imagesLues += 1;
@@ -272,6 +291,7 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
     page_hors_plan_de_pages: 0,
     page_non_indexable: 0,
     page_inconnue_inventaire: 0,
+    plan_images_hors_index: 0,
   };
   const echantillon: Array<{ defaut: DefautPlanImages; chemin: string }> = [];
   const parTypeEchantillon: Record<string, number> = {};
@@ -283,6 +303,8 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
       echantillon.push({ defaut, chemin });
     }
   };
+
+  for (const c of horsIndex) noter("plan_images_hors_index", c);
 
   // Défauts de PAGE : une fois par page distincte.
   const pagesVues = new Set<string>();

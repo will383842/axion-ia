@@ -144,6 +144,23 @@ function prenomSeul(f: Pick<FicheCollaborateur, "prenom" | "nomComplet">): strin
   return (gardes.length > 0 ? gardes : mots.slice(0, 1)).join(" ");
 }
 
+/**
+ * E3 : vrai si l'un des textes LIBRES d'une page (présentation, citations, intitulé, texte alternatif de la
+ * photo) contient un fragment du nom de famille du dossier. Le nom ne sort jamais d'ici : la fonction rend un
+ * booléen, jamais le fragment trouvé, pour qu'aucun message, journal ou alerte ne puisse le republier.
+ * `prenom` sert à repérer un nom collé au prénom (« camilledupont »).
+ */
+export function textesLibresContiennentFamille(
+  textes: ReadonlyArray<string | null | undefined>,
+  prenom: string,
+  nomComplet: string | null | undefined,
+): boolean {
+  const parts = famille({ prenom, nomComplet: nomComplet ?? "" });
+  if (parts.length === 0) return false;
+  const pren = prenomsCles(prenom);
+  return textes.some((t) => contientFamille(t ?? "", parts, pren));
+}
+
 /** Motifs de refus d'un prénom saisi dans la console. */
 export type MotifPrenomRefuse = "vide" | "caracteres" | "trop-long" | "contient-nom-de-famille";
 

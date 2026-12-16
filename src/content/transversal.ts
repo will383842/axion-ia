@@ -636,62 +636,80 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
   },
   {
     id: "comment-commencer",
-    reviewedAt: "2026-09-19",
-    related: ["definition-axion-ia", "budget-demarrer-ia", "premier-diagnostic-ia"],
+    reviewedAt: "2026-12-16",
+    related: [
+      "definition-axion-ia",
+      "budget-demarrer-ia",
+      "premier-diagnostic-ia",
+      "integration-ia-entreprise-concrete",
+    ],
     fr: {
       question: "Par où commencer avec l'IA dans mon entreprise ?",
+      metaTitle: "Par où commencer avec l'IA en PME ? · Axion-IA.com",
+      metaDescription:
+        "Choisir une première tâche à essayer avec l'IA : quatre questions, trois décisions (lancer, tester, reporter), un exemple fictif et deux chiffres à mesurer.",
       answer:
-        "Par un cas réel, pas par un plan stratégique. La première étape recommandée est une intervention de découverte — une demi-journée ou une journée — qui identifie 3 à 5 process candidats à l'IA dans votre contexte. L'intervenant arrive avec ses modèles, travaille sur vos données et démontre des gains concrets avant tout engagement.\n\nEn amont, un Diagnostic IA de 45 minutes suffit à choisir le bon point d'entrée. Si vous voulez faire monter une équipe, ce sera une formation en intra. Si le sujet est votre propre poste, ce sera le coaching 1-to-1. Si vous cherchez une cartographie chiffrée de l'entreprise, ce sera l'audit IA.\n\nAucune compétence technique n'est requise, et aucune installation logicielle n'est demandée de votre côté, ni sur place ni à distance : la visioconférence se fait sur Zoom, depuis le navigateur. Le devis suit sous 48 heures ouvrées, et les équipes formées sont opérationnelles dès le lendemain.",
+        "Commencez par une tâche fréquente, qui suit toujours le même chemin et dont l'erreur se voit avant d'être envoyée. Notez son volume et son temps actuel, choisissez qui valide, puis essayez-la sur de vrais dossiers pendant deux à quatre semaines. Cette durée est une méthode proposée, pas un engagement.\n\nTrois personnes suffisent : celle qui fait la tâche, celle qui valide le résultat, et vous, qui tranchez. Aucun informaticien n'est requis pour un premier essai, et rien ne s'achète avant la mesure : un assistant que l'équipe a déjà suffit, sur des dossiers sans donnée sensible. Écrivez d'abord ce que l'on confie à l'IA et ce que l'on ne lui confie jamais.\n\nPour mesurer, deux chiffres seulement : le temps passé par semaine et le nombre de corrections. Le calcul complet, avec le coût de l'outil, de la relecture et de la mise en place, se trouve sur la page /fr/roi#calcul-complet.\n\nPour être aidé, tout dépend du cas. Tâche évidente : essayez seul avec la grille. Plusieurs tâches en concurrence, ou un coût qui ne se voit pas : la Journée IA les chiffre dans vos locaux. Projet déjà cadré : mise en place sur devis. Plusieurs tâches à classer selon vos volumes : l'outil /fr/roi. Une TPE de cinq personnes suit la même méthode : une seule tâche, une personne qui la fait, vous qui validez ; seul le volume change.",
       keyPoints: [
-        "Commencer par un cas réel, pas par une stratégie IA",
-        "Diagnostic IA de 45 minutes pour choisir le point d'entrée",
-        "Journée de découverte : 3 à 5 process candidats identifiés sur vos données",
-        "Aucune compétence technique requise, rien à installer, ni sur place ni à distance",
-        "Devis sous 48 h ouvrées, équipes opérationnelles dès le lendemain",
+        "Fréquence : la tâche revient-elle plusieurs fois par semaine ?",
+        "Chemin : les dossiers suivent-ils toujours les mêmes étapes ?",
+        "Erreur visible : peut-on relire avant que le résultat parte ?",
+        "Temps relevé : sait-on combien d'heures la tâche prend aujourd'hui ?",
+        "Quatre « oui » : candidate. Un « non » sur l'erreur visible : à tester plus tard.",
       ],
       facts: [
-        { figure: "45 min", label: "de Diagnostic IA" },
-        { figure: "3-5", label: "process identifiés" },
-        { figure: "48 h", label: "ouvrées pour le devis" },
-        { figure: "J+1", label: "équipes opérationnelles" },
+        { figure: "4", label: "questions pour désigner la première tâche" },
+        { figure: "3", label: "décisions possibles : lancer, tester, reporter" },
+        { figure: "2", label: "chiffres à suivre : temps par semaine et corrections" },
+        { figure: "1", label: "seule tâche suffit pour commencer" },
       ],
       steps: [
         {
-          title: "Diagnostic IA",
+          title: "Lancer",
           detail:
-            "45 minutes pour décrire votre contexte et cerner le format adapté. Sans engagement, et sans qu'aucun chiffrage ne soit encore nécessaire.",
+            "La tâche est fréquente, les exceptions sont rares et la relecture est simple. C'est la première candidate.",
         },
         {
-          title: "Journée de découverte",
+          title: "Tester",
           detail:
-            "Une demi-journée ou une journée sur vos données réelles : 3 à 5 process candidats à l'IA sont identifiés et les gains sont démontrés en direct.",
+            "L'intérêt est réel, mais les exceptions sont nombreuses ou les données dispersées : faites d'abord un essai mesuré, sur quelques semaines.",
         },
         {
-          title: "Choix du format",
+          title: "Reporter",
           detail:
-            "Formation en intra pour une équipe, coaching 1-to-1 pour un poste, audit IA pour une cartographie chiffrée de l'entreprise. Le devis arrive sous 48 heures ouvrées.",
-        },
-        {
-          title: "Mise en pratique",
-          detail:
-            "Les équipes appliquent dès le lendemain. Ce qui mérite d'être automatisé passe ensuite en implémentation.",
+            "La validation coûte plus cher que la tâche, les données manquent, ou la décision porte sur une personne : corrigez d'abord le processus (classer les pièces, écrire la règle). Reporter est une décision valable, pas un retard.",
         },
       ],
       nuances: [
         {
           title: "Ce n'est pas un projet informatique",
           detail:
-            "La première étape ne demande ni budget IT, ni installation, ni compétence technique : l'intervenant vient avec son propre équipement.",
+            "La première étape ne demande ni budget IT, ni installation, ni compétence technique.",
         },
         {
-          title: "Ce n'est pas un audit",
+          title: "Une seule tâche suffit pour commencer",
           detail:
-            "La journée de découverte porte sur 3 à 5 process. La cartographie complète de l'entreprise, avec scoring et chiffrage des opportunités, c'est l'audit IA — une prestation distincte.",
+            "Il n'est pas nécessaire de cartographier toute l'entreprise : une tâche bien choisie, essayée sur de vrais dossiers, apprend plus qu'un grand plan.",
         },
         {
           title: "Il n'y a pas d'ordre imposé",
           detail:
-            "Rien n'oblige à passer par la découverte avant une formation ou une implémentation. C'est un point d'entrée recommandé, pas un préalable.",
+            "Rien n'oblige à passer par un échange avant une formation ou une mise en place. C'est un point d'entrée possible, pas un préalable.",
+        },
+        {
+          title: "Exemple fictif · tâche A, à lancer (commerce)",
+          detail:
+            "Exemple fictif, chiffres inventés pour illustrer la méthode : entreprise de négoce de 40 salariés. Les commandes reçues par e-mail sont ressaisies dans l'outil de gestion : 120 bons de commande PDF par semaine. L'outil prépare la ligne de commande ; les références inconnues et les quantités incohérentes sont mises de côté. L'assistante commerciale relit, rien ne part sans son accord. Mesure : heures par semaine avant et après, et nombre de corrections.",
+        },
+        {
+          title: "Exemple fictif · tâche C, à tester (comptabilité)",
+          detail:
+            "Relance des factures impayées : 60 relances par mois, avec des modèles différents selon l'ancienneté. Un client en litige n'est jamais relancé par l'outil. La comptable valide. Mesure : délai moyen de paiement et relances corrigées. Décision : tester, car les exceptions sont nombreuses.",
+        },
+        {
+          title: "Exemple fictif · tâche B, à reporter (logistique)",
+          detail:
+            "Réponses aux litiges de livraison : 15 par semaine, des pièces hétérogènes, presque tout est une exception, et le responsable logistique tranche. Décision : reporter, et mesurer d'abord le temps passé, sans IA.",
         },
       ],
     },
@@ -856,62 +874,43 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
   },
   {
     id: "roi-mesurer",
-    reviewedAt: "2026-08-12",
+    reviewedAt: "2026-12-16",
     related: ["budget-demarrer-ia", "audit-ia-definition", "cout-projet-ia-pme"],
     fr: {
       question: "Comment mesurer le ROI d'un projet IA ?",
       answer:
-        "On mesure le ROI d'un projet IA en partant du temps, jamais de l'argent. Axion-IA.com suit trois dimensions : le temps gagné par collaborateur, observable dès J+3 sur les tâches traitées autrement ; le coût des tâches automatisées, calculé avant et après ; et la qualité des livrables, c'est-à-dire les erreurs évitées et les délais tenus.\n\nLe calcul s'enchaîne toujours dans le même ordre. Vous estimez les heures quotidiennes passées sur les tâches répétitives, vous les multipliez par l'effectif concerné et par une hypothèse d'adoption assumée : notre modèle retient de 40 % d'efficacité pour une adoption prudente à 75 % pour des workflows réellement outillés et pratiqués tous les jours. Vous obtenez des heures rendues, converties en jours libérés puis en équivalents temps plein. La conversion en euros n'arrive qu'en dernier : heures annuelles rendues multipliées par votre coût horaire chargé.\n\nLe simulateur /roi enchaîne ces étapes avant toute intervention et publie chacune de ses hypothèses. Ce sont des ordres de grandeur, pas un engagement de résultat : comptez 4 à 8 semaines de pratique régulière avant un effet stable sur la charge de travail.",
+        "Mesurez le temps et les corrections avant et après, sur la même période, puis retirez l'abonnement, la relecture, l'entretien et la mise en place : ce qui reste est le gain net. Le calcul complet, avec un exemple fictif, est sur la page /fr/roi#calcul-complet.",
       keyPoints: [
-        "Trois dimensions : temps gagné, coût des tâches automatisées, qualité des livrables",
-        "On part des heures, jamais des euros — la conversion financière vient en dernier",
-        "Hypothèse d'adoption assumée : de 40 % à 75 % d'efficacité sur le temps répétitif",
-        "Heures rendues, puis jours libérés, puis équivalents temps plein",
-        "Le simulateur /roi chiffre l'estimation avant toute intervention",
-      ],
-      facts: [
-        { figure: "3", label: "dimensions mesurées" },
-        { figure: "J+3", label: "premiers gains observables" },
-        { figure: "40-75 %", label: "efficacité selon l'adoption" },
-        { figure: "4-8 sem.", label: "avant un effet stable" },
+        "Même période avant et après : temps passé et corrections",
+        "Retirer l'abonnement, la relecture, l'entretien et la mise en place",
+        "Un gain de temps n'est une économie que si l'heure est réemployée ou évite une dépense",
       ],
       steps: [
         {
-          title: "Comptez les heures répétitives",
+          title: "Relevez l'état actuel",
           detail:
-            "Par personne et par jour, le temps passé à rédiger, chercher, résumer et reporter. Une estimation à la louche suffit pour démarrer.",
+            "Le temps passé par semaine sur la tâche et le nombre de corrections, sur un vrai dossier.",
         },
         {
-          title: "Choisissez votre hypothèse d'adoption",
-          detail:
-            "De 40 % d'efficacité pour une adoption prudente à 75 % pour des workflows réellement reconstruits et pratiqués au quotidien.",
+          title: "Mesurez après",
+          detail: "Les mêmes deux chiffres, sur la même période, une fois l'outil en service.",
         },
         {
-          title: "Convertissez en heures rendues",
+          title: "Retirez tous les coûts",
           detail:
-            "Multipliez par l'effectif concerné : vous obtenez des heures rendues, puis des jours libérés, puis des équivalents temps plein sur l'année.",
-        },
-        {
-          title: "Passez en euros en dernier",
-          detail:
-            "Heures annuelles rendues multipliées par votre coût horaire chargé. C'est une conclusion du calcul, jamais son point de départ.",
+            "Abonnement, temps de relecture, entretien, puis comparez au prix de la mise en place pour obtenir un délai de retour.",
         },
       ],
       nuances: [
         {
           title: "Ce n'est pas un engagement de résultat",
           detail:
-            "Le simulateur produit des ordres de grandeur à partir d'hypothèses publiées sur la page. Pour un chiffrage sur vos process réels, avec mesure avant/après, c'est l'objet de l'audit IA.",
-        },
-        {
-          title: "Ce n'est pas mesurable dès la première semaine",
-          detail:
-            "Les premiers réflexes s'installent tout de suite, mais un gain stable suppose que les nouveaux usages remplacent durablement les anciens : 4 à 8 semaines de pratique régulière.",
+            "Le simulateur de /fr/roi produit des ordres de grandeur à partir d'hypothèses publiées sur la page. Pour un chiffrage sur vos process réels, avec mesure avant et après, c'est l'objet de l'audit IA.",
         },
         {
           title: "Ce n'est pas qu'une histoire d'euros",
           detail:
-            "Les erreurs évitées et les délais tenus pèsent autant que les heures gagnées. Ils ne se convertissent pas en euros : ils se constatent sur la qualité des livrables.",
+            "Les erreurs évitées et les délais tenus pèsent autant que les heures gagnées. Ils se constatent sur la qualité des livrables plutôt qu'en euros.",
         },
       ],
     },

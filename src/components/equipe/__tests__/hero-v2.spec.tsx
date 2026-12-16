@@ -167,7 +167,7 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector(".stk.s1")?.textContent).toContain("69");
     expect(container.querySelector(".tl.t2")?.textContent).toMatch(/\d+\s*ans de métier/);
     expect(container.querySelector(".ras")?.textContent).toContain(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Camille peut en être informée.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
     );
     expect(container.textContent).not.toMatch(/r[ée]seau/i);
   });
@@ -228,7 +228,7 @@ describe("GAB-2 : haut de page v2", () => {
     expect(a[1]?.getAttribute("data-cta")).toBe(`equipe-${publique.slug}-hero-appel`);
     // Seule la phrase vraie « … peut en être informé(e) » est permise ; aucune promesse de transmission.
     const sansPhrase = (container.textContent ?? "").replaceAll(
-      "Votre message arrive chez Axion-IA.com, qui vous répond. Camille peut en être informée.",
+      "Votre message arrive chez Axion-IA.com, qui vous répond. Vous pouvez aussi réserver une visio.",
       "",
     );
     expect(sansPhrase).not.toMatch(/transmise|informé/);

@@ -38,6 +38,25 @@ export async function lireDepensesUsd(
   return r._sum.costUsd ? Number(r._sum.costUsd) : 0;
 }
 
+/**
+ * Dollars dépensés depuis un instant, sur les seules lignes dont `jobId` est un job de
+ * `content_gen_jobs` (le générateur de contenus : visio, Qualiopi, équipe textes et photo, qui
+ * écrivent aussi dans le registre, ne comptent pas). Sert le plafond de dépense par jour du
+ * générateur ; le début de journée (Paris) est calculé par l'appelant.
+ */
+export async function lireDepensesGenerateurDepuisUsd(
+  db: LecteurDepensesBrut,
+  depuis: Date,
+): Promise<number> {
+  const rows = await db.$queryRaw<
+    Array<{ total: number | string | null }>
+  >`SELECT COALESCE(SUM("costUsd"), 0)::float8 AS total
+      FROM cost_ledger
+      WHERE "timestamp" >= ${depuis}
+        AND "jobId" IN (SELECT id FROM content_gen_jobs)`;
+  return Number(rows[0]?.total ?? 0);
+}
+
 export interface DepenseFournisseur {
   readonly provider: string;
   readonly costUsd: number;

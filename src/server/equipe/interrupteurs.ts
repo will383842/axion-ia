@@ -61,6 +61,16 @@ export const CLES_EQUIPE = {
    * entreprise livrée, axion-ia.com/appel réel, CGV 47.7 et 47.10 basculées.
    */
   afficheJourneeIaApporteur: "equipe.apporteur_affiche_journee_ia",
+  /** Socle page provisoire : case facultative « page provisoire » à la signature. Éteint par défaut. */
+  accordProvisoireSignature: "equipe.accord_provisoire_signature",
+  /** Socle page provisoire : création de la page provisoire à la contresignature. Éteint par défaut. */
+  pageProvisoire: "equipe.page_provisoire",
+  /** Socle page provisoire : la page provisoire visible figure sur la carte et les pages de département. Éteint par défaut. */
+  provisoireSurCarte: "equipe.provisoire_sur_carte",
+  /** Affectation automatique d'une entreprise venue d'une page (réservation à la date de réception). Éteint par défaut. */
+  affectationAutoPage: "equipe.affectation_auto_page",
+  /** Suivi des demandes de page par la personne (geste, choix, note, rappel prévu). Éteint par défaut. */
+  suiviDemandePage: "equipe.suivi_demande_page",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -329,6 +339,35 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.accordProvisoireSignature]: {
+    nom: "Page provisoire : case à la signature",
+    allume:
+      "l'écran de signature propose la case facultative « page provisoire » et le choix du lieu public",
+    eteint: "aucune case, aucun accord provisoire demandé",
+  },
+  [CLES_EQUIPE.pageProvisoire]: {
+    nom: "Page provisoire à la contresignature",
+    allume:
+      "la contresignature crée la page provisoire (avatar, prénom, ville ou département) pour les personnes qui ont coché la case",
+    eteint: "aucune page provisoire n'est créée ; les pages existantes ne bougent pas",
+  },
+  [CLES_EQUIPE.provisoireSurCarte]: {
+    nom: "Page provisoire sur la carte",
+    allume: "la page provisoire visible apparaît sur la carte et sur la page de son département",
+    eteint: "seules les pages publiées figurent sur la carte",
+  },
+  [CLES_EQUIPE.affectationAutoPage]: {
+    nom: "Affectation automatique des demandes de page",
+    allume:
+      "une entreprise qui écrit depuis la page d'une personne lui est réservée à la date de réception (avenant v2 accepté, entreprise libre)",
+    eteint: "aucune affectation : comportement actuel, la demande est seulement transmise",
+  },
+  [CLES_EQUIPE.suiviDemandePage]: {
+    nom: "Suivi des demandes de page par la personne",
+    allume:
+      "la personne note son geste (joint, pas joint, prévu), son choix et une note de 280 caractères",
+    eteint: "aucun suivi : rien n'est demandé à la personne",
+  },
   [CLES_EQUIPE.photoAuto]: {
     nom: "Photo des apporteurs publiée après vérification automatique",
     allume:

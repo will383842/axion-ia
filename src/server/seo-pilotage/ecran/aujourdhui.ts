@@ -217,6 +217,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque jour",
     quotidienne: true,
   },
+  {
+    cle: "etalonnage-marque",
+    libelle: "Part marque selon le classement officiel de Google",
+    cadence: "chaque mercredi",
+    quotidienne: false,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */

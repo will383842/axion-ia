@@ -258,12 +258,12 @@ describe("rendu PDF", () => {
     expect(avec.length).toBeGreaterThan(sans.length);
   }, 60_000);
 
-  it("sortie imprimeur : A4 + 3 mm de fond perdu (216 × 303 mm)", async () => {
+  it("sortie imprimeur : A4 + 1,5 mm de fond perdu (213 × 300 mm)", async () => {
     const octets = await rendreAfficheJourneeIaPdf(
       modeleAffiche({ ...DONNEES, palette: null }),
       "imprimeur",
     );
-    exigerPagesMm(octets, [216, 303], 2);
+    exigerPagesMm(octets, [213, 300], 2);
   }, 60_000);
 
   it.each(["bureau", "imprimeur"] as const)(
@@ -335,15 +335,15 @@ function distancesAuxBords(octets: Buffer): { page: number; mot: string; mm: num
   }
 }
 
-describe("zone de sécurité de la page imprimeur : aucun texte à moins de 8 mm d'un bord", () => {
-  // Fond perdu 3 mm + zone de sécurité 5 mm (gabarit d'imprimeur). Mesuré sur le VRAI PDF, pas sur des constantes :
+describe("zone de sécurité de la page imprimeur : aucun texte à moins de 5,5 mm d'un bord", () => {
+  // Fond perdu 1,5 mm + zone de sécurité 4 mm (gabarit d'imprimeur). Mesuré sur le VRAI PDF, pas sur des constantes :
   // les anciennes valeurs (bandeau du recto à 4,4 mm du haut, bande d'appel à 4,6 mm du bas) font rougir ce test.
   it.each([
     ["elle", "collaboratrice"],
     ["lui", "collaborateur"],
     ["sans palette", null],
   ] as const)(
-    "%s : 8 mm au moins entre le moindre mot et le bord (recto et verso)",
+    "%s : 5,5 mm au moins entre le moindre mot et le bord (recto et verso)",
     async (_n, palette) => {
       if (!POPPLER) {
         if (process.env.CI) {
@@ -365,7 +365,7 @@ describe("zone de sécurité de la page imprimeur : aucun texte à moins de 8 mm
       expect(
         pire.mm,
         `« ${pire.mot} » (page ${pire.page}) à ${pire.mm.toFixed(2)} mm`,
-      ).toBeGreaterThanOrEqual(7.99);
+      ).toBeGreaterThanOrEqual(5.49);
     },
     60_000,
   );

@@ -145,6 +145,15 @@ describe("cheminsZoneCollaborateur (purge)", () => {
     "/fr/implantations/bretagne/rennes",
     "/fr/implantations/bretagne/brest",
   ];
+  // E2 : départements limitrophes de l'Ille-et-Vilaine (22, 44, 49, 50, 53, 56), en dernier.
+  const VOISINS_35 = [
+    "/fr/implantations/bretagne/departement/22",
+    "/fr/implantations/pays-de-la-loire/departement/44",
+    "/fr/implantations/pays-de-la-loire/departement/49",
+    "/fr/implantations/normandie/departement/50",
+    "/fr/implantations/pays-de-la-loire/departement/53",
+    "/fr/implantations/bretagne/departement/56",
+  ];
 
   it("région, département et grandes villes indexées quand la ville n'est pas choisie ou pas indexée", () => {
     expect(
@@ -153,6 +162,7 @@ describe("cheminsZoneCollaborateur (purge)", () => {
       "/fr/implantations/bretagne",
       "/fr/implantations/bretagne/departement/35",
       ...GRANDES_BRETAGNE,
+      ...VOISINS_35,
     ]);
     expect(
       cheminsZoneCollaborateur({ departmentCode: "35", citySlug: null, afficherVille: true }),
@@ -160,6 +170,7 @@ describe("cheminsZoneCollaborateur (purge)", () => {
       "/fr/implantations/bretagne",
       "/fr/implantations/bretagne/departement/35",
       ...GRANDES_BRETAGNE,
+      ...VOISINS_35,
     ]);
     expect(
       cheminsZoneCollaborateur({
@@ -171,6 +182,7 @@ describe("cheminsZoneCollaborateur (purge)", () => {
       "/fr/implantations/bretagne",
       "/fr/implantations/bretagne/departement/35",
       ...GRANDES_BRETAGNE,
+      ...VOISINS_35,
     ]);
   });
 
@@ -182,6 +194,7 @@ describe("cheminsZoneCollaborateur (purge)", () => {
       "/fr/implantations/bretagne/departement/35",
       "/fr/implantations/bretagne/rennes",
       "/fr/implantations/bretagne/brest",
+      ...VOISINS_35,
     ]);
   });
 

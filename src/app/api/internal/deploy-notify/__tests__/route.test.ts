@@ -15,6 +15,12 @@ vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: (...a: unknown[]) => rateLimitMock(...a),
 }));
 
+const journalMock = vi.fn();
+vi.mock("@/server/deploiement/journal", () => ({
+  enregistrerDeploiement: (...a: unknown[]) => journalMock(...a),
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
+
 import { POST } from "../route";
 
 const SECRET = "secret-de-test-suffisamment-long";
@@ -46,6 +52,7 @@ beforeEach(() => {
   process.env.REVALIDATE_SECRET = SECRET;
   rateLimitMock.mockResolvedValue({ allowed: true });
   notifyMock.mockResolvedValue({ ok: true, channels: {} });
+  journalMock.mockResolvedValue({ issue: "saute", motif: "interrupteur_eteint" });
 });
 
 describe("POST /api/internal/deploy-notify — authentification", () => {
@@ -130,5 +137,105 @@ describe("POST /api/internal/deploy-notify — fidélité du signal", () => {
     expect(res.status).toBe(200);
     const call = notifyMock.mock.calls[0]?.[0] as { payload: { sha: string } };
     expect(call.payload.sha).toBe("inconnu");
+  });
+});
+
+// ─── P-obs-3a : journal des déploiements en base ──────────────────────────────
+describe("POST /api/internal/deploy-notify — journal (P-obs-3a)", () => {
+  it("journalise avec cible, runId, prs, sha, succès et branche, et notifie", async () => {
+    const res = await POST(req({ ...OK_BODY, cible: "site", runId: "42", prs: [1, 2] }) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).toHaveBeenCalledTimes(1);
+    expect(journalMock.mock.calls[0]?.[1]).toEqual({
+      sha: "abc12345",
+      success: true,
+      cible: "site",
+      runId: "42",
+      prs: [1, 2],
+      branch: "main",
+    });
+  });
+
+  it("sans sha dans le corps : notifie, ne journalise pas", async () => {
+    const res = await POST(req({ success: true }) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).not.toHaveBeenCalled();
+  });
+
+  it("ne journalise pas l'alerte du job warm (sha en -warm), mais la notifie", async () => {
+    await POST(req({ ...OK_BODY, success: false, sha: "abc12345-warm" }) as never);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).not.toHaveBeenCalled();
+  });
+
+  it("ne journalise pas l'alerte « plusieurs migrations » du precheck, mais la notifie", async () => {
+    await POST(
+      req({
+        success: false,
+        sha: "abc12345",
+        branch: "main",
+        actor: "precheck",
+        buildResult: "skipped",
+        deployResult: "plusieurs migrations",
+      }) as never,
+    );
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).not.toHaveBeenCalled();
+  });
+
+  it("échec puis succès sur le même SHA : les deux appels partent au journal", async () => {
+    await POST(req({ ...OK_BODY, success: false }) as never);
+    await POST(req(OK_BODY) as never);
+    expect(journalMock.mock.calls.map((c) => (c[1] as { success: boolean }).success)).toEqual([
+      false,
+      true,
+    ]);
+  });
+
+  it("des champs de journal mal formés ne font jamais perdre l'alerte", async () => {
+    const res = await POST(req({ ...OK_BODY, prs: ["x"], runId: "abc", cible: 42 }) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    const trop = await POST(
+      req({ ...OK_BODY, prs: Array.from({ length: 101 }, (_, i) => i + 1) }) as never,
+    );
+    expect(trop.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(2);
+    expect(journalMock.mock.calls[0]?.[1]).toMatchObject({ prs: undefined, runId: undefined });
+  });
+
+  it("un run skip_deploy (success + deployResult skipped) est notifié mais pas journalisé", async () => {
+    const res = await POST(req({ ...OK_BODY, deployResult: "skipped" }) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(journalMock).not.toHaveBeenCalled();
+  });
+
+  it("accepte un corps sans cible, runId ni prs (rétrocompatible)", async () => {
+    const res = await POST(req(OK_BODY) as never);
+    expect(res.status).toBe(200);
+  });
+
+  it("une panne du journal ne casse jamais la notification", async () => {
+    journalMock.mockRejectedValueOnce(new Error("boom"));
+    const res = await POST(req(OK_BODY) as never);
+    expect(res.status).toBe(200);
+    expect(notifyMock).toHaveBeenCalled();
+  });
+
+  it("une panne du journal est signalée sans donnée (console.warn)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    journalMock.mockRejectedValueOnce(new Error("abc12345 secret"));
+    await POST(req(OK_BODY) as never);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("abc12345");
+    warn.mockRestore();
+  });
+
+  it("ne journalise rien sans authentification", async () => {
+    await POST(req(OK_BODY, { secret: "mauvais" }) as never);
+    expect(journalMock).not.toHaveBeenCalled();
   });
 });

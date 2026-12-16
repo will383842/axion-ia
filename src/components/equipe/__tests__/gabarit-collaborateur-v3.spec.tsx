@@ -172,9 +172,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     const attendu: Array<[number, string]> = [
       [1, "Camille, collaboratrice Axion-IA.com à Lyon"],
       [2, "Comment se passe la mise en relation"],
-      [3, "1. Vous écrivez à Camille depuis cette page"],
-      [3, "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio"],
-      [3, "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail"],
+      [3, "1. Vous écrivez à Camille"],
+      [3, "2. Axion-IA.com reçoit votre message et vous répond"],
+      [3, "3. Axion-IA.com étudie le besoin, fait la proposition et réalise le travail"],
       [2, "Qui est Camille ?"],
       [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
       [3, "La Journée IA"],
@@ -194,7 +194,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [2, "Ce que Camille entend sur le terrain"],
       [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
       [2, "Axion-IA.com partout en France"],
-      [2, "Écrire à Camille ou réserver une visio"],
+      [2, "Écrire à Camille"],
       [2, "Qui dirige Axion-IA.com"],
       [2, "Devenir collaborateur d'Axion-IA.com"],
     ];
@@ -221,7 +221,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       .map(([, t]) => t);
     const services = h2.indexOf("Ce qu'Axion-IA.com réalise pour les entreprises");
     expect(h2.indexOf(FAQ)).toBeGreaterThan(services);
-    const appel = h2.indexOf("Écrire à Camille ou réserver une visio");
+    const appel = h2.indexOf("Écrire à Camille");
     expect(appel).toBeGreaterThan(h2.indexOf(FAQ));
     expect(h2.indexOf("Qui dirige Axion-IA.com")).toBe(appel + 1);
     expect(h2.indexOf("Devenir collaborateur d'Axion-IA.com")).toBe(appel + 2);

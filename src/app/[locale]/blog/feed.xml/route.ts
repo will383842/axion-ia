@@ -19,11 +19,20 @@ import { prisma } from "@/lib/prisma";
 import { routing, type Locale } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
 import { SITE_URL } from "@/lib/seo";
+import {
+  ARTICLE_PLAN_BLOG_WHERE,
+  articleEstAuPlanBlog,
+  segmentArticleAuPlan,
+} from "@/lib/seo/indexabilite-plan";
+import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-io";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
 
 const BLOG_FEED_MAX_ITEMS = 30;
+// Marge de lecture : les articles écartés après coup (slug non routable, étude de cas masquée)
+// ne doivent pas raccourcir le flux sous 30 éléments.
+const BLOG_FEED_LECTURE = 60;
 
 interface RouteContext {
   params: Promise<{ locale: string }>;
@@ -40,6 +49,7 @@ function escapeXml(s: string): string {
 
 interface BlogRow {
   publishedAt: Date | null;
+  templateVariant: string | null;
   author: { name: string } | null;
   translations: Array<{ slug: string; title: string; excerpt: string | null }>;
 }
@@ -49,15 +59,14 @@ async function fetchBlogRows(locale: Locale): Promise<BlogRow[]> {
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return [];
   try {
     return await prisma.article.findMany({
-      where: {
-        status: "published",
-        isNews: false,
-        indexationTier: "tier_1_indexable",
-      },
+      // Mêmes filtres que `sitemap-blog.xml` (règle unique page ↔ plan) : un article hors plan
+      // (noindex, sous le plancher de note) n'est pas annoncé aux lecteurs RSS.
+      where: ARTICLE_PLAN_BLOG_WHERE,
       orderBy: { publishedAt: "desc" },
-      take: BLOG_FEED_MAX_ITEMS,
+      take: BLOG_FEED_LECTURE,
       select: {
         publishedAt: true,
+        templateVariant: true,
         author: { select: { name: true } },
         translations: {
           where: { locale },
@@ -80,18 +89,24 @@ export async function GET(req: Request, { params }: RouteContext) {
   const loc = locale as Locale;
   const isFr = loc === "fr";
 
-  const rows = await fetchBlogRows(loc);
+  const lues = await fetchBlogRows(loc);
+  const casMasques = await slugsCasNonConformes();
+  const rows = lues
+    .filter((r) => {
+      const slug = r.translations[0]?.slug;
+      return Boolean(slug) && articleEstAuPlanBlog(slug!, casMasques);
+    })
+    .slice(0, BLOG_FEED_MAX_ITEMS);
   const newestDate = rows.find((r) => r.publishedAt)?.publishedAt ?? new Date();
 
   const items = rows
     .map((row) => {
       const t = row.translations[0];
       if (!t || !t.slug || !row.publishedAt) return null;
-      // Les guides (`guide-…`) sont canoniques sous /guides/[slug] — la page
-      // /blog/guide-… 308-redirige (miroir de `resolveArticleRoute`, même
-      // routage que `buildBlogSitemap`). Le feed pointe directement la canonique.
-      const isGuide = t.slug.startsWith("guide-") || t.slug.startsWith("guide_");
-      const link = `${SITE_URL}/${locale}/${isGuide ? "guides" : "blog"}/${t.slug}`;
+      // Les guides sont canoniques sous /guides/[slug] — la page /blog/guide-… 308-redirige.
+      // Même routage que le plan du site (`segmentArticleAuPlan`).
+      const segment = segmentArticleAuPlan(t.slug, row.templateVariant);
+      const link = `${SITE_URL}/${locale}/${segment}/${t.slug}`;
       const creator = AUTEUR_ARTICLE.nom;
       return `    <item>
       <title>${escapeXml(t.title)}</title>

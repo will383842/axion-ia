@@ -37,12 +37,13 @@ const SEPT = [
   "/sitemap-index.xml",
   "/llms.txt",
   "/llms-full.txt",
+  "/fr/devenir-commercial-ia",
 ];
 
 beforeEach(() => m.revalidateAndPurge.mockClear());
 
 describe("revaliderFicheEquipe", () => {
-  it("passe exactement les dix chemins publics à revalidateAndPurge", async () => {
+  it("passe exactement les douze chemins publics à revalidateAndPurge", async () => {
     await revaliderFicheEquipe("camille");
     expect(m.revalidateAndPurge).toHaveBeenCalledWith(SEPT, m.revalidatePath, "equipe");
   });
@@ -113,6 +114,7 @@ describe("cheminsPublicsFiche", () => {
       "/sitemap-index.xml",
       "/llms.txt",
       "/llms-full.txt",
+      "/fr/devenir-commercial-ia",
     ]);
     expect(cheminsPublicsFiche("camille")).not.toContain("/sitemap.xml");
   });

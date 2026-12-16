@@ -206,8 +206,8 @@ describe("retrait TOTAL par lien", () => {
       withdrawTokenHash: null,
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
       ...MEDIAS,
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
     expect(m.notify).toHaveBeenCalledTimes(1);
     // Preuve d'opposition : la clé est l'EMPREINTE d'e-mail, jamais l'adresse en clair.
@@ -307,8 +307,8 @@ describe("retrait PARTIEL par lien", () => {
     expect(m.retirerPhoto).toHaveBeenCalledWith({ memberId: ID, acteur: "personne" });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
       ...MEDIAS,
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
   });
 
@@ -374,8 +374,8 @@ describe("effacement RÉEL", () => {
       startsWith: "team-profile-",
     });
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
-      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
       ...MEDIAS,
+      ...cheminsZoneCollaborateur({ departmentCode: "69", citySlug: "lyon", afficherVille: true }),
     ]);
   });
 

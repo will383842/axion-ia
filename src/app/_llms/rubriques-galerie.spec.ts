@@ -28,7 +28,8 @@ describe("rubriques de la galerie pour llms.txt", () => {
       .filter((c) => /^\?module=[^&]+$/.test(c))
       .map((c) => c.slice("?module=".length));
     expect(rubriquesAnnoncees().map((r) => r.module)).toEqual(attendues);
-    for (const r of rubriquesAnnoncees()) expect(r.libelle).toBe(MODULE_LABELS_FR[r.module]);
+    for (const r of rubriquesAnnoncees())
+      expect(r.libelle).toBe(MODULE_LABELS_FR[r.module].replace("Axion-IA", "Axion-IA.com"));
   });
 
   it("une ligne par rubrique ayant au moins une image visible, URL absolue", async () => {

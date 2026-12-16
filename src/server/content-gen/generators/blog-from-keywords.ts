@@ -34,7 +34,16 @@ import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
-import { generateAvecRelance } from "../shared/relance-sortie";
+import {
+  generateAvecRelance,
+  jetonsDuSecondEssai,
+  plafondRelanceEcriture,
+} from "../shared/relance-sortie";
+import {
+  MAX_TOKENS_EXPANSION_CLAUDE,
+  MAX_TOKENS_PLAN_CLAUDE,
+  maxTokensChemin,
+} from "../providers/blog-claude-budgets";
 import { expandOutlineChunked } from "../shared/expand-outline-chunked";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { logStep } from "../shared/generation-log";
@@ -87,7 +96,7 @@ Tu prépares le PLAN d'un article de blog FR optimisé SEO/AEO 2026 (le corps se
 - Titre : pas de liste de mots-clés collés ; pas d'étiquette « TPE/PME » (écris « petites et moyennes entreprises » ou le métier visé) ; pas de « comparatif » ni de « meilleurs » sauf si l'article contient un tableau d'au moins 3 lignes.
 - "metaTitle" : OBLIGATOIREMENT 40 à 49 caractères (compte les espaces), sans « Axion-IA » (la page l'ajoute), keyword principal au tout début. NE JAMAIS descendre sous 40 caractères : si trop court, ajoute une précision utile (bénéfice, secteur, métier visé…). NE PAS dépasser 49.
 - "metaDescription" : OBLIGATOIREMENT 140 à 160 caractères (compte les espaces), phrase complète avec bénéfice clair + keyword naturel. NE JAMAIS descendre sous 140 caractères : développe jusqu'à atteindre la fourchette. NE PAS dépasser 160.
-- "directAnswer" : OBLIGATOIREMENT **40 à 80 mots** (ni moins, ni plus), réponse autonome et complète au mot-clé, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
+- "directAnswer" : OBLIGATOIREMENT **40 à 60 mots** (ni moins, ni plus), réponse autonome et complète au mot-clé, citable seule par une IA (AI Overview / vocal). NE JAMAIS répondre en moins de 40 mots : ajoute le « comment » / « pourquoi » concret jusqu'au plancher.
 - "faq" : 8 questions People-Also-Ask réelles — chaque réponse answer-first : 1ʳᵉ phrase = réponse directe ≤ 25 mots, puis 1-2 phrases ; 40-55 mots au total.
 - "keyTakeaway" : 1-2 phrases = LE point clé à retenir (synthèse autonome citable).
 - "expertTake" : 1-2 phrases = prise de position d'expert, sans statistique inventée.
@@ -228,7 +237,11 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
               planAttempt === 0
                 ? planUserPrompt
                 : `${planUserPrompt}\n\n## Correction\nLe "title" et le "metaTitle" DOIVENT couvrir le mot-clé "${safePrimaryKeyword}" (title ≤ 60 caractères ; metaTitle de 40 à 49 caractères, sans « Axion-IA » ; « IA » accepté pour « intelligence artificielle »).`,
-            maxTokens: 2600,
+            maxTokens: jetonsDuSecondEssai(
+              maxTokensChemin("blog_from_keywords", 2600, MAX_TOKENS_PLAN_CLAUDE),
+              planAttempt > 0 && dernierPlanTronque,
+              plafondRelanceEcriture("blog_from_keywords"),
+            ),
             temperature: 0.6,
           },
           { controleMeta: true, coutDejaEngageUsd: accumulatedCostUsd },
@@ -323,7 +336,12 @@ ${sectionChiffresVerifies()}## Output attendu (JSON)
         outline: plan.outline ?? [],
         chunkSize: 4,
         expandSystem,
-        maxTokens: input.templateOverride?.maxTokens ?? 5000,
+        maxTokens: maxTokensChemin(
+          "blog_from_keywords",
+          5000,
+          MAX_TOKENS_EXPANSION_CLAUDE,
+          input.templateOverride?.maxTokens,
+        ),
         temperature: input.templateOverride?.temperature ?? (iteration === 0 ? 0.7 : 0.5),
         buildUserPrompt: ({ chunkText, isFirst, isLast }) =>
           `Rédige le CORPS HTML (sections de l'article) pour le mot-clé : "${safePrimaryKeyword}" (intent ${safeIntent}, audience ${safeAudienceSize}).

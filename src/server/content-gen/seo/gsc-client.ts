@@ -402,7 +402,10 @@ export async function gscInspectUrl(
 // Aucun identifiant ni corps de réponse n'est jamais recopié dans un message.
 // ════════════════════════════════════════════════════════════════════════════
 
-export type GscDimension = "date" | "page" | "query" | "country" | "device" | "searchAppearance";
+export type GscDimension =
+  "date" | "page" | "query" | "country" | "device" | "searchAppearance" | "brandedClassification";
+/** Classement officiel marque / hors marque (dimension et filtre `brandedClassification`, opérateur `equals` seul). */
+export type GscClassificationMarque = "BRANDED" | "NON_BRANDED";
 /** Types de recherche de l'API Search Analytics (lot 24). `web` reste le défaut partout. */
 export const TYPES_RECHERCHE = [
   "web",
@@ -432,6 +435,10 @@ export interface GscSearchAnalyticsParams {
   readonly rowLimit?: number;
   /** Filtre exact sur une page (pour la variante à dates explicites). */
   readonly pageEquals?: string;
+  /** Filtre exact sur une requête. Refusé en local avec la dimension ou le filtre `brandedClassification`. */
+  readonly requeteEquals?: string;
+  /** Filtre `brandedClassification` (`equals` seul). Incompatible avec un filtre de requête. */
+  readonly classificationEquals?: GscClassificationMarque;
 }
 
 export interface GscLotDeps {
@@ -544,6 +551,23 @@ export async function gscSearchAnalytics(
     return resultatVide("erreur", "Filtre de page vide refusé.");
   }
 
+  const avecClassification =
+    params.dimensions.includes("brandedClassification") ||
+    params.classificationEquals !== undefined;
+  if (avecClassification && params.requeteEquals !== undefined) {
+    return resultatVide(
+      "erreur",
+      "brandedClassification n'est pas combinable avec un filtre de requête (refus local).",
+    );
+  }
+  if (
+    params.classificationEquals !== undefined &&
+    params.classificationEquals !== "BRANDED" &&
+    params.classificationEquals !== "NON_BRANDED"
+  ) {
+    return resultatVide("erreur", "Valeur brandedClassification inconnue.");
+  }
+
   if (!identifiantsPresents()) {
     return resultatVide("identifiants_absents", "Identifiants Search Console absents.");
   }
@@ -583,11 +607,21 @@ export async function gscSearchAnalytics(
     };
     if (params.aggregationType) corps["aggregationType"] = params.aggregationType;
     if (params.dataState) corps["dataState"] = params.dataState;
+    const filtres: Array<{ dimension: string; operator: "equals"; expression: string }> = [];
     if (params.pageEquals !== undefined) {
-      corps["dimensionFilterGroups"] = [
-        { filters: [{ dimension: "page", operator: "equals", expression: params.pageEquals }] },
-      ];
+      filtres.push({ dimension: "page", operator: "equals", expression: params.pageEquals });
     }
+    if (params.requeteEquals !== undefined) {
+      filtres.push({ dimension: "query", operator: "equals", expression: params.requeteEquals });
+    }
+    if (params.classificationEquals !== undefined) {
+      filtres.push({
+        dimension: "brandedClassification",
+        operator: "equals",
+        expression: params.classificationEquals,
+      });
+    }
+    if (filtres.length > 0) corps["dimensionFilterGroups"] = [{ filters: filtres }];
 
     let essai = 0;
     let res: Response;

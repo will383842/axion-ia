@@ -193,7 +193,20 @@ async function selectHeroQuality(input: SelectHeroImageInput): Promise<SelectedH
   return null;
 }
 
+/**
+ * 🔴 Charte v3.4 (15/12/2026) — fin des photos Unsplash et de toute photo de banque d'images :
+ * un NOUVEL article n'a plus de photo d'en-tête (`featuredImage` reste vide), sa page affiche
+ * l'illustration de sa rubrique (`@/lib/seo/illustration-article`). Ni cascade de requêtes, ni
+ * repli sur la banque : aucun appel Unsplash, aucune réservation de photo. Le circuit photo
+ * ci-dessous n'est rallumé que par `HERO_PHOTOS_LEGACY=true` (retour arrière d'urgence, jamais
+ * posé en production) ; les articles déjà publiés gardent leur photo, rien n'est supprimé.
+ */
+export function heroPhotosLegacyActif(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (env["HERO_PHOTOS_LEGACY"] ?? "").trim().toLowerCase() === "true";
+}
+
 export async function selectHeroImage(input: SelectHeroImageInput): Promise<SelectedHero | null> {
+  if (!heroPhotosLegacyActif()) return null;
   if (imageQualityEnabled()) {
     const quality = await selectHeroQuality(input);
     if (quality) return quality;

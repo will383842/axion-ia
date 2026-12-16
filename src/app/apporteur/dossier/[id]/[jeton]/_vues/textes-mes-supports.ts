@@ -36,7 +36,7 @@ export const MES_SUPPORTS = {
   quand: "Quand :",
   pourQui: "Pour qui :",
   telecharger: "Télécharger le PDF",
-  /** Le second bouton d'une fiche à remettre : le fichier prévu pour un imprimeur en ligne (fond perdu 3 mm). */
+  /** Le second bouton d'une fiche à remettre : le fichier prévu pour un imprimeur en ligne (fond perdu 1,5 mm). */
   telechargerImprimeur: "PDF pour l'imprimeur",
   ouvrir: "Ouvrir",
   /**
@@ -63,7 +63,7 @@ export const MES_SUPPORTS = {
   commanderFichesIntro: "Cinq étapes, avec n'importe quel imprimeur en ligne.",
   commanderFichesEtapes: [
     "Une fiche, un fichier, un flyer : commandez un flyer par fiche, au format de la fiche (A4, 210 × 297 mm, ou A5, 148 × 210 mm). Le format est écrit sous son titre.",
-    "Importez le « PDF pour l'imprimeur » tel quel, sans le redimensionner ni le recadrer : il porte déjà 3 mm de fond perdu de chaque côté, et aucun trait de coupe.",
+    "Importez le « PDF pour l'imprimeur » tel quel, sans le redimensionner ni le recadrer : il porte déjà 1,5 mm de fond perdu de chaque côté, et aucun trait de coupe.",
     "Une seule fiche par fichier : ne réunissez pas plusieurs fiches sur une même feuille. Commandez chaque fiche séparément.",
     "Regardez bien l'aperçu avant de payer : nom, téléphone, QR code, rien ne doit être coupé.",
     "Scannez le QR code d'une épreuve avant de commander en nombre.",

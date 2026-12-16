@@ -24,6 +24,7 @@ const SEPT = [
   "/sitemap-index.xml",
   "/llms.txt",
   "/llms-full.txt",
+  "/fr/devenir-commercial-ia",
 ];
 
 const fetchMock = vi.fn();
@@ -42,7 +43,7 @@ afterEach(() => {
 });
 
 describe("revaliderFicheDepuisLeWorker", () => {
-  it("poste les dix chemins avec l'en-tête secret", async () => {
+  it("poste les douze chemins avec l'en-tête secret", async () => {
     fetchMock.mockResolvedValue({ ok: true });
     expect(await revaliderFicheDepuisLeWorker("camille")).toBe(true);
     const [url, init] = fetchMock.mock.calls[0]!;

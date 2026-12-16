@@ -1,6 +1,6 @@
 // S11 : l'AIDE-MÉMOIRE de l'apporteur, en vrai PDF vectoriel, dessiné comme sa maquette `S11-aide-memoire.html`.
 // Sortie « bureau » SEULE (A4 exact, 210 × 297 mm) : ce document n'entre jamais dans le pack imprimeur (ni fond
-// perdu, ni 216 × 303 mm). Pas de QR, pas de bloc contact : il ne contient aucune donnée de personne. Les briques
+// perdu, ni 213 × 300 mm). Pas de QR, pas de bloc contact : il ne contient aucune donnée de personne. Les briques
 // qu'il partage avec S17 (alerte, hero, bande de trois disques, cartes, pas, pied) sont dans
 // `rendu/briques-apporteur.tsx` ; rien sous 8 pt, corps ≥ 10,5 pt.
 

@@ -7,6 +7,9 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { Categorie, FichePublique } from "@/lib/equipe";
+import { intertitreCategorie, motCompteurCollaborateurs } from "@/lib/equipe/accords-hub";
+import { CATEGORIES } from "@/lib/equipe/categories";
+import type { Accord } from "@/lib/equipe/types";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
@@ -104,6 +107,7 @@ export function HeroHub({
   reponse,
   majIso,
   nbCollaborateurs,
+  accordsCollaborateurs,
   nbVilles,
   carteDispo,
   carteHref = "#carte",
@@ -120,6 +124,8 @@ export function HeroHub({
   reponse: string | null;
   majIso: string | null;
   nbCollaborateurs: number;
+  /** E4 : accords des personnes comptées ; absent = « collaborateur(s) » comme avant. */
+  accordsCollaborateurs?: ReadonlyArray<Accord>;
   nbVilles: number;
   carteDispo: boolean;
   carteHref?: string;
@@ -230,7 +236,10 @@ export function HeroHub({
               {nbCollaborateurs > 0 ? (
                 <p className="stk" data-hub-compte>
                   <span>
-                    <b>{nbCollaborateurs}</b>collaborateur{nbCollaborateurs > 1 ? "s" : ""}
+                    <b>{nbCollaborateurs}</b>
+                    {accordsCollaborateurs && accordsCollaborateurs.length === nbCollaborateurs
+                      ? motCompteurCollaborateurs(accordsCollaborateurs)
+                      : `collaborateur${nbCollaborateurs > 1 ? "s" : ""}`}
                     {nbVilles > 0 ? (
                       <>
                         <br />· {nbVilles}&nbsp;ville{nbVilles > 1 ? "s" : ""}
@@ -382,7 +391,16 @@ export function SectionPersonnes({
         <div className="pgrid">
           {visibles.flatMap((g, gi) => {
             const role = ROLE_DE[g.categorie.id];
-            const nom = g.libelle ?? g.categorie.libellePluriel;
+            const nom =
+              g.libelle ??
+              intertitreCategorie(
+                g.categorie.id,
+                {
+                  singulier: CATEGORIES[g.categorie.id].libelleSingulier,
+                  pluriel: g.categorie.libellePluriel,
+                },
+                g.fiches.map((f) => f.accord),
+              );
             const items: ReactNode[] = [
               <div key={`t-${g.categorie.id}`} className={`role-t c-${role}`}>
                 <h3>

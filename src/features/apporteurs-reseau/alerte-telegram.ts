@@ -263,3 +263,35 @@ export function alerterPhotoApporteur(e: {
     "messages-apporteurs",
   );
 }
+
+/**
+ * Une demande venue de la page d'un collaborateur n'a pas été rappelée à l'échéance des 4 heures ouvrées
+ * (`etape: "reprise"`), puis n'a toujours pas été recontactée par Axion-IA.com après les 2 heures ouvrées
+ * suivantes (`etape: "non_recontacte"`). Salon « Clients ». Une alerte par demande et par étape (clé
+ * `demande-page-<étape>-<id>`, 7 jours : le passage du worker ne regarde que les reprises récentes).
+ *
+ * 🔴 Prénom de la PERSONNE de la page (jamais son nom), nom de l'entreprise et lien console SEULEMENT :
+ * aucune coordonnée, aucun message du client.
+ */
+export function alerterDemandeNonRappelee(e: {
+  demandeId: string;
+  etape: "reprise" | "non_recontacte";
+  /** Motif de la reprise : `email_non_remis` = l'e-mail n'est jamais arrivé, les 4 heures ne sont pas écoulées. */
+  motif?: "echeance" | "email_non_remis";
+  prenomPersonne: string;
+  entreprise: string;
+  lienConsole: string;
+}): Promise<Statut> {
+  const texte =
+    e.etape === "reprise" && e.motif === "email_non_remis"
+      ? `⏰ L'e-mail à ${e.prenomPersonne} n'a pas été remis : la demande de ${e.entreprise} ne lui est pas parvenue. À Axion-IA.com de reprendre : ${e.lienConsole}`
+      : e.etape === "reprise"
+        ? `⏰ Les 4 heures ouvrées sont passées : ${e.prenomPersonne} n'a pas rappelé ${e.entreprise}. À Axion-IA.com de reprendre : ${e.lienConsole}`
+        : `🚨 ${e.entreprise} (page de ${e.prenomPersonne}) n'est toujours pas recontactée, 2 heures ouvrées après la reprise par Axion-IA.com : ${e.lienConsole}`;
+  return alerter(
+    `demande-page-${e.etape}-${e.demandeId}`,
+    texte,
+    `demande-page-${e.etape}`,
+    "clients",
+  );
+}

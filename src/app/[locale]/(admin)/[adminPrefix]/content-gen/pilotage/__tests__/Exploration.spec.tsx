@@ -62,4 +62,58 @@ describe("Exploration (rendu)", () => {
     );
     expect(src).not.toMatch(/["']use client["']/);
   });
+
+  it("liste « Sorties du plan » : adresse, date, cause présumée ; vide ou illisible dit la vérité", () => {
+    const base = {
+      total: 1,
+      dernierJour: "2026-12-11",
+      sortiesDuJour: 1,
+      ignorees: 0,
+      tronquee: false,
+    };
+    const h = renderToStaticMarkup(
+      <Exploration
+        inventaire={VUE}
+        adminPrefix="admin"
+        sorties={{
+          ...base,
+          lignes: [
+            {
+              adresse: "https://axion-ia.com/fr/x",
+              sortieLe: "2026-12-11",
+              vuLe: null,
+              cause: "noindex",
+            },
+          ],
+        }}
+      />,
+    );
+    expect(h).toContain("Sorties du plan");
+    expect(h).toContain("https://axion-ia.com/fr/x");
+    expect(h).toContain("11/12/2026");
+    expect(h).toContain("Page passée en noindex");
+    expect(h).toContain("Dernier relevé sain : 11/12/2026");
+    const vide = renderToStaticMarkup(
+      <Exploration
+        inventaire={VUE}
+        adminPrefix="admin"
+        sorties={{ ...base, total: 0, sortiesDuJour: 0, lignes: [] }}
+      />,
+    );
+    expect(vide).toContain("Dernier relevé sain : 11/12/2026");
+    const plein = renderToStaticMarkup(
+      <Exploration
+        inventaire={VUE}
+        adminPrefix="admin"
+        sorties={{ ...base, ignorees: 7, lignes: [] }}
+      />,
+    );
+    expect(plein).toContain("registre est plein");
+    const nul = renderToStaticMarkup(
+      <Exploration inventaire={VUE} adminPrefix="admin" sorties={null} />,
+    );
+    expect(nul).toContain("Ce n&#x27;est pas un zéro");
+    const rien = renderToStaticMarkup(<Exploration inventaire={VUE} adminPrefix="admin" />);
+    expect(rien).not.toContain("Sorties du plan");
+  });
 });

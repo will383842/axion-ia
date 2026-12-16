@@ -6,7 +6,11 @@ import { revalidateAndPurge, type ResultatInvalidation } from "@/server/cache/re
 import { getRegionByDepartement } from "@/content/villes/core";
 import { ETIQUETTE_CARTE_COLLABORATEURS } from "./carte-etiquette";
 import { listPublishedMembers } from "./collaborateurs";
-import { CHEMIN_PAGE_WILLIAMS, cheminsPublicsFiche } from "./chemins-publics";
+import {
+  CHEMIN_PAGE_REJOINDRE,
+  CHEMIN_PAGE_WILLIAMS,
+  cheminsPublicsFiche,
+} from "./chemins-publics";
 import {
   cheminsFichesDuMemeType,
   cheminsHubDeCategorie,
@@ -112,6 +116,7 @@ export async function revaliderPagesEquipeApresMiseEnLigne(): Promise<ResultatIn
   const chemins = [
     "/fr/equipe",
     CHEMIN_PAGE_WILLIAMS,
+    CHEMIN_PAGE_REJOINDRE,
     ...hubs,
     ...plans,
     "/fr/implantations",

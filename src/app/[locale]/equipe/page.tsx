@@ -98,9 +98,8 @@ export default async function HubEquipePage({ params }: Props) {
   const pointsCarte = carte.total;
   const nbVilles = carte.regions.reduce((n, r) => n + r.villes.length, 0);
   // Williams est présenté dans « Qui dirige » : il ne compte pas parmi les collaborateurs de la grille.
-  const nbCollaborateurs = sections
-    .flatMap((s) => s.fiches)
-    .filter((f) => !f.estDirigeantPrincipal).length;
+  const fichesCompteur = sections.flatMap((s) => s.fiches).filter((f) => !f.estDirigeantPrincipal);
+  const nbCollaborateurs = fichesCompteur.length;
   const groupes: GroupePersonnes[] = sections.map(({ categorie, fiches: groupe }) => {
     const hubSection = hubDeSection(categorie.id);
     return {
@@ -123,6 +122,7 @@ export default async function HubEquipePage({ params }: Props) {
         reponse={HUB_REPONSE}
         majIso={HUB_DATE_MAJ}
         nbCollaborateurs={nbCollaborateurs}
+        accordsCollaborateurs={fichesCompteur.map((f) => f.accord)}
         nbVilles={nbVilles}
         carteDispo={pointsCarte > 0}
         appelHref="/appel"
