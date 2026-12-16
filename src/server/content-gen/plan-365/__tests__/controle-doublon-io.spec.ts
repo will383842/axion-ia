@@ -112,6 +112,8 @@ describe("branchement : le contrôle est posé aux bons endroits, dans le bon or
 
   it("le générateur lit le plan complet (liste prioritaire + plan 365)", () => {
     const s = lire("src/server/queue/workers/content-orchestrator-worker.ts");
-    expect(s).toContain("tickPlan365(creerPortsPlan365(getContentGenQueue()), PLAN_COMPLET");
+    expect(s).toMatch(
+      /tickPlan365\(\s*creerPortsPlan365\(getContentGenQueue\(\)\),\s*PLAN_COMPLET,/,
+    );
   });
 });

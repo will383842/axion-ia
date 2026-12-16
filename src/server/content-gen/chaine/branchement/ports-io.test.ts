@@ -10,6 +10,7 @@ vi.mock("../../porte-qualite-coupe-circuit-io", () => ({ lireVueCoupeCircuitIo: 
 vi.mock("../../queue/plafond-jour", () => ({
   depenseDuJourParisUsd: vi.fn(),
   plafondJourUsd: vi.fn(),
+  plafondJourUsdEffectif: vi.fn(async () => 15),
   verifierPlafondJour: vi.fn(),
 }));
 
