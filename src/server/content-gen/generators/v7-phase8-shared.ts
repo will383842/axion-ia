@@ -245,6 +245,7 @@ export async function runV7Phase8Pipeline(
   let accumulatedCostUsd = 0;
   // Lot CG-L23 : dernière sortie restée coupée après relances → relecture humaine.
   let sortieTronquee = false;
+  let bestTronque = false;
   let lastTokensInput = 0;
   let lastTokensOutput = 0;
   let lastCitations: ReadonlyArray<{ url: string; title: string; publishedAt?: string }> = [];
@@ -436,6 +437,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
     if (score > bestScore) {
       bestScore = score;
       bestParsed = parsed;
+      bestTronque = sortieTronquee;
       bestExtras = {
         wordCount,
         readabilityScore: readability.score,
@@ -583,7 +585,7 @@ ${sectionChiffresVerifies()}## Output attendu (JSON strict, sans balise markdown
     wordCount: bestExtras.wordCount,
     readingTimeMinutes: finalReadingTimeMinutes,
     totalTokens: lastTokensInput + lastTokensOutput,
-    ...(sortieTronquee ? { sortieTronquee: true } : {}),
+    ...(bestTronque ? { sortieTronquee: true } : {}),
     totalCostUsd: accumulatedCostUsd + originalityCostUsd,
     citations: lastCitations,
     // External Links DB — IDs des liens d'autorité injectés (propagés au worker

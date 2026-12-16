@@ -223,7 +223,6 @@ ${sectionChiffresVerifies()}
 
       accumulatedCostUsd += llmResult.costUsd;
 
-      sortieTronquee = llmResult.tronque === true;
       lastTokensInput = llmResult.tokensInput;
       lastTokensOutput = llmResult.tokensOutput;
       lastCitations = llmResult.citations ?? [];
@@ -232,6 +231,7 @@ ${sectionChiffresVerifies()}
 
       try {
         parsed = parseLlmJson<QaDerivedParsed>(lastOutput);
+        sortieTronquee = llmResult.tronque === true;
       } catch {
         prevFeedback =
           "La réponse précédente n'était pas du JSON valide. Retourne UNIQUEMENT un objet JSON valide, sans balise markdown.";

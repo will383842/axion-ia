@@ -24,6 +24,7 @@
  * Pur : le routeur est injecté (testable sans fournisseur).
  */
 
+import { coutErreurTronquee } from "../providers/IProvider";
 import type { GenerationRequest, GenerationResponse } from "../providers/IProvider";
 import { META_LENGTH, countWords } from "./meta-length";
 import { parseLlmJson } from "./parse-llm-json";
@@ -139,7 +140,17 @@ export async function generateAvecRelance(
   let problemesRetenue = Number.POSITIVE_INFINITY;
 
   for (;;) {
-    const reponse = await generer(courante);
+    let reponse: GenerationResponse;
+    try {
+      reponse = await generer(courante);
+    } catch (err) {
+      // Une relance qui échoue (plafond, 429/529, JSON tronqué) ne perd pas la
+      // sortie déjà retenue : on compte le coût facturé de l'erreur et on rend
+      // la meilleure sortie. Seul le tout premier appel laisse remonter l'erreur.
+      if (retenue === null) throw err;
+      cout += coutErreurTronquee(err);
+      break;
+    }
     cout += reponse.costUsd;
     tokensInput += reponse.tokensInput;
     tokensOutput += reponse.tokensOutput;
