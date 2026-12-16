@@ -557,4 +557,19 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
     ]);
     expect(ecritures).not.toContain("manon-lyon");
   });
+
+  it("effacement d'une page provisoire (jamais publiée mais en ligne) : l'empreinte bloque la reprise de l'adresse", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ publishedAt: null, provisoireEnLigneAt: new Date("2026-12-10T10:00:00Z") }),
+    );
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(empreintes()).toHaveLength(1);
+    expect(empreintes()[0]!.data[0]!.motif).toBe("effacement");
+  });
+
+  it("effacement d'une fiche jamais en ligne (ni publiée ni provisoire) : aucune empreinte", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ publishedAt: null, provisoireEnLigneAt: null }));
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.red.createMany).not.toHaveBeenCalled();
+  });
 });

@@ -480,7 +480,11 @@ export async function effacerDefinitivement(entree: {
       });
       await tx.teamMemberEvent.deleteMany({ where: { memberId: m.id } });
       // D9 : seule l'empreinte de l'adresse survit à l'effacement (jamais le slug).
-      if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "effacement");
+      // Une page provisoire n'a jamais de `publishedAt` mais a été publique (adresse partagée, QR) : son adresse ne
+      // doit pas être redonnée à une autre personne, les liens déjà partagés la montreraient.
+      if (m.publishedAt !== null || m.provisoireEnLigneAt !== null) {
+        await noterRedirection(tx, m.slug, "effacement");
+      }
       // L'accord facultatif de la page provisoire tombe avec la fiche : sans cela, le filet quotidien
       // (`rattraperPagesProvisoires`) verrait un accord actif sans fiche et recréerait la page.
       if (m.apporteurReseauId) {
