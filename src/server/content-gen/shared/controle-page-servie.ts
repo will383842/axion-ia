@@ -11,6 +11,7 @@ export type CodeEcart =
   | "hote-refuse"
   | "lecture-impossible"
   | "http-statut"
+  | "http-statut-transitoire"
   | "canonique-absente"
   | "canonique-differente"
   | "image-multiple"
@@ -118,6 +119,12 @@ function urlsImage(v: unknown): string[] {
   return [];
 }
 
+/** Égalité d'URL tolérante au seul « / » final : une différence de forme n'est pas un écart. */
+function memeUrl(a: string, b: string): boolean {
+  const norme = (u: string) => u.replace(/\/+$/, "");
+  return norme(a) === norme(b);
+}
+
 /** Analyse le HTML servi pour `urlServie`. Liste vide = conforme. */
 export function analyserPageServie(html: string, urlServie: string): Ecart[] {
   const ecarts: Ecart[] = [];
@@ -128,7 +135,7 @@ export function analyserPageServie(html: string, urlServie: string): Ecart[] {
     .filter((a) => (a["rel"] ?? "").toLowerCase().split(/\s+/).includes("canonical"))
     .map((a) => (a["href"] ?? "").trim());
   if (canoniques.length === 0) ajouter("canonique-absente", "aucune balise link rel=canonical");
-  else if (canoniques.length > 1 || canoniques[0] !== urlServie)
+  else if (canoniques.length > 1 || !memeUrl(canoniques[0]!, urlServie))
     ajouter("canonique-differente", `canonique « ${canoniques.join(" | ")} » ≠ ${urlServie}`);
 
   // 2. Open Graph et image d'en-tête unique
@@ -187,13 +194,32 @@ export interface DepsControle {
   readonly attendre?: (ms: number) => Promise<void>;
   /** Délai avant la seconde lecture du sitemap (la page peut y entrer quelques minutes après). */
   readonly delaiSitemapMs?: number;
+  /** Délai avant la nouvelle lecture d'une page non servie (publication encore en propagation). */
+  readonly delaiReessaiMs?: number;
+  /** Temps total maximal du contrôle d'une page, toutes requêtes et attentes comprises. */
+  readonly budgetMs?: number;
+}
+
+/** Écarts qui disent « on n'a pas pu lire », pas « la page est fausse » : jamais d'alerte. */
+const NON_CONCLUANTS: ReadonlySet<CodeEcart> = new Set<CodeEcart>([
+  "lecture-impossible",
+  "sitemap-illisible",
+  "http-statut-transitoire",
+]);
+
+/** Vrai si l'écart est un défaut avéré de la page (donc à signaler), faux s'il est non concluant. */
+export function estEcartAlertable(e: Ecart): boolean {
+  return !NON_CONCLUANTS.has(e.code);
 }
 
 async function lire(
   url: string,
   siteUrl: string,
   fetchFn: typeof fetch,
+  fin: number,
 ): Promise<{ status: number; corps: string }> {
+  const reste = fin - Date.now();
+  if (reste <= 0) throw new Error("budget de temps épuisé");
   if (!urlEstDuSite(url, siteUrl)) return { status: 0, corps: "" };
   const res = await fetchFn(url, {
     method: "GET",
@@ -202,7 +228,7 @@ async function lire(
       "user-agent": "AxionIA-ControlePageServie/1.0",
       accept: "text/html,application/xml",
     },
-    signal: AbortSignal.timeout(15_000),
+    signal: AbortSignal.timeout(Math.min(15_000, reste)),
   });
   if (res.status !== 200) return { status: res.status || 0, corps: "" };
   return { status: 200, corps: (await res.text()).slice(0, TAILLE_MAX) };
@@ -215,18 +241,43 @@ export async function controlerPageServie(
   if (!urlEstDuSite(url, deps.siteUrl))
     return { url, ecarts: [{ code: "hote-refuse", detail: "URL hors du site" }] };
   const fetchFn = deps.fetchFn ?? fetch;
+  const fin = Date.now() + (deps.budgetMs ?? 90_000);
   const attendre = deps.attendre ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const base = racine(deps.siteUrl)!;
   try {
-    const page = await lire(url, deps.siteUrl, fetchFn);
-    if (page.status !== 200)
-      return { url, ecarts: [{ code: "http-statut", detail: `statut ${page.status}` }] };
+    let page = await lire(url, deps.siteUrl, fetchFn, fin);
+    if (page.status !== 200 && !(page.status >= 300 && page.status < 400)) {
+      // La page vient d'être publiée : on relit une fois avant de conclure.
+      await attendre(
+        Math.min(deps.delaiReessaiMs ?? 20_000, Math.max(0, fin - Date.now() - 1_000)),
+      );
+      page = await lire(url, deps.siteUrl, fetchFn, fin);
+    }
+    if (page.status !== 200) {
+      // Seuls 404/410 (et une redirection) sont des défauts avérés ; 5xx, 429, 0 : non concluant.
+      const avere =
+        page.status === 404 || page.status === 410 || (page.status >= 300 && page.status < 400);
+      return {
+        url,
+        ecarts: [
+          {
+            code: avere ? "http-statut" : "http-statut-transitoire",
+            detail: `statut ${page.status}`,
+          },
+        ],
+      };
+    }
     const ecarts = analyserPageServie(page.corps, url);
 
     const chercher = async (): Promise<boolean | null> => {
       let lu = false;
       for (const chemin of SITEMAPS) {
-        const s = await lire(`${base}${chemin}`, deps.siteUrl, fetchFn);
+        let s: { status: number; corps: string };
+        try {
+          s = await lire(`${base}${chemin}`, deps.siteUrl, fetchFn, fin);
+        } catch {
+          continue; // sitemap illisible : non concluant, les écarts de la page sont gardés
+        }
         if (s.status !== 200) continue;
         lu = true;
         if (presentDansSitemap(s.corps, url)) return true;
@@ -235,7 +286,9 @@ export async function controlerPageServie(
     };
     let present = await chercher();
     if (present === false) {
-      await attendre(deps.delaiSitemapMs ?? 45_000);
+      await attendre(
+        Math.min(deps.delaiSitemapMs ?? 45_000, Math.max(0, fin - Date.now() - 1_000)),
+      );
       present = await chercher();
     }
     if (present === null) ecarts.push({ code: "sitemap-illisible", detail: "sitemaps non lus" });

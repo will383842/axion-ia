@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   analyserPageServie,
   controlerPageServie,
+  estEcartAlertable,
   estUrlControlable,
   presentDansSitemap,
   urlEstDuSite,
@@ -178,14 +179,69 @@ describe("controlerPageServie", () => {
       expect(((c as unknown[])[1] as RequestInit | undefined)?.method ?? "GET").toBe("GET");
     }
   });
-  it("HTTP non 200 : écart, pas d'analyse", async () => {
+  it("HTTP 404 persistant : une relecture, puis écart avéré, pas d'analyse", async () => {
     const fetchFn = vi.fn(async () => reponse("", 404));
+    const attendre = vi.fn(async () => {});
+    const r = await controlerPageServie(URL_PAGE, {
+      siteUrl: SITE,
+      fetchFn: fetchFn as unknown as typeof fetch,
+      attendre,
+    });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    expect(r.ecarts.map((e) => e.code)).toEqual(["http-statut"]);
+    expect(r.ecarts.every(estEcartAlertable)).toBe(true);
+  });
+  it("404 transitoire : la relecture réussit, aucun écart", async () => {
+    let n = 0;
+    const fetchFn = vi.fn(async (u: string | URL | Request) => {
+      if (String(u).includes("sitemap")) return reponse(sitemapOk);
+      n += 1;
+      return n === 1 ? reponse("", 404) : reponse(page());
+    });
     const r = await controlerPageServie(URL_PAGE, {
       siteUrl: SITE,
       fetchFn: fetchFn as unknown as typeof fetch,
       attendre: async () => {},
     });
-    expect(r.ecarts.map((e) => e.code)).toEqual(["http-statut"]);
+    expect(r.ecarts).toEqual([]);
+  });
+  it("5xx persistant : non concluant, jamais alertable", async () => {
+    const fetchFn = vi.fn(async () => reponse("", 503));
+    const r = await controlerPageServie(URL_PAGE, {
+      siteUrl: SITE,
+      fetchFn: fetchFn as unknown as typeof fetch,
+      attendre: async () => {},
+    });
+    expect(r.ecarts.map((e) => e.code)).toEqual(["http-statut-transitoire"]);
+    expect(r.ecarts.some(estEcartAlertable)).toBe(false);
+  });
+  it("budget de temps épuisé : aucun appel, écart non concluant", async () => {
+    const fetchFn = vi.fn();
+    const r = await controlerPageServie(URL_PAGE, {
+      siteUrl: SITE,
+      fetchFn,
+      attendre: async () => {},
+      budgetMs: 0,
+    });
+    expect(fetchFn).not.toHaveBeenCalled();
+    expect(r.ecarts.map((e) => e.code)).toEqual(["lecture-impossible"]);
+    expect(r.ecarts.some(estEcartAlertable)).toBe(false);
+  });
+  it("chaque requête porte un délai maximal (signal)", async () => {
+    const fetchFn = vi.fn(async (u: string | URL | Request) =>
+      String(u).includes("sitemap") ? reponse(sitemapOk) : reponse(page()),
+    );
+    await controlerPageServie(URL_PAGE, {
+      siteUrl: SITE,
+      fetchFn: fetchFn as unknown as typeof fetch,
+      attendre: async () => {},
+    });
+    for (const c of fetchFn.mock.calls) {
+      expect(((c as unknown[])[1] as RequestInit).signal).toBeInstanceOf(AbortSignal);
+    }
+  });
+  it("canonique avec « / » final en plus : pas un écart", () => {
+    expect(codes(page({ canonical: `${URL_PAGE}/` }))).not.toContain("canonique-differente");
   });
   it("absent du sitemap : une seconde lecture après attente, puis écart", async () => {
     const attendre = vi.fn(async () => {});
@@ -222,5 +278,6 @@ describe("controlerPageServie", () => {
       attendre: async () => {},
     });
     expect(r.ecarts.map((e) => e.code)).toEqual(["lecture-impossible"]);
+    expect(r.ecarts.some(estEcartAlertable)).toBe(false);
   });
 });

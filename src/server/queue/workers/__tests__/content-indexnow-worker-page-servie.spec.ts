@@ -9,6 +9,7 @@ const hoisted = vi.hoisted(() => ({
   processeur: null as null | ((job: { data: unknown }) => Promise<void>),
   controler: vi.fn(),
   alerter: vi.fn(),
+  set: vi.fn(async () => "OK"),
 }));
 
 vi.mock("bullmq", () => ({
@@ -31,7 +32,7 @@ vi.mock("@/server/actions/content-gen/_settings", () => ({
   readContentGenConfig: vi.fn(async () => ({ active: false })),
 }));
 vi.mock("@/lib/redis", () => ({
-  redis: { incr: vi.fn(async () => 1), expire: vi.fn(), del: vi.fn() },
+  redis: { incr: vi.fn(async () => 1), expire: vi.fn(), del: vi.fn(), set: hoisted.set },
 }));
 vi.mock("@/server/content-gen/shared/content-gen-alerts", () => ({
   alertIndexNowFailStreak: vi.fn(),
@@ -49,6 +50,8 @@ describe("content-indexnow-worker : contrôle de la page servie", () => {
   beforeEach(async () => {
     hoisted.controler.mockReset();
     hoisted.alerter.mockReset();
+    hoisted.set.mockReset();
+    hoisted.set.mockResolvedValue("OK");
     process.env["REDIS_URL"] = "redis://localhost:6379";
     process.env["INDEXNOW_KEY"] = "k".repeat(32);
     process.env["NEXT_PUBLIC_SITE_URL"] = "https://axion-ia.com";
@@ -67,6 +70,33 @@ describe("content-indexnow-worker : contrôle de la page servie", () => {
       hoisted.processeur!({ data: { urls: [URL_BLOG], origin: "content-gen" } }),
     ).resolves.toBeUndefined();
     expect(hoisted.alerter).toHaveBeenCalledWith(URL_BLOG, ["canonique-absente : d"]);
+  });
+  it("même URL déjà signalée dans les 24 h : pas de seconde alerte", async () => {
+    hoisted.controler.mockResolvedValue({
+      url: URL_BLOG,
+      ecarts: [{ code: "canonique-absente", detail: "d" }],
+    });
+    hoisted.set.mockResolvedValue("" as string);
+    await hoisted.processeur!({ data: { urls: [URL_BLOG], origin: "content-gen" } });
+    expect(hoisted.alerter).not.toHaveBeenCalled();
+  });
+  it("lecture non concluante (réseau, 5xx) : journal seulement, aucune alerte", async () => {
+    hoisted.controler.mockResolvedValue({
+      url: URL_BLOG,
+      ecarts: [{ code: "http-statut-transitoire", detail: "statut 503" }],
+    });
+    await hoisted.processeur!({ data: { urls: [URL_BLOG], origin: "content-gen" } });
+    expect(hoisted.alerter).not.toHaveBeenCalled();
+  });
+  it("l'alerte qui échoue n'échoue pas le job", async () => {
+    hoisted.controler.mockResolvedValue({
+      url: URL_BLOG,
+      ecarts: [{ code: "canonique-absente", detail: "d" }],
+    });
+    hoisted.alerter.mockRejectedValue(new Error("telegram"));
+    await expect(
+      hoisted.processeur!({ data: { urls: [URL_BLOG], origin: "content-gen" } }),
+    ).resolves.toBeUndefined();
   });
   it("page conforme : aucune alerte", async () => {
     hoisted.controler.mockResolvedValue({ url: URL_BLOG, ecarts: [] });
