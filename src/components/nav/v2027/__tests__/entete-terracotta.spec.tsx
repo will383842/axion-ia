@@ -76,7 +76,7 @@ import { HeaderV2027 as Header } from "../HeaderV2027";
 
 let doc: Document;
 /** La feuille, compactée (la mise en forme de Prettier ne doit pas faire rougir une garde de contenu). */
-const css = readFileSync("src/components/nav/v2027/nav-2027.css", "utf8")
+const css = readFileSync("public/refonte/nav-2027.css", "utf8")
   .replace(/\/\*[\s\S]*?\*\//g, "")
   .replace(/\s+/g, " ")
   .replace(/\s*([{};,])\s*/g, "$1")

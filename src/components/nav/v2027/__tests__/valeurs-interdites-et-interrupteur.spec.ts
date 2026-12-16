@@ -5,7 +5,7 @@
  *
  * Les fichiers sont lus SANS commentaires : les en-têtes documentent justement ce qu'ils interdisent.
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -43,14 +43,34 @@ describe("interrupteur de la refonte", () => {
   it("le layout ne choisit que par REFONTE ou l'aperçu admin, sans cookie ni en-tête de requête", () => {
     const src = sansCommentaires(lire("src/app/[locale]/layout.tsx"));
     expect(src).toMatch(
-      /\(REFONTE\.header as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte\s*\?\s*\(?\s*<HeaderV2027 \/>\s*\)?\s*:\s*\(?\s*<Header \/>/,
+      /const nouvelEntete = \(REFONTE\.header as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte/,
     );
     expect(src).toMatch(
-      /\(REFONTE\.footer as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte\s*\?\s*\(?\s*<FooterV2027 \/>\s*\)?\s*:\s*\(?\s*<Footer \/>/,
+      /const nouveauPied = \(REFONTE\.footer as ChoixRefonte\) === "nouvelle" \|\| apercuRefonte/,
     );
+    expect(src).toMatch(/HeaderV2027\s*\?\s*\(?\s*<HeaderV2027 \/>\s*\)?\s*:\s*\(?\s*<Header \/>/);
+    expect(src).toMatch(/FooterV2027\s*\?\s*\(?\s*<FooterV2027 \/>\s*\)?\s*:\s*\(?\s*<Footer \/>/);
     expect(src).toContain("await lireApercu()");
+    // 🔴 Rien de nouveau pour le visiteur : aucun import STATIQUE des composants v2027 dans la mise en page.
+    expect(src).not.toMatch(/^import .*nav\/v2027/m);
+    expect(src).toContain('await import("@/components/nav/v2027/HeaderV2027")');
+    expect(src).toContain('await import("@/components/nav/v2027/FooterV2027")');
     // Appeler `headers()` / `cookies()` ici rendrait TOUTES les pages publiques dynamiques.
     expect(src).not.toMatch(/\b(?:headers|cookies)\(\)/);
+  });
+});
+
+describe("🔴 la feuille de style n'est émise que si v2027 est rendu", () => {
+  it("aucun import CSS dans les composants v2027 ; la feuille est un fichier public lié par <link precedence>", () => {
+    for (const f of ["HeaderV2027", "FooterV2027", "FeuilleNav2027"]) {
+      const code = lire(`src/components/nav/v2027/${f}.tsx`);
+      expect(code, f).not.toMatch(/import\s+["'][^"']+\.css["']/);
+    }
+    const feuille = lire("src/components/nav/v2027/FeuilleNav2027.tsx");
+    expect(feuille).toContain('precedence="default"');
+    expect(feuille).toContain("/refonte/nav-2027.css");
+    expect(existsSync("public/refonte/nav-2027.css")).toBe(true);
+    expect(existsSync("src/components/nav/v2027/nav-2027.css")).toBe(false);
   });
 });
 
@@ -104,7 +124,7 @@ describe("liens vers /appel et pied", () => {
     expect(code).toContain("filtrer(g.liens, opts)");
   });
   it("le pied est masqué sur le portail par :has() dans la feuille, sans toucher globals.css", () => {
-    const css = lire("src/components/nav/v2027/nav-2027.css");
+    const css = lire("public/refonte/nav-2027.css");
     // Jamais la sentinelle seule : l'ANCIEN pied la porte aussi, et la feuille est chargée même éteinte.
     expect(css).not.toMatch(/portail-layout\) footer\[data-chrome/);
     expect(css).toMatch(
@@ -115,10 +135,7 @@ describe("liens vers /appel et pied", () => {
 
 describe("hauteur de l'en-tête = maquette validée (64 px, 72 px dès 1280 px, filet compris)", () => {
   it("la feuille pose 4rem puis 4,5rem, filet de 1 px compris", () => {
-    const css = sansCommentaires(lire("src/components/nav/v2027/nav-2027.css")).replace(
-      /\s+/g,
-      " ",
-    );
+    const css = sansCommentaires(lire("public/refonte/nav-2027.css")).replace(/\s+/g, " ");
     expect(css).toContain("--header-h: calc(4rem - 1px)");
     expect(css).toContain("--header-total-h: calc(var(--header-h) + 1px)");
     expect(css).toMatch(

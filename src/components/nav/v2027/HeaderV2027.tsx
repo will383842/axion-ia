@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/lib/routes";
 import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
-import "./nav-2027.css";
+import { FeuilleNav2027 } from "./FeuilleNav2027";
 import { MobileNav } from "./MobileNav";
 import { NavLink } from "./NavLink";
 import { PrestationsMenu } from "./PrestationsMenu";
@@ -107,6 +107,7 @@ export async function HeaderV2027() {
 
   return (
     <header data-chrome="entete-public" data-tone="terracotta" className="nv-hd">
+      <FeuilleNav2027 />
       <SpriteEntete />
       <div className="nv-hd-shell">
         <div className="nv-hd-row">

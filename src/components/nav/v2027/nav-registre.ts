@@ -323,7 +323,7 @@ export const NOUS_REJOINDRE: readonly LienNav[] = [
   { id: "emploi", href: "/carrieres", fr: "Nos offres d’emploi", en: "Our job openings" },
   {
     id: "esp_form",
-    href: "/espace-formateur",
+    href: "/espace-formateur/connexion",
     fr: "Espace formateur",
     en: "Trainer area",
     ariaFr: "Espace formateur (connexion)",

@@ -80,7 +80,7 @@ describe("budget d'espace du header", () => {
 
   it("🔴 la feuille de l'en-tête bascule barre / menu téléphone à CE seuil, et à lui seul", () => {
     // Feuille compactée : la mise en forme de Prettier ne doit pas faire rougir la garde.
-    const css = sansCommentaires("src/components/nav/v2027/nav-2027.css")
+    const css = sansCommentaires("public/refonte/nav-2027.css")
       .replace(/\s+/g, " ")
       .replace(/\s*([{};,])\s*/g, "$1")
       .replace(/:\s+/g, ":")
@@ -104,7 +104,7 @@ describe("budget d'espace du header", () => {
 
   it("🔴 le seuil `nav` est au-dessus de la rangée mesurée, marges latérales et réserve comprises", () => {
     // 1280 ≥ ROW + 2×hg + RESERVE, avec `hg` lu dans la feuille (bande 1280–1439 px de `.nv-hd`).
-    const css = sansCommentaires("src/components/nav/v2027/nav-2027.css")
+    const css = sansCommentaires("public/refonte/nav-2027.css")
       .replace(/\s+/g, " ")
       .replace(/\s*([{};,])\s*/g, "$1")
       .replace(/:\s+/g, ":");

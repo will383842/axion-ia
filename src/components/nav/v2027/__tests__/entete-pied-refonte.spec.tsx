@@ -379,6 +379,17 @@ describe("chaque lien mène à une route qui existe", () => {
       expect(resoudre(l.href)).toBe(true);
   });
 
+  it("🔴 aucun lien du registre ne pointe vers une adresse qui redirige (sources de redirection interdites)", () => {
+    const INTERDITES = ["/espace-formateur", "/"];
+    const fautifs = tousLesLiens()
+      .filter((l) => typeof l.href === "string" && INTERDITES.includes(l.href))
+      .map((l) => `${l.id} → ${l.href}`);
+    expect(fautifs).toEqual([]);
+    const formateur = tousLesLiens().find((l) => l.id === "esp_form");
+    expect(formateur?.href).toBe("/espace-formateur/connexion");
+    expect(formateur?.nofollow).toBe(true);
+  });
+
   it("« Plan du site » : tant que la page HTML n'existe pas, le pied mène au plan XML, jamais à un 404", () => {
     const plan = LEGAL.find((l) => l.id === "plan")!;
     expect(plan.repli).toBe("/sitemap.xml");
@@ -551,7 +562,7 @@ describe("pied de page — maquette v2027", () => {
 
   it("espaces privés : `nofollow`, aucun préfixe de langue sur le portail collaborateur, aucun appel tiers", () => {
     const doc = analyser(pied);
-    const formateur = doc.querySelector("a[href='/fr/espace-formateur']");
+    const formateur = doc.querySelector("a[href='/fr/espace-formateur/connexion']");
     const collab = doc.querySelector("a[href='/apporteur/dossier/retrouver']");
     expect(formateur?.getAttribute("rel")).toBe("nofollow");
     expect(collab?.getAttribute("rel")).toBe("nofollow");

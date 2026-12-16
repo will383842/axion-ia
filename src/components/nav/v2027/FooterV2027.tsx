@@ -10,7 +10,7 @@ import { BRAND } from "@/lib/brand";
 import { EMAIL_LEGAL } from "@/lib/email/legal-footer";
 import { ROUTES } from "@/lib/routes";
 import { avisPublies } from "@/server/reviews/presence";
-import "./nav-2027.css";
+import { FeuilleNav2027 } from "./FeuilleNav2027";
 import { BoutonCookies } from "./BoutonCookies";
 import { Ico, SpritePied } from "./NavSprite";
 import {
@@ -69,6 +69,7 @@ export async function FooterV2027() {
       aria-label={isFr ? "Pied de page" : "Footer"}
       className="pd-pied pd-theme-mocha"
     >
+      <FeuilleNav2027 />
       <SpritePied />
 
       {/* Carte d'appel : le seul bouton plein du pied. Un seul libellé, une seule adresse. */}

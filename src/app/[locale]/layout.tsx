@@ -8,8 +8,6 @@ import { SkipToContent } from "@/components/a11y/SkipToContent";
 import { ScrollToTop } from "@/components/nav/ScrollToTop";
 import { Header } from "@/components/nav/Header";
 import { Footer } from "@/components/nav/Footer";
-import { HeaderV2027 } from "@/components/nav/v2027/HeaderV2027";
-import { FooterV2027 } from "@/components/nav/v2027/FooterV2027";
 import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
 import { lireApercu } from "@/lib/refonte/apercu";
 import { QualiopiReassuranceBand } from "@/components/qualiopi/QualiopiReassuranceBand";
@@ -292,6 +290,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const messages = await getMessages();
   // Refonte 2027 : aperçu admin seulement (draftMode + session). Sans cookie d'aperçu : faux, page statique.
   const apercuRefonte = await lireApercu();
+  // Chargés SEULEMENT si on les rend : interrupteur éteint et sans aperçu, ni leur JS ni leur CSS n'entrent dans la page.
+  const nouvelEntete = (REFONTE.header as ChoixRefonte) === "nouvelle" || apercuRefonte;
+  const nouveauPied = (REFONTE.footer as ChoixRefonte) === "nouvelle" || apercuRefonte;
+  const HeaderV2027 = nouvelEntete
+    ? (await import("@/components/nav/v2027/HeaderV2027")).HeaderV2027
+    : null;
+  const FooterV2027 = nouveauPied
+    ? (await import("@/components/nav/v2027/FooterV2027")).FooterV2027
+    : null;
 
   // JSON-LD: Organization + WebSite (axionia-seo-aeo). Built via factories
   // in `lib/seo.ts` so the same Organization entity is reused on landing
@@ -407,11 +414,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               Lighthouse best-practices sur les pages publiques SSG. */}
           {/* Interrupteur de la refonte 2027 : « ancienne » pour le public (page statique) ; l'aperçu admin
               (draftMode + session) voit la nouvelle. `lireApercu()` ne lit rien sans cookie d'aperçu. */}
-          {(REFONTE.header as ChoixRefonte) === "nouvelle" || apercuRefonte ? (
-            <HeaderV2027 />
-          ) : (
-            <Header />
-          )}
+          {HeaderV2027 ? <HeaderV2027 /> : <Header />}
           <main id="main" className="flex-1">
             {children}
           </main>
@@ -419,11 +422,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               (au-dessus du footer) pour ne pas peser sur le LCP/CLS above-fold.
               Rend `null` hors Phase B (OF_PUBLIC_DISCLOSURE_ENABLED + certificat). */}
           <QualiopiReassuranceBand />
-          {(REFONTE.footer as ChoixRefonte) === "nouvelle" || apercuRefonte ? (
-            <FooterV2027 />
-          ) : (
-            <Footer />
-          )}
+          {FooterV2027 ? <FooterV2027 /> : <Footer />}
           {/* P-304 — WebVitals dépend de `useLocale()` next-intl, doit donc
               être enfant du provider sinon prerender throw. */}
           <WebVitals />
