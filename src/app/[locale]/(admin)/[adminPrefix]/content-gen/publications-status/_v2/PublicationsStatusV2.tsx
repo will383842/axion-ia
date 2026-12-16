@@ -17,6 +17,10 @@ import {
   WHERE_ARTICLES_EN_LIGNE,
   WHERE_EN_RELECTURE,
 } from "@/server/content-gen/shared/filtres-suivi-publications";
+import {
+  LIMITE_APPROBATION_MASSE,
+  messageConfirmationApprobationMasse,
+} from "@/server/content-gen/shared/limite-approbation-masse";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 
 interface Props {
@@ -84,7 +88,7 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
   async function doBulkApprove(formData: FormData) {
     "use server";
     const min = Number(formData.get("minScore") ?? 75);
-    await bulkApproveReviews(min, 100);
+    await bulkApproveReviews(min, LIMITE_APPROBATION_MASSE);
   }
   async function doBulkReject(formData: FormData) {
     "use server";
@@ -121,7 +125,8 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
         <h2 className="admin-h2">Actions groupées</h2>
         <p className="admin-meta-block">
           Traite d&apos;un coup les contenus en attente de relecture. Le score qualité va de 0 à
-          100.
+          100. L&apos;approbation en masse est limitée à {LIMITE_APPROBATION_MASSE} fiches par
+          passage ; relancez-la pour les suivantes.
         </p>
         <div className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
           <form action={doBulkApprove} className="flex items-center gap-[var(--space-admin-2)]">
@@ -140,9 +145,9 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
             />
             <ConfirmSubmitButton
               className="admin-button"
-              confirmMessage="Approuver et PUBLIER en masse tous les contenus en relecture dont le score atteint le minimum saisi ? Ils seront mis en ligne à la prochaine fenêtre de publication."
+              confirmMessage={messageConfirmationApprobationMasse()}
             >
-              Approuver en masse (score ≥ min)
+              Approuver {LIMITE_APPROBATION_MASSE} fiches au plus (score ≥ min)
             </ConfirmSubmitButton>
           </form>
           <form action={doBulkReject} className="flex items-center gap-[var(--space-admin-2)]">
