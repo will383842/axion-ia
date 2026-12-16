@@ -36,9 +36,14 @@ describe.each(WORKFLOWS)("%s : aucun chiffre Search Console en clair", (nom) => 
   });
 
   it("n'affiche aucune ligne de CSV dans le journal ni le résumé", () => {
-    const fautives = lignes.filter((l) =>
-      /(^|[;&|(]\s*)(head|tail|cat|sed|awk|grep|cut|column|tee)\b[^|]*(\.csv|\$\{?fichier)/.test(l),
-    );
+    const lecteurs =
+      "head|tail|cat|sed|awk|grep|egrep|fgrep|cut|column|tee|less|more|sort|uniq|jq|paste|nl|od|xxd|strings";
+    // Fichiers de données : CSV, variable $fichier, dossier de sortie de meta-mesure.
+    const cible = String.raw`(\.csv|\$\{?fichier|\bsortie\b)`;
+    const lecture = new RegExp(String.raw`(^|[;&|(]\s*)(${lecteurs})\b[^|]*${cible}`);
+    // Redirection d'entrée (`cmd < fichier`, `$(< fichier)`) ; `wc` ne rend qu'un compte.
+    const entree = new RegExp(String.raw`<\s*["']?[^\s"']*${cible}`);
+    const fautives = lignes.filter((l) => lecture.test(l) || (entree.test(l) && !/\bwc\b/.test(l)));
     expect(fautives).toEqual([]);
   });
 });
@@ -50,6 +55,31 @@ describe("entrées et restes du dépôt", () => {
     const abandon = lignes.findIndex((l) => l.startsWith('if [ -z "${GSC_OAUTH_REFRESH_TOKEN'));
     expect(effacement).toBeGreaterThan(-1);
     expect(abandon).toBeGreaterThan(effacement);
+  });
+
+  it("efface les anciens CSV juste après set -euo pipefail", () => {
+    const lignes = lignesExecutables("gsc-search-analytics-weekly.yml");
+    const rm = lignes.indexOf("rm -f _AUDIT/search-analytics-*.csv");
+    expect(lignes[rm - 1]).toBe("set -euo pipefail");
+  });
+
+  it("n'annonce « export OK » que si le chiffrement et l'envoi ont réussi", () => {
+    const lignes = lignesExecutables("gsc-search-analytics-weekly.yml");
+    const ok = lignes.findIndex((l) => l.includes("export OK"));
+    const garde = lignes.findIndex((l) => l.includes("steps.chiffrer.outcome"));
+    const garde2 = lignes.findIndex((l) => l.includes("steps.publier.outcome"));
+    expect(ok).toBeGreaterThan(-1);
+    expect(garde).toBeGreaterThan(-1);
+    expect(garde).toBeLessThan(ok);
+    expect(garde2).toBeGreaterThan(-1);
+    expect(garde2).toBeLessThan(ok);
+  });
+
+  it("n'enregistre aucun jeton dans le dépôt cloné et ne pousse rien", () => {
+    const lignes = lignesExecutables("gsc-search-analytics-weekly.yml");
+    expect(lignes).toContain("persist-credentials: false");
+    expect(lignes.filter((l) => l.startsWith("token:"))).toEqual([]);
+    expect(lignes.filter((l) => /\bgit push\b/.test(l))).toEqual([]);
   });
 
   it("ne passe pas les pages mesurées par env:, affiché dans le journal", () => {

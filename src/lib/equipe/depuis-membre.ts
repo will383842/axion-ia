@@ -246,6 +246,8 @@ export interface OptionsFiche {
   textes?: Readonly<Record<string, string>>;
   /** Contresignature du contrat par Axion-IA.com (`ApporteurReseau.signeParSocieteAt`) ; absente = aucune mention. */
   arriveeLe?: Date;
+  /** Promesse des 4 heures permise (`promesseQuatreHeures`) ; absente = rien promis dans la FAQ. */
+  promesse?: boolean;
 }
 
 /** Les réponses v2 : texte en vigueur, sinon réponse brute ; chaque texte passe la règle de la fiche publique. */
@@ -613,10 +615,15 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
         : [...faqPersonne, ...faqModele];
       // Les questions d'un dirigeant (besoin + ville), pour un collaborateur seulement ; « Comment joindre » reste en dernier.
       if (m.category !== "apporteur") return base;
-      const client = faqClient(prenomPublic, fiche.accord, {
-        ...(villePropre ? { ville: villePropre } : {}),
-        departement: pub?.departement,
-      });
+      const client = faqClient(
+        prenomPublic,
+        fiche.accord,
+        {
+          ...(villePropre ? { ville: villePropre } : {}),
+          departement: pub?.departement,
+        },
+        options.promesse === true,
+      );
       // Une seule question par intention : avec une ville, la FAQ localisée pose déjà « Qui peut m'aider… à
       // {ville} ? » (contact + comment démarrer) ; on ne répète ni « Qui contacter » ni « Comment automatiser ».
       // Test sur la ville et non sur l'id : la FAQ localisée n'affiche jamais Grenoble, et la fiche ne doit pas

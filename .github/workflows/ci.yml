@@ -315,6 +315,85 @@ jobs:
             echo "Portée : code -> tout tourne."
           fi
 
+  # ═══════════════════════════════════════════════════════════════════
+  # OMBRE des tests ciblés : calcule la liste qui SERAIT lancée sur une PR prête, puis la
+  # compare aux fichiers rouges de la suite complète du même run. N'exécute aucun test, n'est
+  # pas exigé, `continue-on-error`, aucun job ne dépend de ces deux-là pour son verdict.
+  # Script : scripts/ci/tests-cibles-ombre.mjs
+  # ═══════════════════════════════════════════════════════════════════
+  ombre-liste:
+    name: Ombre · tests ciblés (liste)
+    needs: portee
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+      needs.portee.outputs.lourd == 'true'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: pnpm/action-setup@v5
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Liste qui serait lancée
+        timeout-minutes: 8
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/ci/tests-cibles-ombre.mjs lister
+      - name: Publier la liste
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ombre-liste-${{ github.run_id }}
+          path: ombre/liste.json
+          overwrite: true
+          retention-days: 14
+
+  ombre-comparaison:
+    name: Ombre · tests ciblés (ratés)
+    needs: [ombre-liste, gate-a-couverture-morceau]
+    # `!cancelled()` : la comparaison sert justement quand un morceau est rouge.
+    if: ${{ !cancelled() && needs.ombre-liste.result != 'skipped' }}
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: ombre-liste-${{ github.run_id }}
+          path: ombre/
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: rapport-blob-${{ github.run_id }}-*
+          path: rapports-blob/
+          merge-multiple: true
+      - name: Comparer à la suite complète
+        run: node scripts/ci/tests-cibles-ombre.mjs comparer rapports-blob
+      - name: Publier la comparaison
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ombre-comparaison-${{ github.run_id }}
+          path: ombre/
+          overwrite: true
+          retention-days: 14
+
   gate-a:
     name: Gate A · per-commit
     runs-on: ubuntu-latest

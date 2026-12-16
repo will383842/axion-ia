@@ -115,7 +115,7 @@ export async function GET(
     }
     const textes = textesDeLaFiche(fiche.cle);
     if (!textes) return introuvable();
-    // `?sortie=imprimeur` (A4 + 3 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut) ; une sortie que
+    // `?sortie=imprimeur` (A4 + 1,5 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut) ; une sortie que
     // la fiche ne propose pas (S17 : bureau seulement) est un 404.
     const sortie = sortieDe(q.get("sortie"));
     if (!fiche.sorties.includes(sortie)) return introuvable();
