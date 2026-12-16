@@ -36,7 +36,7 @@ export function contenuValide(surcharge: Partial<ContenuPorte> = {}): ContenuPor
     contentType: "blog_article",
     titre: "Comment démarrer avec l'IA dans une PME",
     metaDescription:
-      "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA.",
+      "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA : choisir une tâche, mesurer le gain, puis étendre.",
     corpsHtml: corpsValide(),
     directAnswer: REPONSE_DIRECTE,
     keyTakeaway: "Commencez par une seule tâche répétitive, mesurez le gain, puis étendez.",

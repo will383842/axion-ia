@@ -193,3 +193,12 @@ function ensureExternalLinkRel(html: string): string {
     return `<a${newAttrs}>`;
   });
 }
+
+/** Comme `sanitizeContentGenHtml`, mais retire aussi les H1 du modèle avec leur texte. */
+export function sanitizeContentGenHtmlSansH1(html: string): string {
+  if (typeof html !== "string") return "";
+  // Génération seulement : un H1 du modèle est retiré AVEC son texte (le garder en clair doublerait
+  // le titre de la page). Au RENDU on garde `sanitizeContentGenHtml`, qui conserve le texte d'un H1
+  // déjà publié ou d'une offre d'emploi saisie en admin.
+  return sanitizeContentGenHtml(html.replace(/<h1\b[^>]*>[\s\S]*?<\/h1\s*>/gi, ""));
+}
