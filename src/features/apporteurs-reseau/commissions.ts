@@ -1024,7 +1024,7 @@ export async function genererPdfAutofacture(e: {
    * Identifiant de TENTATIVE (émission : `facturation.ts`). Présent, le PDF est déposé sous une clé
    * PROPRE à la tentative (`…/<numero>.<tentative>.pdf`) et `cleDefinitive` dit où le publier une
    * fois la transaction validée : un job relancé pendant qu'un premier tourne n'écrase jamais le
-   * PDF du vainqueur (#2464, point 14). Absent : dépôt direct sous la clé définitive (régénération).
+   * PDF du vainqueur (PR 2464, point 14). Absent : dépôt direct sous la clé définitive (régénération).
    */
   tentative?: string;
 }): Promise<{

@@ -1,5 +1,5 @@
 /**
- * Réseau d'apporteurs — contrôle PÉRIODIQUE du registre public (PR L, #2464, point 20).
+ * Réseau d'apporteurs — contrôle PÉRIODIQUE du registre public (PR L, PR 2464, point 20).
  *
  * Un apporteur sous contrat (statut `signe`, préavis compris, ou `resilie` avec de l'argent en jeu)
  * dont l'entreprise ferme au registre public doit se voir. Ce passage relit le registre, sans cache,
