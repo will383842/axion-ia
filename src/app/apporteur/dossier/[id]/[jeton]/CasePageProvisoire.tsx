@@ -1,4 +1,5 @@
 "use client";
+// use-client: case à cocher et choix du lieu (état local avant l'envoi de la signature)
 
 /**
  * Case FACULTATIVE « page sur le site dès la signature » (conception « page provisoire », PR 3).
