@@ -54,9 +54,20 @@ export type DecisionFaitsAvantPublication =
       readonly detail: Readonly<Record<string, unknown>>;
     };
 
+/**
+ * Une phrase « En 2026, l'article 50 de l'AI Act impose… » n'est pas une statistique : le motif
+ * `stat_year` prend toute année suivie d'un nombre. Dans la barrière seulement (l'extracteur est
+ * partagé avec le fact-check payant), on ne retient un `stat_year` que si la phrase porte aussi un
+ * pourcentage, un montant ou une proportion (X sur Y, ratio, « x fois »).
+ */
+const SIGNE_QUANTIFIE =
+  /%|€|\bEUR\b|\beuros?\b|\bM€|\bmilliards?\b|\bmillions?\b|\b\d+\s+(?:\p{L}+\s+){0,4}sur\s+\d+|\bratio\b|\b(?:x\s?\d+|\d+\s?x|\d+\s+fois|multipli\p{L}*)/iu;
+
 /** Affirmations CHIFFRÉES seulement : une simple attribution (« selon … ») n'est pas un chiffre. */
 const extractClaims = (texte: string) =>
-  extraireToutesAffirmations(texte).filter((c) => c.kind !== "attribution");
+  extraireToutesAffirmations(texte).filter(
+    (c) => c.kind !== "attribution" && (c.kind !== "stat_year" || SIGNE_QUANTIFIE.test(c.sentence)),
+  );
 
 const texteNu = (html: string): string =>
   html

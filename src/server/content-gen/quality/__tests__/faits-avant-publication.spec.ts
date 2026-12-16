@@ -185,3 +185,32 @@ describe("faits avant publication : HTML jamais cassé, champs hors corps contr�
     expect(d).toMatchObject({ action: "retenir", code: "reprise-source-rss" });
   });
 });
+
+describe("faits avant publication : année sans chiffre quantifié", () => {
+  const phraseAvec = (phrase: string) => `<p>${mots(300)}. ${phrase} ${mots(300)}.</p>`;
+
+  it("conserve une phrase datée sans pourcentage, montant ni proportion", () => {
+    const phrase = "En 2026, l'article 50 de l'AI Act impose une obligation de transparence.";
+    const d = decider(phraseAvec(phrase));
+    expect(d.action).toBe("publier");
+    if (d.action === "publier") {
+      expect(d.bodyHtml).toContain("l'article 50 de l'AI Act");
+      expect(d.phrasesRetirees).toHaveLength(0);
+    }
+  });
+
+  it.each([
+    ["pourcentage", "En 2026, 42 % des entreprises utilisent l'IA."],
+    ["montant", "En 2026, le budget atteint 50 000 euros par équipe."],
+    ["montant en M€", "En 2026, le marché pèse 12 M€ en France."],
+    ["proportion", "En 2026, 1 sur 3 des dirigeants forme ses équipes."],
+    ["multiplicateur", "En 2026, la productivité est multipliée par 3 fois."],
+  ])("retire la phrase datée avec %s sans source", (_nom, phrase) => {
+    const d = decider(phraseAvec(phrase));
+    expect(d.action).toBe("publier");
+    if (d.action === "publier") {
+      expect(d.phrasesRetirees).toHaveLength(1);
+      expect(d.bodyHtml).not.toContain("En 2026");
+    }
+  });
+});
