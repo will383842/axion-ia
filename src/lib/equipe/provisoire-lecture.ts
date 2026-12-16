@@ -1,0 +1,187 @@
+/**
+ * Lecteur public de la page PROVISOIRE d'un collaborateur (conception « page provisoire », PR 5).
+ *
+ * Même contrat que `collaborateurs.ts` : base stub ⇒ `null` sans appeler Prisma, table absente ⇒ vide. Ne lit que
+ * ce qui s'affiche (prénom, lieu, date d'arrivée) : jamais de contact, de photo, de nom de famille ni de lien vers le
+ * dossier. La visibilité est décidée par `etatPublic` (règle unique, testée) : mise en ligne posée, statut de
+ * parcours, aucun effacement demandé, dossier toujours signé, moins de 90 jours.
+ */
+import { prisma } from "@/lib/prisma";
+import {
+  etatPublic,
+  STATUTS_PARCOURS_PROVISOIRE,
+} from "@/features/apporteurs-reseau/page-provisoire-regles";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import type { PointCarteMembre } from "./collaborateurs";
+
+export interface FicheProvisoirePublique {
+  slug: string;
+  prenom: string;
+  departementCode: string;
+  /** Nom de la commune, seulement si la personne l'a choisie (sinon `null` : le département seul). */
+  ville: string | null;
+  /** Date de la contresignature (mois et année seuls affichés). */
+  signeAt: Date;
+  provisoireEnLigneAt: Date;
+}
+
+/** Même test que `collaborateurs.ts` (copié : ce module est importé par lui). */
+function isStubDatabase(): boolean {
+  return process.env["DATABASE_URL"]?.includes("stub.invalid") ?? false;
+}
+
+function estTableAbsente(e: unknown): boolean {
+  return typeof e === "object" && e !== null && (e as { code?: unknown }).code === "P2021";
+}
+
+/** « Grenoble (38) » → « Grenoble ». */
+function nomDeLaVille(label: string | null): string | null {
+  const nom = (label ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  return nom || null;
+}
+
+/**
+ * La page provisoire visible à cette adresse, ou `null`. Interrupteur `equipe.page_provisoire` éteint : `null`
+ * (les pages existantes ne bougent pas quand on l'éteint : elles disparaissent seulement du public, jamais de la base).
+ */
+export async function lireFicheProvisoire(
+  slug: string,
+  maintenant: Date = new Date(),
+): Promise<FicheProvisoirePublique | null> {
+  if (isStubDatabase()) return null;
+  try {
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.pageProvisoire))) return null;
+    const m = await prisma.teamMember.findFirst({
+      where: {
+        slug,
+        category: "apporteur",
+        provisoireEnLigneAt: { not: null },
+        status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
+        erasureRequestedAt: null,
+        apporteurReseauId: { not: null },
+      },
+      select: {
+        slug: true,
+        firstName: true,
+        status: true,
+        departmentCode: true,
+        afficherVille: true,
+        locationLabel: true,
+        provisoireEnLigneAt: true,
+        erasureRequestedAt: true,
+        apporteurReseauId: true,
+      },
+    });
+    if (!m || !m.provisoireEnLigneAt || !m.apporteurReseauId || !m.departmentCode) return null;
+    const dossier = await prisma.apporteurReseau.findUnique({
+      where: { id: m.apporteurReseauId },
+      select: { statut: true, signeParSocieteAt: true, resilieAt: true, effaceLe: true },
+    });
+    if (!dossier?.signeParSocieteAt) return null;
+    const etat = etatPublic(
+      {
+        status: m.status,
+        provisoireEnLigneAt: m.provisoireEnLigneAt,
+        erasureRequestedAt: m.erasureRequestedAt,
+      },
+      { dossierSigne: dossier.statut === "signe" && !dossier.effaceLe, maintenant },
+    );
+    if (etat !== "provisoire") return null;
+    return {
+      slug: m.slug,
+      prenom: m.firstName,
+      departementCode: m.departmentCode,
+      ville: m.afficherVille ? nomDeLaVille(m.locationLabel) : null,
+      signeAt: dossier.signeParSocieteAt,
+      provisoireEnLigneAt: m.provisoireEnLigneAt,
+    };
+  } catch (e) {
+    if (estTableAbsente(e)) return null;
+    throw e;
+  }
+}
+
+/**
+ * Points de la carte de France des pages provisoires visibles. Seulement si `equipe.page_provisoire` ET
+ * `equipe.provisoire_sur_carte` sont allumés ; sinon `[]`. Même règle de visibilité que la page (`etatPublic`) :
+ * dossier signé, moins de 90 jours, aucun effacement demandé. Le point est au département, ou à la ville si choisie.
+ */
+export async function listPointsProvisoires(
+  maintenant: Date = new Date(),
+): Promise<PointCarteMembre[]> {
+  if (isStubDatabase()) return [];
+  try {
+    if (
+      !(await interrupteurEquipeActif(CLES_EQUIPE.pageProvisoire)) ||
+      !(await interrupteurEquipeActif(CLES_EQUIPE.provisoireSurCarte))
+    )
+      return [];
+    const l = await prisma.teamMember.findMany({
+      where: {
+        category: "apporteur",
+        showOnMap: true,
+        provisoireEnLigneAt: { not: null },
+        status: { in: [...STATUTS_PARCOURS_PROVISOIRE] },
+        erasureRequestedAt: null,
+        apporteurReseauId: { not: null },
+        departmentCode: { not: null },
+      },
+      select: {
+        slug: true,
+        firstName: true,
+        category: true,
+        status: true,
+        citySlug: true,
+        afficherVille: true,
+        locationLabel: true,
+        departmentCode: true,
+        latitude: true,
+        longitude: true,
+        provisoireEnLigneAt: true,
+        erasureRequestedAt: true,
+        apporteurReseauId: true,
+      },
+      orderBy: [{ firstName: "asc" }],
+      take: 2000,
+    });
+    if (l.length === 0) return [];
+    const signes = new Set(
+      (
+        await prisma.apporteurReseau.findMany({
+          where: {
+            id: { in: l.map((m) => m.apporteurReseauId!) },
+            statut: "signe",
+            effaceLe: null,
+          },
+          select: { id: true },
+        })
+      ).map((a) => a.id),
+    );
+    return l
+      .filter(
+        (m) =>
+          etatPublic(
+            {
+              status: m.status,
+              provisoireEnLigneAt: m.provisoireEnLigneAt,
+              erasureRequestedAt: m.erasureRequestedAt,
+            },
+            { dossierSigne: signes.has(m.apporteurReseauId!), maintenant },
+          ) === "provisoire",
+      )
+      .map((m) => ({
+        slug: m.slug,
+        firstName: m.firstName,
+        category: m.category,
+        citySlug: m.citySlug,
+        afficherVille: m.afficherVille,
+        locationLabel: m.locationLabel,
+        departmentCode: m.departmentCode,
+        latitude: m.latitude,
+        longitude: m.longitude,
+      }));
+  } catch (e) {
+    if (estTableAbsente(e)) return [];
+    throw e;
+  }
+}

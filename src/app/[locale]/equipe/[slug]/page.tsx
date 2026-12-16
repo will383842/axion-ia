@@ -51,6 +51,8 @@ import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
 import { avecCarteDuHub, lireCarteCollaborateurs } from "@/lib/equipe/carte-source";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
+import { ProfilProvisoire } from "@/components/equipe/provisoire/ProfilProvisoire";
+import { preparerPageProvisoire } from "@/lib/equipe/provisoire-page";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
 import { altPortrait } from "@/lib/equipe/reponse-courte";
@@ -222,6 +224,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     resolu.type === "retire"
   )
     return { robots: "noindex, nofollow" };
+
+  // Page provisoire (avant « Ma page » validée) : `noindex, follow`, canonique sur elle-même, hors plan du site (D5).
+  if (resolu.type === "provisoire") {
+    const { gabarit } = await preparerPageProvisoire(resolu.fiche);
+    const meta = await buildProductMetadata({
+      locale,
+      path: `/equipe/${resolu.fiche.slug}`,
+      title: gabarit.titre,
+      description: gabarit.description,
+      alternates: { fr: `/equipe/${resolu.fiche.slug}` },
+      seulementFr: true,
+    });
+    return { ...meta, title: { absolute: gabarit.titre }, robots: { index: false, follow: true } };
+  }
 
   if (resolu.type === "membre") {
     const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
@@ -444,6 +460,50 @@ export default async function PublicAuthorPage({ params }: Props) {
             {...(carteFrance ? { carteFrance } : {})}
           />
         </FicheAvecPalette>
+      </>
+    );
+  }
+
+  // ── Page provisoire : avatar, prénom, lieu, faits réels. Jamais de FAQ ni de photo. ───────────────
+  if (resolu.type === "provisoire") {
+    const { gabarit, initiales: ini } = await preparerPageProvisoire(resolu.fiche);
+    const url = `${SITE_URL}/fr/equipe/${resolu.fiche.slug}`;
+    return (
+      <>
+        <JsonLdGraph
+          schemas={[
+            {
+              "@type": "ProfilePage",
+              "@id": `${url}#profilepage`,
+              url,
+              name: gabarit.titre,
+              mainEntity: { "@id": `${url}#person` },
+            },
+            {
+              "@type": "Person",
+              "@id": `${url}#person`,
+              name: resolu.fiche.prenom,
+              url,
+              ...(gabarit.lieuAffiche
+                ? { workLocation: { "@type": "Place", name: gabarit.lieuAffiche } }
+                : {}),
+            },
+          ]}
+        />
+        <Container className="border-border border-b py-3">
+          <Breadcrumbs
+            items={[
+              { href: "/equipe", label: "Équipe" },
+              { href: `/equipe/${resolu.fiche.slug}`, label: resolu.fiche.prenom },
+            ]}
+          />
+        </Container>
+        <ProfilProvisoire
+          slug={resolu.fiche.slug}
+          prenom={resolu.fiche.prenom}
+          initiales={ini}
+          gabarit={gabarit}
+        />
       </>
     );
   }

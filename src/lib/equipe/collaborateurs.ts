@@ -12,6 +12,7 @@ import type { MembrePublic } from "./depuis-membre";
 import { photoEnAttenteDeValidation } from "./photo-publique";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { estSlugRedirige } from "./redirections";
+import { lireFicheProvisoire, type FicheProvisoirePublique } from "./provisoire-lecture";
 
 export type { MembrePublic } from "./depuis-membre";
 
@@ -186,6 +187,8 @@ export function listMapPoints(): Promise<PointCarteMembre[]> {
 export type FicheEquipeResolue =
   | { type: "williams" }
   | { type: "membre"; membre: MembrePublic }
+  /** Page provisoire (avatar, prénom, lieu) : `noindex`, jamais dans le plan du site ni les `llms`. */
+  | { type: "provisoire"; fiche: FicheProvisoirePublique }
   | { type: "auteur"; profil: NonNullable<Awaited<ReturnType<typeof lireAuteur>>> }
   | { type: "deplace"; slug: string }
   | { type: "retire" }
@@ -204,6 +207,8 @@ export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeReso
   if (slug === SLUG_DIRIGEANT_PRINCIPAL) return { type: "williams" };
   const membre = await getPublishedMember(slug);
   if (membre) return { type: "membre", membre };
+  const provisoire = await lireFicheProvisoire(slug);
+  if (provisoire) return { type: "provisoire", fiche: provisoire };
   const actuel = await ouVide<{ slug: string } | null>(null, () =>
     prisma.teamMember.findFirst({
       where: { previousSlugs: { has: slug }, ...PUBLIE },

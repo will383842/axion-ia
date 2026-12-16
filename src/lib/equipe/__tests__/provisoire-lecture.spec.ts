@@ -1,0 +1,179 @@
+/**
+ * @vitest-environment node
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  interrupteur: vi.fn(),
+  tmFind: vi.fn(),
+  tmMany: vi.fn(),
+  app: vi.fn(),
+  appMany: vi.fn(),
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    teamMember: { findFirst: h.tmFind, findMany: h.tmMany },
+    apporteurReseau: { findUnique: h.app, findMany: h.appMany },
+  },
+}));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: {
+    pageProvisoire: "equipe.page_provisoire",
+    provisoireSurCarte: "equipe.provisoire_sur_carte",
+  },
+  interrupteurEquipeActif: h.interrupteur,
+}));
+
+import { lireFicheProvisoire, listPointsProvisoires } from "../provisoire-lecture";
+
+const MAINTENANT = new Date("2026-12-20T10:00:00Z");
+const EN_LIGNE = new Date("2026-12-16T09:00:00Z");
+const LIGNE = {
+  slug: "marie-isere",
+  firstName: "Marie",
+  status: "provisoire",
+  departmentCode: "38",
+  afficherVille: false,
+  locationLabel: "Isère",
+  provisoireEnLigneAt: EN_LIGNE,
+  erasureRequestedAt: null,
+  apporteurReseauId: "a1",
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubEnv("DATABASE_URL", "postgresql://u:p@db.example:5432/x");
+  h.interrupteur.mockResolvedValue(true);
+  h.tmFind.mockResolvedValue(LIGNE);
+  h.app.mockResolvedValue({
+    statut: "signe",
+    signeParSocieteAt: new Date("2026-12-16T08:00:00Z"),
+    resilieAt: null,
+    effaceLe: null,
+  });
+});
+
+describe("lireFicheProvisoire", () => {
+  it("rend le prénom, le département et la date d'arrivée — rien d'autre", async () => {
+    const f = await lireFicheProvisoire("marie-isere", MAINTENANT);
+    expect(f).toEqual({
+      slug: "marie-isere",
+      prenom: "Marie",
+      departementCode: "38",
+      ville: null,
+      signeAt: new Date("2026-12-16T08:00:00Z"),
+      provisoireEnLigneAt: EN_LIGNE,
+    });
+  });
+  it("la ville n'apparaît que si la personne l'a choisie", async () => {
+    h.tmFind.mockResolvedValue({ ...LIGNE, afficherVille: true, locationLabel: "Grenoble (38)" });
+    expect((await lireFicheProvisoire("marie-grenoble", MAINTENANT))?.ville).toBe("Grenoble");
+  });
+  it("interrupteur éteint : null, sans lire la base", async () => {
+    h.interrupteur.mockResolvedValue(false);
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+    expect(h.tmFind).not.toHaveBeenCalled();
+  });
+  it("base factice du build (stub.invalid) : null, sans appeler Prisma", async () => {
+    vi.stubEnv("DATABASE_URL", "postgresql://stub:stub@stub.invalid:5432/stub");
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+    expect(h.interrupteur).not.toHaveBeenCalled();
+  });
+  it.each([
+    [
+      "dossier non signé",
+      () =>
+        h.app.mockResolvedValue({
+          statut: "resilie",
+          signeParSocieteAt: EN_LIGNE,
+          resilieAt: null,
+          effaceLe: null,
+        }),
+    ],
+    [
+      "dossier effacé",
+      () =>
+        h.app.mockResolvedValue({
+          statut: "signe",
+          signeParSocieteAt: EN_LIGNE,
+          resilieAt: null,
+          effaceLe: new Date(),
+        }),
+    ],
+    [
+      "jamais contresigné",
+      () =>
+        h.app.mockResolvedValue({
+          statut: "signe",
+          signeParSocieteAt: null,
+          resilieAt: null,
+          effaceLe: null,
+        }),
+    ],
+    [
+      "effacement demandé",
+      () => h.tmFind.mockResolvedValue({ ...LIGNE, erasureRequestedAt: new Date() }),
+    ],
+    [
+      "plus de 90 jours",
+      () =>
+        h.tmFind.mockResolvedValue({
+          ...LIGNE,
+          provisoireEnLigneAt: new Date("2026-08-01T00:00:00Z"),
+        }),
+    ],
+    ["statut retiré", () => h.tmFind.mockResolvedValue({ ...LIGNE, status: "retire" })],
+    ["aucune fiche", () => h.tmFind.mockResolvedValue(null)],
+  ])("%s : invisible", async (_n, regler) => {
+    regler();
+    expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).toBeNull();
+  });
+  it("la page reste visible pendant que « Ma page » se remplit (en_apercu, a_valider)", async () => {
+    for (const status of ["en_apercu", "en_preparation", "a_valider"]) {
+      h.tmFind.mockResolvedValue({ ...LIGNE, status });
+      expect(await lireFicheProvisoire("marie-isere", MAINTENANT)).not.toBeNull();
+    }
+  });
+});
+
+describe("listPointsProvisoires (carte)", () => {
+  beforeEach(() => {
+    h.tmMany.mockResolvedValue([
+      {
+        ...LIGNE,
+        category: "apporteur",
+        citySlug: null,
+        locationLabel: "Isère",
+        latitude: 45.19,
+        longitude: 5.72,
+      },
+    ]);
+    h.appMany.mockResolvedValue([{ id: "a1" }]);
+  });
+  it("les deux interrupteurs allumés : un point au département", async () => {
+    const p = await listPointsProvisoires(MAINTENANT);
+    expect(p).toEqual([
+      {
+        slug: "marie-isere",
+        firstName: "Marie",
+        category: "apporteur",
+        citySlug: null,
+        afficherVille: false,
+        locationLabel: "Isère",
+        departmentCode: "38",
+        latitude: 45.19,
+        longitude: 5.72,
+      },
+    ]);
+  });
+  it("l'un ou l'autre éteint : aucun point", async () => {
+    h.interrupteur.mockImplementation(async (c: string) => c !== "equipe.provisoire_sur_carte");
+    expect(await listPointsProvisoires(MAINTENANT)).toEqual([]);
+    h.interrupteur.mockImplementation(async (c: string) => c !== "equipe.page_provisoire");
+    expect(await listPointsProvisoires(MAINTENANT)).toEqual([]);
+  });
+  it("dossier non signé : le point disparaît", async () => {
+    h.appMany.mockResolvedValue([]);
+    expect(await listPointsProvisoires(MAINTENANT)).toEqual([]);
+  });
+});
