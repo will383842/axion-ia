@@ -37,6 +37,7 @@ import {
   alertWebVitalsBulk,
 } from "@/server/content-gen/shared/content-gen-alerts";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+import { agregerParGabarit, p75 } from "@/server/seo-pilotage/sources-site/rum";
 
 /**
  * Worker-side upsert ContentGenConfig (sans requireAdmin — worker BullMQ
@@ -89,14 +90,6 @@ interface AggregateRow {
   readonly breach: boolean;
 }
 
-/** Calcule le 75e percentile (sorted asc, ceil(n*0.75)-1). */
-function p75(values: number[]): number {
-  if (values.length === 0) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const idx = Math.max(0, Math.ceil(sorted.length * 0.75) - 1);
-  return sorted[idx] ?? 0;
-}
-
 async function processJob(_job: Job<WebVitalsMonitorTick>): Promise<void> {
   /**
    * 🔴 CONSTAT EN PRODUCTION, 2026-08-03. Le snapshot `web_vitals_p75` n'avait
@@ -126,7 +119,7 @@ async function processJob(_job: Job<WebVitalsMonitorTick>): Promise<void> {
   // En faible trafic V1, on aura quelques centaines de rows max.
   const samples = await prisma.webVitalSample.findMany({
     where: { createdAt: { gte: since } },
-    select: { url: true, metric: true, value: true },
+    select: { url: true, metric: true, value: true, pageType: true },
     take: 50_000,
   });
 
@@ -136,6 +129,7 @@ async function processJob(_job: Job<WebVitalsMonitorTick>): Promise<void> {
       computed_at: new Date().toISOString(),
       total_samples: 0,
       aggregates: [],
+      par_gabarit: [],
       breaches: [],
     });
     console.log("[content-web-vitals-monitor] no samples in window — skip");
@@ -178,6 +172,8 @@ async function processJob(_job: Job<WebVitalsMonitorTick>): Promise<void> {
     computed_at: new Date().toISOString(),
     total_samples: samples.length,
     aggregates: aggregates.slice(0, 200), // cap UI
+    // P-technique-7 : p75 par gabarit (pageType) × métrique, lu par seo-pilotage/sources-site/rum.
+    par_gabarit: agregerParGabarit(samples),
     breaches,
   });
 
