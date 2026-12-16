@@ -7,7 +7,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 
-import { CONTENU, OG_EYEBROW, OG_IMAGE_ALT } from "@/app/[locale]/_accueil/contenu";
+import {
+  CONTENU,
+  DESCRIPTION_META,
+  OG_EYEBROW,
+  OG_IMAGE_ALT,
+  TITRE,
+} from "@/app/[locale]/_accueil/contenu";
 import { EN_BREF_ACCUEIL } from "@/content/journee-ia-commun";
 import { PREMIER_CONTACT } from "@/content/offre";
 
@@ -30,15 +36,23 @@ function chaines(valeur: unknown, sortie: string[] = []): string[] {
   return sortie;
 }
 
-/** Libellés JSX / attributs de `page.tsx` : on balaye les littéraux de chaîne entre guillemets. */
+/** Tout `page.tsx` hors commentaires, sans les ids/ancres (`id="…"`, `href="#…"`) ni les imports. */
 function litterauxDePage(): string[] {
-  const src = readFileSync(join(process.cwd(), "src/app/[locale]/page.tsx"), "utf-8");
-  return [...src.matchAll(/(?:label|title|aria-label|alt)="([^"]*)"/g)].map((m) => m[1] ?? "");
+  const src = readFileSync(join(process.cwd(), "src/app/[locale]/page.tsx"), "utf-8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/^import[\s\S]*?;$/gm, "")
+    .replace(/\b(?:id|href|className|key)="[^"]*"/g, "");
+  // Les chaînes d'accès du code (`styles.garantie`, `journee.garantieTitre`) ne sont pas du texte lu.
+  const texte = src.replace(/[A-Za-z_$][\w$]*(?:\??\.[A-Za-z_$][\w$]*)+/g, "");
+  return [texte];
 }
 
 describe("accueil — aucune formule interdite dans le texte public", () => {
   const textes = [
     ...chaines(CONTENU),
+    TITRE,
+    DESCRIPTION_META,
     OG_EYEBROW,
     OG_IMAGE_ALT,
     EN_BREF_ACCUEIL,
@@ -65,6 +79,6 @@ describe("accueil — aucune formule interdite dans le texte public", () => {
   });
 
   it("le bouton de la barre mobile ne dit plus de durée", () => {
-    expect(litterauxDePage()).toContain("Échanger, sans engagement");
+    expect(litterauxDePage()[0]).toContain("Échanger, sans engagement");
   });
 });

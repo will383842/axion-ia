@@ -51,7 +51,7 @@ if (POINT_DE_COUPURE < 0) {
 
 export const CONTENU = {
   heros: {
-    surtitre: "Pour les entreprises, associations et collectivités, partout en France",
+    surtitre: `Pour les ${CIBLE_PUBLIQUE}, partout en France`,
     // Les trois parties du h1 : IDENTIQUES aux clés `home.heroTitlePart1`,
     // `home.heroTitleEm` et `home.heroTitlePart2` de `src/messages/fr.json`
     // (verrouillé par `accueil-journee-ia.spec.ts`).
@@ -67,7 +67,7 @@ export const CONTENU = {
     titre: "Deux façons de commencer avec l’IA dans votre organisation",
     chapeauDebut: "Une journée chez vous",
     chapeauMilieu: ", ou ",
-    chapeauFin: "un échange au téléphone",
+    chapeauFin: "un échange en visio ou par téléphone",
     blocJournee: {
       surtitre: "Dans votre entreprise · partout en France",
       titre: "La Journée IA : audit et formation IA chez vous",
