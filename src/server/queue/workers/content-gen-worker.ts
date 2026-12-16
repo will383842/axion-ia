@@ -22,6 +22,11 @@
 import { entreesGuideConviction } from "@/server/content-gen/contenus-recents-secteur";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
+import {
+  chercherDoublonSujet,
+  estJobDuPlan,
+} from "@/server/content-gen/plan-365/controle-doublon-io";
+import { motifEcarteDoublon } from "@/server/content-gen/quality/garde-doublon-sujet";
 import { barriereJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
 import {
   DelaiJobDepasseError,
@@ -95,6 +100,7 @@ import {
   MARQUEUR_FACT_CHECK_CLAUDE,
 } from "@/server/content-gen/fact-check/fact-check-claude";
 import { equipeEditorialeActive } from "@/server/content-gen/fact-check/equipe-editoriale-drapeau";
+import { CLE_AFFIRMATIONS_VERIFIEES } from "@/server/content-gen/fact-check/couverture-faits";
 import { coutCumuleJobUsd } from "@/server/content-gen/providers/blog-claude-ledger";
 import {
   BudgetJobEpuiseError,
@@ -105,16 +111,16 @@ import {
   coutAEnregistrerPourEchec,
   reprendreBrouillon,
   sauvegarderBrouillon,
+  type ContexteGeneration,
   verifierBudgetJob,
 } from "@/server/content-gen/queue/reprise-et-budget";
 import { PLAFOND_COUT_ARTICLE_USD } from "@/server/content-gen/equipe/redacteur-en-chef";
 import { enqueuePublish } from "@/server/content-gen/publication/enfiler-publication";
-import { reporterAuLendemain, reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
-import {
-  depenseDuJourParisUsd,
-  plafondJourUsd,
-  verifierPlafondJour,
-} from "@/server/content-gen/queue/plafond-jour";
+import { reporterPourCoupeCircuit } from "./lib-pause-coupe-circuit";
+import { reporterBorne } from "./lib-report-borne";
+import { plafondJourUsdEffectif } from "@/server/content-gen/queue/plafond-jour";
+import { reserverPlafondJour } from "@/server/content-gen/queue/reports-et-reservation";
+import { portReservationJourReel } from "@/server/content-gen/queue/reservation-jour-io";
 import { sweepNeedsReviewSansFiche } from "@/server/content-gen/recovery/backlog-recovery";
 import { equipeEnMarche } from "@/server/content-gen/equipe/pilotage";
 import { produireBrief } from "@/server/content-gen/equipe/strategie";
@@ -338,6 +344,11 @@ export interface ContentGenJobPayload {
    * Absent (campagnes, quick actions) → résolution par contentType (inchangé).
    */
   readonly templateId?: string;
+  /**
+   * R6 — nombre de reports au lendemain déjà subis (plafond du jour ou du mois). OPTIONNEL : absent = 0,
+   * donc les jobs déjà en file restent valides, et un worker plus ancien ignore ce champ.
+   */
+  readonly reports?: number;
 }
 
 /**
@@ -546,26 +557,40 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     throw err;
   }
 
-  // Plafond de dépense PAR JOUR (CONTENT_GEN_PLAFOND_JOUR_USD, défaut 15 $), journée de Paris, toutes
+  // Plafond de dépense PAR JOUR (réglage de la console, sinon CONTENT_GEN_PLAFOND_JOUR_USD, sinon 15 $), journée de Paris, toutes
   // générations confondues. Avant `running` : le job reste `queued`, reporté au lendemain matin sans
   // consommer d'essai. Un brouillon déjà payé passe toujours ; registre illisible = on reporte.
-  {
-    const verdictJour = await verifierPlafondJour(
-      () => depenseDuJourParisUsd(),
-      plafondJourUsd(process.env),
-      reprendreBrouillon(
-        dbJob.outputJsonRaw as Record<string, unknown> | null,
-        typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] === "string"
-          ? "regeneration"
-          : undefined,
-      ) !== null,
+  // R6 — le plafond est RÉSERVÉ (hash Redis par jour, atomique) et non plus seulement lu : cinq jobs en
+  // parallèle ne le dépassent plus ensemble. La réservation est relâchée en fin de job (`finally`).
+  const brouillonDejaPaye =
+    reprendreBrouillon(
+      dbJob.outputJsonRaw as Record<string, unknown> | null,
+      typeof (dbJob.outputJsonRaw as Record<string, unknown> | null)?.["judgeIssues"] === "string"
+        ? "regeneration"
+        : undefined,
+    ) !== null;
+  const portReservation = portReservationJourReel();
+  let reservationJourPosee = false;
+  if (!brouillonDejaPaye) {
+    const verdictJour = await reserverPlafondJour(
+      portReservation,
+      contentGenJobId,
+      PLAFOND_COUT_ARTICLE_USD,
+      await plafondJourUsdEffectif(process.env),
     );
-    if (verdictJour.retenu) {
+    if (verdictJour.reserve) {
+      reservationJourPosee = true;
+    } else {
       await logStep(contentGenJobId, "validation", verdictJour.message, {
         issue: "plafond_jour",
         motif: verdictJour.motif,
       });
-      return reporterAuLendemain(job, prochainMatinParis(new Date()));
+      return reporterBorne(job, {
+        contentGenJobId,
+        contentType,
+        campaignId: dbJob.campaignId,
+        motif: "plafond_jour",
+      });
     }
   }
 
@@ -576,6 +601,10 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
   // restait consommé par un fantôme. On ouvre le try AVANT ces étapes : toute
   // erreur y bascule désormais le job en `failed` via le catch commun.
   let cleanupPlafondJob: (() => void) | undefined;
+  // R3 — ce que le catch doit pouvoir sauver quand un plafond Claude tombe en cours d'article.
+  let sortieEcrite: GeneratorOutput | undefined;
+  let contexteBrouillon: ContexteGeneration | undefined;
+  let relacherVerrouMotCle: (() => Promise<void>) | undefined;
   try {
     // 3. Status → running + dedup pre-IA
     await prisma.contentGenJob.update({
@@ -618,6 +647,36 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         return;
       }
       await logStep(contentGenJobId, "dedup_check", "Dedup passed");
+
+      // Sujet imposé du plan (liste prioritaire 2027 + plan 365) : AVANT la rédaction payante, le
+      // titre est comparé à tous les contenus publiés et en file (garde étendue, mêmes règles qu'au
+      // choix du sujet et avant la publication). Un doublon est écarté avec son motif visible, sans
+      // appel payant, et ne bloque pas les suivants.
+      if (estJobDuPlan(inputPayload)) {
+        const doublonSujet = await chercherDoublonSujet({
+          titre: title,
+          jobId: contentGenJobId,
+          jobCreeLe: dbJob.createdAt,
+        });
+        if (doublonSujet) {
+          const motif = motifEcarteDoublon(doublonSujet, "avant rédaction");
+          await logStep(
+            contentGenJobId,
+            "dedup_check",
+            `Doublon écarté avant rédaction : ${doublonSujet.detail}`,
+            {
+              reason: doublonSujet.detail,
+              regle: doublonSujet.regle,
+            },
+          );
+          leverSiDelaiDepasse(contentGenJobId);
+          await prisma.contentGenJob.update({
+            where: { id: contentGenJobId },
+            data: { status: "cancelled", errorMessage: motif },
+          });
+          return;
+        }
+      }
     }
 
     // 4. Resolve generator + generate
@@ -981,6 +1040,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         await releaseKeywordLock(resolvedKeyword, contentGenJobId).catch(() => undefined);
       }
     };
+    relacherVerrouMotCle = libererVerrouMotCle;
     // Reprise de la boucle qualité : brief et angle du gardien déjà arbitrés, relus dans le journal.
     const equipePrecedente = prevOutput?.["equipe"] as
       { brief?: Brief; angle?: unknown } | undefined;
@@ -1190,6 +1250,16 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         return;
       }
       output = r.sortie;
+    } else if (suiviEquipe && reprendreBrouillon(prevOutput, improvementFeedback) !== null) {
+      // R5 — le brouillon payé est repris : la première écriture de l'équipe (plan, rédaction) n'est
+      // pas refaite, une erreur base ou plagiat survenue après elle ne la fait plus repayer.
+      output = reprendreBrouillon(prevOutput, improvementFeedback)!;
+      await logStep(
+        contentGenJobId,
+        "llm_call",
+        "Équipe éditoriale : reprise du brouillon déjà écrit (aucun nouvel appel au modèle)",
+        { cout_usd_deja_depense: output.totalCostUsd },
+      );
     } else if (suiviEquipe) {
       const premiere = await premiereEcriture(suiviEquipe, async () => {
         const o = await genererArticle();
@@ -1222,6 +1292,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
         return;
       }
       output = premiere.output;
+      // R5 — sauvegardée plus bas (après le contrôle du délai), comme sur le chemin sans équipe.
+      brouillonASauvegarder = improvementFeedback === undefined;
     } else {
       // Constat 2 — une génération déjà payée (brouillon marqué) est reprise, pas refaite.
       const brouillon = reprendreBrouillon(prevOutput, improvementFeedback);
@@ -1284,6 +1356,12 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Délai maximal : si le job a été abandonné pendant la génération, on s'arrête ici
     // (aucune étape en aval, donc aucun coût ni écriture supplémentaire).
     leverSiDelaiDepasse(contentGenJobId);
+    sortieEcrite = output;
+    contexteBrouillon = {
+      ...(resolvedKeyword ? { resolvedKeyword } : {}),
+      targetSearchIntent,
+      ...(templateOverride ? { templateId: templateOverride.templateId } : {}),
+    };
 
     // Constat 2 — sortie payée sauvegardée (après le contrôle du délai, par `updateMany` limité
     // aux statuts « en cours » : un job clos entre-temps n'est jamais écrasé).
@@ -1464,6 +1542,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     const barrieresEquipe: BarriereRelecture[] = [];
     let sourcesFactCheck: ReadonlyArray<{ url: string; title: string }> | null = null;
     let factCheckClaudeAboutiSansReserve = false;
+    let affirmationsCouvertesFc: number | undefined;
     let coutFactCheckUsd = 0;
     const nomCampagneJourneeIA = dbJob.campaignId
       ? ((
@@ -1500,6 +1579,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           sourcesFactCheck = d.sources;
           coutFactCheckUsd += d.coutUsd;
           factCheckClaudeAboutiSansReserve = d.barriere === null;
+          affirmationsCouvertesFc = d.affirmationsCouvertes;
           barriereB = d.barriere;
           await logStep(
             contentGenJobId,
@@ -1557,6 +1637,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
           // cette remise à zéro, un arrêt avant la phase B du tour suivant (plafond, erreur) laisserait
           // le marqueur « fact-check abouti » et les sources de l'ancien texte sur un texte non vérifié.
           factCheckClaudeAboutiSansReserve = false;
+          affirmationsCouvertesFc = undefined;
           sourcesFactCheck = null;
           barriereB = null;
           leverSiDelaiDepasse(contentGenJobId);
@@ -1893,6 +1974,7 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       sourcesFactCheck = decisionFc.sources;
       coutFactCheckUsd = decisionFc.coutUsd;
       factCheckClaudeAboutiSansReserve = decisionFc.barriere === null;
+      affirmationsCouvertesFc = decisionFc.affirmationsCouvertes;
       await logStep(
         contentGenJobId,
         "validation",
@@ -2182,6 +2264,9 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
       // Preuve de vérification : seule sa présence permet de sauter le fact-check d'avant
       // et de publier (cf. content-publish-worker, content-fact-check-worker).
       ...(factCheckClaudeAboutiSansReserve ? { [MARQUEUR_FACT_CHECK_CLAUDE]: true } : {}),
+      ...(factCheckClaudeAboutiSansReserve && affirmationsCouvertesFc !== undefined
+        ? { [CLE_AFFIRMATIONS_VERIFIEES]: affirmationsCouvertesFc }
+        : {}),
       // Lot L2 — barrières de relecture franchies (traçabilité console).
       ...(barrieresFail
         ? {
@@ -2509,6 +2594,29 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
     // Délai dépassé : l'enveloppe a déjà écrit `failed` et le journal. Ne rien réécrire : une
     // relance réutilise le même job et ne doit pas être écrasée par ce travail abandonné.
     if (messageDelaiDepasse(contentGenJobId)) throw err;
+    // R3 — plafond Claude du jour ou du mois atteint : JAMAIS un échec définitif. Le brouillon déjà
+    // payé est sauvé, le job repasse `queued` et est reporté (borné, étalé, avec alerte) : ni l'argent
+    // dépensé n'est perdu, ni l'article ne reste en `needs_review` ou `failed` pour toujours.
+    if (
+      err instanceof Error &&
+      err.name === "BlogClaudeRefusError" &&
+      ((err as { code?: unknown }).code === "plafond_jour" ||
+        (err as { code?: unknown }).code === "plafond_mois")
+    ) {
+      if (sortieEcrite !== undefined) {
+        await sauvegarderBrouillon(prisma, contentGenJobId, sortieEcrite, contexteBrouillon ?? {});
+      }
+      await logStep(contentGenJobId, "validation", `${err.message} — report, brouillon conservé`, {
+        issue: (err as { code?: string }).code ?? "plafond_claude",
+      }).catch(() => undefined);
+      return reporterBorne(job, {
+        contentGenJobId,
+        contentType,
+        campaignId: dbJob.campaignId,
+        motif: String((err as { code?: unknown }).code),
+        ...(relacherVerrouMotCle ? { apresArret: relacherVerrouMotCle } : {}),
+      });
+    }
     const errMsg = err instanceof Error ? err.message : String(err);
     await logStepError(contentGenJobId, "error", errMsg, {
       error_name: err instanceof Error ? err.name : "Unknown",
@@ -2554,6 +2662,8 @@ async function processJobInterne(job: Job<ContentGenJobPayload>, token?: string)
   } finally {
     // Garde de plafond du routeur (équipe éditoriale) : jamais laissée en place après le job.
     cleanupPlafondJob?.();
+    // R6 — réservation du jour relâchée : la dépense réelle est désormais au registre.
+    if (reservationJourPosee) await portReservation.liberer(contentGenJobId).catch(() => undefined);
   }
 }
 

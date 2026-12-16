@@ -9,7 +9,7 @@
  * (note >= 70, BARRIERE_NOTE_DEPUIS, ressemblance) restent appliquées ailleurs, inchangées.
  */
 
-import { extractClaims, MAX_CLAIMS_PER_ARTICLE } from "../fact-check/claims-extractor";
+import { couvertureFaits } from "../fact-check/couverture-faits";
 import {
   factCheckClaudeActif,
   factCheckClaudePasse,
@@ -38,7 +38,6 @@ export function doubleConditionArticleVerifiee(args: {
   if (!TYPES_ARTICLE.has(args.contentType)) return false;
   if (!factCheckClaudeActif(args.contentType, args.env)) return false;
   if (!factCheckClaudePasse(args.output)) return false;
-  const nb = extractClaims(texteVerifie(args.output)).length;
-  if (nb <= 0 || nb >= MAX_CLAIMS_PER_ARTICLE) return false;
+  if (!couvertureFaits(args.output, texteVerifie(args.output)).couvert) return false;
   return verifierPorteSansTolerance(args.porte).autorise;
 }

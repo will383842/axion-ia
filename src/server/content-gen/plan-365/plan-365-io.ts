@@ -15,6 +15,7 @@ import {
   CLE_VERROU_JOUR_PLAN_365,
   debutJourParis,
   debutMoisParisPlan365,
+  FILE_RELECTURE_FENETRE_JOURS,
   PREFIXE_CLE_PLAN_365,
   SUJETS_PLAN_PAR_JOUR,
   type PortsPlan365,
@@ -26,6 +27,7 @@ import {
   type BudgetCout,
   type JobPlanVue,
 } from "./reprise";
+import { lireArticlesPublies, lireContenusEnFile } from "./controle-doublon-io";
 import type { SujetPlan365 } from "./types";
 
 export async function prendreVerrouJourPlan365(
@@ -150,9 +152,14 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
   return {
     env: process.env,
     maintenant: () => new Date(),
+    // L2 : seuls les contenus RÉCENTS du plan comptent ; un refus ancien ne gèle plus le plan.
     compterEnAttenteRelecture: () =>
       prisma.contentGenJob.count({
-        where: { status: "needs_review", idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+        where: {
+          status: "needs_review",
+          idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 },
+          createdAt: { gte: new Date(Date.now() - FILE_RELECTURE_FENETRE_JOURS * 86_400_000) },
+        },
       }),
     compterFileRelectureTotale: () =>
       prisma.contentGenJob.count({ where: { status: "needs_review" } }),
@@ -237,13 +244,8 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
         update: { value: { signature }, updatedBy: "plan-365" },
       });
     },
-    articlesPublies: async () => {
-      const lignes = await prisma.articleTranslation.findMany({
-        where: { locale: "fr", article: { status: "published" } },
-        select: { title: true, slug: true },
-      });
-      return lignes.map((l) => ({ titre: l.title, slug: l.slug }));
-    },
+    articlesPublies: lireArticlesPublies,
+    contenusEnFile: () => lireContenusEnFile({}),
     ecarter: async (s: SujetPlan365, refus: RefusPreControle) => {
       const c = chargeUtilePlan365(s);
       try {
