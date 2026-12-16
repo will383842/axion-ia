@@ -51,6 +51,7 @@ import { LienArchive } from "@/components/admin/apporteurs/fiche/LienArchive";
 import { BlocAvenant } from "@/components/admin/apporteurs/fiche/BlocAvenant";
 import { BlocAvenantPage } from "@/components/admin/apporteurs/fiche/BlocAvenantPage";
 import { lireAvenantPageConsole } from "@/features/apporteurs-reseau/avenant-page/proposition";
+import { BlocPageProvisoire } from "@/components/admin/apporteurs/fiche/BlocPageProvisoire";
 import { RetraitDuReseau } from "@/components/admin/apporteurs/fiche/RetraitDuReseau";
 import {
   argentEnJeu,
@@ -1255,6 +1256,7 @@ async function OngletFin({
             montantCents: c.montantCents ?? 0,
           }))}
       />
+      {d.statut === "signe" ? <BlocPageProvisoire apporteurId={d.id} /> : null}
       <RetraitDuReseau
         apporteurId={d.id}
         nomComplet={nomComplet}

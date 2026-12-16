@@ -47,6 +47,8 @@ interface Props {
   /** Promesse des 4 heures permise : ajoute la précision sous le champ SIRET. */
   promesse?: boolean;
   depuisAppel: string;
+  /** Page provisoire : le message reste chez Axion-IA.com (mention de transmission adaptée). */
+  provisoire?: boolean;
 }
 
 function Champ({
@@ -91,6 +93,7 @@ export function FormulaireEcrireA({
   accord,
   promesse = false,
   depuisAppel,
+  provisoire = false,
 }: Props) {
   const [erreurs, setErreurs] = React.useState<Erreurs>({});
   const [envoi, setEnvoi] = React.useState(false);
@@ -281,7 +284,7 @@ export function FormulaireEcrireA({
           >
             politique de confidentialité
           </Link>
-          . {mentionTransmission(prenom)}
+          . {mentionTransmission(prenom, provisoire)}
         </label>
       </div>
       {erreurs.consent ? (
