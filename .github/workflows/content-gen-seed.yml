@@ -230,7 +230,7 @@ jobs:
             'cd /app && node_modules/.bin/tsx prisma/seeds/content-gen/index.ts'" 2>&1 | tee "$SEED_LOG"
           # P-technique-3 : la liste des URL publiques qui vont disparaître va dans le résumé de l'étape
           # (slugs = URL publiques, aucune donnée privée).
-          grep -F '[seed-kb-facts][retraits]' -A200 "$SEED_LOG" | grep -E '^(\[seed-kb-facts\]\[retraits\]|- /fr/connaissances/)' >> "$GITHUB_STEP_SUMMARY" || true
+          grep -E '^(\[seed-kb-facts\]\[retraits\]|- /fr/connaissances/)' "$SEED_LOG" >> "$GITHUB_STEP_SUMMARY" || true
           echo "── Seed terminé avec succès ──"
 
       - name: Post-check Keyword count

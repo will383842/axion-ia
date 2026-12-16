@@ -48,6 +48,8 @@ export interface PlanFiche {
   readonly raison: string | null;
   /** Le seed peut-il écrire la raison dans `briefMarkdown` sans écraser une note de console ? */
   readonly ecrireRaison: boolean;
+  /** Fiche aujourd'hui PUBLIÉE que ce passage remet en brouillon (son URL publique disparaît). */
+  readonly repasseeEnBrouillon: boolean;
 }
 
 /**
@@ -63,13 +65,26 @@ export function planifierFiche(
 ): PlanFiche {
   const raison = violations.length > 0 ? raisonBlocage(violations) : null;
   if (existante === null) {
-    return { statut: raison ? "draft" : "published", retiree: false, raison, ecrireRaison: true };
+    return {
+      statut: raison ? "draft" : "published",
+      retiree: false,
+      raison,
+      ecrireRaison: true,
+      repasseeEnBrouillon: false,
+    };
   }
   const retiree =
     existante.deletedAt !== null ||
     existante.status === "archived" ||
     existante.status === "deprecated";
-  if (retiree) return { statut: "inchange", retiree: true, raison, ecrireRaison: false };
+  if (retiree)
+    return {
+      statut: "inchange",
+      retiree: true,
+      raison,
+      ecrireRaison: false,
+      repasseeEnBrouillon: false,
+    };
   const note = existante.briefMarkdown ?? "";
   const ecrireRaison = note === "" || note.startsWith(MARQUEUR_DOCTRINE);
   if (raison) {
@@ -78,6 +93,7 @@ export function planifierFiche(
       retiree,
       raison,
       ecrireRaison: ecrireRaison || existante.status === "published",
+      repasseeEnBrouillon: existante.status === "published",
     };
   }
   const bloqueeParSeed =
@@ -87,6 +103,7 @@ export function planifierFiche(
     retiree,
     raison,
     ecrireRaison: false,
+    repasseeEnBrouillon: false,
   };
 }
 
@@ -363,15 +380,22 @@ export async function reconcileDeletedFacts(
 
   const publics = await prisma.knowledgeEntry.findMany({
     where: filtreRetraitsPublics(keptSlugs, opts.maintenant ?? new Date()),
-    select: { slug: true },
+    select: { slug: true, translations: { where: { locale: "fr" }, select: { slug: true } } },
     orderBy: { slug: "asc" },
   });
-  const slugs = publics.map((e: { slug: string }) => e.slug);
+  // La page publique est servie au slug de la TRADUCTION fr, pas à celui de l'entrée.
+  const slugs = publics.map(
+    (e: { slug: string; translations?: Array<{ slug: string }> }) =>
+      e.translations?.[0]?.slug ?? e.slug,
+  );
 
   if (slugs.length > 0) {
     ecrire(`[seed-kb-facts][retraits] ${slugs.length} URL publique(s) vont disparaître :`);
     for (const slug of slugs) ecrire(`- /fr/connaissances/${slug}`);
     if (!confirme) {
+      console.log(
+        `::warning::seed-kb-facts : ${slugs.length} URL publique(s) vont disparaître, archivage bloqué (confirmer_retraits = true pour confirmer).`,
+      );
       ecrire(
         "[seed-kb-facts][retraits] NON CONFIRMÉ : aucun fait archivé. Pour confirmer, relancer avec confirmer_retraits = true.",
       );
@@ -400,6 +424,7 @@ export async function seedKbFacts(prisma: PrismaClient): Promise<number> {
   let upserted = 0;
   let bloquees = 0;
   let retirees = 0;
+  const repassees: string[] = [];
 
   console.log(
     embeddingsEnabled
@@ -412,6 +437,17 @@ export async function seedKbFacts(prisma: PrismaClient): Promise<number> {
     upserted++;
     if (plan.raison) bloquees++;
     if (plan.retiree) retirees++;
+    if (plan.repasseeEnBrouillon) repassees.push(`kb-fact-${fact.id}-fr`);
+  }
+  if (repassees.length > 0) {
+    // Même rapport que les retraits : ces URL publiques viennent de disparaître (brouillon).
+    ecrireRapportRetraits(
+      `[seed-kb-facts][retraits] ${repassees.length} fiche(s) publiée(s) repassée(s) en brouillon (doctrine) :`,
+    );
+    for (const slug of repassees) ecrireRapportRetraits(`- /fr/connaissances/${slug}`);
+    console.log(
+      `::warning::seed-kb-facts : ${repassees.length} fiche(s) publiée(s) repassée(s) en brouillon, leur URL publique disparaît.`,
+    );
   }
   if (bloquees > 0 || retirees > 0) {
     console.log(

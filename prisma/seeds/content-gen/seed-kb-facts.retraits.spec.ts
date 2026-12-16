@@ -2,11 +2,20 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
+import { verifierDoctrineFiche } from "../../../src/lib/knowledge/banned-words";
 import { publicEntryFilter } from "../../../src/lib/knowledge/public-fetch";
-import { filtreRetraitsPublics, retraitsConfirmes, reconcileDeletedFacts } from "./seed-kb-facts";
+import {
+  ALL_KB_FACTS,
+  filtreRetraitsPublics,
+  planifierFiche,
+  retraitsConfirmes,
+  reconcileDeletedFacts,
+} from "./seed-kb-facts";
 
 function fauxPrisma(slugsPublics: string[]) {
-  const findMany = vi.fn(async () => slugsPublics.map((slug) => ({ slug })));
+  const findMany = vi.fn(async (_args?: unknown) =>
+    slugsPublics.map((slug) => ({ slug, translations: [{ slug: `${slug}-fr` }] })),
+  );
   const updateMany = vi.fn(async () => ({ count: 7 }));
   return { prisma: { knowledgeEntry: { findMany, updateMany } } as never, findMany, updateMany };
 }
@@ -23,8 +32,45 @@ describe("garde « URL qui vont disparaître » (P-technique-3)", () => {
     });
     expect(updateMany).not.toHaveBeenCalled();
     expect(r).toEqual({ archives: 0, retraitsPublics: 3, arrete: true });
-    expect(sortie.join("\n")).toContain("kb-fact-a-fr");
+    expect(sortie.join("\n")).toContain("- /fr/connaissances/kb-fact-a-fr-fr");
     expect(sortie.join("\n")).toContain("confirmer_retraits");
+  });
+
+  it("la liste affiche le slug de TRADUCTION fr, pas celui de l'entrée, et filtre les faits conservés", async () => {
+    const { prisma, findMany } = fauxPrisma(["kb-fact-a"]);
+    const sortie = ECRIT();
+    await reconcileDeletedFacts(prisma, { confirme: false, ecrire: (l) => sortie.push(l) });
+    expect(sortie).toContain("- /fr/connaissances/kb-fact-a-fr");
+    expect(sortie).not.toContain("- /fr/connaissances/kb-fact-a");
+    const appel = findMany.mock.calls[0]![0] as {
+      where: { slug: { notIn: string[] } };
+      select: { translations: unknown };
+    };
+    expect(appel.where.slug.notIn).toEqual(ALL_KB_FACTS.map((f) => `kb-fact-${f.id}`));
+    expect(appel.select.translations).toEqual({
+      where: { locale: "fr" },
+      select: { slug: true },
+    });
+  });
+
+  it("non confirmé : une annotation ::warning:: part sur la sortie standard", async () => {
+    const { prisma } = fauxPrisma(["kb-fact-a"]);
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    await reconcileDeletedFacts(prisma, { confirme: false, ecrire: () => undefined });
+    const lignes = log.mock.calls.map((c) => String(c[0]));
+    log.mockRestore();
+    expect(lignes.some((l) => l.startsWith("::warning::") && l.includes("1"))).toBe(true);
+  });
+
+  it("une fiche publiée repassée en brouillon par l'upsert est signalée par le plan", () => {
+    const violations = verifierDoctrineFiche({ fait: "Nous citons Qualiopi." });
+    const p = planifierFiche(
+      { status: "published", deletedAt: null, briefMarkdown: null },
+      violations,
+    );
+    expect(p.statut).toBe("draft");
+    expect(p.repasseeEnBrouillon).toBe(true);
+    expect(planifierFiche(null, violations).repasseeEnBrouillon).toBe(false);
   });
 
   it("3 retraits publics + confirmé : updateMany appelé", async () => {
