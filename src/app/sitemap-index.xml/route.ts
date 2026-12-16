@@ -195,8 +195,8 @@ async function getDifferentiatedLastmod(): Promise<{
     fallback,
   };
   try {
-    const newsMax = await prisma.article.findFirst({
-      where: { isNews: true, status: "published" },
+    const newsMax = await prisma.articleTranslation.findFirst({
+      where: { article: { isNews: true, status: "published" } },
       orderBy: { updatedAt: "desc" },
       select: { updatedAt: true },
     });
@@ -205,8 +205,8 @@ async function getDifferentiatedLastmod(): Promise<{
     // best-effort
   }
   try {
-    const blogMax = await prisma.article.findFirst({
-      where: { isNews: false, status: "published" },
+    const blogMax = await prisma.articleTranslation.findFirst({
+      where: { article: { isNews: false, status: "published" } },
       orderBy: { updatedAt: "desc" },
       select: { updatedAt: true },
     });
