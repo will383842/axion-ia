@@ -176,7 +176,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `${SITE_URL}/api/og/equipe-williams`,
       width: 1200,
       height: 630,
-      alt: `${FOUNDER.fullName}, ${WILLIAMS_FONCTION}`,
+      alt: `Portrait de ${FOUNDER.fullName}, fondateur d'Axion-IA.com`,
     };
     return {
       ...meta,
