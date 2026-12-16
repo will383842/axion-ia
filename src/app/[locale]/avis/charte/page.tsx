@@ -17,6 +17,7 @@ import { Section } from "@/components/layout/Section";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
+import { avisPublies } from "@/server/reviews/presence";
 import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 
@@ -31,7 +32,7 @@ const TITRE = "Comment nous contrôlons les avis";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: "/avis/charte",
     title: `${TITRE} · Axion-IA.com`,
@@ -39,6 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "Qui peut déposer un avis, comment chaque avis est relu, ce qui est publié, dans quel ordre et pendant combien de temps. Les règles d'Axion-IA.com, en clair.",
     alternates: { fr: "/avis/charte", en: "/avis/charte" },
   });
+  // Famille d'avis éteinte (bouton éteint ou moins de 3 avis) : page ouverte mais hors de Google.
+  if (!(await avisPublies())) return { ...meta, robots: { index: false, follow: true } };
+  return meta;
 }
 
 const RUBRIQUES: ReadonlyArray<{ titre: string; corps: ReadonlyArray<string> }> = [

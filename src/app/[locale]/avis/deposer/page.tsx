@@ -34,7 +34,7 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
-  return buildProductMetadata({
+  const meta = await buildProductMetadata({
     locale,
     path: "/avis/deposer",
     title: "Déposer un avis client · Axion-IA.com",
@@ -42,6 +42,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "Partagez votre retour d'expérience sur Axion-IA.com. Chaque avis est vérifié par notre équipe avant publication (authenticité contrôlée, conforme RGPD).",
     alternates: { fr: "/avis/deposer", en: "/avis/deposer" },
   });
+  // Famille d'avis éteinte (bouton éteint ou moins de 3 avis) : page ouverte mais hors de Google.
+  if (!(await avisPublies())) return { ...meta, robots: { index: false, follow: true } };
+  return meta;
 }
 
 export default async function DeposerAvisPage({ params }: Props) {
