@@ -6,6 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
+import { exclusionsCommunesPage } from "./page-equipe-eligibilite";
 import { STATUTS_PARCOURS_PROVISOIRE } from "./page-provisoire-regles";
 
 export async function pageProvisoireEnLigne(apporteurId: string): Promise<boolean> {
@@ -25,13 +26,16 @@ export async function pageProvisoireEnLigne(apporteurId: string): Promise<boolea
 
 /**
  * « Ma page sur le site » est-elle proposable depuis l'espace ? Oui seulement si `equipe.accord_provisoire_signature`
- * est allumé, si la personne n'a pas déjà un accord actif et si aucune fiche n'est liée à son dossier (une fiche
- * existante, en ligne ou retirée, ne se recrée pas). Lecture seule ; au moindre doute ou panne : non.
+ * est allumé, si la personne n'a pas déjà un accord actif, si aucune fiche n'est liée à son dossier (une fiche
+ * existante, en ligne ou retirée, ne se recrée pas) et si le dossier n'est pas en préavis, résilié, effacé ou retiré
+ * (mêmes exclusions que `creerPageProvisoire` : sinon l'accord serait enregistré pour une page qui ne sera jamais
+ * créée, et l'écran le promettrait). Le refus de page (B2e) ne bloque pas, comme à la création. Lecture seule ;
+ * au moindre doute ou panne : non.
  */
 export async function surLeSiteProposable(apporteurId: string): Promise<boolean> {
   try {
     if (!(await interrupteurEquipeActif(CLES_EQUIPE.accordProvisoireSignature))) return false;
-    const [accord, fiche] = await Promise.all([
+    const [accord, fiche, exclusion] = await Promise.all([
       prisma.apporteurPageProvisoireAccord.findUnique({
         where: { apporteurId },
         select: { retireAt: true },
@@ -40,7 +44,9 @@ export async function surLeSiteProposable(apporteurId: string): Promise<boolean>
         where: { apporteurReseauId: apporteurId },
         select: { id: true },
       }),
+      exclusionsCommunesPage(apporteurId),
     ]);
+    if (exclusion !== null && exclusion !== "refus") return false;
     return (accord === null || accord.retireAt !== null) && fiche === null;
   } catch {
     return false;

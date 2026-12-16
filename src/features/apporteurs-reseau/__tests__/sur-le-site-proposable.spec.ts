@@ -5,6 +5,7 @@ const h = vi.hoisted(() => ({
   actif: vi.fn(),
   accord: vi.fn(),
   fiche: vi.fn(),
+  exclusion: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -12,6 +13,7 @@ vi.mock("@/lib/prisma", () => ({
     apporteurPageProvisoireAccord: { findUnique: h.accord },
   },
 }));
+vi.mock("../page-equipe-eligibilite", () => ({ exclusionsCommunesPage: h.exclusion }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { accordProvisoireSignature: "equipe.accord_provisoire_signature" },
   interrupteurEquipeActif: h.actif,
@@ -24,6 +26,7 @@ beforeEach(() => {
   h.actif.mockResolvedValue(true);
   h.accord.mockResolvedValue(null);
   h.fiche.mockResolvedValue(null);
+  h.exclusion.mockResolvedValue(null);
 });
 
 describe("surLeSiteProposable", () => {
@@ -51,6 +54,19 @@ describe("surLeSiteProposable", () => {
   it("fiche déjà liée au dossier : non", async () => {
     h.fiche.mockResolvedValue({ id: "m1" });
     expect(await surLeSiteProposable("A1")).toBe(false);
+  });
+
+  it("préavis ouvert, dossier résilié, effacé ou retiré : non (la page ne serait jamais créée)", async () => {
+    for (const motif of ["preavis", "non_signe", "retire"]) {
+      h.exclusion.mockResolvedValueOnce(motif);
+      expect(await surLeSiteProposable("A1")).toBe(false);
+    }
+    expect(h.exclusion).toHaveBeenCalledWith("A1");
+  });
+
+  it("refus de page (B2e) : ne bloque pas, comme à la création", async () => {
+    h.exclusion.mockResolvedValue("refus");
+    expect(await surLeSiteProposable("A1")).toBe(true);
   });
 
   it("panne de lecture : non", async () => {
