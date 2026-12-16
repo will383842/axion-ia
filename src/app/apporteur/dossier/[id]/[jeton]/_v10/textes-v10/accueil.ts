@@ -20,6 +20,7 @@ export const TEXTES_ACCUEIL_V10 = {
   raccourcisTitre: "Raccourcis",
   imprimerFiche: "Imprimer une fiche",
   partagerPage: "Partager ma page",
+  lireReglement: "Lire le règlement",
   nouveautesTitre: "Nouveautés",
   questionTitre: "Une question ?",
   questionLigne: "Notre équipe vous répond.",
