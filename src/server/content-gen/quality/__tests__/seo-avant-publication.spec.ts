@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { controlerSeoAvantPublication, titreContientMotCle } from "../seo-avant-publication";
+import { metaTitleDepuisQuestion } from "../../chaine/branchement/adaptateurs";
+import { chargeUtilePlan365 } from "../../plan-365/plan-365";
+import { PLAN_365 } from "../../plan-365/donnees";
+import { preparerMetas } from "../metas-publication";
+import {
+  controlerSeoAvantPublication,
+  motCleJugeable,
+  titreContientMotCle,
+} from "../seo-avant-publication";
 
 const H2 = "<h2>A</h2><p>x</p><h2>B</h2><p>x</p><h2>C</h2><p>x</p><h2>Sources</h2>";
 const base = {
@@ -42,5 +50,69 @@ describe("controlerSeoAvantPublication (audit § 6)", () => {
     expect(codes({ bodyHtml: "<h2>A</h2><p>x</p>", contentType: "blog_from_rss" })).not.toContain(
       "h2-hors-bornes",
     );
+  });
+  it("code exclu : « # commentaire » ou « **kwargs » dans <pre>/<code> ne bloque pas", () => {
+    expect(codes({ bodyHtml: `${H2}<pre><code># installer\nf(**kw**)</code></pre>` })).toEqual([]);
+  });
+  it("« IA » vaut « intelligence artificielle » (même règle que preparerMetas)", () => {
+    expect(
+      codes({
+        metaTitle: "Audit IA à Grenoble : par où commencer en PME",
+        motCle: "audit intelligence artificielle Grenoble",
+      }),
+    ).toEqual([]);
+  });
+  it("types hors article : ni longueurs, ni H2, ni mot-clé (rien en amont ne les garantit)", () => {
+    expect(
+      codes({
+        contentType: "glossary_term",
+        metaTitle: "Court",
+        metaDescription: "court",
+        bodyHtml: "<p>x</p>",
+      }),
+    ).toEqual([]);
+    expect(codes({ contentType: "glossary_term", bodyHtml: "<h1>T</h1>" })).toContain(
+      "h1-dans-le-corps",
+    );
+  });
+  it("mot-clé = titre imposé ou plus long qu'un metaTitle : non jugé", () => {
+    expect(
+      motCleJugeable(
+        "Faut-il changer nos ordinateurs pour utiliser l'IA ?",
+        "Faut-il changer nos ordinateurs pour utiliser l'IA ?",
+      ),
+    ).toBe(false);
+    expect(motCleJugeable("x".repeat(61), null)).toBe(false);
+    expect(motCleJugeable("formation IA Lyon", "Un titre")).toBe(true);
+  });
+  it("plan 365 (20 articles/jour) : aucun sujet retenu par les métas de la chaîne", () => {
+    const vide = {
+      titres: new Set<string>(),
+      metaTitres: new Set<string>(),
+      metaDescriptions: new Set<string>(),
+    };
+    const retenus = PLAN_365.filter((s) => {
+      const charge = chargeUtilePlan365(s);
+      const m = preparerMetas(
+        {
+          title: s.question,
+          metaTitle: metaTitleDepuisQuestion(s.question),
+          metaDescription: "d".repeat(150),
+          motCle: charge.inputPayload.primaryKeyword,
+        },
+        vide,
+      );
+      return (
+        controlerSeoAvantPublication({
+          contentType: charge.contentType,
+          title: m.title,
+          metaTitle: m.metaTitle,
+          metaDescription: m.metaDescription,
+          bodyHtml: H2,
+          motCle: charge.inputPayload.primaryKeyword,
+        }).length > 0
+      );
+    });
+    expect(retenus.map((s) => s.id)).toEqual([]);
   });
 });

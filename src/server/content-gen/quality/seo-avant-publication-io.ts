@@ -11,6 +11,7 @@ export async function appliquerSeoAvantPublication(args: {
   readonly cgJobId: string;
   readonly reviewQueueId: string;
   readonly contentType: string;
+  readonly title: string;
   readonly metaTitle: string;
   readonly metaDescription: string;
   readonly bodyHtml: string;

@@ -821,6 +821,7 @@ async function executePublishPipeline(
       cgJobId: cgJob.id,
       reviewQueueId,
       contentType: cgJob.contentType,
+      title,
       metaTitle,
       metaDescription,
       bodyHtml: typeof output.bodyHtml === "string" ? output.bodyHtml : "",
