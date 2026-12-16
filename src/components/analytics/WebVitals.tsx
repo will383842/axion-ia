@@ -11,6 +11,7 @@ import {
   urlSansMesureDePerformance,
 } from "@/lib/analytics/routes-privees";
 import { useLocale } from "next-intl";
+import { readAnalyticsConsent } from "./CookieConsent";
 
 const VITALS_ENDPOINT = "/api/vitals";
 
@@ -68,7 +69,7 @@ function detectDeviceType(): "mobile" | "tablet" | "desktop" {
 function getOrCreateSessionId(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    const KEY = "_axion_wv_sid";
+    const KEY = CLE_SESSION;
     let id = window.sessionStorage.getItem(KEY);
     if (!id) {
       // crypto.randomUUID disponible Chrome 92+/Safari 15.4+/FF 95+ (~98% trafic).
@@ -84,6 +85,34 @@ function getOrCreateSessionId(): string | null {
     // sessionStorage peut throw (mode privé Safari historique, quotas).
     return null;
   }
+}
+
+const CLE_SESSION = "_axion_wv_sid";
+
+/**
+ * Champs qui permettent de relier des mesures entre elles : l'identifiant de
+ * session (écrit dans `sessionStorage`) et l'agent utilisateur.
+ *
+ * 🔴 Ils ne partent QU'APRÈS « Accepter » sur le bandeau. Écrire un
+ * identifiant dans le navigateur est un traceur au sens de l'article 82 ; la
+ * politique de cookies ne déclare que Plausible comme mesure exemptée, pas cet
+ * identifiant. Sans accord : aucune écriture, l'identifiant d'une session
+ * antérieure est effacé, et la mesure part anonyme (valeur, route, appareil).
+ */
+export function champsIdentifiants(): { userAgent: string | null; sessionId: string | null } {
+  if (readAnalyticsConsent() !== "accepted") {
+    try {
+      window.sessionStorage.removeItem(CLE_SESSION);
+    } catch {
+      // sessionStorage indisponible : rien à effacer.
+    }
+    return { userAgent: null, sessionId: null };
+  }
+  const userAgent =
+    typeof navigator !== "undefined" && typeof navigator.userAgent === "string"
+      ? navigator.userAgent.slice(0, 200)
+      : null;
+  return { userAgent, sessionId: getOrCreateSessionId() };
 }
 
 /**
@@ -187,11 +216,6 @@ function observeFrameDegradations(
   const observers: PerformanceObserver[] = [];
   // P2-30 — enrichissement client réutilisé entre observers.
   const deviceType = detectDeviceType();
-  const ua =
-    typeof navigator !== "undefined" && typeof navigator.userAgent === "string"
-      ? navigator.userAgent.slice(0, 200)
-      : null;
-  const sessionId = getOrCreateSessionId();
   const pageType = inferPageType(pathname);
 
   // LoAF (Chrome 123+). Test via supportedEntryTypes pour éviter throw.
@@ -213,8 +237,7 @@ function observeFrameDegradations(
             effectiveType: null,
             deviceMemory: null,
             deviceType,
-            userAgent: ua,
-            sessionId,
+            ...champsIdentifiants(),
             pageType,
           });
         }
@@ -243,8 +266,7 @@ function observeFrameDegradations(
             effectiveType: null,
             deviceMemory: null,
             deviceType,
-            userAgent: ua,
-            sessionId,
+            ...champsIdentifiants(),
             pageType,
           });
         }
@@ -319,8 +341,6 @@ export function WebVitals() {
               (attribution as { interactionTarget?: string }).interactionTarget ?? null;
             const interactionType =
               (attribution as { interactionType?: string }).interactionType ?? null;
-            const ua =
-              typeof navigator.userAgent === "string" ? navigator.userAgent.slice(0, 200) : null;
             const payload: VitalsPayload = {
               id: metric.id,
               name: "INP-attribution",
@@ -335,8 +355,7 @@ export function WebVitals() {
               deviceMemory: nav.deviceMemory ?? null,
               // P2-30 — enrichissement client.
               deviceType: detectDeviceType(),
-              userAgent: ua,
-              sessionId: getOrCreateSessionId(),
+              ...champsIdentifiants(),
               pageType: inferPageType(pathname ?? ""),
             };
             // Ajoute interactionTarget/Type comme suffix dans `id` pour
@@ -403,10 +422,6 @@ export function WebVitals() {
   useReportWebVitals((metric) => {
     if (adminRoute) return; // skip admin
     const nav = typeof navigator !== "undefined" ? (navigator as NavigatorWithExtras) : null;
-    const ua =
-      typeof navigator !== "undefined" && typeof navigator.userAgent === "string"
-        ? navigator.userAgent.slice(0, 200)
-        : null;
     const payload: VitalsPayload = {
       id: metric.id,
       name: metric.name,
@@ -421,8 +436,7 @@ export function WebVitals() {
       deviceMemory: nav?.deviceMemory ?? null,
       // P2-30 — enrichissement client.
       deviceType: typeof window !== "undefined" ? detectDeviceType() : null,
-      userAgent: ua,
-      sessionId: getOrCreateSessionId(),
+      ...champsIdentifiants(),
       pageType: inferPageType(pathname ?? ""),
     };
     const body = JSON.stringify(payload);

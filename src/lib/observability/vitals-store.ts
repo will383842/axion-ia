@@ -47,10 +47,65 @@ function todayUtcSlug(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function targetFile(): string {
+function vitalsDir(): string {
   // `process.cwd()` = racine du runtime Node (axionia/). En Docker standalone,
   // c'est `/app`. On stocke dans `data/vitals/` (créé à la volée).
-  return path.join(process.cwd(), "data", "vitals", `${todayUtcSlug()}.ndjson`);
+  return path.join(process.cwd(), "data", "vitals");
+}
+
+function targetFile(): string {
+  return path.join(vitalsDir(), `${todayUtcSlug()}.ndjson`);
+}
+
+/**
+ * Durée de vie d'un fichier ndjson, en jours.
+ *
+ * 🔴 Ces fichiers portent `sessionId` et `userAgent` et n'avaient AUCUNE purge :
+ * ni `retention-purge-worker` (qui tourne dans le conteneur worker et ne voit
+ * pas le disque de l'app), ni rien d'autre. Aucun script ne les lit ; la table
+ * `WebVitalSample` reste la source des p75. 30 jours suffisent à un audit.
+ */
+export const RETENTION_NDJSON_JOURS = 30;
+
+const FICHIER_JOUR = /^(\d{4}-\d{2}-\d{2})\.ndjson$/;
+
+/**
+ * Supprime les `YYYY-MM-DD.ndjson` plus vieux que `joursMax`. Ne touche à aucun
+ * autre fichier du dossier. Rend le nombre de fichiers supprimés.
+ */
+export async function purgerNdjsonAnciens(
+  dossier: string,
+  maintenant: Date = new Date(),
+  joursMax: number = RETENTION_NDJSON_JOURS,
+): Promise<number> {
+  const limite = new Date(maintenant.getTime() - joursMax * 86_400_000).toISOString().slice(0, 10);
+  let noms: string[];
+  try {
+    noms = await fs.readdir(dossier);
+  } catch {
+    return 0;
+  }
+  let supprimes = 0;
+  for (const nom of noms) {
+    const m = FICHIER_JOUR.exec(nom);
+    if (!m?.[1] || m[1] >= limite) continue;
+    try {
+      await fs.unlink(path.join(dossier, nom));
+      supprimes += 1;
+    } catch {
+      // swallow — on réessaiera au prochain changement de jour.
+    }
+  }
+  return supprimes;
+}
+
+// Une purge par jour UTC et par processus, au premier enregistrement du jour.
+let dernierJourPurge: string | null = null;
+async function purgerSiNouveauJour(): Promise<void> {
+  const jour = todayUtcSlug();
+  if (dernierJourPurge === jour) return;
+  dernierJourPurge = jour;
+  await purgerNdjsonAnciens(vitalsDir());
 }
 
 let dirEnsured = false;
@@ -76,6 +131,11 @@ async function writeNdjson(record: VitalsRecord): Promise<void> {
     await fs.appendFile(targetFile(), line, "utf8");
   } catch {
     // swallow
+  }
+  try {
+    await purgerSiNouveauJour();
+  } catch {
+    // swallow — la purge ne doit jamais casser la collecte.
   }
 }
 

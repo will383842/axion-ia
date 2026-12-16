@@ -204,6 +204,8 @@ async function loadRumP75ByUrlMetric(): Promise<Map<string, number>> {
   const samples = await prisma.webVitalSample.findMany({
     where: { createdAt: { gte: since }, navigationType: { not: "psi-lab" } },
     select: { url: true, metric: true, value: true },
+    // Plafond atteint ⇒ on garde les PLUS RÉCENTS, pas un sous-ensemble arbitraire.
+    orderBy: { createdAt: "desc" },
     take: 100_000,
   });
   const groups = new Map<string, number[]>();

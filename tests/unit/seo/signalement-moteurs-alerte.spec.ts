@@ -295,3 +295,40 @@ describe("V1-07 relecture point 6 : aucune clé dans les journaux ni l'alerte", 
     expect(sortie).not.toContain("cle-de-test");
   });
 });
+
+describe("affichage de l'alerte (texte brut, le hub échappe et pose l'en-tête)", () => {
+  const base = {
+    moteur: "indexnow" as const,
+    nbUrls: 1,
+    contexte: "essai",
+    repli: "Bing direct a accepté.",
+  };
+
+  it("aucune balise Markdown : le hub l'afficherait telle quelle", async () => {
+    const { corpsAlerte } = await import("@/lib/seo/signalement-moteurs");
+    const corps = corpsAlerte({ ...base, type: "refus-4xx", statut: 403, detail: "refus" });
+    expect(corps).not.toMatch(/[*_[\]`]/);
+    expect(corps).toContain("refus-4xx (HTTP 403)");
+    expect(corps.split("\n")[0]).toMatch(/^⚠️ Signalement aux moteurs en échec : indexnow/);
+  });
+
+  it("sans code HTTP : pas de « timeout (timeout) »", async () => {
+    const { corpsAlerte } = await import("@/lib/seo/signalement-moteurs");
+    const corps = corpsAlerte({ ...base, type: "timeout", statut: null, detail: "délai" });
+    expect(corps).not.toContain("(timeout)");
+    expect(corps).toContain(", timeout, ");
+  });
+
+  it("détail ou repli déjà ponctués : jamais deux points de suite", async () => {
+    const { corpsAlerte } = await import("@/lib/seo/signalement-moteurs");
+    const corps = corpsAlerte({
+      ...base,
+      type: "erreur-5xx",
+      statut: 503,
+      detail: "indisponible.",
+    });
+    expect(corps).not.toMatch(/\.\./);
+    expect(corps).toContain("Détail : indisponible.\n");
+    expect(corps).toContain("Repli : Bing direct a accepté.\n");
+  });
+});

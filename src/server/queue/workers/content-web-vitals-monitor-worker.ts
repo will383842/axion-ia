@@ -120,6 +120,8 @@ async function processJob(_job: Job<WebVitalsMonitorTick>): Promise<void> {
   const samples = await prisma.webVitalSample.findMany({
     where: { createdAt: { gte: since } },
     select: { url: true, metric: true, value: true, pageType: true },
+    // Plafond atteint ⇒ on garde les PLUS RÉCENTS, pas un sous-ensemble arbitraire.
+    orderBy: { createdAt: "desc" },
     take: 50_000,
   });
 
