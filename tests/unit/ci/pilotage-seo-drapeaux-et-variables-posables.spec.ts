@@ -46,7 +46,15 @@ const VARIABLES = [
   "SEO_EQUIPE_PLAFOND_SEMAINE_USD",
   "SEO_EQUIPE_PLAFOND_MENSUEL_USD",
   "SENTRY_READ_TOKEN",
+  "SENTRY_ORG_SLUG",
 ];
+// Secret GitHub qui porte chaque variable (par défaut : le secret du même nom).
+const SOURCE: Readonly<Record<string, string>> = {
+  SENTRY_READ_TOKEN: "secrets.SENTRY_READ_TOKEN || secrets.SENTRY_AUTH_TOKEN",
+};
+const source = (cle: string) => `${cle}: \${{ ${SOURCE[cle] ?? `secrets.${cle}`} }}`;
+// Lecture Sentry : lue par le worker (tâche `sources-site`) ET par le site (page alerts).
+const VARIABLES_SENTRY = ["SENTRY_READ_TOKEN", "SENTRY_ORG_SLUG"];
 // Site seulement : jamais transmises au worker (aucun code du worker ne les lit).
 const VARIABLES_SITE_SEULEMENT = [
   "SEO_EQUIPE_JETON",
@@ -54,7 +62,6 @@ const VARIABLES_SITE_SEULEMENT = [
   "SEO_EQUIPE_PLAFOND_JOUR_USD",
   "SEO_EQUIPE_PLAFOND_SEMAINE_USD",
   "SEO_EQUIPE_PLAFOND_MENSUEL_USD",
-  "SENTRY_READ_TOKEN",
 ];
 const PLAFONDS = VARIABLES.filter((k) => k.startsWith("SEO_EQUIPE_PLAFOND_"));
 const VARIABLES_WORKER = VARIABLES.filter((k) => !VARIABLES_SITE_SEULEMENT.includes(k));
@@ -129,12 +136,12 @@ describe("variables du pilotage SEO dans coolify-poser-variable.yml", () => {
   it.each(VARIABLES)("%s est dans la liste fermée, une seule fois", (cle) => {
     expect(variable.match(new RegExp(`^\\s+- ${cle}$`, "gm"))?.length).toBe(1);
   });
-  it.each(VARIABLES)("%s est lue depuis le secret GitHub du même nom", (cle) => {
-    expect(variable).toContain(`${cle}: \${{ secrets.${cle} }}`);
+  it.each(VARIABLES)("%s est lue depuis le secret GitHub prévu", (cle) => {
+    expect(variable).toContain(source(cle));
   });
   it.each(VARIABLES_WORKER)("%s est transmise au worker", (cle) => {
     const worker = variable.slice(variable.indexOf("- name: Poser sur le worker"));
-    expect(worker).toContain(`${cle}: \${{ secrets.${cle} }}`);
+    expect(worker).toContain(source(cle));
   });
   it.each(CLES_WORKER_SEULEMENT)("%s n'est jamais écrite sur l'application web", (cle) => {
     const poser = etape("Poser la variable");
@@ -169,5 +176,50 @@ describe("variables du pilotage SEO dans coolify-poser-variable.yml", () => {
   });
   it("aucune valeur n'est imprimée", () => {
     expect(variable).not.toMatch(/echo[^\n]*\$\{?valeur\}?(?!:)/);
+  });
+});
+
+describe("lecture Sentry (SENTRY_READ_TOKEN, SENTRY_ORG_SLUG) dans coolify-poser-variable.yml", () => {
+  const poser = etape("Poser la variable");
+  it.each(VARIABLES_SENTRY)(
+    "%s est posée sur le site (aucune garde « réservée au worker »)",
+    (cle) => {
+      expect(poser).toContain(source(cle));
+      // La garde « réservée au worker » (ligne `case` des clés du panel GEO) ne la nomme pas.
+      const garde = poser.match(/^\s*PANEL_GEO_OPENAI_API_KEY\|[^\n]*\)$/m);
+      expect(garde, "garde worker").not.toBeNull();
+      expect((garde as RegExpMatchArray)[0]).not.toContain(cle);
+    },
+  );
+  it.each(VARIABLES_SENTRY)("%s est CRÉÉE sur le worker si elle y est absente", (cle) => {
+    const worker = etape("Poser sur le worker");
+    expect(worker).toContain(source(cle));
+    expect(worker).toMatch(new RegExp(`${cle}[^\\n]*\\) methode=POST`));
+  });
+  it.each(VARIABLES_SENTRY)("%s : ni valeur ni longueur affichées", (cle) => {
+    expect(poser).toMatch(
+      /SENTRY_READ_TOKEN\|SENTRY_ORG_SLUG\) echo "[^"\n]*\(rien n'est affiché\)\./,
+    );
+    expect(poser).toContain("SEO_EQUIPE_PLAFOND_*|SENTRY_READ_TOKEN|SENTRY_ORG_SLUG) discret=1");
+    expect(poser).toContain(cle);
+  });
+  it("sonde le même point d'API que sentry.ts avant toute écriture, refus si pas 200", () => {
+    const i = poser.indexOf("SONDE SENTRY");
+    expect(i).toBeGreaterThan(-1);
+    const sonde = poser.slice(i);
+    expect(sonde).toContain("/api/0/organizations/${s_org_enc}/events/");
+    for (const p of [
+      "statsPeriod=7d",
+      "dataset=errors",
+      "per_page=100",
+      "sort=-count()",
+      "query=event.type:error",
+      "field=url",
+      "field=count()",
+    ])
+      expect(sonde).toContain(p);
+    expect(sonde).toContain("-o /dev/null -w '%{http_code}'");
+    expect(sonde).toContain('[ "${sonde:-000}" = "200" ] || {');
+    expect(i).toBeLessThan(poser.indexOf("--data @/tmp/corps.json"));
   });
 });
