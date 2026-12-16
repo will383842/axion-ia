@@ -635,7 +635,8 @@ export async function listPublishedArticles(locale: Locale): Promise<readonly Ar
         title: t?.title ?? "(sans titre)",
         excerpt: t?.excerpt ?? null,
         publishedAt: a.publishedAt,
-        updatedAt: a.updatedAt,
+        // Date honnête : celle du texte (traduction), pas Article.updatedAt.
+        updatedAt: t?.updatedAt ?? null,
         readingTime: a.readingTime,
         author: a.author,
         category: a.category

@@ -33,7 +33,7 @@ import {
 } from "../quality/article-quality";
 import { checkDoctrine } from "../quality/doctrine-check";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
-import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+import { sanitizeContentGenHtmlSansH1 } from "../shared/html-sanitizer";
 import { parseLlmJson } from "../shared/parse-llm-json";
 import {
   generateAvecRelance,
@@ -505,7 +505,7 @@ ${glossaryContext ? `\n${glossaryContext}` : ""}
     }
 
     // 3. Sanitize HTML final + section Sources déterministe + liens internes
-    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtml(parsed.bodyHtml ?? "") };
+    parsed = { ...parsed, bodyHtml: sanitizeContentGenHtmlSansH1(parsed.bodyHtml ?? "") };
     // CORRECTIF INTENT 2026-06-25 : pose les liens d'autorité de façon
     // DÉTERMINISTE (section « Sources ») avant le comptage, garantissant
     // citationCount ≥ liens sélectionnés (indépendant de Perplexity). Idempotent.
