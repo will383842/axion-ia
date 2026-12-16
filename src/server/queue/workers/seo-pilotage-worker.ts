@@ -101,6 +101,8 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-4 b : inspection hors liste (400 par jour, quota partagé), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.
   "inspection-hors-liste",
+  // P-dc-1 : validateur JSON-LD servi, À LA FIN (un ancien worker l'ignore). Éteint par `JSONLD_VALIDATEUR_ENABLED`.
+  "jsonld-validateur",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -519,6 +521,21 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une URL.
       console.log(
         `[seo-pilotage-worker] coherence-plan (${mode}) : ${b.controlees} URL contrôlée(s), ${b.termine ? "terminé" : "à reprendre"}, ${b.nouveaux} nouvelle(s) incohérence(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "jsonld-validateur") {
+      // Interrupteur propre `JSONLD_VALIDATEUR_ENABLED`, lu dans la tâche AVANT toute requête.
+      const { jsonldValidateurActif, tacheJsonldValidateur } =
+        await import("@/server/seo-pilotage/donnees-structurees");
+      if (!jsonldValidateurActif()) return { issue: "saute", motif: "eteint" };
+      const b = await tacheJsonldValidateur({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] jsonld-validateur sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      console.log(
+        `[seo-pilotage-worker] jsonld-validateur (${mode}) : ${b.gabarits} gabarit(s), ${b.erreurs} en erreur`,
       );
       return { issue: "fait", tache };
     }
