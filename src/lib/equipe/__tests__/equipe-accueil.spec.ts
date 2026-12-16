@@ -20,6 +20,7 @@ vi.mock("../collaborateurs", () => ({
     return lecture.membres;
   },
   listMapPoints: async () => lecture.points,
+  lireNouveauxArrivants: async () => new Set<string>(),
 }));
 
 import { lireEquipeAccueil } from "../carte-source";
