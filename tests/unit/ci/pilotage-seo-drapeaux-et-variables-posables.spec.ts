@@ -40,8 +40,23 @@ const VARIABLES = [
   "PANEL_GEO_PERPLEXITY_API_KEY",
   "PANEL_GEO_GEMINI_API_KEY",
   "SEO_EQUIPE_JETON",
+  "SEO_EQUIPE_PLAFOND_PASSAGE_USD",
+  "SEO_EQUIPE_PLAFOND_JOUR_USD",
+  "SEO_EQUIPE_PLAFOND_SEMAINE_USD",
+  "SEO_EQUIPE_PLAFOND_MENSUEL_USD",
+  "SENTRY_READ_TOKEN",
 ];
-const VARIABLES_WORKER = VARIABLES.filter((k) => k !== "SEO_EQUIPE_JETON");
+// Site seulement : jamais transmises au worker (aucun code du worker ne les lit).
+const VARIABLES_SITE_SEULEMENT = [
+  "SEO_EQUIPE_JETON",
+  "SEO_EQUIPE_PLAFOND_PASSAGE_USD",
+  "SEO_EQUIPE_PLAFOND_JOUR_USD",
+  "SEO_EQUIPE_PLAFOND_SEMAINE_USD",
+  "SEO_EQUIPE_PLAFOND_MENSUEL_USD",
+  "SENTRY_READ_TOKEN",
+];
+const PLAFONDS = VARIABLES.filter((k) => k.startsWith("SEO_EQUIPE_PLAFOND_"));
+const VARIABLES_WORKER = VARIABLES.filter((k) => !VARIABLES_SITE_SEULEMENT.includes(k));
 // Clés lues par le worker seulement : jamais écrites sur l'application web.
 const CLES_WORKER_SEULEMENT = VARIABLES.filter((k) => k.startsWith("PANEL_GEO_"));
 
@@ -140,9 +155,16 @@ describe("variables du pilotage SEO dans coolify-poser-variable.yml", () => {
     // Le POST est réservé à la liste fermée : les autres clés restent « rien à faire ».
     expect(worker).toContain("Absente du worker : rien à faire.");
   });
-  it("SEO_EQUIPE_JETON reste côté site seulement", () => {
+  it.each(VARIABLES_SITE_SEULEMENT)("%s reste côté site seulement", (cle) => {
     const worker = variable.slice(variable.indexOf("- name: Poser sur le worker"));
-    expect(worker).not.toContain("SEO_EQUIPE_JETON");
+    expect(worker).not.toContain(cle);
+  });
+  it("les plafonds n'impriment ni la valeur ni sa longueur", () => {
+    expect(PLAFONDS).toHaveLength(4);
+    const poser = etape("Poser la variable");
+    expect(poser).toContain("SEO_EQUIPE_PLAFOND_*) echo");
+    expect(poser).toMatch(/SEO_EQUIPE_PLAFOND_\*\) echo "[^"\n]*\(rien n'est affiché\)\./);
+    expect(poser).toContain('[[ "$CIBLE" != SEO_EQUIPE_PLAFOND_* ]] && [[ ! "${valeur:0:1}"');
   });
   it("aucune valeur n'est imprimée", () => {
     expect(variable).not.toMatch(/echo[^\n]*\$\{?valeur\}?(?!:)/);
