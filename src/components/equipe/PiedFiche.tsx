@@ -62,6 +62,7 @@ export function PiedFiche({
           </span>
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/politique-confidentialite">Confidentialité</Link>
+          <Link href="/contact">Nous écrire</Link>
           <span className="ps-statut">{LIGNE_PRESENTEE}</span>
           <span className="ps-statut">{LIGNE_EQUIPE}</span>
           <span className="ps-statut">{LIGNE_STATUT}</span>

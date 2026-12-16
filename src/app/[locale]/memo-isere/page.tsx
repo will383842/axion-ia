@@ -52,11 +52,11 @@ function textesMeta() {
   const p = chiffresApporteurs();
   return p.commissionPublique
     ? {
-        title: `Apporteur d'affaires Isère · ${p.commission} HT indicatifs · Axion-IA`,
+        title: `Apporteur d'affaires Isère · ${p.commission} HT · Axion-IA.com`,
         description: `Vu dans Le Mémo de l'Isère : présentez la Journée IA aux dirigeants que vous connaissez, nous faisons le reste. ${p.commission} HT indicatifs par journée payée.`,
       }
     : {
-        title: "Apporteur d'affaires IA en Isère · Journée IA · Axion-IA",
+        title: "Apporteur d'affaires IA en Isère · Journée IA · Axion-IA.com",
         description:
           "Vu dans Le Mémo de l'Isère : présentez la Journée IA aux dirigeants que vous connaissez, nous faisons le reste. Une commission sur chaque journée payée.",
       };
@@ -106,7 +106,7 @@ export default async function MemoIserePage({ params }: Props) {
         data={webPageApporteurs({
           locale: locale as Locale,
           path: PATH,
-          name: "Apporteur d'affaires IA en Isère · Axion-IA",
+          name: "Apporteur d'affaires IA en Isère · Axion-IA.com",
           description,
           speakable: ["h1", ".h-sous"],
           ariane: true,

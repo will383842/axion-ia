@@ -636,15 +636,13 @@ export default async function About({ params }: Props) {
           </div>
           <p className="text-fg-soft mt-10 text-base leading-relaxed">
             {isFr
-              ? "Axion-IA.com s'appuie aussi sur un réseau d'indépendants qui présentent la Journée IA aux dirigeants qu'ils connaissent. "
-              : "Axion-IA.com also relies on a network of independents who introduce the AI Day to business owners they know. "}
+              ? "Axion-IA.com compte aussi des collaboratrices et collaborateurs qui présentent la Journée IA aux dirigeants qu'ils connaissent. "
+              : "Axion-IA.com also counts team members who introduce the AI Day to business owners they know. "}
             <Link
               href={"/devenir-commercial-ia" as never}
               className="text-terracotta font-semibold underline underline-offset-4"
             >
-              {isFr
-                ? "Devenir apporteur d'affaires indépendant"
-                : "Become an independent business referrer"}
+              {isFr ? "Rejoindre l'équipe d'Axion-IA.com" : "Join the Axion-IA.com team"}
             </Link>
             .
           </p>

@@ -2,13 +2,16 @@
 // llms-full.txt). SANS MONTANT : le test e2e `prix-publics.spec.ts` interdit tout chiffre en euros
 // hors Journée IA dans ces deux fichiers (règle R7). La page, elle, affiche la commission « à titre
 // indicatif » (`commission-publique.ts`). Une seule source : les deux routes lisent ce module.
-export const EN_BREF_APPORTEURS =
+export const EN_BREF_APPORTEURS_CORPS =
   "Les collaboratrices et collaborateurs d'Axion-IA.com présentent la Journée IA à des dirigeants de PME et de TPE qu'ils connaissent. " +
   "Axion-IA.com prend le rendez-vous, établit le devis, anime la journée et facture l'entreprise. " +
   "La Journée IA : audit le matin, formation de l'équipe l'après-midi, dans les locaux de l'entreprise, partout en France. " +
   "La collaboratrice ou le collaborateur perçoit une commission sur chaque Journée IA payée, détaillée dans le contrat remis avant de signer ; " +
-  "sans frais d'entrée, sans exclusivité, sans CV ; un SIREN actif est demandé. " +
-  "Mis à jour le 14 décembre 2026.";
+  "sans frais d'entrée, sans exclusivité, sans CV ; un SIREN actif est demandé.";
+
+export const EN_BREF_APPORTEURS_MAJ = "14 décembre 2026";
+
+export const EN_BREF_APPORTEURS = `${EN_BREF_APPORTEURS_CORPS} Mis à jour le ${EN_BREF_APPORTEURS_MAJ}.`;
 
 export const APPORTEURS_QUESTIONS_LLMS: readonly { question: string; reponse: string }[] = [
   {
