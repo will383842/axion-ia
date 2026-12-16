@@ -1,0 +1,304 @@
+/**
+ * L7 (V4-1b) — le workflow du secours réserve AVANT chaque CLI et solde APRÈS, même tué.
+ * Deux niveaux : lecture du YAML (ordre des étapes, aucun montant brut au CLI) et comportement
+ * réel de `scripts/seo-equipe/depense.sh` contre un faux serveur.
+ */
+import { execFile } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+const racine = process.cwd();
+const YAML = readFileSync(path.join(racine, ".github", "workflows", "seo-equipe-api.yml"), "utf8");
+const SCRIPT_CHEMIN = path.join(racine, "scripts", "seo-equipe", "depense.sh");
+const SCRIPT = readFileSync(SCRIPT_CHEMIN, "utf8");
+
+const etape = (nom: string) => {
+  const i = YAML.indexOf(`- name: ${nom}`);
+  expect(i, nom).toBeGreaterThan(-1);
+  const j = YAML.indexOf("\n      - name:", i + 1);
+  return YAML.slice(i, j === -1 ? undefined : j);
+};
+
+describe("seo-equipe-api.yml : réserver, dépenser, solder", () => {
+  const passage = etape("Passage de l'équipe");
+
+  it("aucun `claude -p` sans une réservation accordée juste avant, dans la même boucle", () => {
+    const iBoucle = passage.indexOf("for X in $COMPTES");
+    const iResa = passage.indexOf("depense.sh reserver", iBoucle);
+    const iRefus = passage.indexOf('[ "$rc" = "0" ] ||', iResa);
+    const iClaude = passage.indexOf("claude -p", iBoucle);
+    expect(iBoucle).toBeGreaterThan(-1);
+    expect(iResa).toBeGreaterThan(iBoucle);
+    expect(iRefus).toBeGreaterThan(iResa);
+    expect(iClaude).toBeGreaterThan(iRefus);
+    // Un seul `claude -p` dans tout le workflow.
+    expect(YAML.match(/claude -p/g)).toHaveLength(1);
+    // Refus du serveur (2) ⇒ on sort de la boucle ; tout autre code ⇒ exit 1 (échec FERMÉ).
+    expect(passage).toMatch(/if \[ "\$rc" = "2" \]; then[\s\S]*?break/);
+    expect(passage).toMatch(/\[ "\$rc" = "0" \] \|\| \{[^}]*exit 1; \}/);
+  });
+
+  it("le code de sortie de la réservation survit au `bash -e` du runner", () => {
+    expect(passage).toMatch(/rc=0\n\s+DEMANDE_USD=[^\n]*depense\.sh reserver[^\n]*\|\| rc=\$\?/);
+  });
+
+  it("--max-budget-usd reçoit le budget de la réservation, jamais un plafond brut", () => {
+    expect(passage).toContain('--max-budget-usd "$budget"');
+    expect(YAML).not.toMatch(/--max-budget-usd "?\$\{?(PLAFOND|reste)/);
+    expect(passage).toMatch(/budget="\$\(sed -n 's\/\^budget=\/\/p'/);
+  });
+
+  it("le solde suit chaque CLI, et une étape `if: always()` solde ce qui reste ouvert", () => {
+    const iClaude = passage.indexOf("claude -p");
+    expect(passage.indexOf("depense.sh solder", iClaude)).toBeGreaterThan(iClaude);
+    const final = etape("Solder les réservations restées ouvertes");
+    expect(final).toMatch(/if: always\(\) && steps\.verrou\.outputs\.pris == 'true'/);
+    expect(final).toContain("depense.sh solder");
+    expect(final).toContain("reservations-ouvertes");
+    // Avant le bilan qui libère le verrou.
+    expect(YAML.indexOf("- name: Solder les réservations restées ouvertes")).toBeLessThan(
+      YAML.indexOf("- name: Bilan et libération du verrou"),
+    );
+  });
+
+  it("alerte Telegram si une réservation est restée ouverte ou en cas de dépassement", () => {
+    const final = etape("Solder les réservations restées ouvertes");
+    expect(final).toMatch(/verifier-cles\.sh alerte "[^"]*restée\(s\) ouverte/);
+    expect(final).toMatch(/DEPASSEMENT" = "oui"[\s\S]*verifier-cles\.sh alerte/);
+  });
+
+  it("le jeton n'est jamais passé au CLI, et jamais en argument", () => {
+    const l = passage.split("\n").find((x) => x.includes('ANTHROPIC_API_KEY="${!v}"')) ?? "";
+    expect(l).toContain("-u SEO_EQUIPE_JETON");
+    expect(SCRIPT).toMatch(/printf 'header = "Authorization: Bearer %s"\\n'/);
+    expect(SCRIPT).not.toMatch(/Authorization: Bearer \$/);
+    expect(SCRIPT).not.toMatch(/(^|[;&|]\s*)set\s+-[a-z]*x/m);
+  });
+
+  it("le verrou demande les cumuls (`depense_v: 1`) avec l'identifiant du run", () => {
+    expect(etape("Verrou de la semaine")).toMatch(
+      /\\"depense_v\\":1,\\"run_id\\":\\"\$GITHUB_RUN_ID\\"/,
+    );
+  });
+
+  it("aucun nouveau montant dans le workflow public (le budget du CLI vient du serveur)", () => {
+    expect(YAML).not.toMatch(/MARGE_TOUR_USD|PLAFOND_JOUR_USD|PLAFOND_SEMAINE_USD/);
+  });
+
+  it("le solde n'envoie jamais le texte du modèle (`.result`)", () => {
+    const i = SCRIPT.indexOf("solder)");
+    const bloc = SCRIPT.slice(i, SCRIPT.indexOf(";;", SCRIPT.indexOf("esac", i)));
+    expect(bloc).not.toMatch(/\$r\.result|\.result\b(?!_)/);
+    expect(bloc).toContain("total_cost_usd");
+    expect(bloc).toContain("modelUsage");
+  });
+});
+
+// ─────────────────────────── depense.sh contre un faux serveur ───────────────────────────
+
+type Rep = [number, string];
+async function lancer(args: string[], reponse: Rep, env: Record<string, string> = {}) {
+  const dossier = mkdtempSync(path.join(tmpdir(), "seo-depense-"));
+  const recus: Array<{ auth: string; corps: Record<string, unknown> }> = [];
+  const lireCorps = (req: IncomingMessage) =>
+    new Promise<string>((ok) => {
+      let b = "";
+      req.on("data", (c) => (b += c));
+      req.on("end", () => ok(b));
+    });
+  const srv = createServer(async (req, res) => {
+    const b = await lireCorps(req);
+    recus.push({ auth: String(req.headers.authorization ?? ""), corps: JSON.parse(b || "{}") });
+    res.writeHead(reponse[0], { "content-type": "application/json" }).end(reponse[1]);
+  });
+  await new Promise<void>((ok) => srv.listen(0, "127.0.0.1", ok));
+  const port = (srv.address() as AddressInfo).port;
+  const resolus = args.map((a) => a.replace("$DOSSIER", dossier));
+  try {
+    const r = await new Promise<{ code: number; stdout: string }>((ok) => {
+      execFile(
+        "bash",
+        [SCRIPT_CHEMIN, ...resolus],
+        {
+          encoding: "utf8",
+          env: {
+            PATH: process.env["PATH"] ?? "",
+            SITE_URL: `http://127.0.0.1:${port}`,
+            SEO_EQUIPE_JETON: "jeton-tres-secret",
+            SEMAINE: "2026-S51",
+            MODE: "secours",
+            DEMANDE_USD: "30",
+            RUN_ID: "4242",
+            RUN_ATTEMPT: "1",
+            ...env,
+          } as unknown as NodeJS.ProcessEnv,
+        },
+        (err: Error | null, stdout: string, stderr: string) =>
+          ok({
+            code: err ? Number((err as { code?: number }).code ?? 1) : 0,
+            stdout: stdout + stderr,
+          }),
+      );
+    });
+    return { ...r, recus, dossier };
+  } finally {
+    srv.close();
+  }
+}
+const nettoyer = (d: string) => rmSync(d, { recursive: true, force: true });
+
+describe("depense.sh reserver", () => {
+  it("200 ⇒ id, accorde et budget ; corps complet, jeton dans l'en-tête seulement", async () => {
+    const r = await lancer(
+      ["reserver", "B"],
+      [200, '{"ok":true,"id":"dep_1","accorde_usd":30,"budget_cli_usd":27,"rejoue":false}'],
+    );
+    nettoyer(r.dossier);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("id=dep_1");
+    expect(r.stdout).toContain("accorde=30");
+    expect(r.stdout).toContain("budget=27");
+    expect(r.recus[0]!.auth).toBe("Bearer jeton-tres-secret");
+    expect(r.recus[0]!.corps).toEqual({
+      action: "reserver",
+      semaine: "2026-S51",
+      mode: "secours",
+      compte: "B",
+      demande_usd: 30,
+      cle_idem: "4242-1-B",
+      run_id: "4242",
+    });
+    const visible = r.stdout
+      .split("\n")
+      .filter((l) => !l.startsWith("::add-mask::"))
+      .join("\n");
+    expect(visible).not.toContain("jeton-tres-secret");
+  });
+
+  it("409 ⇒ code 2 et le motif du refus", async () => {
+    const r = await lancer(["reserver", "A"], [409, '{"ok":false,"refus":"plafond_jour"}']);
+    nettoyer(r.dossier);
+    expect(r.code).toBe(2);
+    expect(r.stdout).toContain("refus=plafond_jour");
+  });
+
+  it.each<[string, Rep]>([
+    ["503 table absente", [503, '{"erreur":"table_absente"}']],
+    ["404 jeton refusé", [404, ""]],
+    ["500", [500, "{}"]],
+    ["200 sans budget", [200, '{"ok":true,"id":"dep_1","accorde_usd":30}']],
+    ["200 budget nul", [200, '{"ok":true,"id":"dep_1","accorde_usd":3,"budget_cli_usd":0}']],
+    ["200 budget texte", [200, '{"ok":true,"id":"dep_1","accorde_usd":30,"budget_cli_usd":"27"}']],
+    ["200 id suspect", [200, '{"ok":true,"id":"a;rm","accorde_usd":30,"budget_cli_usd":27}']],
+  ])("%s ⇒ code 1 (échec FERMÉ, aucun budget rendu)", async (_n, rep) => {
+    const r = await lancer(["reserver", "A"], rep);
+    nettoyer(r.dossier);
+    expect(r.code).toBe(1);
+    expect(r.stdout).not.toMatch(/^budget=/m);
+  });
+
+  it("compte hors A/B/C ⇒ code 1 sans appel", async () => {
+    const r = await lancer(["reserver", "forfait"], [200, "{}"]);
+    nettoyer(r.dossier);
+    expect(r.code).toBe(1);
+    expect(r.recus).toHaveLength(0);
+  });
+});
+
+describe("depense.sh solder", () => {
+  const OK: Rep = [200, '{"ok":true,"cout_compte_usd":12.5,"depassement":false,"alerte":null}'];
+
+  it("envoie coût déclaré et usage par modèle, jamais le texte du modèle", async () => {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-sortie-"));
+    const f = path.join(dossier, "sortie.json");
+    writeFileSync(
+      f,
+      JSON.stringify([
+        { type: "system" },
+        {
+          type: "result",
+          result: "TEXTE CONFIDENTIEL DU MODELE",
+          total_cost_usd: 12.5,
+          modelUsage: {
+            "claude-opus-5-5": {
+              inputTokens: 10,
+              outputTokens: 20,
+              cacheCreationInputTokens: 1,
+              cacheReadInputTokens: 2,
+              costUSD: 12.5,
+              webSearchRequests: 0,
+            },
+          },
+        },
+      ]),
+    );
+    const r = await lancer(["solder", "dep_1", f], OK);
+    nettoyer(r.dossier);
+    nettoyer(dossier);
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("cout=12.5");
+    expect(r.stdout).toContain("depassement=non");
+    const corps = r.recus[0]!.corps;
+    expect(JSON.stringify(corps)).not.toContain("CONFIDENTIEL");
+    expect(corps).toEqual({
+      action: "solder",
+      id: "dep_1",
+      total_cost_usd: 12.5,
+      modelUsage: {
+        "claude-opus-5-5": {
+          inputTokens: 10,
+          outputTokens: 20,
+          cacheCreationInputTokens: 1,
+          cacheReadInputTokens: 2,
+          costUSD: 12.5,
+        },
+      },
+    });
+  });
+
+  it("passage tué (aucune sortie) ⇒ solde sans coût : le serveur compte la réservation entière", async () => {
+    const r = await lancer(["solder", "dep_9", "/dev/null"], OK);
+    nettoyer(r.dossier);
+    expect(r.code).toBe(0);
+    expect(r.recus[0]!.corps).toEqual({ action: "solder", id: "dep_9" });
+  });
+
+  it("sortie sans ligne result ⇒ solde sans coût", async () => {
+    const dossier = mkdtempSync(path.join(tmpdir(), "seo-sortie-"));
+    const f = path.join(dossier, "sortie.json");
+    writeFileSync(f, '[{"type":"system"}]');
+    const r = await lancer(["solder", "dep_2", f], OK);
+    nettoyer(r.dossier);
+    nettoyer(dossier);
+    expect(r.recus[0]!.corps).toEqual({ action: "solder", id: "dep_2" });
+  });
+
+  it("dépassement signalé ⇒ depassement=oui", async () => {
+    const r = await lancer(
+      ["solder", "dep_1", "/dev/null"],
+      [200, '{"ok":true,"cout_compte_usd":31,"depassement":true,"alerte":"sortie_illisible"}'],
+    );
+    nettoyer(r.dossier);
+    expect(r.stdout).toContain("depassement=oui");
+    expect(r.stdout).toContain("alerte=sortie_illisible");
+  });
+
+  it("409 ⇒ code 2 ; 500 ⇒ code 1 ; id invalide ⇒ code 1 sans appel", async () => {
+    const a = await lancer(
+      ["solder", "dep_1", "/dev/null"],
+      [409, '{"refus":"reservation_inconnue"}'],
+    );
+    const b = await lancer(["solder", "dep_1", "/dev/null"], [500, "{}"]);
+    const c = await lancer(["solder", "../x", "/dev/null"], OK);
+    for (const r of [a, b, c]) nettoyer(r.dossier);
+    expect(a.code).toBe(2);
+    expect(b.code).toBe(1);
+    expect(c.code).toBe(1);
+    expect(c.recus).toHaveLength(0);
+  });
+});

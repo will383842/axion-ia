@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { traiterDepense } from "../../routes";
 import { traiterVerrou } from "../../routes";
+import { MARGE_TOUR_USD } from "../../plafonds";
 import { fauxPrisma } from "./faux-prisma";
 
 const JETON = "jeton-de-test";
@@ -78,6 +79,8 @@ describe("réservation", () => {
     expect(r.status).toBe(200);
     const j = await r.json();
     expect(j).toMatchObject({ ok: true, accorde_usd: 30, rejoue: false });
+    // L7 : budget du CLI = accordé − marge d'un tour, calculé côté serveur.
+    expect(j.budget_cli_usd).toBe(30 - MARGE_TOUR_USD);
     expect(f.lignes).toHaveLength(1);
     expect(f.lignes[0]).toMatchObject({ etat: "reservee", reserveUsd: 30, compte: "A" });
   });
@@ -151,7 +154,9 @@ describe("réservation", () => {
       d,
     );
     expect(r.status).toBe(200);
-    expect((await r.json()).accorde_usd).toBe(0);
+    const jf = await r.json();
+    expect(jf.accorde_usd).toBe(0);
+    expect(jf.budget_cli_usd).toBeNull();
     expect(f.lignes.at(-1)).toMatchObject({ compte: "forfait", reserveUsd: 0 });
   });
 });

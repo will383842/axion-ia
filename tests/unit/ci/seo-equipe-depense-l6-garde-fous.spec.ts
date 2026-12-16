@@ -1,8 +1,7 @@
 /**
- * L6 : le serveur peut réserver et solder, mais RIEN ne l'appelle encore (le workflow est L7).
- * Ce test verrouille les trois verrous indépendants du plan : (1) `depense_v: 1` exigé pour les
- * cumuls, (2) le workflow actuel ne l'envoie pas, (3) la route est protégée par le jeton porteur.
- * Il refuse aussi que L6 touche au workflow, au Dockerfile ou à `ci.yml`.
+ * L6 : le serveur réserve et solde ; L7 a branché le workflow dessus. Ce test verrouille :
+ * (1) `depense_v: 1` exigé pour les cumuls, (2) le workflow l'envoie et passe par depense.sh,
+ * (3) la route est protégée par le jeton porteur.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -11,11 +10,13 @@ import { describe, expect, it } from "vitest";
 const lire = (...p: string[]) => readFileSync(path.join(process.cwd(), ...p), "utf8");
 
 describe("L6 — garde-fous", () => {
-  it("le workflow du secours n'envoie pas `depense_v` (il échoue donc toujours fermé)", () => {
-    expect(lire(".github", "workflows", "seo-equipe-api.yml")).not.toMatch(/depense_v/);
-  });
-  it("le workflow ne réserve pas encore : aucun appel à /depense", () => {
-    expect(lire(".github", "workflows", "seo-equipe-api.yml")).not.toMatch(/seo-equipe\/depense/);
+  // L7 a branché le workflow : il envoie `depense_v: 1` et réserve par scripts/seo-equipe/depense.sh.
+  // Les garanties de L7 (réserver avant le CLI, solder toujours) sont dans seo-equipe-api-depense-l7.spec.ts.
+  it("L7 : le workflow envoie `depense_v: 1` au verrou et réserve par depense.sh", () => {
+    const y = lire(".github", "workflows", "seo-equipe-api.yml");
+    expect(y).toMatch(/\\"depense_v\\":1/);
+    expect(y).toContain("scripts/seo-equipe/depense.sh reserver");
+    expect(lire("scripts", "seo-equipe", "depense.sh")).toContain("/api/admin/seo-equipe/depense");
   });
   it("la route /depense : nodejs, force-dynamic, déléguée à traiterDepense (jeton porteur)", () => {
     const r = lire("src", "app", "api", "admin", "seo-equipe", "depense", "route.ts");

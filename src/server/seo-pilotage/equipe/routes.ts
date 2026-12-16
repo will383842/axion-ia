@@ -12,7 +12,7 @@ import { enDollars, type Cumuls, type Grille } from "./depense/decider";
 import { grilleAnthropic } from "./depense/grille";
 import { reserver } from "./depense/reserver";
 import { solder } from "./depense/solder";
-import { COMPTES_DEPENSE, MODES_DEPENSE, PLAFONDS_EQUIPE } from "./plafonds";
+import { COMPTES_DEPENSE, MARGE_TOUR_USD, MODES_DEPENSE, PLAFONDS_EQUIPE } from "./plafonds";
 import { resumerDossier } from "./dossier-resume";
 import { jetonAttendu, jetonValide } from "./jeton";
 import { enregistrerRapport, estModeEquipe } from "./rapport";
@@ -156,7 +156,19 @@ export async function traiterDepense(req: Request, d: DepsRoute): Promise<NextRe
         runId: texteBorne(b["run_id"], 40),
         ...(d.maintenant ? { maintenant: d.maintenant } : {}),
       });
-      if (r.ok) return json({ ok: true, id: r.id, accorde_usd: r.accordeUsd, rejoue: r.rejoue });
+      // L7 : le budget du CLI (`--max-budget-usd`) est calculé ICI, accordé − marge d'un tour, pour que
+      // le workflow public ne porte aucun montant de plus. `null` pour le forfait (aucun CLI payé).
+      if (r.ok)
+        return json({
+          ok: true,
+          id: r.id,
+          accorde_usd: r.accordeUsd,
+          budget_cli_usd:
+            compte === "forfait"
+              ? null
+              : Math.max(0, Math.round((r.accordeUsd - MARGE_TOUR_USD) * 100) / 100),
+          rejoue: r.rejoue,
+        });
       return json({ ok: false, refus: r.refus }, r.refus === "entree_invalide" ? 400 : 409);
     }
     if (b["action"] === "solder") {

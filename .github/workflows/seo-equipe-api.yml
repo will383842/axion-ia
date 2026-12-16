@@ -7,6 +7,10 @@
 # exactement « true ». Il saute aussi si le verrou de la semaine est déjà pris (la routine du lundi a passé).
 # Secrets : ANTHROPIC_API_KEY_COMPTE_A, _B, _C (optionnel), SEO_EQUIPE_JETON, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID.
 # DÉPÔT PUBLIC : aucune clé en argument, jamais de mode debug, aucun artefact, aucune réponse du modèle journalisée.
+# L7 (V4-1b) : chaque compte RÉSERVE sa dépense côté serveur (table de L6, plafonds passage/jour/semaine/mois
+# tenus sous verrou) AVANT de lancer le CLI, qui reçoit `--max-budget-usd` = budget rendu par la réservation ;
+# il SOLDE juste après, et une étape `if: always()` solde au maximum toute réservation restée ouverte (runner
+# tué, délai dépassé). Script : scripts/seo-equipe/depense.sh.
 
 name: Équipe SEO (secours crédits API)
 
@@ -70,14 +74,14 @@ jobs:
           code="$(printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
             curl -sS -o "$RUNNER_TEMP/verrou.json" -w '%{http_code}' --max-time 30 -K - \
               -H "content-type: application/json" \
-              --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"pris\"}" \
+              --data "{\"semaine\":\"$semaine\",\"mode\":\"secours\",\"etat\":\"pris\",\"depense_v\":1,\"run_id\":\"$GITHUB_RUN_ID\"}" \
               "$SITE_URL/api/admin/seo-equipe/verrou" 2>/dev/null)" || code=000
           case "$code" in
             200|201)
               cumul="$(jq -r '.cumul_mois_usd | if type == "number" then . else "" end' "$RUNNER_TEMP/verrou.json" 2>/dev/null || true)"
               echo "pris=true" >> "$GITHUB_OUTPUT"
               if ! [[ "$cumul" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
-                # Le serveur (lot 12) ne fournit pas encore le cumul : la garde n'existe pas, on échoue FERMÉ.
+                # L7 : le serveur (L6) rend le cumul pour `depense_v: 1`. Absent = L6 pas en ligne : échec FERMÉ.
                 echo "::error::Verrou : la réponse n'a pas de cumul_mois_usd numérique, le plafond mensuel de $PLAFOND_MENSUEL_USD \$ ne peut pas être vérifié. Aucune dépense."
                 printf 'header = "Authorization: Bearer %s"\n' "$SEO_EQUIPE_JETON" |
                   curl -sS -o /dev/null --max-time 30 -K - -H "content-type: application/json" \
@@ -188,27 +192,58 @@ jobs:
           ANTHROPIC_API_KEY_COMPTE_A: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_A }}
           ANTHROPIC_API_KEY_COMPTE_B: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_B }}
           ANTHROPIC_API_KEY_COMPTE_C: ${{ secrets.ANTHROPIC_API_KEY_COMPTE_C }}
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
           COMPTES: ${{ steps.cles.outputs.restants }}
+          SEMAINE: ${{ steps.verrou.outputs.semaine }}
+          MODE: secours
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         run: |
           for X in A B C; do v="ANTHROPIC_API_KEY_COMPTE_$X"; [ -n "${!v}" ] && echo "::add-mask::${!v}"; done
+          echo "::add-mask::$SEO_EQUIPE_JETON"
           test -f docs/equipe-seo-geo/CONSIGNE.md || { echo "::error::docs/equipe-seo-geo/CONSIGNE.md absent (lot 13 pas fusionné)."; exit 1; }
-          depense=0; reussi=non
+          # Réservations ouvertes : une ligne par id, retirée au solde. L'étape `if: always()` suivante
+          # solde au maximum ce qui reste (runner tué pendant le CLI).
+          ouvertes="$RUNNER_TEMP/reservations-ouvertes"; : > "$ouvertes"
+          depense=0; reussi=non; depassement=non
           for X in $COMPTES; do
             v="ANTHROPIC_API_KEY_COMPTE_$X"
-            reste="$(awk -v p="$PLAFOND_PASSAGE_USD" -v d="$depense" 'BEGIN{r=p-d; if(r<0)r=0; printf "%.2f", r}')"
-            if awk -v r="$reste" 'BEGIN{exit !(r<=0)}'; then echo "::warning::Plafond de $PLAFOND_PASSAGE_USD \$ atteint."; break; fi
+            # 1. RÉSERVER : aucun CLI sans réservation accordée (plafonds tenus par le serveur).
+            # `bash -e` du runner : le code de sortie se capture par `|| rc=$?`, jamais par `rc=$?` seul.
+            rc=0
+            DEMANDE_USD="$PLAFOND_PASSAGE_USD" bash scripts/seo-equipe/depense.sh reserver "$X" > "$RUNNER_TEMP/resa.txt" || rc=$?
+            if [ "$rc" = "2" ]; then
+              echo "::warning::Réservation refusée pour le compte $X ($(sed -n 's/^refus=//p' "$RUNNER_TEMP/resa.txt")) : plus de dépense possible dans ce passage."
+              break
+            fi
+            [ "$rc" = "0" ] || { cat "$RUNNER_TEMP/resa.txt"; echo "::error::Réservation impossible (compte $X) : aucune dépense."; exit 1; }
+            id="$(sed -n 's/^id=//p' "$RUNNER_TEMP/resa.txt")"
+            budget="$(sed -n 's/^budget=//p' "$RUNNER_TEMP/resa.txt")"
+            echo "$id" >> "$ouvertes"
             f="$RUNNER_TEMP/execution-$X.json"
-            echo "Passage sur le compte $X (budget restant : $reste \$)."
-            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
+            echo "Passage sur le compte $X (budget du CLI : $budget \$, réservé côté serveur)."
+            # 2. DÉPENSER, dans le budget de la réservation (jamais le plafond brut).
+            ANTHROPIC_API_KEY="${!v}" env -u ANTHROPIC_API_KEY_COMPTE_A -u ANTHROPIC_API_KEY_COMPTE_B -u ANTHROPIC_API_KEY_COMPTE_C -u SEO_EQUIPE_JETON -u GITHUB_ENV -u GITHUB_STEP_SUMMARY -u GITHUB_PATH -u GITHUB_OUTPUT \
               timeout 6000 claude -p "Ta consigne est dans le fichier docs/equipe-seo-geo/CONSIGNE.md (garde-fous : docs/equipe-seo-geo/GARDE-FOUS.md). Lis-la et exécute-la en mode secours. Tu ne peux pas ouvrir de PR : pousse des branches seo-equipe/<semaine>-<chantier> et écris chaque corps de PR dans .pr/<branche>.md. Reprends les branches seo-equipe/<semaine>-* déjà poussées cette semaine (un autre compte a pu commencer) au lieu de les refaire ou de les écraser. Arrête-toi proprement à 80 % du budget. Les dépendances sont DÉJÀ installées : ne relance pas pnpm install." \
-              --model claude-opus-5-5 --max-turns "$TOURS_CHEF" --max-budget-usd "$reste" \
+              --model claude-opus-5-5 --max-turns "$TOURS_CHEF" --max-budget-usd "$budget" \
               --allowedTools Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite \
               --output-format json > "$RUNNER_TEMP/brut.json" 2> "$RUNNER_TEMP/err.txt" || true
             jq -s '.' "$RUNNER_TEMP/brut.json" > "$f" 2>/dev/null || echo '[]' > "$f"
             rm -f "$RUNNER_TEMP/brut.json"
-            cout="$(jq -r '[.[] | select(.type=="result") | .total_cost_usd // 0] | add // 0' "$f" 2>/dev/null || echo 0)"
+            # 3. SOLDER tout de suite : sans ligne `result` (CLI tué), la réservation est comptée entière.
+            if bash scripts/seo-equipe/depense.sh solder "$id" "$f" > "$RUNNER_TEMP/solde.txt"; then
+              sed -i "/^$id\$/d" "$ouvertes"
+              cout="$(sed -n 's/^cout=//p' "$RUNNER_TEMP/solde.txt")"
+              [ "$(sed -n 's/^depassement=//p' "$RUNNER_TEMP/solde.txt")" = "oui" ] && depassement=oui
+              al="$(sed -n 's/^alerte=//p' "$RUNNER_TEMP/solde.txt")"
+              [ -n "$al" ] && echo "::warning::Solde du compte $X : alerte « $al »."
+            else
+              cat "$RUNNER_TEMP/solde.txt"
+              # Solde refusé ou en échec : la réservation reste comptée au maximum côté serveur.
+              cout="$budget"
+            fi
             [[ "$cout" =~ ^[0-9]+(\.[0-9]+)?$ ]] || cout=0
             depense="$(awk -v a="$depense" -v b="$cout" 'BEGIN{printf "%.4f", a+b}')"
             # Nombres seulement : le texte de la réponse n'est JAMAIS affiché.
@@ -222,10 +257,41 @@ jobs:
             echo "Diagnostic d'échec (compte $X) : $(head -c 200 "$RUNNER_TEMP/err.txt" 2>/dev/null | tr '\n\r' '  ')"
             break
           done
-          rm -f "$RUNNER_TEMP/err.txt"
+          rm -f "$RUNNER_TEMP/err.txt" "$RUNNER_TEMP/resa.txt" "$RUNNER_TEMP/solde.txt"
           echo "cout=$depense" >> "$GITHUB_OUTPUT"
-          echo "### Coût du passage : $depense \$ US (plafond $PLAFOND_PASSAGE_USD \$)" >> "$GITHUB_STEP_SUMMARY"
+          echo "depassement=$depassement" >> "$GITHUB_OUTPUT"
+          echo "### Coût compté du passage : $depense \$ US (plafond $PLAFOND_PASSAGE_USD \$)" >> "$GITHUB_STEP_SUMMARY"
           [ "$reussi" = "oui" ] || { echo "::error::Aucune exécution n'a réussi."; exit 1; }
+
+      # L7 : une réservation encore ouverte (runner tué, délai, solde en échec) est soldée SANS coût lu,
+      # donc comptée ENTIÈRE par le serveur : jamais trop peu. Alerte Telegram si c'est arrivé.
+      - name: Solder les réservations restées ouvertes
+        id: solde_final
+        if: always() && steps.verrou.outputs.pris == 'true'
+        env:
+          SEO_EQUIPE_JETON: ${{ secrets.SEO_EQUIPE_JETON }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DEPASSEMENT: ${{ steps.passage.outputs.depassement }}
+        run: |
+          echo "::add-mask::$SEO_EQUIPE_JETON"
+          ouvertes="$RUNNER_TEMP/reservations-ouvertes"
+          restees=0
+          if [ -s "$ouvertes" ]; then
+            while read -r id; do
+              [ -n "$id" ] || continue
+              restees=$((restees + 1))
+              bash scripts/seo-equipe/depense.sh solder "$id" /dev/null > /dev/null ||
+                echo "::warning::Réservation $id non soldée : elle reste comptée au maximum."
+            done < "$ouvertes"
+          fi
+          rm -f "$ouvertes"
+          if [ "$restees" -gt 0 ]; then
+            bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : $restees réservation(s) de dépense SEO restée(s) ouverte(s) (passage tué ?), comptée(s) au maximum. Run $GITHUB_RUN_ID."
+          fi
+          if [ "$DEPASSEMENT" = "oui" ]; then
+            bash scripts/seo-equipe/verifier-cles.sh alerte "🔧 Technique : dépassement de la réservation sur un passage SEO (run $GITHUB_RUN_ID) : les passages suivants sont bloqués par les cumuls."
+          fi
 
       - name: Bilan et libération du verrou (fini ou echoue)
         if: always() && steps.verrou.outputs.pris == 'true' && steps.toutvide.outcome != 'failure'
