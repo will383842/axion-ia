@@ -380,7 +380,8 @@ function ChoixDuRendezVous({
   return (
     <section aria-labelledby="appel-hero-h1" className="bg-canvas pt-6 pb-12 sm:pt-10 sm:pb-16">
       <Container>
-        <div className="mx-auto max-w-3xl text-center">
+        {/* CLS : hauteurs réservées sous 640 px (rem, mesurées sur le build de production, valeur la plus haute entre police web et replis), pour que le bouton du Diagnostic ne bouge pas à l'échange de police. */}
+        <div className="mx-auto min-h-[14.25rem] max-w-3xl text-center min-[360px]:min-h-[12.2rem] min-[390px]:min-h-[11.3rem] sm:min-h-0">
           <p className="text-terracotta mb-2 inline-flex items-center gap-2 text-[11px] font-semibold tracking-widest uppercase sm:text-xs">
             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
             Visio ou téléphone · sans engagement
@@ -404,7 +405,7 @@ function ChoixDuRendezVous({
         </div>
 
         <ul className="mx-auto mt-6 max-w-xl sm:mt-8">
-          <li className="border-terracotta bg-paper shadow-terracotta/10 relative flex flex-col rounded-3xl border-2 p-5 shadow-xl sm:p-7">
+          <li className="border-terracotta bg-paper shadow-terracotta/10 relative flex min-h-[46.4rem] flex-col rounded-3xl border-2 p-5 shadow-xl min-[360px]:min-h-[44.5rem] min-[390px]:min-h-[38.7rem] sm:min-h-0 sm:p-7">
             <span
               className="bg-terracotta text-mocha-fg flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
               aria-hidden="true"
@@ -443,7 +444,7 @@ function ChoixDuRendezVous({
               <a
                 href={lienDuChoix(locale, "diagnostic", depuis, suivi)}
                 data-cta="appel_choix_diagnostic"
-                className={`plausible-event-name=Appel+choix plausible-event-rdv=diagnostic ${classeDepuis(depuis)} bg-terracotta text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none`}
+                className={`plausible-event-name=Appel+choix plausible-event-rdv=diagnostic ${classeDepuis(depuis)} bg-terracotta text-mocha-fg hover:bg-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none max-[429px]:min-h-[3.8125rem]`}
               >
                 Réserver mon Diagnostic IA
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

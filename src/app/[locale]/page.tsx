@@ -154,16 +154,22 @@ export default async function Home({ params }: HomeProps) {
           </HeroBadge>
           <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-2xl">
-              <h1 id="hero-heading" className="display-editorial text-fg">
-                {heros.titrePartie1}{" "}
-                <em className="italic-editorial text-terracotta not-italic">
-                  <span className="italic">{heros.titreEm}</span>
-                </em>
-                {heros.titrePartie2}
-              </h1>
-              <p className="text-fg-soft mt-8 max-w-2xl text-lg leading-relaxed sm:text-xl">
-                {heros.sousTitre}
-              </p>
+              {/* CLS : hauteur RÉSERVÉE pour titre + sous-titre sous 640 px (rem, mesurée sur le build de
+                  production : la valeur la plus haute entre la police web, le repli calibré et deux replis
+                  non calibrés). Les boutons ne descendent donc jamais quand la police web remplace le repli,
+                  quelles que soient les métriques de la police de repli de l'appareil. */}
+              <div className="min-h-[39.4rem] min-[390px]:min-h-[34.9rem] min-[412px]:min-h-[32.8rem] sm:min-h-0">
+                <h1 id="hero-heading" className="display-editorial text-fg">
+                  {heros.titrePartie1}{" "}
+                  <em className="italic-editorial text-terracotta not-italic">
+                    <span className="italic">{heros.titreEm}</span>
+                  </em>
+                  {heros.titrePartie2}
+                </h1>
+                <p className="text-fg-soft mt-8 max-w-2xl text-lg leading-relaxed sm:text-xl">
+                  {heros.sousTitre}
+                </p>
+              </div>
               {/* v5 : libellés sur une ligne dès 640 px ; si la colonne est trop étroite, le 2e bouton passe
                   dessous au lieu de couper son libellé (mesuré à 1024 et 1280 px). */}
               <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -177,7 +183,7 @@ export default async function Home({ params }: HomeProps) {
                 </Link>
                 <Link
                   href="/journee-ia"
-                  className={`${BOUTON_CONTOUR} max-[389px]:min-h-[4.6875rem] sm:whitespace-nowrap`}
+                  className={`${BOUTON_CONTOUR} max-[429px]:min-h-[5.4375rem] sm:whitespace-nowrap`}
                 >
                   {T(heros.lienJournee)}
                 </Link>
