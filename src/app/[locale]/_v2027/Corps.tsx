@@ -701,7 +701,7 @@ export async function CorpsAccueil2027() {
       </section>
       <section className="band" id="taches" aria-labelledby="t-taches">
         <div className="in">
-          <input type="radio" name="onglet-taches" id="r-tab-0" className="r-tab" checked />
+          <input type="radio" name="onglet-taches" id="r-tab-0" className="r-tab" defaultChecked />
           <input type="radio" name="onglet-taches" id="r-tab-1" className="r-tab" />
           <input type="radio" name="onglet-taches" id="r-tab-2" className="r-tab" />
           <input type="radio" name="onglet-taches" id="r-tab-3" className="r-tab" />

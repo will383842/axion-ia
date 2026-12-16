@@ -65,3 +65,14 @@ test("aperçu éteint : l'accueil public ne porte aucune trace de la nouvelle ve
   expect(html).not.toContain('data-refonte="2027"');
   expect(html).not.toContain("/refonte/pages/accueil.css");
 });
+
+test("aperçu allumé : un clic sur un onglet des 40 tâches change de panneau (après hydratation)", async ({
+  page,
+}) => {
+  await activerApercu(page);
+  await page.goto("/fr");
+  await page.waitForLoadState("networkidle");
+  await page.locator('label[for="r-tab-3"]').click();
+  await expect(page.locator("#pan-3")).toBeVisible();
+  await expect(page.locator("#pan-0")).toBeHidden();
+});

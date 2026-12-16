@@ -268,4 +268,12 @@ describe("accueil v2027 : feuille et images", () => {
       expect(s[1], s[1]).toMatch(/^(?:--(?:k|col|row):\d+;?)+$/);
     }
   });
+
+  it("onglets des 40 tâches : boutons radio NON contrôlés (defaultChecked), sinon le clic ne change rien après hydratation", () => {
+    const src = sansCommentaires(lire(`${DOSSIER}/Corps.tsx`));
+    for (const m of src.matchAll(/<input\b[^>]*>/g)) {
+      expect(m[0], m[0]).not.toMatch(/(?<![A-Za-z])checked\b/);
+    }
+    expect(src).toContain("defaultChecked");
+  });
 });
