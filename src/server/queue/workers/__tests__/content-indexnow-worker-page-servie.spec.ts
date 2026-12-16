@@ -3,7 +3,7 @@
  * Après un ping IndexNow réussi d'une publication (origin « content-gen »), la page servie est
  * contrôlée en lecture seule ; un écart est signalé, jamais bloquant pour le job.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({
   processeur: null as null | ((job: { data: unknown }) => Promise<void>),
@@ -47,7 +47,17 @@ vi.mock("@/server/queue/lib/sentry-worker", () => ({ captureWorkerError: vi.fn()
 const URL_BLOG = "https://axion-ia.com/fr/blog/x";
 
 describe("content-indexnow-worker : contrôle de la page servie", () => {
-  beforeEach(async () => {
+  let startIndexNowWorker: typeof import("../content-indexnow-worker").startIndexNowWorker;
+
+  // L'import froid du worker dépasse le délai par défaut de 5 s sur le runner de CI.
+  beforeAll(async () => {
+    process.env["REDIS_URL"] = "redis://localhost:6379";
+    process.env["INDEXNOW_KEY"] = "k".repeat(32);
+    process.env["NEXT_PUBLIC_SITE_URL"] = "https://axion-ia.com";
+    ({ startIndexNowWorker } = await import("../content-indexnow-worker"));
+  }, 60_000);
+
+  beforeEach(() => {
     hoisted.controler.mockReset();
     hoisted.alerter.mockReset();
     hoisted.set.mockReset();
@@ -57,7 +67,6 @@ describe("content-indexnow-worker : contrôle de la page servie", () => {
     process.env["NEXT_PUBLIC_SITE_URL"] = "https://axion-ia.com";
     vi.spyOn(console, "log").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { startIndexNowWorker } = await import("../content-indexnow-worker");
     startIndexNowWorker();
   });
 
