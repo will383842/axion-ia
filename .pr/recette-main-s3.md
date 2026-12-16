@@ -55,4 +55,32 @@ Parcours : nom, entreprise, e-mail, message, case de consentement, « Envoyer à
 
 Remarque mineure (non classée défaut) : à 390 px la case ne fait que 20 × 20 px, sous la cible tactile de 44 px ; le libellé, lui, est cliquable et suffit.
 
-(Suite : retrait de la page, imprimés — à compléter.)
+## Scénario 3 (complément) et 4 — retrait de sa page (Paul, 390 px, puis contrôle public à 390 et 1280)
+
+| Étape                              | Attendu                                       | Obtenu                                                                                                                                                                                                                   | Verdict |
+| ---------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| « Ma page » en ligne               | Lien public, QR code, « Retirer ma page web » | « Votre page web est en ligne », QR SVG/PNG, « Signaler une correction », « Retirer ma page web »                                                                                                                        | BON     |
+| Écran de confirmation              | Dit ce qui se passe                           | « Votre page sera retirée du site tout de suite, et votre photo publiée effacée… aucun effet sur votre contrat ni sur vos commissions… » ; deux boutons « Oui, retirer » / « Non, garder » ; pas de débordement à 390 px | BON     |
+| Après « Oui, retirer ma page web » | Confirmation, statut `retire`                 | « Votre page web est retirée. » ; base : `retire`                                                                                                                                                                        | BON     |
+| Fiche publique après retrait       | 404, absente de la liste et du département    | 404 à 390 et 1280 ; Paul absent de `/fr/equipe` et du département 33                                                                                                                                                     | BON     |
+
+## Scénario 5 — supports imprimés (espace apporteur) et console des imprimés, aucune commande
+
+| Page                                                                   | Largeur     | Attendu                             | Obtenu                                                                                                                                                                                                      | Verdict   |
+| ---------------------------------------------------------------------- | ----------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Mes supports `/supports`                                               | 390 et 1280 | Fiches PDF à son nom                | Avec `APPORTEUR_SUPPORTS_FICHES_ENABLED=true` : « Mes supports », fiches Services, Journée IA, Formation en PDF (200, `application/pdf`, 41 à 95 Ko) avec variante `?sortie=imprimeur` ; pas de débordement | BON       |
+| Mes supports, interrupteurs éteints                                    | 390 et 1280 | Message juste                       | « Cette page est réservée aux apporteurs dont le contrat est signé » alors que le contrat est signé : la page est seulement éteinte (`supports/page.tsx` l.51-64)                                           | DÉFAUT D3 |
+| Kit réseaux `/supports/kit-reseaux`                                    | 390 et 1280 | Page du kit                         | Même écran « Réservé » (contrat signé) avec les deux interrupteurs ci-dessus allumés : autre condition non remplie dans le bac à sable (non identifiée), mais message identique                             | DÉFAUT D3 |
+| Mes outils `/outils`                                                   | 390 et 1280 | Bannière, couverture, signature, QR | Page complète, mention « Collaboratrice Axion-IA.com » à son nom, « Tout télécharger »                                                                                                                      | BON       |
+| Console `/imprimes`, `/imprimes/trame-apporteur`, `/catalogue-imprime` | 390 et 1280 | Écrans lisibles, aucune commande    | Catalogue A4, dépliant, flyer, etc. (« 5 fichier(s) volontairement hors ligne ») ; trame d'appel ; « Livre KDP » ; aucun bouton de commande actionné, aucune erreur, pas de débordement                     | BON       |
+
+- **D3 — « Réservé : contrat signé » affiché à un apporteur signé quand une fonction est éteinte ou non remplie.** Le message accuse la personne (contrat) à tort et ne dit pas quoi faire autre que « écrivez-nous depuis la page d'aide ». Fichier probable : `src/app/apporteur/dossier/[id]/[jeton]/supports/page.tsx` (l.51-64) et la page `supports/kit-reseaux`. Gravité : faible à moyenne ; ne touche que les environnements où l'interrupteur est éteint.
+- Note : le menu de la console nomme « Commandes » une page qui est le guide des commandes Claude Code, sans rapport avec les imprimés ; à ne pas confondre avec une commande d'impression (aucune commande réelle n'existe dans le bac à sable).
+
+## Limites de cette recette
+
+- Examen IA : jamais rendu (aucun worker de textes, aucune clé de modèle) ; le cas « examen en panne côté modèle » avec worker n'est pas couvert. Pour publier, l'interrupteur d'examen a été éteint dans la base locale.
+- Aucun e-mail n'a été envoyé ni testé (e-mails « non envoyés : interrupteur éteint »).
+- Version de l'outil : l'ancien `bout-en-bout.spec.ts` est en retard sur le parcours en 10 étapes (écart d'outil, pas de défaut produit).
+
+VERDICT GLOBAL : PASSABLE AVEC DÉFAUTS — le parcours public, le formulaire « Écrire à » (case de consentement incluse), la mise en ligne et le retrait fonctionnent à 390 et 1280 px. Trois défauts à corriger : D1 (débordement latéral de « Ma page » à 390 px), D2 (messages d'examen indisponible qui ne disent pas quoi faire), D3 (écran « Réservé : contrat signé » trompeur sur les supports).
