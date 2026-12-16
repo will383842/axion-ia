@@ -9,6 +9,7 @@
 import type { PrismaClient } from "../../../prisma/generated/client";
 import { ajouterJours, enDate, enJour } from "./ingestion/dates";
 import { buildStub, pilotageSeoActif } from "./interrupteur";
+import { lireClicsGoogleParChemin } from "./lecture-unique/clics-google";
 import {
   dateFr,
   FENETRE_JOURS,
@@ -34,21 +35,18 @@ async function totaux(
   fin: string,
   joursMesures: number,
 ): Promise<Totaux> {
-  const lignes = await deps.gscPageJour.groupBy({
-    by: ["chemin"],
-    where: {
-      typeRecherche: TYPE_RECHERCHE,
-      date: { gte: enDate(debut), lte: enDate(fin) },
-    },
-    _sum: { clics: true, impressions: true, positionSum: true },
+  const lignes = await lireClicsGoogleParChemin(deps, {
+    debut: enDate(debut),
+    fin: enDate(fin),
+    typeRecherche: TYPE_RECHERCHE,
   });
   return lignes.reduce<Totaux>(
     (t, l) => ({
       ...t,
-      clics: t.clics + (l._sum.clics ?? 0),
-      impressions: t.impressions + (l._sum.impressions ?? 0),
-      positionSum: t.positionSum + (l._sum.positionSum ?? 0),
-      pages: t.pages + ((l._sum.impressions ?? 0) > 0 ? 1 : 0),
+      clics: t.clics + l.clics,
+      impressions: t.impressions + l.impressions,
+      positionSum: t.positionSum + l.positionSum,
+      pages: t.pages + (l.impressions > 0 ? 1 : 0),
     }),
     { clics: 0, impressions: 0, positionSum: 0, pages: 0, joursMesures },
   );
