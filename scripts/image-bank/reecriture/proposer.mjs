@@ -2,7 +2,7 @@
 // base : elle lit les pages et les images publiques et écrit des fichiers.
 //
 //   tsx scripts/image-bank/reecriture/proposer.mjs --lots L0 --plafond-usd 90 \
-//     --deja-usd <dépense des runs précédents> --dossier travail [--parallele 6] [--refaire slug,slug]
+//     --deja-usd <dépense des runs précédents> --depense <fichier hors dossier> --dossier travail [--parallele 6] [--refaire slug,slug]
 //
 // `--lots L0` (par défaut) : calibration de 10 fiches, puis la chaîne s'arrête.
 // Environnement : ANTHROPIC_API_KEY_COMPTE_B, repli ANTHROPIC_API_KEY_COMPTE_A.
@@ -68,7 +68,7 @@ export async function proposer(options) {
   const refaire = new Set(liste(options.refaire));
   const compteur = new Compteur(
     plafondRestant(options["plafond-usd"], options["deja-usd"]),
-    join(dossier, "depense.json"),
+    options.depense ?? join(dossier, "depense.json"),
   );
   const appel = creerClient({
     cles: [process.env.ANTHROPIC_API_KEY_COMPTE_B, process.env.ANTHROPIC_API_KEY_COMPTE_A],
@@ -88,7 +88,8 @@ export async function proposer(options) {
     .filter((e) => e.statut === "validee")
     .map((e) => ({ ...e.fiche, slug: e.slug }));
   const anglesPris = [...deja.values()].filter((e) => e.fiche).map((e) => e.fiche.angle);
-  const sauver = (etat) => ecrireJson(fichierProposition(dossier, etat.lot, etat.slug), etat);
+  const sauver = (etat) =>
+    ecrireJson(fichierProposition(dossier, etat.lot, etat.slug), { ...etat, cout_usd: undefined });
 
   let plafondAtteint = false;
   const arreter = (erreur) => {
@@ -166,7 +167,7 @@ export async function proposer(options) {
   for (const etat of etats) sauver(etat);
   const tableau = ecrireTableau(dossier);
   console.log(
-    `Terminé : ${tableau.validees} validée(s), ${tableau.refusees} refusée(s), ${tableau.erreurs} erreur(s), ${tableau.depense_usd} $.`,
+    `Terminé : ${tableau.validees} validée(s), ${tableau.refusees} refusée(s), ${tableau.erreurs} erreur(s).`,
   );
   return { tableau, plafondAtteint };
 }

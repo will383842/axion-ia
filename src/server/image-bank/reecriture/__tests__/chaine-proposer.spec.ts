@@ -184,17 +184,36 @@ describe("cumul reporté de run en run", () => {
     expect(depenseAnterieure({ runCourant: 9, lister, jobs, lireDepense })).toBe(15);
   });
 
-  it("lit l'annotation d'un run dont l'artefact a expiré, sinon refuse", async () => {
-    const { TITRE_ANNOTATION, annotationDepense, lireAvecRepli } = await charger("budget.mjs");
+  it("lit l'annotation d'un ANCIEN run dont l'artefact a expiré, sinon refuse", async () => {
+    const { TITRE_ANNOTATION, lireAvecRepli } = await charger("budget.mjs");
     const expire = () => {
       throw new Error("artefact expiré");
     };
     const depense = { total_usd: 4, anterieur_usd: 6 };
-    expect(annotationDepense(depense)).toContain(`title=${TITRE_ANNOTATION}::`);
     expect(
       lireAvecRepli(expire, () => [{ title: TITRE_ANNOTATION, message: JSON.stringify(depense) }]),
     ).toEqual(depense);
     expect(() => lireAvecRepli(expire, () => [])).toThrow(/expiré/);
+  });
+
+  it("n'écrit plus aucune annotation de dépense et chiffre la dépense", async () => {
+    const budget = await charger("budget.mjs");
+    expect(budget.annotationDepense).toBeUndefined();
+    const depense = { total_usd: 4.25, appels: 3, anterieur_usd: 6 };
+    const chiffre = budget.chiffrerDepense(depense, "cle-de-test");
+    expect(chiffre).not.toMatch(/4\.25|total_usd/);
+    expect(budget.dechiffrerDepense(chiffre, "cle-de-test")).toEqual(depense);
+    expect(() => budget.dechiffrerDepense(chiffre, "autre-cle")).toThrow();
+    expect(() => budget.chiffrerDepense(depense, "")).toThrow(/absente/);
+  });
+
+  it("aucun montant dans le tableau ni dans le résumé publiés", async () => {
+    const { construireTableau, resume } = await charger("tableau.mjs");
+    const tableau = construireTableau([
+      { slug: "a", lot: "L0", statut: "validee", tours: 1, rates: [], cout_usd: 1.23 },
+    ]);
+    const texte = `${JSON.stringify(tableau)}\n${resume(tableau)}`;
+    expect(texte).not.toMatch(/usd|1\.23|\$|Dépense/i);
   });
 
   it("le compteur conserve le cumul reporté", async () => {

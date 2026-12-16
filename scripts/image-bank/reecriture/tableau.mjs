@@ -19,7 +19,7 @@ export function lirePropositions(dossier) {
   );
 }
 
-export function construireTableau(etats, depense) {
+export function construireTableau(etats) {
   const compte = (statut) => etats.filter((e) => e.statut === statut).length;
   return {
     date: new Date().toISOString(),
@@ -28,8 +28,6 @@ export function construireTableau(etats, depense) {
     refusees: compte("refusee"),
     en_correction: compte("en_correction"),
     erreurs: compte("erreur"),
-    depense_usd: Number((depense?.total_usd ?? 0).toFixed(4)),
-    appels: depense?.appels ?? 0,
     fiches: etats
       .map((e) => ({
         slug: e.slug,
@@ -39,7 +37,6 @@ export function construireTableau(etats, depense) {
         arbitre: e.arbitre,
         rates: e.rates,
         avertissements: e.avertissements ?? [],
-        cout_usd: Number(e.cout_usd.toFixed(4)),
         ...(e.erreur ? { erreur: e.erreur } : {}),
       }))
       .sort((a, b) => a.lot.localeCompare(b.lot) || a.slug.localeCompare(b.slug)),
@@ -54,7 +51,6 @@ export function resume(tableau) {
   return [
     "### Réécriture de la galerie",
     `Fiches : ${tableau.total} · validées ${tableau.validees} · refusées ${tableau.refusees} · en correction ${tableau.en_correction} · erreurs ${tableau.erreurs}`,
-    `Dépense de ce run : ${tableau.depense_usd.toFixed(2)} $ (${tableau.appels} appels)`,
     "",
     "| Lot | Fiche | Statut | Tours | Critères ratés | Avertissements |",
     "| --- | --- | --- | --- | --- | --- |",
@@ -98,7 +94,7 @@ export function apercu(etats, inventaire) {
 /** Écrit `tableau-g9-11.json`, `tableau.md`, `apercu.md` et `fiches-validees.json`. */
 export function ecrireTableau(dossier) {
   const etats = lirePropositions(dossier);
-  const tableau = construireTableau(etats, lireJson(join(dossier, "depense.json")));
+  const tableau = construireTableau(etats);
   ecrireJson(join(dossier, "tableau-g9-11.json"), tableau);
   writeFileSync(join(dossier, "tableau.md"), resume(tableau), "utf8");
   const inventaire = lireJson(join(dossier, "inventaire.json"));

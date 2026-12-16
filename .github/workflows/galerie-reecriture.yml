@@ -80,6 +80,8 @@ env:
   PNPM_VERSION: 10.33.4
   SKIP_ENV_VALIDATION: "true"
   CHAINE: scripts/image-bank/reecriture
+  # La dépense vit HORS de `travail/` (artefact entier) et ne sort que chiffrée.
+  DEPENSE: prive/depense.json
 
 jobs:
   proposer:
@@ -121,9 +123,10 @@ jobs:
         id: budget
         env:
           GH_TOKEN: ${{ github.token }}
+          DEPENSE_CLE: ${{ secrets.DEPENSE_CLE }}
         run: |
           set -euo pipefail
-          node "$CHAINE/budget.mjs" --dossier travail
+          node "$CHAINE/budget.mjs" --dossier travail --depense "$DEPENSE"
 
       - name: Mesure d'unicité avant
         run: |
@@ -141,7 +144,7 @@ jobs:
         run: |
           set -euo pipefail
           pnpm exec tsx "$CHAINE/proposer.mjs" --dossier travail \
-            --lots "$LOTS" --plafond-usd "$PLAFOND" --deja-usd "$DEJA_USD" --parallele "$PARALLELE" --refaire "$REFAIRE"
+            --lots "$LOTS" --plafond-usd "$PLAFOND" --deja-usd "$DEJA_USD" --depense "$DEPENSE" --parallele "$PARALLELE" --refaire "$REFAIRE"
 
       - name: Mesure d'unicité après et résumé
         if: always()
@@ -150,17 +153,19 @@ jobs:
           if [ ! -f travail/tableau.md ]; then echo "::error::travail/tableau.md absent : la chaîne n'a pas abouti."; exit 1; fi
           cat travail/tableau.md >> "$GITHUB_STEP_SUMMARY"
 
-      # Le cumul est aussi écrit en annotation : elle survit à l'expiration de l'artefact.
-      - name: Report du cumul
+      # Dépôt public : la dépense ne sort que chiffrée (une seule extension, `.enc`).
+      - name: Chiffrer la dépense
         if: always() && steps.budget.outcome == 'success'
-        run: node "$CHAINE/budget.mjs" --dossier travail --reporter
+        env:
+          DEPENSE_CLE: ${{ secrets.DEPENSE_CLE }}
+        run: node "$CHAINE/budget.mjs" --depense "$DEPENSE" --chiffrer
 
-      - name: Artefact de la dépense
+      - name: Artefact de la dépense chiffrée
         if: always() && steps.budget.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: galerie-g9-11-depense
-          path: travail/depense.json
+          path: prive/depense.json.enc
           if-no-files-found: error
           retention-days: 90
 

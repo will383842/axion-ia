@@ -34,7 +34,6 @@ export const etatNeuf = (page) => ({
   statut: "en_correction",
   tours: 0,
   arbitre: false,
-  cout_usd: 0,
   rates: [],
   retours: [],
   historique: [],
@@ -141,7 +140,8 @@ export async function traiterFiche({
   sauver,
 }) {
   const compter = (cout) => {
-    etat.cout_usd += cout;
+    // Le coût ne s'écrit nulle part dans l'état (artefact public) : la dépense est au compteur.
+    void cout;
   };
   etat.historique ??= [];
   while (!etat.arbitre) {

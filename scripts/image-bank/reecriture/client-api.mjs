@@ -48,7 +48,7 @@ export function plafondRestant(demande, deja) {
   if (!Number.isFinite(n) || n < 0) throw new Error("Dépense antérieure inconnue : refus");
   const plafond = plafondEffectif(demande);
   if (n >= plafond) {
-    throw new PlafondAtteint(`Plafond de ${plafond} $ déjà atteint : ${n.toFixed(2)} $ dépensés`);
+    throw new PlafondAtteint("Plafond de la campagne déjà atteint");
   }
   return plafond - n;
 }
@@ -89,9 +89,7 @@ export class Compteur {
 
   reserver(montant) {
     if (this.total + this.reserve + montant > this.plafond) {
-      throw new PlafondAtteint(
-        `Plafond de ${this.plafond} $ : ${this.total.toFixed(2)} $ dépensés, appel non lancé`,
-      );
+      throw new PlafondAtteint("Plafond atteint : appel non lancé");
     }
     this.reserve += montant;
   }

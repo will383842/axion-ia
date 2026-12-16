@@ -280,7 +280,7 @@ async function exportComplet(opts) {
   const rows = opts.paginate ? await fetchAllRows(fetchPage) : await fetchPage(0, ROW_LIMIT);
   await fs.writeFile(opts.out, rowsToCsvDimensions(rows, opts.dimensions), "utf8");
   console.log(
-    `[gsc-export] dimensions=${opts.dimensions.join("+")} période=${startDate}..${endDate} lignes=${rows.length}`,
+    `[gsc-export] dimensions=${opts.dimensions.join("+")} période=${startDate}..${endDate} export écrit`,
   );
 }
 
@@ -315,7 +315,7 @@ async function main() {
     await fs.mkdir(outDir, { recursive: true });
     const outFile = path.join(outDir, `search-analytics-${week}.csv`);
     await fs.writeFile(outFile, csv, "utf8");
-    console.log(`[gsc-search-analytics] export OK → ${outFile} (${rows.length} rows)`);
+    console.log(`[gsc-search-analytics] export OK → ${outFile}`);
   } catch (err) {
     console.error("[gsc-search-analytics] error:", err?.message ?? err);
     // Exit 0 pour fail-soft côté workflow.
