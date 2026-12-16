@@ -30,7 +30,10 @@ export function LlmsTxtV2({ content }: Props): React.ReactElement {
             lire directement.
           </p>
         ) : (
-          <pre className="admin-input-mono" style={{ whiteSpace: "pre-wrap" }}>
+          <pre
+            className="admin-input-mono"
+            style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+          >
             {content}
           </pre>
         )}

@@ -145,7 +145,10 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
           passage ; relancez-la pour les suivantes.
         </p>
         <div className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
-          <form action={doBulkApprove} className="flex items-center gap-[var(--space-admin-2)]">
+          <form
+            action={doBulkApprove}
+            className="flex flex-wrap items-center gap-[var(--space-admin-2)]"
+          >
             <label htmlFor="bulkMin" className="admin-meta">
               Score min
             </label>
@@ -167,7 +170,10 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
               Approuver {LIMITE_APPROBATION_MASSE} fiches au plus (score ≥ min)
             </ConfirmSubmitButton>
           </form>
-          <form action={doBulkReject} className="flex items-center gap-[var(--space-admin-2)]">
+          <form
+            action={doBulkReject}
+            className="flex flex-wrap items-center gap-[var(--space-admin-2)]"
+          >
             <label htmlFor="bulkMax" className="admin-meta">
               Score max
             </label>

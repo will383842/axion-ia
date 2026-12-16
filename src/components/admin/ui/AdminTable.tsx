@@ -95,7 +95,7 @@ export function AdminTable<T>({
   return (
     <div
       className={cn(
-        "admin-table-wrapper w-full overflow-x-auto",
+        "admin-table-wrapper relative w-full overflow-x-auto",
         // Modernisation 2026-07-08 (style SOS) : radius xl + ombre douce = table
         // "carte" au lieu du cadre plat.
         "rounded-[var(--radius-admin-xl)] border border-[color:var(--color-admin-border)]",

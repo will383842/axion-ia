@@ -1677,6 +1677,10 @@
 .admin-table-wrapper {
   padding: 0;
   overflow-x: auto;
+  /* Contient les éléments `position: absolute` du tableau (`.sr-only` d'une colonne « Actions ») :
+     sans ancêtre positionné, ils échappent au défilement du tableau et élargissent toute la page
+     (mesuré à 390 px : 13 écrans de la console content-gen débordaient). */
+  position: relative;
 }
 .admin-table {
   width: 100%;
